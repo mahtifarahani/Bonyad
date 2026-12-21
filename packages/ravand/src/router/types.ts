@@ -66,8 +66,11 @@ declare module '@tanstack/react-router' {
      * menus and tabs hide routes the user cannot open.
      */
     permission?: Permission
-    /** Show this route in the sidebar. Nesting follows the route tree. */
-    menu?: { order?: number }
+    /**
+     * Show this route in the sidebar (and optionally pin or exclude it in `MainLayout`'s mobile
+     * `bottomNavigation` with `bottom: true | false`). Nesting follows the route tree.
+     */
+    menu?: { order?: number; bottom?: boolean }
     /** Show this route as a tab of its parent's `TabLayout`. */
     tab?: { order?: number; badge?: ComponentType }
     /**

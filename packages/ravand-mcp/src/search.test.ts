@@ -29,6 +29,8 @@ describe('Ravand concept search', () => {
     expect(ids('اعلان')).toContain('createQueryClient')
     expect(ids('تأیید')).toContain('showConfirm')
     expect(ids('منو')).toContain('useMenu')
+    expect(ids('نوار پایین موبایل')).toContain('MainLayout')
+    expect(ids('bottom navigation')).toContain('MainLayout')
     const fields = searchRavand(k, 'field.DatePicker')
     expect(fields[0]).toMatchObject({
       id: 'field.DatePicker',

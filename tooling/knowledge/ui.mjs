@@ -55,6 +55,23 @@ const SYNONYMS = {
     'panel layout',
     'منو',
   ],
+  'bottom-navigation': [
+    'bottom nav',
+    'bottom bar',
+    'mobile nav',
+    'mobile navigation',
+    'tab bar',
+    'mobile menu',
+    'dock',
+    'floating nav',
+    'safe area',
+    'ios home indicator',
+    'نوار پایین',
+    'منوی پایین',
+    'ناوبری پایین',
+    'منوی موبایل',
+    'تب بار',
+  ],
   'navigation-menu': ['top nav', 'mega menu'],
   breadcrumb: ['trail', 'path'],
   field: ['form field', 'label', 'error message', 'validation', 'فرم'],
@@ -637,6 +654,7 @@ export function buildUiManifest(root) {
     const text = read(path)
     const entries = exportEntries(text)
     const details = additionDetails(root, path, text, name, entries)
+    const exports = exportListNames(text)
     components.push({
       name,
       kind: 'addition',
@@ -644,7 +662,7 @@ export function buildUiManifest(root) {
       category: 'Persian additions',
       description: details.description,
       importPath: `${pkg.name}/${name}`,
-      exports: exportListNames(text),
+      exports,
       ...imports(entries),
       variants: tvConfigs(text),
       dataSlots: dataSlots(text),
@@ -653,7 +671,7 @@ export function buildUiManifest(root) {
       additionalExports: details.additionalExports,
       examples: details.examples,
       compactExample: details.examples[0]?.replace(/^```\w*\n?|```$/g, ''),
-      baseUiNotes: [],
+      baseUiNotes: baseUiNotes(name, text, exports, details.examples[0]),
       ravandField: fieldLinks[name],
       stories: storiesFor(
         root,

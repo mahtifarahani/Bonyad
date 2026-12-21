@@ -20,10 +20,15 @@ export type MainLayoutErrorProps = ErrorComponentProps &
 export function MainLayoutError({
   brand,
   toolbar,
+  bottomNavigation,
   ...error
 }: MainLayoutErrorProps) {
   return (
-    <MainLayout brand={brand} toolbar={toolbar}>
+    <MainLayout
+      brand={brand}
+      toolbar={toolbar}
+      bottomNavigation={bottomNavigation}
+    >
       <ErrorPage {...error} />
     </MainLayout>
   )

@@ -1,5 +1,14 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
+import {
+  BottomNavigation,
+  BottomNavigationBadge,
+  BottomNavigationIcon,
+  BottomNavigationItem,
+  BottomNavigationLabel,
+  BottomNavigationList,
+} from '@bonyad/ui/bottom-navigation'
+import { Separator } from '@bonyad/ui/separator'
 import {
   Sidebar,
   SidebarContent,
@@ -14,17 +23,39 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@bonyad/ui/sidebar'
+import { IconDots } from '@tabler/icons-react'
 import { useHotkey } from '@tanstack/react-hotkeys'
 import { Link, Outlet, useMatchRoute } from '@tanstack/react-router'
+import { cn } from 'tailwind-variants'
 
 import { ravandHotkeys, useRavandStrings } from '../../app'
-import { useMenu, useRouteHotkeys } from '../../router'
+import { type MenuItem, useMenu, useRouteHotkeys } from '../../router'
+
+export interface MainLayoutBottomNavOptions {
+  /** Visual style of the mobile bottom navigation bar (default `'floating'`). */
+  variant?: 'floating' | 'docked'
+  /**
+   * Maximum slots shown in the mobile bar (default `5`). When more menu routes exist, the last
+   * slot becomes a "More" button that opens the sidebar sheet.
+   */
+  maxItems?: number
+  /** Show the "More" button when menu routes overflow `maxItems` (default `true`). */
+  showMore?: boolean
+  /** Controls when item labels are shown (default `'always'`). */
+  labelVisibility?: 'always' | 'active' | 'hidden'
+}
 
 export interface MainLayoutProps {
-  /** Shown at the top of the sidebar (logo or panel name). */
+  /** Shown at the top of the sidebar, and in the mobile header when the sidebar is collapsed into a sheet. */
   brand?: ReactNode
   /** Shown in the header after the sidebar toggle (search, user menu, …). */
   toolbar?: ReactNode
+  /**
+   * Opt-in mobile bottom navigation (`< md`), built from `useMenu()` with
+   * `@bonyad/ui/bottom-navigation` and Apple safe-area spacing. Pass `true` for defaults
+   * (`floating`), or an options object.
+   */
+  bottomNavigation?: boolean | MainLayoutBottomNavOptions
   /** Replaces the default `<Outlet />`. */
   children?: ReactNode
 }
@@ -32,20 +63,41 @@ export interface MainLayoutProps {
 /**
  * The panel shell, built from shadcn's sidebar parts: a `Sidebar` with the routes that have
  * `staticData.menu` (a `Sheet` on mobile), and a `SidebarInset` with a header and the page. The
- * sidebar opens on the inline start (the right side in RTL), `Sidebar`'s default. Use it as the
- * component of the protected layout route. It registers the panel's shortcuts: `Mod+B` toggles
- * the sidebar, and each route's `staticData.hotkey` opens it (`useRouteHotkeys`).
+ * sidebar opens on the inline start (the right side in RTL), `Sidebar`'s default. Pass
+ * `bottomNavigation` to enable an animated mobile bottom navigation bar (`< md`) with Apple
+ * safe-area support. Use it as the component of the protected layout route. It registers the
+ * panel's shortcuts: `Mod+B` toggles the sidebar, and each route's `staticData.hotkey` opens it
+ * (`useRouteHotkeys`).
  *
  * @example
  * export const Route = createFileRoute('/(app)')({
  *   beforeLoad: guard(),
- *   component: () => <MainLayout brand={<Logo />} />,
+ *   component: () => <MainLayout brand={<Logo />} bottomNavigation />,
  * })
  */
-export function MainLayout({ brand, toolbar, children }: MainLayoutProps) {
+export function MainLayout({
+  brand,
+  toolbar,
+  bottomNavigation,
+  children,
+}: MainLayoutProps) {
   const menu = useMenu()
   const matchRoute = useMatchRoute()
   const t = useRavandStrings()
+  const bottomNavOptions: MainLayoutBottomNavOptions | undefined =
+    bottomNavigation === true
+      ? {}
+      : bottomNavigation
+        ? bottomNavigation
+        : undefined
+  const bottomNavVariant = bottomNavOptions?.variant ?? 'floating'
+  const showBottomNav = Boolean(bottomNavOptions && menu.length > 0)
+  const insetStyle = showBottomNav
+    ? ({
+        '--ravand-bottom-nav-offset':
+          bottomNavVariant === 'floating' ? '5.25rem' : '4.5rem',
+      } as CSSProperties)
+    : undefined
 
   return (
     <SidebarProvider className="h-dvh overflow-hidden">
@@ -75,18 +127,128 @@ export function MainLayout({ brand, toolbar, children }: MainLayoutProps) {
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
-      <SidebarInset className="min-h-0 overflow-hidden">
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
-          <SidebarTrigger />
-          {toolbar}
+      <SidebarInset className="min-h-0 overflow-hidden" style={insetStyle}>
+        <header
+          data-slot="main-header"
+          className="flex h-14 min-w-0 shrink-0 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur-sm md:px-4"
+        >
+          <div className="flex min-w-0 shrink-0 items-center gap-2">
+            <SidebarTrigger className="shrink-0" />
+            {brand && (
+              <div
+                data-slot="main-header-brand"
+                className="flex max-w-44 min-w-0 items-center overflow-hidden md:hidden [&>*]:min-w-0"
+              >
+                {brand}
+              </div>
+            )}
+          </div>
+          {toolbar && (
+            <>
+              <Separator
+                orientation="vertical"
+                className="hidden h-4 data-vertical:self-center md:block"
+              />
+              <div
+                data-slot="main-header-toolbar"
+                className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2"
+              >
+                {toolbar}
+              </div>
+            </>
+          )}
         </header>
         {/* SidebarInset is the page's <main>. Scrolling here keeps the scrollbar on the inline-end
             edge (left in RTL Persian, right in LTR English) so it never shifts the sidebar. */}
-        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto p-4 [scrollbar-gutter:stable] md:p-6">
+        <div
+          className={cn(
+            'min-h-0 min-w-0 flex-1 overflow-y-auto p-4 [scrollbar-gutter:stable] md:p-6',
+            showBottomNav &&
+              bottomNavVariant === 'floating' &&
+              'max-md:pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))]',
+          )}
+        >
           {children ?? <Outlet />}
         </div>
+        {showBottomNav && bottomNavOptions && (
+          <MainLayoutMobileNav menu={menu} options={bottomNavOptions} />
+        )}
       </SidebarInset>
     </SidebarProvider>
+  )
+}
+
+/** Mobile bottom navigation bar wired to `useMenu()` and the mobile sidebar sheet. */
+function MainLayoutMobileNav({
+  menu,
+  options,
+}: {
+  menu: MenuItem[]
+  options: MainLayoutBottomNavOptions
+}) {
+  const matchRoute = useMatchRoute()
+  const t = useRavandStrings()
+  const { openMobile, setOpenMobile } = useSidebar()
+
+  const variant = options.variant ?? 'floating'
+  const maxItems = Math.max(2, options.maxItems ?? 5)
+  const showMore = options.showMore ?? true
+  const hasExplicitBottom = menu.some((item) => item.bottom === true)
+  const candidates = hasExplicitBottom
+    ? menu.filter((item) => item.bottom === true)
+    : menu.filter((item) => item.bottom !== false)
+
+  const hasOverflow =
+    candidates.length > maxItems || candidates.length < menu.length
+  const needsMoreButton = showMore && hasOverflow
+  const visibleItems = candidates.slice(
+    0,
+    needsMoreButton ? Math.max(1, maxItems - 1) : maxItems,
+  )
+  const visiblePaths = new Set(visibleItems.map((item) => item.to))
+  const hasActiveOverflow = menu.some(
+    (item) =>
+      !visiblePaths.has(item.to) && !!matchRoute({ to: item.to, fuzzy: true }),
+  )
+
+  return (
+    <BottomNavigation
+      mobileOnly
+      variant={variant}
+      position={variant === 'floating' ? 'fixed' : 'static'}
+      labelVisibility={options.labelVisibility ?? 'always'}
+      aria-label={t.bottomNavigation}
+      className={variant === 'docked' ? 'shrink-0' : undefined}
+    >
+      <BottomNavigationList>
+        {visibleItems.map(({ to, title, icon: Icon }) => (
+          <BottomNavigationItem
+            key={to}
+            isActive={!!matchRoute({ to, fuzzy: true })}
+            render={<Link to={to} />}
+          >
+            {Icon && (
+              <BottomNavigationIcon>
+                <Icon />
+              </BottomNavigationIcon>
+            )}
+            <BottomNavigationLabel>{title}</BottomNavigationLabel>
+          </BottomNavigationItem>
+        ))}
+        {needsMoreButton && (
+          <BottomNavigationItem
+            aria-expanded={openMobile}
+            onClick={() => setOpenMobile(true)}
+          >
+            <BottomNavigationIcon>
+              <IconDots />
+              {hasActiveOverflow && <BottomNavigationBadge variant="dot" />}
+            </BottomNavigationIcon>
+            <BottomNavigationLabel>{t.moreMenu}</BottomNavigationLabel>
+          </BottomNavigationItem>
+        )}
+      </BottomNavigationList>
+    </BottomNavigation>
   )
 }
 

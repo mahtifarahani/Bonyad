@@ -9,6 +9,8 @@ export interface MenuItem {
   icon?: RouteIcon
   /** The route's `staticData.hotkey`. */
   hotkey?: Hotkey
+  /** From `staticData.menu.bottom`: include or exclude in `MainLayout`'s mobile bottom navigation. */
+  bottom?: boolean
 }
 
 /**
@@ -40,5 +42,6 @@ export function useMenu(): MenuItem[] {
       title: route.options.staticData?.title ?? route.fullPath,
       icon: route.options.staticData?.icon,
       hotkey: route.options.staticData?.hotkey,
+      bottom: route.options.staticData?.menu?.bottom,
     }))
 }

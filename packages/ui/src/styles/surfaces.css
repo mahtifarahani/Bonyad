@@ -36,11 +36,31 @@
       [data-slot='hover-card-content'],
       [data-slot='menubar-content'],
       [data-slot='menubar-sub-content'],
-      [data-slot='navigation-menu-content']
+      [data-slot='navigation-menu-content'],
+      [data-slot='bottom-navigation-surface']
     ) {
       -webkit-backdrop-filter: blur(18px) saturate(160%);
       backdrop-filter: blur(18px) saturate(160%);
     }
+  }
+
+  /* Bottom navigation elevation: floating glass island vs anchored bottom bar. */
+  :where([data-slot='bottom-navigation-surface'][data-variant='floating']) {
+    --tw-shadow: var(--shadow-overlay);
+    box-shadow: var(--shadow-overlay);
+  }
+
+  :where([data-slot='bottom-navigation-surface'][data-variant='docked']) {
+    --tw-shadow:
+      0 -1px 3px 0 oklch(0.2 0.02 260 / 4%),
+      0 -8px 24px -12px oklch(0.2 0.02 260 / 10%);
+    box-shadow: var(--tw-shadow);
+  }
+
+  .dark :where([data-slot='bottom-navigation-surface'][data-variant='docked']) {
+    --tw-shadow:
+      inset 0 1px 0 0 oklch(1 0 0 / 6%), 0 -10px 28px -12px oklch(0 0 0 / 55%);
+    box-shadow: var(--tw-shadow);
   }
 
   /* Tooltip elevation. */
@@ -62,6 +82,10 @@
     line-height: 1;
     padding-top: 0.25rem;
     padding-bottom: 0.125rem;
+  }
+
+  :lang(fa) :where([data-slot='bottom-navigation-label']) {
+    padding-top: 0.0625rem;
   }
 
   .dark :where([data-slot='kbd']) {

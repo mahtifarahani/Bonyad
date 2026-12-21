@@ -35,8 +35,10 @@ const concepts = [
     ],
   },
   {
-    aliases: 'breadcrumb|menu|tab|منو|تب|مسیر راهنما',
+    aliases:
+      'breadcrumb|menu|tab|bottom nav|bottom navigation|mobile nav|mobile menu|نوار پایین|ناوبری پایین|منوی موبایل|منوی پایین|منو|تب|مسیر راهنما',
     targets: [
+      'MainLayout',
       'useBreadcrumbs',
       'useMenu',
       'TabLayout',

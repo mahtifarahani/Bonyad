@@ -22,7 +22,13 @@ export function PanelRoot() {
 export function PanelLayout() {
   useDemoLocale()
   useDemoRole()
-  return <MainLayout brand={<PanelBrand />} toolbar={<PanelToolbar />} />
+  return (
+    <MainLayout
+      brand={<PanelBrand />}
+      toolbar={<PanelToolbar />}
+      bottomNavigation
+    />
+  )
 }
 
 /** Protected layout error boundary rendered inside the shell with brand and toolbar intact. */
@@ -34,6 +40,7 @@ export function PanelLayoutError(props: ErrorComponentProps) {
       {...props}
       brand={<PanelBrand />}
       toolbar={<PanelToolbar />}
+      bottomNavigation
     />
   )
 }

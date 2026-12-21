@@ -12,7 +12,13 @@ import {
 import { render } from '@testing-library/react'
 
 import { RavandProvider } from '../app'
-import { MainLayout, MainLayoutError, PageLayout, TabLayout } from '../layouts'
+import {
+  MainLayout,
+  type MainLayoutBottomNavOptions,
+  MainLayoutError,
+  PageLayout,
+  TabLayout,
+} from '../layouts'
 import { guard, type RavandAuth, type RavandRouterContext } from '../router'
 
 /**
@@ -23,7 +29,15 @@ import { guard, type RavandAuth, type RavandRouterContext } from '../router'
 export function renderApp(
   url: string,
   granted = ['orders.read'],
-  { dir, toolbar }: { dir?: 'rtl' | 'ltr'; toolbar?: ReactNode } = {},
+  {
+    dir,
+    toolbar,
+    bottomNavigation,
+  }: {
+    dir?: 'rtl' | 'ltr'
+    toolbar?: ReactNode
+    bottomNavigation?: boolean | MainLayoutBottomNavOptions
+  } = {},
 ) {
   const auth: RavandAuth = {
     isAuthenticated: () => true,
@@ -44,8 +58,20 @@ export function renderApp(
     getParentRoute: () => root,
     id: 'app',
     beforeLoad: guard(),
-    component: () => <MainLayout brand="پنل" toolbar={toolbar} />,
-    errorComponent: (props) => <MainLayoutError {...props} brand="پنل" />,
+    component: () => (
+      <MainLayout
+        brand="پنل"
+        toolbar={toolbar}
+        bottomNavigation={bottomNavigation}
+      />
+    ),
+    errorComponent: (props) => (
+      <MainLayoutError
+        {...props}
+        brand="پنل"
+        bottomNavigation={bottomNavigation}
+      />
+    ),
   })
   const orders = createRoute({
     getParentRoute: () => app,

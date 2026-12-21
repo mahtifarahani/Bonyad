@@ -71,3 +71,22 @@ test('NumberInput: arrow keys step within min and max; a typed value is clamped 
   await expect(input).toHaveValue('10')
   await expect(page.getByText('مقدار: 10')).toBeVisible()
 })
+
+test('BottomNavigation: glides its sliding indicator to the newly selected tab in RTL', async ({
+  page,
+}) => {
+  await openStory(page, 'bonyad-bottom-navigation--floating', 'light')
+  const indicator = page.locator('[data-slot="bottom-navigation-indicator"]')
+  await expect(indicator).toBeVisible()
+  const beforeX = await indicator.evaluate((el) =>
+    getComputedStyle(el).getPropertyValue('--nav-indicator-x').trim(),
+  )
+
+  const customers = page.getByRole('button', { name: 'مشتری‌ها' })
+  await customers.click()
+  await expect(customers).toHaveAttribute('aria-current', 'page')
+  const afterX = await indicator.evaluate((el) =>
+    getComputedStyle(el).getPropertyValue('--nav-indicator-x').trim(),
+  )
+  expect(afterX).not.toBe(beforeX)
+})

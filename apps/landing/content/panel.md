@@ -216,10 +216,14 @@ const brand = <strong className="px-2 py-1 text-lg">روند</strong>
 
 export const Route = createFileRoute('/(app)')({
   beforeLoad: guard(),
-  component: () => <MainLayout brand={brand} />,
-  errorComponent: (props) => <MainLayoutError {...props} brand={brand} />,
+  component: () => <MainLayout brand={brand} bottomNavigation />,
+  errorComponent: (props) => (
+    <MainLayoutError {...props} brand={brand} bottomNavigation />
+  ),
 })
 ```
+
+Pass `bottomNavigation` (optional) on `MainLayout` and `MainLayoutError` to enable an animated mobile bottom navigation bar below `md` (`variant: 'floating' | 'docked'`, `maxItems`, `showMore`, `labelVisibility`) with Apple iOS safe-area support (`viewport-fit=cover`). Extra menu items move into a "More" button that opens the mobile sidebar sheet, and routes can opt in or out via `staticData.menu.bottom`.
 
 On every navigation under `/(app)`:
 

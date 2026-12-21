@@ -16,8 +16,10 @@
 - Colours: `primary` (electric blue) and `secondary` (a soft neutral surface) only. No
   success/warning tokens: Badge variants `default` | `secondary` | `destructive` | `outline`. No hex
   values or arbitrary colours.
-- Persian: `DatePicker`/`DateRangePicker` (Jalali, ISO values), `NumberInput`/`MoneyInput`,
-  `PasswordInput`, `FileDropzone`; show numbers/money/dates with `@bonyad/ui/lib/persian`.
+- Persian & mobile additions: `DatePicker`/`DateRangePicker` (Jalali, ISO values), `NumberInput`/`MoneyInput`,
+  `PasswordInput`, `FileDropzone`, `BottomNavigation` (`@bonyad/ui/bottom-navigation`, mobile bar with
+  `mobileOnly`, `floating`/`docked` variants, sliding active indicator, and Apple safe-area spacing);
+  show numbers/money/dates with `@bonyad/ui/lib/persian`.
 - Don't edit `node_modules/@bonyad/ui`. To change a component for this app, copy it with
   `npx shadcn@latest add <name>` and `@bonyad/ui/configs/components.json`.
 - Reference: `node_modules/@bonyad/ui/dist/llms.txt` (index), `dist/docs/<name>.md` (compact) and

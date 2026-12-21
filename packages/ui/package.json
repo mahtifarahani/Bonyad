@@ -322,6 +322,11 @@
       "types": "./dist/components/ui/tooltip.d.ts",
       "import": "./dist/components/ui/tooltip.js"
     },
+    "./bottom-navigation": {
+      "bonyad-source": "./src/components/bonyad/bottom-navigation.tsx",
+      "types": "./dist/components/bonyad/bottom-navigation.d.ts",
+      "import": "./dist/components/bonyad/bottom-navigation.js"
+    },
     "./chart": {
       "bonyad-source": "./src/components/bonyad/chart.tsx",
       "types": "./dist/components/bonyad/chart.d.ts",
@@ -608,6 +613,10 @@
       "./tooltip": {
         "types": "./dist/components/ui/tooltip.d.ts",
         "import": "./dist/components/ui/tooltip.js"
+      },
+      "./bottom-navigation": {
+        "types": "./dist/components/bonyad/bottom-navigation.d.ts",
+        "import": "./dist/components/bonyad/bottom-navigation.js"
       },
       "./chart": {
         "types": "./dist/components/bonyad/chart.d.ts",

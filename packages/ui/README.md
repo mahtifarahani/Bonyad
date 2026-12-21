@@ -134,6 +134,7 @@ Components shadcn/ui doesn't ship live right alongside the base primitives and f
 | `@bonyad/ui/money-input`       | Grouped `NumberInput` inside an `InputGroup` with currency addon (defaults to «تومان»)                                                             | `number \| null`              |
 | `@bonyad/ui/password-input`    | `InputGroup` with an accessible show/hide toggle (`aria-pressed`)                                                                                  | `string`                      |
 | `@bonyad/ui/file-dropzone`     | Drag-and-drop area + file picker + `Item` preview list                                                                                             | `File[]`                      |
+| `@bonyad/ui/bottom-navigation` | Mobile bottom navigation bar (`floating` & `docked`, sliding pill indicator, spring icon lift, `mobileOnly`, and Apple iOS safe-area insets)       | Composable (`render` prop)    |
 
 All additions:
 

@@ -61,6 +61,10 @@ export interface RavandStrings {
   // Layouts
   /** `MainLayout`'s sidebar landmark. */
   mainMenu: string
+  /** `MainLayout`'s mobile bottom navigation landmark. */
+  bottomNavigation: string
+  /** Overflow button in `MainLayout`'s mobile bottom navigation that opens the sidebar sheet. */
+  moreMenu: string
   /** `TabLayout`'s tab list. */
   pageSections: string
 
@@ -200,6 +204,8 @@ export const faRavandStrings: RavandStrings = {
   pageLoading: 'در حال بارگذاری صفحه',
 
   mainMenu: 'منوی اصلی',
+  bottomNavigation: 'ناوبری موبایل',
+  moreMenu: 'بیشتر',
   pageSections: 'بخش‌های صفحه',
 
   emptyList: 'موردی وجود ندارد',
@@ -319,6 +325,8 @@ export const enRavandStrings: RavandStrings = {
   pageLoading: 'Loading page',
 
   mainMenu: 'Main menu',
+  bottomNavigation: 'Mobile navigation',
+  moreMenu: 'More',
   pageSections: 'Page sections',
 
   emptyList: 'Nothing here yet',

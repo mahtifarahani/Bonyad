@@ -72,6 +72,13 @@ export const additions: ComponentEntry[] = [
       'Empty-style drop area + Item list; drop, or pick with the button. Value: File[].',
     story: 'bonyad-file-dropzone--with-files',
   },
+  {
+    name: 'bottom-navigation',
+    kind: 'addition',
+    description:
+      'Animated mobile bottom navigation bar (floating & docked) with sliding active indicator, spring icon lift, RTL/LTR support, and Apple iOS safe-area insets.',
+    story: 'bonyad-bottom-navigation--floating',
+  },
 ]
 
 export const componentTitle = title

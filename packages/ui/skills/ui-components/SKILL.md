@@ -78,6 +78,7 @@ In a Ravand form, use `field.Input` etc. from `@bonyad/ravand/form` instead (the
 | an amount of money        | `MoneyInput` from `@bonyad/ui/money-input` (unit «تومان») | `number` or `null`           |
 | a password                | `PasswordInput` from `@bonyad/ui/password-input`          | `string`                     |
 | files                     | `FileDropzone` from `@bonyad/ui/file-dropzone`            | `File[]`                     |
+| mobile bottom bar         | `BottomNavigation` from `@bonyad/ui/bottom-navigation`    | Composable (`render` prop)   |
 
 They take `value` / `onValueChange` (PasswordInput: `value` / `onChange`) and pass `id`,
 `aria-invalid` and `disabled` to the focusable element. `NumberInput` and `MoneyInput` are

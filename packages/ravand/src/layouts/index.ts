@@ -3,7 +3,11 @@ export {
   CommandPalette,
   type CommandPaletteProps,
 } from './CommandPalette/CommandPalette'
-export { MainLayout, type MainLayoutProps } from './MainLayout/MainLayout'
+export {
+  MainLayout,
+  type MainLayoutBottomNavOptions,
+  type MainLayoutProps,
+} from './MainLayout/MainLayout'
 export {
   MainLayoutError,
   type MainLayoutErrorProps,

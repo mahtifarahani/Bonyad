@@ -58,6 +58,9 @@ describe('ui_find_component search', () => {
     ['empty state when no results', 'empty'],
     ['show password toggle', 'password-input'],
     ['side navigation menu', 'sidebar'],
+    ['mobile bottom navigation bar', 'bottom-navigation'],
+    ['نوار پایین موبایل', 'bottom-navigation'],
+    ['منوی پایین', 'bottom-navigation'],
   ])('%s → %s', (need, expected) => {
     expect(top(need)[0]).toBe(expected)
   })
