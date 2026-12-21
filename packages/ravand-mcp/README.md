@@ -1,5 +1,7 @@
 # @bonyad/ravand-mcp
 
+[Website](https://bonyad-landing.vercel.app) · [GitHub](https://github.com/mahtifarahani/Bonyad)
+
 A read-only [MCP](https://modelcontextprotocol.io) server and the `ravand` CLI for `@bonyad/ravand`.
 The recipes are real files from `apps/demo`, and the API comes from the package's TSDoc, so they
 can't drift from the code.

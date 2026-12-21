@@ -1,5 +1,7 @@
 # @bonyad/ui-mcp
 
+[Website](https://bonyad-landing.vercel.app) · [GitHub](https://github.com/mahtifarahani/Bonyad)
+
 A read-only [MCP](https://modelcontextprotocol.io) server for `@bonyad/ui`. It serves a snapshot of
 the package's own knowledge (built from its source, the shadcn examples and the Persian additions'
 TSDoc), so it works without the Bonyad repo on disk.
