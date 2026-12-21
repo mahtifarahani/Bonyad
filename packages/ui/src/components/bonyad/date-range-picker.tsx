@@ -11,7 +11,11 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { formatDate, parseISODate, toISODate } from '@/lib/persian'
+import {
+  formatDate as formatPersianDate,
+  parseISODate,
+  toISODate,
+} from '@/lib/persian'
 
 /** A date range as ISO dates (`yyyy-MM-dd`); `to` is missing until the second click. */
 type DateRangeValue = { from: string; to?: string }
@@ -36,6 +40,8 @@ type DateRangePickerProps = Omit<
   clearLabel?: string
   /** Text between the two dates on the trigger (default `' تا '`; e.g. `' – '` in English). */
   rangeSeparator?: string
+  /** Formats each date shown on the trigger (default: Persian Jalali `formatDate`). */
+  formatDate?: (date: Date) => string
   /** Extra props for the calendar, e.g. `disabled={{ after: new Date() }}`. */
   calendarProps?: Omit<
     React.ComponentProps<typeof JalaliCalendar>,
@@ -81,6 +87,7 @@ function DateRangePicker({
   clearable = false,
   clearLabel = 'پاک کردن',
   rangeSeparator = ' تا ',
+  formatDate = formatPersianDate,
   calendarProps,
   className,
   disabled,

@@ -130,15 +130,13 @@ export function DataTableCards({
 
   // Mirror DataTableColumnHeader: use `tableSearch.sort` when present, else sortable columns.
   const sortableColumns = search
-    ? search.sort
-        .map((id) => ({
-          id,
-          label: (() => {
-            const col = table.getColumn(id)
-            return col ? columnLabel(col) : id
-          })(),
-        }))
-        .filter((item) => item.label)
+    ? search.sort.map((id) => ({
+        id,
+        label: (() => {
+          const col = table.getColumn(id)
+          return col ? columnLabel(col) : id
+        })(),
+      }))
     : table
         .getAllLeafColumns()
         .filter(
@@ -343,7 +341,7 @@ export function DataTableCards({
                       {(slots.title || slots.subtitle) && (
                         <div className="min-w-0 flex-1">
                           {slots.title && (
-                            <div className="truncate text-[15px] leading-snug font-semibold">
+                            <div className="line-clamp-2 text-[15px] leading-snug font-semibold break-words">
                               <AppCell cell={slots.title}>
                                 {(c) => <c.FlexRender />}
                               </AppCell>

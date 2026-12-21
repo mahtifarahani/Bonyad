@@ -101,7 +101,7 @@ export function optionValue(filter: FilterDef, option: string | null) {
   return filter.kind === 'boolean' ? option === 'true' : option
 }
 
-/** Local text that follows the URL value and reports it after a pause. */
+/** Local text that follows the URL value and reports it after a pause (and on unmount if dirty). */
 function useDebouncedInput<T>(value: T, onValueChange: (value: T) => void) {
   const [draft, setDraft] = useState(value)
   const [seen, setSeen] = useState(value)
@@ -110,11 +110,15 @@ function useDebouncedInput<T>(value: T, onValueChange: (value: T) => void) {
     setDraft(value)
   }
   const report = useEffectEvent(onValueChange)
+  const flush = useEffectEvent(() => {
+    if (draft !== value) onValueChange(draft)
+  })
   useEffect(() => {
     if (draft === value) return
     const timer = setTimeout(() => report(draft), FILTER_DEBOUNCE_MS)
     return () => clearTimeout(timer)
   }, [draft, value])
+  useEffect(() => () => flush(), [])
   return [draft, setDraft] as const
 }
 
@@ -268,7 +272,6 @@ function MultiSelectFilter({
               filterTrigger({ active }),
               fullWidth && 'w-full justify-start',
             )}
-            aria-label={filter.label}
           />
         }
       >
@@ -314,7 +317,6 @@ function MultiSelectFilter({
                   <CommandItem
                     key={key}
                     value={label}
-                    data-checked={isSelected || undefined}
                     onSelect={() => toggle(key)}
                   >
                     <span
@@ -361,14 +363,23 @@ function DateRangeFilter({
 }: FilterControlProps) {
   const t = useRavandStrings()
   const range = parseDateRange(value as string | undefined) ?? null
+  const rangeText = range
+    ? t.dateRangeLabel(
+        t.formatDate(range.from),
+        range.to ? t.formatDate(range.to) : undefined,
+      )
+    : null
   return (
     <DateRangePicker
       id={id}
-      aria-label={filter.label}
+      aria-label={
+        rangeText ? t.filterValue(filter.label, rangeText) : filter.label
+      }
       placeholder={filter.placeholder ?? filter.label}
       clearable
       clearLabel={t.clear}
       rangeSeparator={t.dateRangeSeparator}
+      formatDate={t.formatDate}
       className={cn(
         filterTrigger({ active: range !== null }),
         fullWidth ? 'w-full' : 'w-auto',

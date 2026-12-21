@@ -195,6 +195,7 @@ test.describe('mobile card mode and filter drawer', () => {
     await page.getByRole('button', { name: 'فیلترها' }).click()
     const drawer = page.getByRole('dialog', { name: 'فیلترها' })
     await expect(drawer).toBeVisible()
+    await expectNoAxeViolations(page)
     await drawer.getByRole('checkbox', { name: 'پرداخت‌شده' }).click()
     await expect.poll(() => search(page).status).toBe('["paid"]')
     await drawer.getByRole('button', { name: /^نمایش/ }).click()

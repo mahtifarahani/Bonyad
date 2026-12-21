@@ -75,7 +75,7 @@ export function DataTableToolbar({
       search?.pagination === 'offset' ? table.options.rowCount : undefined
     return (
       <div data-slot="data-table-toolbar" className="flex flex-col gap-2.5">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {primary && (
             <div className="min-w-0 flex-1">
               <FilterControl
@@ -85,7 +85,7 @@ export function DataTableToolbar({
               />
             </div>
           )}
-          {search && (children || secondary.length > 0) && (
+          {search && (children || secondary.length > 0) ? (
             <FilterDrawer
               search={search}
               filters={secondary}
@@ -98,6 +98,8 @@ export function DataTableToolbar({
             >
               {children}
             </FilterDrawer>
+          ) : (
+            !search && children?.(bind)
           )}
           <div className={cn('flex items-center gap-2', !primary && 'ms-auto')}>
             {end}

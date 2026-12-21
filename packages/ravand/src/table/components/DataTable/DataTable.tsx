@@ -81,7 +81,7 @@ const ACTIONS_COLUMN = 'actions'
 // Opaque so scrolled cells pass under it; matches the card surface, row hover (40% muted) and
 // selection (6% primary), with the inner divider flipped for RTL.
 const stickyCellClass =
-  'sticky end-0 bg-card shadow-[inset_1px_0_0_var(--border)] rtl:shadow-[inset_-1px_0_0_var(--border)] [tr:hover>&]:bg-[color-mix(in_oklch,var(--muted)_40%,var(--card))] [tr[data-state=selected]>&]:bg-[color-mix(in_oklch,var(--primary)_6%,var(--card))]'
+  'sticky end-0 bg-card shadow-[inset_1px_0_0_var(--border)] rtl:shadow-[inset_-1px_0_0_var(--border)] transition-colors [tr:hover>&]:bg-[color-mix(in_oklch,var(--muted)_40%,var(--card))] [tr:has([aria-expanded=true])>&]:bg-[color-mix(in_oklch,var(--muted)_40%,var(--card))] [tr[data-state=selected]>&]:bg-[color-mix(in_oklch,var(--primary)_6%,var(--card))]'
 const stickyHeadClass =
   'sticky end-0 bg-[color-mix(in_oklch,var(--muted)_50%,var(--card))] shadow-[inset_1px_0_0_var(--border)] rtl:shadow-[inset_-1px_0_0_var(--border)]'
 

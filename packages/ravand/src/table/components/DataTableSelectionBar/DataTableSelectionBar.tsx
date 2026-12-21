@@ -34,7 +34,7 @@ export function DataTableSelectionBar<TData extends RowData>({
     <section
       data-slot="data-table-selection-bar"
       aria-label={t.bulkActions}
-      className="flex flex-wrap items-center gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3.5 py-2.5 text-sm shadow-xs dark:bg-primary/10 max-md:sticky max-md:bottom-3 max-md:z-20 max-md:bg-popover max-md:shadow-lg"
+      className="flex flex-wrap items-center gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3.5 py-2.5 text-sm shadow-xs dark:bg-primary/10 max-md:fixed max-md:inset-x-3 max-md:bottom-[max(0.75rem,env(safe-area-inset-bottom))] max-md:z-40 max-md:bg-popover max-md:shadow-lg max-md:ring-1 max-md:ring-border"
     >
       <output className="font-medium">{t.rowsSelected(rows.length)}</output>
       <Button variant="ghost" size="sm" onClick={clear}>
