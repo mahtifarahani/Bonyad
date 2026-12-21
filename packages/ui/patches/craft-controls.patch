@@ -1,0 +1,141 @@
+Why: shadcn's base-vega controls are small and low-contrast (an 18px switch, a
+16px checkbox with an --input border, a 20px badge). Bonyad's controls are
+tactile: a 24×44 switch with a white elevated thumb on --control-track, 18px
+checkboxes and radios with a 3:1 --control-border-strong edge, a 2px-bordered
+slider thumb, an 8px progress track, 24px pill badges with soft tinted variants,
+and tabs whose list is a 40px inset capsule and whose line variant uses a primary
+bar. Remove when the theme can express these through tokens alone.
+
+--- a/packages/ui/src/components/ui/switch.tsx
++++ b/packages/ui/src/components/ui/switch.tsx
+@@ -13,14 +13,14 @@ function Switch({
+       data-slot="switch"
+       data-size={size}
+       className={cn(
+-        "peer group/switch relative inline-flex shrink-0 items-center rounded-full border border-transparent shadow-xs transition-all outline-none group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:ring-0 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-input dark:data-unchecked:bg-input/80 data-disabled:cursor-not-allowed data-disabled:opacity-50",
++        "peer group/switch relative inline-flex shrink-0 items-center rounded-full border-2 border-transparent shadow-xs transition-all outline-none group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:ring-0 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=default]:h-6 data-[size=default]:w-11 data-[size=sm]:h-5 data-[size=sm]:w-9 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-(--control-track) data-disabled:cursor-not-allowed data-disabled:opacity-50",
+         className
+       )}
+       {...props}
+     >
+       <SwitchPrimitive.Thumb
+         data-slot="switch-thumb"
+-        className="pointer-events-none block rounded-full bg-background ring-0 transition-transform group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)] rtl:group-data-[size=default]/switch:data-checked:-translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] rtl:group-data-[size=sm]/switch:data-checked:-translate-x-[calc(100%-2px)] dark:data-checked:bg-primary-foreground group-data-[size=default]/switch:data-unchecked:translate-x-0 rtl:group-data-[size=default]/switch:data-unchecked:-translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0 rtl:group-data-[size=sm]/switch:data-unchecked:-translate-x-0 dark:data-unchecked:bg-foreground"
++        className="pointer-events-none block rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 group-data-[size=default]/switch:size-5 group-data-[size=sm]/switch:size-4 group-data-[size=default]/switch:data-checked:translate-x-full rtl:group-data-[size=default]/switch:data-checked:-translate-x-full group-data-[size=sm]/switch:data-checked:translate-x-full rtl:group-data-[size=sm]/switch:data-checked:-translate-x-full group-data-[size=default]/switch:data-unchecked:translate-x-0 rtl:group-data-[size=default]/switch:data-unchecked:-translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0 rtl:group-data-[size=sm]/switch:data-unchecked:-translate-x-0"
+       />
+     </SwitchPrimitive.Root>
+   )
+--- a/packages/ui/src/components/ui/checkbox.tsx
++++ b/packages/ui/src/components/ui/checkbox.tsx
+@@ -9,7 +9,7 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
+     <CheckboxPrimitive.Root
+       data-slot="checkbox"
+       className={cn(
+-        "peer relative flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input shadow-xs transition-shadow outline-none group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary dark:data-checked:bg-primary",
++        "peer relative flex size-4.5 shrink-0 items-center justify-center rounded-[6px] border border-(--control-border-strong) bg-(--field-surface) shadow-xs transition-[background-color,border-color,box-shadow] outline-none group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-(--control-border-strong) after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary dark:data-checked:bg-primary",
+         className
+       )}
+       {...props}
+--- a/packages/ui/src/components/ui/radio-group.tsx
++++ b/packages/ui/src/components/ui/radio-group.tsx
+@@ -17,7 +17,7 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
+     <RadioPrimitive.Root
+       data-slot="radio-group-item"
+       className={cn(
+-        "group/radio-group-item peer relative flex aspect-square size-4 shrink-0 rounded-full border border-input outline-none group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary dark:data-checked:bg-primary",
++        "group/radio-group-item peer relative flex aspect-square size-4.5 shrink-0 rounded-full border border-(--control-border-strong) bg-(--field-surface) shadow-xs transition-[background-color,border-color,box-shadow] outline-none group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-(--control-border-strong) after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary dark:data-checked:bg-primary",
+         className
+       )}
+       {...props}
+--- a/packages/ui/src/components/ui/slider.tsx
++++ b/packages/ui/src/components/ui/slider.tsx
+@@ -29,7 +29,7 @@ function Slider({
+       <SliderPrimitive.Control className="relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col">
+         <SliderPrimitive.Track
+           data-slot="slider-track"
+-          className="relative grow overflow-hidden rounded-full bg-muted select-none data-horizontal:h-1.5 data-horizontal:w-full data-vertical:h-full data-vertical:w-1.5"
++          className="relative grow overflow-hidden rounded-full bg-foreground/10 select-none data-horizontal:h-1.5 data-horizontal:w-full data-vertical:h-full data-vertical:w-1.5"
+         >
+           <SliderPrimitive.Indicator
+             data-slot="slider-range"
+@@ -40,7 +40,7 @@ function Slider({
+           <SliderPrimitive.Thumb
+             data-slot="slider-thumb"
+             key={index}
+-            className="block size-4 shrink-0 rounded-full border border-primary bg-white shadow-sm ring-ring/50 transition-[color,box-shadow] select-none hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
++            className="block size-4.5 shrink-0 rounded-full border-2 border-primary bg-white shadow-sm ring-ring/25 transition-[color,box-shadow] select-none hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
+           />
+         ))}
+       </SliderPrimitive.Control>
+--- a/packages/ui/src/components/ui/progress.tsx
++++ b/packages/ui/src/components/ui/progress.tsx
+@@ -28,7 +28,7 @@ function ProgressTrack({ className, ...props }: ProgressPrimitive.Track.Props) {
+   return (
+     <ProgressPrimitive.Track
+       className={cn(
+-        "relative flex h-1.5 w-full items-center overflow-x-hidden rounded-full bg-muted",
++        "relative flex h-2 w-full items-center overflow-x-hidden rounded-full bg-foreground/8",
+         className
+       )}
+       data-slot="progress-track"
+@@ -44,7 +44,7 @@ function ProgressIndicator({
+   return (
+     <ProgressPrimitive.Indicator
+       data-slot="progress-indicator"
+-      className={cn("h-full bg-primary transition-all", className)}
++      className={cn("h-full rounded-full bg-primary transition-all", className)}
+       {...props}
+     />
+   )
+--- a/packages/ui/src/components/ui/badge.tsx
++++ b/packages/ui/src/components/ui/badge.tsx
+@@ -3,16 +3,16 @@ import { useRender } from "@base-ui/react/use-render"
+ import { cn, tv, type VariantProps } from "tailwind-variants"
+ 
+ const badgeVariants = tv({
+-  base: "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!",
++  base: "group/badge inline-flex h-6 w-fit shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full border border-transparent px-2.5 py-0.5 text-xs font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!",
+     variants: {
+       variant: {
+         default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
+         secondary:
+-          "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
++          "border-border/60 bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
+         destructive:
+-          "bg-destructive/10 text-destructive focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20",
++          "border-destructive/15 bg-destructive/8 text-destructive focus-visible:ring-destructive/20 dark:border-destructive/20 dark:bg-destructive/14 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20",
+         outline:
+-          "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
++          "border-border bg-card text-foreground [a]:hover:bg-accent",
+         ghost:
+           "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
+         link: "text-primary underline-offset-4 hover:underline",
+--- a/packages/ui/src/components/ui/tabs.tsx
++++ b/packages/ui/src/components/ui/tabs.tsx
+@@ -20,10 +20,10 @@ function Tabs({
+ }
+ 
+ const tabsListVariants = tv({
+-  base: "group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-horizontal/tabs:h-9 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none",
++  base: "group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-1 text-muted-foreground group-data-horizontal/tabs:h-10 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none",
+     variants: {
+       variant: {
+-        default: "bg-muted",
++        default: "bg-muted ring-1 ring-border/60 ring-inset",
+         line: "gap-1 bg-transparent",
+       },
+     },
+@@ -53,10 +53,10 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
+     <TabsPrimitive.Tab
+       data-slot="tabs-trigger"
+       className={cn(
+-        "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
++        "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-3 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+         "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent",
+-        "data-active:bg-background data-active:text-foreground dark:data-active:border-input dark:data-active:bg-input/30 dark:data-active:text-foreground",
+-        "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-[-5px] group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-end-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
++        "data-active:bg-card data-active:text-foreground dark:data-active:border-border dark:data-active:bg-accent dark:data-active:text-foreground",
++        "after:absolute after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-[-5px] group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-end-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
+         className
+       )}
+       {...props}

@@ -1,0 +1,8 @@
+// @bonyad/ravand/layouts — panel shell and page chrome, driven by route staticData.
+export { MainLayout, type MainLayoutProps } from './MainLayout/MainLayout'
+export {
+  MainLayoutError,
+  type MainLayoutErrorProps,
+} from './MainLayoutError/MainLayoutError'
+export { PageLayout, type PageLayoutProps } from './PageLayout/PageLayout'
+export { TabLayout, type TabLayoutProps } from './TabLayout/TabLayout'

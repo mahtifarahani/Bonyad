@@ -1,0 +1,94 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "tui",
+  "tasks": {
+    "build": {
+      "outputs": ["dist/**", "storybook-static/**"],
+      "dependsOn": ["^build"]
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "outputs": ["junit*.xml"]
+    },
+    "check-types": {
+      "dependsOn": ["^build"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "@bonyad/ui#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tooling/knowledge/**",
+        "$TURBO_ROOT$/apps/storybook/src/examples/**",
+        "$TURBO_ROOT$/apps/storybook/src/stories/bonyad/**"
+      ]
+    },
+    "@bonyad/ravand#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tooling/knowledge/**",
+        "$TURBO_ROOT$/apps/demo/src/**",
+        "$TURBO_ROOT$/apps/demo/recipes.json",
+        "$TURBO_ROOT$/docs/ravand-guidelines.md"
+      ]
+    },
+    "@bonyad/ui-mcp#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "data/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tooling/knowledge/**",
+        "$TURBO_ROOT$/packages/ui/**",
+        "!$TURBO_ROOT$/packages/ui/dist/**",
+        "$TURBO_ROOT$/apps/storybook/src/examples/**",
+        "$TURBO_ROOT$/apps/storybook/src/stories/bonyad/**"
+      ]
+    },
+    "@bonyad/ui-mcp#test": {
+      "dependsOn": ["^build"],
+      "outputs": ["data/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tooling/knowledge/**",
+        "$TURBO_ROOT$/packages/ui/**",
+        "!$TURBO_ROOT$/packages/ui/dist/**",
+        "$TURBO_ROOT$/apps/storybook/src/examples/**",
+        "$TURBO_ROOT$/apps/storybook/src/stories/bonyad/**"
+      ]
+    },
+    "@bonyad/ravand-mcp#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "data/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tooling/knowledge/**",
+        "$TURBO_ROOT$/packages/ravand/src/**",
+        "$TURBO_ROOT$/packages/ravand/package.json",
+        "$TURBO_ROOT$/packages/ravand/README.md",
+        "$TURBO_ROOT$/apps/demo/src/**",
+        "$TURBO_ROOT$/apps/demo/recipes.json",
+        "$TURBO_ROOT$/docs/ravand-guidelines.md"
+      ]
+    },
+    "@bonyad/ravand-mcp#test": {
+      "dependsOn": ["^build"],
+      "outputs": ["data/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tooling/knowledge/**",
+        "$TURBO_ROOT$/packages/ravand/src/**",
+        "$TURBO_ROOT$/packages/ravand/package.json",
+        "$TURBO_ROOT$/packages/ravand/README.md",
+        "$TURBO_ROOT$/apps/demo/src/**",
+        "$TURBO_ROOT$/apps/demo/recipes.json",
+        "$TURBO_ROOT$/docs/ravand-guidelines.md"
+      ]
+    }
+  }
+}

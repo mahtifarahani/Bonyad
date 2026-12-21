@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+# Conventional Commits drive semantic-release versioning.
+pnpm exec commitlint --edit "$1"

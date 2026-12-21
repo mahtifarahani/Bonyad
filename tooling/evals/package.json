@@ -1,0 +1,16 @@
+{
+  "name": "@bonyad/evals",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Frozen tasks and a grader (tsc, ravand check, ui doctor, assertions) for agents building with @bonyad/ui and @bonyad/ravand.",
+  "type": "module",
+  "scripts": {
+    "baseline": "node run.mjs --reference",
+    "sanity": "node run.mjs --start",
+    "eval": "node run.mjs"
+  },
+  "devDependencies": {
+    "@bonyad/ravand-mcp": "workspace:*",
+    "@bonyad/ui-mcp": "workspace:*"
+  }
+}

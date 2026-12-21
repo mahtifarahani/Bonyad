@@ -1,0 +1,68 @@
+import type { QueryClient } from '@tanstack/react-query'
+import type { ComponentType } from 'react'
+
+/**
+ * Register the app's permission names so every `permission` is checked by the compiler.
+ *
+ * @example
+ * declare module '@bonyad/ravand/router' {
+ *   interface Register {
+ *     permission: 'orders.read' | 'orders.write'
+ *   }
+ * }
+ */
+// oxlint-disable-next-line typescript/no-empty-object-type -- filled by module augmentation
+export interface Register {}
+
+/** The app's permission union (from `Register`), or `string` when none is registered. */
+export type Permission = Register extends { permission: infer P extends string }
+  ? P
+  : string
+
+/**
+ * App-owned auth state. Ravand stores no tokens: `guard()`, `useCan()` and `useMenu()` only call
+ * these functions.
+ */
+export interface RavandAuth {
+  /** Called before every navigation inside the guarded layout. */
+  isAuthenticated: () => boolean
+  /** Permission check used by `guard()`, `useCan()`, the menu and tabs. */
+  can: (permission: Permission) => boolean
+  /** Where `guard()` sends signed-out users (with `?redirect=`). */
+  loginPath: string
+}
+
+/**
+ * The router context Ravand expects:
+ * `createRouter({ routeTree, context: { queryClient, auth } })` and
+ * `createRootRouteWithContext<RavandRouterContext>()`.
+ */
+export interface RavandRouterContext {
+  queryClient: QueryClient
+  auth: RavandAuth
+}
+
+/** A menu/tab icon: a Tabler icon component (`IconPackage`) or anything with the same props. */
+export type RouteIcon = ComponentType<{
+  className?: string
+  size?: number | string
+  stroke?: number | string
+}>
+
+declare module '@tanstack/react-router' {
+  interface StaticDataRouteOption {
+    /** The page title: menu label, breadcrumb, tab label and document title. */
+    title?: string
+    /** Menu icon. */
+    icon?: RouteIcon
+    /**
+     * Permission needed to open this route (and every route below it). `guard()` enforces it;
+     * menus and tabs hide routes the user cannot open.
+     */
+    permission?: Permission
+    /** Show this route in the sidebar. Nesting follows the route tree. */
+    menu?: { order?: number }
+    /** Show this route as a tab of its parent's `TabLayout`. */
+    tab?: { order?: number; badge?: ComponentType }
+  }
+}

@@ -1,0 +1,72 @@
+Why: Embla scrolls left to right unless told `direction: "rtl"`, so in RTL the
+slides ran backwards. The carousel now passes the reading direction from
+DirectionProvider (opts.direction still wins), the arrow keys follow the screen
+in a horizontal RTL carousel, and the prev/next chevrons are mirrored in RTL
+only when horizontal (a vertical carousel rotates its buttons instead).
+Remove when shadcn's carousel reads the direction itself.
+
+--- a/packages/ui/src/components/ui/carousel.tsx
++++ b/packages/ui/src/components/ui/carousel.tsx
+@@ -7,6 +7,7 @@
+ } from "embla-carousel-react"
+ 
+ import { Button } from "@/components/ui/button"
++import { useDirection } from "@/components/ui/direction"
+ import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react"
+ import { UiStringsContext } from "@/lib/ui-strings"
+ 
+@@ -52,8 +53,11 @@
+   children,
+   ...props
+ }: React.ComponentProps<"div"> & CarouselProps) {
++  // Embla scrolls right to left when told; the arrow keys follow the screen.
++  const direction = useDirection()
+   const [carouselRef, api] = useEmblaCarousel(
+     {
++      direction,
+       ...opts,
+       axis: orientation === "horizontal" ? "x" : "y",
+     },
+@@ -78,15 +82,17 @@
+ 
+   const handleKeyDown = React.useCallback(
+     (event: React.KeyboardEvent<HTMLDivElement>) => {
+-      if (event.key === "ArrowLeft") {
++      const reversed =
++        orientation === "horizontal" && (opts?.direction ?? direction) === "rtl"
++      if (event.key === (reversed ? "ArrowRight" : "ArrowLeft")) {
+         event.preventDefault()
+         scrollPrev()
+-      } else if (event.key === "ArrowRight") {
++      } else if (event.key === (reversed ? "ArrowLeft" : "ArrowRight")) {
+         event.preventDefault()
+         scrollNext()
+       }
+     },
+-    [scrollPrev, scrollNext]
++    [scrollPrev, scrollNext, orientation, opts?.direction, direction]
+   )
+ 
+   React.useEffect(() => {
+@@ -196,7 +202,9 @@
+       onClick={scrollPrev}
+       {...props}
+     >
+-      <IconChevronLeft className="rtl:rotate-180" />
++      <IconChevronLeft
++        className={orientation === "horizontal" ? "rtl:rotate-180" : undefined}
++      />
+       <span className="sr-only">{React.use(UiStringsContext)["Previous slide"]}</span>
+     </Button>
+   )
+@@ -226,7 +234,9 @@
+       onClick={scrollNext}
+       {...props}
+     >
+-      <IconChevronRight className="rtl:rotate-180" />
++      <IconChevronRight
++        className={orientation === "horizontal" ? "rtl:rotate-180" : undefined}
++      />
+       <span className="sr-only">{React.use(UiStringsContext)["Next slide"]}</span>
+     </Button>
+   )

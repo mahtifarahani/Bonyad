@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 80,
+  "semi": false,
+  "singleQuote": true,
+  "trailingComma": "all",
+  "arrowParens": "always",
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/routeTree.gen.ts",
+    "**/mockServiceWorker.js",
+    "pnpm-lock.yaml",
+    "CHANGELOG.md",
+    "packages/ui/src/components/ui/**",
+    "packages/ui/src/hooks/use-mobile.ts",
+    "packages/ui/src/styles/globals.css",
+    "**/storybook-static/**",
+    "apps/storybook/src/examples/**",
+    "apps/storybook/src/stories/ui/**",
+    "**/*.patch",
+    "apps/storybook/tests/*-snapshots/**"
+  ]
+}

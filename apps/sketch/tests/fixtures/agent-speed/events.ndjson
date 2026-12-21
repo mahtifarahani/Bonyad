@@ -1,0 +1,12 @@
+{"type": "turn_start", "seq": 1000, "at": 1000, "turn": 1, "model": "fake-1", "effort": "low"}
+{"type": "tool_end", "seq": 2000, "at": 2000, "turn": 1, "callId": "tool-2000", "name": "Write", "isError": true, "content": "Write denied", "durationMs": 1}
+{"type": "tool_end", "seq": 5000, "at": 5000, "turn": 1, "callId": "tool-5000", "name": "Write", "isError": false, "content": "", "durationMs": 1}
+{"type": "tool_end", "seq": 6000, "at": 6000, "turn": 1, "callId": "tool-6000", "name": "check_preview", "isError": false, "content": "preview: errors.\nbuild errors:\n- bad import\n- missing name\nruntime errors:\n- crashed\nconsole errors:\n- failed\ninfo: note\ndesign:\n- not counted", "durationMs": 1}
+{"type": "tool_end", "seq": 6500, "at": 6500, "turn": 1, "callId": "tool-6500", "name": "Edit", "isError": true, "content": "could not be parsed as JSON", "durationMs": 1}
+{"type": "tool_end", "seq": 7000, "at": 7000, "turn": 1, "callId": "tool-7000", "name": "Edit", "isError": true, "content": "InputValidationError", "durationMs": 1}
+{"type": "tool_end", "seq": 7100, "at": 7100, "turn": 1, "callId": "tool-7100", "name": "Edit", "isError": false, "content": "InputValidationError", "durationMs": 1}
+{"type": "turn_end", "seq": 9000, "at": 9000, "turn": 1, "stopReason": "end_turn", "previewOk": false}
+{"type": "turn_start", "seq": 10000, "at": 10000, "turn": 2, "model": "fake-1"}
+{"type": "tool_end", "seq": 12000, "at": 12000, "turn": 2, "callId": "tool-12000", "name": "check_preview", "isError": false, "content": "preview: errors.\nconsole errors:\n- one\n", "durationMs": 1}
+{"type": "tool_end", "seq": 12500, "at": 12500, "turn": 2, "callId": "tool-12500", "name": "check_preview", "isError": false, "content": "preview: OK, no errors.\ndesign:\n- not counted", "durationMs": 1}
+{"type": "turn_end", "seq": 15000, "at": 15000, "turn": 2, "stopReason": "end_turn", "previewOk": true}

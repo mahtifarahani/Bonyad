@@ -1,0 +1,55 @@
+import { expect, test } from '@playwright/test'
+
+import { openStory } from './stories'
+
+/**
+ * Keyboard behaviour that only a real browser shows (jsdom can't run
+ * DayPicker's focus handling or caret positions).
+ */
+test('DatePicker: opens on the selected day; ArrowLeft is the next day in RTL', async ({
+  page,
+}) => {
+  await openStory(page, 'bonyad-date-picker--with-value', 'light')
+  const trigger = page.getByRole('button', { name: /تاریخ تحویل/ })
+  await trigger.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('grid', { name: 'آذر ۱۴۰۵' })).toBeVisible()
+  await expect(page.locator(':focus')).toHaveAttribute(
+    'aria-label',
+    /۱۰-ام آذر ۱۴۰۵/,
+  )
+
+  await page.keyboard.press('ArrowLeft')
+  await expect(page.locator(':focus')).toHaveAttribute(
+    'aria-label',
+    /۱۱-ام آذر ۱۴۰۵/,
+  )
+  await page.keyboard.press('ArrowDown')
+  await expect(page.locator(':focus')).toHaveAttribute(
+    'aria-label',
+    /۱۸-ام آذر ۱۴۰۵/,
+  )
+  await page.keyboard.press('Enter')
+
+  await expect(page.getByRole('grid')).toHaveCount(0)
+  await expect(trigger).toContainText('۱۸ آذر ۱۴۰۵')
+  await expect(page.getByText('value: 2026-12-09')).toBeVisible()
+  await expect(trigger).toBeFocused()
+})
+
+test('MoneyInput: typing in the middle keeps the caret after the typed digit', async ({
+  page,
+}) => {
+  await openStory(page, 'bonyad-number-input--money', 'light')
+  const input = page.getByRole('textbox', { name: 'مبلغ سفارش' })
+  await expect(input).toHaveValue('1,250,000')
+  // Put the caret after "1,2" and type a Persian 5.
+  await input.click()
+  await input.evaluate((el: HTMLInputElement) => el.setSelectionRange(3, 3))
+  await page.keyboard.type('۵')
+  await expect(input).toHaveValue('12,550,000')
+  expect(
+    await input.evaluate((el: HTMLInputElement) => el.selectionStart),
+  ).toBe(4)
+  await expect(page.getByText('مقدار: 12550000')).toBeVisible()
+})

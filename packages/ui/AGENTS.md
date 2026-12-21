@@ -1,0 +1,21 @@
+<!-- @bonyad/ui: copy this block into your app's AGENTS.md (or reference node_modules/@bonyad/ui/AGENTS.md). -->
+
+## @bonyad/ui
+
+- Components are raw shadcn/ui (Base UI, `base-vega`, RTL, Tabler icons). Any shadcn example works
+  after one change: `@/components/ui/<name>` → `@bonyad/ui/<name>`. One subpath per component; there
+  is no root import.
+- `cn` and `tv` come from `tailwind-variants`. Never add cva, clsx, tailwind-merge or `@/lib/utils`.
+- Icons: `@tabler/icons-react` only (`<IconPlus data-icon="inline-start" />` inside a Button).
+- One stylesheet: `@import "@bonyad/ui/styles.css";` (it includes Tailwind; don't import tailwindcss
+  again). `<html lang="fa" dir="rtl">`, and `DirectionProvider direction="rtl"` around the app.
+- Logical classes only: `ms-`/`me-`/`ps-`/`pe-`/`start-`/`end-`/`text-start`.
+- Colours: `primary` (blue) and `secondary` (yellow) only. No success/warning tokens: Badge variants
+  `default` | `secondary` | `destructive` | `outline`. No hex values or arbitrary colours.
+- Persian: `DatePicker`/`DateRangePicker` (Jalali, ISO values), `NumberInput`/`MoneyInput`,
+  `PasswordInput`, `FileDropzone`; show numbers/money/dates with `@bonyad/ui/lib/persian`.
+- Don't edit `node_modules/@bonyad/ui`. To change a component for this app, copy it with
+  `npx shadcn@latest add <name>` and `@bonyad/ui/configs/components.json`.
+- Reference: `node_modules/@bonyad/ui/dist/llms.txt` (index) and `dist/docs/<name>.md`; or the
+  `@bonyad/ui-mcp` server (`ui_find_component`, `ui_get_component`, `ui_doctor`).
+- Skills: `ui-setup`, `ui-components`, `ui-theme` (in `node_modules/@bonyad/ui/skills`).

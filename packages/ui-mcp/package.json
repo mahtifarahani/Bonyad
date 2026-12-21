@@ -1,0 +1,64 @@
+{
+  "name": "@bonyad/ui-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for @bonyad/ui: find and look up components (English or Persian), and check an app's setup.",
+  "keywords": [
+    "ltr",
+    "mcp",
+    "rtl",
+    "shadcn"
+  ],
+  "homepage": "https://github.com/mahtifarahani/bonyad#readme",
+  "bugs": {
+    "url": "https://github.com/mahtifarahani/bonyad/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mahtifarahani/bonyad.git",
+    "directory": "packages/ui-mcp"
+  },
+  "bin": {
+    "bonyad-ui-mcp": "./dist/index.js",
+    "bonyad-ui-mcp-http": "./dist/http.js"
+  },
+  "files": [
+    "dist",
+    "data",
+    "README.md"
+  ],
+  "type": "module",
+  "exports": {
+    "./doctor": {
+      "types": "./dist/doctor.d.ts",
+      "import": "./dist/doctor.js"
+    },
+    "./search": {
+      "types": "./dist/search.d.ts",
+      "import": "./dist/search.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "knowledge": "node ../../tooling/knowledge/cli.mjs ui data --json-only",
+    "build": "pnpm knowledge && tsc -p tsconfig.build.json",
+    "test": "pnpm knowledge && vitest run",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@bonyad/knowledge": "workspace:*",
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

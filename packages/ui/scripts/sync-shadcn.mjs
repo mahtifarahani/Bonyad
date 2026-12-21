@@ -1,0 +1,398 @@
+#!/usr/bin/env node
+// Regenerates every raw shadcn file with the shadcn CLI, in a temporary project
+// that copies this package's setup, then copies the result back.
+//
+//   node scripts/sync-shadcn.mjs           write the generated files into the repo
+//   node scripts/sync-shadcn.mjs --check   fail if the repo differs from what the CLI writes
+//
+// Generated, never hand-edited:
+//   packages/ui/src/components/ui/*  src/hooks/*  src/styles/globals.css
+//   apps/storybook/src/examples/*    (shadcn's official <name>-example files)
+//   apps/storybook/src/stories/ui/*  (one AllStates story per example)
+// On top of the CLI output, one codemod swaps cva and the `cn` package for
+// tailwind-variants (`tv`, `cn`). The components' English text then reads
+// direction-aware strings (src/lib/ui-strings.tsx, keys from
+// i18n/components.fa.json); the Storybook examples become Persian
+// (i18n/components.fa.json + i18n/examples.fa.json). Patches in packages/ui/patches/*.patch are applied last.
+import { execFileSync } from 'node:child_process'
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { loadMap, translate } from './i18n.mjs'
+
+const pkgDir = join(dirname(fileURLToPath(import.meta.url)), '..')
+const repoDir = join(pkgDir, '..', '..')
+const examplesDir = join(repoDir, 'apps', 'storybook', 'src', 'examples')
+const storiesDir = join(repoDir, 'apps', 'storybook', 'src', 'stories', 'ui')
+const check = process.argv.includes('--check')
+
+const lock = JSON.parse(readFileSync(join(pkgDir, 'shadcn.lock.json'), 'utf8'))
+const config = JSON.parse(readFileSync(join(pkgDir, 'components.json'), 'utf8'))
+
+// Run pnpm the same way this script was started (works under any pnpm install).
+const execPath = process.env.npm_execpath
+const pnpm = (args, cwd) =>
+  execPath && /\.(c|m)?js$/.test(execPath)
+    ? execFileSync(process.execPath, [execPath, ...args], {
+        cwd,
+        stdio: 'inherit',
+      })
+    : execFileSync('pnpm', args, { cwd, stdio: 'inherit' })
+const shadcn = (args, cwd) =>
+  pnpm(['dlx', `shadcn@${lock.shadcn}`, ...args], cwd)
+
+// 1. A throwaway Vite project with this package's tsconfig and Vite config.
+const tmp = mkdtempSync(join(tmpdir(), 'bonyad-shadcn-'))
+for (const file of ['tsconfig.json', 'vite.config.ts']) {
+  cpSync(join(pkgDir, file), join(tmp, file))
+}
+const pkg = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'))
+writeFileSync(
+  join(tmp, 'package.json'),
+  JSON.stringify(
+    {
+      name: 'bonyad-shadcn-sync',
+      private: true,
+      type: 'module',
+      devDependencies: {
+        '@tailwindcss/vite': pkg.devDependencies['@tailwindcss/vite'],
+        tailwindcss: pkg.devDependencies.tailwindcss,
+        vite: pkg.devDependencies.vite,
+      },
+    },
+    null,
+    2,
+  ),
+)
+execFileSync('mkdir', ['-p', join(tmp, 'src', 'styles')])
+writeFileSync(
+  join(tmp, 'src', 'styles', 'globals.css'),
+  '@import "tailwindcss";\n',
+)
+
+// 2. init with the same style, then set the icon library, then add everything.
+const [base, preset] = config.style.split('-')
+shadcn(
+  [
+    'init',
+    '-t',
+    'vite',
+    '-b',
+    base,
+    '-p',
+    preset,
+    '--rtl',
+    '--no-monorepo',
+    '-y',
+  ],
+  tmp,
+)
+const generatedConfig = JSON.parse(
+  readFileSync(join(tmp, 'components.json'), 'utf8'),
+)
+writeFileSync(
+  join(tmp, 'components.json'),
+  `${JSON.stringify({ ...generatedConfig, iconLibrary: config.iconLibrary }, null, 2)}\n`,
+)
+const examples = lock.components
+  .filter((name) => !lock.noExample?.includes(name))
+  .map((name) => `${name}-example`)
+shadcn(['add', ...lock.components, ...examples, '--overwrite', '-y'], tmp)
+
+// 3. The one codemod on top of the CLI output: tailwind-variants in place of
+//    cva (class-variance-authority) and the `cn` package.
+//      cva("base", { variants, … })  ->  tv({ base: "base", variants, … })
+//      cn(...)                         ->  cn(...) from tailwind-variants
+//    lib/utils.ts (which only re-exports `cn`) is not kept, and globals.css
+//    loses the preset's Inter import (Bonyad ships YekanBakh).
+const readStringLiteral = (source, start) => {
+  const quote = source[start]
+  if (!['"', "'", '`'].includes(quote)) return -1
+  for (let i = start + 1; i < source.length; i++) {
+    if (source[i] === '\\') i++
+    else if (source[i] === quote) return i + 1
+  }
+  return -1
+}
+const cvaToTv = (source, file) => {
+  let out = ''
+  let rest = source
+  for (let at = rest.indexOf('cva('); at !== -1; at = rest.indexOf('cva(')) {
+    out += rest.slice(0, at)
+    let i = at + 'cva('.length
+    while (/\s/.test(rest[i])) i++
+    const end = readStringLiteral(rest, i)
+    if (end === -1)
+      throw new Error(
+        `${file}: cva() without a string base; extend the codemod`,
+      )
+    const baseClasses = rest.slice(i, end)
+    let j = end
+    while (/\s/.test(rest[j])) j++
+    if (rest[j] === ',') {
+      j++
+      while (/\s/.test(rest[j])) j++
+    }
+    if (rest[j] === '{') {
+      out += `tv({\n  base: ${baseClasses},`
+      rest = rest.slice(j + 1)
+    } else if (rest[j] === ')') {
+      out += `tv({ base: ${baseClasses} })`
+      rest = rest.slice(j + 1)
+    } else {
+      throw new Error(`${file}: unexpected cva() arguments; extend the codemod`)
+    }
+  }
+  return out + rest
+}
+const toTailwindVariants = (source, file) => {
+  const names = new Set()
+  const withoutImports = source.replace(
+    /^import \{([^}]*)\} from "(cn|class-variance-authority|@\/lib\/utils)"\n/gm,
+    (_, specifiers) => {
+      for (const name of specifiers
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)) {
+        names.add(name.replace(/^type cva$/, 'type tv').replace(/^cva$/, 'tv'))
+      }
+      return '\0tv-import\0'
+    },
+  )
+  if (!names.size) return source
+  const order = (name) => name.replace(/^type /, '')
+  const line = `import { ${[...names].sort((a, b) => order(a).localeCompare(order(b))).join(', ')} } from "tailwind-variants"\n`
+  const once = withoutImports
+    .replace('\0tv-import\0', line)
+    .replaceAll('\0tv-import\0', '')
+  const result = cvaToTv(once, file)
+  if (/\bcva\b|from "cn"|class-variance-authority/.test(result)) {
+    throw new Error(`${file}: cva/cn left after the codemod; extend it`)
+  }
+  return result
+}
+
+// 4. Map generated files to their place in the repo.
+const toUiImports = (source) =>
+  source
+    .replaceAll('"@/components/ui/', '"@bonyad/ui/')
+    .replaceAll('"@/hooks/', '"@bonyad/ui/hooks/')
+    .replaceAll('"@/components/', '"./')
+
+const outputs = new Map() // repo path -> content
+const addDir = (from, to, transform = (s) => s) => {
+  if (!existsSync(from)) return
+  for (const name of readdirSync(from, { withFileTypes: true })) {
+    if (!name.isFile()) continue
+    outputs.set(
+      join(to, name.name),
+      transform(readFileSync(join(from, name.name), 'utf8'), name.name),
+    )
+  }
+}
+const componentStrings = loadMap(join(pkgDir, 'i18n', 'components.fa.json'))
+const exampleStrings = loadMap(join(pkgDir, 'i18n', 'examples.fa.json'))
+const usedKeys = new Set()
+const toPersian = (source, map) => {
+  const result = translate(source, map)
+  for (const key of result.used) usedKeys.add(key)
+  return result.source
+}
+// In the components, each text with a key reads the strings of the nearest
+// DirectionProvider / UiStringsProvider instead (src/lib/ui-strings.tsx): Persian
+// in RTL, English in LTR. React.use() reads a context anywhere in a component,
+// so it works in JSX text, attributes and default parameters alike.
+//   <span>Close</span>          ->  <span>{React.use(UiStringsContext)["Close"]}</span>
+//   aria-label="Loading"         ->  aria-label={React.use(UiStringsContext)["Loading"]}
+//   title = "Command Palette"    ->  title = React.use(UiStringsContext)["Command Palette"]
+const marker = (key) => `@@ui-string:${key}@@`
+const markerMap = Object.fromEntries(
+  Object.keys(componentStrings).map((key) => [key, marker(key)]),
+)
+const toUiStrings = (source) => {
+  const marked = toPersian(source, markerMap)
+  if (marked === source) return source
+  const read = (key) => `React.use(UiStringsContext)[${JSON.stringify(key)}]`
+  let out = marked
+    .replace(
+      /([\w-]+)="@@ui-string:(.+?)@@"/g,
+      (_, attr, key) => `${attr}={${read(key)}}`,
+    )
+    .replace(/"@@ui-string:(.+?)@@"/g, (_, key) => read(key))
+    .replace(/@@ui-string:(.+?)@@/g, (_, key) => `{${read(key)}}`)
+  const imports = []
+  if (!/^import \* as React from "react"$/m.test(out))
+    imports.push('import * as React from "react"')
+  imports.push('import { UiStringsContext } from "@/lib/ui-strings"')
+  // After the last import of the file's first import block.
+  const lines = out.split('\n')
+  let last = -1
+  for (let i = 0; i < lines.length; i++) {
+    if (/^import /.test(lines[i])) {
+      let j = i
+      while (!/from "[^"]+"$|^import "[^"]+"$/.test(lines[j])) j++
+      last = j
+      i = j
+    } else if (last !== -1 && lines[i].trim() !== '') break
+  }
+  lines.splice(last + 1, 0, ...imports)
+  out = lines.join('\n')
+  return out
+}
+addDir(
+  join(tmp, 'src', 'components', 'ui'),
+  join(pkgDir, 'src', 'components', 'ui'),
+  (source, file) => toUiStrings(toTailwindVariants(source, file)),
+)
+addDir(
+  join(tmp, 'src', 'hooks'),
+  join(pkgDir, 'src', 'hooks'),
+  toTailwindVariants,
+)
+// The vega preset imports Inter; Bonyad's font is YekanBakh (theme.css), so the
+// import goes, or every app would bundle seven unused Inter files.
+const globalsCss = readFileSync(
+  join(tmp, 'src', 'styles', 'globals.css'),
+  'utf8',
+)
+const interImport = '@import "@fontsource-variable/inter";\n'
+if (!globalsCss.includes(interImport))
+  throw new Error('globals.css: Inter import not found; update the codemod')
+outputs.set(
+  join(pkgDir, 'src', 'styles', 'globals.css'),
+  globalsCss.replace(interImport, ''),
+)
+// Examples (and their shared `example.tsx` wrapper) land outside components/ui.
+for (const entry of readdirSync(join(tmp, 'src', 'components'), {
+  withFileTypes: true,
+})) {
+  if (entry.isFile()) {
+    outputs.set(
+      join(examplesDir, entry.name),
+      toPersian(
+        toUiImports(
+          toTailwindVariants(
+            readFileSync(join(tmp, 'src', 'components', entry.name), 'utf8'),
+            entry.name,
+          ),
+        ),
+        { ...componentStrings, ...exampleStrings },
+      ),
+    )
+  }
+}
+
+// One story per example: the example renders every variant of the component.
+const titleCase = (name) =>
+  name
+    .split('-')
+    .map((part) => part[0].toUpperCase() + part.slice(1))
+    .join(' ')
+for (const name of lock.components.filter(
+  (c) => !lock.noExample?.includes(c),
+)) {
+  outputs.set(
+    join(storiesDir, `${name}.stories.tsx`),
+    `// Generated by packages/ui/scripts/sync-shadcn.mjs from shadcn's official example.
+import type { Meta, StoryObj } from '@storybook/react-vite'
+
+import Example from '../../examples/${name}-example'
+
+const meta = {
+  title: 'UI/${titleCase(name)}',
+  component: Example,
+  parameters: { layout: 'fullscreen' },
+} satisfies Meta<typeof Example>
+
+export default meta
+
+export const AllStates: StoryObj<typeof meta> = {}
+`,
+  )
+}
+
+// 5. Patches: one unified diff per file, applied to the generated content.
+const patchesDir = join(pkgDir, 'patches')
+if (existsSync(patchesDir)) {
+  for (const patch of readdirSync(patchesDir).filter((f) =>
+    f.endsWith('.patch'),
+  )) {
+    const scratch = join(tmp, 'patched')
+    rmSync(scratch, { recursive: true, force: true })
+    for (const [path, content] of outputs) {
+      const target = join(scratch, relative(repoDir, path))
+      execFileSync('mkdir', ['-p', dirname(target)])
+      writeFileSync(target, content)
+    }
+    execFileSync('git', ['apply', join(patchesDir, patch)], { cwd: scratch })
+    for (const path of outputs.keys()) {
+      outputs.set(
+        path,
+        readFileSync(join(scratch, relative(repoDir, path)), 'utf8'),
+      )
+    }
+  }
+}
+
+// 6. Write, or compare.
+const managedDirs = [
+  join(pkgDir, 'src', 'components', 'ui'),
+  join(pkgDir, 'src', 'hooks'),
+  examplesDir,
+  storiesDir,
+]
+const existing = managedDirs.flatMap((dir) =>
+  existsSync(dir) ? readdirSync(dir).map((name) => join(dir, name)) : [],
+)
+const problems = []
+for (const [path, content] of outputs) {
+  const current = existsSync(path) ? readFileSync(path, 'utf8') : null
+  if (current === content) continue
+  if (check)
+    problems.push(
+      `${current === null ? 'missing' : 'differs'}: ${relative(repoDir, path)}`,
+    )
+  else {
+    execFileSync('mkdir', ['-p', dirname(path)])
+    writeFileSync(path, content)
+  }
+}
+for (const path of existing) {
+  if (outputs.has(path)) continue
+  if (check)
+    problems.push(`not generated by shadcn: ${relative(repoDir, path)}`)
+  else rmSync(path)
+}
+rmSync(tmp, { recursive: true, force: true })
+
+// A translation nobody uses any more (shadcn changed the text): drop or update it.
+const unused = Object.keys({ ...componentStrings, ...exampleStrings }).filter(
+  (key) => !usedKeys.has(key),
+)
+if (unused.length)
+  console.warn(
+    `i18n: ${unused.length} unused key(s), e.g. ${unused.slice(0, 5).join(' | ')}`,
+  )
+
+if (problems.length) {
+  console.error(
+    `Raw shadcn files differ from shadcn@${lock.shadcn}:\n  ${problems.join('\n  ')}\n` +
+      'Run `pnpm shadcn:sync`, or add a patch in packages/ui/patches/ (see the spec, §3.3).',
+  )
+  process.exit(1)
+}
+console.log(
+  check
+    ? 'Raw shadcn files match the CLI output.'
+    : `Synced ${outputs.size} files.`,
+)

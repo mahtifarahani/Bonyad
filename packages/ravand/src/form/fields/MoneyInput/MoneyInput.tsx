@@ -1,0 +1,37 @@
+import type { ComponentProps } from 'react'
+
+import { MoneyInput as UiMoneyInput } from '@bonyad/ui/money-input'
+
+import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
+import { type Bound, FieldFrame, type FieldOptions } from '../FieldFrame'
+
+export type MoneyInputProps = Bound<ComponentProps<typeof UiMoneyInput>> &
+  FieldOptions
+
+/**
+ * `MoneyInput` (grouped, «تومان» unit) as a form field → `number`, `undefined` when empty.
+ *
+ * @example
+ * <form.AppField name="total">{(field) => <field.MoneyInput label="مبلغ" />}</form.AppField>
+ */
+export function MoneyInput({
+  label,
+  description,
+  required,
+  ...props
+}: MoneyInputProps) {
+  const field = useFieldProps<number | undefined>({ label, required })
+  return (
+    <FieldFrame field={field} description={description}>
+      <UiMoneyInput
+        {...props}
+        id={field.id}
+        name={field.name}
+        value={field.value ?? null}
+        onValueChange={(value) => field.onChange(value ?? undefined)}
+        onBlur={field.onBlur}
+        aria-invalid={field.invalid || undefined}
+      />
+    </FieldFrame>
+  )
+}

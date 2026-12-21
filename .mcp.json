@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "bonyad-ui": {
+      "command": "node",
+      "args": ["packages/ui-mcp/dist/index.js"]
+    },
+    "bonyad-ravand": {
+      "command": "node",
+      "args": ["packages/ravand-mcp/dist/index.js"]
+    }
+  }
+}

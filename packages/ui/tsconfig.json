@@ -1,0 +1,20 @@
+{
+  "include": ["src", "scripts", "vite.config.ts", "vitest.config.ts"],
+  "compilerOptions": {
+    "lib": ["DOM", "DOM.Iterable", "ES2023"],
+    "types": ["node", "vite/client"],
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noFallthroughCasesInSwitch": true,
+    "moduleDetection": "force",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  }
+}

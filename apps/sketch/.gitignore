@@ -1,0 +1,7 @@
+node_modules
+dist
+.env.local
+demos/
+.sketch/
+.e2e/
+.vitest/

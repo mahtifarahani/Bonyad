@@ -1,0 +1,30 @@
+name: sketch
+
+services:
+  sketch:
+    build:
+      context: ../..
+      dockerfile: apps/sketch/Dockerfile
+    env_file: .env.local
+    environment:
+      # The shell embeds the preview at http://127.0.0.1:<preview port>, so the host ports must match.
+      SKETCH_PORT: 4222
+      SKETCH_PREVIEW_PORT: 4223
+      # Lets Vite answer OrbStack's domain (sketch.sketch.orb.local) as well as 127.0.0.1.
+      __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: .orb.local
+    ports:
+      - 127.0.0.1:4222:4222
+      - 127.0.0.1:4223:4223
+    volumes:
+      - data:/data
+      # A cold Vite optimizer slows startup; keep its cache.
+      - vite:/repo/apps/sketch/node_modules/.vite
+      - vite-preview:/repo/apps/sketch/node_modules/.vite-preview-4223
+    init: true
+    shm_size: 1gb
+    restart: unless-stopped
+
+volumes:
+  data:
+  vite:
+  vite-preview:

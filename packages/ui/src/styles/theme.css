@@ -1,0 +1,181 @@
+/*
+ * Bonyad's visual system. globals.css is shadcn's generated neutral base; this
+ * file defines the bilingual font stacks, the WCAG AA OKLCH palette (light &
+ * dark), the surface ladder, radii, layered shadows and motion tokens.
+ *
+ *   primary     Electric blue        oklch(0.545 0.22 258) · dark oklch(0.66 0.18 256)
+ *   secondary   Soft neutral surface oklch(0.955 0.005 260) · dark oklch(0.24 0.009 260)
+ *
+ * Surface ladder: light canvas oklch(0.978) → white cards, fields and popovers;
+ * dark canvas oklch(0.125) → card 0.165 → popover 0.2, each with a hairline
+ * border and (dark) a 1px top highlight in its shadow.
+ *
+ * Contrast (WCAG AA 4.5:1 text, 3:1 controls):
+ *   Light: primary-fg/primary 5.10:1 (hover 6.16:1), primary/bg 4.78:1,
+ *          secondary-fg/secondary 16.6:1, muted-fg/muted 5.26:1, muted-fg/bg 5.63:1,
+ *          destructive on its 6–8% tint 5.0:1+, control-border-strong/white 3.64:1.
+ *   Dark:  primary-fg/primary 6.42:1, primary/card 6.13:1, primary/popover 5.75:1,
+ *          muted-fg/popover 7.03:1, destructive on its 14% tint 6.0:1+.
+ *
+ * Light-only overrides live in `:root:not(.dark)` so `.dark` is never clobbered
+ * even if stylesheet order changes.
+ */
+@theme inline {
+  --font-sans: var(--ui-font-sans);
+  --font-heading: var(--ui-font-sans);
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+
+  --shadow-xs: var(--shadow-field);
+  --shadow-sm: var(--shadow-surface);
+  --shadow-md: var(--shadow-overlay);
+  --shadow-lg: var(--shadow-overlay-lg);
+
+  --default-transition-timing-function: var(--ease-smooth);
+  --default-transition-duration: 180ms;
+}
+
+:root {
+  --ui-font-sans:
+    'YekanBakh', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
+
+  --radius: 0.875rem;
+  --field-radius: var(--radius-md);
+
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --ui-press-scale: 0.97;
+}
+
+/* Switch font family by language rather than direction so LTR islands
+   (phone numbers, OTPs) inside Persian pages keep YekanBakh. */
+:root:lang(en),
+:lang(en) {
+  --ui-font-sans:
+    'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', 'YekanBakh', sans-serif;
+}
+
+:lang(fa) {
+  --ui-font-sans:
+    'YekanBakh', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
+}
+
+@layer base {
+  [lang='en'],
+  [lang^='en-'],
+  [lang='fa'],
+  [lang^='fa-'] {
+    font-family: var(--ui-font-sans);
+  }
+}
+
+:root:not(.dark) {
+  --background: oklch(0.978 0.002 260);
+  --foreground: oklch(0.175 0.01 260);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.175 0.01 260);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.175 0.01 260);
+  --primary: oklch(0.545 0.22 258);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.955 0.005 260);
+  --secondary-foreground: oklch(0.175 0.01 260);
+  --muted: oklch(0.955 0.004 260);
+  --muted-foreground: oklch(0.5 0.012 260);
+  --accent: oklch(0.955 0.006 260);
+  --accent-foreground: oklch(0.175 0.01 260);
+  --destructive: oklch(0.535 0.205 25);
+  --border: oklch(0.905 0.004 260);
+  --input: oklch(0.88 0.006 260);
+  --ring: var(--primary);
+  --sidebar: oklch(0.985 0.002 260);
+  --sidebar-foreground: oklch(0.175 0.01 260);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0.948 0.006 260);
+  --sidebar-accent-foreground: oklch(0.175 0.01 260);
+  --sidebar-border: oklch(0.915 0.004 260);
+  --sidebar-ring: var(--primary);
+
+  --primary-hover: oklch(0.5 0.215 258);
+  --input-hover: oklch(0.8 0.008 260);
+  --control-border-strong: oklch(0.62 0.01 260);
+  --control-track: oklch(0.8 0.008 260);
+  --overlay-scrim: oklch(0.2 0.015 260 / 24%);
+  --field-surface: oklch(1 0 0);
+
+  --shadow-field: 0 1px 2px 0 oklch(0.2 0.02 260 / 5%);
+  --shadow-surface:
+    0 1px 2px 0 oklch(0.2 0.02 260 / 4%),
+    0 2px 6px -1px oklch(0.2 0.02 260 / 4%),
+    0 12px 24px -12px oklch(0.2 0.02 260 / 8%);
+  --shadow-overlay:
+    0 2px 4px -1px oklch(0.2 0.02 260 / 5%),
+    0 8px 16px -4px oklch(0.2 0.02 260 / 8%),
+    0 20px 40px -12px oklch(0.2 0.02 260 / 14%);
+  --shadow-overlay-lg:
+    0 4px 8px -2px oklch(0.2 0.02 260 / 6%),
+    0 16px 32px -8px oklch(0.2 0.02 260 / 12%),
+    0 40px 72px -20px oklch(0.2 0.02 260 / 22%);
+  --shadow-primary:
+    inset 0 1px 0 0 oklch(1 0 0 / 18%), 0 1px 2px 0 oklch(0.42 0.2 258 / 30%),
+    0 4px 10px -4px oklch(0.5 0.22 258 / 45%);
+}
+
+.dark {
+  --background: oklch(0.125 0.006 260);
+  --foreground: oklch(0.97 0.003 260);
+  --card: oklch(0.165 0.007 260);
+  --card-foreground: oklch(0.97 0.003 260);
+  --popover: oklch(0.2 0.008 260);
+  --popover-foreground: oklch(0.97 0.003 260);
+  --primary: oklch(0.66 0.18 256);
+  --primary-foreground: oklch(0.125 0.006 260);
+  --secondary: oklch(0.24 0.009 260);
+  --secondary-foreground: oklch(0.97 0.003 260);
+  --muted: oklch(0.215 0.008 260);
+  --muted-foreground: oklch(0.71 0.01 260);
+  --accent: oklch(0.25 0.01 260);
+  --accent-foreground: oklch(0.97 0.003 260);
+  --destructive: oklch(0.72 0.17 22);
+  --border: oklch(1 0 0 / 8%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: var(--primary);
+  --sidebar: oklch(0.14 0.007 260);
+  --sidebar-foreground: oklch(0.97 0.003 260);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0.215 0.009 260);
+  --sidebar-accent-foreground: oklch(0.97 0.003 260);
+  --sidebar-border: oklch(1 0 0 / 7%);
+  --sidebar-ring: var(--primary);
+
+  --primary-hover: oklch(0.71 0.165 256);
+  --input-hover: oklch(1 0 0 / 22%);
+  --control-border-strong: oklch(1 0 0 / 38%);
+  --control-track: oklch(1 0 0 / 18%);
+  --overlay-scrim: oklch(0 0 0 / 55%);
+  --field-surface: oklch(1 0 0 / 3.5%);
+
+  --shadow-field:
+    inset 0 1px 0 0 oklch(1 0 0 / 4%), 0 1px 2px 0 oklch(0 0 0 / 30%);
+  --shadow-surface:
+    inset 0 1px 0 0 oklch(1 0 0 / 6%), 0 1px 2px 0 oklch(0 0 0 / 35%),
+    0 8px 20px -8px oklch(0 0 0 / 45%);
+  --shadow-overlay:
+    inset 0 1px 0 0 oklch(1 0 0 / 7%), 0 4px 10px -2px oklch(0 0 0 / 45%),
+    0 18px 40px -10px oklch(0 0 0 / 60%);
+  --shadow-overlay-lg:
+    inset 0 1px 0 0 oklch(1 0 0 / 8%), 0 8px 18px -4px oklch(0 0 0 / 50%),
+    0 32px 72px -16px oklch(0 0 0 / 70%);
+  --shadow-primary:
+    inset 0 1px 0 0 oklch(1 0 0 / 28%), 0 1px 2px 0 oklch(0 0 0 / 40%),
+    0 4px 14px -4px oklch(0.66 0.18 256 / 40%);
+}

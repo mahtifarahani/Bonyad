@@ -1,0 +1,456 @@
+import {
+  Example,
+  ExampleWrapper,
+} from "./example"
+import {
+  Avatar,
+  AvatarBadge,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+  AvatarImage,
+} from "@bonyad/ui/avatar"
+import { Button } from "@bonyad/ui/button"
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@bonyad/ui/empty"
+import { IconPlus, IconCheck } from "@tabler/icons-react"
+
+export default function AvatarExample() {
+  return (
+    <ExampleWrapper>
+      <AvatarSizes />
+      <AvatarWithBadge />
+      <AvatarWithBadgeIcon />
+      <AvatarGroupExample />
+      <AvatarGroupWithCount />
+      <AvatarGroupWithIconCount />
+      <AvatarInEmpty />
+    </ExampleWrapper>
+  )
+}
+
+function AvatarSizes() {
+  return (
+    <Example title="اندازه‌ها">
+      <div className="flex flex-wrap items-center gap-2">
+        <Avatar size="sm">
+          <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
+          <AvatarFallback>CN</AvatarFallback>
+        </Avatar>
+        <Avatar>
+          <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
+          <AvatarFallback>CN</AvatarFallback>
+        </Avatar>
+        <Avatar size="lg">
+          <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
+          <AvatarFallback>CN</AvatarFallback>
+        </Avatar>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Avatar size="sm">
+          <AvatarFallback>CN</AvatarFallback>
+        </Avatar>
+        <Avatar>
+          <AvatarFallback>CN</AvatarFallback>
+        </Avatar>
+        <Avatar size="lg">
+          <AvatarFallback>CN</AvatarFallback>
+        </Avatar>
+      </div>
+    </Example>
+  )
+}
+
+function AvatarWithBadge() {
+  return (
+    <Example title="Badge">
+      <div className="flex flex-wrap items-center gap-2">
+        <Avatar size="sm">
+          <AvatarImage
+            src="https://github.com/jorgezreik.png"
+            alt="@jorgezreik"
+          />
+          <AvatarFallback>JZ</AvatarFallback>
+          <AvatarBadge />
+        </Avatar>
+        <Avatar>
+          <AvatarImage
+            src="https://github.com/jorgezreik.png"
+            alt="@jorgezreik"
+          />
+          <AvatarFallback>JZ</AvatarFallback>
+          <AvatarBadge />
+        </Avatar>
+        <Avatar size="lg">
+          <AvatarImage
+            src="https://github.com/jorgezreik.png"
+            alt="@jorgezreik"
+          />
+          <AvatarFallback>JZ</AvatarFallback>
+          <AvatarBadge />
+        </Avatar>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Avatar size="sm">
+          <AvatarFallback>JZ</AvatarFallback>
+          <AvatarBadge />
+        </Avatar>
+        <Avatar>
+          <AvatarFallback>JZ</AvatarFallback>
+          <AvatarBadge />
+        </Avatar>
+        <Avatar size="lg">
+          <AvatarFallback>JZ</AvatarFallback>
+          <AvatarBadge />
+        </Avatar>
+      </div>
+    </Example>
+  )
+}
+
+function AvatarWithBadgeIcon() {
+  return (
+    <Example title="Badge با آیکن">
+      <div className="flex flex-wrap items-center gap-2">
+        <Avatar size="sm">
+          <AvatarImage
+            src="https://github.com/pranathip.png"
+            alt="@pranathip"
+          />
+          <AvatarFallback>PP</AvatarFallback>
+          <AvatarBadge>
+            <IconPlus
+            />
+          </AvatarBadge>
+        </Avatar>
+        <Avatar>
+          <AvatarImage
+            src="https://github.com/pranathip.png"
+            alt="@pranathip"
+          />
+          <AvatarFallback>PP</AvatarFallback>
+          <AvatarBadge>
+            <IconPlus
+            />
+          </AvatarBadge>
+        </Avatar>
+        <Avatar size="lg">
+          <AvatarImage
+            src="https://github.com/pranathip.png"
+            alt="@pranathip"
+          />
+          <AvatarFallback>PP</AvatarFallback>
+          <AvatarBadge>
+            <IconPlus
+            />
+          </AvatarBadge>
+        </Avatar>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Avatar size="sm">
+          <AvatarFallback>PP</AvatarFallback>
+          <AvatarBadge>
+            <IconCheck
+            />
+          </AvatarBadge>
+        </Avatar>
+        <Avatar>
+          <AvatarFallback>PP</AvatarFallback>
+          <AvatarBadge>
+            <IconCheck
+            />
+          </AvatarBadge>
+        </Avatar>
+        <Avatar size="lg">
+          <AvatarFallback>PP</AvatarFallback>
+          <AvatarBadge>
+            <IconCheck
+            />
+          </AvatarBadge>
+        </Avatar>
+      </div>
+    </Example>
+  )
+}
+
+function AvatarGroupExample() {
+  return (
+    <Example title="گروه">
+      <AvatarGroup>
+        <Avatar size="sm">
+          <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
+          <AvatarFallback>CN</AvatarFallback>
+        </Avatar>
+        <Avatar size="sm">
+          <AvatarImage
+            src="https://github.com/maxleiter.png"
+            alt="@maxleiter"
+          />
+          <AvatarFallback>LR</AvatarFallback>
+        </Avatar>
+        <Avatar size="sm">
+          <AvatarImage
+            src="https://github.com/evilrabbit.png"
+            alt="@evilrabbit"
+          />
+          <AvatarFallback>ER</AvatarFallback>
+        </Avatar>
+      </AvatarGroup>
+      <AvatarGroup>
+        <Avatar>
+          <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
+          <AvatarFallback>CN</AvatarFallback>
+        </Avatar>
+        <Avatar>
+          <AvatarImage
+            src="https://github.com/maxleiter.png"
+            alt="@maxleiter"
+          />
+          <AvatarFallback>LR</AvatarFallback>
+        </Avatar>
+        <Avatar>
+          <AvatarImage
+            src="https://github.com/evilrabbit.png"
+            alt="@evilrabbit"
+          />
+          <AvatarFallback>ER</AvatarFallback>
+        </Avatar>
+      </AvatarGroup>
+      <AvatarGroup>
+        <Avatar size="lg">
+          <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
+          <AvatarFallback>CN</AvatarFallback>
+        </Avatar>
+        <Avatar size="lg">
+          <AvatarImage
+            src="https://github.com/maxleiter.png"
+            alt="@maxleiter"
+          />
+          <AvatarFallback>LR</AvatarFallback>
+        </Avatar>
+        <Avatar size="lg">
+          <AvatarImage
+            src="https://github.com/evilrabbit.png"
+            alt="@evilrabbit"
+          />
+          <AvatarFallback>ER</AvatarFallback>
+        </Avatar>
+      </AvatarGroup>
+    </Example>
+  )
+}
+
+function AvatarGroupWithCount() {
+  return (
+    <Example title="گروه با شمارنده">
+      <AvatarGroup>
+        <Avatar size="sm">
+          <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
+          <AvatarFallback>CN</AvatarFallback>
+        </Avatar>
+        <Avatar size="sm">
+          <AvatarImage
+            src="https://github.com/maxleiter.png"
+            alt="@maxleiter"
+          />
+          <AvatarFallback>LR</AvatarFallback>
+        </Avatar>
+        <Avatar size="sm">
+          <AvatarImage
+            src="https://github.com/evilrabbit.png"
+            alt="@evilrabbit"
+          />
+          <AvatarFallback>ER</AvatarFallback>
+        </Avatar>
+        <AvatarGroupCount>+3</AvatarGroupCount>
+      </AvatarGroup>
+      <AvatarGroup>
+        <Avatar>
+          <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
+          <AvatarFallback>CN</AvatarFallback>
+        </Avatar>
+        <Avatar>
+          <AvatarImage
+            src="https://github.com/maxleiter.png"
+            alt="@maxleiter"
+          />
+          <AvatarFallback>LR</AvatarFallback>
+        </Avatar>
+        <Avatar>
+          <AvatarImage
+            src="https://github.com/evilrabbit.png"
+            alt="@evilrabbit"
+          />
+          <AvatarFallback>ER</AvatarFallback>
+        </Avatar>
+        <AvatarGroupCount>+3</AvatarGroupCount>
+      </AvatarGroup>
+      <AvatarGroup>
+        <Avatar size="lg">
+          <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
+          <AvatarFallback>CN</AvatarFallback>
+        </Avatar>
+        <Avatar size="lg">
+          <AvatarImage
+            src="https://github.com/maxleiter.png"
+            alt="@maxleiter"
+          />
+          <AvatarFallback>LR</AvatarFallback>
+        </Avatar>
+        <Avatar size="lg">
+          <AvatarImage
+            src="https://github.com/evilrabbit.png"
+            alt="@evilrabbit"
+          />
+          <AvatarFallback>ER</AvatarFallback>
+        </Avatar>
+        <AvatarGroupCount>+3</AvatarGroupCount>
+      </AvatarGroup>
+    </Example>
+  )
+}
+
+function AvatarGroupWithIconCount() {
+  return (
+    <Example title="گروه با آیکن و شمارنده">
+      <AvatarGroup>
+        <Avatar size="sm">
+          <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
+          <AvatarFallback>CN</AvatarFallback>
+        </Avatar>
+        <Avatar size="sm">
+          <AvatarImage
+            src="https://github.com/maxleiter.png"
+            alt="@maxleiter"
+          />
+          <AvatarFallback>LR</AvatarFallback>
+        </Avatar>
+        <Avatar size="sm">
+          <AvatarImage
+            src="https://github.com/evilrabbit.png"
+            alt="@evilrabbit"
+          />
+          <AvatarFallback>ER</AvatarFallback>
+        </Avatar>
+        <AvatarGroupCount>
+          <IconPlus
+          />
+        </AvatarGroupCount>
+      </AvatarGroup>
+      <AvatarGroup>
+        <Avatar>
+          <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
+          <AvatarFallback>CN</AvatarFallback>
+        </Avatar>
+        <Avatar>
+          <AvatarImage
+            src="https://github.com/maxleiter.png"
+            alt="@maxleiter"
+          />
+          <AvatarFallback>LR</AvatarFallback>
+        </Avatar>
+        <Avatar>
+          <AvatarImage
+            src="https://github.com/evilrabbit.png"
+            alt="@evilrabbit"
+          />
+          <AvatarFallback>ER</AvatarFallback>
+        </Avatar>
+        <AvatarGroupCount>
+          <IconPlus
+          />
+        </AvatarGroupCount>
+      </AvatarGroup>
+      <AvatarGroup>
+        <Avatar size="lg">
+          <AvatarImage
+            src="https://github.com/shadcn.png"
+            alt="@shadcn"
+            className="grayscale"
+          />
+          <AvatarFallback>CN</AvatarFallback>
+        </Avatar>
+        <Avatar size="lg">
+          <AvatarImage
+            src="https://github.com/maxleiter.png"
+            alt="@maxleiter"
+            className="grayscale"
+          />
+          <AvatarFallback>LR</AvatarFallback>
+        </Avatar>
+        <Avatar size="lg">
+          <AvatarImage
+            src="https://github.com/evilrabbit.png"
+            alt="@evilrabbit"
+            className="grayscale"
+          />
+          <AvatarFallback>ER</AvatarFallback>
+        </Avatar>
+        <AvatarGroupCount>
+          <IconPlus
+          />
+        </AvatarGroupCount>
+      </AvatarGroup>
+    </Example>
+  )
+}
+
+function AvatarInEmpty() {
+  return (
+    <Example title="در Empty">
+      <Empty className="w-full flex-none border">
+        <EmptyHeader>
+          <EmptyMedia>
+            <AvatarGroup>
+              <Avatar size="lg">
+                <AvatarImage
+                  src="https://github.com/shadcn.png"
+                  alt="@shadcn"
+                  className="grayscale"
+                />
+                <AvatarFallback>CN</AvatarFallback>
+              </Avatar>
+              <Avatar size="lg">
+                <AvatarImage
+                  src="https://github.com/maxleiter.png"
+                  alt="@maxleiter"
+                  className="grayscale"
+                />
+                <AvatarFallback>LR</AvatarFallback>
+              </Avatar>
+              <Avatar size="lg">
+                <AvatarImage
+                  src="https://github.com/evilrabbit.png"
+                  alt="@evilrabbit"
+                  className="grayscale"
+                />
+                <AvatarFallback>ER</AvatarFallback>
+              </Avatar>
+              <AvatarGroupCount>
+                <IconPlus
+                />
+              </AvatarGroupCount>
+            </AvatarGroup>
+          </EmptyMedia>
+          <EmptyTitle>عضوی در تیم نیست</EmptyTitle>
+          <EmptyDescription>
+            تیمتان را برای همکاری در این پروژه دعوت کنید.
+          </EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <Button>
+            <IconPlus
+            />
+            دعوت اعضا
+          </Button>
+        </EmptyContent>
+      </Empty>
+    </Example>
+  )
+}

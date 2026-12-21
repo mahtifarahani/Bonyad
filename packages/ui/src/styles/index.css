@@ -1,0 +1,12 @@
+/*
+ * The one stylesheet an app imports: @import '@bonyad/ui/styles.css'.
+ * It includes Tailwind, so the app must not import 'tailwindcss' again.
+ */
+@import './globals.css';
+@import './fonts.css';
+@import './theme.css';
+@import './surfaces.css';
+@import './cursor.css';
+
+/* Lets Tailwind see the classes used inside this package (node_modules is not scanned). */
+@source '../';

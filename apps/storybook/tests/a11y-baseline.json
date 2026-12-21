@@ -1,0 +1,86 @@
+{
+  "ui-badge--all-states/dark": ["color-contrast"],
+  "ui-badge--all-states/light": ["color-contrast"],
+  "ui-breadcrumb--all-states/dark": ["landmark-unique"],
+  "ui-breadcrumb--all-states/light": ["landmark-unique"],
+  "ui-button--all-states/dark": ["button-name"],
+  "ui-button--all-states/light": ["button-name"],
+  "ui-button-group--all-states/dark": ["button-name", "label"],
+  "ui-button-group--all-states/light": ["button-name", "label"],
+  "ui-calendar--all-states/dark": [
+    "label-content-name-mismatch",
+    "landmark-unique",
+    "scope-attr-valid"
+  ],
+  "ui-calendar--all-states/light": [
+    "label-content-name-mismatch",
+    "landmark-unique",
+    "scope-attr-valid"
+  ],
+  "ui-card--all-states/dark": ["scrollable-region-focusable"],
+  "ui-card--all-states/light": ["scrollable-region-focusable"],
+  "ui-carousel--all-states/dark": ["landmark-unique"],
+  "ui-carousel--all-states/light": ["landmark-unique"],
+  "ui-checkbox--all-states/dark": [
+    "aria-toggle-field-name",
+    "empty-table-header"
+  ],
+  "ui-checkbox--all-states/light": [
+    "aria-toggle-field-name",
+    "empty-table-header"
+  ],
+  "ui-collapsible--all-states/dark": ["button-name"],
+  "ui-collapsible--all-states/light": ["button-name"],
+  "ui-combobox--all-states/dark": ["button-name", "label"],
+  "ui-combobox--all-states/light": ["button-name", "label"],
+  "ui-command--all-states/dark": ["aria-required-children"],
+  "ui-command--all-states/light": ["aria-required-children"],
+  "ui-field--all-states/dark": ["label"],
+  "ui-field--all-states/light": ["color-contrast", "label"],
+  "ui-input--all-states/dark": ["button-name", "select-name"],
+  "ui-input--all-states/light": ["button-name", "select-name"],
+  "ui-input-group--all-states/dark": [
+    "aria-command-name",
+    "button-name",
+    "label",
+    "nested-interactive"
+  ],
+  "ui-input-group--all-states/light": [
+    "aria-command-name",
+    "button-name",
+    "label",
+    "nested-interactive"
+  ],
+  "ui-item--all-states/dark": ["aria-required-children"],
+  "ui-item--all-states/light": ["aria-required-children"],
+  "ui-kbd--all-states/dark": ["button-name", "label"],
+  "ui-kbd--all-states/light": ["button-name", "label"],
+  "ui-native-select--all-states/dark": ["select-name"],
+  "ui-native-select--all-states/light": ["select-name"],
+  "ui-pagination--all-states/dark": ["landmark-unique"],
+  "ui-pagination--all-states/light": ["landmark-unique"],
+  "ui-progress--all-states/dark": [
+    "aria-progressbar-name",
+    "aria-required-children",
+    "label"
+  ],
+  "ui-progress--all-states/light": [
+    "aria-progressbar-name",
+    "aria-required-children",
+    "label"
+  ],
+  "ui-select--all-states/dark": ["button-name", "select-name"],
+  "ui-select--all-states/light": ["button-name", "select-name"],
+  "ui-slider--all-states/dark": ["label"],
+  "ui-slider--all-states/light": ["label"],
+  "ui-table--all-states/dark": ["button-name", "label"],
+  "ui-table--all-states/light": ["button-name", "label"],
+  "ui-tabs--all-states/dark": ["button-name"],
+  "ui-tabs--all-states/light": ["button-name"],
+  "ui-toggle--all-states/dark": ["button-name"],
+  "ui-toggle--all-states/light": ["button-name"],
+  "ui-toggle-group--all-states/dark": ["button-name"],
+  "ui-toggle-group--all-states/light": ["button-name"],
+  "ui-tooltip--all-states/dark": ["button-name"],
+  "ui-tooltip--all-states/light": ["button-name"]
+}

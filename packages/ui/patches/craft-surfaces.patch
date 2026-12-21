@@ -1,0 +1,72 @@
+Why: shadcn's table, alert and accordion are bare. Bonyad's table has a tinted
+header with small muted column labels, roomier cells (px-3 py-2.5), hairline row
+dividers and a primary-tinted selected row; the alert is a card with a hairline
+border and shadow-xs, its destructive variant a soft rose tint; the accordion
+trigger dims on hover instead of underlining.
+
+--- a/packages/ui/src/components/ui/table.tsx
++++ b/packages/ui/src/components/ui/table.tsx
+@@ -22,7 +22,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
+   return (
+     <thead
+       data-slot="table-header"
+-      className={cn("[&_tr]:border-b", className)}
++      className={cn("bg-muted/50 [&_tr]:border-b [&_tr]:hover:bg-transparent", className)}
+       {...props}
+     />
+   )
+@@ -56,7 +56,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
+     <tr
+       data-slot="table-row"
+       className={cn(
+-        "border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
++        "border-b border-border/70 transition-colors hover:bg-muted/40 has-aria-expanded:bg-muted/40 data-[state=selected]:bg-primary/6",
+         className
+       )}
+       {...props}
+@@ -69,7 +69,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
+     <th
+       data-slot="table-head"
+       className={cn(
+-        "h-10 px-2 text-start align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pe-0",
++        "h-11 px-3 text-start align-middle text-xs font-medium whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pe-0",
+         className
+       )}
+       {...props}
+@@ -82,7 +82,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+     <td
+       data-slot="table-cell"
+       className={cn(
+-        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0",
++        "px-3 py-2.5 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0",
+         className
+       )}
+       {...props}
+--- a/packages/ui/src/components/ui/alert.tsx
++++ b/packages/ui/src/components/ui/alert.tsx
+@@ -2,12 +2,12 @@ import * as React from "react"
+ import { cn, tv, type VariantProps } from "tailwind-variants"
+ 
+ const alertVariants = tv({
+-  base: "group/alert relative grid w-full gap-0.5 rounded-lg border px-4 py-3 text-start text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pe-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
++  base: "group/alert relative grid w-full gap-1 rounded-lg border border-border px-4 py-3.5 text-start text-sm shadow-xs has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pe-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-3 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
+     variants: {
+       variant: {
+         default: "bg-card text-card-foreground",
+         destructive:
+-          "bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current",
++          "border-destructive/25 bg-destructive/6 text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current",
+       },
+     },
+     defaultVariants: {
+--- a/packages/ui/src/components/ui/accordion.tsx
++++ b/packages/ui/src/components/ui/accordion.tsx
+@@ -32,7 +32,7 @@ function AccordionTrigger({
+       <AccordionPrimitive.Trigger
+         data-slot="accordion-trigger"
+         className={cn(
+-          "group/accordion-trigger relative flex flex-1 items-start justify-between rounded-md border border-transparent py-4 text-start text-sm font-medium transition-all outline-none hover:underline focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:after:border-ring aria-disabled:pointer-events-none aria-disabled:opacity-50 **:data-[slot=accordion-trigger-icon]:ms-auto **:data-[slot=accordion-trigger-icon]:size-4 **:data-[slot=accordion-trigger-icon]:text-muted-foreground",
++          "group/accordion-trigger relative flex flex-1 items-start justify-between rounded-md border border-transparent py-4 text-start text-sm font-medium transition-all outline-none hover:text-foreground/75 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:after:border-ring aria-disabled:pointer-events-none aria-disabled:opacity-50 **:data-[slot=accordion-trigger-icon]:ms-auto **:data-[slot=accordion-trigger-icon]:size-4 **:data-[slot=accordion-trigger-icon]:text-muted-foreground",
+           className
+         )}
+         {...props}

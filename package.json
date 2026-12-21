@@ -1,0 +1,54 @@
+{
+  "name": "@bonyad/root",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "oxlint && oxfmt --check",
+    "lint:fix": "oxlint --fix && oxfmt",
+    "test": "turbo run test",
+    "check-types": "turbo run check-types",
+    "format": "oxfmt",
+    "storybook": "pnpm --filter @bonyad/storybook dev",
+    "shadcn:sync": "pnpm --filter @bonyad/ui shadcn:sync",
+    "release:main": "semantic-release --extends ./release.config.main.cjs",
+    "release:development": "semantic-release --extends ./release.config.development.cjs",
+    "prepare": "husky || true",
+    "test:storybook": "pnpm --filter @bonyad/storybook build && pnpm --filter @bonyad/storybook test:a11y",
+    "test:visual:baselines": "bash scripts/update-visual-baselines.sh",
+    "shadcn:check": "pnpm --filter @bonyad/ui shadcn:check"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
+    "@semantic-release/changelog": "^7.0.0",
+    "@semantic-release/commit-analyzer": "^13.0.1",
+    "@semantic-release/git": "^11.0.1",
+    "@semantic-release/npm": "^13.2.0",
+    "@semantic-release/release-notes-generator": "^14.1.1",
+    "conventional-changelog-conventionalcommits": "^10.4.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.0",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "semantic-release": "^25.0.9",
+    "turbo": "^2.11.13",
+    "typescript": "^7.0.2"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,mjs,cjs}": [
+      "oxlint --fix",
+      "oxfmt --no-error-on-unmatched-pattern"
+    ],
+    "*.{json,css,md,yml,yaml}": [
+      "oxfmt --no-error-on-unmatched-pattern"
+    ]
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "packageManager": "pnpm@12.18.0"
+}

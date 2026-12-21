@@ -1,0 +1,14 @@
+@import '@bonyad/ui/styles.css';
+@import '@bonyad/ravand/styles.css';
+
+/* This app's brand: a green primary and a smaller radius. */
+:root {
+  --primary: oklch(0.52 0.15 150);
+  --primary-foreground: oklch(0.985 0 0);
+  --radius: 0.5rem;
+}
+
+.dark {
+  --primary: oklch(0.72 0.17 150);
+  --primary-foreground: oklch(0.145 0 0);
+}

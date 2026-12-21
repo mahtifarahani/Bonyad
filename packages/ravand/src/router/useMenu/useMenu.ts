@@ -1,0 +1,40 @@
+import { useRouter } from '@tanstack/react-router'
+
+import type { RavandRouterContext, RouteIcon } from '../types'
+
+export interface MenuItem {
+  to: string
+  title: string
+  icon?: RouteIcon
+}
+
+/**
+ * Sidebar items: routes with `staticData.menu`, filtered by `auth.can`, sorted by `menu.order`.
+ * Routes with path params never appear.
+ *
+ * @example
+ * const items = useMenu()
+ */
+export function useMenu(): MenuItem[] {
+  const router = useRouter()
+  const { auth } = router.options.context as RavandRouterContext
+  return Object.values(router.routesById)
+    .filter((route) => {
+      const data = route.options.staticData
+      return (
+        data?.menu &&
+        !route.fullPath.includes('$') &&
+        (data.permission === undefined || auth.can(data.permission))
+      )
+    })
+    .sort(
+      (a, b) =>
+        (a.options.staticData?.menu?.order ?? 0) -
+        (b.options.staticData?.menu?.order ?? 0),
+    )
+    .map((route) => ({
+      to: route.fullPath,
+      title: route.options.staticData?.title ?? route.fullPath,
+      icon: route.options.staticData?.icon,
+    }))
+}

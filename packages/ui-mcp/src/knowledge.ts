@@ -1,0 +1,48 @@
+import { readFileSync } from 'node:fs'
+
+export interface UiComponent {
+  name: string
+  kind: 'shadcn' | 'addition'
+  title: string
+  category: string
+  description: string
+  importPath: string
+  exports: string[]
+  variants: {
+    name: string
+    variants: Record<string, string[]>
+    defaults: Record<string, string>
+  }[]
+  dataSlots: string[]
+  synonyms: string[]
+  shadcnDocs?: string
+  story?: string
+  stories?: string[]
+  example?: string
+  examples?: string[]
+  props?: string
+}
+
+export interface UiKnowledge {
+  package: string
+  version: string
+  rules: string[]
+  components: UiComponent[]
+  persian: {
+    name: string
+    signature?: string
+    description: string
+    examples: string[]
+  }[]
+  docs: Record<string, string>
+}
+
+let cached: UiKnowledge | undefined
+
+/** `data/knowledge.json`, built from the repo by `tooling/knowledge` (src/ and dist/ sit next to data/). */
+export function knowledge(): UiKnowledge {
+  cached ??= JSON.parse(
+    readFileSync(new URL('../data/knowledge.json', import.meta.url), 'utf8'),
+  ) as UiKnowledge
+  return cached
+}

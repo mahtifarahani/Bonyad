@@ -1,0 +1,315 @@
+// What Bonyad changes on top of the shadcn CLI output (scripts/sync-shadcn.mjs):
+// the tailwind-variants codemod, the direction-aware strings and the patches in patches/.
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import type { ReactNode } from 'react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { Button, buttonVariants } from '@/components/ui/button'
+import { Calendar } from '@/components/ui/calendar'
+import {
+  Carousel,
+  type CarouselApi,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
+import { DirectionProvider } from '@/components/ui/direction'
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
+import { Sidebar, SidebarProvider, SidebarRail } from '@/components/ui/sidebar'
+import { Toggle } from '@/components/ui/toggle'
+import { enUiStrings, faUiStrings, UiStringsProvider } from '@/lib/ui-strings'
+
+const uiDir = join(import.meta.dirname, '../components/ui')
+
+describe('tailwind-variants codemod', () => {
+  it('leaves no cva or cn-package import in the generated components', () => {
+    const leftovers = readdirSync(uiDir).filter((file) =>
+      /class-variance-authority|from "cn"|\bcva\(/.test(
+        readFileSync(join(uiDir, file), 'utf8'),
+      ),
+    )
+    expect(leftovers).toEqual([])
+  })
+
+  it('merges a className over the variant classes (tailwind-merge semantics)', () => {
+    const classes = buttonVariants({
+      size: 'default',
+      className: 'px-10',
+    }).split(' ')
+    expect(classes).toContain('px-10')
+    expect(classes).not.toContain('px-4')
+  })
+})
+
+describe('state className patch', () => {
+  it('Button accepts a string className', () => {
+    render(<Button className="w-40">ثبت</Button>)
+    expect(screen.getByRole('button', { name: 'ثبت' }).className).toContain(
+      'w-40',
+    )
+  })
+
+  it('Button accepts a className function of its state', () => {
+    render(
+      <Button
+        disabled
+        className={(state) => (state.disabled ? 'is-off' : 'is-on')}
+      >
+        ثبت
+      </Button>,
+    )
+    const button = screen.getByRole('button', { name: 'ثبت' })
+    expect(button.className).toContain('is-off')
+    expect(button.className).toContain('inline-flex')
+  })
+
+  it('Toggle accepts a className function of its state', () => {
+    render(
+      <Toggle
+        defaultPressed
+        className={(state) => (state.pressed ? 'on' : 'off')}
+      >
+        B
+      </Toggle>,
+    )
+    expect(screen.getByRole('button', { name: 'B' }).className).toMatch(
+      /\bon\b/,
+    )
+  })
+})
+
+describe('calendar ref patch', () => {
+  it('moves DOM focus with the arrow keys (CalendarDayButton gets its ref)', async () => {
+    render(
+      <Calendar
+        mode="single"
+        defaultMonth={new Date(2026, 11, 1)}
+        selected={new Date(2026, 11, 5)}
+      />,
+    )
+    screen.getByRole('button', { name: /December 5th/ }).focus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(document.activeElement?.getAttribute('aria-label')).toMatch(
+      /December 6th/,
+    )
+  })
+})
+
+// jsdom has no matchMedia (useIsMobile, Embla) or observers (Embla).
+const stubLayoutApis = () => {
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn(() => ({
+      matches: false,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })),
+  )
+  for (const name of ['ResizeObserver', 'IntersectionObserver'])
+    vi.stubGlobal(
+      name,
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+}
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+const inDirection = (direction: 'ltr' | 'rtl' | undefined, node: ReactNode) =>
+  direction ? (
+    <DirectionProvider direction={direction}>{node}</DirectionProvider>
+  ) : (
+    node
+  )
+
+const openDialog = (
+  <Dialog open>
+    <DialogContent>
+      <DialogTitle>عنوان</DialogTitle>
+    </DialogContent>
+  </Dialog>
+)
+
+describe('direction-aware strings', () => {
+  it("match i18n/components.fa.json, with shadcn's English as the keys", () => {
+    const { strings } = JSON.parse(
+      readFileSync(
+        join(import.meta.dirname, '../../i18n/components.fa.json'),
+        'utf8',
+      ),
+    )
+    expect(faUiStrings).toEqual(strings)
+    for (const [key, value] of Object.entries(enUiStrings))
+      expect(value).toBe(key)
+  })
+
+  it('leaves no English text in the generated components', () => {
+    const hardcoded = readdirSync(uiDir).filter((file) =>
+      />\s*Close\s*<|="(Close|Loading|Toggle Sidebar)"/.test(
+        readFileSync(join(uiDir, file), 'utf8'),
+      ),
+    )
+    expect(hardcoded).toEqual([])
+  })
+
+  it.each([
+    [undefined, 'بستن'],
+    ['rtl' as const, 'بستن'],
+    ['ltr' as const, 'Close'],
+  ])('Dialog close label under direction %s is %s', (direction, label) => {
+    render(inDirection(direction, openDialog))
+    expect(screen.getByRole('button', { name: label })).toBeTruthy()
+  })
+
+  it("UiStringsProvider overrides the direction's strings", () => {
+    render(
+      <UiStringsProvider value={{ ...enUiStrings, Close: 'Dismiss' }}>
+        {inDirection('rtl', openDialog)}
+      </UiStringsProvider>,
+    )
+    expect(screen.getByRole('button', { name: 'Dismiss' })).toBeTruthy()
+  })
+})
+
+describe('sheet-rtl patch', () => {
+  const sheet = (side?: 'left' | 'right') => (
+    <Sheet open>
+      <SheetContent side={side}>
+        <SheetTitle>عنوان</SheetTitle>
+      </SheetContent>
+    </Sheet>
+  )
+  const content = () =>
+    document.querySelector<HTMLElement>('[data-slot=sheet-content]')!
+
+  it.each([
+    ['rtl' as const, 'left'],
+    ['ltr' as const, 'right'],
+  ])('opens on the inline end by default (%s: %s)', (direction, side) => {
+    render(inDirection(direction, sheet()))
+    expect(content().dataset.side).toBe(side)
+  })
+
+  it('keeps an explicit side, with physical borders and no mirrored slide', () => {
+    render(inDirection('rtl', sheet('right')))
+    expect(content().dataset.side).toBe('right')
+    expect(content().className).toContain('data-[side=right]:border-l')
+    expect(content().className).not.toMatch(/rtl:data-\[side=/)
+  })
+})
+
+describe('sidebar-rtl patch', () => {
+  const sidebar = (direction: 'ltr' | 'rtl') => {
+    stubLayoutApis()
+    render(
+      inDirection(
+        direction,
+        <SidebarProvider>
+          <Sidebar>
+            <SidebarRail />
+          </Sidebar>
+        </SidebarProvider>,
+      ),
+    )
+    return document.querySelector<HTMLElement>('[data-slot=sidebar]')!
+  }
+
+  it.each([
+    ['rtl' as const, 'right'],
+    ['ltr' as const, 'left'],
+  ])('opens on the inline start by default (%s: %s)', (direction, side) => {
+    expect(sidebar(direction).dataset.side).toBe(side)
+  })
+
+  it('keeps the rail physical: no mirrored translate or cursor', () => {
+    sidebar('rtl')
+    const rail = screen.getByRole('button', {
+      name: 'باز و بسته کردن منوی کناری',
+    })
+    expect(rail.className).toContain('-translate-x-1/2')
+    expect(rail.className).toContain('after:left-1/2')
+    expect(rail.className).not.toMatch(/rtl:/)
+  })
+})
+
+describe('calendar-direction patch', () => {
+  it('moves to the next day with ArrowLeft in RTL', async () => {
+    render(
+      inDirection(
+        'rtl',
+        <Calendar
+          mode="single"
+          defaultMonth={new Date(2026, 11, 1)}
+          selected={new Date(2026, 11, 5)}
+        />,
+      ),
+    )
+    screen.getByRole('button', { name: /December 5th/ }).focus()
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(document.activeElement?.getAttribute('aria-label')).toMatch(
+      /December 6th/,
+    )
+  })
+})
+
+describe('carousel-direction patch', () => {
+  const carousel = (orientation: 'horizontal' | 'vertical') => {
+    stubLayoutApis()
+    render(
+      inDirection(
+        'rtl',
+        <Carousel orientation={orientation}>
+          <CarouselContent>
+            <CarouselItem>۱</CarouselItem>
+            <CarouselItem>۲</CarouselItem>
+          </CarouselContent>
+          <CarouselPrevious />
+          <CarouselNext />
+        </Carousel>,
+      ),
+    )
+  }
+  const icon = (name: string) =>
+    screen.getByRole('button', { name }).querySelector('svg')!
+
+  it('mirrors the chevrons in a horizontal RTL carousel', () => {
+    carousel('horizontal')
+    expect(icon('اسلاید قبلی').getAttribute('class')).toContain('rtl:rotate-180')
+    expect(icon('اسلاید بعدی').getAttribute('class')).toContain('rtl:rotate-180')
+  })
+
+  it('tells Embla the reading direction', () => {
+    stubLayoutApis()
+    let api: CarouselApi
+    render(
+      inDirection(
+        'rtl',
+        <Carousel setApi={(value) => (api = value)}>
+          <CarouselContent>
+            <CarouselItem>۱</CarouselItem>
+          </CarouselContent>
+        </Carousel>,
+      ),
+    )
+    expect(api?.internalEngine().options.direction).toBe('rtl')
+  })
+
+  it('does not mirror the chevrons in a vertical carousel', () => {
+    carousel('vertical')
+    expect(icon('اسلاید قبلی').getAttribute('class')).not.toContain(
+      'rtl:rotate-180',
+    )
+  })
+})

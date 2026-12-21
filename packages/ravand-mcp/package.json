@@ -1,0 +1,61 @@
+{
+  "name": "@bonyad/ravand-mcp",
+  "version": "0.1.0",
+  "description": "MCP server and `ravand` CLI for @bonyad/ravand: recipes (real demo files), the API with TSDoc, feature scaffolding and the structure check.",
+  "keywords": [
+    "mcp",
+    "ravand",
+    "tanstack"
+  ],
+  "homepage": "https://github.com/mahtifarahani/bonyad#readme",
+  "bugs": {
+    "url": "https://github.com/mahtifarahani/bonyad/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mahtifarahani/bonyad.git",
+    "directory": "packages/ravand-mcp"
+  },
+  "bin": {
+    "bonyad-ravand-mcp": "./dist/index.js",
+    "bonyad-ravand-mcp-http": "./dist/http.js",
+    "ravand": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "data",
+    "README.md"
+  ],
+  "type": "module",
+  "exports": {
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "knowledge": "node ../../tooling/knowledge/cli.mjs ravand data --json-only",
+    "build": "pnpm knowledge && tsc -p tsconfig.build.json",
+    "test": "pnpm knowledge && vitest run",
+    "test:scaffold": "node scripts/scaffold-typecheck.mjs",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@bonyad/knowledge": "workspace:*",
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

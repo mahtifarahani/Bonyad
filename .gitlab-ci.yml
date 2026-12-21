@@ -1,0 +1,221 @@
+# Pipeline: verify on every branch, semantic-release on main/development,
+# publish on release tags.
+# Every package in packages/* without "private": true is released and published
+# together with one version (see release.config.shared.cjs).
+image: node:24-alpine
+
+stages:
+  - lint
+  - test
+  - release
+  - publish
+
+variables:
+  GIT_DEPTH: '20'
+  PNPM_VERSION: '12.18.0'
+  NPM_CACHE_PATH: '.npm'
+  PNPM_STORE_PATH: '.pnpm-store'
+  NPM_REGISTRY_URL: 'https://registry.npmjs.org/'
+  # Must match @playwright/test in apps/storybook.
+  PLAYWRIGHT_IMAGE: 'mcr.microsoft.com/playwright:v1.55.0-noble'
+
+default:
+  cache:
+    key:
+      files:
+        - pnpm-lock.yaml
+    paths:
+      - .npm/
+      - .pnpm-store/
+      - .turbo/cache/
+    policy: pull-push
+  before_script:
+    - npm config set cache "${NPM_CACHE_PATH}"
+    - npm install -g "pnpm@${PNPM_VERSION}" --prefer-offline --no-audit --fund=false
+    - pnpm config set store-dir "${PNPM_STORE_PATH}"
+    - pnpm install --frozen-lockfile --ignore-scripts --prefer-offline
+
+# Skip tags and semantic-release's own commits so release cannot recurse.
+.verify_job:
+  interruptible: true
+  rules:
+    - if: '$CI_COMMIT_TAG'
+      when: never
+    - if: '$CI_COMMIT_TITLE =~ /^chore\(release\):/'
+      when: never
+    - if: '$CI_COMMIT_BRANCH'
+
+lint:
+  extends: .verify_job
+  stage: lint
+  script:
+    - pnpm lint
+    - pnpm check-types
+
+# The raw shadcn files must equal what the pinned shadcn CLI writes, plus the
+# tailwind-variants codemod and packages/ui/patches. Fix: `pnpm shadcn:sync`.
+shadcn:check:
+  extends: .verify_job
+  stage: lint
+  script:
+    - pnpm shadcn:check
+
+test:
+  extends: .verify_job
+  stage: test
+  needs: []
+  script:
+    - pnpm test
+    - pnpm build
+    # The AI layer: `ravand add` output compiles and passes `ravand check` inside a copy of the demo,
+    # and the eval tasks stay valid (starting workspaces fail, reference solutions pass).
+    - pnpm --filter @bonyad/ravand-mcp test:scaffold
+    - pnpm --filter @bonyad/evals sanity
+    - pnpm --filter @bonyad/evals baseline
+  artifacts:
+    when: always
+    paths:
+      - tooling/evals/results
+      - apps/storybook/storybook-static
+      - apps/demo/dist
+      - apps/frontend-hub/dist
+    reports:
+      junit:
+        - packages/*/junit.xml
+    expire_in: 1 day
+
+# axe on every story (light + dark) and the real-browser keyboard tests, against
+# the static Storybook from `test`. Known issues in shadcn's example content are
+# in tests/a11y-baseline.json.
+test:a11y:
+  extends: .verify_job
+  stage: test
+  image: ${PLAYWRIGHT_IMAGE}
+  needs:
+    - job: test
+      artifacts: true
+  script:
+    - pnpm --filter @bonyad/storybook test:a11y
+    - pnpm --filter @bonyad/storybook test:interactions
+    # The demo panel end to end on its MSW API: every Ravand recipe, plus axe on each page.
+    - pnpm --filter @bonyad/demo test:e2e
+    - pnpm --filter @bonyad/frontend-hub test:e2e
+  artifacts:
+    when: always
+    paths:
+      - apps/storybook/playwright-report
+      - apps/demo/playwright-report
+      - apps/frontend-hub/playwright-report
+    reports:
+      junit:
+        - junit-storybook.xml
+        - junit-demo.xml
+        - junit-hub.xml
+    expire_in: 1 week
+
+# Screenshots of every story (light + dark) compared with the Linux baselines
+# in apps/storybook/tests/visual.spec.ts-snapshots. After an intended change,
+# update them with `pnpm test:visual:baselines` (Docker, the same image).
+test:visual:
+  extends: .verify_job
+  stage: test
+  image: ${PLAYWRIGHT_IMAGE}
+  needs:
+    - job: test
+      artifacts: true
+  script:
+    - pnpm --filter @bonyad/storybook test:visual
+  artifacts:
+    when: always
+    paths:
+      - apps/storybook/playwright-report
+      - apps/storybook/test-results
+    reports:
+      junit:
+        - junit-storybook.xml
+    expire_in: 1 week
+
+.release_template:
+  stage: release
+  resource_group: packages-release
+  variables:
+    GIT_DEPTH: '0'
+  rules:
+    - when: never
+  before_script:
+    - apk add --no-cache git
+    - npm config set cache "${NPM_CACHE_PATH}"
+    - npm install -g "pnpm@${PNPM_VERSION}" --prefer-offline --no-audit --fund=false
+    - pnpm config set store-dir "${PNPM_STORE_PATH}"
+    - pnpm install --frozen-lockfile --ignore-scripts --prefer-offline
+    - git config user.name "Bonyad Release Bot"
+    - git config user.email "release@bonyad.dev"
+    - git remote set-url origin "https://oauth2:${GITLAB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+    - git fetch origin "+refs/heads/main:refs/remotes/origin/main" "+refs/heads/development:refs/remotes/origin/development" --tags --force
+    # semantic-release stores release channels in git notes; without them alpha
+    # tags look stable and the analysed commit range collapses.
+    - git fetch origin "+refs/notes/*:refs/notes/*" --force || true
+    - git checkout -B "${CI_COMMIT_BRANCH}" "origin/${CI_COMMIT_BRANCH}"
+
+release:main:
+  extends: .release_template
+  rules:
+    - if: '$CI_COMMIT_TITLE =~ /^chore\(release\):/'
+      when: never
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"'
+  script:
+    - pnpm release:main
+
+release:development:
+  extends: .release_template
+  rules:
+    - if: '$CI_COMMIT_TITLE =~ /^chore\(release\):/'
+      when: never
+    - if: '$CI_COMMIT_BRANCH == "development" && $CI_PIPELINE_SOURCE == "push"'
+  script:
+    - pnpm release:development
+
+publish:
+  stage: publish
+  resource_group: packages-publish
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^[0-9]+\.[0-9]+\.[0-9]+(-alpha\.[0-9]+)?$/'
+  script:
+    - export PACKAGES="$(node -e "const s=require('./release.config.shared.cjs');console.log(s.packageRoots.map(r=>require('./'+r+'/package.json').name).join(' '))")"
+    - export VERSION="$(node -p "require('./packages/ui/package.json').version")"
+    - export NPM_DIST_TAG="latest"
+    - if echo "${VERSION}" | grep -q -- "-alpha."; then NPM_DIST_TAG="alpha"; fi
+    - pnpm turbo run build $(for p in ${PACKAGES}; do printf -- '--filter=%s ' "$p"; done)
+    - printf '//registry.npmjs.org/:_authToken=%s\n' "${NPM_TOKEN}" >> .npmrc
+    - |
+      for p in ${PACKAGES}; do
+        v="$(pnpm --filter "$p" exec node -p "require('./package.json').version")"
+        if [ "$v" != "${VERSION}" ]; then echo "Version mismatch: $p@$v, expected ${VERSION}"; exit 1; fi
+        pnpm --filter "$p" publish --ignore-scripts --no-git-checks --access public --tag "${NPM_DIST_TAG}" --registry "${NPM_REGISTRY_URL}"
+      done
+    - node scripts/extract-release-notes.mjs "${VERSION}" > release-notes.md || true
+    - |
+      {
+        echo "# Bonyad ${VERSION}"
+        echo
+        if [ -s release-notes.md ]; then echo "## What's Changed"; echo; cat release-notes.md; echo; fi
+        for p in ${PACKAGES}; do
+          echo "## ${p}"
+          echo
+          echo '```bash'
+          echo "pnpm add ${p}@${VERSION}"
+          echo '```'
+          echo
+          echo "Download: $(npm view "${p}@${VERSION}" dist.tarball --registry "${NPM_REGISTRY_URL}")"
+          echo
+        done
+        echo "npm dist-tag: \`${NPM_DIST_TAG}\` · Git tag: \`${CI_COMMIT_TAG}\`"
+      } > release-description.md
+    - export RELEASE_NAME="Bonyad ${VERSION}"
+    - node scripts/create-gitlab-release.mjs
+  artifacts:
+    when: always
+    paths:
+      - release-description.md
+      - release-notes.md
+    expire_in: 1 week

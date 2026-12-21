@@ -1,0 +1,145 @@
+import { useEffect, useState } from 'react'
+
+import {
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  Combobox as UiCombobox,
+} from '@bonyad/ui/combobox'
+import { Spinner } from '@bonyad/ui/spinner'
+import {
+  keepPreviousData,
+  type QueryKey,
+  type UseQueryOptions,
+  useQuery,
+} from '@tanstack/react-query'
+
+import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
+import { FieldFrame, type FieldOptions } from '../FieldFrame'
+
+export interface AsyncComboboxProps<
+  TItem,
+  TQueryKey extends QueryKey,
+> extends FieldOptions {
+  /** TanStack Query options for the typed text, e.g. `(text) => queryOptions({ … })`. */
+  query: (text: string) => UseQueryOptions<TItem[], Error, TItem[], TQueryKey>
+  /** Text shown for an option. */
+  getLabel: (item: TItem) => string
+  /** The option's id; this is the field's value. */
+  getValue: (item: TItem) => string
+  /** Label of the current value before any search (edit forms), e.g. `order.customerName`. */
+  initialLabel?: string
+  placeholder?: string
+  disabled?: boolean
+}
+
+/** How long typing must pause before the query runs. */
+const DEBOUNCE_MS = 300
+
+/**
+ * shadcn `Combobox` whose options are searched on the server → the picked option's id
+ * (`string`, `undefined` when empty). Typing is debounced; the previous options stay visible
+ * while the next search loads.
+ *
+ * @example
+ * // api.ts
+ * export const customersQuery = (text: string) =>
+ *   queryOptions({
+ *     queryKey: ['customers', text],
+ *     queryFn: ({ signal }) => searchCustomers(text, { signal }),
+ *   })
+ * // form
+ * <form.AppField name="customerId">
+ *   {(field) => (
+ *     <field.AsyncCombobox
+ *       label="مشتری"
+ *       query={customersQuery}
+ *       getLabel={(c) => c.name}
+ *       getValue={(c) => c.id}
+ *       initialLabel={order?.customerName}
+ *     />
+ *   )}
+ * </form.AppField>
+ */
+export function AsyncCombobox<TItem, TQueryKey extends QueryKey = QueryKey>({
+  label,
+  description,
+  required,
+  query,
+  getLabel,
+  getValue,
+  initialLabel = '',
+  placeholder,
+  disabled,
+}: AsyncComboboxProps<TItem, TQueryKey>) {
+  const field = useFieldProps<string | undefined>({ label, required })
+  const [search, setSearch] = useState(initialLabel)
+  const text = useDebouncedValue(search, DEBOUNCE_MS)
+  const options = useQuery({
+    ...query(text),
+    placeholderData: keepPreviousData,
+  })
+
+  // Labels of every option seen so far, so the picked id keeps its label after the list changes.
+  const [labels, setLabels] = useState(
+    () =>
+      new Map(field.value && initialLabel ? [[field.value, initialLabel]] : []),
+  )
+  const [seen, setSeen] = useState<TItem[] | undefined>(undefined)
+  if (options.data && options.data !== seen) {
+    setSeen(options.data)
+    setLabels((current) => {
+      const next = new Map(current)
+      for (const item of options.data ?? [])
+        next.set(getValue(item), getLabel(item))
+      return next
+    })
+  }
+
+  return (
+    <FieldFrame field={field} description={description}>
+      <UiCombobox
+        name={field.name}
+        items={(options.data ?? []).map(getValue)}
+        // The server filters; show every option it returns.
+        filter={null}
+        itemToStringLabel={(id: string) => labels.get(id) ?? id}
+        value={field.value ?? null}
+        onValueChange={(id: string | null) => field.onChange(id ?? undefined)}
+        inputValue={search}
+        onInputValueChange={setSearch}
+        onOpenChange={(open) => !open && field.onBlur()}
+        disabled={disabled}
+      >
+        <ComboboxInput
+          id={field.id}
+          placeholder={placeholder}
+          aria-invalid={field.invalid || undefined}
+        />
+        <ComboboxContent>
+          <ComboboxEmpty>
+            {options.isFetching ? <Spinner aria-hidden /> : 'موردی پیدا نشد'}
+          </ComboboxEmpty>
+          <ComboboxList>
+            {(id: string) => (
+              <ComboboxItem key={id} value={id}>
+                {labels.get(id)}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </UiCombobox>
+    </FieldFrame>
+  )
+}
+
+function useDebouncedValue<T>(value: T, ms: number): T {
+  const [debounced, setDebounced] = useState(value)
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), ms)
+    return () => clearTimeout(timer)
+  }, [value, ms])
+  return debounced
+}

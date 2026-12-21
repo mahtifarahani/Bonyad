@@ -1,0 +1,36 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import * as z from 'zod'
+
+import { renderField } from '../../../test/renderField'
+
+describe('MoneyInput', () => {
+  it('reads and writes a number; empty is undefined', async () => {
+    const { submit, onSubmit } = renderField<number | undefined>({
+      defaultValue: 1000,
+      field: (f) => <f.MoneyInput label="مبلغ" />,
+    })
+    const input = screen.getByRole<HTMLInputElement>('textbox', {
+      name: 'مبلغ',
+    })
+    expect(input.value).toBe('1,000')
+    expect(screen.getByText('تومان')).toBeTruthy()
+    fireEvent.change(input, { target: { value: '25000' } })
+    submit()
+    await waitFor(() => expect(onSubmit).toHaveBeenLastCalledWith(25000))
+    fireEvent.change(input, { target: { value: '' } })
+    submit()
+    await waitFor(() => expect(onSubmit).toHaveBeenLastCalledWith(undefined))
+  })
+
+  it('shows the required asterisk and the error', async () => {
+    const { submit } = renderField<number | undefined>({
+      defaultValue: undefined,
+      schema: z.number('مبلغ را وارد کنید'),
+      field: (f) => <f.MoneyInput label="مبلغ" />,
+    })
+    expect(screen.getByText('*')).toBeTruthy()
+    submit()
+    expect(await screen.findByText('مبلغ را وارد کنید')).toBeTruthy()
+  })
+})

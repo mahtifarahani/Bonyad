@@ -1,0 +1,135 @@
+/*
+ * HeroUI v3-inspired surface polish and tactile motion for @bonyad/ui.
+ * Every rule lives in @layer components with :where(...) (zero specificity) so
+ * consumer Tailwind utilities in @layer utilities always win.
+ */
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer components {
+  /* Tactile press physics. */
+  :where(
+      [data-slot='button']:not([aria-haspopup]),
+      [data-slot='toggle'],
+      [data-slot='pagination-link']
+    ):active:not(:disabled):not([aria-disabled='true']) {
+    scale: var(--ui-press-scale);
+  }
+
+  :where([data-slot='checkbox'], [data-slot='radio-group-item']):active:not(
+      :disabled
+    ):not([aria-disabled='true']):not([data-disabled]) {
+    scale: 0.93;
+  }
+
+  /* Subtle top-edge sheen on solid primary buttons only. */
+  :where([data-slot='button'].bg-primary) {
+    background-image: linear-gradient(
+      to bottom,
+      oklch(1 0 0 / 14%),
+      oklch(1 0 0 / 0%) 55%
+    );
+  }
+
+  /* Elevated modal dialogs, alert dialogs and drawers. */
+  :where(
+    [data-slot='dialog-content'],
+    [data-slot='alert-dialog-content'],
+    [data-slot='drawer-popup']
+  ) {
+    --tw-shadow: var(--shadow-overlay-lg);
+    box-shadow: var(--shadow-overlay-lg);
+  }
+
+  /* Frosted glass backdrop for floating popups. --popover stays opaque so
+     foreground contrast checks remain deterministic. */
+  @supports (backdrop-filter: blur(1px)) {
+    :where(
+      [data-slot='popover-content'],
+      [data-slot='select-content'],
+      [data-slot='dropdown-menu-content'],
+      [data-slot='dropdown-menu-sub-content'],
+      [data-slot='context-menu-content'],
+      [data-slot='combobox-content'],
+      [data-slot='hover-card-content'],
+      [data-slot='menubar-content'],
+      [data-slot='menubar-sub-content'],
+      [data-slot='navigation-menu-content']
+    ) {
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
+    }
+  }
+
+  /* Tooltip elevation. */
+  :where([data-slot='tooltip-content']) {
+    --tw-shadow: var(--shadow-overlay);
+    box-shadow: var(--shadow-overlay);
+  }
+
+  /* Springy switch thumb with subtle press stretch. */
+  :where([data-slot='switch-thumb']) {
+    transition-timing-function: var(--ease-spring);
+  }
+
+  :where(
+    [data-slot='switch']:active:not(:disabled):not([data-disabled])
+      [data-slot='switch-thumb']
+  ) {
+    scale: 1.08 0.94;
+  }
+
+  /* Tactile slider thumb feedback. */
+  :where([data-slot='slider-thumb']) {
+    transition:
+      scale 160ms var(--ease-spring),
+      box-shadow 160ms var(--ease-smooth);
+  }
+
+  :where([data-slot='slider-thumb']):is(:hover, :active):not(:disabled):not(
+      [data-disabled]
+    ) {
+    scale: 1.1;
+  }
+
+  /* Subtle keycap elevation. */
+  :where([data-slot='kbd']) {
+    --tw-shadow: 0 1px 0 0 var(--border), inset 0 1px 0 0 oklch(1 0 0 / 60%);
+    box-shadow: var(--tw-shadow);
+  }
+
+  .dark :where([data-slot='kbd']) {
+    --tw-shadow:
+      0 1px 0 0 oklch(0 0 0 / 45%), inset 0 1px 0 0 oklch(1 0 0 / 14%);
+    box-shadow: var(--tw-shadow);
+  }
+
+  :where([data-slot='tooltip-content'] [data-slot='kbd']),
+  .dark :where([data-slot='tooltip-content'] [data-slot='kbd']) {
+    --tw-shadow: none;
+    box-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(
+      [data-slot='button']:not([aria-haspopup]),
+      [data-slot='toggle'],
+      [data-slot='pagination-link'],
+      [data-slot='checkbox'],
+      [data-slot='radio-group-item']
+    ):active,
+    :where([data-slot='switch']:active [data-slot='switch-thumb']),
+    :where([data-slot='slider-thumb']),
+    :where([data-slot='slider-thumb']):is(:hover, :active) {
+      scale: none;
+    }
+
+    :where([data-slot='switch-thumb'], [data-slot='slider-thumb']) {
+      transition-duration: 0.01ms;
+    }
+  }
+}

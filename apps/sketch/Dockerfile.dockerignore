@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/.turbo
+**/.env*
+.git
+deploy
+apps/sketch/.sketch
+apps/sketch/.e2e
+apps/sketch/demos

@@ -1,0 +1,58 @@
+---
+name: ui-theme
+description: >-
+  The @bonyad/ui theme: HeroUI-inspired tokens with electric blue primary and soft neutral
+  secondary surface, YekanBakh, dark mode with the .dark class, RTL/LTR support, and how to
+  re-brand an app by overriding CSS variables. Use when changing colours, fonts, radius or dark
+  mode.
+metadata:
+  type: core
+  library: '@bonyad/ui'
+  library_version: '0.x'
+requires:
+  - ui-setup
+sources:
+  - bonyad:packages/ui/src/styles/theme.css
+---
+
+# @bonyad/ui theme
+
+`@bonyad/ui/styles.css` = shadcn's generated neutral theme + `theme.css` (the only brand file).
+The tokens are listed in `node_modules/@bonyad/ui/dist/docs/theme.md`.
+
+- `--primary`: electric blue (HeroUI-inspired). `--secondary`: soft neutral surface (used through `variant="secondary"`).
+- Works identically in both RTL and LTR layouts using logical CSS utilities.
+- Everything else is shadcn's neutral theme (two light-mode contrast fixes: `--muted-foreground`,
+  `--destructive`).
+- Dark mode: add the `dark` class to `<html>`.
+- There are **no** status tokens (success, warning, info). Use Badge variants.
+
+## Re-brand one app
+
+Override variables after the import; keep oklch and keep the foreground pairs readable (WCAG AA).
+
+```css
+@import '@bonyad/ui/styles.css';
+
+:root {
+  --primary: oklch(0.55 0.2 150);
+  --primary-foreground: oklch(0.985 0 0);
+  --radius: 0.5rem;
+}
+.dark {
+  --primary: oklch(0.7 0.17 150);
+  --primary-foreground: oklch(0.145 0 0);
+}
+```
+
+## Use tokens, not colours
+
+| Want             | Class                                       |
+| ---------------- | ------------------------------------------- |
+| brand action     | `bg-primary text-primary-foreground`        |
+| quiet text       | `text-muted-foreground`                     |
+| error            | `text-destructive`, `variant="destructive"` |
+| borders, inputs  | `border-border`, `border-input`             |
+| cards / popovers | `bg-card`, `bg-popover`                     |
+
+No hex values, no `bg-[…]` arbitrary colours, no palette colours (`bg-green-500`).

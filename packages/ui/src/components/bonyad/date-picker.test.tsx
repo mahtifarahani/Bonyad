@@ -1,0 +1,84 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+
+import { DatePicker } from './date-picker'
+import { DateRangePicker, type DateRangeValue } from './date-range-picker'
+import { JalaliCalendar } from './jalali-calendar'
+
+describe('JalaliCalendar', () => {
+  it('shows the Jalali month, Persian digits and a Saturday-first week, right to left', () => {
+    const { container } = render(
+      <JalaliCalendar mode="single" defaultMonth={new Date(2026, 11, 1)} />,
+    )
+    expect(screen.getByRole('grid', { name: 'آذر ۱۴۰۵' })).toBeTruthy()
+    expect(
+      container.querySelector('thead th')?.getAttribute('aria-label'),
+    ).toBe('شنبه')
+    expect(
+      screen.getByRole('button', { name: 'یک‌شنبه ۱-ام آذر ۱۴۰۵' }).textContent,
+    ).toBe('۱')
+    expect(
+      container.querySelector('[data-slot="calendar"]')?.getAttribute('dir'),
+    ).toBe('rtl')
+  })
+})
+
+describe('DatePicker', () => {
+  it('opens from the keyboard on the selected day and reports the choice as an ISO date', async () => {
+    const onValueChange = vi.fn<(value: string | null) => void>()
+    render(
+      <DatePicker
+        aria-label="تاریخ تحویل"
+        defaultValue="2026-12-01"
+        onValueChange={onValueChange}
+      />,
+    )
+    const trigger = screen.getByRole('button', { name: /تاریخ تحویل/ })
+    expect(trigger.textContent).toContain('۱۰ آذر ۱۴۰۵')
+
+    await userEvent.tab()
+    await userEvent.keyboard('{Enter}')
+    const grid = await screen.findByRole('grid', { name: 'آذر ۱۴۰۵' })
+    // Focus starts on the selected day (arrow keys are DayPicker's; see the Storybook interaction tests).
+    expect(document.activeElement?.getAttribute('aria-label')).toContain(
+      '۱۰-ام آذر ۱۴۰۵',
+    )
+
+    await userEvent.click(
+      within(grid).getByRole('button', { name: /۱۱-ام آذر/ }),
+    )
+    expect(onValueChange).toHaveBeenLastCalledWith('2026-12-02')
+    expect(grid.isConnected).toBe(false)
+    expect(trigger.textContent).toContain('۱۱ آذر ۱۴۰۵')
+  })
+
+  it('shows the placeholder when empty', () => {
+    render(<DatePicker aria-label="تاریخ" />)
+    expect(screen.getByRole('button', { name: 'تاریخ' }).textContent).toContain(
+      'انتخاب تاریخ',
+    )
+  })
+})
+
+describe('DateRangePicker', () => {
+  it('reports { from, to } as ISO dates', async () => {
+    const onValueChange = vi.fn<(value: DateRangeValue | null) => void>()
+    render(
+      <DateRangePicker
+        aria-label="بازه"
+        defaultValue={{ from: '2026-12-01' }}
+        onValueChange={onValueChange}
+      />,
+    )
+    await userEvent.click(screen.getByRole('button', { name: /بازه/ }))
+    const grids = await screen.findAllByRole('grid')
+    await userEvent.click(
+      within(grids[0]).getByRole('button', { name: /۱۵-ام آذر/ }),
+    )
+    expect(onValueChange).toHaveBeenLastCalledWith({
+      from: '2026-12-01',
+      to: '2026-12-06',
+    })
+  })
+})

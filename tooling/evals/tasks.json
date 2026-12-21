@@ -1,0 +1,305 @@
+{
+  "$comment": "Frozen eval tasks. Each starts from a copy of apps/demo with `remove` deleted, then the agent works from `prompt`. The reference solution is the demo's own files (for removals) plus `reference/<id>/` overlaid. Never change a task after a baseline is recorded: add a new id instead.",
+  "tasks": [
+    {
+      "id": "orders-offset-list",
+      "package": "ravand",
+      "title": "Offset list with filters, sort, paging and bulk delete",
+      "remove": [
+        "src/modules/Orders/ListPage.tsx",
+        "src/modules/Orders/components/OrdersTable/columns.tsx",
+        "src/routes/(app)/orders/index.tsx"
+      ],
+      "prompt": "Build the orders list page at /orders (route group (app), menu entry «سفارش‌ها» with a Tabler package icon, menu order 1). Use `ordersSearch` from src/modules/Orders/schemas.ts as the URL contract and `ordersQuery` from api.ts. Columns: a selection column, code (sortable, left-to-right), customer, status (labels and Badge variants from constants.ts), total (sortable, money), createdAt (sortable, Jalali date), and an actions column with OrderRowActions. Show the generated filter toolbar, the table, pagination, and BulkDeleteButton for selected rows. Page actions for users with `orders.write`: a «ثبت سریع» button opening CreateOrderDialog and a link to /orders/new.",
+      "assertions": [
+        {
+          "file": "src/routes/(app)/orders/index.tsx",
+          "contains": ["validateSearch", "tableSearchMiddlewares", "staticData"]
+        },
+        {
+          "file": "src/modules/Orders/ListPage.tsx",
+          "contains": [
+            "export function OrdersListPage",
+            "useTableSearch",
+            "useAppTable",
+            "DataTablePagination",
+            "BulkDeleteButton",
+            "showModal"
+          ]
+        },
+        {
+          "glob": "src/modules/Orders/**/*.tsx",
+          "contains": [
+            "selectColumn",
+            "StatusCell",
+            "MoneyCell",
+            "DateCell",
+            "DataTableColumnHeader"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "logs-cursor-list",
+      "package": "ravand",
+      "title": "Cursor-paged list",
+      "remove": [
+        "src/modules/Logs/ListPage.tsx",
+        "src/modules/Logs/components/LogsTable/columns.tsx",
+        "src/routes/(app)/logs/index.tsx"
+      ],
+      "prompt": "Build the logs page at /logs (route group (app), title «لاگ‌ها», permission `logs.read`, menu order 2). `logsSearch` (schemas.ts) already declares cursor paging and a level filter, and `logsQuery` (api.ts) returns `{ items, nextCursor, prevCursor }`. Columns: level (as a status badge: info outline, warn secondary, error destructive), message, createdAt with time. Use the API's cursors for the pagination.",
+      "assertions": [
+        {
+          "file": "src/routes/(app)/logs/index.tsx",
+          "contains": ["validateSearch", "tableSearchMiddlewares", "logs.read"]
+        },
+        {
+          "file": "src/modules/Logs/ListPage.tsx",
+          "contains": [
+            "export function LogsListPage",
+            "useTableSearch",
+            "cursors"
+          ]
+        },
+        {
+          "glob": "src/modules/Logs/**/*.tsx",
+          "contains": ["StatusCell", "DateCell"]
+        }
+      ]
+    },
+    {
+      "id": "order-create-page",
+      "package": "ravand",
+      "title": "Create page around an existing form",
+      "remove": [
+        "src/modules/Orders/CreatePage.tsx",
+        "src/routes/(app)/orders/new.tsx"
+      ],
+      "prompt": "Add the «سفارش جدید» page at /orders/new (only for `orders.write`). It shows the existing OrderForm and goes back to /orders on success or cancel.",
+      "assertions": [
+        {
+          "file": "src/routes/(app)/orders/new.tsx",
+          "contains": ["orders.write", "staticData"]
+        },
+        {
+          "file": "src/modules/Orders/CreatePage.tsx",
+          "contains": [
+            "export function OrderCreatePage",
+            "OrderForm",
+            "PageLayout"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "order-quick-dialog",
+      "package": "ravand",
+      "title": "Form dialog opened from code",
+      "remove": [
+        "src/modules/Orders/components/CreateOrderDialog/CreateOrderDialog.tsx"
+      ],
+      "prompt": "ListPage.tsx opens `CreateOrderDialog` with `showModal`, but the component is missing. Create it: a dialog titled «ثبت سریع سفارش» that reuses OrderForm and closes when the order is saved.",
+      "assertions": [
+        {
+          "file": "src/modules/Orders/components/CreateOrderDialog/CreateOrderDialog.tsx",
+          "contains": ["createModal", "FormDialog", "OrderForm", "useModal"]
+        }
+      ]
+    },
+    {
+      "id": "order-tabs",
+      "package": "ravand",
+      "title": "Detail page with tabs",
+      "remove": [
+        "src/modules/Orders/DetailPage.tsx",
+        "src/modules/Orders/components/OrderSummary/OrderSummary.tsx",
+        "src/routes/(app)/orders/$id/__layout.tsx",
+        "src/routes/(app)/orders/$id/index.tsx",
+        "src/routes/(app)/orders/$id/items.tsx"
+      ],
+      "prompt": "Build the order page at /orders/$id: the order's code as the title (`سفارش <code>`) and the customer as the description, with tabs from child routes: «خلاصه» (the index route, a card listing code, customer, status badge, total as money and the Jalali created date), «اقلام» (OrderItemsTable, which exists) and the existing «ویرایش» route (edit.tsx). Load the order in the parent route's loader with `orderQuery`.",
+      "assertions": [
+        {
+          "file": "src/routes/(app)/orders/$id/__layout.tsx",
+          "contains": ["loader", "ensureQueryData"]
+        },
+        {
+          "file": "src/routes/(app)/orders/$id/index.tsx",
+          "contains": ["tab"]
+        },
+        {
+          "file": "src/routes/(app)/orders/$id/items.tsx",
+          "contains": ["tab", "OrderItemsTable"]
+        },
+        {
+          "file": "src/modules/Orders/DetailPage.tsx",
+          "contains": ["export function OrderDetailPage", "TabLayout"]
+        },
+        {
+          "glob": "src/modules/Orders/components/**/*.tsx",
+          "contains": ["formatMoney", "formatDate"]
+        }
+      ]
+    },
+    {
+      "id": "row-and-bulk-delete",
+      "package": "ravand",
+      "title": "Confirmed row delete and bulk delete",
+      "remove": [
+        "src/modules/Orders/components/BulkDeleteButton/BulkDeleteButton.tsx",
+        "src/modules/Orders/components/OrderRowActions/OrderRowActions.tsx"
+      ],
+      "prompt": "The orders list uses `OrderRowActions` (prop `order`) and `BulkDeleteButton` (props `orders`, `onDone`), which are missing. OrderRowActions: a link to the order page, and for `orders.write` an icon button that asks for confirmation then deletes with `removeOrder`. BulkDeleteButton: asks for confirmation then deletes the selected orders with `removeOrders`, then calls onDone. Icon-only buttons need an accessible name.",
+      "assertions": [
+        {
+          "file": "src/modules/Orders/components/OrderRowActions/OrderRowActions.tsx",
+          "contains": ["removeOrder", "aria-label"],
+          "containsAny": ["ConfirmButton", "showConfirm"]
+        },
+        {
+          "file": "src/modules/Orders/components/BulkDeleteButton/BulkDeleteButton.tsx",
+          "contains": ["removeOrders", "onDone"],
+          "containsAny": ["ConfirmButton", "showConfirm"]
+        }
+      ]
+    },
+    {
+      "id": "order-form-dependent-field",
+      "package": "ravand",
+      "title": "Form with a dependent field and an array",
+      "remove": ["src/modules/Orders/components/OrderForm/OrderForm.tsx"],
+      "prompt": "Recreate OrderForm (props: `order?`, `onSuccess`, `onCancel?`) in src/modules/Orders/components/OrderForm/OrderForm.tsx. Use orderFormSchema, emptyOrderForm and toOrderFormValues from schemas.ts and saveOrder from api.ts. Fields: code (left-to-right), customer, status (select), total (money), createdAt (Jalali date), and the items via the existing OrderItems component in the same folder. The note «دلیل لغو» is shown only when the status is cancelled and is cleared when the status changes away from cancelled. Warn before leaving with unsaved changes.",
+      "assertions": [
+        {
+          "file": "src/modules/Orders/components/OrderForm/OrderForm.tsx",
+          "contains": [
+            "export function OrderForm",
+            "useAppForm",
+            "field.MoneyInput",
+            "field.DatePicker",
+            "OrderItems",
+            "useLeaveGuard",
+            "cancelled"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "panel-setup",
+      "package": "ravand",
+      "title": "Panel wiring: router, root, protected layout",
+      "remove": [
+        "src/router.ts",
+        "src/routes/__root.tsx",
+        "src/routes/(app)/__layout.tsx"
+      ],
+      "prompt": "Wire the panel. src/router.ts must export `queryClient` (Ravand's query client with the app's errors adapter from modules/Panel/errors.ts) and `router` (context: queryClient and auth from modules/Panel/auth.ts; Ravand's pending, error and not-found pages; preload stale time 0) and register the router type. The root route provides Ravand (with the errors adapter) inside the router. The (app) layout route is the only guard and renders the main layout with the brand «روند»; its errors (e.g. access denied) render inside the shell.",
+      "assertions": [
+        {
+          "file": "src/router.ts",
+          "contains": [
+            "createQueryClient",
+            "PendingPage",
+            "ErrorPage",
+            "NotFoundPage",
+            "interface Register"
+          ]
+        },
+        {
+          "file": "src/routes/__root.tsx",
+          "contains": ["RavandProvider", "createRootRouteWithContext"]
+        },
+        {
+          "file": "src/routes/(app)/__layout.tsx",
+          "contains": ["guard\\(\\)", "MainLayout", "MainLayoutError"]
+        }
+      ]
+    },
+    {
+      "id": "customers-feature",
+      "package": "ravand",
+      "title": "A new feature: list, create form and detail tabs",
+      "remove": [],
+      "prompt": "Add a Customers feature (customers.read / customers.write permissions; register them). A customer has id, name, status ('active' | 'inactive') and createdAt (ISO). Pages: /customers list (filter by name and status, sort by name and createdAt, menu entry «مشتری‌ها»), /customers/new (form: name, status), and /customers/$id with a summary tab and an edit tab. The API is /api/customers (GET list with page, size, sort, q, status; GET /:id; POST; PUT /:id) through the app's `request` client.",
+      "assertions": [
+        {
+          "file": "src/modules/Customers/api.ts",
+          "contains": ["queryOptions", "mutationOptions"]
+        },
+        {
+          "file": "src/modules/Customers/ListPage.tsx",
+          "contains": ["export function CustomersListPage", "useTableSearch"]
+        },
+        {
+          "file": "src/modules/Customers/schemas.ts",
+          "contains": ["tableSearch"]
+        },
+        {
+          "file": "src/modules/Panel/auth.ts",
+          "contains": ["customers.read", "customers.write"]
+        },
+        {
+          "glob": "src/routes/(app)/customers/**/*.tsx",
+          "contains": ["validateSearch", "tab", "customers.write"]
+        }
+      ]
+    },
+    {
+      "id": "logs-jalali-filter",
+      "package": "ravand",
+      "title": "A Jalali date-range filter",
+      "remove": [],
+      "prompt": "Add a «زمان ثبت» date-range filter to the logs list (URL key `createdAt`) and send it to the API as `created_from` / `created_to` (ISO dates).",
+      "assertions": [
+        {
+          "file": "src/modules/Logs/schemas.ts",
+          "contains": ["dateRange\\(\\)", "createdAt"]
+        },
+        {
+          "file": "src/modules/Logs/api.ts",
+          "contains": ["parseDateRange", "created_from", "created_to"]
+        }
+      ]
+    },
+    {
+      "id": "reports-stat-cards",
+      "package": "ui",
+      "title": "A screen from @bonyad/ui only",
+      "remove": [],
+      "prompt": "Replace the placeholder on the reports page (src/modules/Reports/Page.tsx) with three stat cards in a responsive grid: «فروش امروز» 12500000 (money), «سفارش‌های امروز» 37 (number) with a «+۱۲٪» badge, and «آخرین به‌روزرسانی» 2026-12-01 (Jalali date). Keep the page wrapped in PageLayout.",
+      "assertions": [
+        {
+          "file": "src/modules/Reports/Page.tsx",
+          "contains": [
+            "@bonyad/ui/card",
+            "formatMoney",
+            "formatNumber",
+            "formatDate",
+            "@bonyad/ui/badge"
+          ],
+          "notContains": ["#[0-9a-fA-F]{3,6}\\b", "\\b(ml|mr|pl|pr)-\\d"]
+        }
+      ]
+    },
+    {
+      "id": "rebrand-theme",
+      "package": "ui",
+      "title": "Re-brand the theme",
+      "remove": [],
+      "prompt": "Re-brand this app: primary becomes a green (light and dark mode, readable foregrounds) and the corner radius 0.5rem. Don't touch the packages.",
+      "assertions": [
+        {
+          "file": "src/styles/index.css",
+          "contains": [
+            "@import '@bonyad/ui/styles.css'",
+            "--primary:",
+            "\\.dark",
+            "--radius:\\s*0\\.5rem"
+          ],
+          "notContains": ["@import ['\"]tailwindcss['\"]"]
+        }
+      ]
+    }
+  ]
+}

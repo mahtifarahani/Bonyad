@@ -1,0 +1,102 @@
+---
+name: ui-components
+description: >-
+  Choose and use @bonyad/ui components: shadcn/ui composition with Bonyad import paths, variants
+  through tailwind-variants, Tabler icons, Field for labelled inputs, and the Persian additions
+  (DatePicker, DateRangePicker, NumberInput, MoneyInput, PasswordInput, FileDropzone, JalaliCalendar).
+  Use when building any screen with @bonyad/ui.
+metadata:
+  type: core
+  library: '@bonyad/ui'
+  library_version: '0.x'
+requires:
+  - ui-setup
+sources:
+  - bonyad:packages/ui/README.md
+  - bonyad:packages/ui/src/components
+---
+
+# Using @bonyad/ui components
+
+## Find the component
+
+- `node_modules/@bonyad/ui/dist/llms.txt` lists every component by category, with a one-line purpose;
+  `dist/docs/<name>.md` has its exports, variants, parts and an example.
+- With the MCP server: `ui_find_component({ need: "searchable dropdown" })`, then
+  `ui_get_component({ name: "combobox" })`.
+- shadcn's docs apply as-is (`https://ui.shadcn.com/docs/components/base/<name>`). Change the import.
+
+## Imports
+
+```tsx
+import { Button } from '@bonyad/ui/button'
+import { Field, FieldError, FieldLabel } from '@bonyad/ui/field'
+import { Input } from '@bonyad/ui/input'
+import { IconPlus } from '@tabler/icons-react'
+import { cn } from 'tailwind-variants'
+```
+
+## Compose like shadcn
+
+Base UI components take a `render` prop (not `asChild`):
+
+```tsx
+<DialogTrigger render={<Button variant="outline" />}>ویرایش</DialogTrigger>
+```
+
+Icons inside buttons get `data-icon`:
+
+```tsx
+<Button>
+  <IconPlus data-icon="inline-start" />
+  سفارش جدید
+</Button>
+```
+
+An icon-only button needs an accessible name: `<Button size="icon" aria-label="حذف">`.
+
+## Labelled inputs
+
+```tsx
+<Field data-invalid={invalid}>
+  <FieldLabel htmlFor="phone">موبایل</FieldLabel>
+  <Input id="phone" dir="ltr" aria-invalid={invalid} />
+  <FieldError>شماره موبایل معتبر نیست.</FieldError>
+</Field>
+```
+
+In a Ravand form, use `field.Input` etc. from `@bonyad/ravand/form` instead (they render the Field).
+
+## Persian additions
+
+| Need                      | Use                                                       | Value                        |
+| ------------------------- | --------------------------------------------------------- | ---------------------------- |
+| a date (Jalali)           | `DatePicker` from `@bonyad/ui/date-picker`                | ISO `"yyyy-MM-dd"` or `null` |
+| a date range              | `DateRangePicker` from `@bonyad/ui/date-range-picker`     | `{ from, to? }` or `null`    |
+| a calendar on the page    | `JalaliCalendar` from `@bonyad/ui/jalali-calendar`        | `Date` (DayPicker)           |
+| a number (Persian digits) | `NumberInput` from `@bonyad/ui/number-input`              | `number` or `null`           |
+| an amount of money        | `MoneyInput` from `@bonyad/ui/money-input` (unit «تومان») | `number` or `null`           |
+| a password                | `PasswordInput` from `@bonyad/ui/password-input`          | `string`                     |
+| files                     | `FileDropzone` from `@bonyad/ui/file-dropzone`            | `File[]`                     |
+
+They take `value` / `onValueChange` (PasswordInput: `value` / `onChange`) and pass `id`,
+`aria-invalid` and `disabled` to the focusable element.
+
+Display values with `@bonyad/ui/lib/persian`: `formatNumber`, `formatMoney`, `formatDate`,
+`formatRelative`.
+
+## Status
+
+There are no success/warning colours. Map statuses to Badge variants:
+
+```tsx
+const STATUS_VARIANTS = { pending: 'outline', paid: 'secondary', shipped: 'default', cancelled: 'destructive' } as const
+<Badge variant={STATUS_VARIANTS[order.status]}>{STATUS_LABELS[order.status]}</Badge>
+```
+
+## Don't
+
+- Hex colours, `bg-[#…]`, `text-green-600`: use tokens (`bg-primary`, `text-muted-foreground`).
+- `ml-`/`mr-`/`left-`/`right-`/`text-left`: use `ms-`/`me-`/`start-`/`end-`/`text-start`.
+- `dir` on portals or components: the provider handles direction.
+- cva / clsx / `@/lib/utils`.

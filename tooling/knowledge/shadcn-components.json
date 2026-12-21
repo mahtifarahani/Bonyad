@@ -1,0 +1,280 @@
+{
+  "$comment": "Purpose and category of each shipped shadcn component, from https://ui.shadcn.com/llms.txt (fetched 2026-12-02). Used by the knowledge build; refresh when shadcn.lock.json changes.",
+  "components": {
+    "accordion": {
+      "title": "Accordion",
+      "category": "Layout & Navigation",
+      "description": "Collapsible accordion component."
+    },
+    "alert": {
+      "title": "Alert",
+      "category": "Feedback & Status",
+      "description": "Alert component for messages and notifications."
+    },
+    "alert-dialog": {
+      "title": "Alert Dialog",
+      "category": "Overlays & Dialogs",
+      "description": "Alert dialog for confirmation prompts."
+    },
+    "aspect-ratio": {
+      "title": "Aspect Ratio",
+      "category": "Display & Media",
+      "description": "Container that maintains aspect ratio."
+    },
+    "avatar": {
+      "title": "Avatar",
+      "category": "Display & Media",
+      "description": "Avatar component for user profiles."
+    },
+    "badge": {
+      "title": "Badge",
+      "category": "Feedback & Status",
+      "description": "Badge component for labels and status indicators."
+    },
+    "breadcrumb": {
+      "title": "Breadcrumb",
+      "category": "Layout & Navigation",
+      "description": "Breadcrumb navigation component."
+    },
+    "button": {
+      "title": "Button",
+      "category": "Form & Input",
+      "description": "Button component with multiple variants."
+    },
+    "button-group": {
+      "title": "Button Group",
+      "category": "Form & Input",
+      "description": "Group multiple buttons together."
+    },
+    "calendar": {
+      "title": "Calendar",
+      "category": "Form & Input",
+      "description": "Calendar component for date selection."
+    },
+    "card": {
+      "title": "Card",
+      "category": "Display & Media",
+      "description": "Card container component."
+    },
+    "carousel": {
+      "title": "Carousel",
+      "category": "Display & Media",
+      "description": "Carousel component using Embla Carousel."
+    },
+    "chart": {
+      "title": "Chart",
+      "category": "Display & Media",
+      "description": "Chart components using Recharts."
+    },
+    "checkbox": {
+      "title": "Checkbox",
+      "category": "Form & Input",
+      "description": "Checkbox input component."
+    },
+    "collapsible": {
+      "title": "Collapsible",
+      "category": "Misc",
+      "description": "Collapsible container component."
+    },
+    "combobox": {
+      "title": "Combobox",
+      "category": "Form & Input",
+      "description": "Searchable select component with autocomplete."
+    },
+    "command": {
+      "title": "Command",
+      "category": "Overlays & Dialogs",
+      "description": "Command palette component (cmdk)."
+    },
+    "context-menu": {
+      "title": "Context Menu",
+      "category": "Overlays & Dialogs",
+      "description": "Right-click context menu."
+    },
+    "dialog": {
+      "title": "Dialog",
+      "category": "Overlays & Dialogs",
+      "description": "Modal dialog component."
+    },
+    "direction": {
+      "title": "Direction",
+      "category": "Misc",
+      "description": "Text direction provider for RTL support."
+    },
+    "drawer": {
+      "title": "Drawer",
+      "category": "Overlays & Dialogs",
+      "description": "Mobile-friendly drawer component using Vaul."
+    },
+    "dropdown-menu": {
+      "title": "Dropdown Menu",
+      "category": "Overlays & Dialogs",
+      "description": "Dropdown menu component."
+    },
+    "empty": {
+      "title": "Empty",
+      "category": "Feedback & Status",
+      "description": "Empty state component for no data scenarios."
+    },
+    "field": {
+      "title": "Field",
+      "category": "Form & Input",
+      "description": "Field component for form inputs with labels and error messages."
+    },
+    "hover-card": {
+      "title": "Hover Card",
+      "category": "Overlays & Dialogs",
+      "description": "Card that appears on hover."
+    },
+    "input": {
+      "title": "Input",
+      "category": "Form & Input",
+      "description": "Text input component."
+    },
+    "input-group": {
+      "title": "Input Group",
+      "category": "Form & Input",
+      "description": "Input component with prefix and suffix addons."
+    },
+    "input-otp": {
+      "title": "Input OTP",
+      "category": "Form & Input",
+      "description": "One-time password input component."
+    },
+    "item": {
+      "title": "Item",
+      "category": "Display & Media",
+      "description": "Generic item component for lists and menus."
+    },
+    "kbd": {
+      "title": "Kbd",
+      "category": "Display & Media",
+      "description": "Keyboard shortcut display component."
+    },
+    "label": {
+      "title": "Label",
+      "category": "Form & Input",
+      "description": "Form label component."
+    },
+    "menubar": {
+      "title": "Menubar",
+      "category": "Overlays & Dialogs",
+      "description": "Horizontal menubar component."
+    },
+    "native-select": {
+      "title": "Native Select",
+      "category": "Form & Input",
+      "description": "Styled native HTML select element."
+    },
+    "navigation-menu": {
+      "title": "Navigation Menu",
+      "category": "Layout & Navigation",
+      "description": "Accessible navigation menu with dropdowns."
+    },
+    "pagination": {
+      "title": "Pagination",
+      "category": "Misc",
+      "description": "Pagination component for lists and tables."
+    },
+    "popover": {
+      "title": "Popover",
+      "category": "Overlays & Dialogs",
+      "description": "Floating popover component."
+    },
+    "progress": {
+      "title": "Progress",
+      "category": "Feedback & Status",
+      "description": "Progress bar component."
+    },
+    "radio-group": {
+      "title": "Radio Group",
+      "category": "Form & Input",
+      "description": "Radio button group component."
+    },
+    "resizable": {
+      "title": "Resizable",
+      "category": "Layout & Navigation",
+      "description": "Resizable panel layout component."
+    },
+    "scroll-area": {
+      "title": "Scroll Area",
+      "category": "Layout & Navigation",
+      "description": "Custom scrollable area with styled scrollbars."
+    },
+    "select": {
+      "title": "Select",
+      "category": "Form & Input",
+      "description": "Select dropdown component."
+    },
+    "separator": {
+      "title": "Separator",
+      "category": "Layout & Navigation",
+      "description": "Visual divider between content sections."
+    },
+    "sheet": {
+      "title": "Sheet",
+      "category": "Overlays & Dialogs",
+      "description": "Slide-out panel component (drawer)."
+    },
+    "sidebar": {
+      "title": "Sidebar",
+      "category": "Layout & Navigation",
+      "description": "Collapsible sidebar component for app layouts."
+    },
+    "skeleton": {
+      "title": "Skeleton",
+      "category": "Feedback & Status",
+      "description": "Skeleton loading placeholder."
+    },
+    "slider": {
+      "title": "Slider",
+      "category": "Form & Input",
+      "description": "Slider input component."
+    },
+    "sonner": {
+      "title": "Sonner",
+      "category": "Feedback & Status",
+      "description": "Opinionated toast component for React."
+    },
+    "spinner": {
+      "title": "Spinner",
+      "category": "Feedback & Status",
+      "description": "Loading spinner component."
+    },
+    "switch": {
+      "title": "Switch",
+      "category": "Form & Input",
+      "description": "Toggle switch component."
+    },
+    "table": {
+      "title": "Table",
+      "category": "Display & Media",
+      "description": "Table component for displaying data."
+    },
+    "tabs": {
+      "title": "Tabs",
+      "category": "Layout & Navigation",
+      "description": "Tabbed interface component."
+    },
+    "textarea": {
+      "title": "Textarea",
+      "category": "Form & Input",
+      "description": "Multi-line text input component."
+    },
+    "toggle": {
+      "title": "Toggle",
+      "category": "Misc",
+      "description": "Toggle button component."
+    },
+    "toggle-group": {
+      "title": "Toggle Group",
+      "category": "Misc",
+      "description": "Group of toggle buttons."
+    },
+    "tooltip": {
+      "title": "Tooltip",
+      "category": "Overlays & Dialogs",
+      "description": "Tooltip component for additional context."
+    }
+  }
+}

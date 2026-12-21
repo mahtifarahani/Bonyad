@@ -1,0 +1,76 @@
+Why: shadcn's `--rtl` conversion turns the sidebar's physical classes into logical
+or rtl:-mirrored ones, but the sidebar itself is placed physically (left-0 /
+right-0 from `side`). In RTL that put the border, the rail, its hover line and
+its resize cursors on the wrong edge. They are physical again here (as in
+shadcn's LTR output), so they sit on the edge next to the content for either
+side and direction. The collapsed-menu tooltip opens on the inline end.
+`side` now defaults to the inline start (right in RTL) instead of "left", so
+a bare <Sidebar> opens where the reader expects it.
+Remove when shadcn's RTL output keeps these classes physical.
+
+--- a/packages/ui/src/components/ui/sidebar.tsx
++++ b/packages/ui/src/components/ui/sidebar.tsx
+@@ -7,6 +7,7 @@
+ 
+ import { useIsMobile } from "@/hooks/use-mobile"
+ import { Button } from "@/components/ui/button"
++import { useDirection } from "@/components/ui/direction"
+ import { Input } from "@/components/ui/input"
+ import { Separator } from "@/components/ui/separator"
+ import {
+@@ -150,7 +151,7 @@
+ }
+ 
+ function Sidebar({
+-  side = "left",
++  side: sideProp,
+   variant = "sidebar",
+   collapsible = "offcanvas",
+   className,
+@@ -163,6 +164,9 @@
+   collapsible?: "offcanvas" | "icon" | "none"
+ }) {
+   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
++  // Open on the inline start by default: the right side in RTL.
++  const direction = useDirection()
++  const side = sideProp ?? (direction === "rtl" ? "right" : "left")
+ 
+   if (collapsible === "none") {
+     return (
+@@ -234,7 +238,7 @@
+           // Adjust the padding for floating and inset variants.
+           variant === "floating" || variant === "inset"
+             ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
+-            : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-e group-data-[side=right]:border-s",
++            : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l",
+           className
+         )}
+         {...props}
+@@ -289,12 +293,12 @@
+       onClick={toggleSidebar}
+       title={React.use(UiStringsContext)["Toggle Sidebar"]}
+       className={cn(
+-        "absolute inset-y-0 z-20 hidden w-4 transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] hover:after:bg-sidebar-border sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2",
+-        "in-data-[side=left]:cursor-w-resize rtl:in-data-[side=left]:cursor-e-resize in-data-[side=right]:cursor-e-resize rtl:in-data-[side=right]:cursor-w-resize",
+-        "[[data-side=left][data-state=collapsed]_&]:cursor-e-resize rtl:[[data-side=left][data-state=collapsed]_&]:cursor-w-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize rtl:[[data-side=right][data-state=collapsed]_&]:cursor-e-resize",
+-        "group-data-[collapsible=offcanvas]:translate-x-0 rtl:group-data-[collapsible=offcanvas]:-translate-x-0 group-data-[collapsible=offcanvas]:after:start-full hover:group-data-[collapsible=offcanvas]:bg-sidebar",
+-        "[[data-side=left][data-collapsible=offcanvas]_&]:-end-2",
+-        "[[data-side=right][data-collapsible=offcanvas]_&]:-start-2",
++        "absolute inset-y-0 z-20 hidden w-4 transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] hover:after:bg-sidebar-border sm:flex -translate-x-1/2",
++        "in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize",
++        "[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize",
++        "group-data-[collapsible=offcanvas]:translate-x-0 group-data-[side=left]:group-data-[collapsible=offcanvas]:after:left-full group-data-[side=right]:group-data-[collapsible=offcanvas]:after:right-full hover:group-data-[collapsible=offcanvas]:bg-sidebar",
++        "[[data-side=left][data-collapsible=offcanvas]_&]:-right-2",
++        "[[data-side=right][data-collapsible=offcanvas]_&]:-left-2",
+         className
+       )}
+       {...props}
+@@ -540,7 +544,7 @@
+     <Tooltip>
+       {comp}
+       <TooltipContent
+-        side="right"
++        side="inline-end"
+         align="center"
+         hidden={state !== "collapsed" || isMobile}
+         {...tooltip}

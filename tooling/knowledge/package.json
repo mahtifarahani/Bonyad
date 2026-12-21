@@ -1,0 +1,18 @@
+{
+  "name": "@bonyad/knowledge",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Builds the packages' AI knowledge (knowledge.json, llms.txt, docs) from their source. Used by the ui/ravand builds and the MCP servers.",
+  "bin": {
+    "bonyad-knowledge": "./cli.mjs"
+  },
+  "type": "module",
+  "exports": {
+    "./ui": "./ui.mjs",
+    "./ravand": "./ravand.mjs",
+    "./render": "./render.mjs"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

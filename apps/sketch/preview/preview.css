@@ -1,0 +1,8 @@
+/* The preview's one stylesheet, as apps/demo's: @bonyad/ui (with Tailwind), then Ravand. */
+@import '@bonyad/ui/styles.css';
+@import '@bonyad/ravand/styles.css';
+
+/* Tailwind scans the frame, the scaffold and the demos; vite.config.ts fills in the demos folder. */
+@source './';
+@source '../scaffold';
+@source '__SKETCH_DEMOS_DIR__';

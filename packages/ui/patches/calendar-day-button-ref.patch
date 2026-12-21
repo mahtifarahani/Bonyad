@@ -1,0 +1,16 @@
+Why: shadcn bug in every base-* style (radix-* styles have it): CalendarDayButton
+creates a ref and focuses it when DayPicker moves focus, but never passes
+ref={ref} to the Button, so arrow keys move DayPicker's focus state while DOM
+focus stays on the old day. Keyboard navigation of Calendar is broken without it.
+Remove when shadcn's base-vega calendar passes ref={ref}.
+
+--- a/packages/ui/src/components/ui/calendar.tsx	2026-12-01 17:43:13
++++ b/packages/ui/src/components/ui/calendar.tsx	2026-12-01 17:43:13
+@@ -194,6 +194,7 @@
+ 
+   return (
+     <Button
++      ref={ref}
+       variant="ghost"
+       size="icon"
+       data-day={day.date.toLocaleDateString(locale?.code)}

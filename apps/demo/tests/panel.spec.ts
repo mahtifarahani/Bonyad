@@ -1,0 +1,178 @@
+import { AxeBuilder } from '@axe-core/playwright'
+import { expect, type Page, test } from '@playwright/test'
+
+const bodyRows = (page: Page) =>
+  page.locator('[data-slot="data-table"] tbody tr')
+const search = (page: Page) =>
+  Object.fromEntries(new URL(page.url()).searchParams)
+
+async function expectNoAxeViolations(page: Page) {
+  const { violations } = await new AxeBuilder({
+    page: page as unknown as ConstructorParameters<
+      typeof AxeBuilder
+    >[0]['page'],
+  }).analyze()
+  expect(
+    violations.map(
+      (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`,
+    ),
+  ).toEqual([])
+}
+
+test.describe('orders list (offset)', () => {
+  test('loads a page, sorts, searches, filters and pages through the URL', async ({
+    page,
+  }) => {
+    await page.goto('/orders')
+    await expect(page.getByRole('heading', { name: 'سفارش‌ها' })).toBeVisible()
+    await expect(bodyRows(page)).toHaveCount(10)
+    await expect(page.getByText(/صفحهٔ ۱ از ۱۴/)).toBeVisible()
+    await expectNoAxeViolations(page)
+
+    await page.getByRole('button', { name: /^مبلغ/ }).click()
+    await page.getByRole('menuitem', { name: 'صعودی' }).click()
+    await expect.poll(() => search(page)).toEqual({ sort: 'total' })
+
+    await page.getByRole('searchbox', { name: 'جستجو' }).fill('ORD-101')
+    await expect
+      .poll(() => search(page))
+      .toEqual({ sort: 'total', q: 'ORD-101' })
+    await expect(bodyRows(page)).toHaveCount(10)
+
+    await page.getByRole('button', { name: 'وضعیت' }).click()
+    await page.getByRole('option', { name: 'پرداخت‌شده' }).click()
+    await page.keyboard.press('Escape')
+    await expect.poll(() => search(page).status).toBe('["paid"]')
+    await expect(bodyRows(page).filter({ hasText: 'در انتظار' })).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'پاک کردن فیلترها' }).first().click()
+    await expect.poll(() => search(page)).toEqual({ sort: 'total' })
+    await page.getByRole('button', { name: 'صفحهٔ بعد' }).click()
+    await expect.poll(() => search(page)).toEqual({ sort: 'total', page: '2' })
+    await expect(page.getByText(/صفحهٔ ۲ از ۱۴/)).toBeVisible()
+  })
+
+  test('deletes the selected rows after a confirmation', async ({ page }) => {
+    await page.goto('/orders?status=["pending"]')
+    await expect(bodyRows(page)).toHaveCount(10)
+    const codes = await bodyRows(page)
+      .locator('td:nth-child(2)')
+      .allInnerTexts()
+    await page.getByRole('checkbox', { name: 'انتخاب ردیف' }).nth(0).click()
+    await page.getByRole('checkbox', { name: 'انتخاب ردیف' }).nth(1).click()
+    const bar = page.getByRole('region', { name: 'عملیات گروهی' })
+    await expect(bar).toContainText('۲ ردیف انتخاب شده')
+    await bar.getByRole('button', { name: 'حذف' }).click()
+    const dialog = page.getByRole('alertdialog', { name: 'حذف گروهی' })
+    await expect(dialog).toContainText(codes[0])
+    await dialog.getByRole('button', { name: 'حذف همه' }).click()
+    await expect(page.getByText('سفارش‌ها حذف شدند.')).toBeVisible()
+    await expect(bar).toBeHidden()
+    await expect(page.getByText(codes[0], { exact: true })).toBeHidden()
+  })
+
+  test('shows a server refusal inside the confirm dialog', async ({ page }) => {
+    await page.goto('/orders?status=["shipped"]')
+    await expect(bodyRows(page).first()).toBeVisible()
+    await bodyRows(page).first().getByRole('button', { name: /^حذف/ }).click()
+    const dialog = page.getByRole('alertdialog', { name: 'حذف سفارش' })
+    await dialog.getByRole('button', { name: 'حذف' }).click()
+    await expect(dialog.getByRole('alert')).toContainText(
+      'سفارش ارسال‌شده را نمی‌توان حذف کرد.',
+    )
+  })
+})
+
+test('form page: a server error lands on its field', async ({ page }) => {
+  await page.goto('/orders/new')
+  await expect(
+    page.getByRole('navigation', { name: /breadcrumb/i }),
+  ).toContainText('سفارش‌ها')
+  await page.getByRole('textbox', { name: 'کد سفارش' }).fill('ORD-1000')
+  await page.getByRole('textbox', { name: 'مشتری' }).fill('سارا محمدی')
+  await page.getByRole('textbox', { name: 'مبلغ' }).fill('۲۵۰۰۰۰')
+  await page.getByRole('button', { name: /تاریخ ثبت/ }).click()
+  await page
+    .getByRole('grid')
+    .getByRole('button')
+    .filter({ hasText: /^۱۰$/ })
+    .first()
+    .click()
+  await page.getByRole('textbox', { name: 'کالا' }).fill('کتاب')
+  await expectNoAxeViolations(page)
+  await page.getByRole('button', { name: 'ذخیره' }).click()
+  await expect(page.getByText('این کد قبلاً ثبت شده است.')).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'کد سفارش' })).toHaveAttribute(
+    'aria-invalid',
+    'true',
+  )
+})
+
+test('form dialog: quick create from the list', async ({ page }) => {
+  await page.goto('/orders')
+  await page.getByRole('button', { name: 'ثبت سریع' }).click()
+  const dialog = page.getByRole('dialog', { name: 'ثبت سریع سفارش' })
+  await dialog.getByRole('textbox', { name: 'کد سفارش' }).fill('ORD-9001')
+  await dialog.getByRole('textbox', { name: 'مشتری' }).fill('سارا محمدی')
+  await dialog.getByRole('textbox', { name: 'مبلغ' }).fill('120000')
+  await dialog.getByRole('button', { name: /تاریخ ثبت/ }).click()
+  await page
+    .getByRole('grid')
+    .getByRole('button')
+    .filter({ hasText: /^۱۲$/ })
+    .first()
+    .click()
+  await dialog.getByRole('textbox', { name: 'کالا' }).fill('ماگ')
+  await dialog.getByRole('button', { name: 'ذخیره' }).click()
+  await expect(page.getByText('سفارش ثبت شد.')).toBeVisible()
+  await expect(dialog).toBeHidden()
+})
+
+test('order page: tabs are routes', async ({ page }) => {
+  await page.goto('/orders/1')
+  await expect(
+    page.getByRole('heading', { name: 'سفارش ORD-1000' }),
+  ).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'خلاصه' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+  await expectNoAxeViolations(page)
+  await page.getByRole('tab', { name: 'اقلام' }).click()
+  await expect(page).toHaveURL(/\/orders\/1\/items$/)
+  await expect(page.locator('[data-slot="data-table"]')).toContainText('کتاب')
+  await page.getByRole('tab', { name: 'ویرایش' }).click()
+  await expect(page.getByRole('textbox', { name: 'کد سفارش' })).toHaveValue(
+    'ORD-1000',
+  )
+  const trail = page.getByRole('navigation', { name: /breadcrumb/i })
+  await expect(trail).toContainText('سفارش‌ها')
+  await expect(trail).toContainText('ویرایش')
+})
+
+test('logs list (cursor): next, previous and a filter', async ({ page }) => {
+  await page.goto('/logs')
+  await expect(bodyRows(page)).toHaveCount(20)
+  await expect(bodyRows(page).first()).toContainText('رویداد شماره 250')
+  await expect(page.getByRole('button', { name: 'قبلی' })).toBeDisabled()
+  await expectNoAxeViolations(page)
+  await page.getByRole('button', { name: 'بعدی' }).click()
+  await expect(bodyRows(page).first()).toContainText('رویداد شماره 230')
+  // TanStack Router writes a numeric-looking string as JSON, so it reads back as a string.
+  expect(search(page).cursor).toBe('"231"')
+  await page.getByRole('button', { name: 'قبلی' }).click()
+  await expect.poll(() => search(page)).toEqual({})
+  await page.getByRole('combobox', { name: 'سطح' }).click()
+  await page.getByRole('option', { name: 'خطا' }).click()
+  await expect.poll(() => search(page)).toEqual({ level: 'error' })
+  await expect(bodyRows(page).filter({ hasText: 'هشدار' })).toHaveCount(0)
+})
+
+test('a denied route shows «access denied» inside the panel', async ({
+  page,
+}) => {
+  await page.goto('/reports')
+  await expect(page.getByText('دسترسی ندارید')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'سفارش‌ها' })).toBeVisible()
+  await expectNoAxeViolations(page)
+})

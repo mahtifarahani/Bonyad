@@ -1,0 +1,123 @@
+{
+  "name": "@bonyad/ravand",
+  "version": "0.1.0",
+  "description": "Ravand: admin panels on TanStack Router, Query, Table and Form with @bonyad/ui (shadcn). One subpath per module: app, router, table, form, layouts, dialog.",
+  "keywords": [
+    "ltr",
+    "rtl",
+    "shadcn",
+    "tanstack-intent"
+  ],
+  "homepage": "https://github.com/mahtifarahani/bonyad#readme",
+  "bugs": {
+    "url": "https://github.com/mahtifarahani/bonyad/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mahtifarahani/bonyad.git",
+    "directory": "packages/ravand"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "skills",
+    "AGENTS.md"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./app": {
+      "ravand-source": "./src/app/index.ts",
+      "types": "./dist/app/index.d.ts",
+      "import": "./dist/app/index.js"
+    },
+    "./router": {
+      "ravand-source": "./src/router/index.ts",
+      "types": "./dist/router/index.d.ts",
+      "import": "./dist/router/index.js"
+    },
+    "./table": {
+      "ravand-source": "./src/table/index.ts",
+      "types": "./dist/table/index.d.ts",
+      "import": "./dist/table/index.js"
+    },
+    "./form": {
+      "ravand-source": "./src/form/index.ts",
+      "types": "./dist/form/index.d.ts",
+      "import": "./dist/form/index.js"
+    },
+    "./layouts": {
+      "ravand-source": "./src/layouts/index.ts",
+      "types": "./dist/layouts/index.d.ts",
+      "import": "./dist/layouts/index.js"
+    },
+    "./dialog": {
+      "ravand-source": "./src/dialog/index.ts",
+      "types": "./dist/dialog/index.d.ts",
+      "import": "./dist/dialog/index.js"
+    },
+    "./llms.txt": "./dist/llms.txt",
+    "./llms-full.txt": "./dist/llms-full.txt",
+    "./knowledge.json": "./dist/knowledge.json",
+    "./docs/*": "./dist/docs/*",
+    "./package.json": "./package.json",
+    "./styles.css": {
+      "ravand-source": "./src/styles.css",
+      "default": "./dist/styles.css"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json && cp src/styles.css dist/styles.css && node ../../tooling/knowledge/cli.mjs ravand dist",
+    "test": "vitest run",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ebay/nice-modal-react": "^1.2.13",
+    "tailwind-variants": "^4.1.0"
+  },
+  "devDependencies": {
+    "@bonyad/knowledge": "workspace:*",
+    "@bonyad/ui": "workspace:*",
+    "@tabler/icons-react": "^3.55.0",
+    "@tanstack/react-form": "^1.33.5",
+    "@tanstack/react-query": "^5.107.1",
+    "@tanstack/react-router": "^1.170.46",
+    "@tanstack/react-table": "^9.3.1",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "jsdom": "^31.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sonner": "^2.0.8",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.0",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "@bonyad/ui": "workspace:*",
+    "@tabler/icons-react": "^3.55.0",
+    "@tanstack/react-form": "^1.33.5",
+    "@tanstack/react-query": "^5.107.1",
+    "@tanstack/react-router": "^1.170.46",
+    "@tanstack/react-table": "^9.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sonner": "^2.0.8",
+    "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

@@ -1,0 +1,27 @@
+Why: sonner lays out its toasts by its `dir` prop. The Toaster now passes the
+reading direction from DirectionProvider (an explicit `dir` prop still wins).
+Remove when shadcn's Toaster reads the direction itself.
+
+--- a/packages/ui/src/components/ui/sonner.tsx
++++ b/packages/ui/src/components/ui/sonner.tsx
+@@ -2,10 +2,12 @@
+ 
+ import { useTheme } from "next-themes"
+ import { Toaster as Sonner, type ToasterProps } from "sonner"
++import { useDirection } from "@/components/ui/direction"
+ import { IconCircleCheck, IconInfoCircle, IconAlertTriangle, IconAlertOctagon, IconLoader } from "@tabler/icons-react"
+ 
+ const Toaster = ({ ...props }: ToasterProps) => {
+   const { theme = "system" } = useTheme()
++  const direction = useDirection()
+ 
+   return (
+     <Sonner
+@@ -41,6 +43,7 @@
+           toast: "cn-toast",
+         },
+       }}
++      dir={direction}
+       {...props}
+     />
+   )

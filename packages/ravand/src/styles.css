@@ -1,0 +1,5 @@
+/*
+ * Import after @bonyad/ui's stylesheet: @import '@bonyad/ravand/styles.css'.
+ * Lets Tailwind see the classes used inside Ravand (node_modules is not scanned).
+ */
+@source './';

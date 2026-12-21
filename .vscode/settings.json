@@ -1,0 +1,52 @@
+{
+  "files.readonlyInclude": {
+    "**/.tanstack/**": true,
+    "**/routeTree.gen.ts": true
+  },
+  "workbench.colorCustomizations": {
+    "activityBar.background": "#0f5c55",
+    "activityBar.foreground": "#ffffff",
+    "activityBar.inactiveForeground": "#ffffffb3",
+    "activityBar.activeBorder": "#ffd166",
+    "activityBarBadge.background": "#ef476f",
+    "activityBarBadge.foreground": "#ffffff",
+    "titleBar.activeBackground": "#0f5c55",
+    "titleBar.activeForeground": "#ffffff",
+    "titleBar.inactiveBackground": "#0c4a44",
+    "titleBar.inactiveForeground": "#ffffff",
+    "tab.activeBackground": "#0f5c55",
+    "tab.activeForeground": "#ffffff",
+    "tab.inactiveBackground": "#0c4a44",
+    "tab.inactiveForeground": "#ffffff",
+    "tab.hoverBackground": "#093b36",
+    "statusBar.background": "#0f5c55",
+    "statusBar.foreground": "#ffffff",
+    "statusBarItem.hoverBackground": "#093b36"
+  },
+  "oxc.enable": true,
+  "oxc.fmt.experimental": true,
+  "editor.defaultFormatter": "oxc.oxc-vscode",
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.oxc": "always"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "cSpell.words": ["Bonyad", "Ravand", "shadcn"]
+}

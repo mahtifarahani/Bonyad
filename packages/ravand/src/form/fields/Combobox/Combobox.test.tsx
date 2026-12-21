@@ -1,0 +1,50 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import * as z from 'zod'
+
+import { renderField } from '../../../test/renderField'
+
+const cities = { teh: 'تهران', shz: 'شیراز', isf: 'اصفهان' }
+
+describe('Combobox', () => {
+  it('reads and writes one value', async () => {
+    const { submit, onSubmit } = renderField<string | undefined>({
+      defaultValue: 'teh',
+      field: (f) => <f.Combobox label="شهر" options={cities} />,
+    })
+    const input = screen.getByRole<HTMLInputElement>('combobox', {
+      name: /شهر/,
+    })
+    expect(input.value).toBe('تهران')
+    fireEvent.change(input, { target: { value: 'شیر' } })
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+    fireEvent.click(await screen.findByRole('option', { name: 'شیراز' }))
+    submit()
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith('shz'))
+  })
+
+  it('reads and writes several values with `multiple`', async () => {
+    const { submit, onSubmit } = renderField<string[]>({
+      defaultValue: ['teh'],
+      field: (f) => <f.Combobox label="شهرها" options={cities} multiple />,
+    })
+    expect(screen.getByText('تهران')).toBeTruthy()
+    const input = screen.getByRole('combobox', { name: /شهرها/ })
+    fireEvent.change(input, { target: { value: 'اصف' } })
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+    fireEvent.click(await screen.findByRole('option', { name: 'اصفهان' }))
+    submit()
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(['teh', 'isf']))
+  })
+
+  it('shows the required asterisk and the error', async () => {
+    const { submit } = renderField<string | undefined>({
+      defaultValue: undefined,
+      schema: z.string('شهر را انتخاب کنید'),
+      field: (f) => <f.Combobox label="شهر" options={cities} />,
+    })
+    expect(screen.getByText('*')).toBeTruthy()
+    submit()
+    expect(await screen.findByText('شهر را انتخاب کنید')).toBeTruthy()
+  })
+})

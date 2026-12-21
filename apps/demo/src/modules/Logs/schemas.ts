@@ -1,0 +1,22 @@
+import { tableSearch } from '@bonyad/ravand/table'
+import * as z from 'zod'
+
+export const LOG_LEVEL_LABELS = {
+  info: 'اطلاع',
+  warn: 'هشدار',
+  error: 'خطا',
+} as const
+
+/** The logs list's URL: cursor paging (the API gives next / previous cursors) and a level filter. */
+export const logsSearch = tableSearch({
+  filters: {
+    level: z
+      .enum(['info', 'warn', 'error'])
+      .optional()
+      .meta({ label: 'سطح', options: LOG_LEVEL_LABELS }),
+  },
+  pagination: 'cursor',
+  pageSize: 20,
+})
+
+export type LogsSearch = z.infer<typeof logsSearch>

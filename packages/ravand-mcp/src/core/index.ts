@@ -1,0 +1,19 @@
+// The scaffold and check behind both the MCP server and the `ravand` CLI.
+export {
+  check,
+  type CheckResult,
+  type Escape,
+  formatCheck,
+  type Problem,
+  RULES,
+  type RuleId,
+} from './check.js'
+export { featureNames, type FeatureNames, singular } from './names.js'
+export {
+  SCAFFOLD_KINDS,
+  scaffold,
+  type ScaffoldFile,
+  type ScaffoldKind,
+  type ScaffoldOptions,
+  type ScaffoldResult,
+} from './scaffold.js'

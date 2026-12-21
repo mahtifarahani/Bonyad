@@ -1,0 +1,163 @@
+---
+name: ravand-list-page
+description: >-
+  Build a Ravand list page: the URL contract with tableSearch (filters with .meta(), sort, paging,
+  offset or cursor), validateSearch + tableSearchMiddlewares, useTableSearch + useAppTable, columns
+  with createAppColumnHelper and the cells, DataTableToolbar/DataTable/DataTablePagination, row
+  actions and bulk actions. Use for any table of server data.
+metadata:
+  type: core
+  library: '@bonyad/ravand'
+  library_version: '0.x'
+requires:
+  - ravand-routes
+  - '@tanstack/router-core#search-params'
+  - '@tanstack/react-table#table-state'
+sources:
+  - bonyad:apps/demo/src/modules/Orders
+  - bonyad:apps/demo/src/modules/Logs
+---
+
+# List page
+
+Recipes with the full files: `offset-list`, `cursor-list`, `bulk-and-row-actions`.
+
+## 1. schemas.ts — the URL contract
+
+```ts
+export const ordersSearch = tableSearch({
+  filters: {
+    q: z
+      .string()
+      .optional()
+      .meta({ label: 'جستجو', placeholder: 'کد یا نام مشتری' }),
+    status: z
+      .array(z.enum(ORDER_STATUSES))
+      .optional()
+      .meta({ label: 'وضعیت', options: ORDER_STATUS_LABELS }),
+    createdAt: dateRange().optional().meta({ label: 'تاریخ ثبت' }),
+  },
+  sort: ['code', 'total', 'createdAt'],
+  defaultSort: '-createdAt',
+  pageSize: 10,
+})
+export type OrdersSearch = z.infer<typeof ordersSearch>
+```
+
+Filter controls are generated from the schema: `z.string()` → text, `z.enum` → select,
+`z.array(z.enum)` → multi-select, `z.boolean()` → yes/no select, `z.number()` → number,
+`dateRange()` → Jalali range. A cursor list passes `pagination: 'cursor'`.
+
+## 2. The route
+
+```tsx
+export const Route = createFileRoute('/(app)/orders/')({
+  staticData: { title: 'سفارش‌ها', icon: IconPackage, menu: { order: 1 } },
+  validateSearch: ordersSearch,
+  search: { middlewares: tableSearchMiddlewares(ordersSearch) },
+  component: OrdersListPage,
+})
+```
+
+## 3. api.ts — search → API params, in one place
+
+```ts
+export const ordersQuery = (search: OrdersSearch) =>
+  queryOptions({
+    queryKey: ['orders', 'list', search],
+    queryFn: ({ signal }) => {
+      const created = parseDateRange(search.createdAt)
+      return request<{ items: Order[]; total: number }>(
+        `/api/orders?${toSearchParams({
+          page: search.page,
+          size: search.pageSize,
+          q: search.q,
+          status: search.status?.join(','),
+          created_from: created?.from,
+          created_to: created?.to,
+        })}`,
+        { signal },
+      )
+    },
+  })
+```
+
+## 4. Columns
+
+```tsx
+const col = createAppColumnHelper<Order>()
+export const orderColumns = col.columns([
+  selectColumn<Order>(),
+  col.accessor('code', {
+    header: ({ header }) => <header.DataTableColumnHeader title="کد" />, // sortable: in `sort`
+    cell: ({ cell }) => <cell.LtrCell />,
+    meta: { label: 'کد' },
+  }),
+  col.accessor('status', {
+    header: 'وضعیت',
+    cell: ({ cell }) => (
+      <cell.StatusCell
+        labels={ORDER_STATUS_LABELS}
+        variants={ORDER_STATUS_VARIANTS}
+      />
+    ),
+  }),
+  col.accessor('total', {
+    header: 'مبلغ',
+    cell: ({ cell }) => <cell.MoneyCell />,
+  }),
+  col.accessor('createdAt', {
+    header: 'تاریخ ثبت',
+    cell: ({ cell }) => <cell.DateCell />,
+  }),
+  col.display({
+    id: 'actions',
+    header: () => <span className="sr-only">عملیات</span>,
+    enableHiding: false,
+    cell: ({ row }) => <OrderRowActions order={row.original} />,
+  }),
+])
+```
+
+Cells: `TextCell`, `NumberCell`, `MoneyCell`, `DateCell`, `StatusCell`, `BooleanCell`, `LtrCell`.
+
+## 5. The page
+
+```tsx
+const route = getRouteApi('/(app)/orders/')
+
+export function OrdersListPage() {
+  const search = route.useSearch()
+  const orders = useQuery({ ...ordersQuery(search), placeholderData: keepPreviousData })
+  const table = useAppTable({
+    ...useTableSearch(route, ordersSearch),
+    columns: orderColumns,
+    data: orders.data?.items ?? [],
+    rowCount: orders.data?.total,
+  })
+  return (
+    <PageLayout actions={…}>
+      <table.AppTable>
+        <div className="flex flex-col gap-4">
+          <table.DataTableToolbar />
+          <table.DataTableSelectionBar>
+            {(rows: Order[], clear) => <BulkDeleteButton orders={rows} onDone={clear} />}
+          </table.DataTableSelectionBar>
+          <table.DataTable query={orders} />
+          <table.DataTablePagination />
+        </div>
+      </table.AppTable>
+    </PageLayout>
+  )
+}
+```
+
+Cursor list: `<table.DataTablePagination cursors={{ next: data?.next, prev: data?.prev }} />`.
+An in-memory table (a tab, a dialog): `useAppTable({ columns, data })` + `<table.DataTable />`.
+
+## Mistakes
+
+- `useState` for filters/sort/page: the URL is the state.
+- Missing `tableSearchMiddlewares`: defaults get written into the URL.
+- `table.getState()`: v9 uses `table.state`.
+- Building the API URL in the page: it belongs in `api.ts`.

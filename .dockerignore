@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/storybook-static
+**/.turbo
+**/test-results
+**/playwright-report
+.git
+.pnpm-store
+.npm

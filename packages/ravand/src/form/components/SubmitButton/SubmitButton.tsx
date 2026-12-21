@@ -1,0 +1,43 @@
+import { type ComponentProps, use } from 'react'
+
+import { Button } from '@bonyad/ui/button'
+import { Spinner } from '@bonyad/ui/spinner'
+import { useStore } from '@tanstack/react-form'
+
+import { useFormContext } from '../../formContext'
+import { FormElementIdContext } from '../Form/formElementId'
+
+export type SubmitButtonProps = Omit<
+  ComponentProps<typeof Button>,
+  'type' | 'form'
+>
+
+/**
+ * Submit button of the enclosing `Form`: a shadcn `Button` with a spinner and `aria-busy` while
+ * submitting. It stays clickable (validation runs on submit). Registered as a form component, so
+ * use it as `form.SubmitButton`, usually inside `FormActions`; it submits its `Form` even when
+ * `FormActions` moves it into a dialog footer.
+ *
+ * @example
+ * <FormActions>
+ *   <form.SubmitButton>ذخیره</form.SubmitButton>
+ * </FormActions>
+ */
+export function SubmitButton({
+  children = 'ذخیره',
+  ...props
+}: SubmitButtonProps) {
+  const form = useFormContext()
+  const isSubmitting = useStore(form.store, (s) => s.isSubmitting)
+  return (
+    <Button
+      {...props}
+      type="submit"
+      form={use(FormElementIdContext)}
+      aria-busy={isSubmitting || undefined}
+    >
+      {isSubmitting && <Spinner aria-hidden data-icon="inline-start" />}
+      {children}
+    </Button>
+  )
+}

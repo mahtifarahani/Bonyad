@@ -1,0 +1,146 @@
+import { chromium } from 'playwright'
+import { expect, test } from 'vitest'
+
+import {
+  emptyDefaultIssue,
+  inspectPreviewContent,
+  tableLayoutIssues,
+} from '../../preview/page-health.ts'
+import { browserLaunchOptions } from '../../server/env.ts'
+import { introducedErrors } from '../../server/lint/provenance.ts'
+
+const table = {
+  table: 'Copied table',
+  rows: 1,
+  columns: 1,
+  clientWidth: 200,
+  scrollWidth: 600,
+  overflowing: true,
+  hasActions: false,
+  actionsSticky: false,
+  opportunities: [],
+  truncatedHeaders: [],
+}
+
+test('overflow does not demand sticky actions when there is no actions column', () => {
+  const result = tableLayoutIssues(table)
+  expect(result.errors).toEqual([])
+  expect(result.info).toEqual([expect.stringContaining('no actions column')])
+  expect(tableLayoutIssues({ ...table, hasActions: true }).errors).toContain(
+    'Actions column in Copied table must always be sticky.',
+  )
+})
+
+test('overflow issues from the baseline are exempt; a newly unpinned action column is not', () => {
+  const original = { ...table, opportunities: ['wrap long text'] }
+  const baseline = tableLayoutIssues(original).errors
+  expect(
+    introducedErrors(tableLayoutIssues(original).errors, baseline),
+  ).toEqual([])
+  expect(
+    introducedErrors(
+      tableLayoutIssues({ ...original, hasActions: true }).errors,
+      baseline,
+    ),
+  ).toContain('Actions column in Copied table must always be sticky.')
+})
+
+test('the report counts tables, rows, columns, charts, forms and empty states', async () => {
+  const browser = await chromium.launch(browserLaunchOptions())
+  try {
+    const page = await browser.newPage()
+    await page.setContent(`<body>
+      <div data-slot="table-container"><table>
+        <thead><tr><th>Name</th><th>Status</th><th hidden>Hidden</th></tr>
+        <tr><th>Filter</th><th>Filter</th></tr></thead>
+        <tbody><tr><td>First</td><td>Open</td></tr><tr><td>Second</td><td>Closed</td></tr>
+        <tr hidden><td>Hidden row</td></tr></tbody>
+      </table></div>
+      <div data-slot="table-container"><table><thead><tr><th>Name</th></tr></thead>
+        <tbody><tr><td colspan="1">موردی برای نمایش نمی باشد.</td></tr></tbody></table></div>
+      <div data-slot="table-container"><table><thead><tr><th>Name</th></tr></thead>
+        <tbody><tr><td>موردی یافت نشد.</td></tr></tbody></table></div>
+      <div hidden data-slot="table-container"><table><tbody><tr><td>Hidden</td></tr></tbody></table></div>
+      <div class="recharts-wrapper" style="width:100px;height:100px"></div>
+      <div hidden class="recharts-wrapper"></div>
+      <form><input /></form><form hidden><input /></form>
+    </body>`)
+    const health = await page.evaluate(inspectPreviewContent)
+    expect(
+      health.tables.map(({ rows, columns }) => ({ rows, columns })),
+    ).toEqual([
+      { rows: 2, columns: 2 },
+      { rows: 0, columns: 1 },
+      { rows: 0, columns: 1 },
+    ])
+    expect(health).toMatchObject({ charts: 1, forms: 1, emptyStates: 2 })
+  } finally {
+    await browser.close()
+  }
+})
+
+const surfaces = {
+  tables: 1,
+  tablesWithRows: 0,
+  charts: 1,
+  chartsWithMarks: 0,
+  emptyTexts: 1,
+  kpiEmpty: 3,
+  kpiFilled: 0,
+  loading: false,
+}
+
+test('a default view with only empty tables, charts and KPI dashes is an error that names the fix', () => {
+  expect(emptyDefaultIssue(surfaces)).toMatch(
+    /^design: the default view is empty.*last 30 days/,
+  )
+  expect(emptyDefaultIssue({ ...surfaces, tablesWithRows: 1 })).toBeUndefined()
+  expect(emptyDefaultIssue({ ...surfaces, chartsWithMarks: 1 })).toBeUndefined()
+  expect(emptyDefaultIssue({ ...surfaces, kpiFilled: 1 })).toBeUndefined()
+})
+
+test('a page with one kind of empty surface, none, or still loading, is not an empty default', () => {
+  const none = { ...surfaces, tables: 0, charts: 0, emptyTexts: 0 }
+  expect(emptyDefaultIssue(none)).toBeUndefined()
+  expect(
+    emptyDefaultIssue({ ...surfaces, charts: 0, emptyTexts: 0, kpiEmpty: 0 }),
+  ).toBeUndefined()
+  expect(emptyDefaultIssue({ ...surfaces, loading: true })).toBeUndefined()
+})
+
+test('the page counts surfaces outside dialogs: rows, chart marks, empty texts, KPI values', async () => {
+  const browser = await chromium.launch(browserLaunchOptions())
+  try {
+    const page = await browser.newPage()
+    const run = async (body: string) => {
+      await page.setContent(`<main>${body}</main>`)
+      return (await page.evaluate(inspectPreviewContent)).surfaces
+    }
+    const emptyShape = `<div style="font-size:28px">—</div><p>داده‌ای وجود ندارد</p>
+      <div data-slot="table-container"><table><thead><tr><th>N</th></tr></thead><tbody><tr><td>موردی برای نمایش نمی باشد.</td></tr></tbody></table></div>
+      <div class="recharts-wrapper" style="width:50px;height:50px"><svg class="recharts-surface"></svg></div>`
+    expect(await run(emptyShape)).toMatchObject({
+      tables: 1,
+      tablesWithRows: 0,
+      charts: 1,
+      chartsWithMarks: 0,
+      emptyTexts: 1,
+      kpiEmpty: 1,
+      kpiFilled: 0,
+    })
+    expect(
+      await run(
+        `<div style="font-size:28px">۱۲</div><div class="recharts-wrapper" style="width:50px;height:50px"><svg class="recharts-surface"><path class="recharts-rectangle"/></svg></div>`,
+      ),
+    ).toMatchObject({ kpiFilled: 1, chartsWithMarks: 1 })
+    const inDialog = await run(`<div role="dialog">${emptyShape}</div>`)
+    expect(inDialog).toMatchObject({
+      tables: 0,
+      charts: 0,
+      emptyTexts: 0,
+      kpiEmpty: 0,
+    })
+  } finally {
+    await browser.close()
+  }
+})

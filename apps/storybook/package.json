@@ -1,0 +1,46 @@
+{
+  "name": "@bonyad/storybook",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "storybook dev -p 6006",
+    "build": "storybook build -o storybook-static",
+    "check-types": "tsc --noEmit",
+    "test:a11y": "playwright test --project=a11y",
+    "test:visual": "playwright test --project=visual",
+    "test:visual:update": "playwright test --project=visual --update-snapshots",
+    "test:interactions": "playwright test --project=interactions"
+  },
+  "dependencies": {
+    "@bonyad/ui": "workspace:*",
+    "@tabler/icons-react": "^3.55.0",
+    "date-fns": "^4.4.0",
+    "input-otp": "^1.5.0",
+    "react": "^19.3.1",
+    "react-day-picker": "^10.0.2",
+    "react-dom": "^19.3.1",
+    "react-resizable-panels": "^4.27.0",
+    "recharts": "3.8.0",
+    "sonner": "^2.0.8",
+    "tailwind-variants": "^4.1.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.55.0",
+    "@storybook/addon-a11y": "10.6.10",
+    "@storybook/addon-docs": "10.6.10",
+    "@storybook/addon-themes": "10.6.10",
+    "@storybook/react-vite": "10.6.10",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "http-server": "^14.1.1",
+    "storybook": "10.6.10",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}

@@ -1,0 +1,4 @@
+@import '@bonyad/ui/styles.css';
+@plugin '@tailwindcss/typography';
+
+@source '.';

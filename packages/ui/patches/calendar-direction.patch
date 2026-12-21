@@ -1,0 +1,32 @@
+Why: react-day-picker maps the arrow keys by its `dir` prop, not by CSS, so in
+RTL ArrowLeft moved to the previous day. The calendar now passes the reading
+direction from DirectionProvider (an explicit `dir` prop still wins).
+Remove when shadcn's calendar reads the direction itself.
+
+--- a/packages/ui/src/components/ui/calendar.tsx
++++ b/packages/ui/src/components/ui/calendar.tsx
+@@ -8,6 +8,7 @@
+ } from "react-day-picker"
+ 
+ import { Button, buttonVariants } from "@/components/ui/button"
++import { useDirection } from "@/components/ui/direction"
+ import { IconChevronLeft, IconChevronRight, IconChevronDown } from "@tabler/icons-react"
+ 
+ function Calendar({
+@@ -24,6 +25,8 @@
+   buttonVariant?: React.ComponentProps<typeof Button>["variant"]
+ }) {
+   const defaultClassNames = getDefaultClassNames()
++  // The arrow keys move by day in the reading direction.
++  const direction = useDirection()
+ 
+   return (
+     <DayPicker
+@@ -173,6 +176,7 @@
+         },
+         ...components,
+       }}
++      dir={direction}
+       {...props}
+     />
+   )

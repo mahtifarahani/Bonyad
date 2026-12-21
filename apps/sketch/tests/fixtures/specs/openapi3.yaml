@@ -1,0 +1,89 @@
+openapi: 3.0.3
+info:
+  title: Voucher API
+  version: 1.0.0
+tags:
+  - name: Vouchers
+  - name: System
+  - name: Audit
+paths:
+  /vouchers:
+    parameters:
+      - $ref: '#/components/parameters/Tenant'
+    get:
+      operationId: listVouchers
+      tags: [Vouchers]
+      summary: List vouchers
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, expired]
+      responses:
+        '200':
+          description: Vouchers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Voucher'
+  /vouchers/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      tags: [Vouchers]
+      summary: Read one voucher
+      responses:
+        '200':
+          description: Voucher
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Voucher'
+  /health:
+    get:
+      operationId: health
+      tags: [System]
+      summary: Check service health
+      responses:
+        '204':
+          description: Healthy
+  /audit:
+    get:
+      operationId: listAudit
+      tags: [Audit, Vouchers]
+      summary: List audit entries
+      responses:
+        '200':
+          description: Audit entries
+components:
+  parameters:
+    Tenant:
+      name: tenantId
+      in: header
+      required: true
+      schema:
+        type: string
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+  schemas:
+    Voucher:
+      type: object
+      properties:
+        discountAmount:
+          type: number
+        related:
+          $ref: '#/components/schemas/Voucher'
+    Status:
+      type: string
+      enum: [active, expired]

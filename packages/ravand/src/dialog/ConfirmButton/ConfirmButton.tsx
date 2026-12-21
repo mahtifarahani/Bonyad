@@ -1,0 +1,125 @@
+import { type ComponentProps, type ReactNode, useState } from 'react'
+
+import { Alert, AlertDescription } from '@bonyad/ui/alert'
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@bonyad/ui/alert-dialog'
+import { Button } from '@bonyad/ui/button'
+import { Spinner } from '@bonyad/ui/spinner'
+
+import { markErrorHandled, useErrors } from '../../app'
+
+export type ConfirmButtonProps = Omit<
+  ComponentProps<typeof Button>,
+  'onClick' | 'title'
+> & {
+  /** The dialog's title. */
+  title: ReactNode
+  /** The question under the title. */
+  description?: ReactNode
+  /** Extra content inside the dialog, under the description (e.g. a summary of what changes). */
+  details?: ReactNode
+  /** Confirm button text. @default «تأیید» */
+  confirmLabel?: string
+  /** `destructive` for deletes. @default 'default' */
+  confirmVariant?: 'default' | 'destructive'
+  /**
+   * The action. The dialog shows a pending state until it settles, closes when it resolves, and
+   * shows the error (through the app's errors adapter) when it throws.
+   */
+  onConfirm: () => unknown
+}
+
+/**
+ * A button that asks first (shadcn `AlertDialog`), then runs an async action: pending while it
+ * runs, the failure shown inside the dialog (and not toasted again by `createQueryClient`),
+ * closed on success. Other props go to the trigger `Button`.
+ *
+ * @example
+ * const remove = useMutation(removeOrder())
+ * <ConfirmButton
+ *   variant="ghost"
+ *   title="حذف سفارش"
+ *   description={`سفارش ${order.code} حذف شود؟`}
+ *   confirmVariant="destructive"
+ *   onConfirm={() => remove.mutateAsync(order.id)}
+ * >
+ *   حذف
+ * </ConfirmButton>
+ */
+export function ConfirmButton({
+  title,
+  description,
+  details,
+  confirmLabel = 'تأیید',
+  confirmVariant = 'default',
+  onConfirm,
+  ...props
+}: ConfirmButtonProps) {
+  const errors = useErrors()
+  const [open, setOpen] = useState(false)
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState<string>()
+
+  const run = async () => {
+    setPending(true)
+    setError(undefined)
+    try {
+      await onConfirm()
+      setOpen(false)
+    } catch (caught) {
+      // Shown inside the dialog, so createQueryClient doesn't toast it too.
+      markErrorHandled(caught)
+      setError(errors.toMessage(caught))
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return (
+    <AlertDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (pending) return
+        setOpen(next)
+        if (next) setError(undefined)
+      }}
+    >
+      <AlertDialogTrigger render={<Button type="button" {...props} />} />
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          {description && (
+            <AlertDialogDescription>{description}</AlertDialogDescription>
+          )}
+        </AlertDialogHeader>
+        {details}
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={pending}>انصراف</AlertDialogCancel>
+          <Button
+            variant={confirmVariant}
+            aria-busy={pending || undefined}
+            disabled={pending}
+            focusableWhenDisabled
+            onClick={() => void run()}
+          >
+            {pending && <Spinner aria-hidden data-icon="inline-start" />}
+            {confirmLabel}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}

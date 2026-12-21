@@ -1,0 +1,16 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "sketch",
+      "runtimeExecutable": "/Users/mahdifarahani/.nvm/versions/node/v24.20.0/bin/node",
+      "runtimeArgs": [
+        "--env-file-if-exists=apps/sketch/.env.local",
+        "--experimental-strip-types",
+        "--no-warnings",
+        "apps/sketch/server/main.ts"
+      ],
+      "port": 6010
+    }
+  ]
+}

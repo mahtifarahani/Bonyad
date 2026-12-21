@@ -1,0 +1,115 @@
+{
+  "$comment": "The Ravand recipes: real demo files (paths relative to apps/demo/src), shown by the hub at /ravand and served by @bonyad/ravand-mcp.",
+  "recipes": [
+    {
+      "slug": "setup",
+      "title": "Panel setup",
+      "summary": "The query client, the router with its context and default pages, and the protected layout.",
+      "demoPath": "/orders",
+      "points": [
+        "RavandProvider sits inside the router, so modals opened with showModal can use router hooks.",
+        "guard() once, on the protected layout; MainLayoutError keeps «access denied» inside the shell.",
+        "errors.ts is the only file that knows the backend error format."
+      ],
+      "files": [
+        "main.tsx",
+        "router.ts",
+        "routes/__root.tsx",
+        "routes/(app)/__layout.tsx",
+        "modules/Panel/auth.ts",
+        "modules/Panel/errors.ts"
+      ]
+    },
+    {
+      "slug": "offset-list",
+      "title": "List with filters, sort and paging (offset)",
+      "summary": "The URL is the list state: tableSearch → validateSearch → useTableSearch → useAppTable.",
+      "demoPath": "/orders",
+      "points": [
+        "schemas.ts declares the URL contract; .meta() describes the filter bar.",
+        "api.ts is the one place that maps the search to API parameters.",
+        "Filter and sort changes go back to page 1 and replace the history entry."
+      ],
+      "files": [
+        "modules/Orders/schemas.ts",
+        "routes/(app)/orders/index.tsx",
+        "modules/Orders/api.ts",
+        "modules/Orders/components/OrdersTable/columns.tsx",
+        "modules/Orders/ListPage.tsx"
+      ]
+    },
+    {
+      "slug": "bulk-and-row-actions",
+      "title": "Row actions and bulk delete",
+      "summary": "selectColumn + DataTableSelectionBar, and ConfirmButton for anything destructive.",
+      "demoPath": "/orders",
+      "points": [
+        "ConfirmButton shows a pending state and keeps a server refusal inside the dialog.",
+        "Mutations declare meta.successMessage and meta.invalidates; the query client does the rest."
+      ],
+      "files": [
+        "modules/Orders/components/OrderRowActions/OrderRowActions.tsx",
+        "modules/Orders/components/BulkDeleteButton/BulkDeleteButton.tsx"
+      ]
+    },
+    {
+      "slug": "cursor-list",
+      "title": "Cursor list",
+      "summary": "The same table with cursor paging: the API gives next / previous cursors.",
+      "demoPath": "/logs",
+      "points": [
+        "pagination: 'cursor' puts a cursor key in the URL instead of page."
+      ],
+      "files": [
+        "modules/Logs/schemas.ts",
+        "routes/(app)/logs/index.tsx",
+        "modules/Logs/api.ts",
+        "modules/Logs/components/LogsTable/columns.tsx",
+        "modules/Logs/ListPage.tsx"
+      ]
+    },
+    {
+      "slug": "form",
+      "title": "Form page and form dialog",
+      "summary": "One form component, used on a page and in FormDialog; server field errors land on their fields.",
+      "demoPath": "/orders/new",
+      "points": [
+        "Fields are named after the @bonyad/ui component they render: field.Input, field.MoneyInput, field.DatePicker.",
+        "A dependent field (the cancel reason) is TanStack Form’s own listeners + form.Subscribe.",
+        "FormActions renders in place on a page and moves into the dialog footer by itself."
+      ],
+      "files": [
+        "modules/Orders/components/OrderForm/OrderForm.tsx",
+        "modules/Orders/components/OrderForm/OrderItems.tsx",
+        "modules/Orders/CreatePage.tsx",
+        "modules/Orders/components/CreateOrderDialog/CreateOrderDialog.tsx"
+      ]
+    },
+    {
+      "slug": "tabs",
+      "title": "Detail page with tabs",
+      "summary": "TabLayout turns child routes with staticData.tab into tabs that are links.",
+      "demoPath": "/orders/1",
+      "points": [
+        "A tab with a permission is hidden from users without it, and guard() denies its URL.",
+        "PageLayout shows the breadcrumb trail from the routes’ titles."
+      ],
+      "files": [
+        "routes/(app)/orders/$id/__layout.tsx",
+        "modules/Orders/DetailPage.tsx",
+        "routes/(app)/orders/$id/items.tsx",
+        "modules/Orders/components/OrderItemsTable/OrderItemsTable.tsx",
+        "routes/(app)/orders/$id/edit.tsx",
+        "modules/Orders/EditPage.tsx"
+      ]
+    },
+    {
+      "slug": "denied",
+      "title": "A route the user may not open",
+      "summary": "The permission lives in staticData; the menu hides the route and guard() denies the URL.",
+      "demoPath": "/reports",
+      "points": [],
+      "files": ["routes/(app)/reports/index.tsx"]
+    }
+  ]
+}

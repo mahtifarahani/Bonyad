@@ -1,0 +1,67 @@
+{
+  "swagger": "2.0",
+  "info": { "title": "Legacy Voucher API", "version": "1.0.0" },
+  "tags": [{ "name": "Vouchers" }, { "name": "System" }],
+  "paths": {
+    "/vouchers": {
+      "parameters": [{ "$ref": "#/parameters/Tenant" }],
+      "get": {
+        "operationId": "listVouchers",
+        "tags": ["Vouchers"],
+        "summary": "List vouchers",
+        "parameters": [{ "$ref": "#/parameters/Limit" }],
+        "responses": {
+          "200": {
+            "description": "Vouchers",
+            "schema": {
+              "type": "array",
+              "items": { "$ref": "#/definitions/Voucher" }
+            }
+          }
+        }
+      }
+    },
+    "/vouchers/{id}": {
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "type": "string" }
+      ],
+      "get": {
+        "tags": ["Vouchers"],
+        "summary": "Read one voucher",
+        "responses": {
+          "200": {
+            "description": "Voucher",
+            "schema": { "$ref": "#/definitions/Voucher" }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "tags": ["System"],
+        "summary": "Check service health",
+        "responses": { "204": { "description": "Healthy" } }
+      }
+    }
+  },
+  "parameters": {
+    "Tenant": {
+      "name": "tenantId",
+      "in": "header",
+      "required": true,
+      "type": "string"
+    },
+    "Limit": { "name": "limit", "in": "query", "type": "integer" }
+  },
+  "definitions": {
+    "Voucher": {
+      "type": "object",
+      "properties": {
+        "discountAmount": { "type": "number" },
+        "related": { "$ref": "#/definitions/Voucher" }
+      }
+    },
+    "Status": { "type": "string", "enum": ["active", "expired"] }
+  }
+}

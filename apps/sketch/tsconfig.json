@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "lib": ["DOM", "DOM.Iterable", "ES2023"],
+    "types": ["node", "vite/client"],
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "customConditions": ["node", "ravand-source", "bonyad-source"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "resolveJsonModule": true,
+    "paths": { "@/*": ["./src/*", "../../packages/ui/src/*"] }
+  },
+  "include": ["server", "src", "preview", "shared", "scripts", "tests", "*.ts"],
+  "exclude": ["node_modules", "dist", "demos", ".sketch", "tests/fixtures"]
+}
