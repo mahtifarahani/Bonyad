@@ -25,10 +25,10 @@ const keep = process.argv.includes('--keep')
 
 const FEATURES = [
   {
-    feature: 'Customers',
+    feature: 'Invoices',
     kinds: ['list', 'form', 'dialog', 'tabs'],
-    title: 'مشتری‌ها',
-    itemTitle: 'مشتری',
+    title: 'فاکتورها',
+    itemTitle: 'فاکتور',
   },
   { feature: 'Drivers', kinds: ['list'] },
   { feature: 'Coupons', kinds: ['form'] },
