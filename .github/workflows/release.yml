@@ -109,40 +109,55 @@ jobs:
           fi
 
       - name: Build and publish packages to npm
-        if: steps.semrel.outputs.released == 'true'
+        if: steps.semrel.outputs.released == 'true' || github.event_name == 'workflow_dispatch'
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           VERSION: ${{ steps.semrel.outputs.version }}
         run: |
-          if [ -z "${NPM_TOKEN}" ]; then
-            echo "::error::NPM_TOKEN secret is not configured in GitHub repository settings."
-            exit 1
-          fi
-
           PACKAGES="$(node -e "const s=require('./release.config.shared.cjs');console.log(s.packageRoots.map(r=>require('./'+r+'/package.json').name).join(' '))")"
           NPM_DIST_TAG="latest"
           if echo "${VERSION}" | grep -q -- "-alpha."; then
             NPM_DIST_TAG="alpha"
           fi
 
-          pnpm turbo run build $(for p in ${PACKAGES}; do printf -- '--filter=%s ' "$p"; done)
-          printf '\n//registry.npmjs.org/:_authToken=%s\n' "${NPM_TOKEN}" >> .npmrc
-
+          PENDING=""
           for p in ${PACKAGES}; do
             v="$(pnpm --filter "$p" exec node -p "require('./package.json').version")"
             if [ "$v" != "${VERSION}" ]; then
               echo "Version mismatch: ${p}@${v}, expected ${VERSION}"
               exit 1
             fi
+            if npm view "${p}@${VERSION}" version --registry https://registry.npmjs.org/ >/dev/null 2>&1; then
+              echo "${p}@${VERSION} is already published on npm; skipping."
+            else
+              PENDING="${PENDING} ${p}"
+            fi
+          done
+
+          if [ -z "${PENDING}" ]; then
+            echo "All packages at ${VERSION} are already published on npm."
+            exit 0
+          fi
+
+          pnpm turbo run build $(for p in ${PACKAGES}; do printf -- '--filter=%s ' "$p"; done)
+          if [ -n "${NPM_TOKEN}" ]; then
+            printf '\n//registry.npmjs.org/:_authToken=%s\n' "${NPM_TOKEN}" >> .npmrc
+          fi
+
+          for p in ${PENDING}; do
             pnpm --filter "$p" publish --ignore-scripts --no-git-checks --access public --tag "${NPM_DIST_TAG}" --registry https://registry.npmjs.org/
           done
 
       - name: Create GitHub Release
-        if: steps.semrel.outputs.released == 'true'
+        if: steps.semrel.outputs.released == 'true' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.semrel.outputs.version }}
         run: |
+          if gh release view "${VERSION}" >/dev/null 2>&1; then
+            echo "GitHub Release ${VERSION} already exists; skipping."
+            exit 0
+          fi
           PACKAGES="$(node -e "const s=require('./release.config.shared.cjs');console.log(s.packageRoots.map(r=>require('./'+r+'/package.json').name).join(' '))")"
           NPM_DIST_TAG="latest"
           PRERELEASE_FLAG=""
