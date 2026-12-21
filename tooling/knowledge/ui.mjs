@@ -2,12 +2,15 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { ravandFields } from './ravand.mjs'
 import {
   dataSlots,
+  exportEntries,
   exportListNames,
   findDeclaration,
   pascal,
   read,
+  resolveImport,
   tvConfigs,
 } from './source.mjs'
 
@@ -126,6 +129,64 @@ const SYNONYMS = {
   progress: ['progress bar', 'percent'],
   chart: ['graph', 'recharts', 'plot'],
   direction: ['rtl', 'ltr', 'right to left'],
+  'aspect-ratio': [
+    'ratio',
+    '16:9',
+    'responsive media',
+    'image frame',
+    'نسبت تصویر',
+  ],
+  'button-group': [
+    'grouped buttons',
+    'segmented buttons',
+    'split button',
+    'toolbar',
+    'گروه دکمه',
+  ],
+  carousel: ['slider', 'slideshow', 'gallery', 'swipe', 'embla', 'اسلایدر'],
+  collapsible: [
+    'expand',
+    'collapse',
+    'show more',
+    'disclosure',
+    'toggle section',
+    'بازشو',
+  ],
+  'context-menu': ['right click menu', 'long press menu', 'منوی راست‌کلیک'],
+  'hover-card': [
+    'preview card',
+    'profile preview',
+    'hover preview',
+    'کارت شناور',
+  ],
+  'input-group': [
+    'input addon',
+    'prefix',
+    'suffix',
+    'input with icon',
+    'input with button',
+    'search box',
+    'ورودی با آیکن',
+  ],
+  label: ['form label', 'caption', 'field name', 'برچسب'],
+  menubar: ['app menu', 'top menu', 'file edit view menu', 'نوار منو'],
+  resizable: ['split pane', 'splitter', 'panels', 'resize', 'تقسیم صفحه'],
+  'scroll-area': [
+    'scrollbar',
+    'scrollable',
+    'overflow',
+    'custom scroll',
+    'اسکرول',
+  ],
+  separator: ['divider', 'hr', 'rule', 'line', 'جداکننده'],
+  'toggle-group': [
+    'segmented control',
+    'button toggle group',
+    'view switcher',
+    'single select buttons',
+    'گروه تاگل',
+  ],
+  toggle: ['toggle button', 'pressed', 'on off button', 'bold italic', 'تاگل'],
 }
 
 const RULES = [
@@ -135,7 +196,8 @@ const RULES = [
   'The app imports one stylesheet: `@import "@bonyad/ui/styles.css";` — it includes Tailwind and scans the package; do not import tailwindcss again.',
   'The page is `<html lang="fa" dir="rtl">`, and the app is wrapped in `DirectionProvider direction="rtl"` (Ravand\'s `RavandProvider` does it).',
   'Use logical classes (`ms-`, `ps-`, `start-`, `end-`, `text-start`), never `ml-` / `left-` / `text-left`.',
-  'Brand colours are only `primary` (blue) and `secondary` (yellow). There are no success/warning tokens: use Badge variants (`default`, `secondary`, `destructive`, `outline`).',
+  'Brand colours are only `primary` (electric blue) and `secondary` (a soft neutral surface, for quiet buttons and badges). There are no success/warning tokens: use Badge variants (`default`, `secondary`, `destructive`, `outline`).',
+  '`@bonyad/ui` is built on Base UI, not Radix: there is no `asChild`. Compose with the `render` prop (`<DialogTrigger render={<Button variant="outline" />}>`, `<Button render={<Link to="/orders" />}>`), and add `nativeButton={false}` when `render` swaps a button for a non-button element (a link, `a`, `span`).',
   'Numbers, money and dates on screen use `@bonyad/ui/lib/persian` (`formatNumber`, `formatMoney`, `formatDate`); values stay machine-friendly (number, ISO date).',
   'Persian inputs: `DatePicker` / `DateRangePicker` (Jalali, ISO values), `NumberInput` / `MoneyInput` (Persian digits accepted), `PasswordInput`, `FileDropzone`.',
   'Never edit `src/components/ui/*` in the package: it is generated. To change a component for one app, copy it with the shadcn CLI and `@bonyad/ui/configs/components.json`.',
@@ -168,16 +230,314 @@ function storiesFor(root, name) {
   )
 }
 
+/** Local type names a declaration refers to (`Omit<NumberInputOptions, …>` → NumberInputOptions). */
+const referencedTypes = (source, self) =>
+  [
+    ...new Set(
+      source.match(/\b[A-Z]\w*(?:Options|Value|Props|Item|Config)\b/g) ?? [],
+    ),
+  ].filter((name) => name !== self)
+
+/**
+ * The declaration of a type the file uses, from the file itself or from a relative / `@/` import
+ * of another Bonyad file (as `money-input.tsx` imports `NumberInputOptions`).
+ */
+function typeDeclaration(root, file, text, name) {
+  const local = findDeclaration(text, name)
+  if (local && (local.kind === 'type' || local.kind === 'interface'))
+    return local
+  const imported = new RegExp(
+    `import\\s+(?:type\\s+)?\\{[^}]*\\b${name}\\b[^}]*\\}\\s+from\\s+['"]([^'"]+)['"]`,
+  ).exec(text)
+  if (!imported) return undefined
+  const specifier = imported[1]
+  const target = specifier.startsWith('@/')
+    ? resolveImport(
+        join(root, 'packages/ui/src/x.ts'),
+        `./${specifier.slice(2)}`,
+      )
+    : specifier.startsWith('.')
+      ? resolveImport(file, specifier)
+      : undefined
+  if (!target) return undefined
+  const found = findDeclaration(read(target), name)
+  return found && (found.kind === 'type' || found.kind === 'interface')
+    ? found
+    : undefined
+}
+
 /** Main export of an addition (`date-picker.tsx` → `DatePicker`) with its TSDoc and props type. */
-function additionDetails(text, name) {
+function additionDetails(root, file, text, name, entries) {
   const main = pascal(name)
   const component = findDeclaration(text, main)
   const props = findDeclaration(text, `${main}Props`)
+  // The props type, followed by the option types it is built from, so `onValueChange` & co. show.
+  let propsSource = props?.source
+  if (propsSource) {
+    for (const used of referencedTypes(propsSource, `${main}Props`)) {
+      const declaration = typeDeclaration(root, file, text, used)
+      if (declaration) propsSource += `\n\n${declaration.source}`
+    }
+  }
+  const additionalExports = entries
+    .filter((entry) => entry.name !== main && entry.name !== `${main}Props`)
+    .map((entry) => {
+      const declaration = findDeclaration(text, entry.name)
+      return {
+        name: entry.name,
+        kind: declaration?.kind ?? (entry.isType ? 'type' : 'value'),
+        isType: entry.isType,
+        signature: declaration?.source,
+        description: declaration?.jsdoc?.description ?? '',
+      }
+    })
+    // Types already shown under the props are not repeated.
+    .filter(
+      (entry) =>
+        !(entry.isType && propsSource?.includes(entry.signature ?? '\0')),
+    )
   return {
     description: component?.jsdoc?.description ?? '',
     examples: component?.jsdoc?.examples ?? [],
-    props: props?.source,
+    props: propsSource,
+    additionalExports,
   }
+}
+
+// ---------------------------------------------------------------- shadcn examples
+
+const MAX_COMPACT_LINES = 35
+// A page whose shortest example is longer than this links to `<name>.examples.md` instead.
+const MAX_FALLBACK_LINES = 120
+const MAX_HELPER_LINES = 12
+
+/** Top-level chunks of an example file: imports, then each declaration, split at column 0. */
+function topLevelChunks(text) {
+  const lines = text.replace(/^["']use client["'];?\n+/, '').split('\n')
+  const chunks = []
+  let current
+  for (const line of lines) {
+    if (
+      /^(?:import|export|function|const|let|type|interface|async)\b/.test(line)
+    ) {
+      current = { lines: [line] }
+      chunks.push(current)
+    } else if (current) current.lines.push(line)
+  }
+  return chunks.map((chunk) => {
+    const code = chunk.lines.join('\n').trimEnd()
+    const name =
+      /^(?:export\s+default\s+)?(?:async\s+)?(?:function|const|let|type|interface)\s+(\w+)/.exec(
+        code,
+      )?.[1]
+    return { code, name }
+  })
+}
+
+/** `<Example title="…">…</Example>` → a fragment: the wrapper is a Storybook layout helper. */
+const unwrapExample = (code) =>
+  code
+    .replace(/<Example\b(?:[^>"']|"[^"]*"|'[^']*'|\{[^}]*\})*>/g, '<>')
+    .replace(/<\/Example>/g, '</>')
+
+const uses = (code, name) => new RegExp(`\\b${name}\\b`).test(code)
+
+/** The import statements a piece of code needs, cut to the names it uses. */
+function importsFor(imports, code) {
+  return imports
+    .map(({ from, names, typeOnly }) => {
+      const used = names.filter((name) =>
+        uses(code, name.split(/\s+as\s+/).pop()),
+      )
+      if (!used.length) return undefined
+      return `import ${typeOnly ? 'type ' : ''}{ ${used.join(', ')} } from '${from}'`
+    })
+    .filter(Boolean)
+}
+
+/** A long data constant (a 400-item list) cut to a stub in the compact example. */
+const shortHelper = (code) => {
+  const lines = code.split('\n')
+  if (lines.length <= MAX_HELPER_LINES) return code
+  return [...lines.slice(0, MAX_HELPER_LINES - 2), '  // …', lines.at(-1)].join(
+    '\n',
+  )
+}
+
+/**
+ * Parses `apps/storybook/src/examples/<name>-example.tsx`: drops the Storybook wrappers
+ * (`Example`, `ExampleWrapper`, `./example`), then returns each named section
+ * (`exampleSections`, by the `<Example title>`), the shared data they use, and `compactExample`:
+ * the first section short enough to read at a glance, with its imports and data.
+ */
+export function parseShadcnExample(text) {
+  const chunks = topLevelChunks(text)
+  const imports = chunks
+    .filter((chunk) => chunk.code.startsWith('import'))
+    .map((chunk) => {
+      const match =
+        /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+["']([^"']+)["']/.exec(
+          chunk.code,
+        )
+      return match
+        ? {
+            typeOnly: Boolean(match[1]),
+            from: match[3],
+            names: match[2]
+              .split(',')
+              .map((part) => part.trim())
+              .filter(Boolean),
+          }
+        : undefined
+    })
+    .filter((entry) => entry && entry.from !== './example')
+  const exampleless = !chunks.some(
+    (chunk) =>
+      !chunk.code.startsWith('export default') && /<Example\b/.test(chunk.code),
+  )
+  // Most files are sections inside `ExampleWrapper`; a few (sidebar) are one whole-page example.
+  const declarations = chunks
+    .filter(
+      (chunk) =>
+        !chunk.code.startsWith('import') &&
+        (exampleless || !chunk.code.startsWith('export default')),
+    )
+    .map((chunk) =>
+      chunk.code.startsWith('export default')
+        ? {
+            ...chunk,
+            isDefault: true,
+            code: chunk.code
+              .replace(/^export default /, '')
+              .replace(/<ExampleWrapper\b[^>]*>/g, '<Example>')
+              .replace(/<\/ExampleWrapper>/g, '</Example>'),
+          }
+        : chunk,
+    )
+  const sections = []
+  const helpers = []
+  for (const chunk of declarations) {
+    if (chunk.isDefault || /<Example\b/.test(chunk.code)) {
+      const title =
+        /<Example\b[^>]*\btitle=["']([^"']+)["']/.exec(chunk.code)?.[1] ??
+        chunk.name
+      sections.push({
+        title,
+        name: chunk.name,
+        code: unwrapExample(chunk.code),
+      })
+    } else helpers.push(chunk)
+  }
+  const helpersFor = (code, seen = new Set()) => {
+    const found = []
+    for (const helper of helpers) {
+      if (!helper.name || seen.has(helper.name) || !uses(code, helper.name))
+        continue
+      seen.add(helper.name)
+      found.push(...helpersFor(helper.code, seen), helper)
+    }
+    return found
+  }
+  const exampleSections = {}
+  for (const section of sections) {
+    let key = section.title
+    if (exampleSections[key] !== undefined)
+      key = `${section.title} (${section.name})`
+    exampleSections[key] = section.code
+  }
+  const assemble = (section, short) => {
+    const used = helpersFor(section.code)
+    const body = [
+      ...used.map((helper) => (short ? shortHelper(helper.code) : helper.code)),
+      section.code,
+    ].join('\n\n')
+    return [importsFor(imports, body).join('\n'), body]
+      .filter(Boolean)
+      .join('\n\n')
+  }
+  const candidates = sections.map((section) => ({
+    section,
+    code: assemble(section, true),
+  }))
+  const lineCount = (candidate) => candidate.code.split('\n').length
+  const shortest = candidates.toSorted((a, b) => lineCount(a) - lineCount(b))[0]
+  const primary =
+    candidates.find((candidate) => lineCount(candidate) <= MAX_COMPACT_LINES) ??
+    (shortest && lineCount(shortest) <= MAX_FALLBACK_LINES
+      ? shortest
+      : undefined)
+  return {
+    exampleNames: Object.keys(exampleSections),
+    exampleSections,
+    exampleImports: importsFor(imports, sections.map((s) => s.code).join('\n')),
+    exampleHelpers: helpers
+      .filter((helper) => helper.name)
+      .map((helper) => helper.code),
+    compactExample: primary?.code,
+  }
+}
+
+/** One line of a shadcn example that uses `pattern`, as a short usage hint. */
+const sampleLine = (example, pattern) =>
+  example
+    ?.split('\n')
+    .map((line) => line.trim())
+    .find((line) => pattern.test(line) && line.length <= 110)
+
+/**
+ * Notes for components built on Base UI (`@base-ui/react`): how its API differs from the Radix
+ * shadcn examples people (and models) remember.
+ */
+function baseUiNotes(name, text, exports, example) {
+  const primitive = [
+    ...text.matchAll(/from\s+["']@base-ui\/react\/([\w-]+)["']/g),
+  ].map((match) => match[1])
+  if (!primitive.length || primitive.every((p) => /^direction/.test(p)))
+    return []
+  const notes = []
+  const parts = exports.filter((e) => /^[A-Z]/.test(e)).join('|')
+  // A line of this component's own example that uses `render` on one of its parts.
+  const renderLine = sampleLine(
+    example,
+    new RegExp(`<(?:${parts})\\b[^>]*\\brender=\\{<`),
+  )
+  notes.push(
+    `Built on Base UI (${primitive.map((p) => `\`@base-ui/react/${p}\``).join(', ')}), not Radix: there is no \`asChild\`. Compose with the \`render\` prop${renderLine ? `, e.g. \`${renderLine}\`` : ' (`render={<Link to="…" />}`)'}.`,
+  )
+  if (
+    exports.some((e) => /Trigger$/.test(e)) ||
+    primitive.some((p) => /^(button|toggle)$/.test(p))
+  )
+    notes.push(
+      '`render` that swaps the `<button>` for a non-button element (a router `Link`, `a`, `span`) also needs `nativeButton={false}`.',
+    )
+  const main = pascal(name)
+  if (example && new RegExp(`<${main}\\b[^>]*\\bitems=`).test(example)) {
+    const itemsLine = sampleLine(
+      example,
+      new RegExp(`<${main}\\b[^>]*\\bitems=`),
+    )
+    notes.push(
+      name === 'combobox'
+        ? `Pass the options as \`items\` on the root (${itemsLine ? `\`${itemsLine}\`` : '`<Combobox items={frameworks}>`'}): Base UI filters them and renders each through \`ComboboxList\`'s child function.`
+        : `Pass \`items\` (\`{ label, value }[]\` or a value → label record) on the root (${itemsLine ? `\`${itemsLine}\`` : `\`<${main} items={items}>\``}) so \`${main}Value\` shows the selected item's label instead of its raw value.`,
+    )
+  }
+  return notes
+}
+
+/** `{ [uiComponent]: 'field.<Name>' }` from Ravand's form fields (an exact name wins). */
+function ravandFieldLinks(root) {
+  const links = {}
+  if (!existsSync(join(root, 'packages/ravand/src/form/fields'))) return links
+  for (const field of ravandFields(root)) {
+    if (!field.uiComponent) continue
+    const exact =
+      pascal(field.uiComponent).toLowerCase() === field.name.toLowerCase()
+    if (!links[field.uiComponent] || exact)
+      links[field.uiComponent] = `field.${field.name}`
+  }
+  return links
 }
 
 function persianLib(root) {
@@ -220,11 +580,21 @@ export function buildUiManifest(root) {
     read(join(root, 'tooling/knowledge/shadcn-components.json')),
   ).components
 
+  const fieldLinks = ravandFieldLinks(root)
+  const imports = (entries) => ({
+    valueExports: entries.filter((e) => !e.isType).map((e) => e.name),
+    typeExports: entries.filter((e) => e.isType).map((e) => e.name),
+  })
+
   const components = []
   for (const file of componentFiles(root, 'ui')) {
     const name = file.replace(/\.tsx$/, '')
     const text = read(join(root, 'packages/ui/src/components/ui', file))
     const exampleFile = join(root, STORYBOOK_EXAMPLES, `${name}-example.tsx`)
+    const rawExample = existsSync(exampleFile) ? read(exampleFile) : undefined
+    const parsed = rawExample ? parseShadcnExample(rawExample) : undefined
+    const entries = exportEntries(text)
+    const exports = exportListNames(text)
     components.push({
       name,
       kind: 'shadcn',
@@ -232,7 +602,8 @@ export function buildUiManifest(root) {
       category: described[name]?.category ?? 'Misc',
       description: described[name]?.description ?? '',
       importPath: `${pkg.name}/${name}`,
-      exports: exportListNames(text),
+      exports,
+      ...imports(entries),
       variants: tvConfigs(text),
       dataSlots: dataSlots(text),
       synonyms: SYNONYMS[name] ?? [],
@@ -240,13 +611,23 @@ export function buildUiManifest(root) {
       story: lock.noExample?.includes(name)
         ? undefined
         : `ui-${name}--all-states`,
-      example: existsSync(exampleFile) ? read(exampleFile) : undefined,
+      baseUiNotes: baseUiNotes(name, text, exports, rawExample),
+      ravandField: fieldLinks[name],
+      ...(parsed && {
+        exampleNames: parsed.exampleNames,
+        exampleSections: parsed.exampleSections,
+        exampleImports: parsed.exampleImports,
+        exampleHelpers: parsed.exampleHelpers,
+        compactExample: parsed.compactExample,
+      }),
     })
   }
   for (const file of componentFiles(root, 'bonyad')) {
     const name = file.replace(/\.tsx$/, '')
-    const text = read(join(root, 'packages/ui/src/components/bonyad', file))
-    const details = additionDetails(text, name)
+    const path = join(root, 'packages/ui/src/components/bonyad', file)
+    const text = read(path)
+    const entries = exportEntries(text)
+    const details = additionDetails(root, path, text, name, entries)
     components.push({
       name,
       kind: 'addition',
@@ -255,11 +636,16 @@ export function buildUiManifest(root) {
       description: details.description,
       importPath: `${pkg.name}/${name}`,
       exports: exportListNames(text),
+      ...imports(entries),
       variants: tvConfigs(text),
       dataSlots: dataSlots(text),
       synonyms: SYNONYMS[name] ?? [],
       props: details.props,
+      additionalExports: details.additionalExports,
       examples: details.examples,
+      compactExample: details.examples[0]?.replace(/^```\w*\n?|```$/g, ''),
+      baseUiNotes: [],
+      ravandField: fieldLinks[name],
       stories: storiesFor(
         root,
         { 'money-input': 'number-input', 'date-range-picker': 'date-picker' }[

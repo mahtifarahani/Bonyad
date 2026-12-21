@@ -4,14 +4,25 @@ import { dirname, join, resolve } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { buildRavandManifest } from './ravand.mjs'
+import { buildRavandManifest, RAVAND_RULES } from './ravand.mjs'
 import { renderRavand, renderUi } from './render.mjs'
-import { findDeclaration, parseJsdoc, tvConfigs } from './source.mjs'
-import { buildUiManifest } from './ui.mjs'
+import {
+  exportEntries,
+  findDeclaration,
+  objectEntries,
+  parseJsdoc,
+  tvConfigs,
+} from './source.mjs'
+import { buildUiManifest, parseShadcnExample } from './ui.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const ui = buildUiManifest(root)
 const ravand = buildRavandManifest(root)
+const uiDocs = renderUi(ui)
+const ravandDocs = renderRavand(ravand)
+const uiComponent = (name) => ui.components.find((c) => c.name === name)
+const ravandExport = (name) =>
+  ravand.modules.flatMap((m) => m.exports).find((e) => e.name === name)
 
 test('every ui component file is in the manifest, with a description', () => {
   const files = ['ui', 'bonyad'].flatMap((dir) =>
@@ -104,4 +115,324 @@ test('source readers', () => {
   )
   assert.deepEqual(config.variants, { size: ['sm', 'icon-lg'] })
   assert.deepEqual(config.defaults, { size: 'sm' })
+})
+
+test('type aliases with function types end at their own declaration', () => {
+  const text = [
+    'type Props = Omit<Base, "x"> & {',
+    '  onValueChange?: (value: string | null) => void',
+    '}',
+    '',
+    'function Picker({ value }: Props) {',
+    '  const [open, setOpen] = React.useState(false)',
+    '}',
+  ].join('\n')
+  const found = findDeclaration(text, 'Props')
+  assert.match(found.source, /onValueChange/)
+  assert.doesNotMatch(found.source, /useState|function Picker/)
+})
+
+test('no signature or props leak implementation code', () => {
+  const leaks = [
+    /useState\(/,
+    /useRef\(/,
+    /\bexport function\b[\s\S]*\{\s*$/,
+    /= \{\s*$/,
+  ]
+  const check = (label, text) => {
+    if (!text) return
+    for (const leak of leaks)
+      assert.doesNotMatch(text, leak, `${label} leaks implementation: ${leak}`)
+    assert.doesNotMatch(
+      text,
+      /\n(?:export\s+)?function\s/,
+      `${label} runs into a following function`,
+    )
+  }
+  for (const c of ui.components) {
+    check(`${c.name} props`, c.props)
+    for (const entry of c.additionalExports ?? [])
+      check(`${c.name}.${entry.name}`, entry.signature)
+  }
+  for (const fn of ui.persian) check(`persian.${fn.name}`, fn.signature)
+  for (const module of ravand.modules)
+    for (const entry of module.exports)
+      check(`${module.name}.${entry.name}`, entry.signature)
+  for (const name of ['FilterBinding', 'ConfirmButtonProps'])
+    assert.doesNotMatch(
+      ravandExport(name).signature,
+      /export (?:interface|function)/,
+    )
+})
+
+test('destructured and object consts get informative signatures', () => {
+  assert.match(
+    ravandExport('useAppTable').signature,
+    /createTableHook\(ravandTableOptions\)/,
+  )
+  assert.match(ravandExport('useAppTable').signature, /table\.DataTable\b/)
+  assert.match(ravandExport('useAppTable').signature, /cell\.MoneyCell\b/)
+  assert.match(
+    ravandExport('createAppColumnHelper').signature,
+    /header\.DataTableColumnHeader/,
+  )
+  assert.match(ravandExport('useCellContext').signature, /useCellContext\(\)/)
+  const form = ravandExport('useAppForm').signature
+  for (const member of [
+    'form.AppField',
+    'form.Subscribe',
+    'form.SubmitButton',
+    'field.DatePicker',
+  ])
+    assert.ok(form.includes(member), `useAppForm misses ${member}`)
+  assert.match(
+    ravandExport('ravandFieldComponents').signature,
+    /\{ Input, Textarea,/,
+  )
+  for (const module of ravand.modules)
+    for (const entry of module.exports)
+      assert.doesNotMatch(entry.signature, /^export const \{$/m, entry.name)
+})
+
+test('number and money inputs show onValueChange, and useNumberInput is documented', () => {
+  for (const name of ['number-input', 'money-input'])
+    assert.match(
+      uiComponent(name).props,
+      /onValueChange\?: \(value: number \| null\) => void/,
+    )
+  const extra = uiComponent('number-input').additionalExports.map((e) => e.name)
+  assert.ok(extra.includes('useNumberInput'))
+  assert.match(uiDocs.docs['number-input.md'], /### useNumberInput/)
+})
+
+test('value and type exports are apart, and Import: lines are valid', () => {
+  assert.deepEqual(uiComponent('button').valueExports, [
+    'Button',
+    'buttonVariants',
+  ])
+  assert.deepEqual(uiComponent('date-picker').typeExports, ['DatePickerProps'])
+  assert.ok(uiComponent('number-input').valueExports.includes('useNumberInput'))
+  for (const c of ui.components) {
+    const doc = uiDocs.docs[`${c.name}.md`]
+    const importLine = /^- Import: `import \{ ([^}]*) \}/m.exec(doc)?.[1] ?? ''
+    for (const name of importLine.split(', ')) {
+      assert.doesNotMatch(
+        name,
+        /Props$/,
+        `${c.name}: ${name} in a value import`,
+      )
+      assert.ok(
+        !c.typeExports.includes(name),
+        `${c.name}: type ${name} in a value import`,
+      )
+    }
+    for (const name of c.valueExports)
+      assert.ok(
+        importLine.split(', ').includes(name),
+        `${c.name}: Import misses ${name}`,
+      )
+    if (c.typeExports.length)
+      assert.ok(
+        doc.includes(
+          `- Type import: \`import type { ${c.typeExports.join(', ')} }`,
+        ),
+        c.name,
+      )
+  }
+  assert.match(
+    uiDocs.docs['button.md'],
+    /^- Import: `import \{ Button, buttonVariants \}/m,
+  )
+  assert.deepEqual(
+    exportEntries(
+      'type A = string\nexport { b, type C }\nexport type { A }\nexport interface D {}\n',
+    ),
+    [
+      { name: 'b', isType: false },
+      { name: 'C', isType: true },
+      { name: 'A', isType: true },
+      { name: 'D', isType: true },
+    ],
+  )
+})
+
+test('component pages are compact; full examples are a separate doc', () => {
+  const sizes = ui.components
+    .map((c) => Buffer.byteLength(uiDocs.docs[`${c.name}.md`]))
+    .sort((a, b) => a - b)
+  for (const c of ui.components)
+    assert.ok(
+      Buffer.byteLength(uiDocs.docs[`${c.name}.md`]) <= 8 * 1024,
+      `${c.name}.md is over 8 KB`,
+    )
+  assert.ok(
+    sizes[Math.floor(sizes.length / 2)] <= 3 * 1024,
+    'median page over 3 KB',
+  )
+  for (const c of ui.components.filter((entry) => entry.exampleNames?.length)) {
+    const examples = uiDocs.docs[`${c.name}.examples.md`]
+    assert.ok(examples, `${c.name}.examples.md missing`)
+    assert.doesNotMatch(
+      examples,
+      /<\/?Example(?:Wrapper)?\b|from ['"]\.\/example['"]/,
+    )
+  }
+  const button = uiComponent('button')
+  assert.ok(button.exampleNames.length > 1)
+  assert.ok(button.compactExample.split('\n').length <= 35)
+  assert.match(button.compactExample, /^import \{ Button/)
+})
+
+test('shadcn example parser drops the Storybook wrappers', () => {
+  const parsed = parseShadcnExample(
+    [
+      'import { Example, ExampleWrapper } from "./example"',
+      'import { Button } from "@bonyad/ui/button"',
+      'import { Badge } from "@bonyad/ui/badge"',
+      '',
+      'export default function ButtonExample() {',
+      '  return <ExampleWrapper><Basic /></ExampleWrapper>',
+      '}',
+      '',
+      'const labels = ["a"]',
+      '',
+      'function Basic() {',
+      '  return (',
+      '    <Example title="Basic">',
+      '      <Button>{labels[0]}</Button>',
+      '    </Example>',
+      '  )',
+      '}',
+    ].join('\n'),
+  )
+  assert.deepEqual(parsed.exampleNames, ['Basic'])
+  assert.doesNotMatch(parsed.compactExample, /Example|Badge/)
+  assert.match(
+    parsed.compactExample,
+    /import \{ Button \} from '@bonyad\/ui\/button'/,
+  )
+  assert.match(parsed.compactExample, /const labels/)
+})
+
+test('Base UI components carry notes about render and nativeButton', () => {
+  assert.ok(
+    uiComponent('button').baseUiNotes.some((note) =>
+      note.includes('nativeButton={false}'),
+    ),
+  )
+  assert.ok(
+    uiComponent('dialog').baseUiNotes.some(
+      (note) => /render/.test(note) && /asChild/.test(note),
+    ),
+  )
+  assert.ok(
+    uiComponent('select').baseUiNotes.some((note) => note.includes('items')),
+  )
+  assert.deepEqual(uiComponent('table').baseUiNotes, [])
+})
+
+test('every shadcn component has synonyms', () => {
+  for (const c of ui.components.filter((entry) => entry.kind === 'shadcn'))
+    assert.ok(c.synonyms.length, `${c.name} has no synonyms`)
+})
+
+test('form fields are cross-linked between ui and Ravand', () => {
+  const fields = Object.fromEntries(ravand.fields.map((f) => [f.name, f]))
+  for (const name of [
+    'DatePicker',
+    'MoneyInput',
+    'Input',
+    'Select',
+    'Combobox',
+    'Checkbox',
+  ])
+    assert.ok(fields[name], `field ${name} missing`)
+  assert.equal(fields.DatePicker.uiComponent, 'date-picker')
+  assert.equal(fields.DatePicker.uiImport, '@bonyad/ui/date-picker')
+  assert.equal(fields.DatePicker.valueType, 'string')
+  assert.equal(fields.AsyncCombobox.uiComponent, 'combobox')
+  assert.ok(fields.Select.extraProps.includes('options'))
+  assert.equal(uiComponent('date-picker').ravandField, 'field.DatePicker')
+  assert.equal(uiComponent('money-input').ravandField, 'field.MoneyInput')
+  assert.equal(uiComponent('combobox').ravandField, 'field.Combobox')
+  assert.match(uiDocs.docs['date-picker.md'], /field\.DatePicker/)
+  assert.ok(
+    ravandDocs.docs['fields.md'].includes(
+      '`field.MoneyInput` | `@bonyad/ui/money-input`',
+    ),
+  )
+})
+
+test('route staticData is extracted from the module augmentation', () => {
+  assert.match(ravand.staticData.signature, /interface StaticDataRouteOption/)
+  for (const key of ['title?:', 'icon?:', 'permission?:', 'menu?:', 'tab?:'])
+    assert.ok(ravand.staticData.signature.includes(key), key)
+  assert.equal(ravand.staticData.file, 'src/router/types.ts')
+  assert.ok(ravandDocs.docs['staticData.md'])
+  assert.ok(ravandDocs.docs['fields.md'])
+})
+
+test('exports list the recipes that use them', () => {
+  for (const [name, recipe] of [
+    ['useTableSearch', 'offset-list'],
+    ['useAppTable', 'cursor-list'],
+    ['useAppForm', 'form'],
+    ['MoneyCell', 'offset-list'],
+    ['guard', 'setup'],
+  ])
+    assert.ok(
+      ravandExport(name).usedInRecipes?.includes(recipe),
+      `${name} → ${recipe}`,
+    )
+  assert.match(
+    ravandDocs.docs['table.md'],
+    /Used in recipes: .*\(recipes\/offset-list\.md\)/,
+  )
+})
+
+test('rules agree with the code and with each other', () => {
+  const read = (path) => readFileSync(join(root, path), 'utf8')
+  const texts = {
+    'ui rules': ui.rules.join('\n'),
+    'ravand rules': RAVAND_RULES.join('\n'),
+    'packages/ui/AGENTS.md': read('packages/ui/AGENTS.md'),
+    'packages/ravand/AGENTS.md': read('packages/ravand/AGENTS.md'),
+  }
+  for (const [label, text] of Object.entries(texts)) {
+    assert.doesNotMatch(
+      text,
+      /secondary` \(yellow\)|secondary \(yellow\)/i,
+      label,
+    )
+    assert.doesNotMatch(text, /<Feature><Role>Page\.tsx/, label)
+    assert.doesNotMatch(text, /useTableSearch\(Route\)/, label)
+  }
+  assert.ok(texts['ravand rules'].includes('useTableSearch(route, schema)'))
+  assert.ok(
+    texts['ravand rules'].includes(
+      '`<Role>Page.tsx` exporting `<Feature><Role>Page`',
+    ),
+  )
+  assert.ok(
+    texts['packages/ravand/AGENTS.md'].includes(
+      '`<Role>Page.tsx` exporting `<Feature><Role>Page`',
+    ),
+  )
+  assert.ok(
+    texts['packages/ravand/AGENTS.md'].includes(
+      'useTableSearch(route, schema)',
+    ),
+  )
+  for (const label of ['ui rules', 'packages/ui/AGENTS.md']) {
+    assert.match(texts[label], /asChild/, label)
+    assert.match(texts[label], /nativeButton=\{false\}/, label)
+    assert.match(texts[label], /soft neutral/, label)
+  }
+})
+
+test('object entries read shorthand, spreads and nested values', () => {
+  assert.deepEqual(
+    objectEntries(' a, b: { c }, ...rest, "d-e": f(1, 2) ').map((e) => e.key),
+    ['a', 'b', '...rest', 'd-e'],
+  )
 })

@@ -1,5 +1,7 @@
 // Small, dependency-free readers for TypeScript source: enough to pull exports, JSDoc, signatures
 // and tailwind-variants configs out of Bonyad's own files (which follow one style).
+// (The workspace's TypeScript 7 is the native compiler and has no JS API, so this stays a careful
+// bracket-aware scanner instead of an AST walk.)
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
@@ -136,6 +138,45 @@ export function exportListNames(text) {
   return [...new Set(names)]
 }
 
+/**
+ * Every export of a file with whether it is a type (`[{ name, isType }]`): names in
+ * `export type { … }`, `type X` specifiers and `export interface` / `export type` declarations are
+ * types, and so is a name in a plain `export { … }` whose declaration is a type or interface.
+ */
+export function exportEntries(text) {
+  const entries = new Map()
+  const add = (name, isType) => {
+    if (name && !entries.has(name)) entries.set(name, isType)
+  }
+  const declaredAsType = (name) =>
+    new RegExp(
+      `^(?:export\\s+)?(?:declare\\s+)?(?:type|interface)\\s+${name.replace(/\$/g, '\\$')}\\b`,
+      'm',
+    ).test(text)
+  for (const match of text.matchAll(
+    /^export\s+(type\s+)?\{([^}]*)\}(?!\s*from)/gm,
+  )) {
+    for (const part of match[2].split(',')) {
+      const trimmed = part.trim()
+      if (!trimmed) continue
+      const typeSpecifier = trimmed.startsWith('type ')
+      const [local, exported = local] = trimmed
+        .replace(/^type\s+/, '')
+        .split(/\s+as\s+/)
+        .map((s) => s.trim())
+      add(exported, Boolean(match[1]) || typeSpecifier || declaredAsType(local))
+    }
+  }
+  for (const match of text.matchAll(
+    /^export\s+(?:declare\s+)?(?:(async\s+)?(function|const|let|class)|(interface|type))\s+([\w$]+)/gm,
+  ))
+    add(match[4], Boolean(match[3]))
+  for (const match of text.matchAll(/^export\s+const\s+\{([^}]*)\}/gm))
+    for (const part of match[1].split(','))
+      add(part.trim().split(':').pop()?.trim(), false)
+  return [...entries].map(([name, isType]) => ({ name, isType }))
+}
+
 /** `export { a, b as c } from './x'` statements: `[{ names: [[local, exported]], from }]`. */
 export function reExports(text) {
   return [
@@ -224,6 +265,131 @@ const oneLine = (source) =>
     .trim()
     .replace(/([^\s,;{([<|&=:])\s*\n\s*(?=[^\s}\])>|&])/g, '$1; ')
     .replace(/\s+/g, ' ')
+    // Trailing commas of multi-line lists: `{ a, b, }` → `{ a, b }`, `f(x, )` → `f(x)`.
+    .replace(/,\s*\)/g, ')')
+    .replace(/,\s*\}/g, ' }')
+    .replace(/,\s*>/g, '>')
+
+/** A `>` that ends `=>` (an arrow), not a closing angle bracket. */
+const isArrow = (text, i) => text[i] === '>' && text[i - 1] === '='
+
+/** A line that starts a new top-level statement (so the one before it has ended). */
+const STATEMENT_START =
+  /^(?:export|import|const|let|var|function|async|type|interface|class|declare|\/\*\*|\/\/)\b|^\/\*\*|^\/\//
+
+/**
+ * The end of the statement starting at `start`: a `;` at depth 0, a blank line, or a line break
+ * before a new top-level statement. `=>` never counts as a bracket; `<` / `>` only when `angles`.
+ */
+export function statementEnd(text, start, { angles = false } = {}) {
+  let depth = 0
+  for (let i = start; i < text.length; i++) {
+    const skipped = skipNonCode(text, i)
+    if (skipped !== i) {
+      i = skipped - 1
+      continue
+    }
+    const c = text[i]
+    if ('{[('.includes(c) || (angles && c === '<')) depth++
+    else if ('}])'.includes(c) || (angles && c === '>' && !isArrow(text, i)))
+      depth = Math.max(0, depth - 1)
+    else if (depth === 0 && c === ';') return i
+    else if (depth === 0 && c === '\n') {
+      if (text[i + 1] === '\n') return i
+      const next = text.slice(i + 1, i + 200)
+      if (/^\S/.test(next) && STATEMENT_START.test(next)) return i
+      if (/^[)}\]]/.test(next)) return i
+    }
+  }
+  return text.length
+}
+
+/**
+ * Entries of an object literal's body, at the top level: `[{ key, value }]`. Shorthand (`{ a }`)
+ * has `value` equal to the key; a spread has key `...x` and no value.
+ */
+export function objectEntries(objectText) {
+  const entries = []
+  let depth = 0
+  let from = 0
+  const push = (part) => {
+    const trimmed = part
+      .replace(/^\s*(?:\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*/g, '')
+      .trim()
+    if (!trimmed) return
+    if (trimmed.startsWith('...')) return entries.push({ key: trimmed })
+    const match =
+      /^(?:"([^"]+)"|'([^']+)'|([\w$]+))\s*(?::\s*([\s\S]*))?$/.exec(trimmed)
+    if (!match) {
+      const method = /^([\w$]+)\s*\(/.exec(trimmed)
+      if (method) entries.push({ key: method[1], value: trimmed })
+      return
+    }
+    const key = match[1] ?? match[2] ?? match[3]
+    entries.push({ key, value: match[4]?.trim() ?? key })
+  }
+  for (let i = 0; i < objectText.length; i++) {
+    const skipped = skipNonCode(objectText, i)
+    if (skipped !== i) {
+      i = skipped - 1
+      continue
+    }
+    const c = objectText[i]
+    if ('{[('.includes(c)) depth++
+    else if ('}])'.includes(c)) depth--
+    else if (c === ',' && depth === 0) {
+      push(objectText.slice(from, i))
+      from = i + 1
+    }
+  }
+  push(objectText.slice(from))
+  return entries
+}
+
+/** `{ a, b: { c, d }, e: … }`: an object literal's keys, nested object literals to `depth`. */
+export function objectShape(objectText, depth = 1) {
+  const parts = objectEntries(objectText).map(({ key, value }) => {
+    if (value === undefined || value === key) return key
+    if (depth > 0 && value.startsWith('{')) {
+      const close = matchBracket(value, 0)
+      if (close !== -1)
+        return `${key}: ${objectShape(value.slice(1, close), depth - 1)}`
+    }
+    return `${key}: …`
+  })
+  return `{ ${parts.join(', ')} }`
+}
+
+/**
+ * The keys of the object a function body returns last (`return { a, b }` → ['a', 'b']), for
+ * functions without a return type. `bodyOpen` is the index of the body's `{`.
+ */
+export function returnedKeys(text, bodyOpen) {
+  const close = matchBracket(text, bodyOpen)
+  if (close === -1) return undefined
+  let depth = 0
+  let found
+  for (let i = bodyOpen + 1; i < close; i++) {
+    const skipped = skipNonCode(text, i)
+    if (skipped !== i) {
+      i = skipped - 1
+      continue
+    }
+    const c = text[i]
+    if ('{[('.includes(c)) depth++
+    else if ('}])'.includes(c)) depth--
+    else if (depth === 0 && text.startsWith('return', i)) {
+      const at = /^return\s*\{/.exec(text.slice(i, i + 20))
+      if (at) {
+        const open = i + at[0].length - 1
+        found = objectEntries(
+          text.slice(open + 1, matchBracket(text, open)),
+        ).map((entry) => entry.key)
+      }
+    }
+  }
+  return found
+}
 
 function declarationSource(text, start, kind) {
   if (kind === 'interface' || kind === 'class') {
@@ -231,24 +397,8 @@ function declarationSource(text, start, kind) {
     return text.slice(start, matchBracket(text, open) + 1)
   }
   if (kind === 'type') {
-    // Until the first blank line or a `;`-less end at depth 0.
-    let depth = 0
-    for (let i = start; i < text.length; i++) {
-      const skipped = skipNonCode(text, i)
-      if (skipped !== i) {
-        i = skipped - 1
-        continue
-      }
-      const c = text[i]
-      if ('{[(<'.includes(c)) depth++
-      else if ('}])>'.includes(c)) depth--
-      else if (
-        depth === 0 &&
-        (c === ';' || (c === '\n' && text[i + 1] === '\n'))
-      )
-        return text.slice(start, i).trim()
-    }
-    return text.slice(start).trim()
+    // A type alias may hold function types (`=>`) and generics: count every bracket, never `=>`.
+    return text.slice(start, statementEnd(text, start, { angles: true })).trim()
   }
   if (kind === 'function') {
     const paren = text.indexOf('(', start)
@@ -262,11 +412,108 @@ function declarationSource(text, start, kind) {
         break
       body = text.indexOf('{', end)
     }
-    return oneLine(text.slice(start, body === -1 ? close + 1 : body))
+    const header = oneLine(text.slice(start, body === -1 ? close + 1 : body))
+    // No declared return type: say what the returned object holds, if it is a literal.
+    if (body !== -1 && /\)$/.test(header)) {
+      const keys = returnedKeys(text, body)
+      if (keys?.length) return `${header} // returns { ${keys.join(', ')} }`
+    }
+    return header
   }
-  // const: the first line (or the destructuring) is enough.
-  const end = text.indexOf('\n', start)
-  return text.slice(start, end === -1 ? undefined : end).trim()
+  return constSource(text, start)
+}
+
+/** A call whose arguments are long object literals, with those literals cut to their keys. */
+function shortenCall(expression) {
+  let out = ''
+  for (let i = 0; i < expression.length; i++) {
+    if (expression[i] === '{') {
+      const close = matchBracket(expression, i)
+      const inner = expression.slice(i + 1, close)
+      if (close !== -1 && inner.length > 60) {
+        out += objectShape(inner, 0)
+        i = close
+        continue
+      }
+    }
+    out += expression[i]
+  }
+  return out
+}
+
+/**
+ * A const's signature without its implementation: `export const x: T` when typed, the keys of an
+ * object literal, or the (shortened) initializer call, all on one line.
+ */
+function constSource(text, start) {
+  const statement = text.slice(start, statementEnd(text, start)).trim()
+  const head = /^((?:export\s+)?const\s+)([\w$]+|\{[^}]*\})\s*(:)?\s*/.exec(
+    statement,
+  )
+  if (!head) return oneLine(statement)
+  const binding = oneLine(head[2])
+  let rest = statement.slice(head[0].length)
+  // `const x: Type = …`: the type is the signature.
+  if (head[3]) {
+    const eq = findTopLevel(rest, '=')
+    return `${head[1]}${binding}: ${oneLine(eq === -1 ? rest : rest.slice(0, eq))}`
+  }
+  rest = rest.replace(/^=\s*/, '')
+  if (rest.startsWith('{')) {
+    const close = matchBracket(rest, 0)
+    const shape = objectShape(rest.slice(1, close))
+    const after = oneLine(rest.slice(close + 1))
+    return `${head[1]}${binding} = ${shape}${after ? ` ${after}` : ''}`
+  }
+  const init = oneLine(rest).replace(/;$/, '')
+  return `${head[1]}${binding} = ${init.length > 160 ? oneLine(shortenCall(rest)) : init}`
+}
+
+/** Index of the first `char` at bracket depth 0 (ignoring `=>` and `==`), or -1. */
+function findTopLevel(text, char) {
+  let depth = 0
+  for (let i = 0; i < text.length; i++) {
+    const skipped = skipNonCode(text, i)
+    if (skipped !== i) {
+      i = skipped - 1
+      continue
+    }
+    const c = text[i]
+    if ('{[(<'.includes(c)) depth++
+    else if ('}])'.includes(c) || (c === '>' && !isArrow(text, i))) depth--
+    else if (
+      depth === 0 &&
+      c === char &&
+      text[i + 1] !== '>' &&
+      text[i + 1] !== '='
+    )
+      return i
+  }
+  return -1
+}
+
+/**
+ * Module augmentations: `declare module '<name>' { interface X { … } }` →
+ * `[{ module, name, source, jsdoc }]`, where `source` is the whole `declare module` block.
+ */
+export function moduleAugmentations(text) {
+  const found = []
+  for (const match of text.matchAll(
+    /^declare\s+module\s+['"]([^'"]+)['"]\s*\{/gm,
+  )) {
+    const open = match.index + match[0].length - 1
+    const close = matchBracket(text, open)
+    const body = text.slice(open + 1, close)
+    for (const inner of body.matchAll(/^\s*interface\s+([\w$]+)[^{]*\{/gm)) {
+      found.push({
+        module: match[1],
+        name: inner[1],
+        jsdoc: jsdocBefore(text, match.index),
+        source: text.slice(match.index, close + 1),
+      })
+    }
+  }
+  return found
 }
 
 /** tailwind-variants configs in a file: `[{ name, variants: { key: [options] }, defaults }]`. */
