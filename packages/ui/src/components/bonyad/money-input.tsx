@@ -13,7 +13,7 @@ import {
 
 type MoneyInputProps = Omit<
   React.ComponentProps<typeof InputGroupInput>,
-  'value' | 'defaultValue' | 'onChange' | 'type'
+  'value' | 'defaultValue' | 'onChange' | 'type' | 'min' | 'max' | 'step'
 > &
   Omit<NumberInputOptions, 'grouping'> & {
     /** The unit shown after the amount (default «تومان»). */
@@ -21,33 +21,19 @@ type MoneyInputProps = Omit<
   }
 
 /**
- * An amount of money: `NumberInput` behaviour (Persian digits, thousands
- * separators) inside shadcn's `InputGroup`, with the unit as an addon at the
+ * An amount of money: `NumberInput` behaviour (raqam: Persian digits, thousands
+ * separators, `min` / `max` / `step`, `locale`) inside shadcn's `InputGroup`, with the unit as an addon at the
  * inline end. The value is a `number`, or `null` when empty.
  *
  * @example
  * <MoneyInput id="total" value={total} onValueChange={setTotal} />
  */
-function MoneyInput({
-  value,
-  defaultValue,
-  onValueChange,
-  decimal,
-  unit = 'تومان',
-  className,
-  ...props
-}: MoneyInputProps) {
-  const numberProps = useNumberInput({
-    value,
-    defaultValue,
-    onValueChange,
-    decimal,
-    grouping: true,
-  })
+function MoneyInput({ unit = 'تومان', className, ...props }: MoneyInputProps) {
+  const numberProps = useNumberInput({ ...props, grouping: true })
 
   return (
     <InputGroup data-slot="money-input" className={className}>
-      <InputGroupInput {...props} {...numberProps} />
+      <InputGroupInput {...numberProps} />
       <InputGroupAddon align="inline-end">
         <InputGroupText>{unit}</InputGroupText>
       </InputGroupAddon>

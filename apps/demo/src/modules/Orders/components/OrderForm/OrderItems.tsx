@@ -27,7 +27,7 @@ export const OrderItems = withForm({
                 <div className="flex items-end gap-2 md:basis-1/3">
                   <div className="min-w-0 flex-1">
                     <form.AppField name={`items[${i}].qty`}>
-                      {(field) => <field.NumberInput label="تعداد" />}
+                      {(field) => <field.NumberInput label="تعداد" min={1} />}
                     </form.AppField>
                   </div>
                   <Button

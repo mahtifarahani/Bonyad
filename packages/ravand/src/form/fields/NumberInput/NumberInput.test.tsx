@@ -10,7 +10,7 @@ describe('NumberInput', () => {
       defaultValue: 2,
       field: (f) => <f.NumberInput label="تعداد" />,
     })
-    const input = screen.getByRole<HTMLInputElement>('textbox', {
+    const input = screen.getByRole<HTMLInputElement>('spinbutton', {
       name: 'تعداد',
     })
     expect(input.value).toBe('2')

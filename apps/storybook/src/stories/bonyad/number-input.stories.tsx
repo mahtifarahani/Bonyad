@@ -80,3 +80,50 @@ function MoneyInputStates() {
 }
 
 export const Money: Story = { render: () => <MoneyInputStates /> }
+
+function RangeAndLocaleFields() {
+  const [count, setCount] = useState<number | null>(3)
+  return (
+    <FieldGroup>
+      <Field>
+        <FieldLabel htmlFor="seats">تعداد صندلی</FieldLabel>
+        <NumberInput
+          id="seats"
+          min={1}
+          max={10}
+          value={count}
+          onValueChange={setCount}
+        />
+        <FieldDescription>
+          از ۱ تا ۱۰؛ با کلیدهای بالا و پایین. مقدار: {String(count)}
+        </FieldDescription>
+      </Field>
+      <Field>
+        <FieldLabel htmlFor="dose">مقدار مصرف (میلی‌لیتر)</FieldLabel>
+        <NumberInput id="dose" decimal min={0} step={0.5} defaultValue={2.5} />
+      </Field>
+      <Field>
+        <FieldLabel htmlFor="stock-fa">موجودی</FieldLabel>
+        <NumberInput
+          id="stock-fa"
+          locale="fa-IR"
+          grouping
+          defaultValue={1250000}
+        />
+        <FieldDescription>با ارقام فارسی نمایش داده می‌شود.</FieldDescription>
+      </Field>
+      <Field>
+        <FieldLabel htmlFor="price-fa">قیمت</FieldLabel>
+        <MoneyInput
+          id="price-fa"
+          locale="fa-IR"
+          min={0}
+          defaultValue={480000}
+        />
+      </Field>
+    </FieldGroup>
+  )
+}
+
+/** `min` / `max` / `step` with the arrow keys, and Persian digits with `locale="fa-IR"` (raqam). */
+export const RangeAndLocale: Story = { render: () => <RangeAndLocaleFields /> }

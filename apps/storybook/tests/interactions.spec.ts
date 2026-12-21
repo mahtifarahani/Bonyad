@@ -41,7 +41,7 @@ test('MoneyInput: typing in the middle keeps the caret after the typed digit', a
   page,
 }) => {
   await openStory(page, 'bonyad-number-input--money', 'light')
-  const input = page.getByRole('textbox', { name: 'مبلغ سفارش' })
+  const input = page.getByRole('spinbutton', { name: 'مبلغ سفارش' })
   await expect(input).toHaveValue('1,250,000')
   // Put the caret after "1,2" and type a Persian 5.
   await input.click()
@@ -52,4 +52,22 @@ test('MoneyInput: typing in the middle keeps the caret after the typed digit', a
     await input.evaluate((el: HTMLInputElement) => el.selectionStart),
   ).toBe(4)
   await expect(page.getByText('مقدار: 12550000')).toBeVisible()
+})
+
+test('NumberInput: arrow keys step within min and max; a typed value is clamped on blur', async ({
+  page,
+}) => {
+  await openStory(page, 'bonyad-number-input--range-and-locale', 'light')
+  const input = page.getByRole('spinbutton', { name: 'تعداد صندلی' })
+  await expect(input).toHaveAttribute('aria-valuemax', '10')
+  await input.click()
+  await page.keyboard.press('ArrowUp')
+  await expect(input).toHaveValue('4')
+  await page.keyboard.press('Shift+ArrowUp')
+  await expect(input).toHaveValue('10')
+  await page.keyboard.press('Control+a')
+  await page.keyboard.type('۹۹')
+  await page.keyboard.press('Tab')
+  await expect(input).toHaveValue('10')
+  await expect(page.getByText('مقدار: 10')).toBeVisible()
 })

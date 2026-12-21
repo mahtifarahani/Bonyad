@@ -144,15 +144,15 @@ or add a component:
 What shadcn doesn't have lives in `src/components/bonyad/`. These components are written in shadcn's
 style and built only from the raw components. They're imported the same way: `@bonyad/ui/<name>`.
 
-| Import                         | What it is                                                                               | Value                         |
-| ------------------------------ | ---------------------------------------------------------------------------------------- | ----------------------------- |
-| `@bonyad/ui/jalali-calendar`   | shadcn `Calendar` in the Jalali calendar (Persian names and digits, Saturday first, RTL) | `Date`, as in DayPicker       |
-| `@bonyad/ui/date-picker`       | Popover + Button + `JalaliCalendar` (shadcn's date-picker recipe)                        | ISO `"yyyy-MM-dd"` \| `null`  |
-| `@bonyad/ui/date-range-picker` | The same in range mode, two months                                                       | `{ from, to? }` ISO \| `null` |
-| `@bonyad/ui/number-input`      | `Input` that accepts Persian, Arabic and Latin digits; `grouping`, `decimal`             | `number \| null`              |
-| `@bonyad/ui/money-input`       | `NumberInput` in an `InputGroup` with a unit addon («تومان»), always grouped             | `number \| null`              |
-| `@bonyad/ui/password-input`    | `InputGroup` with a show/hide toggle (`aria-pressed`)                                    | `string`, like `Input`        |
-| `@bonyad/ui/file-dropzone`     | `Empty` drop area + `Item` list; drop or pick with the button                            | `File[]`                      |
+| Import                         | What it is                                                                                                                             | Value                         |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| `@bonyad/ui/jalali-calendar`   | shadcn `Calendar` in the Jalali calendar (Persian names and digits, Saturday first, RTL)                                               | `Date`, as in DayPicker       |
+| `@bonyad/ui/date-picker`       | Popover + Button + `JalaliCalendar` (shadcn's date-picker recipe)                                                                      | ISO `"yyyy-MM-dd"` \| `null`  |
+| `@bonyad/ui/date-range-picker` | The same in range mode, two months                                                                                                     | `{ from, to? }` ISO \| `null` |
+| `@bonyad/ui/number-input`      | `Input` on [raqam](https://github.com/47vigen/raqam): Persian/Arabic/Latin digits, `grouping`, `decimal`, `min`/`max`/`step`, `locale` | `number \| null`              |
+| `@bonyad/ui/money-input`       | `NumberInput` in an `InputGroup` with a unit addon («تومان»), always grouped                                                           | `number \| null`              |
+| `@bonyad/ui/password-input`    | `InputGroup` with a show/hide toggle (`aria-pressed`)                                                                                  | `string`, like `Input`        |
+| `@bonyad/ui/file-dropzone`     | `Empty` drop area + `Item` list; drop or pick with the button                                                                          | `File[]`                      |
 
 All of them:
 

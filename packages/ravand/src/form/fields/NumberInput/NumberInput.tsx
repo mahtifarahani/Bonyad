@@ -10,7 +10,7 @@ export type NumberInputProps = Bound<ComponentProps<typeof UiNumberInput>> &
 
 /**
  * `NumberInput` (Persian digits accepted) as a form field → `number`, `null` when empty.
- * `grouping` and `decimal` go to the input.
+ * `grouping`, `decimal`, `min`, `max`, `step` and `locale` go to the input.
  *
  * @example
  * <form.AppField name="qty">{(field) => <field.NumberInput label="تعداد" />}</form.AppField>

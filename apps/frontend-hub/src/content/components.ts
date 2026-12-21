@@ -49,7 +49,7 @@ export const additions: ComponentEntry[] = [
     name: 'number-input',
     kind: 'addition',
     description:
-      'Accepts Persian, Arabic and Latin digits; optional grouping and decimals. Value: number | null.',
+      'A spinbutton on raqam: Persian, Arabic and Latin digits; optional grouping, decimals, min/max/step and a display locale. Value: number | null.',
     story: 'bonyad-number-input--all-states',
   },
   {

@@ -80,7 +80,9 @@ In a Ravand form, use `field.Input` etc. from `@bonyad/ravand/form` instead (the
 | files                     | `FileDropzone` from `@bonyad/ui/file-dropzone`            | `File[]`                     |
 
 They take `value` / `onValueChange` (PasswordInput: `value` / `onChange`) and pass `id`,
-`aria-invalid` and `disabled` to the focusable element.
+`aria-invalid` and `disabled` to the focusable element. `NumberInput` and `MoneyInput` are
+`spinbutton`s (raqam): `min`, `max` and `step` work with the arrow keys and clamp on blur, and
+`locale="fa-IR"` shows Persian digits (`۱٬۲۵۰٬۰۰۰`).
 
 Display values with `@bonyad/ui/lib/persian`: `formatNumber`, `formatMoney`, `formatDate`,
 `formatRelative`.

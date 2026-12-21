@@ -10,8 +10,11 @@ describe('NumberInput', () => {
   it('accepts Persian digits and reports a number', async () => {
     const onValueChange = vi.fn<(value: number | null) => void>()
     render(<NumberInput aria-label="تعداد" onValueChange={onValueChange} />)
-    await userEvent.type(screen.getByRole('textbox', { name: 'تعداد' }), '۱۲٣')
-    expect(screen.getByRole('textbox')).toHaveProperty('value', '123')
+    await userEvent.type(
+      screen.getByRole('spinbutton', { name: 'تعداد' }),
+      '۱۲٣',
+    )
+    expect(screen.getByRole('spinbutton')).toHaveProperty('value', '123')
     expect(onValueChange).toHaveBeenLastCalledWith(123)
   })
 
@@ -24,7 +27,7 @@ describe('NumberInput', () => {
         onValueChange={onValueChange}
       />,
     )
-    const input = screen.getByRole('textbox')
+    const input = screen.getByRole('spinbutton')
     await userEvent.type(input, 'abc')
     expect(input).toHaveProperty('value', '5')
     await userEvent.clear(input)
@@ -41,7 +44,7 @@ describe('NumberInput', () => {
         onValueChange={onValueChange}
       />,
     )
-    const input = screen.getByRole('textbox')
+    const input = screen.getByRole('spinbutton')
     await userEvent.type(input, '1250000.5')
     expect(input).toHaveProperty('value', '1,250,000.5')
     expect(onValueChange).toHaveBeenLastCalledWith(1250000.5)
@@ -65,11 +68,63 @@ describe('NumberInput', () => {
       )
     }
     render(<Reset />)
-    const input = screen.getByRole('textbox')
+    const input = screen.getByRole('spinbutton')
     await userEvent.type(input, '0')
     expect(input).toHaveProperty('value', '420')
     await userEvent.click(screen.getByRole('button', { name: 'پاک کردن' }))
     expect(input).toHaveProperty('value', '')
+  })
+
+  it('steps with the arrow keys and clamps to min and max on blur', async () => {
+    const onValueChange = vi.fn<(value: number | null) => void>()
+    render(
+      <NumberInput
+        aria-label="تعداد"
+        min={1}
+        max={10}
+        defaultValue={9}
+        onValueChange={onValueChange}
+      />,
+    )
+    const input = screen.getByRole('spinbutton')
+    expect(input).toHaveProperty('ariaValueMax', '10')
+    await userEvent.click(input)
+    await userEvent.keyboard('{ArrowUp}{ArrowUp}')
+    expect(onValueChange).toHaveBeenLastCalledWith(10)
+    await userEvent.clear(input)
+    await userEvent.type(input, '50')
+    await userEvent.tab()
+    expect(input).toHaveProperty('value', '10')
+    expect(onValueChange).toHaveBeenLastCalledWith(10)
+  })
+
+  it('shows Persian digits and separators with locale fa-IR', async () => {
+    const onValueChange = vi.fn<(value: number | null) => void>()
+    render(
+      <NumberInput
+        aria-label="موجودی"
+        locale="fa-IR"
+        grouping
+        onValueChange={onValueChange}
+      />,
+    )
+    const input = screen.getByRole('spinbutton')
+    await userEvent.type(input, '1250000')
+    expect(input).toHaveProperty('value', '۱٬۲۵۰٬۰۰۰')
+    expect(onValueChange).toHaveBeenLastCalledWith(1250000)
+  })
+
+  it('keeps its own id, aria-invalid and onBlur', async () => {
+    const onBlur = vi.fn<() => void>()
+    render(
+      <NumberInput id="qty" aria-label="تعداد" aria-invalid onBlur={onBlur} />,
+    )
+    const input = screen.getByRole('spinbutton')
+    expect(input.id).toBe('qty')
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    await userEvent.click(input)
+    await userEvent.tab()
+    expect(onBlur).toHaveBeenCalledOnce()
   })
 })
 
@@ -77,8 +132,11 @@ describe('MoneyInput', () => {
   it('groups by default and shows the unit', async () => {
     const onValueChange = vi.fn<(value: number | null) => void>()
     render(<MoneyInput aria-label="مبلغ" onValueChange={onValueChange} />)
-    await userEvent.type(screen.getByRole('textbox', { name: 'مبلغ' }), '۲۵۰۰۰')
-    expect(screen.getByRole('textbox')).toHaveProperty('value', '25,000')
+    await userEvent.type(
+      screen.getByRole('spinbutton', { name: 'مبلغ' }),
+      '۲۵۰۰۰',
+    )
+    expect(screen.getByRole('spinbutton')).toHaveProperty('value', '25,000')
     expect(onValueChange).toHaveBeenLastCalledWith(25000)
     expect(screen.getByText('تومان')).toBeTruthy()
   })

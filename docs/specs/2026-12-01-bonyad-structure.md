@@ -303,15 +303,15 @@ These components are written the way shadcn writes its own, so they look and beh
 - props that follow the raw component they wrap. For example, `DatePicker` takes `value` /
   `onValueChange`, like the Base UI inputs do.
 
-| Component         | Built from                                                                                                    | Value                         |
-| ----------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| `JalaliCalendar`  | shadcn's own `Calendar`, given the Jalali `dateLib`, `faIR`, Persian digits and RTL from `@daypicker/persian` | `Date` (DayPicker props)      |
-| `DatePicker`      | Popover + Button + JalaliCalendar (shadcn's date-picker recipe)                                               | ISO `"yyyy-MM-dd"` \| `null`  |
-| `DateRangePicker` | the same, in range mode, two months                                                                           | `{ from, to? }` ISO \| `null` |
-| `NumberInput`     | Input; Persian/Arabic/Latin digits, optional `grouping` and `decimal`, caret kept in place                    | `number \| null`              |
-| `MoneyInput`      | InputGroup + the NumberInput hook + «تومان» addon, always grouped                                             | `number \| null`              |
-| `PasswordInput`   | InputGroup + show/hide toggle (`aria-pressed`)                                                                | `string` (like `Input`)       |
-| `FileDropzone`    | `Empty` drop area + `Item` list; drop, or pick with the button                                                | `File[]`                      |
+| Component         | Built from                                                                                                                                   | Value                         |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| `JalaliCalendar`  | shadcn's own `Calendar`, given the Jalali `dateLib`, `faIR`, Persian digits and RTL from `@daypicker/persian`                                | `Date` (DayPicker props)      |
+| `DatePicker`      | Popover + Button + JalaliCalendar (shadcn's date-picker recipe)                                                                              | ISO `"yyyy-MM-dd"` \| `null`  |
+| `DateRangePicker` | the same, in range mode, two months                                                                                                          | `{ from, to? }` ISO \| `null` |
+| `NumberInput`     | Input on raqam's `useNumberField` (a `spinbutton`); Persian/Arabic/Latin digits, `grouping`, `decimal`, `min`/`max`/`step`, display `locale` | `number \| null`              |
+| `MoneyInput`      | InputGroup + the NumberInput hook + «تومان» addon, always grouped                                                                            | `number \| null`              |
+| `PasswordInput`   | InputGroup + show/hide toggle (`aria-pressed`)                                                                                               | `string` (like `Input`)       |
+| `FileDropzone`    | `Empty` drop area + `Item` list; drop, or pick with the button                                                                               | `File[]`                      |
 
 Notes from building them:
 

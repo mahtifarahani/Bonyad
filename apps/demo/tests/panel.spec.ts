@@ -90,7 +90,7 @@ test('form page: a server error lands on its field', async ({ page }) => {
   ).toContainText('سفارش‌ها')
   await page.getByRole('textbox', { name: 'کد سفارش' }).fill('ORD-1000')
   await page.getByRole('textbox', { name: 'مشتری' }).fill('سارا محمدی')
-  await page.getByRole('textbox', { name: 'مبلغ' }).fill('۲۵۰۰۰۰')
+  await page.getByRole('spinbutton', { name: 'مبلغ' }).fill('۲۵۰۰۰۰')
   await page.getByRole('button', { name: /تاریخ ثبت/ }).click()
   await page
     .getByRole('grid')
@@ -114,7 +114,7 @@ test('form dialog: quick create from the list', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'ثبت سریع سفارش' })
   await dialog.getByRole('textbox', { name: 'کد سفارش' }).fill('ORD-9001')
   await dialog.getByRole('textbox', { name: 'مشتری' }).fill('سارا محمدی')
-  await dialog.getByRole('textbox', { name: 'مبلغ' }).fill('120000')
+  await dialog.getByRole('spinbutton', { name: 'مبلغ' }).fill('120000')
   await dialog.getByRole('button', { name: /تاریخ ثبت/ }).click()
   await page
     .getByRole('grid')

@@ -1,7 +1,13 @@
 import * as React from 'react'
+import {
+  useNumberField,
+  useNumberFieldState,
+  type UseNumberFieldStateOptions,
+} from 'raqam'
+// Lets people type Persian (۰–۹) and Arabic (٠–٩) digits in every locale.
+import 'raqam/locales/fa'
 
 import { Input } from '@/components/ui/input'
-import { toLatinDigits } from '@/lib/persian'
 
 type NumberInputOptions = {
   /** The number, or `null` when the field is empty (controlled). */
@@ -14,34 +20,46 @@ type NumberInputOptions = {
   grouping?: boolean
   /** Allow a fractional part (`2.5`). */
   decimal?: boolean
+  /** Smallest value: the field clamps to it on blur and ArrowDown stops there. */
+  min?: number
+  /** Largest value: the field clamps to it on blur and ArrowUp stops there. */
+  max?: number
+  /** What ArrowUp / ArrowDown add (Shift: ×10). Default `1`. */
+  step?: number
+  /**
+   * The digits and separators shown: `en-US` (default) shows `1,250,000`, `fa-IR` shows
+   * `۱٬۲۵۰٬۰۰۰`. Typing accepts Persian, Arabic and Latin digits either way.
+   */
+  locale?: string
 }
+
+type InputProps = Omit<
+  React.ComponentProps<'input'>,
+  'value' | 'defaultValue' | 'onChange' | 'type' | 'min' | 'max' | 'step'
+>
 
 type NumberInputProps = Omit<
   React.ComponentProps<typeof Input>,
-  'value' | 'defaultValue' | 'onChange' | 'type'
+  'value' | 'defaultValue' | 'onChange' | 'type' | 'min' | 'max' | 'step'
 > &
   NumberInputOptions
 
-const parse = (text: string): number | null =>
-  text === '' || text === '.' ? null : Number(text.replaceAll(',', ''))
+type Handler = (...args: unknown[]) => void
 
-const group = (text: string) => {
-  const [integer, fraction] = text.split('.')
-  const grouped = integer.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-  return fraction === undefined ? grouped : `${grouped}.${fraction}`
+const setRef = <T,>(ref: React.Ref<T> | undefined, node: T) => {
+  if (typeof ref === 'function') ref(node)
+  else if (ref) ref.current = node
 }
 
-const display = (value: number | null | undefined, grouping: boolean) =>
-  value === null || value === undefined || Number.isNaN(value)
-    ? ''
-    : grouping
-      ? group(String(value))
-      : String(value)
-
 /**
- * The number-typing behaviour of `NumberInput`, for inputs that render
- * something else (as `MoneyInput` does with `InputGroupInput`). Returns props
- * to spread on an `<input>`.
+ * The number-typing behaviour of `NumberInput`, built on raqam's `useNumberField`, for inputs that
+ * render something else (as `MoneyInput` does with `InputGroupInput`). Pass the options and the
+ * input's own props; spread the result on the `<input>`. Your props win over raqam's, and your
+ * event handlers run after raqam's.
+ *
+ * @example
+ * const numberProps = useNumberInput({ grouping: true, value, onValueChange, id: 'total' })
+ * return <InputGroupInput {...numberProps} />
  */
 function useNumberInput({
   value,
@@ -49,94 +67,84 @@ function useNumberInput({
   onValueChange,
   grouping = false,
   decimal = false,
-}: NumberInputOptions) {
-  const [text, setText] = React.useState(() =>
-    display(value !== undefined ? value : defaultValue, grouping),
+  min,
+  max,
+  step,
+  locale = 'en-US',
+  ref,
+  ...props
+}: NumberInputOptions & InputProps) {
+  const options = {
+    value,
+    defaultValue,
+    onChange: onValueChange,
+    locale,
+    formatOptions: {
+      useGrouping: grouping,
+      maximumFractionDigits: decimal ? 20 : 0,
+    },
+    allowDecimal: decimal,
+    allowNegative: min !== undefined && min < 0,
+    minValue: min,
+    maxValue: max,
+    step,
+    disabled: props.disabled,
+    readOnly: props.readOnly,
+    required: props.required,
+  } satisfies UseNumberFieldStateOptions
+
+  const state = useNumberFieldState(options)
+  const inputRef = React.useRef<HTMLInputElement>(null)
+  const { inputProps } = useNumberField(
+    {
+      ...options,
+      id: props.id,
+      'aria-label': props['aria-label'],
+      'aria-labelledby': props['aria-labelledby'],
+      'aria-describedby': props['aria-describedby'],
+    },
+    state,
+    inputRef,
   )
-  // Follow outside changes of a controlled value (e.g. a form reset).
-  const [seen, setSeen] = React.useState(value)
-  if (value !== seen) {
-    setSeen(value)
-    if (value !== parse(text)) setText(display(value, grouping))
-  }
 
-  // The caret to restore once React has written the new text: in a layout effect, so it is in
-  // place before the next keystroke (a requestAnimationFrame could lose a fast second digit).
-  const pendingCaret = React.useRef<{
-    input: HTMLInputElement
-    position: number
-  } | null>(null)
-  React.useLayoutEffect(() => {
-    const pending = pendingCaret.current
-    if (!pending) return
-    pendingCaret.current = null
-    if (document.activeElement === pending.input) {
-      pending.input.setSelectionRange(pending.position, pending.position)
-    }
-  })
-
-  const onChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const input = event.target
-    const raw = toLatinDigits(input.value)
-      .replace(/[٫]/g, '.')
-      .replace(/[,٬\s]/g, '')
-    const valid = decimal ? /^\d*\.?\d*$/ : /^\d*$/
-    // Not a number: ignore the keystroke (React restores the previous text).
-    if (!valid.test(raw)) return
-    const next = grouping ? group(raw) : raw
-    // Keep the caret after the same digit when separators are added or removed.
-    const caret = input.selectionStart ?? input.value.length
-    const digitsBefore = toLatinDigits(input.value.slice(0, caret)).replace(
-      /[^\d.]/g,
-      '',
-    ).length
-    let position = 0
-    for (
-      let seenDigits = 0;
-      position < next.length && seenDigits < digitsBefore;
-      position++
-    ) {
-      if (next[position] !== ',') seenDigits++
-    }
-    pendingCaret.current = { input, position }
-    setText(next)
-    const parsed = parse(raw)
-    if (parsed !== parse(text)) onValueChange?.(parsed)
-  }
-
-  return {
-    type: 'text',
+  const merged: Record<string, unknown> = {
+    ...inputProps,
     inputMode: decimal ? 'decimal' : 'numeric',
-    autoComplete: 'off',
-    value: text,
-    onChange,
-  } satisfies React.ComponentProps<'input'>
+  }
+  for (const [key, prop] of Object.entries(props)) {
+    if (prop === undefined) continue
+    const own = merged[key]
+    merged[key] =
+      typeof own === 'function' && typeof prop === 'function'
+        ? (...args: unknown[]) => {
+            ;(own as Handler)(...args)
+            ;(prop as Handler)(...args)
+          }
+        : key === 'style'
+          ? { ...(own as object), ...(prop as object) }
+          : prop
+  }
+  merged.ref = React.useCallback(
+    (node: HTMLInputElement | null) => {
+      inputRef.current = node
+      setRef(ref, node)
+    },
+    [ref],
+  )
+  return merged as React.ComponentProps<'input'>
 }
 
 /**
- * A text input for numbers that accepts Persian, Arabic and Latin digits and
- * reports a `number` (or `null` when empty). Optional thousands grouping and
- * decimals. Other props go to `Input` (id, name, aria-invalid, onBlur, …).
+ * A text input for numbers (raqam's `spinbutton`) that accepts Persian, Arabic and Latin digits
+ * and reports a `number` (or `null` when empty). Optional thousands grouping, decimals, `min` /
+ * `max` / `step` (arrow keys) and a display `locale`. Other props go to `Input` (id, name,
+ * aria-invalid, onBlur, …).
  *
  * @example
  * <NumberInput id="weight" decimal value={weight} onValueChange={setWeight} />
  */
-function NumberInput({
-  value,
-  defaultValue,
-  onValueChange,
-  grouping,
-  decimal,
-  ...props
-}: NumberInputProps) {
-  const numberProps = useNumberInput({
-    value,
-    defaultValue,
-    onValueChange,
-    grouping,
-    decimal,
-  })
-  return <Input data-slot="number-input" {...props} {...numberProps} />
+function NumberInput(props: NumberInputProps) {
+  return <Input data-slot="number-input" {...useNumberInput(props)} />
 }
 
 export { NumberInput, useNumberInput }
