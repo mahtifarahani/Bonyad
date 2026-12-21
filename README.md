@@ -1,14 +1,14 @@
 <div align="center">
 
-<img src="assets/bonyad-logo.svg" width="80" height="80" alt="" />
+<img src="assets/bonyad-logo.svg" width="80" height="80" alt="Bonyad" />
 
 # Bonyad · بنیاد
 
-**Build Persian-first admin panels with shadcn/ui and TanStack.**
+**Build bilingual (RTL &amp; LTR) apps and admin panels with shadcn/ui and TanStack.**
 
 Open-source UI &amp; admin panel foundation · RTL &amp; LTR · Reusable panel workflows
 
-[Browse components](#get-started) · [Read the Ravand guide](packages/ravand/README.md) · [Explore the demo](apps/demo)
+[npm packages](#packages) · [Read the UI guide](packages/ui/README.md) · [Read the Ravand guide](packages/ravand/README.md) · [Explore the demo](apps/demo)
 
 </div>
 
@@ -51,12 +51,18 @@ Start with Storybook to explore components, or open the demo to try orders, logs
 
 ## Packages
 
-| Package                                             | What it provides                                                                                        |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| [@bonyad/ui](packages/ui/README.md)                 | shadcn/ui on Base UI, HeroUI-inspired theme with Tailwind Variants, RTL/LTR support, and Persian inputs |
-| [@bonyad/ravand](packages/ravand/README.md)         | TanStack Router, Query, Table, and Form conventions for admin panels built with Bonyad UI               |
-| [@bonyad/ui-mcp](packages/ui-mcp/README.md)         | Component search, usage examples, and UI setup checks                                                   |
-| [@bonyad/ravand-mcp](packages/ravand-mcp/README.md) | Recipes and API references via MCP, plus the `ravand` CLI for scaffolding and structure checks          |
+Install directly from public npm:
+
+```bash
+pnpm add @bonyad/ui @bonyad/ravand @tabler/icons-react
+```
+
+| Package              | npm                                                                                                                      | Docs                                    | What it provides                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `@bonyad/ui`         | [![npm](https://img.shields.io/npm/v/@bonyad/ui?color=0065E8)](https://www.npmjs.com/package/@bonyad/ui)                 | [README](packages/ui/README.md)         | shadcn/ui on Base UI, refined modern theme with Tailwind Variants, RTL/LTR support, and Persian inputs |
+| `@bonyad/ravand`     | [![npm](https://img.shields.io/npm/v/@bonyad/ravand?color=0065E8)](https://www.npmjs.com/package/@bonyad/ravand)         | [README](packages/ravand/README.md)     | TanStack Router, Query, Table, and Form conventions for admin panels built with Bonyad UI              |
+| `@bonyad/ui-mcp`     | [![npm](https://img.shields.io/npm/v/@bonyad/ui-mcp?color=0065E8)](https://www.npmjs.com/package/@bonyad/ui-mcp)         | [README](packages/ui-mcp/README.md)     | Component search, usage examples, and UI setup checks via MCP                                          |
+| `@bonyad/ravand-mcp` | [![npm](https://img.shields.io/npm/v/@bonyad/ravand-mcp?color=0065E8)](https://www.npmjs.com/package/@bonyad/ravand-mcp) | [README](packages/ravand-mcp/README.md) | Recipes and API references via MCP, plus the `ravand` CLI for scaffolding and structure checks         |
 
 ## Tech stack
 
