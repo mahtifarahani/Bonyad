@@ -19,30 +19,6 @@
 html:has(.intro) {
   scroll-padding-block-start: 5rem;
 }
-.intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
-  align-items: center;
-  padding-block: clamp(3rem, 5.5vw, 5rem);
-}
-.headline {
-  font-size: clamp(2.5rem, 6.1vw, 4.65rem);
-  line-height: 1.04;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  margin-block-start: 1.5rem;
-}
-.headline:lang(en) span {
-  font:
-    italic 1.08em/1.06 Georgia,
-    'Times New Roman',
-    serif;
-  letter-spacing: -0.04em;
-}
-.headline:lang(fa) {
-  letter-spacing: normal;
-  line-height: 1.22;
-}
 .kicker {
   display: flex;
   align-items: center;
@@ -62,11 +38,6 @@ html:has(.intro) {
   block-size: 1px;
   background: currentColor;
 }
-.hero-actions a {
-  min-block-size: 2.85rem;
-  padding-inline: 1.2rem;
-  font-size: 0.94rem;
-}
 .foundation {
   color: var(--primary);
   inline-size: 100%;
@@ -79,32 +50,29 @@ html:has(.intro) {
 .wiring {
   mask-image: radial-gradient(ellipse, black 44%, transparent 73%);
 }
-#top h2:lang(en),
-#workflow h2:lang(en),
-#packages h2:lang(en),
-#quickstart h2:lang(en) {
-  letter-spacing: -0.04em;
-  font-weight: 550;
+.section-title {
+  font-size: clamp(2rem, 1.45rem + 1.45vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.12;
+  text-wrap: balance;
 }
-@media (max-width: 52rem) {
-  .intro {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
-    padding-block-end: 2rem;
-  }
-  .headline {
-    font-size: clamp(2.3rem, 11.8vw, 4rem);
-  }
-  .assembly {
-    max-inline-size: 28rem;
-    justify-self: center;
-  }
+.section-title:lang(en) {
+  letter-spacing: -0.036em;
 }
-@media (max-width: 26rem) {
-  .hero-actions a {
-    padding-inline: 0.8rem;
-    font-size: 0.85rem;
-  }
+.section-title:lang(fa) {
+  line-height: 1.35;
+  font-weight: 700;
+}
+.install-band {
+  background: radial-gradient(
+    ellipse 62% 120% at 60% 115%,
+    color-mix(in srgb, var(--primary) 13%, transparent),
+    transparent
+  );
+}
+#agents p code {
+  font-size: 0.9em;
+  color: var(--foreground);
 }
 @media (prefers-reduced-motion: reduce) {
   html:has(.intro) {
@@ -176,15 +144,6 @@ html:has(.intro) {
   .assembly[data-paused='true'] :is(.sheet, .wiring path) {
     animation-play-state: paused;
   }
-  .intro > :first-child > * {
-    animation: arrive 0.65s ease-out backwards;
-  }
-  .intro .headline {
-    animation-delay: 0.08s;
-  }
-  .intro .hero-actions {
-    animation-delay: 0.16s;
-  }
   @keyframes levitate {
     0%,
     100% {
@@ -199,24 +158,12 @@ html:has(.intro) {
       stroke-dashoffset: -56;
     }
   }
-  @keyframes arrive {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .motion-control {
+  .assembly .motion-control {
     display: none;
   }
 }
-@media (max-width: 30rem) {
-  .headline:lang(fa) {
-    font-size: 9.7vw;
-  }
-}
-
 /* Keep native scrolling and keyboard interaction on small screens. */
 html,
 main :is(pre, .overflow-x-auto, [data-slot='table-container']) {
@@ -254,53 +201,10 @@ main :is(pre, .overflow-x-auto, [data-slot='table-container']) {
   box-shadow: 0 0 14px color-mix(in srgb, var(--primary) 24%, transparent);
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  .intro,
-  #packages [data-slot='card'] {
-    position: relative;
-    isolation: isolate;
-  }
-  .intro::before,
-  #packages [data-slot='card']::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    border-radius: inherit;
-    opacity: 0;
-    transition: opacity 0.35s;
-    background: radial-gradient(
-      circle at calc(var(--pointer-x, 0.5) * 100%)
-        calc(var(--pointer-y, 0.5) * 100%),
-      color-mix(in srgb, var(--primary) 16%, transparent),
-      transparent 17rem
-    );
-  }
-  .intro::before {
-    z-index: -1;
-    background:
-      radial-gradient(circle, currentColor 0.8px, transparent 1px) center / 18px
-        18px,
-      radial-gradient(ellipse, currentColor, transparent 70%);
-    color: var(--primary);
-    mask-image: radial-gradient(
-      circle at calc(var(--pointer-x, 0.5) * 100%)
-        calc(var(--pointer-y, 0.5) * 100%),
-      black,
-      transparent 15rem
-    );
-  }
-  main:not(:has(.assembly[data-paused='true'])) .intro:hover::before {
-    opacity: 0.32;
-  }
-  main:not(:has(.assembly[data-paused='true']))
-    #packages
-    [data-slot='card']:hover::before {
-    opacity: 1;
-  }
   .foundation {
     transition: transform 0.42s ease-out;
   }
-  .intro:hover .assembly[data-paused='false'] .foundation {
+  .assembly:hover[data-paused='false'] .foundation {
     --shift: calc((var(--pointer-x, 0.5) - 0.5) * 9px);
     transform: perspective(960px)
       rotateX(calc((0.5 - var(--pointer-y, 0.5)) * 15deg))
@@ -322,5 +226,294 @@ main :is(pre, .overflow-x-auto, [data-slot='table-container']) {
     to {
       stroke-dashoffset: -1216;
     }
+  }
+}
+
+.intro {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(3rem, 1rem + 3.5vw, 5rem) clamp(3rem, 4vw, 4rem);
+}
+.waves {
+  mask-image:
+    radial-gradient(ellipse 37% 55% at 50% 30%, transparent 80%, black),
+    linear-gradient(black 72%, transparent);
+  mask-composite: intersect;
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset-block-start: 0;
+  inline-size: 100%;
+  block-size: 124%;
+  color: var(--primary);
+  background:
+    radial-gradient(
+      ellipse 49% 58% at 0% 62%,
+      color-mix(in oklch, currentColor 17%, transparent),
+      transparent 80%
+    ),
+    radial-gradient(
+      ellipse 49% 58% at 100% 62%,
+      color-mix(in oklch, currentColor 17%, transparent),
+      transparent 80%
+    );
+}
+.intro .motion-control {
+  inset-inline-end: clamp(0.75rem, 2vw, 2rem);
+  inset-block-end: 0.75rem;
+  background: var(--background);
+}
+/* Offset the two movements so the crest keeps rolling at each turn.
+   Transform each ribbon as a unit to avoid repainting every strand. */
+.waves:not([data-motion='still']) :where(.wave, use) {
+  transform-origin: 434px 482px;
+  animation: ripple 3.4s ease-in-out -1.7s infinite alternate;
+}
+.waves:not([data-motion='still']) use {
+  animation-name: swell;
+  animation-delay: 0s;
+}
+.waves[data-motion='paused'] :is(.wave, use) {
+  animation-play-state: paused;
+}
+@keyframes ripple {
+  from {
+    transform: skewY(7deg);
+  }
+  to {
+    transform: skewY(-7deg);
+  }
+}
+@keyframes swell {
+  from {
+    transform: scale(0.89, 1.04);
+  }
+  to {
+    transform: scale(1.11, 0.96);
+  }
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: color-mix(in oklch, var(--foreground) 80%, var(--primary));
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+.eyebrow::before,
+.eyebrow::after {
+  content: '';
+  inline-size: 3rem;
+  margin-inline: 0.5rem;
+  block-size: 1px;
+  background: linear-gradient(90deg, transparent, var(--primary));
+  opacity: 0.6;
+}
+.eyebrow::after {
+  scale: -1 1;
+}
+.headline {
+  font-size: clamp(2.25rem, 1rem + 4.7vw, 5.25rem);
+  line-height: 1.02;
+  font-weight: 600;
+  letter-spacing: -0.044em;
+  margin-block-start: 1.35rem;
+}
+.headline span {
+  color: var(--primary);
+}
+@supports (background-clip: text) {
+  .headline span {
+    background: linear-gradient(
+      105deg,
+      var(--primary) 6%,
+      color-mix(in oklch, var(--primary), var(--foreground) 48%) 48%,
+      var(--primary) 95%
+    );
+    background-clip: text;
+    color: transparent;
+    padding-block-end: 0.11em;
+    margin-block-end: -0.11em;
+  }
+}
+.headline:lang(fa) {
+  line-height: 1.18;
+  letter-spacing: normal;
+  font-weight: 750;
+}
+.hero-actions a {
+  min-block-size: 2.9rem;
+  padding-inline: 1.3rem;
+}
+.playground {
+  position: relative;
+  padding: clamp(0.25rem, 0.65vw, 0.625rem);
+  border: 1px solid color-mix(in srgb, var(--border), var(--primary) 42%);
+  border-radius: calc(var(--radius-xl) + 0.65rem);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklch, var(--primary) 12%, var(--background)),
+    var(--secondary) 60%
+  );
+  box-shadow: 0 -15px 90px -32px
+    color-mix(in oklch, var(--primary) 32%, transparent);
+}
+.playground::before {
+  content: '';
+  block-size: 1px;
+  position: absolute;
+  inset-inline: 8%;
+  inset-block-start: -1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--primary),
+    var(--foreground),
+    var(--primary),
+    transparent
+  );
+}
+.workbench-bar {
+  background: color-mix(in oklch, var(--card), var(--secondary) 34%);
+}
+.preview-pane {
+  --dot: color-mix(in oklch, var(--primary), transparent 78%);
+  background:
+    radial-gradient(circle, var(--dot) 0.9px, transparent 1.1px) center / 16px
+      16px,
+    linear-gradient(
+      135deg,
+      color-mix(in oklch, var(--primary) 12%, var(--background)),
+      var(--background)
+    );
+}
+.example-source {
+  flex: 1;
+  position: relative;
+  min-block-size: 25rem;
+}
+.example-source pre {
+  position: absolute;
+  inset: 0;
+  padding-block: 1rem;
+  overflow: auto;
+  font: 0.8125rem/1.8 var(--font-mono);
+  tab-size: 2;
+  background: var(--card);
+  counter-reset: row;
+}
+.example-source code {
+  display: block;
+  min-inline-size: max-content;
+  padding-inline-end: 1.5rem;
+}
+.example-source .line::before {
+  counter-increment: row;
+  content: counter(row);
+  display: inline-block;
+  text-align: end;
+  color: var(--muted-foreground);
+  inline-size: 3ch;
+  margin-inline: 1ch 2.5ch;
+  user-select: none;
+}
+.example-source span {
+  color: var(--shiki-light);
+}
+.dark .example-source span {
+  color: var(--shiki-dark);
+}
+.metrics a + a {
+  border-inline-start: 1px solid var(--border);
+}
+@media (width < 64rem) {
+  .waves {
+    mask-image:
+      linear-gradient(90deg, black, transparent 24% 76%, black),
+      linear-gradient(black 70%, transparent);
+  }
+  .examples {
+    flex: 1;
+    justify-content: center;
+  }
+}
+@media (width < 40rem) {
+  .intro {
+    padding-block: 2.5rem 3rem;
+  }
+  .intro .motion-control {
+    inset-block-end: 0.5rem;
+  }
+  .headline {
+    font-size: clamp(1.8rem, 0.3rem + 8.1vw, 3.75rem);
+  }
+  .waves {
+    inset-block-start: 53%;
+    block-size: 62%;
+    opacity: 0.8;
+  }
+  .metrics a:nth-child(3) {
+    border-inline-start: none;
+  }
+  .examples button {
+    flex: 1;
+    padding-inline: 0.4rem;
+    font-size: 0.75rem;
+  }
+  .hero-actions a {
+    padding-inline: 0.9rem;
+    font-size: 0.875rem;
+  }
+}
+@media (width < 26rem) {
+  .eyebrow::before,
+  .eyebrow::after {
+    inline-size: 1.65rem;
+  }
+  .examples button svg {
+    display: none;
+  }
+  .hero-actions {
+    gap: 0.45rem;
+  }
+  .hero-actions a {
+    padding-inline: 0.5rem;
+    font-size: 0.8rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro > div,
+  .playground {
+    animation: arrive 0.55s var(--ease-out) backwards;
+  }
+  .playground {
+    animation-delay: 0.12s;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+}
+
+@media (width < 22rem) {
+  .hero-actions a svg {
+    display: none;
+  }
+  .examples button {
+    padding-inline: 0.18rem;
+    font-size: 0.7rem;
+  }
+}
+@media (width < 79rem) {
+  .intro p:not(.eyebrow) {
+    max-inline-size: min(38rem, 66%);
+  }
+}
+@media (width < 64rem) {
+  .intro p:not(.eyebrow) {
+    max-inline-size: min(35rem, 92%);
   }
 }

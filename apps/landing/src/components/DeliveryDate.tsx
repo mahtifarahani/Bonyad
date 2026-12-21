@@ -6,10 +6,8 @@ import { parseISODate, toISODate } from '@bonyad/ui/lib/persian'
 import { Popover, PopoverContent, PopoverTrigger } from '@bonyad/ui/popover'
 import { IconCalendar } from '@tabler/icons-react'
 
-import type { Locale } from '../content/copy'
-
 interface DeliveryDateProps {
-  locale: Locale
+  locale: 'fa' | 'en'
   id: string
   value: string | null
   onValueChange: (date: string | null) => void
@@ -36,7 +34,8 @@ function GregorianDate({
             id={id}
             type="button"
             variant="outline"
-            className="w-full justify-start px-2.5 font-normal"
+            data-empty={!selected || undefined}
+            className="w-full justify-start border-input bg-(--field-surface) px-2.5 font-normal hover:bg-(--field-surface) data-empty:text-muted-foreground dark:hover:bg-(--field-surface)"
           />
         }
       >

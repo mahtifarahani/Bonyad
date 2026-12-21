@@ -9,8 +9,10 @@ import { buildRavandManifest } from '../../../tooling/knowledge/ravand.mjs'
 import { renderUi, renderRavand } from '../../../tooling/knowledge/render.mjs'
 
 const root = resolve(import.meta.dirname, '../../..')
-const ui = renderUi(buildUiManifest(root)).docs
-const ravand = renderRavand(buildRavandManifest(root)).docs
+const uiManifest = buildUiManifest(root)
+const ravandManifest = buildRavandManifest(root)
+const ui = renderUi(uiManifest).docs
+const ravand = renderRavand(ravandManifest).docs
 const highlighter = await createHighlighter({
   themes: ['github-dark', 'github-light'],
   langs: [
@@ -181,3 +183,35 @@ for (const { title, url, body, group } of pages) {
 }
 writeFileSync('src/docs/generated.json', JSON.stringify(search))
 console.log('Built ' + pages.length + ' documentation pages')
+
+// Highlight the live examples from their source files using the docs themes.
+const agents = pages.find((page) => page.url === '/docs/agents')
+const config = agents.body.match(/```json\n([\s\S]+?)\n```/)?.[1]
+if (!config) throw new Error('Missing MCP configuration in agents.md')
+const counts = {
+  components: uiManifest.components.length,
+  fields: ravandManifest.fields.length,
+  recipes: ravandManifest.recipes.length,
+  servers: Object.keys(JSON.parse(config).mcpServers).length,
+}
+const examples = {}
+for (const file of [
+  'OrderForm.tsx',
+  'DeliveryDate.tsx',
+  'DesignExample.tsx',
+  '.mcp.json',
+]) {
+  const json = file === '.mcp.json'
+  const source = json
+    ? config
+    : readFileSync('src/components/' + file, 'utf8').trim()
+  examples[file] = highlighter.codeToHtml(source, {
+    lang: json ? 'json' : 'tsx',
+    themes: { light: 'github-light', dark: 'github-dark' },
+    defaultColor: false,
+  })
+}
+writeFileSync(
+  'src/content/examples.generated.json',
+  JSON.stringify({ counts, examples }),
+)

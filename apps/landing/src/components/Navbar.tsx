@@ -1,10 +1,14 @@
+import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Button, buttonVariants } from '@bonyad/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@bonyad/ui/popover'
 import {
-  IconBrandGithub,
+  IconBrandGithubFilled,
   IconLanguage,
+  IconMenu2,
   IconMoon,
   IconSun,
+  IconTerminal2,
 } from '@tabler/icons-react'
 
 import { copy, GITHUB_URL, type Locale } from '../content/copy'
@@ -23,106 +27,131 @@ export function Navbar({
   dark,
   onToggleTheme,
 }: NavbarProps) {
-  const t = copy[locale]
-
+  const { brand, nav } = copy[locale]
+  const [open, setOpen] = useState(false)
+  const fa = locale === 'fa'
+  const label = fa ? 'منوی اصلی' : 'Main navigation'
+  const close = () => setOpen(false)
+  const links = (
+    <>
+      <a onClick={close} href="#showcase">
+        {nav.showcase}
+      </a>
+      <a onClick={close} href="#agents">
+        {nav.agents}
+      </a>
+      <a onClick={close} href="#workflow">
+        {nav.workflow}
+      </a>
+      <a onClick={close} href="#packages">
+        {nav.packages}
+      </a>
+      <Link onClick={close} to="/docs">
+        {nav.docs}
+      </Link>
+    </>
+  )
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-19 max-w-6xl items-center justify-between gap-1 px-3 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:h-18 sm:px-6">
         <a
           href="#top"
-          className="flex items-center gap-2.5 text-foreground transition-opacity hover:opacity-85"
+          className="flex items-center gap-2.5 transition-opacity hover:opacity-85"
         >
-          <BonyadLogo className="size-8" />
-          <span className="text-2xl font-semibold tracking-tight">
-            {t.brand}
+          <BonyadLogo className="size-7 sm:size-8" />
+          <span className="text-xl font-semibold tracking-tight sm:text-2xl">
+            {brand}
           </span>
         </a>
-
         <nav
-          aria-label="Primary"
-          className="hidden items-center gap-8 text-sm text-foreground/75 md:flex"
+          aria-label={label}
+          className="hidden items-center gap-6 text-sm text-foreground/75 lg:flex xl:gap-8 [&_a:hover]:text-foreground"
         >
-          <a
-            href="#showcase"
-            className="transition-colors hover:text-foreground"
-          >
-            {t.nav.showcase}
-          </a>
-          <a
-            href="#workflow"
-            className="transition-colors hover:text-foreground"
-          >
-            {t.nav.workflow}
-          </a>
-          <a
-            href="#packages"
-            className="transition-colors hover:text-foreground"
-          >
-            {t.nav.packages}
-          </a>
-          <Link to="/docs" className="transition-colors hover:text-foreground">
-            {locale === 'fa' ? 'مستندات' : 'Docs'}
-          </Link>
+          {links}
         </nav>
-
-        <div className="flex items-center gap-0 sm:gap-2">
-          <Link to="/docs" className="text-sm md:hidden">
-            {locale === 'fa' ? 'مستندات' : 'Docs'}
-          </Link>
+        <div className="flex items-center sm:gap-1">
           <Button
-            type="button"
             variant="ghost"
             size="sm"
             onClick={onToggleLocale}
-            aria-label={
-              locale === 'fa'
-                ? 'Switch to English (LTR)'
-                : 'تغییر به فارسی (RTL)'
-            }
-            className="font-medium"
+            aria-label={fa ? 'EN · Switch to English' : 'تغییر به فارسی'}
           >
             <IconLanguage data-icon="inline-start" />
-            <span>{locale === 'fa' ? 'EN' : 'فا'}</span>
+            <span lang={fa ? 'en' : 'fa'}>{fa ? 'EN' : 'فارسی'}</span>
           </Button>
-
           <Button
-            type="button"
             variant="ghost"
             size="icon-sm"
             onClick={onToggleTheme}
-            aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label={
+              dark
+                ? fa
+                  ? 'حالت روشن'
+                  : 'Switch to light mode'
+                : fa
+                  ? 'حالت تیره'
+                  : 'Switch to dark mode'
+            }
           >
-            {dark ? (
-              <IconSun className="size-4" />
-            ) : (
-              <IconMoon className="size-4" />
-            )}
+            {dark ? <IconSun /> : <IconMoon />}
           </Button>
-
           <a
             href={GITHUB_URL}
             target="_blank"
             rel="noreferrer"
-            aria-label={t.nav.github}
+            aria-label={nav.github}
             className={buttonVariants({
               variant: 'ghost',
               size: 'icon-sm',
-              className: 'hidden sm:flex',
+              className: 'max-[23rem]:hidden',
             })}
           >
-            <IconBrandGithub className="size-4" />
+            <IconBrandGithubFilled className="size-[18px]" />
           </a>
-
-          <Link
-            to="/docs/start"
+          <a
+            href="#quickstart"
             className={buttonVariants({
               variant: 'outline',
               size: 'sm',
-              className: 'hidden sm:inline-flex',
+              className: 'ms-3 hidden sm:inline-flex',
             })}
           >
-            {t.nav.getStarted}
-          </Link>
+            <IconTerminal2 data-icon="inline-start" />
+            {nav.quickstart}
+          </a>
+          <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="lg:hidden"
+                  aria-label={label}
+                />
+              }
+            >
+              <IconMenu2 className="size-5" />
+            </PopoverTrigger>
+            <PopoverContent align="end" aria-label={label} className="w-60 p-2">
+              <nav
+                aria-label={label}
+                className="flex flex-col [&_a]:rounded-sm [&_a]:p-3 [&_a:hover]:bg-muted"
+              >
+                {links}
+                <a onClick={close} href="#quickstart">
+                  {nav.quickstart}
+                </a>
+                <a
+                  onClick={close}
+                  href={GITHUB_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {nav.github}
+                </a>
+              </nav>
+            </PopoverContent>
+          </Popover>
         </div>
       </div>
     </header>

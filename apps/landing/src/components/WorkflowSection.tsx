@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { Badge } from '@bonyad/ui/badge'
 import { Button } from '@bonyad/ui/button'
 import {
@@ -17,8 +18,8 @@ import {
   IconCheck,
   IconExternalLink,
   IconSearch,
-  IconSparkles,
-  IconTerminal2,
+  IconArrowRight,
+  IconLock,
 } from '@tabler/icons-react'
 import { cn } from 'tailwind-variants'
 
@@ -66,65 +67,68 @@ const SAMPLE_ORDERS = [
   },
 ]
 
+type Order = { title?: string; price: number | null }
+
 function SharedOrderForm({
   locale,
+  order,
+  onChange,
   onDone,
 }: {
   locale: Locale
+  order: Order
+  onChange: (order: Order) => void
   onDone?: () => void
 }) {
   const isFa = locale === 'fa'
-  const [title, setTitle] = useState(
-    isFa ? 'اشتراک سازمانی سالانه' : 'Annual Team Plan',
-  )
-  const [price, setPrice] = useState<number | null>(4850000)
-  const [saved, setSaved] = useState(false)
+  const id = useId()
+  const [saved, setSaved] = useState<Order>()
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        setSaved(true)
+        setSaved(order)
         onDone?.()
       }}
       className="space-y-4"
     >
       <Field>
-        <FieldLabel htmlFor="shared-title">
+        <FieldLabel htmlFor={id + '-title'}>
           {isFa ? 'عنوان سفارش' : 'Order Title'}
         </FieldLabel>
         <Input
-          id="shared-title"
-          value={title}
+          id={id + '-title'}
+          value={
+            order.title ?? (isFa ? 'اشتراک سازمانی سالانه' : 'Annual team plan')
+          }
           onChange={(e) => {
-            setTitle(e.target.value)
-            setSaved(false)
+            onChange({ ...order, title: e.target.value })
           }}
         />
       </Field>
       <Field>
-        <FieldLabel htmlFor="shared-price">
+        <FieldLabel htmlFor={id + '-price'}>
           {isFa ? 'مبلغ' : 'Amount'}
         </FieldLabel>
         <MoneyInput
-          id="shared-price"
-          value={price}
-          onValueChange={(v) => {
-            setPrice(v)
-            setSaved(false)
-          }}
+          id={id + '-price'}
+          key={locale}
+          locale={isFa ? 'fa-IR' : 'en-US'}
+          value={order.price}
+          onValueChange={(price) => onChange({ ...order, price })}
           unit={isFa ? 'تومان' : 'IRT'}
         />
       </Field>
-      <div className="flex items-center justify-between pt-1">
-        {saved ? (
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        {saved === order ? (
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-primary">
             <IconCheck className="size-3.5" />
             {isFa ? 'ذخیره شد' : 'Saved'}
           </span>
         ) : (
-          <span className="text-xs text-muted-foreground">
-            {isFa ? 'بدون وابستگی به PageLayout' : 'Decoupled from PageLayout'}
+          <span dir="ltr" className="text-xs text-muted-foreground">
+            OrderForm.tsx
           </span>
         )}
         <Button type="submit" size="sm">
@@ -139,17 +143,22 @@ export function WorkflowSection({ locale }: WorkflowSectionProps) {
   const t = copy[locale]
   const isFa = locale === 'fa'
   const [activeStep, setActiveStep] = useState(0)
+  const [admin, setAdmin] = useState(false)
+  const guide = [
+    '/docs/lists',
+    '/docs/persian',
+    '/docs/forms',
+    '/docs/recipes/denied',
+  ][activeStep]
 
-  // Step 01 state
   const [deliveryDate, setDeliveryDate] = useState<string | null>('2026-12-21')
   const [invoiceAmount, setInvoiceAmount] = useState<number | null>(12750000)
 
-  // Step 02 state (URL-synced table preview)
   const [statusFilter, setStatusFilter] = useState<OrderStatus>('all')
   const [searchQuery, setSearchQuery] = useState('')
 
-  // Step 03 state (Dialog preview)
-  const [dialogOpen, setDialogOpen] = useState(false)
+  const [order, setOrder] = useState<Order>({ price: 4850000 })
+  const [draft, setDraft] = useState<Order | null>(null)
 
   const filteredOrders = SAMPLE_ORDERS.filter((row) => {
     const matchesStatus = statusFilter === 'all' || row.status === statusFilter
@@ -188,17 +197,12 @@ export function WorkflowSection({ locale }: WorkflowSectionProps) {
   }
 
   return (
-    <section id="workflow" className="border-b border-border/60 py-20 sm:py-28">
+    <section id="workflow" className="border-b py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Start Column: Retool-inspired numbered interactive steps */}
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-5">
-            <p className="kicker mb-4">
-              {isFa ? '۰۲' : '02'} / {t.nav.workflow}
-            </p>
-            <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
-              {t.workflow.title}
-            </h2>
+            <p className="kicker mb-4">{t.nav.workflow}</p>
+            <h2 className="section-title">{t.workflow.title}</h2>
             <p className="mt-3 text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
               {t.workflow.subtitle}
             </p>
@@ -211,6 +215,7 @@ export function WorkflowSection({ locale }: WorkflowSectionProps) {
                     key={step.num}
                     type="button"
                     onClick={() => setActiveStep(index)}
+                    aria-pressed={isActive}
                     className={cn(
                       'w-full py-4 text-start transition-colors',
                       isActive
@@ -218,7 +223,7 @@ export function WorkflowSection({ locale }: WorkflowSectionProps) {
                         : 'text-muted-foreground hover:text-foreground',
                     )}
                   >
-                    <div className="flex items-center justify-between gap-4">
+                    <span className="flex items-center justify-between gap-4">
                       <span className="text-base font-semibold">
                         {step.title}
                       </span>
@@ -230,19 +235,20 @@ export function WorkflowSection({ locale }: WorkflowSectionProps) {
                       >
                         {step.num}
                       </span>
-                    </div>
+                    </span>
                     {isActive && (
-                      <div className="mt-2.5 space-y-2.5">
-                        <p className="text-sm leading-relaxed text-muted-foreground">
+                      <span className="mt-2.5 block space-y-2.5">
+                        <span className="block text-sm leading-relaxed text-muted-foreground">
                           {step.description}
-                        </p>
+                        </span>
                         <Badge
                           variant="outline"
+                          dir="ltr"
                           className="font-mono text-[11px]"
                         >
                           {step.tag}
                         </Badge>
-                      </div>
+                      </span>
                     )}
                   </button>
                 )
@@ -250,65 +256,10 @@ export function WorkflowSection({ locale }: WorkflowSectionProps) {
             </div>
           </div>
 
-          {/* End Column: Brand-tinted showcase frame (Retool-inspired) */}
-          <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-primary/20 bg-primary/8 p-4 sm:p-6">
-              <div className="rounded-xl border border-border bg-card p-5 shadow-md sm:p-6">
+          <div className="min-w-0 lg:col-span-7">
+            <div className="preview-pane rounded-2xl border border-primary/20 p-2 sm:p-5">
+              <div className="rounded-xl border bg-card p-3 shadow-md sm:p-6">
                 {activeStep === 0 && (
-                  <div className="space-y-5">
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <h3 className="text-base font-semibold">
-                          {isFa ? 'کنترل‌های بومی فارسی' : 'Order details'}
-                        </h3>
-                        <p className="text-xs text-muted-foreground">
-                          {isFa
-                            ? 'خروجی استاندارد ISO و عدد خالص برای API و Zod'
-                            : 'Dates and amounts ready for your API'}
-                        </p>
-                      </div>
-                      <Badge variant="secondary">@bonyad/ui</Badge>
-                    </div>
-
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <Field>
-                        <FieldLabel htmlFor="wf-date">
-                          {isFa ? 'انتخاب تاریخ جلالی' : 'Delivery date'}
-                        </FieldLabel>
-                        <DeliveryDate
-                          locale={locale}
-                          id="wf-date"
-                          value={deliveryDate}
-                          onValueChange={setDeliveryDate}
-                        />
-                      </Field>
-
-                      <Field>
-                        <FieldLabel htmlFor="wf-money">
-                          {isFa ? 'مبلغ فاکتور' : 'Invoice amount'}
-                        </FieldLabel>
-                        <MoneyInput
-                          id="wf-money"
-                          value={invoiceAmount}
-                          onValueChange={setInvoiceAmount}
-                          unit={isFa ? 'تومان' : 'IRT'}
-                        />
-                      </Field>
-                    </div>
-
-                    <div
-                      dir="ltr"
-                      className="rounded-lg border border-border bg-muted/50 p-3.5 font-mono text-xs text-foreground"
-                    >
-                      <div className="mb-1 text-[11px] text-muted-foreground">
-                        {'// Form payload sent to backend'}
-                      </div>
-                      {`{ "deliveryDate": ${JSON.stringify(deliveryDate)}, "amount": ${invoiceAmount} }`}
-                    </div>
-                  </div>
-                )}
-
-                {activeStep === 1 && (
                   <div className="space-y-4">
                     {/* Live URL bar */}
                     <div
@@ -316,8 +267,10 @@ export function WorkflowSection({ locale }: WorkflowSectionProps) {
                       className="flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 py-2 font-mono text-xs"
                     >
                       <span className="size-2 rounded-full bg-primary" />
-                      <span className="truncate text-muted-foreground">
-                        panel.bonyad.dev
+                      <span
+                        className="truncate text-muted-foreground"
+                        title={previewUrl}
+                      >
                         <strong className="font-semibold text-foreground">
                           {previewUrl}
                         </strong>
@@ -329,6 +282,7 @@ export function WorkflowSection({ locale }: WorkflowSectionProps) {
                       <div className="relative min-w-44 flex-1">
                         <IconSearch className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
+                          aria-label={isFa ? 'جست‌وجوی سفارش' : 'Search orders'}
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
                           placeholder={
@@ -350,6 +304,7 @@ export function WorkflowSection({ locale }: WorkflowSectionProps) {
                               variant={
                                 statusFilter === st ? 'default' : 'outline'
                               }
+                              aria-pressed={statusFilter === st}
                               onClick={() => setStatusFilter(st)}
                             >
                               {statusLabel(st)}
@@ -361,16 +316,16 @@ export function WorkflowSection({ locale }: WorkflowSectionProps) {
 
                     {/* Mini table */}
                     <div className="overflow-x-auto rounded-lg border border-border">
-                      <table className="w-full text-start text-xs">
+                      <table className="w-full text-start text-xs whitespace-nowrap">
                         <thead className="border-b border-border bg-muted/50 text-muted-foreground">
                           <tr>
-                            <th className="px-3 py-2.5 text-start font-medium">
+                            <th className="hidden px-3 py-2.5 text-start font-medium sm:table-cell">
                               {isFa ? 'شناسه' : 'ID'}
                             </th>
                             <th className="px-3 py-2.5 text-start font-medium">
                               {isFa ? 'مشتری' : 'Customer'}
                             </th>
-                            <th className="px-3 py-2.5 text-start font-medium">
+                            <th className="hidden px-3 py-2.5 text-start font-medium min-[30rem]:table-cell">
                               {isFa ? 'مبلغ' : 'Total'}
                             </th>
                             <th className="px-3 py-2.5 text-start font-medium">
@@ -381,13 +336,16 @@ export function WorkflowSection({ locale }: WorkflowSectionProps) {
                         <tbody className="divide-y divide-border">
                           {filteredOrders.map((row) => (
                             <tr key={row.id} className="hover:bg-muted/30">
-                              <td className="px-3 py-2.5 font-mono text-muted-foreground">
+                              <td
+                                dir="ltr"
+                                className="hidden px-3 py-2.5 font-mono text-muted-foreground sm:table-cell"
+                              >
                                 {row.id}
                               </td>
                               <td className="px-3 py-2.5 font-medium">
                                 {isFa ? row.customerFa : row.customerEn}
                               </td>
-                              <td className="px-3 py-2.5">
+                              <td className="hidden px-3 py-2.5 min-[30rem]:table-cell">
                                 {isFa ? row.totalFa : row.totalEn}
                               </td>
                               <td className="px-3 py-2.5">
@@ -421,30 +379,85 @@ export function WorkflowSection({ locale }: WorkflowSectionProps) {
                   </div>
                 )}
 
+                {activeStep === 1 && (
+                  <div className="space-y-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-base font-semibold">
+                          {isFa ? 'کنترل‌های بومی فارسی' : 'Order details'}
+                        </h3>
+                        <p className="text-xs text-muted-foreground">
+                          {isFa
+                            ? 'خروجی استاندارد ISO و عدد خالص برای API و Zod'
+                            : 'Dates and amounts ready for your API'}
+                        </p>
+                      </div>
+                      <Badge variant="secondary">@bonyad/ui</Badge>
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <Field>
+                        <FieldLabel htmlFor="wf-date">
+                          {isFa ? 'انتخاب تاریخ جلالی' : 'Delivery date'}
+                        </FieldLabel>
+                        <DeliveryDate
+                          locale={locale}
+                          id="wf-date"
+                          value={deliveryDate}
+                          onValueChange={setDeliveryDate}
+                        />
+                      </Field>
+
+                      <Field>
+                        <FieldLabel htmlFor="wf-money">
+                          {isFa ? 'مبلغ فاکتور' : 'Invoice amount'}
+                        </FieldLabel>
+                        <MoneyInput
+                          id="wf-money"
+                          key={locale}
+                          locale={isFa ? 'fa-IR' : 'en-US'}
+                          value={invoiceAmount}
+                          onValueChange={setInvoiceAmount}
+                          unit={isFa ? 'تومان' : 'IRT'}
+                        />
+                      </Field>
+                    </div>
+
+                    <div
+                      dir="ltr"
+                      className="rounded-lg border border-border bg-muted/50 p-3.5 font-mono text-xs wrap-anywhere text-foreground"
+                    >
+                      <div className="mb-1 text-[11px] text-muted-foreground">
+                        {'// API payload'}
+                      </div>
+                      {`{ "deliveryDate": ${JSON.stringify(deliveryDate)}, "amount": ${invoiceAmount} }`}
+                    </div>
+                  </div>
+                )}
+
                 {activeStep === 2 && (
                   <div className="space-y-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <h3 className="text-base font-semibold">
-                          {isFa
-                            ? 'فرم یکتا در صفحه و دیالوگ'
-                            : 'One Form, Two Contexts'}
+                          {isFa ? 'ویرایش سفارش' : 'Edit order'}
                         </h3>
                         <p className="text-xs text-muted-foreground">
                           {isFa
-                            ? 'همین فرم زیر را بدون هیچ تغییر داخل FormDialog هم باز کنید'
-                            : 'Open this exact form component inside a live Dialog'}
+                            ? 'فرم صفحه را در یک پنجره باز کنید.'
+                            : 'Open this form in a dialog.'}
                         </p>
                       </div>
 
-                      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+                      <Dialog
+                        open={draft !== null}
+                        onOpenChange={(open) => setDraft(open ? order : null)}
+                      >
                         <DialogTrigger
                           render={
                             <Button variant="outline" size="sm">
                               <IconExternalLink data-icon="inline-start" />
-                              {isFa
-                                ? 'باز کردن در FormDialog'
-                                : 'Open in FormDialog'}
+                              {isFa ? 'ویرایش سریع' : 'Quick edit'}
                             </Button>
                           }
                         />
@@ -455,15 +468,18 @@ export function WorkflowSection({ locale }: WorkflowSectionProps) {
                             </DialogTitle>
                             <DialogDescription>
                               {isFa
-                                ? 'دقیقاً همان کامپوننت فرم، این بار داخل دیالوگ بنیاد.'
-                                : 'The exact same form component rendered inside a Dialog.'}
+                                ? 'با ذخیرهٔ تغییرات، سفارش در صفحه هم به‌روز می‌شود.'
+                                : 'Save to update the order on the page.'}
                             </DialogDescription>
                           </DialogHeader>
                           <SharedOrderForm
                             locale={locale}
-                            onDone={() =>
-                              window.setTimeout(() => setDialogOpen(false), 500)
-                            }
+                            order={draft ?? order}
+                            onChange={setDraft}
+                            onDone={() => {
+                              if (draft) setOrder(draft)
+                              setDraft(null)
+                            }}
                           />
                           <DialogFooter showCloseButton />
                         </DialogContent>
@@ -471,62 +487,80 @@ export function WorkflowSection({ locale }: WorkflowSectionProps) {
                     </div>
 
                     <div className="rounded-xl border border-border bg-muted/25 p-4">
-                      <SharedOrderForm locale={locale} />
+                      <SharedOrderForm
+                        locale={locale}
+                        order={order}
+                        onChange={setOrder}
+                      />
                     </div>
                   </div>
                 )}
 
                 {activeStep === 3 && (
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <IconSparkles className="size-4 text-primary" />
-                        <h3 className="text-sm font-semibold">
-                          {isFa
-                            ? 'اسکچ و سرورهای MCP بنیاد'
-                            : 'Sketch Prototyping & MCP Servers'}
-                        </h3>
-                      </div>
-                      <Badge variant="outline">Agent-Ready</Badge>
-                    </div>
-
-                    <div className="rounded-lg border border-border bg-muted/40 p-3.5 text-xs leading-relaxed">
-                      <div className="mb-1 font-semibold text-primary">
-                        {isFa ? 'پرامپت به فارسی:' : 'Prompt:'}
-                      </div>
-                      <p className="text-foreground">
-                        {isFa
-                          ? '«یه صفحه لیست مشتریان بساز با فیلتر وضعیت، جستجو در URL و فرم افزودن داخل دیالوگ با تاریخ جلالی.»'
-                          : '“Build a Customers list with URL status filters, search, and a create form in a FormDialog with a delivery date.”'}
-                      </p>
-                    </div>
-
-                    <div
-                      dir="ltr"
-                      className="rounded-lg border border-border bg-muted/60 p-4 font-mono text-xs leading-6"
-                    >
-                      <div className="mb-2 flex items-center gap-2 text-muted-foreground">
-                        <IconTerminal2 className="size-3.5 text-primary" />
-                        <span>@bonyad/ravand-mcp + CLI</span>
-                      </div>
-                      <div>$ pnpm ravand add list form Customers</div>
-                      <div className="text-muted-foreground">
-                        + src/routes/(app)/customers/index.tsx
-                      </div>
-                      <div className="text-muted-foreground">
-                        + src/modules/Customers/ListPage.tsx
-                      </div>
-                      <div className="text-muted-foreground">
-                        + src/modules/Customers/Form.tsx
-                      </div>
-                      <div className="mt-2 text-primary">
-                        ✓ ravand check passed · 0 violations
+                  <div className="space-y-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="font-semibold">
+                        {isFa ? 'نقش کاربر' : 'User role'}
+                      </h3>
+                      <div className="flex gap-1">
+                        <Button
+                          size="sm"
+                          variant={admin ? 'ghost' : 'secondary'}
+                          aria-pressed={!admin}
+                          onClick={() => setAdmin(false)}
+                        >
+                          {isFa ? 'بیننده' : 'Viewer'}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant={admin ? 'secondary' : 'ghost'}
+                          aria-pressed={admin}
+                          onClick={() => setAdmin(true)}
+                        >
+                          {isFa ? 'مدیر' : 'Admin'}
+                        </Button>
                       </div>
                     </div>
+                    <div className="flex flex-wrap gap-2 border-y py-4 text-sm">
+                      <span className="me-auto text-muted-foreground">
+                        {isFa ? 'منو' : 'Menu'}
+                      </span>
+                      <Badge variant="outline">
+                        {isFa ? 'سفارش‌ها' : 'Orders'}
+                      </Badge>
+                      <Badge variant="outline">
+                        {isFa ? 'مشتری‌ها' : 'Customers'}
+                      </Badge>
+                      {admin && <Badge>{isFa ? 'گزارش‌ها' : 'Reports'}</Badge>}
+                    </div>
+                    <p dir="ltr" className="font-mono text-sm">
+                      /reports · reports.read
+                    </p>
+                    <output className="flex items-center gap-2 rounded-lg bg-muted p-4 text-sm">
+                      {admin ? (
+                        <IconCheck className="size-5 text-primary" />
+                      ) : (
+                        <IconLock className="size-5" />
+                      )}
+                      {admin
+                        ? isFa
+                          ? 'صفحهٔ گزارش‌ها در دسترس است.'
+                          : 'Reports page available'
+                        : isFa
+                          ? 'دسترسی به گزارش‌ها مجاز نیست.'
+                          : 'Access to reports denied'}
+                    </output>
                   </div>
                 )}
               </div>
             </div>
+            <Link
+              to={guide}
+              className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+            >
+              {isFa ? 'مشاهدهٔ نمونه‌کد' : 'View the implementation'}
+              <IconArrowRight size={16} className="rtl:rotate-180" />
+            </Link>
           </div>
         </div>
       </div>

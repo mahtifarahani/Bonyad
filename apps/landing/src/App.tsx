@@ -1,12 +1,13 @@
 import { useLayoutEffect, useState } from 'react'
 import { DirectionProvider } from '@bonyad/ui/direction'
 
+import { AgentSection } from './components/AgentSection'
 import { CtaFooter } from './components/CtaFooter'
 import { HeroShowcase } from './components/HeroShowcase'
 import { Navbar } from './components/Navbar'
 import { PackagesBento } from './components/PackagesBento'
 import { WorkflowSection } from './components/WorkflowSection'
-import type { Locale } from './content/copy'
+import { copy, type Locale } from './content/copy'
 
 export function App() {
   const [locale, setLocale] = useState<Locale>('en')
@@ -24,14 +25,11 @@ export function App() {
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
     document
       .querySelector('meta[name="description"]')
-      ?.setAttribute(
-        'content',
-        'Build admin panels with shared React components, routing, permissions, forms and tables.',
-      )
+      ?.setAttribute('content', copy[locale].hero.subtitle)
     document.title =
       locale === 'fa'
-        ? 'بنیاد · Bonyad — فاندیشن UI و پنل ادمین دوزبانه'
-        : 'Bonyad · Open-Source Bilingual UI & Admin Panel Foundation'
+        ? 'بنیاد | زیرساخت ساخت پنل مدیریت برای تیم‌ها و ایجنت‌ها'
+        : 'Bonyad · React admin panels for teams and AI agents'
   }, [locale, dir, dark])
 
   return (
@@ -52,6 +50,7 @@ export function App() {
         />
         <main>
           <HeroShowcase locale={locale} />
+          <AgentSection locale={locale} />
           <WorkflowSection locale={locale} />
           <PackagesBento locale={locale} />
           <CtaFooter locale={locale} />
