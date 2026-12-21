@@ -4,6 +4,7 @@ import { Link, Outlet } from '@tanstack/react-router'
 import { cn } from 'tailwind-variants'
 
 import { REPOSITORY_URL, STORYBOOK_URL } from '../lib/links'
+import { BonyadLogo } from './BonyadLogo'
 
 const nav = [
   { to: '/', label: 'Home' },
@@ -26,10 +27,8 @@ export function SiteShell() {
       </a>
       <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
-          <Link to="/" className="flex items-center gap-2 font-bold">
-            <span className="flex size-7 items-center justify-center rounded-md bg-primary text-sm text-primary-foreground">
-              ب
-            </span>
+          <Link to="/" className="flex shrink-0 items-center gap-2 font-bold">
+            <BonyadLogo brand className="size-7" />
             Bonyad
           </Link>
           <nav

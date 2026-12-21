@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/bonyad-logo.svg" width="80" height="80" alt="" />
+
 # Bonyad · بنیاد
 
 **Build Persian-first admin panels with shadcn/ui and TanStack.**

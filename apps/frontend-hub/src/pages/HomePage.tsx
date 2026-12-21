@@ -19,6 +19,7 @@ import {
 } from '@tabler/icons-react'
 import { Link } from '@tanstack/react-router'
 
+import { BonyadLogo } from '../components/BonyadLogo'
 import { CodeBlock } from '../components/CodeBlock'
 import { PageHeader } from '../components/PageHeader'
 import { DEMO_URL, STORYBOOK_URL } from '../lib/links'
@@ -94,12 +95,15 @@ const places = [
 export function HomePage() {
   return (
     <div className="flex flex-col gap-12">
-      <PageHeader title="Bonyad">
-        An open-source HeroUI-inspired UI &amp; TanStack admin panel foundation
-        for RTL &amp; LTR apps. The UI is shadcn, so what every engineer and
-        every AI agent already knows about shadcn and TanStack is correct here,
-        plus what Persian panels need.
-      </PageHeader>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+        <BonyadLogo brand className="size-16 shrink-0 sm:size-24" />
+        <PageHeader title="Bonyad">
+          An open-source HeroUI-inspired UI &amp; TanStack admin panel
+          foundation for RTL &amp; LTR apps. The UI is shadcn, so what every
+          engineer and every AI agent already knows about shadcn and TanStack is
+          correct here, plus what Persian panels need.
+        </PageHeader>
+      </div>
 
       <section aria-labelledby="packages" className="flex flex-col gap-4">
         <h2 id="packages" className="text-xl font-semibold">
