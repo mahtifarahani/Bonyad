@@ -241,3 +241,74 @@ describe('DataTable', () => {
     })
   })
 })
+
+describe('DataTable keyboard', () => {
+  const opened = vi.fn<(code: string) => void>()
+  const col = createAppColumnHelper<Row>()
+  const linked = col.columns([
+    selectColumn<Row>(),
+    col.accessor('code', {
+      header: 'کد',
+      cell: ({ row }) => (
+        <a
+          href={`#${row.original.code}`}
+          onClick={(event) => {
+            event.preventDefault()
+            opened(row.original.code)
+          }}
+        >
+          {row.original.code}
+        </a>
+      ),
+    }),
+  ])
+  const press = (key: string, code = `Key${key.toUpperCase()}`) =>
+    fireEvent.keyDown(document.activeElement ?? document.body, { key, code })
+
+  it('moves through rows with J / K, selects with X, opens with Enter', async () => {
+    renderList<Row>({
+      search: listSearch,
+      columns: linked,
+      fetch: fetchRows,
+      layout: 'table',
+      bulk: () => null,
+    })
+    await screen.findByText('ORD-1044')
+    press('j')
+    expect(document.activeElement).toBe(bodyRows()[0])
+    press('j')
+    press('j')
+    press('k')
+    expect(document.activeElement).toBe(bodyRows()[1])
+
+    press('x')
+    await waitFor(() =>
+      expect(bodyRows()[1]?.getAttribute('data-state')).toBe('selected'),
+    )
+    expect(screen.getAllByText('۱ ردیف انتخاب شده').length).toBeGreaterThan(0)
+
+    press('Enter', 'Enter')
+    expect(opened).toHaveBeenCalledWith('ORD-1043')
+
+    // Escape clears the selection.
+    press('Escape', 'Escape')
+    await waitFor(() =>
+      expect(screen.queryAllByText('۱ ردیف انتخاب شده')).toHaveLength(0),
+    )
+  })
+
+  it('leaves J to a text field', async () => {
+    renderList<Row>({
+      search: listSearch,
+      columns: linked,
+      fetch: fetchRows,
+      layout: 'table',
+    })
+    await screen.findByText('ORD-1044')
+    const box = screen.getByRole('searchbox')
+    press('/', 'Slash')
+    expect(document.activeElement).toBe(box)
+    press('j')
+    expect(document.activeElement).toBe(box)
+  })
+})

@@ -1,3 +1,4 @@
+import type { Hotkey } from '@tanstack/react-hotkeys'
 import { useRouter } from '@tanstack/react-router'
 
 import type { RavandRouterContext, RouteIcon } from '../types'
@@ -6,6 +7,8 @@ export interface MenuItem {
   to: string
   title: string
   icon?: RouteIcon
+  /** The route's `staticData.hotkey`. */
+  hotkey?: Hotkey
 }
 
 /**
@@ -36,5 +39,6 @@ export function useMenu(): MenuItem[] {
       to: route.fullPath,
       title: route.options.staticData?.title ?? route.fullPath,
       icon: route.options.staticData?.icon,
+      hotkey: route.options.staticData?.hotkey,
     }))
 }

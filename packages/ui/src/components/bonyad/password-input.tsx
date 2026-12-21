@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { IconEye, IconEyeOff } from '@tabler/icons-react'
+import { cn } from 'tailwind-variants'
 
 import {
   InputGroup,
@@ -56,7 +57,26 @@ function PasswordInput({
           disabled={disabled}
           onClick={() => setVisible((v) => !v)}
         >
-          {visible ? <IconEyeOff /> : <IconEye />}
+          <span className="relative inline-flex size-4 items-center justify-center">
+            <IconEye
+              aria-hidden="true"
+              className={cn(
+                'size-4 transition-[opacity,transform] duration-150 motion-reduce:transition-opacity',
+                visible
+                  ? 'scale-75 opacity-0 motion-reduce:scale-100'
+                  : 'scale-100 opacity-100',
+              )}
+            />
+            <IconEyeOff
+              aria-hidden="true"
+              className={cn(
+                'absolute inset-0 size-4 transition-[opacity,transform] duration-150 motion-reduce:transition-opacity',
+                visible
+                  ? 'scale-100 opacity-100'
+                  : 'scale-75 opacity-0 motion-reduce:scale-100',
+              )}
+            />
+          </span>
         </InputGroupButton>
       </InputGroupAddon>
     </InputGroup>

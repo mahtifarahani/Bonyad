@@ -4,8 +4,9 @@ import type { RowData } from '@tanstack/react-table'
 
 import { Button } from '@bonyad/ui/button'
 import { IconX } from '@tabler/icons-react'
+import { useFormatForAria, useHotkey } from '@tanstack/react-hotkeys'
 
-import { useRavandStrings } from '../../../app'
+import { ravandHotkeys, useRavandStrings } from '../../../app'
 import { useTableContext } from '../../tableContexts'
 
 export interface DataTableSelectionBarProps<TData extends RowData> {
@@ -15,7 +16,8 @@ export interface DataTableSelectionBarProps<TData extends RowData> {
 
 /**
  * A bar shown while rows are selected (add `selectColumn()` to the columns): the count, «لغو
- * انتخاب», and your bulk actions. `clear` resets the selection, e.g. after the action succeeds.
+ * انتخاب» (also `Escape`), and your bulk actions. `clear` resets the selection, e.g. after the
+ * action succeeds.
  *
  * @example
  * <table.DataTableSelectionBar>
@@ -27,17 +29,31 @@ export function DataTableSelectionBar<TData extends RowData>({
 }: DataTableSelectionBarProps<TData>) {
   const table = useTableContext<TData>()
   const t = useRavandStrings()
+  const formatForAria = useFormatForAria()
   const rows = table.getSelectedRowModel().rows.map((row) => row.original)
-  if (rows.length === 0) return null
   const clear = () => table.resetRowSelection()
+  // Not from a text field: there Escape is the field's own (a search box clears itself).
+  useHotkey(ravandHotkeys.clearSelection, clear, {
+    enabled: rows.length > 0,
+    ignoreInputs: true,
+    meta: { name: t.clearSelection, group: t.shortcutsList },
+  })
+  if (rows.length === 0) return null
   return (
     <section
       data-slot="data-table-selection-bar"
       aria-label={t.bulkActions}
       className="flex flex-wrap items-center gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3.5 py-2.5 text-sm shadow-xs dark:bg-primary/10 max-md:fixed max-md:inset-x-3 max-md:bottom-[max(0.75rem,env(safe-area-inset-bottom))] max-md:z-40 max-md:bg-popover max-md:shadow-lg max-md:ring-1 max-md:ring-border"
     >
-      <output className="font-medium">{t.rowsSelected(rows.length)}</output>
-      <Button variant="ghost" size="sm" onClick={clear}>
+      <output className="font-medium tabular-nums">
+        {t.rowsSelected(rows.length)}
+      </output>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={clear}
+        aria-keyshortcuts={formatForAria(ravandHotkeys.clearSelection)}
+      >
         <IconX data-icon="inline-start" />
         {t.clearSelection}
       </Button>

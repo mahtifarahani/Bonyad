@@ -1,0 +1,884 @@
+/*
+ * Bonyad's motion system — built on Emil Kowalski's design-engineering
+ * principles and Base UI's native transition attributes (`data-starting-style`,
+ * `data-ending-style`, `data-instant`, `--transform-origin`):
+ *
+ *  1. Interruptible CSS transitions everywhere instead of keyframe restarts.
+ *  2. GPU-composited properties only (`transform`, `scale`, `opacity`), except
+ *     measured height on Accordions / Collapsibles.
+ *  3. Strong custom curves (`--ease-out`, `--ease-in-out`, `--ease-drawer`),
+ *     asymmetric faster exits, and `pointer-events: none` while closing.
+ *  4. Origin-aware popovers (`var(--transform-origin)`), centered modals with
+ *     nested depth, and 0ms instant open/close for keyboard command palettes.
+ *  5. Hover transforms gated behind `(hover: hover) and (pointer: fine)` and
+ *     gentler opacity-only fallbacks under `prefers-reduced-motion: reduce`.
+ *
+ * Unlayered rules deliberately override shadcn's generated `tw-animate-css`
+ * keyframe classes and `transition-all` / `ease-linear` utilities without
+ * needing hand-edits to generated files.
+ */
+
+/* --------------------------------------------------------------------------
+ * 1. Floating popups: Popover, Select, DropdownMenu, ContextMenu, Menubar,
+ *    Combobox, HoverCard — origin-aware, interruptible, RTL/LTR side-aware.
+ * -------------------------------------------------------------------------- */
+[data-slot='popover-content'],
+[data-slot='select-content']:not([data-align-trigger='true']),
+[data-slot='dropdown-menu-content'],
+[data-slot='dropdown-menu-sub-content'],
+[data-slot='context-menu-content'],
+[data-slot='context-menu-sub-content'],
+[data-slot='menubar-content'],
+[data-slot='menubar-sub-content'],
+[data-slot='combobox-content'],
+[data-slot='hover-card-content'] {
+  animation: none;
+  transform-origin: var(--transform-origin, center);
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity var(--duration-popover) var(--ease-out),
+    transform var(--duration-popover) var(--ease-out);
+}
+
+[data-slot='select-content'][data-align-trigger='true'] {
+  animation: none;
+  transition: none;
+}
+
+:is(
+  [data-slot='popover-content'],
+  [data-slot='select-content']:not([data-align-trigger='true']),
+  [data-slot='dropdown-menu-content'],
+  [data-slot='dropdown-menu-sub-content'],
+  [data-slot='context-menu-content'],
+  [data-slot='context-menu-sub-content'],
+  [data-slot='menubar-content'],
+  [data-slot='menubar-sub-content'],
+  [data-slot='combobox-content'],
+  [data-slot='hover-card-content']
+):is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+:is(
+    [data-slot='popover-content'],
+    [data-slot='select-content']:not([data-align-trigger='true']),
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content'],
+    [data-slot='context-menu-content'],
+    [data-slot='context-menu-sub-content'],
+    [data-slot='menubar-content'],
+    [data-slot='menubar-sub-content'],
+    [data-slot='combobox-content'],
+    [data-slot='hover-card-content']
+  )[data-side='bottom']:is([data-starting-style], [data-ending-style]) {
+  transform: translate3d(0, -5px, 0) scale(0.96);
+}
+
+:is(
+    [data-slot='popover-content'],
+    [data-slot='select-content']:not([data-align-trigger='true']),
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content'],
+    [data-slot='context-menu-content'],
+    [data-slot='context-menu-sub-content'],
+    [data-slot='menubar-content'],
+    [data-slot='menubar-sub-content'],
+    [data-slot='combobox-content'],
+    [data-slot='hover-card-content']
+  )[data-side='top']:is([data-starting-style], [data-ending-style]) {
+  transform: translate3d(0, 5px, 0) scale(0.96);
+}
+
+:is(
+    [data-slot='popover-content'],
+    [data-slot='select-content']:not([data-align-trigger='true']),
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content'],
+    [data-slot='context-menu-content'],
+    [data-slot='context-menu-sub-content'],
+    [data-slot='menubar-content'],
+    [data-slot='menubar-sub-content'],
+    [data-slot='combobox-content'],
+    [data-slot='hover-card-content']
+  )[data-side='left']:is([data-starting-style], [data-ending-style]) {
+  transform: translate3d(5px, 0, 0) scale(0.96);
+}
+
+:is(
+    [data-slot='popover-content'],
+    [data-slot='select-content']:not([data-align-trigger='true']),
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content'],
+    [data-slot='context-menu-content'],
+    [data-slot='context-menu-sub-content'],
+    [data-slot='menubar-content'],
+    [data-slot='menubar-sub-content'],
+    [data-slot='combobox-content'],
+    [data-slot='hover-card-content']
+  )[data-side='right']:is([data-starting-style], [data-ending-style]) {
+  transform: translate3d(-5px, 0, 0) scale(0.96);
+}
+
+:is(
+    [data-slot='popover-content'],
+    [data-slot='select-content']:not([data-align-trigger='true']),
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content'],
+    [data-slot='context-menu-content'],
+    [data-slot='context-menu-sub-content'],
+    [data-slot='menubar-content'],
+    [data-slot='menubar-sub-content'],
+    [data-slot='combobox-content'],
+    [data-slot='hover-card-content']
+  )[data-side='inline-end']:dir(ltr):is(
+    [data-starting-style],
+    [data-ending-style]
+  ),
+:is(
+    [data-slot='popover-content'],
+    [data-slot='select-content']:not([data-align-trigger='true']),
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content'],
+    [data-slot='context-menu-content'],
+    [data-slot='context-menu-sub-content'],
+    [data-slot='menubar-content'],
+    [data-slot='menubar-sub-content'],
+    [data-slot='combobox-content'],
+    [data-slot='hover-card-content']
+  )[data-side='inline-start']:dir(rtl):is(
+    [data-starting-style],
+    [data-ending-style]
+  ) {
+  transform: translate3d(-5px, 0, 0) scale(0.96);
+}
+
+:is(
+    [data-slot='popover-content'],
+    [data-slot='select-content']:not([data-align-trigger='true']),
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content'],
+    [data-slot='context-menu-content'],
+    [data-slot='context-menu-sub-content'],
+    [data-slot='menubar-content'],
+    [data-slot='menubar-sub-content'],
+    [data-slot='combobox-content'],
+    [data-slot='hover-card-content']
+  )[data-side='inline-end']:dir(rtl):is(
+    [data-starting-style],
+    [data-ending-style]
+  ),
+:is(
+    [data-slot='popover-content'],
+    [data-slot='select-content']:not([data-align-trigger='true']),
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content'],
+    [data-slot='context-menu-content'],
+    [data-slot='context-menu-sub-content'],
+    [data-slot='menubar-content'],
+    [data-slot='menubar-sub-content'],
+    [data-slot='combobox-content'],
+    [data-slot='hover-card-content']
+  )[data-side='inline-start']:dir(ltr):is(
+    [data-starting-style],
+    [data-ending-style]
+  ) {
+  transform: translate3d(5px, 0, 0) scale(0.96);
+}
+
+/* Faster exit + non-blocking clicks while closing. */
+:is(
+  [data-slot='popover-content'],
+  [data-slot='select-content']:not([data-align-trigger='true']),
+  [data-slot='dropdown-menu-content'],
+  [data-slot='dropdown-menu-sub-content'],
+  [data-slot='context-menu-content'],
+  [data-slot='context-menu-sub-content'],
+  [data-slot='menubar-content'],
+  [data-slot='menubar-sub-content'],
+  [data-slot='combobox-content'],
+  [data-slot='hover-card-content']
+)[data-ending-style] {
+  pointer-events: none;
+  transition-duration: var(--duration-exit);
+}
+
+/* Instant switching across sibling triggers / menus. */
+:is(
+  [data-slot='popover-content'],
+  [data-slot='dropdown-menu-content'],
+  [data-slot='dropdown-menu-sub-content'],
+  [data-slot='context-menu-content'],
+  [data-slot='context-menu-sub-content'],
+  [data-slot='menubar-content'],
+  [data-slot='menubar-sub-content'],
+  [data-slot='hover-card-content']
+)[data-instant] {
+  transition-duration: 0ms;
+}
+
+/* --------------------------------------------------------------------------
+ * 2. Tooltips — crisp 125ms enter, 90ms exit, instant once one is open.
+ * -------------------------------------------------------------------------- */
+[data-slot='tooltip-content'] {
+  animation: none;
+  transform-origin: var(--transform-origin, center);
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity var(--duration-tooltip) var(--ease-out),
+    transform var(--duration-tooltip) var(--ease-out);
+}
+
+[data-slot='tooltip-content']:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  transform: scale(0.97);
+}
+
+[data-slot='tooltip-content'][data-side='top']:is(
+    [data-starting-style],
+    [data-ending-style]
+  ) {
+  transform: translate3d(0, 3px, 0) scale(0.97);
+}
+
+[data-slot='tooltip-content'][data-side='bottom']:is(
+    [data-starting-style],
+    [data-ending-style]
+  ) {
+  transform: translate3d(0, -3px, 0) scale(0.97);
+}
+
+[data-slot='tooltip-content'][data-side='left']:is(
+    [data-starting-style],
+    [data-ending-style]
+  ),
+[data-slot='tooltip-content'][data-side='inline-start']:dir(ltr):is(
+    [data-starting-style],
+    [data-ending-style]
+  ),
+[data-slot='tooltip-content'][data-side='inline-end']:dir(rtl):is(
+    [data-starting-style],
+    [data-ending-style]
+  ) {
+  transform: translate3d(3px, 0, 0) scale(0.97);
+}
+
+[data-slot='tooltip-content'][data-side='right']:is(
+    [data-starting-style],
+    [data-ending-style]
+  ),
+[data-slot='tooltip-content'][data-side='inline-end']:dir(ltr):is(
+    [data-starting-style],
+    [data-ending-style]
+  ),
+[data-slot='tooltip-content'][data-side='inline-start']:dir(rtl):is(
+    [data-starting-style],
+    [data-ending-style]
+  ) {
+  transform: translate3d(-3px, 0, 0) scale(0.97);
+}
+
+[data-slot='tooltip-content'][data-ending-style] {
+  pointer-events: none;
+  transition-duration: 90ms;
+}
+
+[data-slot='tooltip-content'][data-instant] {
+  transition-duration: 0ms;
+}
+
+/* --------------------------------------------------------------------------
+ * 3. Modals: Dialog & AlertDialog — centered, interruptible, nested depth,
+ *    and 0ms instant open/close for keyboard-triggered CommandDialog.
+ * -------------------------------------------------------------------------- */
+[data-slot='dialog-overlay'],
+[data-slot='alert-dialog-overlay'] {
+  animation: none;
+  opacity: 1;
+  transition: opacity var(--duration-modal) var(--ease-out);
+}
+
+:is([data-slot='dialog-overlay'], [data-slot='alert-dialog-overlay']):is(
+  [data-starting-style],
+  [data-ending-style]
+) {
+  opacity: 0;
+}
+
+:is(
+  [data-slot='dialog-overlay'],
+  [data-slot='alert-dialog-overlay']
+)[data-ending-style] {
+  pointer-events: none;
+  transition-duration: 150ms;
+}
+
+/* DialogContent / AlertDialogContent keep their Tailwind `translate` (-50%/-50%
+   or RTL +50%/-50%) untouched while `transform` handles scale + subtle lift. */
+[data-slot='dialog-content'],
+[data-slot='alert-dialog-content'] {
+  animation: none;
+  transform-origin: center;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity var(--duration-modal) var(--ease-out),
+    transform var(--duration-modal) var(--ease-out);
+}
+
+:is([data-slot='dialog-content'], [data-slot='alert-dialog-content']):is(
+  [data-starting-style],
+  [data-ending-style]
+) {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0) scale(0.96);
+}
+
+:is(
+  [data-slot='dialog-content'],
+  [data-slot='alert-dialog-content']
+)[data-ending-style] {
+  pointer-events: none;
+  transition-duration: 150ms;
+}
+
+/* Stacked modals gently recede to communicate depth (e.g. Confirm inside FormDialog). */
+[data-slot='dialog-content'][data-nested-dialog-open],
+[data-slot='alert-dialog-content'][data-nested-dialog-open] {
+  opacity: 0.92;
+  transform: translate3d(0, calc(-8px * var(--nested-dialogs, 1)), 0)
+    scale(calc(1 - 0.04 * var(--nested-dialogs, 1)));
+}
+
+/* Keyboard-initiated Command Palette (⌘K): zero delay, Raycast-instant. */
+[data-slot='dialog-content']:has([data-slot='command']),
+[data-slot='dialog-overlay']:has(
+  ~ [data-slot='dialog-content'] [data-slot='command']
+) {
+  transition-duration: 0ms;
+}
+
+/* --------------------------------------------------------------------------
+ * 4. Sheets (including Mobile Sidebar) — full-edge iOS sheet slide.
+ * -------------------------------------------------------------------------- */
+[data-slot='sheet-overlay'] {
+  opacity: 1;
+  transition: opacity var(--duration-sheet) var(--ease-drawer);
+}
+
+[data-slot='sheet-overlay']:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}
+
+[data-slot='sheet-overlay'][data-ending-style] {
+  pointer-events: none;
+  transition-duration: var(--duration-sheet-exit);
+}
+
+[data-slot='sheet-content'] {
+  opacity: 1;
+  translate: none;
+  transform: translate3d(0, 0, 0);
+  transition: transform var(--duration-sheet) var(--ease-drawer);
+}
+
+[data-slot='sheet-content']:is([data-starting-style], [data-ending-style]) {
+  opacity: 1;
+  translate: none;
+}
+
+[data-slot='sheet-content'][data-side='left']:is(
+    [data-starting-style],
+    [data-ending-style]
+  ) {
+  transform: translate3d(-100%, 0, 0);
+}
+
+[data-slot='sheet-content'][data-side='right']:is(
+    [data-starting-style],
+    [data-ending-style]
+  ) {
+  transform: translate3d(100%, 0, 0);
+}
+
+[data-slot='sheet-content'][data-side='top']:is(
+    [data-starting-style],
+    [data-ending-style]
+  ) {
+  transform: translate3d(0, -100%, 0);
+}
+
+[data-slot='sheet-content'][data-side='bottom']:is(
+    [data-starting-style],
+    [data-ending-style]
+  ) {
+  transform: translate3d(0, 100%, 0);
+}
+
+[data-slot='sheet-content'][data-ending-style] {
+  pointer-events: none;
+  transition-duration: var(--duration-sheet-exit);
+}
+
+/* --------------------------------------------------------------------------
+ * 5. Mobile Drawers — iOS swipe physics, GPU transform-only, frame-0 fallbacks.
+ * -------------------------------------------------------------------------- */
+[data-slot='drawer-overlay'] {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  transition: opacity var(--duration-drawer) var(--ease-drawer);
+}
+
+[data-slot='drawer-overlay'][data-ending-style] {
+  pointer-events: none;
+  transition-duration: calc(
+    var(--drawer-swipe-strength, 1) * var(--duration-drawer-exit)
+  );
+}
+
+[data-slot='drawer-overlay'][data-swiping] {
+  transition-duration: 0ms;
+}
+
+[data-slot='drawer-popup'] {
+  --drawer-swipe-movement-x: 0px;
+  --drawer-swipe-movement-y: 0px;
+  --drawer-snap-point-offset: 0px;
+  --drawer-swipe-progress: 0;
+  --nested-drawers: 0;
+  backface-visibility: hidden;
+  will-change: transform;
+  --tw-shadow: var(--shadow-overlay);
+  box-shadow: var(--shadow-overlay);
+  transition: transform var(--duration-drawer) var(--ease-drawer);
+}
+
+[data-slot='drawer-popup'][data-ending-style] {
+  pointer-events: none;
+  transition-duration: calc(
+    var(--drawer-swipe-strength, 1) * var(--duration-drawer-exit)
+  );
+}
+
+[data-slot='drawer-popup'][data-swiping] {
+  transition: none;
+}
+
+/* --------------------------------------------------------------------------
+ * 6. Accordion & Collapsible — interruptible height + opacity on Base UI vars.
+ * -------------------------------------------------------------------------- */
+[data-slot='accordion-content'] {
+  animation: none;
+  height: var(--accordion-panel-height);
+  opacity: 1;
+  overflow: hidden;
+  transition:
+    height 220ms var(--ease-out),
+    opacity 180ms var(--ease-out);
+}
+
+[data-slot='accordion-content']:is([data-starting-style], [data-ending-style]) {
+  height: 0;
+  opacity: 0;
+}
+
+[data-slot='accordion-content'] > div {
+  height: auto;
+}
+
+[data-slot='collapsible-content'] {
+  height: var(--collapsible-panel-height);
+  opacity: 1;
+  overflow: hidden;
+  transition:
+    height 220ms var(--ease-out),
+    opacity 180ms var(--ease-out);
+}
+
+[data-slot='collapsible-content']:is(
+  [data-starting-style],
+  [data-ending-style]
+) {
+  height: 0;
+  opacity: 0;
+}
+
+/* --------------------------------------------------------------------------
+ * 7. Tabs — GPU-driven sliding indicator (capsule pill & primary underline).
+ *    Progressively takes over from TabsTrigger's static active styles once
+ *    Base UI measures the active tab (`:not([hidden])`).
+ * -------------------------------------------------------------------------- */
+[data-slot='tabs-list'] {
+  position: relative;
+}
+
+[data-slot='tabs-list']:has(> [data-slot='tabs-indicator']:not([hidden]))
+  > [data-slot='tabs-trigger'][data-active] {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+[data-slot='tabs-list']:has(> [data-slot='tabs-indicator']:not([hidden]))
+  > [data-slot='tabs-trigger']::after {
+  opacity: 0;
+}
+
+[data-slot='tabs-indicator'] {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    transform 220ms var(--ease-out),
+    width 220ms var(--ease-out),
+    height 220ms var(--ease-out);
+}
+
+[data-slot='tabs-list'][data-variant='default'] > [data-slot='tabs-indicator'] {
+  top: 0;
+  left: 0;
+  width: var(--active-tab-width);
+  height: var(--active-tab-height);
+  transform: translate3d(var(--active-tab-left), var(--active-tab-top), 0);
+  border-radius: var(--radius-md);
+  background-color: var(--card);
+  box-shadow: var(--shadow-field);
+}
+
+.dark
+  [data-slot='tabs-list'][data-variant='default']
+  > [data-slot='tabs-indicator'] {
+  background-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+[data-slot='tabs'][data-orientation='horizontal']
+  [data-slot='tabs-list'][data-variant='line']
+  > [data-slot='tabs-indicator'] {
+  bottom: 0;
+  left: 0;
+  width: var(--active-tab-width);
+  height: 2px;
+  transform: translate3d(var(--active-tab-left), 0, 0);
+  border-radius: 9999px;
+  background-color: var(--primary);
+}
+
+[data-slot='tabs'][data-orientation='vertical']
+  [data-slot='tabs-list'][data-variant='line']
+  > [data-slot='tabs-indicator'] {
+  top: 0;
+  inset-inline-end: 0;
+  width: 2px;
+  height: var(--active-tab-height);
+  transform: translate3d(0, var(--active-tab-top), 0);
+  border-radius: 9999px;
+  background-color: var(--primary);
+}
+
+/* --------------------------------------------------------------------------
+ * 8. Tactile controls & eliminating `transition-all` / `ease-linear`.
+ * -------------------------------------------------------------------------- */
+
+/* Sidebar desktop collapse/expand: replace mechanical ease-linear. */
+[data-slot='sidebar-gap'] {
+  transition: width 240ms var(--ease-drawer);
+}
+
+[data-slot='sidebar-container'] {
+  transition:
+    left 240ms var(--ease-drawer),
+    right 240ms var(--ease-drawer),
+    width 240ms var(--ease-drawer);
+}
+
+[data-slot='sidebar-rail'] {
+  transition:
+    background-color 150ms var(--ease-out),
+    opacity 150ms var(--ease-out);
+}
+
+[data-slot='sidebar-menu-button'] {
+  transition:
+    color 140ms var(--ease-out),
+    background-color 140ms var(--ease-out),
+    scale var(--duration-press) var(--ease-out);
+}
+
+[data-slot='sidebar-menu-button']:active:not(:disabled):not(
+    [aria-disabled='true']
+  ) {
+  scale: 0.985;
+}
+
+/* Tactile press physics across buttons, toggles, pagination, checkboxes, radios. */
+[data-slot='toggle'] {
+  transition:
+    color var(--duration-press) var(--ease-out),
+    background-color var(--duration-press) var(--ease-out),
+    border-color var(--duration-press) var(--ease-out),
+    box-shadow var(--duration-press) var(--ease-out),
+    scale var(--duration-press) var(--ease-out);
+}
+
+[data-slot='checkbox'],
+[data-slot='radio-group-item'] {
+  transition:
+    background-color var(--duration-press) var(--ease-out),
+    border-color var(--duration-press) var(--ease-out),
+    box-shadow var(--duration-press) var(--ease-out),
+    scale var(--duration-press) var(--ease-out);
+}
+
+[data-slot='checkbox-indicator'],
+[data-slot='radio-group-indicator'] {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    transform 160ms var(--ease-spring),
+    opacity 110ms var(--ease-out);
+}
+
+:is([data-slot='checkbox-indicator'], [data-slot='radio-group-indicator']):is(
+  [data-starting-style],
+  [data-ending-style]
+) {
+  opacity: 0;
+  transform: scale(0.55);
+}
+
+/* Switch: explicit track properties + smooth thumb glide AND press stretch. */
+[data-slot='switch'] {
+  transition:
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
+}
+
+[data-slot='switch-thumb'] {
+  transition:
+    transform 200ms var(--ease-spring),
+    scale 140ms var(--ease-out);
+}
+
+[data-slot='switch']:active:not(:disabled):not([data-disabled])
+  [data-slot='switch-thumb'] {
+  scale: 1.08 0.94;
+}
+
+/* Slider thumb: tactile press on all devices, hover zoom only on fine pointers. */
+[data-slot='slider-thumb'] {
+  transition:
+    scale 160ms var(--ease-spring),
+    box-shadow 160ms var(--ease-out);
+}
+
+[data-slot='slider-thumb']:active:not(:disabled):not([data-disabled]) {
+  scale: 1.1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-slot='slider-thumb']:hover:not(:disabled):not([data-disabled]) {
+    scale: 1.1;
+  }
+}
+
+/* Eliminate `transition-all` on badges, tabs triggers, accordion triggers,
+   input-otp slots, progress indicator, and navigation-menu controls. */
+[data-slot='badge'] {
+  transition:
+    color 150ms var(--ease-out),
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out);
+}
+
+[data-slot='tabs-trigger'] {
+  z-index: 1;
+  transition:
+    color 150ms var(--ease-out),
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out);
+}
+
+[data-slot='accordion-trigger'] {
+  transition:
+    color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out);
+}
+
+[data-slot='input-otp-slot'] {
+  transition:
+    border-color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out),
+    background-color 150ms var(--ease-out);
+}
+
+[data-slot='progress-indicator'] {
+  transition:
+    width 300ms var(--ease-out),
+    transform 300ms var(--ease-out);
+}
+
+[data-slot='navigation-menu-trigger'],
+[data-slot='navigation-menu-link'] {
+  transition:
+    color 150ms var(--ease-out),
+    background-color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out);
+}
+
+[data-slot='navigation-menu-trigger'] > svg {
+  transition: transform 180ms var(--ease-out);
+}
+
+/* Faster spin improves perceived load speed without changing real latency. */
+[data-slot='spinner'] {
+  animation-duration: 700ms;
+}
+
+/* --------------------------------------------------------------------------
+ * 9. Subtle `@starting-style` entrances for dynamic inline feedback.
+ * -------------------------------------------------------------------------- */
+[data-slot='field-error'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+[data-slot='file-dropzone'] [data-slot='item'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.98);
+  }
+}
+
+@layer components {
+  :where(
+      [data-slot='button']:not([aria-haspopup]),
+      [data-slot='toggle'],
+      [data-slot='pagination-link']
+    ):active:not(:disabled):not([aria-disabled='true']) {
+    scale: var(--ui-press-scale);
+  }
+
+  :where([data-slot='checkbox'], [data-slot='radio-group-item']):active:not(
+      :disabled
+    ):not([aria-disabled='true']):not([data-disabled]) {
+    scale: 0.93;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * 10. Reduced motion — gentler opacity-only transitions, zero movement.
+ * -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    [data-slot='popover-content'],
+    [data-slot='select-content'],
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content'],
+    [data-slot='context-menu-content'],
+    [data-slot='context-menu-sub-content'],
+    [data-slot='menubar-content'],
+    [data-slot='menubar-sub-content'],
+    [data-slot='combobox-content'],
+    [data-slot='hover-card-content'],
+    [data-slot='tooltip-content'],
+    [data-slot='dialog-content'],
+    [data-slot='alert-dialog-content']
+  ) {
+    transition: opacity 140ms ease;
+  }
+
+  :is(
+    [data-slot='popover-content'],
+    [data-slot='select-content'],
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content'],
+    [data-slot='context-menu-content'],
+    [data-slot='context-menu-sub-content'],
+    [data-slot='menubar-content'],
+    [data-slot='menubar-sub-content'],
+    [data-slot='combobox-content'],
+    [data-slot='hover-card-content'],
+    [data-slot='tooltip-content'],
+    [data-slot='dialog-content'],
+    [data-slot='alert-dialog-content']
+  ):is([data-starting-style], [data-ending-style]) {
+    transform: none;
+  }
+
+  [data-slot='dialog-content'][data-nested-dialog-open],
+  [data-slot='alert-dialog-content'][data-nested-dialog-open] {
+    transform: none;
+  }
+
+  [data-slot='sheet-content'] {
+    transition: opacity 150ms ease;
+  }
+
+  [data-slot='sheet-content']:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    transform: none;
+  }
+
+  [data-slot='drawer-overlay'],
+  [data-slot='drawer-popup'] {
+    transition-duration: 0.01ms;
+  }
+
+  [data-slot='accordion-content'],
+  [data-slot='collapsible-content'] {
+    transition: opacity 140ms ease;
+  }
+
+  [data-slot='tabs-indicator'],
+  [data-slot='sidebar-gap'],
+  [data-slot='sidebar-container'],
+  [data-slot='progress-indicator'],
+  [data-slot='switch-thumb'],
+  [data-slot='slider-thumb'],
+  [data-slot='checkbox-indicator'],
+  [data-slot='radio-group-indicator'] {
+    transition-duration: 0.01ms;
+  }
+
+  [data-slot='field-error'],
+  [data-slot='file-dropzone'] [data-slot='item'] {
+    transition: opacity 140ms ease;
+
+    @starting-style {
+      transform: none;
+    }
+  }
+
+  [data-slot='button']:not([aria-haspopup]):active,
+  [data-slot='toggle']:active,
+  [data-slot='pagination-link']:active,
+  [data-slot='checkbox']:active,
+  [data-slot='radio-group-item']:active,
+  [data-slot='sidebar-menu-button']:active,
+  [data-slot='switch']:active [data-slot='switch-thumb'],
+  [data-slot='slider-thumb'],
+  [data-slot='slider-thumb']:is(:hover, :active) {
+    scale: none;
+  }
+}

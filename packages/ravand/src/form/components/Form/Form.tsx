@@ -1,9 +1,15 @@
-import { type ReactNode, useId } from 'react'
+import { type ReactNode, useId, useRef } from 'react'
 
 import { Alert, AlertDescription } from '@bonyad/ui/alert'
 import { type AnyFormApi, useStore } from '@tanstack/react-form'
+import { useHotkey } from '@tanstack/react-hotkeys'
 
-import { markErrorHandled, useErrors } from '../../../app'
+import {
+  markErrorHandled,
+  ravandHotkeys,
+  useErrors,
+  useRavandStrings,
+} from '../../../app'
 import { formContext, useFormContext } from '../../formContext'
 import { FormElementIdContext } from './formElementId'
 
@@ -20,7 +26,9 @@ export interface FormProps {
  * - provides the form to `form.SubmitButton` and other form components;
  * - submits through TanStack Form;
  * - maps an error thrown from `onSubmit` through the app's errors adapter: field errors go onto
- *   their fields (and clear when the user fixes them); anything else becomes an alert at the top.
+ *   their fields (and clear when the user fixes them); anything else becomes an alert at the top;
+ * - submits on `Mod+S` or `Mod+Enter` (`ravandHotkeys.submitForm`) while focus is inside it, even
+ *   in a text field, so two forms on one page never both submit.
  *
  * @example
  * <Form form={form}>
@@ -32,7 +40,14 @@ export interface FormProps {
  */
 export function Form({ form, children, className }: FormProps) {
   const errors = useErrors()
+  const t = useRavandStrings()
   const id = useId()
+  const ref = useRef<HTMLFormElement>(null)
+  // requestSubmit, like the submit button: the same `onSubmit` path.
+  useHotkey(ravandHotkeys.submitForm, () => ref.current?.requestSubmit(), {
+    target: ref,
+    meta: { name: t.submitForm, group: t.shortcutsForm },
+  })
   const submit = async () => {
     try {
       await form.handleSubmit()
@@ -53,6 +68,7 @@ export function Form({ form, children, className }: FormProps) {
     <formContext.Provider value={form}>
       <FormElementIdContext value={id}>
         <form
+          ref={ref}
           id={id}
           noValidate
           className={className}

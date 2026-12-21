@@ -1,0 +1,55 @@
+import { mutationOptions, queryOptions } from '@tanstack/react-query'
+
+import { request, toSearchParams } from '@/modules/API/client'
+import { getLocale } from '@/modules/Panel/i18n'
+
+import { productMessages } from './messages'
+import type { ProductsSearch } from './schemas'
+import type { Product } from './types'
+
+type ProductInput = Omit<Product, 'id' | 'lowStockThreshold' | 'updatedAt'>
+
+export const productsKeys = {
+  all: ['products'] as const,
+  list: (search: ProductsSearch) => ['products', 'list', search] as const,
+}
+
+export const productsQuery = (search: ProductsSearch) =>
+  queryOptions({
+    queryKey: productsKeys.list(search),
+    queryFn: ({ signal }) =>
+      request<{ items: Product[]; total: number }>(
+        `/api/products?${toSearchParams({
+          page: search.page,
+          size: search.pageSize,
+          sort: search.sort,
+          q: search.q,
+          category: search.category?.join(','),
+          status: search.status?.join(','),
+          featured: search.featured,
+        })}`,
+        { signal },
+      ),
+  })
+
+export const saveProduct = (id?: string) =>
+  mutationOptions({
+    mutationFn: (json: ProductInput) =>
+      id
+        ? request<Product>(`/api/products/${id}`, { method: 'PUT', json })
+        : request<Product>('/api/products', { method: 'POST', json }),
+    meta: {
+      successMessage: productMessages[getLocale()][id ? 'updated' : 'created'],
+      invalidates: [productsKeys.all],
+    },
+  })
+
+export const removeProduct = () =>
+  mutationOptions({
+    mutationFn: (id: string) =>
+      request<void>(`/api/products/${id}`, { method: 'DELETE' }),
+    meta: {
+      successMessage: productMessages[getLocale()].removed,
+      invalidates: [productsKeys.all],
+    },
+  })

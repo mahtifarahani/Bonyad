@@ -30,6 +30,7 @@ export function FilterChips({ search, custom = false }: FilterChipsProps) {
       {chips.map((chip) => (
         <Button
           key={chip.id}
+          data-filter-chip=""
           variant="secondary"
           size="sm"
           className="h-7 max-w-full rounded-full ps-3 pe-2 text-xs font-normal"

@@ -10,6 +10,7 @@ export {
   createModal,
   hideModal,
   modalDialogProps,
+  ModalHotkeysScope,
   showModal,
   useModal,
 } from './modal/modal'

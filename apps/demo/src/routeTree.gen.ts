@@ -11,12 +11,20 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as app_layoutRouteImport } from './routes/(app)/__layout'
+import { Route as appCustomers_layoutRouteImport } from './routes/(app)/customers/__layout'
 import { Route as appOrders_layoutRouteImport } from './routes/(app)/orders/__layout'
+import { Route as appCustomersIndexRouteImport } from './routes/(app)/customers/index'
+import { Route as appCustomersId_layoutRouteImport } from './routes/(app)/customers/$id/__layout'
+import { Route as appDashboardIndexRouteImport } from './routes/(app)/dashboard/index'
 import { Route as appLogsIndexRouteImport } from './routes/(app)/logs/index'
 import { Route as appOrdersIndexRouteImport } from './routes/(app)/orders/index'
 import { Route as appOrdersId_layoutRouteImport } from './routes/(app)/orders/$id/__layout'
 import { Route as appOrdersNewRouteImport } from './routes/(app)/orders/new'
+import { Route as appProductsIndexRouteImport } from './routes/(app)/products/index'
 import { Route as appReportsIndexRouteImport } from './routes/(app)/reports/index'
+import { Route as appSettingsIndexRouteImport } from './routes/(app)/settings/index'
+import { Route as appCustomersIdIndexRouteImport } from './routes/(app)/customers/$id/index'
+import { Route as appCustomersIdOrdersRouteImport } from './routes/(app)/customers/$id/orders'
 import { Route as appOrdersIdIndexRouteImport } from './routes/(app)/orders/$id/index'
 import { Route as appOrdersIdEditRouteImport } from './routes/(app)/orders/$id/edit'
 import { Route as appOrdersIdItemsRouteImport } from './routes/(app)/orders/$id/items'
@@ -30,9 +38,29 @@ const app_layoutRoute = app_layoutRouteImport.update({
   id: '/(app)',
   getParentRoute: () => rootRouteImport,
 } as any)
+const appCustomers_layoutRoute = appCustomers_layoutRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => app_layoutRoute,
+} as any)
 const appOrders_layoutRoute = appOrders_layoutRouteImport.update({
   id: '/orders',
   path: '/orders',
+  getParentRoute: () => app_layoutRoute,
+} as any)
+const appCustomersIndexRoute = appCustomersIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => appCustomers_layoutRoute,
+} as any)
+const appCustomersId_layoutRoute = appCustomersId_layoutRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => appCustomers_layoutRoute,
+} as any)
+const appDashboardIndexRoute = appDashboardIndexRouteImport.update({
+  id: '/dashboard/',
+  path: '/dashboard/',
   getParentRoute: () => app_layoutRoute,
 } as any)
 const appLogsIndexRoute = appLogsIndexRouteImport.update({
@@ -55,10 +83,30 @@ const appOrdersNewRoute = appOrdersNewRouteImport.update({
   path: '/new',
   getParentRoute: () => appOrders_layoutRoute,
 } as any)
+const appProductsIndexRoute = appProductsIndexRouteImport.update({
+  id: '/products/',
+  path: '/products/',
+  getParentRoute: () => app_layoutRoute,
+} as any)
 const appReportsIndexRoute = appReportsIndexRouteImport.update({
   id: '/reports/',
   path: '/reports/',
   getParentRoute: () => app_layoutRoute,
+} as any)
+const appSettingsIndexRoute = appSettingsIndexRouteImport.update({
+  id: '/settings/',
+  path: '/settings/',
+  getParentRoute: () => app_layoutRoute,
+} as any)
+const appCustomersIdIndexRoute = appCustomersIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => appCustomersId_layoutRoute,
+} as any)
+const appCustomersIdOrdersRoute = appCustomersIdOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => appCustomersId_layoutRoute,
 } as any)
 const appOrdersIdIndexRoute = appOrdersIdIndexRouteImport.update({
   id: '/',
@@ -78,75 +126,119 @@ const appOrdersIdItemsRoute = appOrdersIdItemsRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/customers': typeof appCustomers_layoutRouteWithChildren
   '/orders': typeof appOrders_layoutRouteWithChildren
+  '/customers/$id': typeof appCustomersId_layoutRouteWithChildren
   '/orders/$id': typeof appOrdersId_layoutRouteWithChildren
   '/orders/new': typeof appOrdersNewRoute
+  '/customers/': typeof appCustomersIndexRoute
+  '/dashboard/': typeof appDashboardIndexRoute
   '/logs/': typeof appLogsIndexRoute
   '/orders/': typeof appOrdersIndexRoute
+  '/products/': typeof appProductsIndexRoute
   '/reports/': typeof appReportsIndexRoute
+  '/settings/': typeof appSettingsIndexRoute
+  '/customers/$id/orders': typeof appCustomersIdOrdersRoute
   '/orders/$id/edit': typeof appOrdersIdEditRoute
   '/orders/$id/items': typeof appOrdersIdItemsRoute
+  '/customers/$id/': typeof appCustomersIdIndexRoute
   '/orders/$id/': typeof appOrdersIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/orders/new': typeof appOrdersNewRoute
+  '/customers': typeof appCustomersIndexRoute
+  '/dashboard': typeof appDashboardIndexRoute
   '/logs': typeof appLogsIndexRoute
   '/orders': typeof appOrdersIndexRoute
+  '/products': typeof appProductsIndexRoute
   '/reports': typeof appReportsIndexRoute
+  '/settings': typeof appSettingsIndexRoute
+  '/customers/$id/orders': typeof appCustomersIdOrdersRoute
   '/orders/$id/edit': typeof appOrdersIdEditRoute
   '/orders/$id/items': typeof appOrdersIdItemsRoute
+  '/customers/$id': typeof appCustomersIdIndexRoute
   '/orders/$id': typeof appOrdersIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/(app)': typeof app_layoutRouteWithChildren
+  '/(app)/customers': typeof appCustomers_layoutRouteWithChildren
   '/(app)/orders': typeof appOrders_layoutRouteWithChildren
+  '/(app)/customers/$id': typeof appCustomersId_layoutRouteWithChildren
   '/(app)/orders/$id': typeof appOrdersId_layoutRouteWithChildren
   '/(app)/orders/new': typeof appOrdersNewRoute
+  '/(app)/customers/': typeof appCustomersIndexRoute
+  '/(app)/dashboard/': typeof appDashboardIndexRoute
   '/(app)/logs/': typeof appLogsIndexRoute
   '/(app)/orders/': typeof appOrdersIndexRoute
+  '/(app)/products/': typeof appProductsIndexRoute
   '/(app)/reports/': typeof appReportsIndexRoute
+  '/(app)/settings/': typeof appSettingsIndexRoute
+  '/(app)/customers/$id/orders': typeof appCustomersIdOrdersRoute
   '/(app)/orders/$id/edit': typeof appOrdersIdEditRoute
   '/(app)/orders/$id/items': typeof appOrdersIdItemsRoute
+  '/(app)/customers/$id/': typeof appCustomersIdIndexRoute
   '/(app)/orders/$id/': typeof appOrdersIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/customers'
     | '/orders'
+    | '/customers/$id'
     | '/orders/$id'
     | '/orders/new'
+    | '/customers/'
+    | '/dashboard/'
     | '/logs/'
     | '/orders/'
+    | '/products/'
     | '/reports/'
+    | '/settings/'
+    | '/customers/$id/orders'
     | '/orders/$id/edit'
     | '/orders/$id/items'
+    | '/customers/$id/'
     | '/orders/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/orders/new'
+    | '/customers'
+    | '/dashboard'
     | '/logs'
     | '/orders'
+    | '/products'
     | '/reports'
+    | '/settings'
+    | '/customers/$id/orders'
     | '/orders/$id/edit'
     | '/orders/$id/items'
+    | '/customers/$id'
     | '/orders/$id'
   id:
     | '__root__'
     | '/'
     | '/(app)'
+    | '/(app)/customers'
     | '/(app)/orders'
+    | '/(app)/customers/$id'
     | '/(app)/orders/$id'
     | '/(app)/orders/new'
+    | '/(app)/customers/'
+    | '/(app)/dashboard/'
     | '/(app)/logs/'
     | '/(app)/orders/'
+    | '/(app)/products/'
     | '/(app)/reports/'
+    | '/(app)/settings/'
+    | '/(app)/customers/$id/orders'
     | '/(app)/orders/$id/edit'
     | '/(app)/orders/$id/items'
+    | '/(app)/customers/$id/'
     | '/(app)/orders/$id/'
   fileRoutesById: FileRoutesById
 }
@@ -171,11 +263,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof app_layoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/(app)/customers': {
+      id: '/(app)/customers'
+      path: '/customers'
+      fullPath: '/customers'
+      preLoaderRoute: typeof appCustomers_layoutRouteImport
+      parentRoute: typeof app_layoutRoute
+    }
     '/(app)/orders': {
       id: '/(app)/orders'
       path: '/orders'
       fullPath: '/orders'
       preLoaderRoute: typeof appOrders_layoutRouteImport
+      parentRoute: typeof app_layoutRoute
+    }
+    '/(app)/customers/': {
+      id: '/(app)/customers/'
+      path: '/'
+      fullPath: '/customers/'
+      preLoaderRoute: typeof appCustomersIndexRouteImport
+      parentRoute: typeof appCustomers_layoutRoute
+    }
+    '/(app)/customers/$id': {
+      id: '/(app)/customers/$id'
+      path: '/$id'
+      fullPath: '/customers/$id'
+      preLoaderRoute: typeof appCustomersId_layoutRouteImport
+      parentRoute: typeof appCustomers_layoutRoute
+    }
+    '/(app)/dashboard/': {
+      id: '/(app)/dashboard/'
+      path: '/dashboard'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof appDashboardIndexRouteImport
       parentRoute: typeof app_layoutRoute
     }
     '/(app)/logs/': {
@@ -206,12 +326,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appOrdersNewRouteImport
       parentRoute: typeof appOrders_layoutRoute
     }
+    '/(app)/products/': {
+      id: '/(app)/products/'
+      path: '/products'
+      fullPath: '/products/'
+      preLoaderRoute: typeof appProductsIndexRouteImport
+      parentRoute: typeof app_layoutRoute
+    }
     '/(app)/reports/': {
       id: '/(app)/reports/'
       path: '/reports'
       fullPath: '/reports/'
       preLoaderRoute: typeof appReportsIndexRouteImport
       parentRoute: typeof app_layoutRoute
+    }
+    '/(app)/settings/': {
+      id: '/(app)/settings/'
+      path: '/settings'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof appSettingsIndexRouteImport
+      parentRoute: typeof app_layoutRoute
+    }
+    '/(app)/customers/$id/': {
+      id: '/(app)/customers/$id/'
+      path: '/'
+      fullPath: '/customers/$id/'
+      preLoaderRoute: typeof appCustomersIdIndexRouteImport
+      parentRoute: typeof appCustomersId_layoutRoute
+    }
+    '/(app)/customers/$id/orders': {
+      id: '/(app)/customers/$id/orders'
+      path: '/orders'
+      fullPath: '/customers/$id/orders'
+      preLoaderRoute: typeof appCustomersIdOrdersRouteImport
+      parentRoute: typeof appCustomersId_layoutRoute
     }
     '/(app)/orders/$id/': {
       id: '/(app)/orders/$id/'
@@ -236,6 +384,34 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface appCustomersId_layoutRouteChildren {
+  appCustomersIdOrdersRoute: typeof appCustomersIdOrdersRoute
+  appCustomersIdIndexRoute: typeof appCustomersIdIndexRoute
+}
+
+const appCustomersId_layoutRouteChildren: appCustomersId_layoutRouteChildren = {
+  appCustomersIdOrdersRoute: appCustomersIdOrdersRoute,
+  appCustomersIdIndexRoute: appCustomersIdIndexRoute,
+}
+
+const appCustomersId_layoutRouteWithChildren =
+  appCustomersId_layoutRoute._addFileChildren(
+    appCustomersId_layoutRouteChildren,
+  )
+
+interface appCustomers_layoutRouteChildren {
+  appCustomersId_layoutRoute: typeof appCustomersId_layoutRouteWithChildren
+  appCustomersIndexRoute: typeof appCustomersIndexRoute
+}
+
+const appCustomers_layoutRouteChildren: appCustomers_layoutRouteChildren = {
+  appCustomersId_layoutRoute: appCustomersId_layoutRouteWithChildren,
+  appCustomersIndexRoute: appCustomersIndexRoute,
+}
+
+const appCustomers_layoutRouteWithChildren =
+  appCustomers_layoutRoute._addFileChildren(appCustomers_layoutRouteChildren)
 
 interface appOrdersId_layoutRouteChildren {
   appOrdersIdEditRoute: typeof appOrdersIdEditRoute
@@ -268,15 +444,23 @@ const appOrders_layoutRouteWithChildren =
   appOrders_layoutRoute._addFileChildren(appOrders_layoutRouteChildren)
 
 interface app_layoutRouteChildren {
+  appCustomers_layoutRoute: typeof appCustomers_layoutRouteWithChildren
   appOrders_layoutRoute: typeof appOrders_layoutRouteWithChildren
+  appDashboardIndexRoute: typeof appDashboardIndexRoute
   appLogsIndexRoute: typeof appLogsIndexRoute
+  appProductsIndexRoute: typeof appProductsIndexRoute
   appReportsIndexRoute: typeof appReportsIndexRoute
+  appSettingsIndexRoute: typeof appSettingsIndexRoute
 }
 
 const app_layoutRouteChildren: app_layoutRouteChildren = {
+  appCustomers_layoutRoute: appCustomers_layoutRouteWithChildren,
   appOrders_layoutRoute: appOrders_layoutRouteWithChildren,
+  appDashboardIndexRoute: appDashboardIndexRoute,
   appLogsIndexRoute: appLogsIndexRoute,
+  appProductsIndexRoute: appProductsIndexRoute,
   appReportsIndexRoute: appReportsIndexRoute,
+  appSettingsIndexRoute: appSettingsIndexRoute,
 }
 
 const app_layoutRouteWithChildren = app_layoutRoute._addFileChildren(

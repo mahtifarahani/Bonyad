@@ -12,6 +12,8 @@ export {
   markErrorHandled,
   useErrors,
 } from './errors'
+export { HotkeyKbd, type HotkeyKbdProps } from './HotkeyKbd/HotkeyKbd'
+export { outsideOverlay, ravandHotkeys } from './hotkeys'
 export {
   RavandProvider,
   type RavandProviderProps,
@@ -25,6 +27,7 @@ export {
 } from './strings'
 export { ThemeToggle, type ThemeToggleProps } from './ThemeToggle/ThemeToggle'
 export { useRavandStrings } from './useRavandStrings/useRavandStrings'
+export { type Shortcut, useShortcuts } from './useShortcuts/useShortcuts'
 export {
   type RavandTheme,
   type ThemeConfig,

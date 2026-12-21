@@ -128,7 +128,7 @@ function DateRangePicker({
             data-empty={!label || undefined}
             data-active={label ? '' : undefined}
             className={cn(
-              'justify-start px-2.5 font-normal data-empty:text-muted-foreground',
+              'justify-start border-input bg-(--field-surface) px-2.5 font-normal hover:bg-(--field-surface) data-empty:text-muted-foreground dark:hover:bg-(--field-surface)',
               className,
             )}
             {...props}

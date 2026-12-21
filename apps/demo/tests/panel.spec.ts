@@ -258,3 +258,210 @@ test.describe('mobile card mode and filter drawer', () => {
     await expect(cards.filter({ hasText: 'هشدار' })).toHaveCount(0)
   })
 })
+
+test.describe('bilingual demo, dashboard, CRM, products, settings & roles', () => {
+  test('dashboard renders charts & KPIs and switches live between Persian RTL and English LTR', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await expect(page).toHaveURL(/\/dashboard$/)
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fa')
+    await expect(page.getByRole('heading', { name: 'داشبورد' })).toBeVisible()
+    await expect(page.locator('[data-slot="chart"]')).toHaveCount(2)
+    await expectNoAxeViolations(page)
+
+    // Switch live to English (LTR)
+    await page.getByRole('button', { name: 'English' }).click()
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: 'Orders', exact: true }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: 'Customers', exact: true }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: 'Products', exact: true }),
+    ).toBeVisible()
+    await expectNoAxeViolations(page)
+
+    // Navigate to Orders in English and verify translated headers, filters and tabs
+    await page.getByRole('link', { name: 'Orders', exact: true }).click()
+    await expect(page).toHaveURL(/\/orders$/)
+    await expect(page.getByRole('heading', { name: 'Orders' })).toBeVisible()
+    await expect(page.getByRole('searchbox', { name: 'Search' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Status' })).toBeVisible()
+    await expectNoAxeViolations(page)
+
+    // Switch back to Persian (RTL)
+    await page.getByRole('button', { name: 'فارسی' }).click()
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+    await expect(page.getByRole('heading', { name: 'سفارش‌ها' })).toBeVisible()
+  })
+
+  test('customers CRM: table, filters, modal and tabbed detail pass axe', async ({
+    page,
+  }) => {
+    await page.goto('/customers')
+    await expect(page.getByRole('heading', { name: 'مشتریان' })).toBeVisible()
+    await expect(bodyRows(page)).toHaveCount(10)
+    await expectNoAxeViolations(page)
+
+    await page.goto('/customers/1')
+    await expect(page.getByRole('tab', { name: 'نمای کلی' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    await expectNoAxeViolations(page)
+    await page.getByRole('tab', { name: 'سفارش‌ها' }).click()
+    await expect(page).toHaveURL(/\/customers\/1\/orders$/)
+    await expect(page.locator('[data-slot="data-table"]')).toBeVisible()
+    await expectNoAxeViolations(page)
+  })
+
+  test('products catalog: table/grid view toggle and add dialog pass axe', async ({
+    page,
+  }) => {
+    await page.goto('/products')
+    await expect(page.getByRole('heading', { name: 'محصولات' })).toBeVisible()
+    await expect(bodyRows(page)).toHaveCount(12)
+    await expectNoAxeViolations(page)
+
+    // Switch to grid view
+    await page.getByRole('button', { name: 'نمای شبکه' }).click()
+    await expect(page.locator('[data-slot="data-table"]')).toHaveCount(0)
+    await expectNoAxeViolations(page)
+  })
+
+  test('settings page: tabs render and pass axe', async ({ page }) => {
+    await page.goto('/settings')
+    await expect(page.getByRole('heading', { name: 'تنظیمات' })).toBeVisible()
+    await expectNoAxeViolations(page)
+
+    await page.getByRole('tab', { name: 'اعلان‌ها' }).click()
+    await expectNoAxeViolations(page)
+
+    await page.getByRole('tab', { name: 'امنیت' }).click()
+    await expectNoAxeViolations(page)
+  })
+
+  test('role switcher unlocks executive reports live and command palette navigates', async ({
+    page,
+  }) => {
+    await page.goto('/reports')
+    await expect(page.getByText('دسترسی ندارید')).toBeVisible()
+
+    // Switch to Super Admin role via RoleSwitcher
+    await page.getByRole('button', { name: /نیما کاظمی/ }).click()
+    await page.getByRole('menuitemradio', { name: /مهدی فراهانی/ }).click()
+
+    await expect(page.getByRole('heading', { name: 'گزارش‌ها' })).toBeVisible()
+    await expect(page.locator('[data-slot="chart"]')).toHaveCount(1)
+    await expectNoAxeViolations(page)
+
+    // Open command palette and jump to Settings
+    await page.getByRole('button', { name: 'جستجو یا فرمان' }).click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    await dialog
+      .getByPlaceholder('نام صفحه یا فرمان را بنویسید…')
+      .fill('تنظیمات')
+    await dialog.getByRole('option', { name: 'تنظیمات' }).click()
+    await expect(page).toHaveURL(/\/settings$/)
+  })
+})
+
+test.describe('keyboard shortcuts', () => {
+  test('rows, selection, search and route sequences on a list', async ({
+    page,
+  }) => {
+    await page.goto('/orders')
+    await expect(bodyRows(page)).toHaveCount(10)
+
+    await page.keyboard.press('j')
+    await page.keyboard.press('j')
+    await expect(bodyRows(page).nth(1)).toBeFocused()
+    await page.keyboard.press('k')
+    await expect(bodyRows(page).nth(0)).toBeFocused()
+    await page.keyboard.press('x')
+    const selection = page.getByRole('region', { name: 'عملیات گروهی' })
+    await expect(selection).toContainText('۱ ردیف انتخاب شده')
+    await page.keyboard.press('Escape')
+    await expect(selection).toBeHidden()
+
+    await page.keyboard.press('/')
+    await expect(page.getByRole('searchbox', { name: 'جستجو' })).toBeFocused()
+    // Typing in the box stays typing.
+    await page.keyboard.type('gd')
+    await expect(page).toHaveURL(/\/orders/)
+    await page.getByRole('searchbox', { name: 'جستجو' }).blur()
+
+    await page.keyboard.press('g')
+    await page.keyboard.press('d')
+    await expect(page).toHaveURL(/\/dashboard$/)
+  })
+
+  test('? lists the page’s shortcuts; Mod+K runs one from the palette', async ({
+    page,
+  }) => {
+    await page.goto('/orders')
+    await expect(bodyRows(page)).toHaveCount(10)
+
+    await page.keyboard.press('?')
+    const help = page.getByRole('dialog', { name: 'میانبرهای صفحه‌کلید' })
+    await expect(help).toBeVisible()
+    await expect(help.getByText('ثبت سریع', { exact: true })).toBeVisible()
+    await expect(help.getByText('رفتن به سفارش‌ها')).toBeVisible()
+    await expect(help.getByText('ردیف بعد')).toBeVisible()
+    // Let the open animation finish before checking contrast.
+    await help.evaluate((el) =>
+      Promise.all(
+        el
+          .getAnimations({ subtree: true })
+          .map((animation) => animation.finished),
+      ),
+    )
+    await expectNoAxeViolations(page)
+    // The page's shortcuts pause behind it.
+    await page.keyboard.press('j')
+    await page.keyboard.press('Escape')
+    await expect(help).toBeHidden()
+
+    await page.keyboard.press('ControlOrMeta+k')
+    const palette = page.getByRole('dialog')
+    await expect(palette).toBeVisible()
+    await palette
+      .getByPlaceholder('نام صفحه یا فرمان را بنویسید…')
+      .fill('جستجو در فهرست')
+    await palette.getByRole('option', { name: /جستجو در فهرست/ }).click()
+    await expect(palette).toBeHidden()
+    await expect(page.getByRole('searchbox', { name: 'جستجو' })).toBeFocused()
+  })
+
+  test('C opens quick create; Mod+S submits the form in the dialog', async ({
+    page,
+  }) => {
+    await page.goto('/orders')
+    await expect(bodyRows(page)).toHaveCount(10)
+    await page.keyboard.press('c')
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole('textbox').first().focus()
+    await page.keyboard.press('ControlOrMeta+s')
+    await expect(
+      dialog.locator('[data-slot="field-error"]').first(),
+    ).toBeVisible()
+  })
+
+  test('G 2 opens a sibling tab of the open order', async ({ page }) => {
+    await page.goto('/orders')
+    await bodyRows(page).first().getByRole('link').first().click()
+    await expect(page).toHaveURL(/\/orders\/[^/]+$/)
+    await expect(page.getByRole('tab', { name: 'اقلام' })).toBeVisible()
+    await page.keyboard.press('g')
+    await page.keyboard.press('2')
+    await expect(page).toHaveURL(/\/orders\/[^/]+\/items$/)
+  })
+})

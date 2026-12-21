@@ -3,10 +3,15 @@ import { type ReactNode, useMemo } from 'react'
 import { DirectionProvider } from '@bonyad/ui/direction'
 import { Toaster } from '@bonyad/ui/sonner'
 import { TooltipProvider } from '@bonyad/ui/tooltip'
+import {
+  HotkeysProvider,
+  type HotkeysProviderProps,
+} from '@tanstack/react-hotkeys'
 import { ThemeProvider } from 'next-themes'
 
 import { ModalProvider } from '../../dialog/modal/modal'
 import { type ErrorsAdapter, ErrorsContext } from '../errors'
+import { KeyboardShortcuts } from '../KeyboardShortcuts/KeyboardShortcuts'
 import {
   enRavandStrings,
   faRavandStrings,
@@ -32,6 +37,13 @@ export interface RavandProviderProps {
    * own `ThemeProvider`.
    */
   theme?: ThemeConfig | false
+  /**
+   * Props for TanStack Hotkeys' root `HotkeysProvider`, which Ravand mounts: `defaultOptions`,
+   * `appHotkeys` / `customHotkeys` for shortcuts the user can rebind, and
+   * `suspendCharacterKeys` / `onSuspendCharacterKeysChange` to save the shortcuts dialog's
+   * «single-key shortcuts» switch.
+   */
+  hotkeys?: Omit<HotkeysProviderProps, 'children'>
   children: ReactNode
 }
 
@@ -46,7 +58,8 @@ const THEME_DEFAULTS: ThemeConfig = {
  * Mounts what every Ravand panel needs once: the reading direction for Base UI (right to left by
  * default, `dir="ltr"` for an English panel), Ravand's strings for that language, light / dark
  * mode (`next-themes`), the tooltip provider, the modal provider (`showModal`), sonner's
- * `Toaster`, and the errors adapter.
+ * `Toaster`, the errors adapter, and keyboard shortcuts: TanStack Hotkeys' `HotkeysProvider`
+ * (use `useHotkey` anywhere) and the shortcuts dialog, which `?` opens.
  *
  * Render it inside the router (in the root route's component), so modals opened with
  * `showModal` can use `Link`, `useNavigate` and route hooks.
@@ -68,6 +81,18 @@ const THEME_DEFAULTS: ThemeConfig = {
  * </RavandProvider>
  *
  * @example
+ * // Keep the user's «single-key shortcuts» choice between visits
+ * <RavandProvider
+ *   hotkeys={{
+ *     suspendCharacterKeys: localStorage.getItem('single-key-off') === '1',
+ *     onSuspendCharacterKeysChange: (off) =>
+ *       localStorage.setItem('single-key-off', off ? '1' : '0'),
+ *   }}
+ * >
+ *   <Outlet />
+ * </RavandProvider>
+ *
+ * @example
  * // Dark by default; or theme={false} when the app has its own next-themes ThemeProvider
  * <RavandProvider theme={{ defaultTheme: 'dark' }}>
  *   <Outlet />
@@ -78,6 +103,7 @@ export function RavandProvider({
   dir = 'rtl',
   strings,
   theme,
+  hotkeys,
   children,
 }: RavandProviderProps) {
   const value = useMemo(
@@ -100,21 +126,24 @@ export function RavandProvider({
   )
 
   const panel = (
-    <DirectionProvider direction={dir}>
-      <RavandStringsContext value={value}>
-        <TooltipProvider>
-          <ErrorsContext value={adapter}>
-            <ModalProvider>
-              {children}
-              <Toaster
-                dir={dir}
-                position={dir === 'rtl' ? 'bottom-left' : 'bottom-right'}
-              />
-            </ModalProvider>
-          </ErrorsContext>
-        </TooltipProvider>
-      </RavandStringsContext>
-    </DirectionProvider>
+    <HotkeysProvider {...hotkeys}>
+      <DirectionProvider direction={dir}>
+        <RavandStringsContext value={value}>
+          <TooltipProvider delay={250}>
+            <ErrorsContext value={adapter}>
+              <ModalProvider>
+                {children}
+                <KeyboardShortcuts />
+                <Toaster
+                  dir={dir}
+                  position={dir === 'rtl' ? 'bottom-left' : 'bottom-right'}
+                />
+              </ModalProvider>
+            </ErrorsContext>
+          </TooltipProvider>
+        </RavandStringsContext>
+      </DirectionProvider>
+    </HotkeysProvider>
   )
 
   if (theme === false) return panel

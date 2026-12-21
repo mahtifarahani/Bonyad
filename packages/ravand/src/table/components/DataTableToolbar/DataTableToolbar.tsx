@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useRef } from 'react'
 
 import { useIsMobile } from '@bonyad/ui/hooks/use-mobile'
+import { useHotkey } from '@tanstack/react-hotkeys'
 import { cn } from 'tailwind-variants'
 
+import { ravandHotkeys, useRavandStrings } from '../../../app'
 import { countActiveFilters } from '../../search/filterValues/filterValues'
 import { getTableSearch } from '../../search/useTableSearch/useTableSearch'
 import { useTableContext } from '../../tableContexts'
@@ -36,7 +38,8 @@ export interface DataTableToolbarProps {
  * multi-select for enum arrays, `NumberInput` for numbers and a Jalali `DateRangePicker` for
  * `dateRange()`. Active filters show below as removable chips with «پاک کردن فیلترها» ("Clear
  * filters"). On mobile the search box stays in the bar and the other filters move into a bottom
- * drawer. Every change updates the URL and goes back to the first page.
+ * drawer. Every change updates the URL and goes back to the first page. `/` jumps to the search
+ * box (the first `type="search"` input in the bar, yours too).
  *
  * @example
  * <table.DataTableToolbar />
@@ -52,7 +55,22 @@ export function DataTableToolbar({
 }: DataTableToolbarProps) {
   const table = useTableContext()
   const isMobile = useIsMobile()
+  const t = useRavandStrings()
+  const ref = useRef<HTMLDivElement>(null)
   const search = getTableSearch(table)
+  const searchBox = () =>
+    ref.current?.querySelector<HTMLInputElement>('input[type="search"]')
+  useHotkey(
+    ravandHotkeys.focusSearch,
+    () => {
+      searchBox()?.focus()
+      searchBox()?.select()
+    },
+    {
+      enabled: () => !!searchBox(),
+      meta: { name: t.focusSearch, group: t.shortcutsList },
+    },
+  )
   const bind: FilterBinding = (key) => ({
     value: search?.search[key],
     onValueChange: (value) => search?.setFilter(key, value),
@@ -74,7 +92,11 @@ export function DataTableToolbar({
     const totalCount =
       search?.pagination === 'offset' ? table.options.rowCount : undefined
     return (
-      <div data-slot="data-table-toolbar" className="flex flex-col gap-2.5">
+      <div
+        ref={ref}
+        data-slot="data-table-toolbar"
+        className="flex flex-col gap-2.5"
+      >
         <div className="flex flex-wrap items-center gap-2">
           {primary && (
             <div className="min-w-0 flex-1">
@@ -111,7 +133,11 @@ export function DataTableToolbar({
   }
 
   return (
-    <div data-slot="data-table-toolbar" className="flex flex-col gap-2.5">
+    <div
+      ref={ref}
+      data-slot="data-table-toolbar"
+      className="flex flex-col gap-2.5"
+    >
       <div className="flex flex-wrap items-center gap-2">
         {children
           ? children(bind)

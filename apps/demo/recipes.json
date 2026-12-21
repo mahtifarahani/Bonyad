@@ -110,6 +110,23 @@
       "demoPath": "/reports",
       "points": [],
       "files": ["routes/(app)/reports/index.tsx"]
+    },
+    {
+      "slug": "keyboard-shortcuts",
+      "title": "Keyboard shortcuts and the command palette",
+      "summary": "TanStack Hotkeys everywhere: route keys in staticData.hotkey, the shared «new» key on a list, and Ravand's CommandPalette with the app's own commands.",
+      "demoPath": "/orders",
+      "points": [
+        "staticData.hotkey: ['G', 'O'] opens a route; MainLayout registers it, and a tab's key works on its siblings.",
+        "useHotkey(ravandHotkeys.create, …, { meta: { name } }) puts the «new» key in ? and in the palette.",
+        "CommandPalette lists the menu and every named shortcut; commands without a key go in its children through run().",
+        "Form submits on Mod+S, the list moves with J / K / X / Enter, / jumps to search, ? lists them all."
+      ],
+      "files": [
+        "routes/(app)/orders/index.tsx",
+        "modules/Orders/ListPage.tsx",
+        "modules/Panel/components/CommandPalette/CommandPalette.tsx"
+      ]
     }
   ]
 }

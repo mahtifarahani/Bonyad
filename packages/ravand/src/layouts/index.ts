@@ -1,4 +1,8 @@
 // @bonyad/ravand/layouts — panel shell and page chrome, driven by route staticData.
+export {
+  CommandPalette,
+  type CommandPaletteProps,
+} from './CommandPalette/CommandPalette'
 export { MainLayout, type MainLayoutProps } from './MainLayout/MainLayout'
 export {
   MainLayoutError,

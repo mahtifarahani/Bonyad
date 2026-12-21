@@ -91,14 +91,14 @@ Because Ravand exposes TanStack's own APIs in a strict, predictable module struc
 
 Import only the layer you need — dependencies point one way (`form → dialog → app`, `layouts → router → app`, `table → app`), with no root barrel:
 
-| Subpath                  | What it provides                                                                                                                                                                      |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@bonyad/ravand/app`     | `RavandProvider` (RTL/LTR + Persian/English strings, light/dark theme, tooltips, modals, sonner toasts), `ThemeToggle`, `useRavandStrings`, `createQueryClient`, `ErrorsAdapter`      |
-| `@bonyad/ravand/router`  | Typed route `staticData` (`title`, `icon`, `permission`, `menu`, `tab`), `guard()`, `useCan`, `useMenu`, default pending / error / not-found pages                                    |
-| `@bonyad/ravand/table`   | `useAppTable`, `tableSearch` / `useTableSearch` (URL filters, sort, offset & cursor paging), shadcn `DataTable*` parts, Persian cells, `selectColumn`                                 |
-| `@bonyad/ravand/form`    | `useAppForm` with 17 bound `@bonyad/ui` fields (`field.Input`, `field.DatePicker`, …), each also exported (`InputField`, …) for lighter hooks, `Form`, `FormActions`, `useLeaveGuard` |
-| `@bonyad/ravand/layouts` | `MainLayout` (sidebar from route metadata), `MainLayoutError` (keeps sidebar on 403), `PageLayout` (breadcrumbs + title + actions), `TabLayout`                                       |
-| `@bonyad/ravand/dialog`  | Imperative modals (`createModal`, `showModal`, `useModal`), `showConfirm`, `ConfirmButton`, responsive `FormDialog`                                                                   |
+| Subpath                  | What it provides                                                                                                                                                                                                                                                            |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@bonyad/ravand/app`     | `RavandProvider` (RTL/LTR + Persian/English strings, light/dark theme, tooltips, modals, sonner toasts, TanStack Hotkeys + the `?` shortcuts dialog), `ThemeToggle`, `useRavandStrings`, `createQueryClient`, `ErrorsAdapter`, `ravandHotkeys`, `HotkeyKbd`, `useShortcuts` |
+| `@bonyad/ravand/router`  | Typed route `staticData` (`title`, `icon`, `permission`, `menu`, `tab`, `hotkey`), `guard()`, `useCan`, `useMenu`, `useRouteHotkeys`, default pending / error / not-found pages                                                                                             |
+| `@bonyad/ravand/table`   | `useAppTable`, `tableSearch` / `useTableSearch` (URL filters, sort, offset & cursor paging), shadcn `DataTable*` parts, Persian cells, `selectColumn`                                                                                                                       |
+| `@bonyad/ravand/form`    | `useAppForm` with 17 bound `@bonyad/ui` fields (`field.Input`, `field.DatePicker`, …), each also exported (`InputField`, …) for lighter hooks, `Form`, `FormActions`, `useLeaveGuard`                                                                                       |
+| `@bonyad/ravand/layouts` | `MainLayout` (sidebar from route metadata), `MainLayoutError` (keeps sidebar on 403), `PageLayout` (breadcrumbs + title + actions), `TabLayout`, `CommandPalette` (`Mod+K`)                                                                                                 |
+| `@bonyad/ravand/dialog`  | Imperative modals (`createModal`, `showModal`, `useModal`), `showConfirm`, `ConfirmButton`, responsive `FormDialog`, `ModalHotkeysScope`                                                                                                                                    |
 
 ---
 
@@ -107,7 +107,7 @@ Import only the layer you need — dependencies point one way (`form → dialog 
 ```bash
 pnpm add @bonyad/ravand @bonyad/ui @tabler/icons-react \
   @tanstack/react-router @tanstack/react-query @tanstack/react-table @tanstack/react-form \
-  sonner zod
+  @tanstack/react-hotkeys sonner zod
 ```
 
 > Recommended: add `@bonyad/ravand-mcp` as a devDependency for feature scaffolding (`ravand add`), CI structure checks (`ravand check`), and AI coding recipes.
@@ -453,6 +453,42 @@ showModal(CreateOrderDialog)
 ```
 
 `FormDialog` renders a `Dialog` on desktop and a `Drawer` on mobile, moving `<FormActions>` into the footer automatically, always after «انصراف» ("Cancel"), so the button order is the same on both. For custom modals, spread `modalDialogProps(useModal())` onto any shadcn `Dialog`, `AlertDialog`, `Sheet`, or `Drawer`.
+
+---
+
+## Keyboard shortcuts
+
+Ravand mounts TanStack Hotkeys' `HotkeysProvider` in `RavandProvider`, and every layer registers the
+same keys (`ravandHotkeys`), so every panel feels the same:
+
+| Keys                    | Where                            | Action                                                                                 |
+| ----------------------- | -------------------------------- | -------------------------------------------------------------------------------------- |
+| `Mod+K`                 | `CommandPalette`                 | Pages from the menu, every named shortcut on the page, the theme, your own commands    |
+| `?`                     | `RavandProvider`                 | The shortcuts of the current page, with a switch for single-key shortcuts (WCAG 2.1.4) |
+| `Mod+B`                 | `MainLayout`                     | Toggle the sidebar                                                                     |
+| `staticData.hotkey`     | `MainLayout` (`useRouteHotkeys`) | Open a route, e.g. `['G', 'O']`; a tab's key works on its siblings                     |
+| `Mod+S` / `Mod+Enter`   | `Form`                           | Submit the form that has focus (on a page or in `FormDialog`)                          |
+| `/`                     | `DataTableToolbar`               | Jump to the search box                                                                 |
+| `J` / `K`, `X`, `Enter` | `DataTable`                      | Next / previous row, select it, open its link                                          |
+| `Escape`                | `DataTableSelectionBar`          | Clear the selection                                                                    |
+| `C`                     | your list page                   | `ravandHotkeys.create`: the "new" action                                               |
+
+While a Ravand dialog is open (`createModal`, `ConfirmButton`, the palette, `?`) the page's
+shortcuts pause. Register your own with TanStack's `useHotkey`; a `meta.name` puts it in `?` and in
+the palette:
+
+```tsx
+import { HotkeyKbd, ravandHotkeys } from '@bonyad/ravand/app'
+import { useHotkey } from '@tanstack/react-hotkeys'
+
+useHotkey(ravandHotkeys.create, () => showModal(CreateOrderDialog), {
+  meta: { name: 'سفارش جدید' },
+})
+// <Button aria-keyshortcuts="C">سفارش جدید <HotkeyKbd hotkey={ravandHotkeys.create} aria-hidden /></Button>
+```
+
+Pass TanStack's provider props through `RavandProvider`'s `hotkeys` (e.g. to save the single-key
+switch with `suspendCharacterKeys` / `onSuspendCharacterKeysChange`).
 
 ---
 

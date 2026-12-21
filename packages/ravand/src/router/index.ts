@@ -23,3 +23,4 @@ export {
 } from './useBreadcrumbs/useBreadcrumbs'
 export { useCan } from './useCan/useCan'
 export { type MenuItem, useMenu } from './useMenu/useMenu'
+export { useRouteHotkeys } from './useRouteHotkeys/useRouteHotkeys'

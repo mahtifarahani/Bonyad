@@ -13,5 +13,7 @@ minimumReleaseAgeExclude:
   - '@storybook/react-vite@10.6.10'
   - '@storybook/react@10.6.10'
   - storybook@10.6.10
+  - '@tanstack/hotkeys@1.1.0'
+  - '@tanstack/react-hotkeys@1.1.0'
 allowBuilds:
   esbuild: true

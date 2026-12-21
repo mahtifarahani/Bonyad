@@ -194,7 +194,11 @@ export function DataTableCards({
           )}
 
           <div className="ms-auto flex items-center gap-2">
-            {refreshing && <Spinner aria-label={t.listRefreshing} />}
+            {refreshing && (
+              <span data-slot="data-table-refresh" className="inline-flex">
+                <Spinner aria-label={t.listRefreshing} />
+              </span>
+            )}
             {showControls && sortItems.length > 0 && (
               <Select
                 items={sortItems}
@@ -278,8 +282,8 @@ export function DataTableCards({
       ) : (
         <ul
           className={cn(
-            'flex flex-col gap-3',
-            refreshing && 'opacity-60 transition-opacity',
+            'flex flex-col gap-3 transition-opacity duration-150',
+            refreshing && 'opacity-60',
           )}
         >
           {rows.map((row) => {

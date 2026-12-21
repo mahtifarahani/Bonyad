@@ -1,23 +1,59 @@
 /*
- * Tailwind v4 resets buttons to `cursor: default`, and shadcn's components
- * don't add `cursor-pointer`. Restore the pointer on every clickable control
- * (shadcn's documented fix), and keep the default cursor when disabled.
+ * Tailwind v4 resets buttons to `cursor: default`, and shadcn's overlay items
+ * ship with `cursor-default` utilities (which beat `@layer base`). Restore a
+ * crisp pointer cursor on every interactive control, and keep default /
+ * not-allowed cursors when disabled (handling both boolean `data-disabled` and
+ * cmdk's `data-disabled="false"`).
  */
 @layer base {
   button:not(:disabled),
   [role='button']:not([aria-disabled='true']),
   [role='tab']:not([aria-disabled='true']),
-  [role='menuitem']:not([data-disabled]),
-  [role='menuitemcheckbox']:not([data-disabled]),
-  [role='menuitemradio']:not([data-disabled]),
-  [role='option']:not([data-disabled]),
-  [role='checkbox']:not([data-disabled]),
-  [role='radio']:not([data-disabled]),
-  [role='switch']:not([data-disabled]),
-  [role='combobox']:not([data-disabled]),
+  [role='checkbox']:not([data-disabled='']):not([data-disabled='true']):not(
+      [aria-disabled='true']
+    ),
+  [role='radio']:not([data-disabled='']):not([data-disabled='true']):not(
+      [aria-disabled='true']
+    ),
+  [role='switch']:not([data-disabled='']):not([data-disabled='true']):not(
+      [aria-disabled='true']
+    ),
+  [role='combobox']:not([data-disabled='']):not([data-disabled='true']):not(
+      [aria-disabled='true']
+    ),
   label[for],
   summary,
   select:not(:disabled) {
     cursor: pointer;
   }
+}
+
+/* Menu, select, command and slider items carry `cursor-default` in shadcn's
+   generated utilities; keep these unlayered so pointer wins over `cursor-default`
+   while still respecting disabled states. */
+:where(
+    [role='menuitem'],
+    [role='menuitemcheckbox'],
+    [role='menuitemradio'],
+    [role='option'],
+    [role='slider'],
+    [data-slot='command-item'],
+    [data-slot='select-item'],
+    [data-slot='dropdown-menu-item'],
+    [data-slot='dropdown-menu-checkbox-item'],
+    [data-slot='dropdown-menu-radio-item'],
+    [data-slot='context-menu-item'],
+    [data-slot='combobox-item'],
+    [data-slot='slider-track'],
+    [data-slot='slider-thumb']
+  ):not(:disabled):not([aria-disabled='true']):not([data-disabled='']):not(
+    [data-disabled='true']
+  ) {
+  cursor: pointer;
+}
+
+:where([data-slot='slider-thumb']):active:not(:disabled):not(
+    [aria-disabled='true']
+  ):not([data-disabled='']):not([data-disabled='true']) {
+  cursor: grabbing;
 }

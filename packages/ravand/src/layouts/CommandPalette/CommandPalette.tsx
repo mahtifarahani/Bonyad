@@ -1,0 +1,198 @@
+import { type ReactNode, useRef, useState } from 'react'
+
+import { Button } from '@bonyad/ui/button'
+import {
+  Command,
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@bonyad/ui/command'
+import { IconMoon, IconSearch, IconSun } from '@tabler/icons-react'
+import {
+  HotkeysProvider,
+  useFormatForAria,
+  useHotkey,
+} from '@tanstack/react-hotkeys'
+import { useNavigate } from '@tanstack/react-router'
+
+import {
+  HotkeyKbd,
+  ravandHotkeys,
+  useRavandStrings,
+  useShortcuts,
+  useTheme,
+} from '../../app'
+import { useMenu } from '../../router'
+
+export interface CommandPaletteProps {
+  /**
+   * The app's own commands, as shadcn `CommandGroup`s of `CommandItem`s. Run each item's action
+   * through `run`: it closes the palette first, then runs it.
+   */
+  children?: (run: (action: () => void) => void) => ReactNode
+}
+
+/**
+ * The panel's command palette (shadcn `CommandDialog`), opened with `Mod+K` or its search button.
+ * It needs no list of its own:
+ * - «صفحه‌ها» ("Pages"): the menu (`useMenu`), with each route's `staticData.hotkey`;
+ * - «فرمان‌ها» ("Commands"): every named shortcut on the current page (`useShortcuts`: the
+ *   app's `useHotkey(…, { meta: { name } })`, «ذخیره», «جستجو در فهرست», …), the theme switch,
+ *   then the app's own `children`.
+ *
+ * While open, the page's shortcuts pause. Put it in `MainLayout`'s `toolbar`.
+ *
+ * @example
+ * <MainLayout
+ *   toolbar={
+ *     <CommandPalette>
+ *       {(run) => (
+ *         <CommandGroup heading="سفارش">
+ *           <CommandItem onSelect={() => run(() => showModal(CreateOrderDialog))}>
+ *             ثبت سریع سفارش
+ *           </CommandItem>
+ *         </CommandGroup>
+ *       )}
+ *     </CommandPalette>
+ *   }
+ * />
+ */
+export function CommandPalette({ children }: CommandPaletteProps) {
+  const t = useRavandStrings()
+  const [open, setOpen] = useState(false)
+  // Runs after the dialog has closed and given focus back, so an action can move focus.
+  const pending = useRef<(() => void) | null>(null)
+  const formatForAria = useFormatForAria()
+  useHotkey(ravandHotkeys.commandPalette, () => setOpen(true), {
+    requireReset: true,
+    meta: { name: t.commandPalette, group: t.shortcutsGeneral },
+  })
+
+  const run = (action: () => void) => {
+    pending.current = action
+    setOpen(false)
+  }
+
+  return (
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="h-9 gap-2 px-3 text-muted-foreground hover:text-foreground sm:min-w-52 md:min-w-64"
+        aria-keyshortcuts={formatForAria(ravandHotkeys.commandPalette)}
+        onClick={() => setOpen(true)}
+      >
+        <IconSearch className="size-4 shrink-0" aria-hidden />
+        <span className="sr-only truncate text-xs sm:not-sr-only">
+          {t.commandPalette}
+        </span>
+        <HotkeyKbd
+          hotkey={ravandHotkeys.commandPalette}
+          aria-hidden
+          className="ms-auto hidden sm:inline-flex"
+        />
+      </Button>
+      <CommandDialog
+        open={open}
+        onOpenChange={setOpen}
+        onOpenChangeComplete={(isOpen) => {
+          if (isOpen) return
+          const action = pending.current
+          pending.current = null
+          action?.()
+        }}
+        title={t.commandPalette}
+        description={t.commandPlaceholder}
+      >
+        {/* Owns the keyboard while open; Mod+K here closes it again. */}
+        <HotkeysProvider scope="ravand-command-palette" exclusive>
+          <PaletteBody close={() => setOpen(false)} run={run}>
+            {children}
+          </PaletteBody>
+        </HotkeysProvider>
+      </CommandDialog>
+    </>
+  )
+}
+
+/** Commands that need a focused row or are pages already: not offered as commands. */
+const notCommands = (t: ReturnType<typeof useRavandStrings>) =>
+  new Set([t.commandPalette, t.nextRow, t.previousRow, t.toggleRow, t.openRow])
+
+function PaletteBody({
+  close,
+  run,
+  children,
+}: {
+  close: () => void
+  run: (action: () => void) => void
+  children: CommandPaletteProps['children']
+}) {
+  const t = useRavandStrings()
+  const navigate = useNavigate()
+  const menu = useMenu()
+  const { resolvedTheme, setTheme } = useTheme()
+  const isDark = resolvedTheme === 'dark'
+  const skip = notCommands(t)
+  const commands = useShortcuts().filter(
+    (shortcut) =>
+      shortcut.status !== 'disabled' &&
+      shortcut.group !== t.shortcutsNavigation &&
+      !skip.has(shortcut.name),
+  )
+  useHotkey(ravandHotkeys.commandPalette, close, { requireReset: true })
+
+  return (
+    <Command>
+      <CommandInput placeholder={t.commandPlaceholder} />
+      <CommandList>
+        <CommandEmpty>{t.noMatches}</CommandEmpty>
+        {menu.length > 0 && (
+          <CommandGroup heading={t.commandPages}>
+            {menu.map(({ to, title, icon: Icon, hotkey }) => (
+              <CommandItem
+                key={to}
+                value={`${title} ${to}`}
+                onSelect={() => run(() => void navigate({ to }))}
+              >
+                {Icon && <Icon aria-hidden />}
+                <span>{title}</span>
+                {hotkey && (
+                  <HotkeyKbd hotkey={hotkey} aria-hidden className="ms-auto" />
+                )}
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        )}
+        <CommandGroup heading={t.commandActions}>
+          {commands.map((command) => (
+            <CommandItem
+              key={command.id}
+              value={`${command.name} ${command.id}`}
+              onSelect={() => run(() => command.trigger())}
+            >
+              <span>{command.name}</span>
+              <HotkeyKbd
+                hotkey={command.hotkey}
+                aria-hidden
+                className="ms-auto"
+              />
+            </CommandItem>
+          ))}
+          <CommandItem
+            value={isDark ? t.switchToLight : t.switchToDark}
+            onSelect={() => run(() => setTheme(isDark ? 'light' : 'dark'))}
+          >
+            {isDark ? <IconSun aria-hidden /> : <IconMoon aria-hidden />}
+            <span>{isDark ? t.switchToLight : t.switchToDark}</span>
+          </CommandItem>
+        </CommandGroup>
+        {children?.(run)}
+      </CommandList>
+    </Command>
+  )
+}

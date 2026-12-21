@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react'
 
 import { Button } from '@bonyad/ui/button'
 import { IconMoon, IconSun } from '@tabler/icons-react'
+import { cn } from 'tailwind-variants'
 
 import { useRavandStrings } from '../useRavandStrings/useRavandStrings'
 import { useTheme } from '../useTheme/useTheme'
@@ -38,7 +39,26 @@ export function ThemeToggle({
       {...props}
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
     >
-      {isDark ? <IconSun aria-hidden /> : <IconMoon aria-hidden />}
+      <span className="relative inline-flex size-4 items-center justify-center">
+        <IconSun
+          aria-hidden
+          className={cn(
+            'size-4 transition-[opacity,transform] duration-200 motion-reduce:transition-opacity',
+            isDark
+              ? 'scale-100 rotate-0 opacity-100'
+              : 'scale-75 rotate-45 opacity-0 motion-reduce:scale-100 motion-reduce:rotate-0',
+          )}
+        />
+        <IconMoon
+          aria-hidden
+          className={cn(
+            'absolute inset-0 size-4 transition-[opacity,transform] duration-200 motion-reduce:transition-opacity',
+            isDark
+              ? 'scale-75 -rotate-45 opacity-0 motion-reduce:scale-100 motion-reduce:rotate-0'
+              : 'scale-100 rotate-0 opacity-100',
+          )}
+        />
+      </span>
     </Button>
   )
 }

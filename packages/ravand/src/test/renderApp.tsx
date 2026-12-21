@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { QueryClient } from '@tanstack/react-query'
 import {
   createMemoryHistory,
@@ -21,7 +23,7 @@ import { guard, type RavandAuth, type RavandRouterContext } from '../router'
 export function renderApp(
   url: string,
   granted = ['orders.read'],
-  { dir }: { dir?: 'rtl' | 'ltr' } = {},
+  { dir, toolbar }: { dir?: 'rtl' | 'ltr'; toolbar?: ReactNode } = {},
 ) {
   const auth: RavandAuth = {
     isAuthenticated: () => true,
@@ -30,7 +32,10 @@ export function renderApp(
   }
   const root = createRootRouteWithContext<RavandRouterContext>()({
     component: () => (
-      <RavandProvider dir={dir}>
+      <RavandProvider
+        dir={dir}
+        hotkeys={{ defaultOptions: { platform: 'windows' } }}
+      >
         <Outlet />
       </RavandProvider>
     ),
@@ -39,7 +44,7 @@ export function renderApp(
     getParentRoute: () => root,
     id: 'app',
     beforeLoad: guard(),
-    component: () => <MainLayout brand="پنل" />,
+    component: () => <MainLayout brand="پنل" toolbar={toolbar} />,
     errorComponent: (props) => <MainLayoutError {...props} brand="پنل" />,
   })
   const orders = createRoute({
@@ -49,6 +54,7 @@ export function renderApp(
       title: 'سفارش‌ها',
       description: 'همهٔ سفارش‌های فروشگاه',
       menu: { order: 1 },
+      hotkey: ['G', 'O'],
     },
     component: () => <PageLayout>فهرست</PageLayout>,
   })
@@ -71,6 +77,7 @@ export function renderApp(
       title: 'اقلام',
       description: 'اقلام این سفارش',
       tab: { order: 2 },
+      hotkey: ['G', 'I'],
     },
     component: () => <p>محتوای اقلام</p>,
   })

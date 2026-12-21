@@ -1,15 +1,41 @@
+import { type ComponentType, type FC, type ReactNode, useId } from 'react'
+
 import {
   create,
   hide,
   type NiceModalHandler,
+  type NiceModalHocProps,
   Provider,
   show,
   useModal as useNiceModal,
 } from '@ebay/nice-modal-react'
+import { HotkeysProvider } from '@tanstack/react-hotkeys'
+
+/**
+ * A TanStack Hotkeys scope that owns the keyboard: the page's shortcuts don't fire while it is
+ * mounted, and `useHotkey` inside it works (each one gets its own scope, so stacked dialogs
+ * work too). `createModal` and `ConfirmButton` wrap their dialogs in it; wrap the content of
+ * your own `Dialog` or `Sheet` in it when the page has single-key shortcuts.
+ *
+ * @example
+ * <DialogContent>
+ *   <ModalHotkeysScope>
+ *     <EditorBody />
+ *   </ModalHotkeysScope>
+ * </DialogContent>
+ */
+export function ModalHotkeysScope({ children }: { children: ReactNode }) {
+  return (
+    <HotkeysProvider scope={`ravand-modal-${useId()}`} exclusive>
+      {children}
+    </HotkeysProvider>
+  )
+}
 
 /**
  * Wraps a component so it can be opened from anywhere with `showModal`. Inside it, `useModal()`
- * gives `visible`, `hide`, `resolve`, … (nice-modal).
+ * gives `visible`, `hide`, `resolve`, … (nice-modal). While it is open the page's keyboard
+ * shortcuts pause (`ModalHotkeysScope`); `useHotkey` inside the modal still works.
  *
  * @example
  * export const CreateOrderDialog = createModal(() => {
@@ -23,7 +49,16 @@ import {
  * // anywhere, e.g. a button's onClick:
  * showModal(CreateOrderDialog)
  */
-export const createModal = create
+// oxlint-disable-next-line typescript/no-empty-object-type -- nice-modal's own constraint
+export function createModal<P extends {}>(
+  Component: ComponentType<P>,
+): FC<P & NiceModalHocProps> {
+  return create((props: P) => (
+    <ModalHotkeysScope>
+      <Component {...props} />
+    </ModalHotkeysScope>
+  ))
+}
 
 /**
  * Opens a modal made with `createModal`, with its props. Returns a promise that settles with

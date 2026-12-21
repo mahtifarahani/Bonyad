@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useRef } from 'react'
 
 import { useIsMobile } from '@bonyad/ui/hooks/use-mobile'
 import { Skeleton } from '@bonyad/ui/skeleton'
@@ -19,6 +19,7 @@ import { getTableSearch } from '../../search/useTableSearch/useTableSearch'
 import { type RavandTableFeatures, useTableContext } from '../../tableContexts'
 import { DataTableCards } from './DataTableCards'
 import { DataTableMessage } from './DataTableMessage'
+import { useRowHotkeys } from './useRowHotkeys'
 
 /** The part of a TanStack Query result `DataTable` reads. */
 export interface DataTableQuery {
@@ -90,6 +91,8 @@ const stickyHeadClass =
  * every state a list needs: skeleton rows/cards while the first page loads, an error with retry,
  * an empty state (with «clear filters» when filters hide every row), and a spinner while
  * `keepPreviousData` refreshes. A column with id `actions` sticks to the inline end in table mode.
+ * In table mode the keyboard moves through rows: `J` / `K` focus the next / previous row, `X`
+ * selects it, `Enter` opens it (its first link); `?` lists them.
  *
  * @example
  * <table.AppTable>
@@ -110,8 +113,18 @@ export function DataTable({
   const table = useTableContext()
   const app = table as unknown as AppParts
   const search = getTableSearch(table)
+  const container = useRef<HTMLDivElement>(null)
+  const cards = layout === 'cards' || (layout === 'auto' && isMobile)
+  const rows = table.getRowModel().rows
+  useRowHotkeys(container, {
+    enabled: !cards && !query?.isPending && rows.length > 0,
+    toggle: (index) => {
+      const row = rows[index]
+      if (row?.getCanSelect()) row.toggleSelected()
+    },
+  })
 
-  if (layout === 'cards' || (layout === 'auto' && isMobile)) {
+  if (cards) {
     return (
       <DataTableCards
         query={query}
@@ -123,7 +136,6 @@ export function DataTable({
   }
 
   const columns = table.getVisibleLeafColumns()
-  const rows = table.getRowModel().rows
   const refreshing = query && query.isFetching && !query.isPending
 
   const message = (content: ReactNode) => (
@@ -161,10 +173,14 @@ export function DataTable({
       />,
     )
   } else {
-    body = rows.map((row) => (
+    body = rows.map((row, index) => (
       <TableRow
         key={row.id}
         data-state={row.getIsSelected() ? 'selected' : undefined}
+        // Focused by J / K (useRowHotkeys), never by Tab.
+        data-row-index={index}
+        tabIndex={-1}
+        className="outline-none focus-visible:bg-muted/40 focus-visible:shadow-[inset_0_0_0_2px_var(--ring)]"
       >
         {row.getVisibleCells().map((cell) => (
           <TableCell
@@ -180,6 +196,7 @@ export function DataTable({
 
   return (
     <div
+      ref={container}
       data-slot="data-table"
       data-layout="table"
       aria-busy={query?.isFetching || undefined}
@@ -189,7 +206,10 @@ export function DataTable({
       )}
     >
       {refreshing && (
-        <div className="absolute end-3 top-3 z-10">
+        <div
+          data-slot="data-table-refresh"
+          className="absolute end-3 top-3 z-10"
+        >
           <Spinner aria-label={t.listRefreshing} />
         </div>
       )}
@@ -216,7 +236,10 @@ export function DataTable({
           ))}
         </TableHeader>
         <TableBody
-          className={cn(refreshing && 'opacity-60 transition-opacity')}
+          className={cn(
+            'transition-opacity duration-150',
+            refreshing && 'opacity-60',
+          )}
         >
           {body}
         </TableBody>

@@ -3,3 +3,75 @@
  * Lets Tailwind see the classes used inside Ravand (node_modules is not scanned).
  */
 @source './';
+
+/*
+ * Panel motion seams — `@starting-style` GPU-composited entrances for dynamic
+ * selection bars, active filter chips and table refresh indicators.
+ */
+@layer components {
+  :where([data-slot='data-table-selection-bar']) {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      opacity 200ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+      transform 200ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+
+    @starting-style {
+      opacity: 0;
+      transform: translate3d(0, -6px, 0) scale(0.985);
+    }
+  }
+
+  @media (width < 48rem) {
+    :where([data-slot='data-table-selection-bar']) {
+      transition:
+        opacity 240ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+        transform 240ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+
+      @starting-style {
+        opacity: 0;
+        transform: translate3d(0, 16px, 0) scale(0.97);
+      }
+    }
+  }
+
+  :where([data-filter-chip]) {
+    opacity: 1;
+    transform: scale(1);
+    transition:
+      color var(--duration-press, 150ms)
+        var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+      background-color var(--duration-press, 150ms)
+        var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+      border-color var(--duration-press, 150ms)
+        var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+      opacity 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+      transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+      scale var(--duration-press, 150ms)
+        var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+  }
+
+  :where([data-slot='data-table-refresh']) {
+    opacity: 1;
+    transition: opacity 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-slot='data-table-selection-bar'], [data-filter-chip]) {
+      transition: opacity 140ms ease;
+
+      @starting-style {
+        transform: none;
+      }
+    }
+  }
+}

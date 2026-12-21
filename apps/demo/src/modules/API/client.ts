@@ -1,3 +1,5 @@
+import { getLocale } from '@/modules/Panel/i18n'
+
 /** Thrown for any non-2xx response. `fields` comes from 422 bodies: `{ errors: { field: message } }`. */
 export class ApiError extends Error {
   status: number
@@ -14,7 +16,7 @@ export class ApiError extends Error {
   }
 }
 
-type Query = Record<string, string | number | undefined>
+type Query = Record<string, string | number | boolean | undefined>
 
 export const toSearchParams = (query: Query) =>
   new URLSearchParams(
@@ -25,21 +27,25 @@ export const toSearchParams = (query: Query) =>
 
 export async function request<T>(
   path: string,
-  { json, ...init }: RequestInit & { json?: unknown } = {},
+  { json, headers, ...init }: RequestInit & { json?: unknown } = {},
 ): Promise<T> {
+  const locale = getLocale()
   const res = await fetch(path, {
     ...init,
-    ...(json !== undefined && {
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(json),
-    }),
+    headers: {
+      'accept-language': locale,
+      ...(json !== undefined && { 'content-type': 'application/json' }),
+      ...headers,
+    },
+    ...(json !== undefined && { body: JSON.stringify(json) }),
   })
 
   if (!res.ok) {
     const body: { message?: string; errors?: Record<string, string> } =
       await res.json().catch(() => ({}))
     throw new ApiError(
-      body.message ?? 'درخواست ناموفق بود.',
+      body.message ??
+        (locale === 'en' ? 'Request failed.' : 'درخواست ناموفق بود.'),
       res.status,
       body.errors ?? null,
     )

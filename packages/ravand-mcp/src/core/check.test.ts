@@ -237,6 +237,26 @@ describe('ravand check', () => {
     expect(result.problems[0].fix).toContain('render={<Link ... />}')
   })
 
+  it('flags keydown listeners outside copied ui components', () => {
+    const dir = app({
+      'modules/Panel/components/Palette/Palette.tsx': [
+        `export function Palette() {`,
+        `  // window.addEventListener('keydown', open)`,
+        `  useEffect(() => window.addEventListener("keydown", open), [])`,
+        `  // ravand-escape: a canvas game loop reads raw keys`,
+        `  document.addEventListener('keyup', move)`,
+        `  return null`,
+        `}`,
+      ].join('\n'),
+      'components/ui/sidebar.tsx': `window.addEventListener('keydown', toggle)\n`,
+    })
+    const result = check(dir)
+    expect(result.problems.map((p) => `${p.rule} ${p.file}:${p.line}`)).toEqual(
+      ['keyboard-listener modules/Panel/components/Palette/Palette.tsx:3'],
+    )
+    expect(result.problems[0].fix).toContain('useHotkey')
+  })
+
   it('flags direct useForm from @tanstack/react-form', () => {
     const dir = app({
       'modules/Orders/components/OrderForm/OrderForm.tsx': [

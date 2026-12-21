@@ -317,17 +317,26 @@ function MultiSelectFilter({
                   <CommandItem
                     key={key}
                     value={label}
+                    className="cursor-pointer"
                     onSelect={() => toggle(key)}
                   >
                     <span
+                      aria-hidden="true"
                       className={cn(
-                        'flex size-4 items-center justify-center rounded-sm border border-primary',
+                        'flex size-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors',
                         isSelected
-                          ? 'bg-primary text-primary-foreground'
-                          : 'opacity-50 [&_svg]:invisible',
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-(--control-border-strong) bg-(--field-surface)',
                       )}
                     >
-                      <IconCheck className="size-3" />
+                      <IconCheck
+                        className={cn(
+                          'size-3 text-primary-foreground! transition-[opacity,transform] duration-150 motion-reduce:transition-opacity',
+                          isSelected
+                            ? 'scale-100 opacity-100'
+                            : 'scale-50 opacity-0 motion-reduce:scale-100',
+                        )}
+                      />
                     </span>
                     {label}
                   </CommandItem>
@@ -340,7 +349,7 @@ function MultiSelectFilter({
                 <CommandGroup>
                   <CommandItem
                     onSelect={() => onValueChange([])}
-                    className="justify-center text-center"
+                    className="cursor-pointer justify-center text-center text-muted-foreground hover:text-foreground [&>svg]:hidden"
                   >
                     {t.clear}
                   </CommandItem>

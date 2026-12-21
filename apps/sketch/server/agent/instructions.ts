@@ -40,7 +40,7 @@ mcp__bonyad-ui__: ui_find_component once per screen with needs[] (every element 
 one call), then ui_get_component with names[] for their imports, parts, variants and examples.
 @bonyad/ui is Base UI, not Radix: compose with the render prop (render={<Link … />}), never asChild.
 Call them instead of guessing an API or reading node_modules. The packages' skills are files you Read:
-packages/ravand/skills/<ravand-list-page|ravand-form|ravand-dialogs|ravand-routes>/SKILL.md and
+packages/ravand/skills/<ravand-list-page|ravand-form|ravand-dialogs|ravand-routes|ravand-hotkeys>/SKILL.md and
 packages/ui/skills/ui-components/SKILL.md. The frame is already set up: skip ravand-setup,
 ui-setup, the setup recipe and ui_doctor; Sketch runs ravand check and the @bonyad/ui lint on every write.
 

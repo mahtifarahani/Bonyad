@@ -37,6 +37,8 @@ export const Route = createFileRoute('/(app)/orders/')({
 - `staticData.menu: { order }` + `icon`: a sidebar entry (`useMenu`).
 - `staticData.permission`: checked by `guard()`; hidden from the menu and tabs without it.
 - `staticData.tab: { order }` on a child route: a tab of the parent's `TabLayout`.
+- `staticData.hotkey: ['G', 'O']`: a shortcut that opens the route (`MainLayout` registers it; a
+  tab's key works while its parent page is open).
 - A folder's `__layout.tsx` is its layout route (title for breadcrumbs, a section-wide permission).
 - `loader` prefetches with `context.queryClient.ensureQueryData(xQuery(params.id))`.
 

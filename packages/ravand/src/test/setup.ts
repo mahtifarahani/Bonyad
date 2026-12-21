@@ -1,8 +1,13 @@
+import { HotkeyManager } from '@tanstack/react-hotkeys'
 import { cleanup } from '@testing-library/react'
 import { afterEach } from 'vitest'
 
 // Vitest runs without globals, so Testing Library can't register its own cleanup.
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  // TanStack Hotkeys keeps one manager per page: start each test with no shortcuts or scopes.
+  HotkeyManager.resetInstance()
+})
 
 // jsdom has no matchMedia; shadcn's useIsMobile listens to it (FormDialog: dialog or drawer).
 // Desktop by default.

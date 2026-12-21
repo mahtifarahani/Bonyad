@@ -431,11 +431,11 @@ createRoot(root).render(
 Ravand uses TanStack file routes, and the rest of the router module is the same as in Ravand v2
 §4.2:
 
-- **Typed `staticData`:** `title`, `icon`, `permission`, `menu` and `tab`.
+- **Typed `staticData`:** `title`, `icon`, `permission`, `menu`, `tab` and `hotkey` (see §4.9).
 - **Permissions:** the app declares its permission union through Ravand's `Register`.
 - **`guard()`:** goes once on the protected layout. It redirects signed-out users and throws
   `AccessDeniedError`.
-- **Hooks:** `useCan()`, `useMenu()` and `useBreadcrumbs()`.
+- **Hooks:** `useCan()`, `useMenu()`, `useBreadcrumbs()` and `useRouteHotkeys()`.
 - **Router defaults:** `PendingPage`, `ErrorPage` and `NotFoundPage`, built from ui's `Skeleton`,
   `Empty` and `Button`.
 
@@ -774,6 +774,10 @@ with no new visual components.
     optional badges, each tab a link;
   - then the `<Outlet/>`.
 
+- **`CommandPalette`** (`Mod+K`) is shadcn's `CommandDialog` for the `toolbar` slot: the menu, every
+  named shortcut on the page (TanStack's registrations, which it can trigger), the theme switch,
+  then the app's own `CommandGroup`s.
+
 ### 4.8 `ravand/dialog`
 
 Raw shadcn has dialogs but no way to open one from code. Ravand adds that, plus the two dialog
@@ -809,6 +813,24 @@ export const CreateOrderDialog = createModal(() => {
 })
 // anywhere: showModal(CreateOrderDialog)
 ```
+
+### 4.9 Keyboard shortcuts (TanStack Hotkeys)
+
+Shortcuts are TanStack Hotkeys (`@tanstack/react-hotkeys`, a peer dependency), exposed as is: apps
+call `useHotkey`. Ravand adds no registry of its own. It mounts the provider, registers the same
+keys in every panel, and builds its help and palette from TanStack's registrations.
+
+| Layer     | Keys                               | How                                                                                                                                                                                                                                                                   |
+| --------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app`     | `?`                                | `RavandProvider` mounts `HotkeysProvider` (props via `hotkeys`) and the shortcuts dialog: the page's named shortcuts by `meta.group`, and the single-key switch (`suspendCharacterKeys`, WCAG 2.1.4). `ravandHotkeys`, `HotkeyKbd`, `useShortcuts`, `outsideOverlay`. |
+| `dialog`  | —                                  | `createModal` and `ConfirmButton` render in `ModalHotkeysScope`, an exclusive scope: the page's keys pause behind a dialog.                                                                                                                                           |
+| `form`    | `Mod+S`, `Mod+Enter`               | `Form` submits with `requestSubmit()` while focus is inside it, so two forms never both submit; `SubmitButton` gets `aria-keyshortcuts`.                                                                                                                              |
+| `router`  | `staticData.hotkey`                | `useRouteHotkeys` opens the route; a route with params only while its parent is open (tabs of different pages share keys).                                                                                                                                            |
+| `layouts` | `Mod+B`, `Mod+K`                   | `MainLayout` toggles the sidebar and calls `useRouteHotkeys`; `CommandPalette`.                                                                                                                                                                                       |
+| `table`   | `/`, `J` `K` `X` `Enter`, `Escape` | Search box; row focus, selection and the row's first link (table layout, the focused table or else the first); clear the selection.                                                                                                                                   |
+
+Rules: no raw `keydown` listeners in apps (`ravand check`: `keyboard-listener`); single-character
+page keys are off in text fields (TanStack's default) and while focus is in a dialog or menu.
 
 ---
 
@@ -956,7 +978,7 @@ drift from the code.
 | Item                 | `@bonyad/ui`                                                               | `@bonyad/ravand`                                                                                                          |
 | -------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `AGENTS.md` snippet  | the import rule, the theme rule, the Persian additions, "don't edit `ui/`" | the recipes, the file and route rules, the escape hatches                                                                 |
-| `skills/` (Intent)   | `ui-setup`, `ui-components`, `ui-theme`                                    | `ravand-setup`, `ravand-list-page`, `ravand-form`, `ravand-routes`, `ravand-dialogs`                                      |
+| `skills/` (Intent)   | `ui-setup`, `ui-components`, `ui-theme`                                    | `ravand-setup`, `ravand-list-page`, `ravand-form`, `ravand-routes`, `ravand-dialogs`, `ravand-hotkeys`                    |
 | `requires:`          | —                                                                          | TanStack's own skills (`@tanstack/router-core#search-params`, `@tanstack/react-table#table-state`, …) and `ui-components` |
 | `llms.txt`, `docs/*` | from TSDoc + examples                                                      | from TSDoc + the `apps/demo` files                                                                                        |
 

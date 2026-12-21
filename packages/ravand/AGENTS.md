@@ -16,9 +16,13 @@
   `useTableSearch(route, schema)` spread into `useAppTable` (page). Forms: `useAppForm` + `form.AppField` + `field.<Input>`.
   Dialogs: `createModal` + `showModal`, `showConfirm`, `ConfirmButton`, `FormDialog`.
 - Permissions live in route `staticData.permission`; `guard()` runs once on the protected layout.
+- Keyboard: TanStack's `useHotkey` (never a raw `keydown` listener), with `meta: { name }` so it
+  shows in `?` and `CommandPalette`; reuse `ravandHotkeys` (`create` for "new"); route shortcuts are
+  `staticData.hotkey: ['G', 'X']`.
 - A deliberate exception is marked `// ravand-escape: <reason>`.
 - Check: `pnpm ravand check` (from `@bonyad/ravand-mcp`). Scaffold: `pnpm ravand add list|form|dialog|tabs <Feature>`.
 - Reference: `node_modules/@bonyad/ravand/dist/llms.txt`, `dist/docs/recipes/*.md` (real demo files),
   `dist/docs/fields.md` (every `field.<Name>`), `dist/docs/staticData.md` (route `staticData`),
   or the `@bonyad/ravand-mcp` server (`ravand_get_recipe`, `ravand_get_api`, `ravand_scaffold`, `ravand_check`).
-- Skills: `ravand-setup`, `ravand-list-page`, `ravand-form`, `ravand-routes`, `ravand-dialogs`.
+- Skills: `ravand-setup`, `ravand-list-page`, `ravand-form`, `ravand-routes`, `ravand-dialogs`,
+  `ravand-hotkeys`.

@@ -113,7 +113,7 @@ function ChartContainer({
         data-chart={chartId}
         style={{ ...CHART_THEME_STYLE, ...style }}
         className={cn(
-          'flex w-full flex-col text-xs text-foreground [&_.ts-chart]:outline-hidden [&_.ts-chart-host]:w-full [&_.ts-chart__axes_text]:fill-muted-foreground [&_.ts-chart__axes_text]:[fill-opacity:1] [&_.ts-chart__grid]:stroke-border [&_.ts-chart__grid]:[stroke-opacity:1]',
+          'flex w-full flex-col text-xs text-foreground [&_.ts-chart]:outline-hidden [&_.ts-chart-host]:w-full [&_.ts-chart-tooltip]:z-20 [&_.ts-chart__axes_text]:fill-muted-foreground [&_.ts-chart__axes_text]:[fill-opacity:1] [&_.ts-chart__grid]:stroke-border [&_.ts-chart__grid]:[stroke-opacity:1]',
           className,
         )}
         {...props}
@@ -351,11 +351,14 @@ function ChartTooltipContent({
   return (
     <div
       data-slot="chart-tooltip-content"
-      className={cn('grid min-w-32 gap-1.5 text-xs', className)}
+      className={cn(
+        'grid min-w-40 gap-1.5 rounded-lg border border-border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md',
+        className,
+      )}
       {...props}
     >
       {title != null && (
-        <div className="font-medium text-foreground">{title}</div>
+        <div className="font-semibold text-foreground">{title}</div>
       )}
       <div className="grid gap-1">
         {rows.map((row, index) => (
@@ -363,11 +366,11 @@ function ChartTooltipContent({
             key={index}
             data-active={row.active ? 'true' : undefined}
             className={cn(
-              'flex items-center justify-between gap-4 leading-none',
+              'flex items-center justify-between gap-4 leading-snug',
               row.active && 'font-semibold text-foreground',
             )}
           >
-            <span className="flex items-center gap-1.5 text-muted-foreground">
+            <span className="flex items-center gap-1.5 whitespace-nowrap text-muted-foreground">
               {!hideIndicator && row.color && (
                 <span
                   aria-hidden
@@ -387,7 +390,7 @@ function ChartTooltipContent({
               )}
               {row.label}
             </span>
-            <span className="font-mono font-medium text-foreground tabular-nums">
+            <span className="font-medium whitespace-nowrap text-foreground tabular-nums">
               {row.value}
             </span>
           </div>

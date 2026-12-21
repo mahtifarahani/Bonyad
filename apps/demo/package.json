@@ -14,13 +14,16 @@
     "@bonyad/ravand": "workspace:*",
     "@bonyad/ui": "workspace:*",
     "@tabler/icons-react": "^3.55.0",
+    "@tanstack/charts": "^1.5.1",
     "@tanstack/react-form": "^1.33.5",
+    "@tanstack/react-hotkeys": "^1.1.0",
     "@tanstack/react-query": "^5.107.1",
     "@tanstack/react-router": "^1.170.46",
     "@tanstack/react-table": "^9.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sonner": "^2.0.8",
+    "tailwind-variants": "^4.1.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

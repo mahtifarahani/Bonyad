@@ -118,7 +118,7 @@ function FileDropzone({
         data-dragging={dragging || undefined}
         data-disabled={disabled || undefined}
         data-invalid={ariaInvalid || undefined}
-        className="border border-dashed p-6 transition-colors data-dragging:border-primary data-dragging:bg-primary/5 data-disabled:opacity-50 data-invalid:border-destructive md:p-6"
+        className="group/dropzone border border-dashed p-6 transition-[color,background-color,border-color,box-shadow] duration-150 data-dragging:border-primary data-dragging:bg-primary/5 data-disabled:opacity-50 data-invalid:border-destructive md:p-6"
         onDragOver={(event) => {
           event.preventDefault()
           if (!disabled) setDragging(true)
@@ -131,7 +131,10 @@ function FileDropzone({
         }}
       >
         <EmptyHeader>
-          <EmptyMedia variant="icon">
+          <EmptyMedia
+            variant="icon"
+            className="transition-transform duration-150 group-data-dragging/dropzone:-translate-y-0.5 group-data-dragging/dropzone:scale-105 motion-reduce:transform-none"
+          >
             <IconUpload />
           </EmptyMedia>
           <EmptyTitle>{title}</EmptyTitle>

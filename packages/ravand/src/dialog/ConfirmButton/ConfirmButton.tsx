@@ -15,6 +15,7 @@ import { Button } from '@bonyad/ui/button'
 import { Spinner } from '@bonyad/ui/spinner'
 
 import { markErrorHandled, useErrors, useRavandStrings } from '../../app'
+import { ModalHotkeysScope } from '../modal/modal'
 
 export type ConfirmButtonProps = Omit<
   ComponentProps<typeof Button>,
@@ -40,7 +41,8 @@ export type ConfirmButtonProps = Omit<
 /**
  * A button that asks first (shadcn `AlertDialog`), then runs an async action: pending while it
  * runs, the failure shown inside the dialog (and not toasted again by `createQueryClient`),
- * closed on success. Other props go to the trigger `Button`.
+ * closed on success. While it is open the page's keyboard shortcuts pause. Other props go to the
+ * trigger `Button`.
  *
  * @example
  * const remove = useMutation(removeOrder())
@@ -95,31 +97,33 @@ export function ConfirmButton({
     >
       <AlertDialogTrigger render={<Button type="button" {...props} />} />
       <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          {description && (
-            <AlertDialogDescription>{description}</AlertDialogDescription>
+        <ModalHotkeysScope>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{title}</AlertDialogTitle>
+            {description && (
+              <AlertDialogDescription>{description}</AlertDialogDescription>
+            )}
+          </AlertDialogHeader>
+          {details}
+          {error && (
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
           )}
-        </AlertDialogHeader>
-        {details}
-        {error && (
-          <Alert variant="destructive">
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>{t.cancel}</AlertDialogCancel>
-          <Button
-            variant={confirmVariant}
-            aria-busy={pending || undefined}
-            disabled={pending}
-            focusableWhenDisabled
-            onClick={() => void run()}
-          >
-            {pending && <Spinner aria-hidden data-icon="inline-start" />}
-            {confirmLabel ?? t.confirm}
-          </Button>
-        </AlertDialogFooter>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={pending}>{t.cancel}</AlertDialogCancel>
+            <Button
+              variant={confirmVariant}
+              aria-busy={pending || undefined}
+              disabled={pending}
+              focusableWhenDisabled
+              onClick={() => void run()}
+            >
+              {pending && <Spinner aria-hidden data-icon="inline-start" />}
+              {confirmLabel ?? t.confirm}
+            </Button>
+          </AlertDialogFooter>
+        </ModalHotkeysScope>
       </AlertDialogContent>
     </AlertDialog>
   )

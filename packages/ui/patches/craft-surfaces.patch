@@ -2,7 +2,8 @@ Why: shadcn's table, alert and accordion are bare. Bonyad's table has a tinted
 header with small muted column labels, roomier cells (px-3 py-2.5), hairline row
 dividers and a primary-tinted selected row; the alert is a card with a hairline
 border and shadow-xs, its destructive variant a soft rose tint; the accordion
-trigger dims on hover instead of underlining.
+trigger dims on hover instead of underlining and rotates a single chevron
+smoothly instead of swapping icons.
 
 --- a/packages/ui/src/components/ui/table.tsx
 +++ b/packages/ui/src/components/ui/table.tsx
@@ -61,7 +62,15 @@ trigger dims on hover instead of underlining.
      defaultVariants: {
 --- a/packages/ui/src/components/ui/accordion.tsx
 +++ b/packages/ui/src/components/ui/accordion.tsx
-@@ -32,7 +32,7 @@ function AccordionTrigger({
+@@ -1,6 +1,6 @@
+ import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion"
+ import { cn } from "tailwind-variants"
+-import { IconChevronDown, IconChevronUp } from "@tabler/icons-react"
++import { IconChevronDown } from "@tabler/icons-react"
+ 
+ function Accordion({ className, ...props }: AccordionPrimitive.Root.Props) {
+   return (
+@@ -32,12 +32,11 @@ function AccordionTrigger({
        <AccordionPrimitive.Trigger
          data-slot="accordion-trigger"
          className={cn(
@@ -70,3 +79,9 @@ trigger dims on hover instead of underlining.
            className
          )}
          {...props}
+       >
+         {children}
+-        <IconChevronDown data-slot="accordion-trigger-icon" className="pointer-events-none shrink-0 group-aria-expanded/accordion-trigger:hidden" />
+-        <IconChevronUp data-slot="accordion-trigger-icon" className="pointer-events-none hidden shrink-0 group-aria-expanded/accordion-trigger:inline" />
++        <IconChevronDown data-slot="accordion-trigger-icon" className="pointer-events-none shrink-0 transition-transform duration-200 group-aria-expanded/accordion-trigger:rotate-180" />
+       </AccordionPrimitive.Trigger>

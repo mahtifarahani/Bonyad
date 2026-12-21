@@ -28,6 +28,7 @@ export type RuleId =
   | 'ravand-form'
   | 'mutation-toast'
   | 'escape-reason'
+  | 'keyboard-listener'
 
 export const RULES: Record<RuleId, string> = {
   'package-subpath':
@@ -54,6 +55,8 @@ export const RULES: Record<RuleId, string> = {
   'mutation-toast':
     'Declare meta.successMessage / meta.errorMessage on mutationOptions instead of manual toast calls in api.ts.',
   'escape-reason': '`// ravand-escape:` needs a reason.',
+  'keyboard-listener':
+    'Keyboard shortcuts use useHotkey from @tanstack/react-hotkeys, not keydown / keyup listeners.',
 }
 
 export interface Problem {
@@ -417,6 +420,21 @@ export function check(srcDir: string, only?: string[]): CheckResult {
           lineOf(stripped, match.index),
           'asChild is a Radix prop; @bonyad/ui uses Base UI',
           '@bonyad/ui uses Base UI, not Radix: replace asChild with the render prop, e.g. render={<Link ... />}',
+        )
+      }
+    }
+
+    // keyboard-listener: one hotkey system, so `?`, the palette and dialogs know every shortcut.
+    if (!isCopiedUi) {
+      for (const match of stripped.matchAll(
+        /addEventListener\(\s*['"`](keydown|keyup|keypress)['"`]/g,
+      )) {
+        report(
+          'keyboard-listener',
+          lineOf(stripped, match.index),
+          `${match[1]} listener: register the shortcut with useHotkey`,
+          "Replace the listener with useHotkey('Mod+K', action, { meta: { name } }) from @tanstack/react-hotkeys (reuse ravandHotkeys from @bonyad/ravand/app); meta.name lists it in ? and CommandPalette.",
+          'keyboard-shortcuts',
         )
       }
     }

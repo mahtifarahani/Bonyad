@@ -69,17 +69,17 @@ export function FormDialog({
 
   if (isMobile) {
     return (
-      <Drawer {...modalDialogProps(modal)}>
-        <DrawerContent className="max-h-[90svh]">
-          <DrawerHeader>
+      <Drawer showSwipeHandle {...modalDialogProps(modal)}>
+        <DrawerContent className="max-h-[88dvh]">
+          <DrawerHeader className="border-b pb-3 text-start">
             <DrawerTitle>{title}</DrawerTitle>
             {description && (
               <DrawerDescription>{description}</DrawerDescription>
             )}
           </DrawerHeader>
-          <div className="min-h-0 overflow-y-auto px-4">{body}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">{body}</div>
           {/* Same order as the dialog: cancel, then the actions (stacked, the actions on top). */}
-          <DrawerFooter className="flex-col-reverse">
+          <DrawerFooter className="flex-col-reverse border-t pt-4">
             <DrawerClose render={<Button type="button" variant="outline" />}>
               {t.cancel}
             </DrawerClose>

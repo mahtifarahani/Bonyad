@@ -3,6 +3,8 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 
 import { orderQuery } from './api'
+import { OrderStatusAction } from './components/OrderStatusAction/OrderStatusAction'
+import { useOrdersMessages } from './messages'
 
 const route = getRouteApi('/(app)/orders/$id')
 
@@ -10,7 +12,14 @@ const route = getRouteApi('/(app)/orders/$id')
 export function OrderDetailPage() {
   const { id } = route.useParams()
   const { data: order } = useSuspenseQuery(orderQuery(id))
+  const { locale, t } = useOrdersMessages()
   return (
-    <TabLayout title={`سفارش ${order.code}`} description={order.customer} />
+    <TabLayout
+      title={t.detail.title(order.code)}
+      description={
+        locale === 'en' ? (order.customerEn ?? order.customer) : order.customer
+      }
+      actions={<OrderStatusAction order={order} />}
+    />
   )
 }

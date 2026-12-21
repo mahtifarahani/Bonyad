@@ -3,8 +3,13 @@ import { type ComponentProps, use } from 'react'
 import { Button } from '@bonyad/ui/button'
 import { Spinner } from '@bonyad/ui/spinner'
 import { useStore } from '@tanstack/react-form'
+import {
+  detectPlatform,
+  formatForAria,
+  useDefaultHotkeysOptions,
+} from '@tanstack/react-hotkeys'
 
-import { useRavandStrings } from '../../../app'
+import { ravandHotkeys, useRavandStrings } from '../../../app'
 import { useFormContext } from '../../formContext'
 import { FormElementIdContext } from '../Form/formElementId'
 
@@ -15,7 +20,8 @@ export type SubmitButtonProps = Omit<
 
 /**
  * Submit button of the enclosing `Form` (text «ذخیره» / "Save" by default): a shadcn `Button` with a spinner and `aria-busy` while
- * submitting. It stays clickable (validation runs on submit). Registered as a form component, so
+ * submitting, and `aria-keyshortcuts` for the form's shortcut (`Mod+S`). It stays clickable
+ * (validation runs on submit). Registered as a form component, so
  * use it as `form.SubmitButton`, usually inside `FormActions`; it submits its `Form` even when
  * `FormActions` moves it into a dialog footer.
  *
@@ -28,8 +34,11 @@ export function SubmitButton({ children, ...props }: SubmitButtonProps) {
   const t = useRavandStrings()
   const form = useFormContext()
   const isSubmitting = useStore(form.store, (s) => s.isSubmitting)
+  // Always named: its `Form` registers the shortcut (no wait for the registration to show up).
+  const platform = useDefaultHotkeysOptions().platform ?? detectPlatform()
   return (
     <Button
+      aria-keyshortcuts={formatForAria(ravandHotkeys.submitForm, { platform })}
       {...props}
       type="submit"
       form={use(FormElementIdContext)}

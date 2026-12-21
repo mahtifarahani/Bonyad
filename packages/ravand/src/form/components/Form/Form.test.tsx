@@ -188,3 +188,74 @@ describe('Form', () => {
     await waitFor(() => expect(save).toHaveBeenCalledWith({ title: 'سفارش' }))
   })
 })
+
+describe('Form keyboard shortcut', () => {
+  function TwoForms({
+    first,
+    second,
+  }: {
+    first: (v: { title: string }) => void
+    second: (v: { title: string }) => void
+  }) {
+    const a = useAppForm({
+      defaultValues: { title: 'الف' },
+      onSubmit: ({ value }) => first(value),
+    })
+    const b = useAppForm({
+      defaultValues: { title: 'ب' },
+      onSubmit: ({ value }) => second(value),
+    })
+    return (
+      <>
+        <Form form={a}>
+          <a.AppField name="title">
+            {(field) => <field.Input label="اول" />}
+          </a.AppField>
+          <a.SubmitButton />
+        </Form>
+        <Form form={b}>
+          <b.AppField name="title">
+            {(field) => <field.Input label="دوم" />}
+          </b.AppField>
+        </Form>
+      </>
+    )
+  }
+
+  it('submits the form that has focus on Mod+S or Mod+Enter, from inside a text field', async () => {
+    const first = vi.fn<(v: { title: string }) => void>()
+    const second = vi.fn<(v: { title: string }) => void>()
+    render(
+      <RavandProvider hotkeys={{ defaultOptions: { platform: 'windows' } }}>
+        <TwoForms first={first} second={second} />
+      </RavandProvider>,
+    )
+    const input = screen.getByRole('textbox', { name: 'دوم' })
+    input.focus()
+    fireEvent.keyDown(input, { key: 's', code: 'KeyS', ctrlKey: true })
+    await waitFor(() => expect(second).toHaveBeenCalledWith({ title: 'ب' }))
+    expect(first).not.toHaveBeenCalled()
+
+    const other = screen.getByRole('textbox', { name: 'اول' })
+    other.focus()
+    fireEvent.keyDown(other, { key: 'Enter', code: 'Enter', ctrlKey: true })
+    await waitFor(() => expect(first).toHaveBeenCalledWith({ title: 'الف' }))
+    expect(second).toHaveBeenCalledTimes(1)
+  })
+
+  it('names the shortcut on the submit button', () => {
+    render(
+      <RavandProvider hotkeys={{ defaultOptions: { platform: 'windows' } }}>
+        <TwoForms
+          first={vi.fn<(v: { title: string }) => void>()}
+          second={vi.fn<(v: { title: string }) => void>()}
+        />
+      </RavandProvider>,
+    )
+    expect(
+      screen
+        .getByRole('button', { name: 'ذخیره' })
+        .getAttribute('aria-keyshortcuts'),
+    ).toBe('Control+S Control+Enter')
+  })
+})

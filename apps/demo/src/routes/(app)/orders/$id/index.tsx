@@ -1,8 +1,15 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { OrderSummary } from '@/modules/Orders/components/OrderSummary/OrderSummary'
+import { routeTitle } from '@/modules/Panel/i18n'
 
 export const Route = createFileRoute('/(app)/orders/$id/')({
-  staticData: { title: 'خلاصه', tab: { order: 1 } },
+  staticData: {
+    get title() {
+      return routeTitle('orderSummary')
+    },
+    tab: { order: 1 },
+    hotkey: ['G', '1'],
+  },
   component: OrderSummary,
 })

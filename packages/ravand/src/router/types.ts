@@ -1,3 +1,4 @@
+import type { Hotkey } from '@tanstack/react-hotkeys'
 import type { QueryClient } from '@tanstack/react-query'
 import type { ComponentType } from 'react'
 
@@ -69,5 +70,12 @@ declare module '@tanstack/react-router' {
     menu?: { order?: number }
     /** Show this route as a tab of its parent's `TabLayout`. */
     tab?: { order?: number; badge?: ComponentType }
+    /**
+     * A keyboard shortcut that opens this route, such as the sequence `['G', 'O']` (press G, then
+     * O). `MainLayout` registers it (`useRouteHotkeys`) for every route the user may open whose
+     * path params the current page has, so a tab's shortcut works on its siblings. It shows in
+     * the shortcuts dialog (`?`) and in `CommandPalette`.
+     */
+    hotkey?: Hotkey
   }
 }

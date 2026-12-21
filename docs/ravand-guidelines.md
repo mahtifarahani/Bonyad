@@ -51,6 +51,15 @@ src/modules/Panel/  auth.ts (router context), errors.ts (the ErrorsAdapter)
   - the backend's error format is known only to `errors.ts`.
 - **Mutations** declare `meta: { successMessage, invalidates }`; `createQueryClient` toasts and
   refreshes.
+- **Keyboard:**
+  - every shortcut goes through TanStack's `useHotkey` (never a raw `keydown` listener), with
+    `meta: { name }` so it shows in `?` and `CommandPalette`;
+  - reuse `ravandHotkeys` (`create` is the "new" key) so every panel uses the same keys;
+  - a route's shortcut is `staticData.hotkey`; a page shortcut that is a single character is off
+    while focus is in a dialog or menu (`outsideOverlay`) and when the user turns single-key
+    shortcuts off (WCAG 2.1.4);
+  - Ravand's dialogs own the keyboard (`ModalHotkeysScope`); wrap your own `Dialog`'s content in
+    it when the page has single-key shortcuts.
 
 ## Escape hatches
 

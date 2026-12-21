@@ -7,12 +7,14 @@ import {
 import { Button } from '@bonyad/ui/button'
 import { FieldGroup } from '@bonyad/ui/field'
 import { useMutation } from '@tanstack/react-query'
+import { useMemo } from 'react'
 
 import { saveOrder } from '../../api'
-import { ORDER_STATUS_LABELS } from '../../constants'
+import { getOrderStatusLabels } from '../../constants'
+import { useOrdersMessages } from '../../messages'
 import {
+  createOrderFormSchema,
   emptyOrderForm,
-  orderFormSchema,
   toOrderFormValues,
 } from '../../schemas'
 import type { Order } from '../../types'
@@ -22,12 +24,14 @@ interface OrderFormProps {
   /** Edit this order; omit to create a new one. */
   order?: Order
   onSuccess: () => void
-  /** Shows «انصراف» next to «ذخیره» (pages). A `FormDialog` has its own. */
+  /** Shows «Cancel» next to «Save» (pages). A `FormDialog` has its own. */
   onCancel?: () => void
 }
 
 /** Create/edit order — only the form. The page or dialog around it is the caller's. */
 export function OrderForm({ order, onSuccess, onCancel }: OrderFormProps) {
+  const { locale, t } = useOrdersMessages()
+  const orderFormSchema = useMemo(() => createOrderFormSchema(locale), [locale])
   const save = useMutation(saveOrder(order?.id))
   const form = useAppForm({
     defaultValues: order ? toOrderFormValues(order) : emptyOrderForm,
@@ -43,10 +47,10 @@ export function OrderForm({ order, onSuccess, onCancel }: OrderFormProps) {
     <Form form={form} className="flex flex-col gap-6">
       <FieldGroup className="grid gap-4 md:grid-cols-2">
         <form.AppField name="code">
-          {(field) => <field.Input label="کد سفارش" dir="ltr" />}
+          {(field) => <field.Input label={t.fields.code} dir="ltr" />}
         </form.AppField>
         <form.AppField name="customer">
-          {(field) => <field.Input label="مشتری" />}
+          {(field) => <field.Input label={t.fields.customer} />}
         </form.AppField>
         <form.AppField
           name="status"
@@ -58,21 +62,24 @@ export function OrderForm({ order, onSuccess, onCancel }: OrderFormProps) {
           }}
         >
           {(field) => (
-            <field.Select label="وضعیت" options={ORDER_STATUS_LABELS} />
+            <field.Select
+              label={t.fields.status}
+              options={getOrderStatusLabels(locale)}
+            />
           )}
         </form.AppField>
         <form.AppField name="total">
-          {(field) => <field.MoneyInput label="مبلغ" />}
+          {(field) => <field.MoneyInput label={t.fields.total} />}
         </form.AppField>
         <form.AppField name="createdAt">
-          {(field) => <field.DatePicker label="تاریخ ثبت" />}
+          {(field) => <field.DatePicker label={t.fields.createdAt} />}
         </form.AppField>
         <form.Subscribe selector={(state) => state.values.status}>
           {(status) =>
             status === 'cancelled' && (
               <div className="md:col-span-2">
                 <form.AppField name="note">
-                  {(field) => <field.Textarea label="دلیل لغو" />}
+                  {(field) => <field.Textarea label={t.fields.note} />}
                 </form.AppField>
               </div>
             )
@@ -86,7 +93,7 @@ export function OrderForm({ order, onSuccess, onCancel }: OrderFormProps) {
         <form.SubmitButton />
         {onCancel && (
           <Button type="button" variant="ghost" onClick={onCancel}>
-            انصراف
+            {t.form.cancel}
           </Button>
         )}
       </FormActions>

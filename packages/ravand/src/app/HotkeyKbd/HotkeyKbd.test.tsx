@@ -1,0 +1,37 @@
+import { HotkeysProvider } from '@tanstack/react-hotkeys'
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
+import { HotkeyKbd } from './HotkeyKbd'
+
+const renderOn = (platform: 'mac' | 'windows', hotkey: 'Mod+K' | ['G', 'O']) =>
+  render(
+    <HotkeysProvider defaultOptions={{ platform }}>
+      <HotkeyKbd hotkey={hotkey} data-testid="keys" />
+    </HotkeysProvider>,
+  )
+
+describe('HotkeyKbd', () => {
+  it('shows one keycap per key, with the platform’s modifier', () => {
+    renderOn('mac', 'Mod+K')
+    const keys = screen.getByTestId('keys')
+    expect(keys.getAttribute('dir')).toBe('ltr')
+    expect(
+      [...keys.querySelectorAll('[data-slot="kbd"]')].map((k) => k.textContent),
+    ).toEqual(['⌘', 'K'])
+  })
+
+  it('writes Ctrl outside macOS', () => {
+    renderOn('windows', 'Mod+K')
+    expect(screen.getByTestId('keys').textContent).toBe('CtrlK')
+  })
+
+  it('shows a sequence step by step', () => {
+    renderOn('windows', ['G', 'O'])
+    expect(
+      [...screen.getByTestId('keys').querySelectorAll('[data-slot="kbd"]')].map(
+        (k) => k.textContent,
+      ),
+    ).toEqual(['G', 'O'])
+  })
+})

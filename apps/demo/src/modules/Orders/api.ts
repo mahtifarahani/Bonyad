@@ -2,9 +2,11 @@ import { parseDateRange } from '@bonyad/ravand/table'
 import { mutationOptions, queryOptions } from '@tanstack/react-query'
 
 import { request, toSearchParams } from '@/modules/API/client'
+import { getLocale } from '@/modules/Panel/i18n'
 
+import { getOrdersMessages } from './messages'
 import type { OrdersSearch } from './schemas'
-import type { Order } from './types'
+import type { Order, OrderStatus } from './types'
 
 // The only file that touches the data source. Pages and forms use these options.
 
@@ -25,7 +27,12 @@ export const ordersQuery = (search: OrdersSearch) =>
       const [field, dir] = search.sort?.startsWith('-')
         ? [search.sort.slice(1), 'desc']
         : [search.sort, 'asc']
-      return request<{ items: Order[]; total: number }>(
+      return request<{
+        items: Order[]
+        total: number
+        /** Orders per status (ignoring the status filter), for the status strip. */
+        counts?: Record<OrderStatus, number>
+      }>(
         `/api/orders?${toSearchParams({
           page: search.page,
           size: search.pageSize,
@@ -54,7 +61,9 @@ export const saveOrder = (id?: string) =>
         ? request<Order>(`/api/orders/${id}`, { method: 'PUT', json: input })
         : request<Order>('/api/orders', { method: 'POST', json: input }),
     meta: {
-      successMessage: id ? 'سفارش ویرایش شد.' : 'سفارش ثبت شد.',
+      successMessage: id
+        ? getOrdersMessages(getLocale()).toasts.updated
+        : getOrdersMessages(getLocale()).toasts.created,
       invalidates: [ordersKeys.all],
     },
   })
@@ -63,7 +72,10 @@ export const removeOrder = () =>
   mutationOptions({
     mutationFn: (id: string) =>
       request<void>(`/api/orders/${id}`, { method: 'DELETE' }),
-    meta: { successMessage: 'سفارش حذف شد.', invalidates: [ordersKeys.all] },
+    meta: {
+      successMessage: getOrdersMessages(getLocale()).toasts.removed,
+      invalidates: [ordersKeys.all],
+    },
   })
 
 export const removeOrders = () =>
@@ -74,7 +86,21 @@ export const removeOrders = () =>
         json: { ids },
       }),
     meta: {
-      successMessage: 'سفارش‌ها حذف شدند.',
+      successMessage: getOrdersMessages(getLocale()).toasts.removedMany,
+      invalidates: [ordersKeys.all],
+    },
+  })
+
+/** Moves an order to another status (pending → paid → shipped, or cancelled). */
+export const updateOrderStatus = (id: string) =>
+  mutationOptions({
+    mutationFn: (input: { status: OrderStatus; note?: string }) =>
+      request<Order>(`/api/orders/${id}/status`, {
+        method: 'PATCH',
+        json: input,
+      }),
+    meta: {
+      successMessage: getOrdersMessages(getLocale()).toasts.statusChanged,
       invalidates: [ordersKeys.all],
     },
   })

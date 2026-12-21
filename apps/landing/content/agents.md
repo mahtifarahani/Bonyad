@@ -128,7 +128,7 @@ Even without MCP, agents working inside an app can read the documentation bundle
 
 - **`AGENTS.md`**: concise instruction blocks at `node_modules/@bonyad/ui/AGENTS.md` and `node_modules/@bonyad/ravand/AGENTS.md` ready to copy into or reference from your project's `AGENTS.md`.
 - **Package `llms.txt` and Markdown docs**: `@bonyad/ui/llms.txt`, `@bonyad/ui/llms-full.txt`, `@bonyad/ui/docs/*`, and the matching exports on `@bonyad/ravand` (`dist/llms.txt`, `dist/docs/fields.md`, `dist/docs/staticData.md`, `dist/docs/recipes/*.md`).
-- **Skills**: TanStack Intent skill definitions under `packages/ui/skills/` (`ui-setup`, `ui-components`, `ui-theme`) and `packages/ravand/skills/` (`ravand-setup`, `ravand-routes`, `ravand-list-page`, `ravand-form`, `ravand-dialogs`).
+- **Skills**: TanStack Intent skill definitions under `packages/ui/skills/` (`ui-setup`, `ui-components`, `ui-theme`) and `packages/ravand/skills/` (`ravand-setup`, `ravand-routes`, `ravand-list-page`, `ravand-form`, `ravand-dialogs`, `ravand-hotkeys`).
 
 ## Sketch
 

@@ -129,6 +129,37 @@ export interface RavandStrings {
   // Theme
   switchToDark: string
   switchToLight: string
+
+  // Keyboard shortcuts
+  /** Title of the shortcuts dialog (`?`) and the name of its shortcut. */
+  keyboardShortcuts: string
+  /** The shortcuts dialog's switch for single-key shortcuts (WCAG 2.1.4). */
+  singleKeyShortcuts: string
+  singleKeyShortcutsDescription: string
+  /** The shortcuts dialog on a page with none. */
+  noShortcuts: string
+  /** Shortcut groups (`meta.group`) of Ravand's own shortcuts. */
+  shortcutsGeneral: string
+  shortcutsNavigation: string
+  shortcutsList: string
+  shortcutsForm: string
+  /** `CommandPalette`: its trigger, dialog title, input and groups. */
+  commandPalette: string
+  commandPlaceholder: string
+  commandPages: string
+  commandActions: string
+  toggleSidebar: string
+  /** A route shortcut from `staticData.hotkey`: `رفتن به سفارش‌ها` / `Go to Orders`. */
+  goTo: (title: string) => string
+  /** `Form`'s shortcuts. */
+  submitForm: string
+  /** `DataTableToolbar`'s shortcut to its search box. */
+  focusSearch: string
+  /** `DataTable`'s row shortcuts. */
+  nextRow: string
+  previousRow: string
+  toggleRow: string
+  openRow: string
 }
 
 const toDate = (value: RavandDateValue): Date =>
@@ -224,6 +255,28 @@ export const faRavandStrings: RavandStrings = {
 
   switchToDark: 'رفتن به حالت تیره',
   switchToLight: 'رفتن به حالت روشن',
+
+  keyboardShortcuts: 'میانبرهای صفحه‌کلید',
+  singleKeyShortcuts: 'میانبرهای تک‌کلیدی',
+  singleKeyShortcutsDescription:
+    'میانبرهایی مثل J و / که بدون Ctrl یا ⌘ کار می‌کنند.',
+  noShortcuts: 'این صفحه میانبری ندارد.',
+  shortcutsGeneral: 'عمومی',
+  shortcutsNavigation: 'رفتن به صفحه',
+  shortcutsList: 'فهرست',
+  shortcutsForm: 'فرم',
+  commandPalette: 'جستجو یا فرمان',
+  commandPlaceholder: 'نام صفحه یا فرمان را بنویسید…',
+  commandPages: 'صفحه‌ها',
+  commandActions: 'فرمان‌ها',
+  toggleSidebar: 'باز و بسته کردن منو',
+  goTo: (title) => `رفتن به ${title}`,
+  submitForm: 'ثبت فرم',
+  focusSearch: 'جستجو در فهرست',
+  nextRow: 'ردیف بعد',
+  previousRow: 'ردیف قبل',
+  toggleRow: 'انتخاب ردیف',
+  openRow: 'باز کردن ردیف',
 }
 
 const formatEnglishNumber = (
@@ -322,6 +375,28 @@ export const enRavandStrings: RavandStrings = {
 
   switchToDark: 'Switch to dark mode',
   switchToLight: 'Switch to light mode',
+
+  keyboardShortcuts: 'Keyboard shortcuts',
+  singleKeyShortcuts: 'Single-key shortcuts',
+  singleKeyShortcutsDescription:
+    'Shortcuts such as J and / that work without Ctrl or ⌘.',
+  noShortcuts: 'This page has no shortcuts.',
+  shortcutsGeneral: 'General',
+  shortcutsNavigation: 'Go to',
+  shortcutsList: 'List',
+  shortcutsForm: 'Form',
+  commandPalette: 'Search or run a command',
+  commandPlaceholder: 'Type a page or command…',
+  commandPages: 'Pages',
+  commandActions: 'Commands',
+  toggleSidebar: 'Toggle the menu',
+  goTo: (title) => `Go to ${title}`,
+  submitForm: 'Submit the form',
+  focusSearch: 'Search the list',
+  nextRow: 'Next row',
+  previousRow: 'Previous row',
+  toggleRow: 'Select the row',
+  openRow: 'Open the row',
 }
 
 /**

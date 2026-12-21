@@ -29,7 +29,7 @@ addition has no example or story, or a Ravand function has no TSDoc.
 - `skills/<name>/SKILL.md`: TanStack Intent format (`name`, `description`, `metadata`, `requires`,
   `sources`). pnpm lists them on install (`pnpm approve`). ui: `ui-setup`, `ui-components`,
   `ui-theme`. Ravand: `ravand-setup`, `ravand-routes`, `ravand-list-page`, `ravand-form`,
-  `ravand-dialogs`, which `require` TanStack's own skills.
+  `ravand-dialogs`, `ravand-hotkeys`, which `require` TanStack's own skills.
 - `dist/llms.txt`, `dist/llms-full.txt`, `dist/docs/`, `dist/knowledge.json` (also as package
   exports: `@bonyad/ui/llms.txt`, …).
 
