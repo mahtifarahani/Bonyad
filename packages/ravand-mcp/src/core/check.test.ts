@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 import { afterAll, describe, expect, it } from 'vitest'
 
-import { check } from './check.js'
+import { check, formatCheck, resolveSrc } from './check.js'
 
 const demoSrc = resolve(
   dirname(fileURLToPath(import.meta.url)),
@@ -139,5 +139,180 @@ describe('ravand check', () => {
       },
     ])
     expect(result.problems.map((p) => p.rule)).toEqual(['escape-reason'])
+  })
+
+  it('flags export const *Page outside *Page.tsx files', () => {
+    const dir = app({
+      'modules/Orders/Other.tsx':
+        'export const OrdersSummaryPage = () => null\n',
+    })
+    expect(rules(dir)).toEqual(['page-name modules/Orders/Other.tsx:1'])
+  })
+
+  it('normalizes the files filter and errors when 0 files match', () => {
+    const dir = app({
+      'modules/Orders/ListPage.tsx': 'export function OrdersListPage() {}\n',
+      'modules/Logs/ListPage.tsx': 'export function LogsListPage() {}\n',
+    })
+
+    expect(check(dir, ['src/modules/Orders/ListPage.tsx']).files).toBe(1)
+    expect(check(dir, ['./modules\\Orders\\ListPage.tsx']).files).toBe(1)
+    expect(check(dir, [join(dir, 'modules/Orders/ListPage.tsx')]).files).toBe(1)
+    expect(check(dir, ['src/modules/Orders/']).files).toBe(1)
+
+    expect(() => check(dir, ['modules/DoesNotExist/ListPage.tsx'])).toThrow(
+      /matched filter.*Example relative paths:.*modules\/Logs\/ListPage\.tsx/,
+    )
+  })
+
+  it('guards resolveSrc against nonexistent paths', () => {
+    const dir = app({ 'src/main.tsx': 'export {}\n' })
+    expect(resolveSrc(dir)).toBe(join(dir, 'src'))
+    expect(resolveSrc(join(dir, 'src'))).toBe(join(dir, 'src'))
+
+    const missing = join(dir, 'nope-missing-app')
+    expect(() => resolveSrc(missing)).toThrow(
+      `Path not found: "${missing}". Pass the absolute path to the app folder (containing src/).`,
+    )
+  })
+
+  it('detects flat dotted routes without a sibling layout', () => {
+    const dir = app({
+      'routes/__root.tsx':
+        'export const Route = createRootRoute({ component: Root })\n',
+      'routes/(app)/__layout.tsx':
+        'export const Route = createFileRoute("/(app)")({})\n',
+      'routes/(app)/orders.new.tsx':
+        'export const Route = createFileRoute("/(app)/orders/new")({})\n',
+      'routes/(app)/logs.tsx':
+        'export const Route = createFileRoute("/(app)/logs")({})\n',
+      'routes/(app)/logs.new.tsx':
+        'export const Route = createFileRoute("/(app)/logs/new")({})\n',
+      'routes/(app)/reports/index.lazy.tsx':
+        'export const Route = createLazyFileRoute("/(app)/reports/")({})\n',
+      'routes/(app)/legacy.view.tsx': [
+        '// ravand-escape: intentional flat route kept for migration',
+        'export const Route = createFileRoute("/(app)/legacy/view")({})',
+      ].join('\n'),
+    })
+
+    const result = check(dir)
+    expect(result.problems.map((p) => `${p.rule} ${p.file}:${p.line}`)).toEqual(
+      ['flat-route routes/(app)/orders.new.tsx:1'],
+    )
+    expect(result.problems[0].fix).toContain('routes/(app)/orders/new.tsx')
+    expect(result.escapes).toHaveLength(1)
+
+    // Sibling layout detection still works when filtering to a single file.
+    expect(check(dir, ['routes/(app)/logs.new.tsx']).problems).toEqual([])
+  })
+
+  it('flags Radix asChild in TSX files importing @bonyad/ui/*', () => {
+    const dir = app({
+      'modules/Orders/components/ActionLink/ActionLink.tsx': [
+        `import { Button } from '@bonyad/ui/button'`,
+        `// previously used asChild here`,
+        `export function ActionLink() {`,
+        `  /* <Button asChild /> */`,
+        `  return (`,
+        `    <>`,
+        `      <p>Don't break comment stripping</p>`,
+        `      <Button asChild><a href="/">Go</a></Button>`,
+        `      // ravand-escape: third-party wrapper prop`,
+        `      <Custom asChild />`,
+        `    </>`,
+        `  )`,
+        `}`,
+      ].join('\n'),
+      'modules/Orders/components/Other/Other.tsx':
+        'export function Other() { return <Slot asChild /> }\n',
+    })
+
+    const result = check(dir)
+    expect(result.problems.map((p) => `${p.rule} ${p.file}:${p.line}`)).toEqual(
+      [
+        'base-ui-as-child modules/Orders/components/ActionLink/ActionLink.tsx:8',
+      ],
+    )
+    expect(result.problems[0].fix).toContain('render={<Link ... />}')
+  })
+
+  it('flags direct useForm from @tanstack/react-form', () => {
+    const dir = app({
+      'modules/Orders/components/OrderForm/OrderForm.tsx': [
+        `import { useForm } from '@tanstack/react-form'`,
+        `// import { useForm } from '@tanstack/react-form'`,
+        `export const f = useForm`,
+      ].join('\n'),
+      'modules/Orders/components/SafeForm/SafeForm.tsx': [
+        `import { formOptions, type AnyFormApi } from '@tanstack/react-form'`,
+        `// ravand-escape: low-level adapter`,
+        `import { useForm } from '@tanstack/react-form'`,
+        `export const x = [formOptions, useForm]`,
+      ].join('\n'),
+    })
+
+    const result = check(dir)
+    expect(result.problems.map((p) => `${p.rule} ${p.file}:${p.line}`)).toEqual(
+      ['ravand-form modules/Orders/components/OrderForm/OrderForm.tsx:1'],
+    )
+    expect(result.problems[0].recipe).toBe('form')
+    expect(result.problems[0].fix).toContain('useAppForm')
+  })
+
+  it('flags manual toast.success/error in modules/<Feature>/api.ts', () => {
+    const dir = app({
+      'modules/Orders/api.ts': [
+        `export const deleteOrder = () => {`,
+        `  // toast.success('commented out')`,
+        `  toast.success('Deleted')`,
+        `  toast.error('Failed')`,
+        `  // ravand-escape: custom non-mutation toast`,
+        `  toast.success('Escaped')`,
+        `}`,
+      ].join('\n'),
+      'modules/Orders/ListPage.tsx': `export function OrdersListPage() { toast.success('ok') }\n`,
+    })
+
+    const result = check(dir)
+    expect(result.problems.map((p) => `${p.rule} ${p.file}:${p.line}`)).toEqual(
+      [
+        'mutation-toast modules/Orders/api.ts:3',
+        'mutation-toast modules/Orders/api.ts:4',
+      ],
+    )
+    expect(result.problems[0].recipe).toBe('bulk-and-row-actions')
+    expect(result.problems[0].fix).toContain('mutationOptions')
+  })
+
+  it('ignores commented-out fetch() and route hooks', () => {
+    const dir = app({
+      'modules/Orders/ListPage.tsx': [
+        `// fetch('/commented')`,
+        `/* fetch('/block-commented') */`,
+        `export function OrdersListPage() { return null }`,
+      ].join('\n'),
+      'routes/(app)/orders/index.tsx': [
+        `// const data = useQuery(q)`,
+        `/* useEffect(() => {}, []) */`,
+        `export const Route = createFileRoute('/(app)/orders/')({})`,
+      ].join('\n'),
+    })
+    expect(check(dir).problems).toEqual([])
+  })
+
+  it('renders self-healing fix and recipe hints in formatCheck', () => {
+    const dir = app({
+      'modules/Orders/components/OrderForm/OrderForm.tsx': `import { useForm } from '@tanstack/react-form'\nexport const f = useForm\n`,
+    })
+    const result = check(dir)
+    expect(result.problems.every((p) => Boolean(p.fix))).toBe(true)
+    const formatted = formatCheck(result)
+    expect(formatted).toContain(
+      'modules/Orders/components/OrderForm/OrderForm.tsx:1  ravand-form  ',
+    )
+    expect(formatted).toContain(
+      "  fix: Use useAppForm from '@bonyad/ravand/form' with form.AppField and field.<Input>. (recipe: form)",
+    )
   })
 })

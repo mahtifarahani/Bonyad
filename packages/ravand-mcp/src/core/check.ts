@@ -1,6 +1,6 @@
 // `ravand check`: the app-structure rules of the Ravand guidelines, run on an app's `src/`.
 import { existsSync } from 'node:fs'
-import { join, posix } from 'node:path'
+import { isAbsolute, join, posix, relative } from 'node:path'
 
 import { readText, sourceFiles } from './files.js'
 import { singular } from './names.js'
@@ -18,11 +18,15 @@ export type RuleId =
   | 'package-subpath'
   | 'module-import'
   | 'route-file'
+  | 'flat-route'
   | 'page-name'
   | 'component-file'
   | 'http-client'
   | 'icons'
   | 'class-utils'
+  | 'base-ui-as-child'
+  | 'ravand-form'
+  | 'mutation-toast'
   | 'escape-reason'
 
 export const RULES: Record<RuleId, string> = {
@@ -32,6 +36,8 @@ export const RULES: Record<RuleId, string> = {
     'Across modules import with @/modules/…; inside a module use relative paths.',
   'route-file':
     'Route files hold only route options: export Route, no hooks, no components, no fetching.',
+  'flat-route':
+    'Keep nested route files in folders (e.g. routes/(app)/orders/new.tsx) instead of flat dotted files without a sibling layout.',
   'page-name':
     'A page lives in modules/<Feature>/<Role>Page.tsx and is named <Feature><Role>Page.',
   'component-file':
@@ -41,6 +47,12 @@ export const RULES: Record<RuleId, string> = {
   icons: 'Icons come from @tabler/icons-react.',
   'class-utils':
     'cn and tv come from tailwind-variants (no cva, clsx, tailwind-merge or @/lib/utils) outside copied components/ui.',
+  'base-ui-as-child':
+    '@bonyad/ui uses Base UI (render prop), not Radix asChild.',
+  'ravand-form':
+    'Use useAppForm from @bonyad/ravand/form instead of useForm from @tanstack/react-form.',
+  'mutation-toast':
+    'Declare meta.successMessage / meta.errorMessage on mutationOptions instead of manual toast calls in api.ts.',
   'escape-reason': '`// ravand-escape:` needs a reason.',
 }
 
@@ -49,6 +61,8 @@ export interface Problem {
   file: string
   line: number
   message: string
+  fix?: string
+  recipe?: string
 }
 
 export interface Escape {
@@ -100,16 +114,104 @@ const lineOf = (text: string, index: number) =>
 /** `modules/Orders/...` → `Orders`. */
 const moduleOf = (file: string) => /^modules\/([^/]+)\//.exec(file)?.[1]
 
+/**
+ * Replaces JS/TS line and block comments with spaces while preserving newlines,
+ * so regex scans keep accurate line numbers and ignore commented-out code.
+ */
+function stripComments(text: string): string {
+  const out: string[] = []
+  let i = 0
+  const n = text.length
+  while (i < n) {
+    const ch = text[i]
+    const next = text[i + 1]
+    const escapedSlash = i > 0 && text[i - 1] === '\\'
+
+    // Line comment
+    if (ch === '/' && next === '/' && !escapedSlash) {
+      out.push('  ')
+      i += 2
+      while (i < n && text[i] !== '\n') {
+        out.push(' ')
+        i++
+      }
+      continue
+    }
+
+    // Block comment
+    if (ch === '/' && next === '*' && !escapedSlash) {
+      out.push('  ')
+      i += 2
+      while (i < n && !(text[i] === '*' && text[i + 1] === '/')) {
+        out.push(text[i] === '\n' ? '\n' : ' ')
+        i++
+      }
+      if (i < n) {
+        out.push('  ')
+        i += 2
+      }
+      continue
+    }
+
+    // String and template literals (single/double quotes stop at unescaped newlines so JSX apostrophes don't swallow lines)
+    if (ch === "'" || ch === '"' || ch === '`') {
+      const quote = ch
+      out.push(ch)
+      i++
+      while (i < n) {
+        const c = text[i]
+        out.push(c)
+        i++
+        if (c === '\\' && i < n) {
+          out.push(text[i])
+          i++
+        } else if (c === quote || (quote !== '`' && c === '\n')) {
+          break
+        }
+      }
+      continue
+    }
+
+    out.push(ch)
+    i++
+  }
+  return out.join('')
+}
+
+function normalizeFilter(srcDir: string, entry: string): string {
+  const raw = isAbsolute(entry) ? relative(srcDir, entry) : entry
+  let normalized = raw
+    .replace(/\\/g, '/')
+    .replace(/^(?:\.\/)+/, '')
+    .replace(/\/+$/, '')
+  if (normalized.startsWith('src/')) {
+    normalized = normalized.slice(4)
+  }
+  return normalized
+}
+
 export function check(srcDir: string, only?: string[]): CheckResult {
   const all = sourceFiles(srcDir)
-  const files = only?.length
+  const allSet = new Set(all)
+  const normalizedOnly = only?.map((entry) => normalizeFilter(srcDir, entry))
+  const files = normalizedOnly?.length
     ? all.filter((file) =>
-        only.some(
+        normalizedOnly.some(
           (wanted) =>
-            file === wanted || file.startsWith(`${wanted.replace(/\/$/, '')}/`),
+            wanted.length > 0 &&
+            (file === wanted || file.startsWith(`${wanted}/`)),
         ),
       )
     : all
+  if (only?.length && files.length === 0) {
+    const examples = all.slice(0, 5)
+    const hint = examples.length
+      ? ` Example relative paths: ${examples.join(', ')}`
+      : ' No .ts/.tsx source files found in this directory.'
+    throw new Error(
+      `No source files under "${srcDir}" matched filter: ${only.join(', ')}.${hint}`,
+    )
+  }
   const problems: Problem[] = []
   const escapes: Escape[] = []
 
@@ -127,6 +229,7 @@ export function check(srcDir: string, only?: string[]): CheckResult {
           file,
           line: index + 1,
           message: RULES['escape-reason'],
+          fix: 'Add a short reason after the colon, e.g. // ravand-escape: legacy endpoint.',
         })
         return
       }
@@ -135,18 +238,34 @@ export function check(srcDir: string, only?: string[]): CheckResult {
       escaped.add(index + 1)
       escaped.add(index + 2)
     })
-    const report = (rule: RuleId, line: number, message: string) => {
-      if (!escaped.has(line)) problems.push({ rule, file, line, message })
+    const report = (
+      rule: RuleId,
+      line: number,
+      message: string,
+      fix?: string,
+      recipe?: string,
+    ) => {
+      if (escaped.has(line)) return
+      const problem: Problem = { rule, file, line, message }
+      if (fix) problem.fix = fix
+      if (recipe) problem.recipe = recipe
+      problems.push(problem)
     }
 
+    const stripped = stripComments(text)
     const module = moduleOf(file)
     const isRoute = file.startsWith('routes/')
-    const isApi =
-      /^modules\/[^/]+\/api\.tsx?$/.test(file) ||
-      file.startsWith('modules/API/')
+    const isFeatureApi = /^modules\/[^/]+\/api\.tsx?$/.test(file)
+    const isApi = isFeatureApi || file.startsWith('modules/API/')
     const isCopiedUi = file.startsWith('components/ui/')
 
-    for (const statement of imports(text)) {
+    const fileImports = imports(stripped)
+    const importsBonyadUi = fileImports.some(
+      (s) =>
+        s.specifier === '@bonyad/ui' || s.specifier.startsWith('@bonyad/ui/'),
+    )
+
+    for (const statement of fileImports) {
       const { specifier, line } = statement
       // package-subpath
       if (
@@ -160,6 +279,8 @@ export function check(srcDir: string, only?: string[]): CheckResult {
           'package-subpath',
           line,
           `"${specifier}": use @bonyad/ravand/<${RAVAND_MODULES.join('|')}>`,
+          `Import from a Ravand module subpath: @bonyad/ravand/<${RAVAND_MODULES.join('|')}>.`,
+          'setup',
         )
       }
       if (
@@ -170,6 +291,7 @@ export function check(srcDir: string, only?: string[]): CheckResult {
           'package-subpath',
           line,
           `"${specifier}": import @bonyad/ui/<name>`,
+          "Import each component from its subpath, e.g. import { Button } from '@bonyad/ui/button'.",
         )
       }
       // module-import
@@ -182,12 +304,15 @@ export function check(srcDir: string, only?: string[]): CheckResult {
             'module-import',
             line,
             `"${specifier}" leaves modules/${module}: import it with @/${target}`,
+            `Replace "${specifier}" with "@/${target}".`,
           )
         } else if (isRoute && !target.startsWith('routes/')) {
           report(
             'module-import',
             line,
             `"${specifier}": routes import modules with @/${target}`,
+            `Replace "${specifier}" with "@/${target}".`,
+            'offset-list',
           )
         }
       } else if (module && specifier.startsWith(`@/modules/${module}/`)) {
@@ -195,6 +320,7 @@ export function check(srcDir: string, only?: string[]): CheckResult {
           'module-import',
           line,
           `"${specifier}" is inside modules/${module}: use a relative path`,
+          'Use a relative import (e.g. "./...") for files inside the same feature module.',
         )
       }
       // http-client
@@ -208,6 +334,8 @@ export function check(srcDir: string, only?: string[]): CheckResult {
             'http-client',
             line,
             `${values.join(', ')} from "${specifier}": call the API from modules/<Feature>/api.ts`,
+            'Move API calls into modules/<Feature>/api.ts and expose queryOptions / mutationOptions.',
+            'offset-list',
           )
       }
       if (!isApi && /^(axios|ky|ofetch|redaxios)$/.test(specifier)) {
@@ -215,11 +343,32 @@ export function check(srcDir: string, only?: string[]): CheckResult {
           'http-client',
           line,
           `"${specifier}": only api.ts / modules/API call the server`,
+          'Move HTTP calls into modules/<Feature>/api.ts (or modules/API/).',
+          'offset-list',
+        )
+      }
+      // ravand-form
+      if (
+        specifier === '@tanstack/react-form' &&
+        !statement.typeOnly &&
+        statement.names.includes('useForm')
+      ) {
+        report(
+          'ravand-form',
+          line,
+          'useForm from "@tanstack/react-form": use useAppForm from @bonyad/ravand/form',
+          "Use useAppForm from '@bonyad/ravand/form' with form.AppField and field.<Input>.",
+          'form',
         )
       }
       // icons, class utils
       if (/^lucide-react/.test(specifier))
-        report('icons', line, '"lucide-react": use @tabler/icons-react')
+        report(
+          'icons',
+          line,
+          '"lucide-react": use @tabler/icons-react',
+          "Replace lucide-react with Tabler icons from '@tabler/icons-react'.",
+        )
       if (
         !isCopiedUi &&
         /^(class-variance-authority|clsx|tailwind-merge|@\/lib\/utils)$/.test(
@@ -230,59 +379,132 @@ export function check(srcDir: string, only?: string[]): CheckResult {
           'class-utils',
           line,
           `"${specifier}": use cn / tv from tailwind-variants`,
+          "Import cn and tv from 'tailwind-variants' instead.",
         )
       }
     }
 
     if (!isApi) {
-      for (const match of text.matchAll(/(?<![\w.])fetch\s*\(/g)) {
+      for (const match of stripped.matchAll(/(?<![\w.])fetch\s*\(/g)) {
         report(
           'http-client',
-          lineOf(text, match.index),
+          lineOf(stripped, match.index),
           'fetch(): call the API from modules/<Feature>/api.ts',
+          'Move fetch() calls into modules/<Feature>/api.ts and expose queryOptions / mutationOptions.',
+          'offset-list',
+        )
+      }
+    }
+
+    if (isFeatureApi) {
+      for (const match of stripped.matchAll(
+        /(?<![\w.])toast\.(?:success|error)\s*\(/g,
+      )) {
+        report(
+          'mutation-toast',
+          lineOf(stripped, match.index),
+          'manual toast in api.ts: declare meta on mutationOptions instead',
+          'Declare meta: { successMessage, errorMessage, invalidates } on mutationOptions instead of manual toasts.',
+          'bulk-and-row-actions',
+        )
+      }
+    }
+
+    if (file.endsWith('.tsx') && importsBonyadUi) {
+      for (const match of stripped.matchAll(/\basChild\b/g)) {
+        report(
+          'base-ui-as-child',
+          lineOf(stripped, match.index),
+          'asChild is a Radix prop; @bonyad/ui uses Base UI',
+          '@bonyad/ui uses Base UI, not Radix: replace asChild with the render prop, e.g. render={<Link ... />}',
         )
       }
     }
 
     if (isRoute) {
-      for (const match of text.matchAll(
+      // flat-route
+      const base = posix.basename(file)
+      const extMatch = /\.tsx?$/.exec(base)
+      const ext = extMatch?.[0] ?? '.tsx'
+      const stem = base.slice(0, -ext.length)
+      if (
+        stem.includes('.') &&
+        !stem.startsWith('__') &&
+        !stem.startsWith('.')
+      ) {
+        const parts = stem.split('.')
+        const isSpecialSuffix =
+          parts.length === 2 && /^(lazy|route)$/.test(parts[1])
+        if (!isSpecialSuffix) {
+          const dir = posix.dirname(file)
+          const hasSiblingLayout =
+            allSet.has(`${dir}/${parts[0]}.tsx`) ||
+            allSet.has(`${dir}/${parts[0]}.ts`)
+          if (!hasSiblingLayout) {
+            const suggested = `${dir}/${parts.join('/')}${ext}`
+            report(
+              'flat-route',
+              1,
+              `${file}: flat dotted route without sibling ${parts[0]}${ext} layout`,
+              `Move '${file}' into a folder as '${suggested}' to avoid the TanStack router-plugin generator bug.`,
+              'tabs',
+            )
+          }
+        }
+      }
+
+      const routeFix =
+        'Keep route files to createFileRoute(...) options only; move components, hooks, and helpers into modules/<Feature>/.'
+      for (const match of stripped.matchAll(
         /^export\s+(?:const|function|let|class)\s+(\w+)/gm,
       )) {
         if (match[1] !== 'Route')
           report(
             'route-file',
-            lineOf(text, match.index),
+            lineOf(stripped, match.index),
             `exports ${match[1]}: a route file exports only Route`,
+            routeFix,
+            'offset-list',
           )
       }
-      for (const match of text.matchAll(/^export\s+(?:default|\{)/gm)) {
+      for (const match of stripped.matchAll(/^export\s+(?:default|\{)/gm)) {
         report(
           'route-file',
-          lineOf(text, match.index),
+          lineOf(stripped, match.index),
           'a route file exports only Route',
+          routeFix,
+          'offset-list',
         )
       }
-      for (const match of text.matchAll(/(?<![\w.])(use[A-Z]\w*)\s*\(/g)) {
+      for (const match of stripped.matchAll(/(?<![\w.])(use[A-Z]\w*)\s*\(/g)) {
         report(
           'route-file',
-          lineOf(text, match.index),
+          lineOf(stripped, match.index),
           `${match[1]}(): hooks belong in the page (modules/…)`,
+          routeFix,
+          'offset-list',
         )
       }
-      for (const match of text.matchAll(/^(?:async\s+)?function\s+(\w+)/gm)) {
+      for (const match of stripped.matchAll(
+        /^(?:async\s+)?function\s+(\w+)/gm,
+      )) {
         report(
           'route-file',
-          lineOf(text, match.index),
+          lineOf(stripped, match.index),
           `function ${match[1]}: move it to the module`,
+          routeFix,
+          'offset-list',
         )
       }
-      for (const match of text.matchAll(
+      for (const match of stripped.matchAll(
         /^const\s+([A-Z]\w*)\s*=\s*(?:\([^)]*\)|\w+)\s*=>/gm,
       )) {
         report(
           'route-file',
-          lineOf(text, match.index),
+          lineOf(stripped, match.index),
           `component ${match[1]}: move it to the module`,
+          routeFix,
+          'offset-list',
         )
       }
     }
@@ -294,27 +516,32 @@ export function check(srcDir: string, only?: string[]): CheckResult {
       if (page) {
         const role = page[1]
         const exported = [
-          ...text.matchAll(/^export\s+(?:function|const)\s+(\w+Page)\b/gm),
+          ...stripped.matchAll(/^export\s+(?:function|const)\s+(\w+Page)\b/gm),
         ].map((m) => m[1])
         const allowed = [
           `${module}${role}Page`,
           `${singular(module)}${role}Page`,
         ]
         if (!exported.some((name) => allowed.includes(name))) {
+          const expected = `${allowed[0]}${allowed[1] !== allowed[0] ? ` (or ${allowed[1]})` : ''}`
           report(
             'page-name',
             1,
-            `${rest} should export ${allowed[0]}${allowed[1] !== allowed[0] ? ` (or ${allowed[1]})` : ''}`,
+            `${rest} should export ${expected}`,
+            `Export ${expected} from modules/${module}/${rest}.`,
+            'offset-list',
           )
         }
       } else if (!rest.includes('/')) {
-        for (const match of text.matchAll(
-          /^export\s+function\s+(\w+Page)\b/gm,
+        for (const match of stripped.matchAll(
+          /^export\s+(?:function|const)\s+(\w+Page)\b/gm,
         )) {
           report(
             'page-name',
-            lineOf(text, match.index),
+            lineOf(stripped, match.index),
             `${match[1]} is a page: put it in <Role>Page.tsx`,
+            `Move ${match[1]} into modules/${module}/<Role>Page.tsx.`,
+            'offset-list',
           )
         }
       }
@@ -327,12 +554,14 @@ export function check(srcDir: string, only?: string[]): CheckResult {
             'component-file',
             1,
             `components/${parts[0]}: move it to components/<Name>/<Name>.tsx`,
+            `Move the file into modules/${module}/components/<Name>/<Name>.tsx.`,
           )
         else if (!/^[A-Z][A-Za-z0-9]*$/.test(parts[0]))
           report(
             'component-file',
             1,
             `components/${parts[0]}/: the folder is the component's PascalCase name`,
+            `Rename modules/${module}/components/${parts[0]}/ to PascalCase.`,
           )
       }
     }
@@ -342,9 +571,13 @@ export function check(srcDir: string, only?: string[]): CheckResult {
 }
 
 export function formatCheck(result: CheckResult): string {
-  const lines = result.problems.map(
-    (p) => `${p.file}:${p.line}  ${p.rule}  ${p.message}`,
-  )
+  const lines = result.problems.flatMap((p) => {
+    const out = [`${p.file}:${p.line}  ${p.rule}  ${p.message}`]
+    if (p.fix) {
+      out.push(`  fix: ${p.fix}${p.recipe ? ` (recipe: ${p.recipe})` : ''}`)
+    }
+    return out
+  })
   if (result.escapes.length) {
     lines.push(
       '',
@@ -362,5 +595,8 @@ export function formatCheck(result: CheckResult): string {
 /** Finds the app's `src/` from a path given by the user (the app, its src, or a file in it). */
 export function resolveSrc(dir: string): string {
   if (existsSync(join(dir, 'src'))) return join(dir, 'src')
-  return dir
+  if (existsSync(dir)) return dir
+  throw new Error(
+    `Path not found: "${dir}". Pass the absolute path to the app folder (containing src/).`,
+  )
 }
