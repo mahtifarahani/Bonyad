@@ -32,7 +32,6 @@ export interface CopyBundle {
     }[]
   }
   workflow: {
-    eyebrow: string
     title: string
     subtitle: string
     steps: {
@@ -89,13 +88,13 @@ export const copy: Record<Locale, CopyBundle> = {
       getStarted: 'نصب سریع',
     },
     hero: {
-      badge: 'متن‌باز · v0.1.0 · دوزبانه RTL و LTR',
-      titleMain: 'ساخت پنل‌های ادمین',
-      titleAccent: 'با استاندارد جهانی و قلب فارسی',
+      badge: 'متن‌باز برای ری‌اکت',
+      titleMain: 'یک پنل،',
+      titleAccent: 'در هر دو جهت.',
       subtitle:
-        'فاندیشن رابط کاربری بر پایه shadcn/ui و Base UI همراه با لایه پنل TanStack. تاریخ جلالی، ورودی مبلغ و ارقام فارسی، فیلتر در URL و سرورهای MCP آماده برای هوش مصنوعی.',
-      primaryCta: 'شروع سریع',
-      secondaryCta: 'مشاهده در گیت‌هاب',
+        'با بنیاد، فرم‌ها و جدول‌های فارسی و انگلیسی را با یک کد بسازید. تقویم جلالی، ورودی مبلغ و فیلترهای قابل اشتراک آماده‌اند.',
+      primaryCta: 'شروع کنید',
+      secondaryCta: 'گیت‌هاب',
       copied: 'کپی شد',
       livePreviewLabel: 'خروجی زنده و تعاملی',
       tabs: [
@@ -175,10 +174,9 @@ $ pnpm ravand check`,
       ],
     },
     workflow: {
-      eyebrow: 'معماری یکپارچه',
-      title: 'ابزارهای انعطاف‌پذیر، ساخته شده برای پنل‌های واقعی',
+      title: 'از فهرست تا ثبت سفارش',
       subtitle:
-        'یک پنل سفارش چیزی بیشتر از جدول است: فیلترهای ماندگار در URL، فرم مشترک بین صفحه و دیالوگ، و کنترل‌های بومی فارسی.',
+        'سفارش‌ها را فیلتر کنید، لینک فهرست را به اشتراک بگذارید و همان فرم را در صفحه یا پنجره باز کنید.',
       steps: [
         {
           num: '۰۱',
@@ -211,10 +209,10 @@ $ pnpm ravand check`,
       ],
     },
     bento: {
-      titlePrimary: 'تمرکز روی محصول.',
-      titleMuted: 'فاندیشن با بنیاد.',
+      titlePrimary: 'اجزای بنیاد',
+      titleMuted: 'و ابزارهای توسعه',
       subtitle:
-        'از توکن‌های طراحی و دسترسی‌پذیری گرفته تا اسکن ساختار پنل — همه لایه‌ها آماده و بدون قفل‌شدن روی فریم‌ورک خاص هستند.',
+        'از رنگ‌ها و قلم‌های رابط کاربری تا ابزارهای ساخت و بررسی پنل را ببینید.',
       dxCards: [
         {
           title: 'سیستم طراحی OKLCH و دوزبانه واقعی',
@@ -287,20 +285,20 @@ $ pnpm ravand check`,
     brand: 'Bonyad',
     tagline: 'Open-Source UI & Admin Panel Foundation',
     nav: {
-      showcase: 'Live Demo',
+      showcase: 'Live demo',
       workflow: 'Ravand',
       packages: 'Packages',
       quickstart: 'Quickstart',
       github: 'GitHub',
-      getStarted: 'Get Started',
+      getStarted: 'Get started',
     },
     hero: {
-      badge: 'Open Source · v0.1.0 · Bilingual RTL & LTR',
-      titleMain: 'Build bilingual admin panels',
-      titleAccent: 'with shadcn/ui and TanStack',
+      badge: 'Open source for React',
+      titleMain: 'Admin panels,',
+      titleAccent: 'both directions.',
       subtitle:
-        'An open-source UI and panel foundation on Base UI and TanStack. Native Jalali date pickers, Persian money inputs, URL-synced tables, and MCP servers built for AI-assisted teams.',
-      primaryCta: 'Get Started',
+        'Build English and Persian interfaces with the same React components. Get Jalali dates, money inputs and URL-synced tables out of the box.',
+      primaryCta: 'Get started',
       secondaryCta: 'View on GitHub',
       copied: 'Copied',
       livePreviewLabel: 'Live Interactive Preview',
@@ -381,10 +379,9 @@ $ pnpm ravand check`,
       ],
     },
     workflow: {
-      eyebrow: 'How it works',
-      title: 'Flexible panel workflows, built for real teams',
+      title: 'From order list to order form',
       subtitle:
-        'An admin panel needs more than a table. Keep filters in the URL, reuse forms across pages and dialogs, and ship Persian & English interfaces from one codebase.',
+        'Filter orders, share a link to the results and open the same form on a page or in a dialog.',
       steps: [
         {
           num: '01',
@@ -417,10 +414,10 @@ $ pnpm ravand check`,
       ],
     },
     bento: {
-      titlePrimary: 'Focus on your product.',
-      titleMuted: 'We handle the foundation.',
+      titlePrimary: 'The Bonyad stack.',
+      titleMuted: 'From UI to CLI.',
       subtitle:
-        'Zero proprietary lock-in. Everything stays standard shadcn/ui and TanStack so every engineer — and every AI agent — is productive immediately.',
+        'Use the components on their own, add Ravand for routing and forms, or connect your editor to the same examples over MCP.',
       dxCards: [
         {
           title: 'OKLCH Surface Ladder & True Bilingual Typography',
@@ -472,9 +469,9 @@ $ pnpm ravand check`,
       ],
     },
     cta: {
-      title: 'Start building today',
+      title: 'Install Bonyad',
       subtitle:
-        'Open source under the MIT license. Install directly from npm and ship your next RTL or LTR admin panel in minutes.',
+        'Start with the UI library and Ravand. Both are available on npm under the MIT license.',
       primary: 'Explore GitHub',
       secondary: 'View on npm',
       cardTitle: 'Install in one command',

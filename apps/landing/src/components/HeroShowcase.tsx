@@ -14,17 +14,14 @@ import {
   IconCheck,
   IconCopy,
   IconFileCode,
-  IconMoon,
-  IconSparkles,
-  IconSun,
   IconTerminal2,
 } from '@tabler/icons-react'
 import { cn } from 'tailwind-variants'
 
 import { copy, GITHUB_URL, type Locale } from '../content/copy'
-import { BonyadLogo } from './BonyadLogo'
+import { Foundation } from './Foundation'
 
-const INSTALL_CMD = 'pnpm add @bonyad/ui @bonyad/ravand @tabler/icons-react'
+const INSTALL_CMD = 'pnpm add @bonyad/ui @bonyad/ravand'
 
 interface HeroShowcaseProps {
   locale: Locale
@@ -39,13 +36,10 @@ export function HeroShowcase({ locale }: HeroShowcaseProps) {
   const [copied, setCopied] = useState(false)
 
   // Live playground state
-  const [previewDark, setPreviewDark] = useState(false)
-  const [previewDir, setPreviewDir] = useState<'rtl' | 'ltr'>(
-    isFa ? 'rtl' : 'ltr',
-  )
-  const [customerName, setCustomerName] = useState(
-    isFa ? 'سارا محمدی' : 'Sara Mohammadi',
-  )
+
+  const [direction, setPreviewDir] = useState<'rtl' | 'ltr'>()
+  const previewDir = direction ?? (isFa ? 'rtl' : 'ltr')
+  const [customerName, setCustomerName] = useState<string>()
   const [amount, setAmount] = useState<number | null>(2450000)
   const [deliveryDate, setDeliveryDate] = useState<string | null>('2026-12-21')
   const [urgent, setUrgent] = useState(true)
@@ -66,107 +60,87 @@ export function HeroShowcase({ locale }: HeroShowcaseProps) {
   }
 
   return (
-    <section
-      id="top"
-      className="relative overflow-hidden border-b border-border/60 pb-20 pt-14 sm:pb-28 sm:pt-20"
-    >
-      <div
-        aria-hidden="true"
-        className="landing-grid pointer-events-none absolute inset-0 mask-[radial-gradient(ellipse_75%_60%_at_50%_0%,black,transparent)]"
-      />
-      <div
-        aria-hidden="true"
-        className="landing-glow pointer-events-none absolute inset-x-0 top-0 h-[520px]"
-      />
+    <section id="top" className="border-b border-border pb-20">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6">
+        <div className="intro">
+          <div className="min-w-0">
+            <p className="kicker">{t.hero.badge}</p>
+            <h1 className="headline">
+              {t.hero.titleMain}{' '}
+              <span className="block text-primary">{t.hero.titleAccent}</span>
+            </h1>
+            <p className="mt-6 max-w-[29rem] text-pretty text-base leading-relaxed text-foreground/70 sm:text-lg">
+              {t.hero.subtitle}
+            </p>
 
-      <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Centered Hero Header (Resend-inspired) */}
-        <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-          <div className="mb-6 flex size-14 items-center justify-center rounded-2xl border border-border bg-card shadow-sm">
-            <BonyadLogo className="size-8" />
+            <div className="mt-8 flex flex-wrap items-center gap-3 hero-actions">
+              <a
+                href="#quickstart"
+                className={buttonVariants({ variant: 'default', size: 'lg' })}
+              >
+                <span>{t.hero.primaryCta}</span>
+                {isFa ? (
+                  <IconArrowLeft data-icon="inline-end" />
+                ) : (
+                  <IconArrowRight data-icon="inline-end" />
+                )}
+              </a>
+
+              <a
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noreferrer"
+                className={buttonVariants({ variant: 'outline', size: 'lg' })}
+              >
+                <IconBrandGithub data-icon="inline-start" />
+                <span>{t.hero.secondaryCta}</span>
+              </a>
+            </div>
+
+            {/* Copyable quick-install bar */}
+            <button
+              type="button"
+              onClick={handleCopy}
+              dir="ltr"
+              className="mt-5 inline-flex max-w-full items-center gap-2 py-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground sm:text-[13px]"
+            >
+              <IconTerminal2 className="size-4 shrink-0 text-primary" />
+              <span className="truncate">{INSTALL_CMD}</span>
+              <span className="inline-flex shrink-0 items-center gap-1 px-1 py-0.5 text-[11px] font-sans font-medium text-secondary-foreground">
+                {copied ? (
+                  <>
+                    <IconCheck className="size-3 text-primary" />
+                    {t.hero.copied}
+                  </>
+                ) : (
+                  <IconCopy className="size-3" />
+                )}
+              </span>
+            </button>
           </div>
 
-          <Badge variant="outline" className="mb-5 gap-2 px-3 py-1">
-            <IconSparkles className="size-3.5 text-primary" />
-            <span>{t.hero.badge}</span>
-          </Badge>
-
-          <h1 className="text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-[3.5rem] lg:leading-[1.12]">
-            {t.hero.titleMain}{' '}
-            <span className="text-primary">{t.hero.titleAccent}</span>
-          </h1>
-
-          <p className="mt-5 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {t.hero.subtitle}
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <a
-              href="#quickstart"
-              className={buttonVariants({ variant: 'default', size: 'lg' })}
-            >
-              <span>{t.hero.primaryCta}</span>
-              {isFa ? (
-                <IconArrowLeft data-icon="inline-end" />
-              ) : (
-                <IconArrowRight data-icon="inline-end" />
-              )}
-            </a>
-
-            <a
-              href={GITHUB_URL}
-              target="_blank"
-              rel="noreferrer"
-              className={buttonVariants({ variant: 'outline', size: 'lg' })}
-            >
-              <IconBrandGithub data-icon="inline-start" />
-              <span>{t.hero.secondaryCta}</span>
-            </a>
-          </div>
-
-          {/* Copyable quick-install bar */}
-          <button
-            type="button"
-            onClick={handleCopy}
-            dir="ltr"
-            className="mt-6 inline-flex max-w-full items-center gap-3 rounded-full border border-border bg-card/90 px-4 py-2 font-mono text-xs text-muted-foreground shadow-xs transition-colors hover:border-primary/40 hover:text-foreground sm:text-[13px]"
-          >
-            <IconTerminal2 className="size-4 shrink-0 text-primary" />
-            <span className="truncate">{INSTALL_CMD}</span>
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[11px] font-sans font-medium text-secondary-foreground">
-              {copied ? (
-                <>
-                  <IconCheck className="size-3 text-primary" />
-                  {t.hero.copied}
-                </>
-              ) : (
-                <IconCopy className="size-3" />
-              )}
-            </span>
-          </button>
+          <Foundation />
         </div>
-
-        {/* Interactive Split Showcase Window (Mobbin Resend-inspired) */}
-        <div
-          id="showcase"
-          className="mt-12 overflow-hidden rounded-2xl border border-border bg-card shadow-lg sm:mt-16"
-        >
+        <div id="showcase" className="border-t border-border pt-12">
+          <p className="kicker">
+            {isFa ? '۰۱' : '01'} / {t.nav.showcase}
+          </p>
+          <h2 className="mt-4 mb-7 text-3xl font-semibold sm:text-4xl">
+            {isFa ? 'کامپوننت‌ها را امتحان کنید' : 'Try the components'}
+          </h2>
+        </div>
+        <div className="overflow-clip rounded-xl border border-border bg-card">
           {/* Window Chrome */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/40 px-4 py-2.5">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-1.5" aria-hidden="true">
-                <span className="size-2.5 rounded-full bg-border" />
-                <span className="size-2.5 rounded-full bg-border" />
-                <span className="size-2.5 rounded-full bg-border" />
-              </div>
-
-              <div className="flex items-center gap-1">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1">
                 {t.hero.tabs.map((tab) => {
                   const active = tab.id === activeTab
                   return (
                     <button
                       key={tab.id}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => {
                         setActiveTab(tab.id)
                         setSubmitted(false)
@@ -221,46 +195,28 @@ export function HeroShowcase({ locale }: HeroShowcaseProps) {
                   LTR
                 </button>
               </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon-xs"
-                onClick={() => setPreviewDark((v) => !v)}
-                aria-label="Toggle preview theme"
-              >
-                {previewDark ? (
-                  <IconSun className="size-3.5" />
-                ) : (
-                  <IconMoon className="size-3.5" />
-                )}
-              </Button>
             </div>
           </div>
 
           {/* Split Body: Code + Interactive Output */}
-          <div className="grid lg:grid-cols-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Code Pane */}
             <div
               dir="ltr"
-              className="border-b border-border bg-muted/25 p-5 font-mono text-xs leading-6 text-foreground/90 lg:col-span-6 lg:border-e lg:border-b-0 sm:p-6"
+              className="min-w-0 border-b border-border bg-muted/25 p-5 font-mono text-xs leading-6 text-foreground/90 lg:col-span-6 lg:border-e lg:border-b-0 sm:p-6"
             >
               <div className="mb-3 flex items-center justify-between text-[11px] text-muted-foreground">
                 <span>src/modules/Orders/{currentTab.file}</span>
                 <span>TypeScript</span>
               </div>
-              <pre className="overflow-x-auto whitespace-pre text-[12px] leading-relaxed">
+              <pre className="max-h-72 overflow-auto whitespace-pre text-[12px] leading-6 lg:max-h-[30rem]">
                 <code>{currentTab.code}</code>
               </pre>
             </div>
 
             {/* Live Interactive Preview Pane */}
             <div
-              className={cn(
-                'flex flex-col justify-center p-5 transition-colors sm:p-8 lg:col-span-6',
-                previewDark
-                  ? 'dark bg-background text-foreground'
-                  : 'bg-background/60 text-foreground',
-              )}
+              className="flex min-w-0 flex-col justify-center bg-background p-4 text-foreground sm:p-8 lg:col-span-6"
               dir={previewDir}
               lang={previewDir === 'rtl' ? 'fa' : 'en'}
             >
@@ -303,7 +259,12 @@ export function HeroShowcase({ locale }: HeroShowcaseProps) {
                       </FieldLabel>
                       <Input
                         id="hero-customer"
-                        value={customerName}
+                        value={
+                          customerName ??
+                          (previewDir === 'rtl'
+                            ? 'سارا محمدی'
+                            : 'Sara Mohammadi')
+                        }
                         onChange={(e) => {
                           setCustomerName(e.target.value)
                           setSubmitted(false)
@@ -361,7 +322,7 @@ export function HeroShowcase({ locale }: HeroShowcaseProps) {
                       />
                     </div>
 
-                    <div className="flex items-center justify-between gap-3 pt-1">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                       <span
                         dir="ltr"
                         className="font-mono text-[11px] text-muted-foreground"

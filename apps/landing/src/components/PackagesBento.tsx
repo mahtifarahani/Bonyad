@@ -41,7 +41,10 @@ export function PackagesBento({ locale }: PackagesBentoProps) {
     <section id="packages" className="border-b border-border/60 py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Two-tone heading (Mobbin Lens-inspired) */}
-        <div className="mx-auto max-w-2xl text-center">
+        <div className="max-w-2xl">
+          <p className="kicker mb-4">
+            {locale === 'fa' ? '۰۳' : '03'} / {t.nav.packages}
+          </p>
           <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
             <span>{t.bento.titlePrimary}</span>{' '}
             <span className="text-muted-foreground">{t.bento.titleMuted}</span>
@@ -52,7 +55,7 @@ export function PackagesBento({ locale }: PackagesBentoProps) {
         </div>
 
         {/* 2-Card DX Showcase (Mobbin Resend DX + Lens-inspired) */}
-        <div className="mt-12 grid gap-5 md:grid-cols-2">
+        <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2">
           {/* Card 1: OKLCH & Bilingual Specimen */}
           <Card className="overflow-hidden">
             <CardContent className="pt-6">

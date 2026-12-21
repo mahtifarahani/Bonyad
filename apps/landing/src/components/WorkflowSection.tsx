@@ -190,12 +190,12 @@ export function WorkflowSection({ locale }: WorkflowSectionProps) {
   return (
     <section id="workflow" className="border-b border-border/60 py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Start Column: Retool-inspired numbered interactive steps */}
           <div className="lg:col-span-5">
-            <Badge variant="secondary" className="mb-4">
-              {t.workflow.eyebrow}
-            </Badge>
+            <p className="kicker mb-4">
+              {isFa ? '۰۲' : '02'} / {t.nav.workflow}
+            </p>
             <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
               {t.workflow.title}
             </h2>

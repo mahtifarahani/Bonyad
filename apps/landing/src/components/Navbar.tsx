@@ -26,23 +26,20 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-19 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <a
           href="#top"
           className="flex items-center gap-2.5 text-foreground transition-opacity hover:opacity-85"
         >
-          <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 ring-1 ring-primary/20">
-            <BonyadLogo className="size-4.5" />
-          </span>
-          <span className="text-base font-bold tracking-tight">{t.brand}</span>
-          <span className="hidden text-xs font-medium text-muted-foreground sm:inline">
-            {locale === 'fa' ? '· Bonyad' : '· بنیاد'}
+          <BonyadLogo className="size-8" />
+          <span className="text-2xl font-semibold tracking-tight">
+            {t.brand}
           </span>
         </a>
 
         <nav
           aria-label="Primary"
-          className="hidden items-center gap-6 text-sm text-muted-foreground md:flex"
+          className="hidden items-center gap-8 text-sm text-foreground/75 md:flex"
         >
           <a
             href="#showcase"
@@ -114,7 +111,7 @@ export function Navbar({
           <a
             href="#quickstart"
             className={buttonVariants({
-              variant: 'default',
+              variant: 'outline',
               size: 'sm',
               className: 'hidden sm:inline-flex',
             })}

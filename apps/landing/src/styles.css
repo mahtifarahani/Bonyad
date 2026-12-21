@@ -15,33 +15,95 @@
   }
 }
 
-.landing-grid {
-  background-image:
-    linear-gradient(
-      to right,
-      color-mix(in oklch, var(--border), transparent 45%) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in oklch, var(--border), transparent 45%) 1px,
-      transparent 1px
-    );
-  background-size: 48px 48px;
+html {
+  scroll-padding-block-start: 5rem;
 }
-
-.landing-glow {
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+  align-items: center;
+  padding-block: clamp(3rem, 5.5vw, 5rem);
+}
+.headline {
+  font-size: clamp(2.5rem, 6.1vw, 4.65rem);
+  line-height: 1.04;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  margin-block-start: 1.5rem;
+}
+.headline:lang(en) span {
+  font:
+    italic 1.08em/1.06 Georgia,
+    'Times New Roman',
+    serif;
+  letter-spacing: -0.045em;
+}
+.headline:lang(fa) {
+  letter-spacing: normal;
+  line-height: 1.22;
+}
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font: 500 0.72rem/1.6 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: var(--primary);
+}
+.kicker:lang(fa) {
+  font: 500 0.95rem var(--ui-font-sans);
+  letter-spacing: normal;
+}
+.kicker::before {
+  content: '';
+  inline-size: 1.75rem;
+  block-size: 1px;
+  background: currentColor;
+}
+.hero-actions a {
+  min-block-size: 2.85rem;
+  padding-inline: 1.2rem;
+  font-size: 0.94rem;
+}
+.foundation {
+  color: var(--primary);
+  inline-size: 100%;
   background: radial-gradient(
-    ellipse 65% 48% at 50% 0%,
-    color-mix(in oklch, var(--primary), transparent 82%),
-    transparent 72%
+    ellipse at center,
+    color-mix(in oklch, currentColor 17%, transparent),
+    transparent 69%
   );
 }
-
-.dark .landing-glow {
-  background: radial-gradient(
-    ellipse 65% 48% at 50% 0%,
-    color-mix(in oklch, var(--primary), transparent 76%),
-    transparent 74%
-  );
+.wiring {
+  mask-image: radial-gradient(ellipse, black 44%, transparent 73%);
+}
+main h2:lang(en) {
+  letter-spacing: -0.045em;
+  font-weight: 550;
+}
+@media (max-width: 52rem) {
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    padding-block-end: 2rem;
+  }
+  .headline {
+    font-size: clamp(2.3rem, 11.8vw, 4rem);
+  }
+  .foundation {
+    max-inline-size: 28rem;
+    justify-self: center;
+  }
+}
+@media (max-width: 26rem) {
+  .hero-actions a {
+    padding-inline: 0.8rem;
+    font-size: 0.85rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

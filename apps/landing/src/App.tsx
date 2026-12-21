@@ -10,7 +10,7 @@ import type { Locale } from './content/copy'
 
 export function App() {
   const [locale, setLocale] = useState<Locale>('en')
-  const [dark, setDark] = useState(false)
+  const [dark, setDark] = useState(true)
 
   const dir = locale === 'fa' ? 'rtl' : 'ltr'
 
