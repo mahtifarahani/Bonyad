@@ -4,6 +4,7 @@ import type { DateRange } from 'react-day-picker'
 import { cn } from 'tailwind-variants'
 
 import { JalaliCalendar } from '@/components/bonyad/jalali-calendar'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { Button } from '@/components/ui/button'
 import {
   Popover,
@@ -27,8 +28,12 @@ type DateRangePickerProps = Omit<
   onValueChange?: (value: DateRangeValue | null) => void
   /** Text shown when no range is selected. */
   placeholder?: string
-  /** Months shown side by side (default 2). */
+  /** Months shown side by side (default: 1 on mobile, 2 from `md` up). */
   numberOfMonths?: number
+  /** Show a clear button under the calendar while a range is selected. */
+  clearable?: boolean
+  /** The clear button's text (default `'پاک کردن'`; e.g. `'Clear'` in English). */
+  clearLabel?: string
   /** Text between the two dates on the trigger (default `' تا '`; e.g. `' – '` in English). */
   rangeSeparator?: string
   /** Extra props for the calendar, e.g. `disabled={{ after: new Date() }}`. */
@@ -49,7 +54,8 @@ const toRange = (value: DateRangeValue | null): DateRange | undefined =>
 /**
  * A Jalali date-range picker: shadcn's range date-picker recipe with
  * `JalaliCalendar`. The value is `{ from, to }` in ISO dates (`yyyy-MM-dd`).
- * Other props go to the trigger `Button`.
+ * It shows two months side by side, one on mobile. `clearable` adds a clear
+ * button under the calendar. Other props go to the trigger `Button`.
  *
  * @example
  * <DateRangePicker
@@ -61,13 +67,19 @@ const toRange = (value: DateRangeValue | null): DateRange | undefined =>
  * @example
  * // An English app
  * <DateRangePicker aria-label="Date range" rangeSeparator=" – " value={range} onValueChange={setRange} />
+ *
+ * @example
+ * // A filter that can be cleared
+ * <DateRangePicker aria-label="تاریخ ثبت" clearable value={range} onValueChange={setRange} />
  */
 function DateRangePicker({
   value,
   defaultValue = null,
   onValueChange,
   placeholder = 'انتخاب بازهٔ تاریخ',
-  numberOfMonths = 2,
+  numberOfMonths,
+  clearable = false,
+  clearLabel = 'پاک کردن',
   rangeSeparator = ' تا ',
   calendarProps,
   className,
@@ -75,6 +87,8 @@ function DateRangePicker({
   ...props
 }: DateRangePickerProps) {
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue)
+  const [open, setOpen] = React.useState(false)
+  const isMobile = useIsMobile()
   const contentRef = React.useRef<HTMLDivElement>(null)
   const current = value !== undefined ? value : uncontrolled
   const selected = toRange(current)
@@ -97,7 +111,7 @@ function DateRangePicker({
     : null
 
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         disabled={disabled}
         render={
@@ -105,6 +119,7 @@ function DateRangePicker({
             variant="outline"
             data-slot="date-range-picker"
             data-empty={!label || undefined}
+            data-active={label ? '' : undefined}
             className={cn(
               'justify-start px-2.5 font-normal data-empty:text-muted-foreground',
               className,
@@ -133,9 +148,24 @@ function DateRangePicker({
           selected={selected}
           defaultMonth={selected?.from}
           onSelect={select}
-          numberOfMonths={numberOfMonths}
+          numberOfMonths={numberOfMonths ?? (isMobile ? 1 : 2)}
           {...calendarProps}
         />
+        {clearable && label && (
+          <div className="flex justify-end border-t p-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                select(undefined)
+                setOpen(false)
+              }}
+            >
+              {clearLabel}
+            </Button>
+          </div>
+        )}
       </PopoverContent>
     </Popover>
   )

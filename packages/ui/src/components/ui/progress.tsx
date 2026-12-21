@@ -1,25 +1,39 @@
 "use client"
 
+import * as React from "react"
 import { Progress as ProgressPrimitive } from "@base-ui/react/progress"
 import { cn } from "tailwind-variants"
+
+import { useDirection } from "@/components/ui/direction"
 
 function Progress({
   className,
   children,
   value,
+  locale,
   ...props
 }: ProgressPrimitive.Root.Props) {
+  // RTL reads Persian: the value (and aria-valuetext) is formatted as ۵۰٪.
+  const direction = useDirection()
+  // A ProgressTrack among the children replaces the default one.
+  const hasTrack = React.Children.toArray(children).some(
+    (child) => React.isValidElement(child) && child.type === ProgressTrack
+  )
+
   return (
     <ProgressPrimitive.Root
       value={value}
+      locale={locale ?? (direction === "rtl" ? "fa-IR" : undefined)}
       data-slot="progress"
       className={cn("flex flex-wrap gap-3", className)}
       {...props}
     >
       {children}
-      <ProgressTrack>
-        <ProgressIndicator />
-      </ProgressTrack>
+      {!hasTrack && (
+        <ProgressTrack>
+          <ProgressIndicator />
+        </ProgressTrack>
+      )}
     </ProgressPrimitive.Root>
   )
 }

@@ -33,6 +33,16 @@ const SIDEBAR_WIDTH_MOBILE = "18rem"
 const SIDEBAR_WIDTH_ICON = "3rem"
 const SIDEBAR_KEYBOARD_SHORTCUT = "b"
 
+// The open state saved in the cookie, or null without one (and on the server).
+function readSidebarCookie(): boolean | null {
+  if (typeof document === "undefined") return null
+  const match = document.cookie.match(
+    new RegExp(`(?:^|;\\s*)${SIDEBAR_COOKIE_NAME}=(true|false)(?:;|$)`)
+  )
+  return match ? match[1] === "true" : null
+}
+const subscribeToSidebarCookie = () => () => {}
+
 type SidebarContextProps = {
   state: "expanded" | "collapsed"
   open: boolean
@@ -55,7 +65,7 @@ function useSidebar() {
 }
 
 function SidebarProvider({
-  defaultOpen = true,
+  defaultOpen,
   open: openProp,
   onOpenChange: setOpenProp,
   className,
@@ -72,8 +82,15 @@ function SidebarProvider({
 
   // This is the internal state of the sidebar.
   // We use openProp and setOpenProp for control from outside the component.
-  const [_open, _setOpen] = React.useState(defaultOpen)
-  const open = openProp ?? _open
+  // Without defaultOpen, it starts from the cookie (read after hydration, so
+  // a server render with no cookie still matches) and falls back to open.
+  const cookieOpen = React.useSyncExternalStore(
+    subscribeToSidebarCookie,
+    readSidebarCookie,
+    () => null
+  )
+  const [_open, _setOpen] = React.useState<boolean>()
+  const open = openProp ?? _open ?? defaultOpen ?? cookieOpen ?? true
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
       const openState = typeof value === "function" ? value(open) : value

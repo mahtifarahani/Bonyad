@@ -1,4 +1,7 @@
 // Builds package.json "exports" from the source tree: one subpath per file.
+// "bonyad-source" points the monorepo's apps at src/, which is not published,
+// so "publishConfig.exports" (what pnpm publish/pack ship) is the same map
+// without it.
 //
 //   node scripts/check-exports.mjs           fail if package.json is out of date
 //   node scripts/check-exports.mjs --write   update package.json
@@ -68,8 +71,27 @@ exportsMap['./knowledge.json'] = './dist/knowledge.json'
 exportsMap['./docs/*'] = './dist/docs/*'
 exportsMap['./package.json'] = './package.json'
 
+const withoutSource = (target) =>
+  typeof target === 'string'
+    ? target
+    : Object.fromEntries(
+        Object.entries(target).filter(([key]) => key !== 'bonyad-source'),
+      )
+const publishedExports = Object.fromEntries(
+  Object.entries(exportsMap).map(([subpath, target]) => [
+    subpath,
+    withoutSource(target),
+  ]),
+)
+const publishConfig = {
+  ...pkg.publishConfig,
+  access: 'public',
+  exports: publishedExports,
+}
+
 if (write) {
   pkg.exports = exportsMap
+  pkg.publishConfig = publishConfig
   writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`)
   // Keep the file in the repo's format (oxfmt also sorts package.json keys).
   execFileSync(join(pkgDir, '../../node_modules/.bin/oxfmt'), [pkgPath])
@@ -77,7 +99,17 @@ if (write) {
   problems.push(
     'package.json "exports" is out of date: run `node scripts/check-exports.mjs --write`',
   )
+} else if (
+  JSON.stringify(pkg.publishConfig) !== JSON.stringify(publishConfig)
+) {
+  problems.push(
+    'package.json "publishConfig" is out of date: run `node scripts/check-exports.mjs --write`',
+  )
 }
+if (JSON.stringify(publishedExports).includes('./src/'))
+  problems.push(
+    'publishConfig.exports points into ./src/, which is not published',
+  )
 
 // After a build, every published target must exist.
 if (!write && existsSync(join(pkgDir, 'dist'))) {
