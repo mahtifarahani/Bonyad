@@ -1,3 +1,9 @@
+## [0.9.0](https://github.com/mahtifarahani/Bonyad/compare/0.8.0...0.9.0) (2026-12-21)
+
+### Features
+
+* **landing:** showcase panel infrastructure and AI guardrails with live examples ([c9d4beb](https://github.com/mahtifarahani/Bonyad/commit/c9d4bebe09e977e5a482f1cbfbfc150644575265))
+
 ## [0.8.0](https://github.com/mahtifarahani/Bonyad/compare/0.7.0...0.8.0) (2026-12-21)
 
 ### Features
