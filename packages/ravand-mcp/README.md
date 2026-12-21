@@ -6,11 +6,31 @@ can't drift from the code.
 
 | Tool                  | Returns                                                                                                             |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `ravand_list_recipes` | the recipes (setup, offset list, cursor list, row and bulk actions, form, tabs, access denied) and the rules        |
-| `ravand_get_recipe`   | every file of a recipe, with what to notice                                                                         |
-| `ravand_get_api`      | signature, TSDoc and example of an export (`useTableSearch`), every export matching a word, or a whole module       |
-| `ravand_scaffold`     | the files for `list`, `form`, `dialog` and/or `tabs` of a feature, for the agent to write, plus the follow-up steps |
-| `ravand_check`        | the structure rules on an app (below)                                                                               |
+| `ravand_find`         | Ranked recipes, exports, fields and route metadata for an English or Persian query, with suggested follow-up calls. |
+| `ravand_list_recipes` | Recipe summaries and file counts. Pass `includeRules: true` to get the structure rules too.                         |
+| `ravand_get_recipe`   | Demo files and notes for a recipe. Pass `files: ["schemas.ts", "api.ts"]` to select paths by substring.             |
+| `ravand_get_api`      | Export signatures and examples, a compact module index, form field bindings, or route `staticData`.                 |
+| `ravand_scaffold`     | Files and integration steps for a feature module with `list`, `form`, `dialog` and/or `tabs`.                       |
+| `ravand_check`        | Structure check results for an app or selected paths under its `src/`.                                              |
+
+Start with `ravand_find` (for example, `{ "query": "دسترسی", "limit": 5 }`), then fetch a recipe or API
+from its results. Search defaults to eight matches. `ravand_find`, `ravand_list_recipes` and
+`ravand_check` return both readable text and structured output (`matches`, `recipes` with optional
+`rules`, and `root`, `files`, `problems`, `escapes`, respectively).
+
+Pass `name` or batch up to ten lookups with `names`, for example
+`{ "names": ["useTableSearch", "field.Input", "staticData"] }`. A module name such as `table` returns
+a compact runtime export index. Set `includeTypes: true` for that module's full API, or query
+individual exports for signatures and examples. `fields` lists form bindings and `staticData`
+describes route metadata.
+
+`ravand_scaffold` accepts `layout` (default `(app)`), `client` (default `@/modules/API/client`),
+`locale` (`fa` by default, or `en` for English labels and messages), and `routing` (`file` by default,
+or `code`). Code routing generates `modules/<Feature>/routes.snippet.tsx` instead of file routes.
+Point its `panelRoute` import to the protected layout and add the exported subtree to that layout's
+children or to Sketch's demo route array. Set `layout` to the parent route ID when it differs from
+`(app)`. When registering a typed code router with tabs, set `trailingSlash: 'preserve'` in
+`createRouter` so Ravand's index-tab links type-check.
 
 ## The CLI
 
@@ -18,6 +38,7 @@ can't drift from the code.
 pnpm add -D @bonyad/ravand-mcp
 
 pnpm ravand add list form tabs Customers --title «مشتری‌ها» --item-title «مشتری»
+pnpm ravand add list Customers --locale en --routing code --dry-run
 pnpm ravand check            # exit 1 on problems
 pnpm ravand check --json
 ```
@@ -25,7 +46,8 @@ pnpm ravand check --json
 `ravand add` writes into `src/` (`--dir` to change), refuses to overwrite (`--force`), and prints
 what is left: register the new permissions, replace the placeholder types, adapt `api.ts` to the
 app's HTTP client (it assumes `@/modules/API/client` exports `request` and `toSearchParams`, as in the
-demo; `--client` to change). `--dry-run` prints the files.
+demo; `--client` to change). `--layout`, `--locale`, and `--routing` mirror the MCP options.
+`--dry-run` prints the files.
 
 ### `ravand check` rules
 
@@ -57,7 +79,7 @@ demo; `--client` to change). `--dry-run` prints the files.
 ```
 
 `pnpm dlx @bonyad/ravand-mcp` runs the server (`bonyad-ravand-mcp`); `bonyad-ravand-mcp-http` serves
-stateless Streamable HTTP on `PORT` (default 3940) at `/mcp`, with `GET /health`.
+stateless Streamable HTTP on `PORT` (default 3940) at `/mcp`, with `GET /health`. POST bodies are limited to 1 MiB. Oversized bodies return 413 and invalid JSON returns 400.
 
 ## Tests
 

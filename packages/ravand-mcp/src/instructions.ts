@@ -1,7 +1,7 @@
 export const INSTRUCTIONS = `Ravand builds bilingual (RTL/LTR) admin panels on TanStack Router/Query/Table/Form with @bonyad/ui (shadcn).
-Use these tools instead of reading node_modules:
-- Before writing a page, call ravand_list_recipes then ravand_get_recipe: recipes are real, working demo files. Copy their shape.
-- ravand_get_api for any export's signature, TSDoc and example (e.g. "useTableSearch", "field", "table").
-- ravand_scaffold to start a feature (list, form, dialog, tabs), then edit the files.
-- ravand_check on the app after editing; fix every problem (or mark a deliberate one with // ravand-escape: <reason>).
-For @bonyad/ui components use the @bonyad/ui-mcp server (ui_find_component, ui_get_component).`
+
+- Before writing pages, use ravand_find in English or Persian, or browse with ravand_list_recipes and fetch a working example with ravand_get_recipe.
+- Use ravand_get_api with name or a batch of names. Query "fields" or "field" for form bindings, "staticData" for route metadata, or a module name for a compact index. Fetch individual exports for signatures and examples.
+- Start a feature with ravand_scaffold, then run ravand_check after editing. Use // ravand-escape: <reason> for deliberate exceptions.
+- Keep routes thin. Export <Feature><Role>Page from <Role>Page.tsx (the feature name can be singular). Use useTableSearch(route, schema) for URL-backed lists, Base UI's render prop rather than asChild, and meta: { successMessage, invalidates } on mutations.
+- Use @bonyad/ui-mcp for component lookup and checks: ui_find_component, ui_get_component, ui_doctor.`

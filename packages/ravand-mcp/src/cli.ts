@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // `ravand`: the same scaffold and check the MCP server runs, for people.
 //
-//   ravand add <list|form|dialog|tabs>... <Feature> [--title «…»] [--item-title «…»] [--dir src] [--dry-run] [--force]
+//   ravand add <list|form|dialog|tabs>... <Feature> [--title «…»] [--item-title «…»] [--layout <id>] [--client <import>] [--locale fa|en] [--routing file|code] [--dir src] [--dry-run] [--force]
 //   ravand check [dir] [--json]
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -10,7 +10,7 @@ import { check, formatCheck, resolveSrc } from './core/check.js'
 import { SCAFFOLD_KINDS, scaffold, type ScaffoldKind } from './core/scaffold.js'
 
 const USAGE = `Usage:
-  ravand add <${SCAFFOLD_KINDS.join('|')}>... <Feature> [--title <t>] [--item-title <t>] [--dir src] [--dry-run] [--force]
+  ravand add <${SCAFFOLD_KINDS.join('|')}>... <Feature> [--title <t>] [--item-title <t>] [--layout <id>] [--client <import>] [--locale fa|en] [--routing file|code] [--dir src] [--dry-run] [--force]
   ravand check [dir] [--json]`
 
 function flags(args: string[]) {
@@ -22,8 +22,17 @@ function flags(args: string[]) {
       const key = arg.slice(2)
       const next = args[i + 1]
       if (
-        ['title', 'item-title', 'dir', 'layout', 'client'].includes(key) &&
-        next !== undefined
+        [
+          'title',
+          'item-title',
+          'dir',
+          'layout',
+          'client',
+          'locale',
+          'routing',
+        ].includes(key) &&
+        next !== undefined &&
+        !next.startsWith('--')
       ) {
         named[key] = next
         i++
@@ -41,10 +50,21 @@ function add(args: string[]): number {
     console.error(USAGE)
     return 2
   }
+  const { locale, routing } = named
+  if (locale !== undefined && locale !== 'fa' && locale !== 'en') {
+    console.error('--locale expects fa or en')
+    return 2
+  }
+  if (routing !== undefined && routing !== 'file' && routing !== 'code') {
+    console.error('--routing expects file or code')
+    return 2
+  }
   const srcDir = resolve(typeof named.dir === 'string' ? named.dir : 'src')
   const result = scaffold({
     feature,
     kinds,
+    locale,
+    routing,
     title: typeof named.title === 'string' ? named.title : undefined,
     itemTitle:
       typeof named['item-title'] === 'string' ? named['item-title'] : undefined,

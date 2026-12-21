@@ -15,6 +15,8 @@ export interface ScaffoldOptions {
   layout?: string
   /** Module that exports `request` and `toSearchParams`. @default '@/modules/API/client' */
   client?: string
+  locale?: 'fa' | 'en'
+  routing?: 'file' | 'code'
 }
 
 export interface ScaffoldFile {
@@ -35,12 +37,33 @@ interface Context extends FeatureNames {
   layout: string
   client: string
   kinds: Set<ScaffoldKind>
+  locale: NonNullable<ScaffoldOptions['locale']>
 }
 
 const has = (c: Context, kind: ScaffoldKind) => c.kinds.has(kind)
 /** A form exists when asked for, or when a dialog / edit tab needs it. */
 const hasForm = (c: Context) => has(c, 'form') || has(c, 'dialog')
 const routeId = (c: Context, rest: string) => `/${c.layout}/${c.path}${rest}`
+
+const label = (c: Context, fa: string, en: string) =>
+  c.locale === 'en' ? en : fa
+const newItem = (c: Context) =>
+  label(c, `${c.itemTitle} جدید`, `New ${c.itemTitle}`)
+const quote = (value: string) =>
+  "'" +
+  JSON.stringify(value)
+    .slice(1, -1)
+    .replaceAll('\\"', '"')
+    .replaceAll("'", "\\'") +
+  "'"
+const jsxText = (value: string) =>
+  value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('{', '&#123;')
+    .replaceAll('}', '&#125;')
 
 function types(c: Context) {
   return `// Replace with the API's types (or re-export the generated ones).
@@ -59,8 +82,8 @@ function constants(c: Context) {
   return `import type { ${c.Item}Status } from './types'
 
 export const ${constName(c)}_STATUS_LABELS: Record<${c.Item}Status, string> = {
-  active: 'فعال',
-  inactive: 'غیرفعال',
+  active: '${label(c, 'فعال', 'Active')}',
+  inactive: '${label(c, 'غیرفعال', 'Inactive')}',
 }
 
 /** Badge variants per status (Bonyad has no status colours). */
@@ -91,12 +114,12 @@ function schemas(c: Context) {
 
 export const ${c.feature}Search = tableSearch({
   filters: {
-    q: z.string().optional().meta({ label: 'جستجو' }),
+    q: z.string().optional().meta({ label: '${label(c, 'جستجو', 'Search')}' }),
     status: z
       .array(z.enum(${C}_STATUSES))
       .optional()
-      .meta({ label: 'وضعیت', options: ${C}_STATUS_LABELS }),
-    createdAt: dateRange().optional().meta({ label: 'تاریخ ثبت' }),
+      .meta({ label: '${label(c, 'وضعیت', 'Status')}', options: ${C}_STATUS_LABELS }),
+    createdAt: dateRange().optional().meta({ label: '${label(c, 'تاریخ ثبت', 'Date created')}' }),
   },
   sort: ['name', 'createdAt'],
   defaultSort: '-createdAt',
@@ -109,7 +132,7 @@ export type ${c.Feature}Search = z.infer<typeof ${c.feature}Search>`)
     parts.push(`// --- ${c.Item} form ---
 
 export const ${c.item}FormSchema = z.object({
-  name: z.string().min(2, 'نام را وارد کنید'),
+  name: z.string().min(2, '${label(c, 'نام را وارد کنید', 'Enter a name')}'),
   status: z.enum(${C}_STATUSES),
 })
 
@@ -191,14 +214,14 @@ export const save${c.Item} = (id?: string) =>
         ? request<${c.Item}>(\`/api/${c.path}/\${id}\`, { method: 'PUT', json: input })
         : request<${c.Item}>('/api/${c.path}', { method: 'POST', json: input }),
     meta: {
-      successMessage: id ? '${c.itemTitle} ویرایش شد.' : '${c.itemTitle} ثبت شد.',
+      successMessage: id ? ${quote(label(c, `${c.itemTitle} ویرایش شد.`, `${c.itemTitle} updated.`))} : ${quote(label(c, `${c.itemTitle} ثبت شد.`, `${c.itemTitle} created.`))},
       invalidates: [${c.feature}Keys.all],
     },
   })`)
   }
   return `${ravand}import { ${query.join(', ')} } from '@tanstack/react-query'
 
-import { ${clientNames} } from '${c.client}'
+import { ${clientNames} } from ${quote(c.client)}
 
 ${schemaTypes}import type { ${c.Item} } from './types'
 
@@ -219,20 +242,20 @@ const col = createAppColumnHelper<${c.Item}>()
 
 export const ${c.item}Columns = col.columns([
   col.accessor('name', {
-    header: ({ header }) => <header.DataTableColumnHeader title="نام" />,
+    header: ({ header }) => <header.DataTableColumnHeader title="${label(c, 'نام', 'Name')}" />,
     cell: ({ cell }) => <cell.TextCell />,
-    meta: { label: 'نام' },
+    meta: { label: '${label(c, 'نام', 'Name')}' },
   }),
   col.accessor('status', {
-    header: 'وضعیت',
+    header: '${label(c, 'وضعیت', 'Status')}',
     cell: ({ cell }) => (
       <cell.StatusCell labels={${C}_STATUS_LABELS} variants={${C}_STATUS_VARIANTS} />
     ),
   }),
   col.accessor('createdAt', {
-    header: ({ header }) => <header.DataTableColumnHeader title="تاریخ ثبت" />,
+    header: ({ header }) => <header.DataTableColumnHeader title="${label(c, 'تاریخ ثبت', 'Date created')}" />,
     cell: ({ cell }) => <cell.DateCell />,
-    meta: { label: 'تاریخ ثبت' },
+    meta: { label: '${label(c, 'تاریخ ثبت', 'Date created')}' },
   }),
 ])
 `
@@ -266,13 +289,13 @@ function listPage(c: Context) {
   const actions: string[] = []
   if (has(c, 'dialog')) {
     actions.push(`<Button variant="outline" onClick={() => void showModal(Create${c.Item}Dialog)}>
-              ثبت سریع
+              ${label(c, 'ثبت سریع', 'Quick add')}
             </Button>`)
   }
   if (has(c, 'form')) {
     actions.push(`<Link to="/${c.path}/new" className={buttonVariants()}>
               <IconPlus data-icon="inline-start" />
-              ${c.itemTitle} جدید
+              ${jsxText(newItem(c))}
             </Link>`)
   }
   const actionsProp = actions.length
@@ -309,7 +332,7 @@ export function ${c.Feature}ListPage() {${hasForm(c) ? '\n  const can = useCan()
       <table.AppTable>
         <div className="flex flex-col gap-4">
           <table.DataTableToolbar />
-          <table.DataTable query={${c.feature}} />
+          <table.DataTable query={${c.feature}}${c.locale === 'en' ? ' emptyTitle="No items found"' : ''} />
           <table.DataTablePagination />
         </div>
       </table.AppTable>
@@ -321,6 +344,7 @@ export function ${c.Feature}ListPage() {${hasForm(c) ? '\n  const can = useCan()
 
 function form(c: Context) {
   const C = constName(c)
+  const english = c.locale === 'en'
   return `import { Form, FormActions, useAppForm, useLeaveGuard } from '@bonyad/ravand/form'
 import { Button } from '@bonyad/ui/button'
 import { FieldGroup } from '@bonyad/ui/field'
@@ -335,7 +359,7 @@ interface ${c.Item}FormProps {
   /** Edit this item; omit to create one. */
   ${c.item}?: ${c.Item}
   onSuccess: () => void
-  /** Shows «انصراف» next to «ذخیره» (pages). A \`FormDialog\` has its own. */
+  /** Shows «${label(c, 'انصراف', 'Cancel')}» next to «${label(c, 'ذخیره', 'Save')}» (pages). A \`FormDialog\` has its own. */
   onCancel?: () => void
 }
 
@@ -356,18 +380,18 @@ export function ${c.Item}Form({ ${c.item}, onSuccess, onCancel }: ${c.Item}FormP
     <Form form={form} className="flex flex-col gap-6">
       <FieldGroup className="grid gap-4 md:grid-cols-2">
         <form.AppField name="name">
-          {(field) => <field.Input label="نام" />}
+          {(field) => <field.Input label="${label(c, 'نام', 'Name')}"${english ? ' placeholder="Enter a name"' : ''} />}
         </form.AppField>
         <form.AppField name="status">
-          {(field) => <field.Select label="وضعیت" options={${C}_STATUS_LABELS} />}
+          {(field) => <field.Select label="${label(c, 'وضعیت', 'Status')}" options={${C}_STATUS_LABELS}${english ? ' placeholder="Select a status"' : ''} />}
         </form.AppField>
       </FieldGroup>
 
       <FormActions>
-        <form.SubmitButton />
+        ${english ? '<form.SubmitButton>Save</form.SubmitButton>' : '<form.SubmitButton />'}
         {onCancel && (
           <Button type="button" variant="ghost" onClick={onCancel}>
-            انصراف
+            ${label(c, 'انصراف', 'Cancel')}
           </Button>
         )}
       </FormActions>
@@ -405,7 +429,7 @@ import { ${c.Item}Form } from '../${c.Item}Form/${c.Item}Form'
 export const Create${c.Item}Dialog = createModal(() => {
   const modal = useModal()
   return (
-    <FormDialog title="ثبت ${c.itemTitle}">
+    <FormDialog title="${jsxText(label(c, `ثبت ${c.itemTitle}`, `Create ${c.itemTitle}`))}">
       <${c.Item}Form onSuccess={() => void modal.hide()} />
     </FormDialog>
   )
@@ -453,11 +477,11 @@ export function ${c.Item}Summary() {
       <CardContent>
         <dl className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
-            <dt className="text-sm text-muted-foreground">نام</dt>
+            <dt className="text-sm text-muted-foreground">${label(c, 'نام', 'Name')}</dt>
             <dd className="font-medium">{${c.item}.name}</dd>
           </div>
           <div className="flex flex-col gap-1">
-            <dt className="text-sm text-muted-foreground">وضعیت</dt>
+            <dt className="text-sm text-muted-foreground">${label(c, 'وضعیت', 'Status')}</dt>
             <dd>
               <Badge variant={${C}_STATUS_VARIANTS[${c.item}.status]}>
                 {${C}_STATUS_LABELS[${c.item}.status]}
@@ -465,7 +489,7 @@ export function ${c.Item}Summary() {
             </dd>
           </div>
           <div className="flex flex-col gap-1">
-            <dt className="text-sm text-muted-foreground">تاریخ ثبت</dt>
+            <dt className="text-sm text-muted-foreground">${label(c, 'تاریخ ثبت', 'Date created')}</dt>
             <dd className="font-medium">{formatDate(${c.item}.createdAt)}</dd>
           </div>
         </dl>
@@ -500,81 +524,156 @@ export function ${c.Item}EditPage() {
 // ---------------------------------------------------------------- routes
 
 function sectionRoute(c: Context) {
-  return `import { createFileRoute } from '@tanstack/react-router'
-
-// The ${c.path} section: its title heads every breadcrumb below; its permission covers every page.
-export const Route = createFileRoute('${routeId(c, '')}')({
-  staticData: { title: '${c.title}', permission: '${c.path}.read' },
-})
-`
+  return {
+    imports: '',
+    comment: `// The ${c.path} section: its title heads every breadcrumb below; its permission covers every page.`,
+    suffix: '',
+    options: `  staticData: { title: ${quote(c.title)}, permission: '${c.path}.read' },
+`,
+  }
 }
 
 function listRoute(c: Context) {
-  return `import { tableSearchMiddlewares } from '@bonyad/ravand/table'
+  return {
+    imports: `import { tableSearchMiddlewares } from '@bonyad/ravand/table'
 import { IconList } from '@tabler/icons-react'
-import { createFileRoute } from '@tanstack/react-router'
 
 import { ${c.Feature}ListPage } from '@/modules/${c.Feature}/ListPage'
-import { ${c.feature}Search } from '@/modules/${c.Feature}/schemas'
-
-export const Route = createFileRoute('${routeId(c, '/')}')({
-  staticData: { title: '${c.title}', icon: IconList, menu: { order: 10 } },
+import { ${c.feature}Search } from '@/modules/${c.Feature}/schemas'`,
+    suffix: '/',
+    options: `  staticData: { title: ${quote(c.title)}, icon: IconList, menu: { order: 10 } },
   validateSearch: ${c.feature}Search,
   search: { middlewares: tableSearchMiddlewares(${c.feature}Search) },
   component: ${c.Feature}ListPage,
-})
-`
+`,
+  }
 }
 
 function newRoute(c: Context) {
-  return `import { createFileRoute } from '@tanstack/react-router'
-
-import { ${c.Item}CreatePage } from '@/modules/${c.Feature}/CreatePage'
-
-export const Route = createFileRoute('${routeId(c, '/new')}')({
-  staticData: { title: '${c.itemTitle} جدید', permission: '${c.path}.write' },
+  return {
+    imports: `import { ${c.Item}CreatePage } from '@/modules/${c.Feature}/CreatePage'`,
+    suffix: '/new',
+    options: `  staticData: { title: ${quote(newItem(c))}, permission: '${c.path}.write' },
   component: ${c.Item}CreatePage,
-})
-`
+`,
+  }
 }
 
 function detailRoute(c: Context) {
-  return `import { createFileRoute } from '@tanstack/react-router'
-
-import { ${c.item}Query } from '@/modules/${c.Feature}/api'
-import { ${c.Item}DetailPage } from '@/modules/${c.Feature}/DetailPage'
-
-export const Route = createFileRoute('${routeId(c, '/$id')}')({
-  staticData: { title: '${c.itemTitle}' },
+  return {
+    imports: `import { ${c.item}Query } from '@/modules/${c.Feature}/api'
+import { ${c.Item}DetailPage } from '@/modules/${c.Feature}/DetailPage'`,
+    suffix: '/$id',
+    options: `  staticData: { title: ${quote(c.itemTitle)} },
   loader: ({ context, params }) =>
     context.queryClient.ensureQueryData(${c.item}Query(params.id)),
   component: ${c.Item}DetailPage,
-})
-`
+`,
+  }
 }
 
 function summaryRoute(c: Context) {
-  return `import { createFileRoute } from '@tanstack/react-router'
-
-import { ${c.Item}Summary } from '@/modules/${c.Feature}/components/${c.Item}Summary/${c.Item}Summary'
-
-export const Route = createFileRoute('${routeId(c, '/$id/')}')({
-  staticData: { title: 'خلاصه', tab: { order: 1 } },
+  return {
+    imports: `import { ${c.Item}Summary } from '@/modules/${c.Feature}/components/${c.Item}Summary/${c.Item}Summary'`,
+    suffix: '/$id/',
+    options: `  staticData: { title: '${label(c, 'خلاصه', 'Summary')}', tab: { order: 1 } },
   component: ${c.Item}Summary,
-})
-`
+`,
+  }
 }
 
 function editRoute(c: Context) {
-  return `import { createFileRoute } from '@tanstack/react-router'
-
-import { ${c.Item}EditPage } from '@/modules/${c.Feature}/EditPage'
-
-export const Route = createFileRoute('${routeId(c, '/$id/edit')}')({
-  staticData: { title: 'ویرایش', tab: { order: 2 }, permission: '${c.path}.write' },
+  return {
+    imports: `import { ${c.Item}EditPage } from '@/modules/${c.Feature}/EditPage'`,
+    suffix: '/$id/edit',
+    options: `  staticData: { title: '${label(c, 'ویرایش', 'Edit')}', tab: { order: 2 }, permission: '${c.path}.write' },
   component: ${c.Item}EditPage,
-})
+`,
+  }
+}
+
+interface RouteTemplate {
+  imports: string
+  options: string
+  suffix: string
+  comment?: string
+}
+
+function fileRoute(c: Context, route: RouteTemplate) {
+  const routerImport =
+    "import { createFileRoute } from '@tanstack/react-router'"
+  const imports =
+    route.suffix === '/'
+      ? route.imports.replace(
+          '\n\n',
+          `
+${routerImport}
+
+`,
+        )
+      : [routerImport, route.imports].filter(Boolean).join('\n\n')
+  const comment = route.comment
+    ? `${route.comment}
 `
+    : ''
+  return `${imports}
+
+${comment}export const Route = createFileRoute(${quote(routeId(c, route.suffix))})({
+${route.options}})
+`
+}
+
+function codeRoutes(
+  c: Context,
+  routes: { name: string; route: RouteTemplate }[],
+) {
+  const section = `${c.feature}Route`
+  const detail = `${c.item}DetailRoute`
+  const declarations = routes.map(({ name, route }) => {
+    const parent = !route.suffix
+      ? 'panelRoute'
+      : route.suffix.startsWith('/$id/')
+        ? detail
+        : section
+    const path = !route.suffix
+      ? c.path
+      : route.suffix.endsWith('/')
+        ? '/'
+        : route.suffix.split('/').at(-1)!
+    return `const ${name} = createRoute({
+  getParentRoute: () => ${parent},
+  path: '${path}',
+${route.options}})`
+  })
+  const children = routes
+    .filter(({ route }) => route.suffix && !route.suffix.startsWith('/$id/'))
+    .map(({ name }) => name)
+  const tabs = routes
+    .filter(({ route }) => route.suffix.startsWith('/$id/'))
+    .map(({ name }) => name)
+  if (tabs.length)
+    children[children.indexOf(detail)] =
+      `${detail}.addChildren([${tabs.join(', ')}])`
+  const imports = [
+    ...new Set(
+      routes.flatMap(({ route }) =>
+        route.imports
+          .replaceAll(`@/modules/${c.Feature}/`, './')
+          .split('\n')
+          .filter(Boolean),
+      ),
+    ),
+  ]
+  return (
+    [
+      `import { createRoute } from '@tanstack/react-router'
+${imports.join('\n')}`,
+      `// Adjust this import to the module that exports the app's protected layout route.
+import { panelRoute } from './panel'`,
+      ...declarations,
+      `export const ${c.feature}Routes = ${children.length ? `${section}.addChildren([${children.join(', ')}])` : section}`,
+    ].join('\n\n') + '\n'
+  )
 }
 
 export function scaffold(options: ScaffoldOptions): ScaffoldResult {
@@ -592,15 +691,23 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
     layout: options.layout ?? '(app)',
     client: options.client ?? '@/modules/API/client',
     kinds,
+    locale: options.locale ?? 'fa',
   }
   const m = `modules/${c.Feature}`
   const r = `routes/${c.layout}/${c.path}`
+  const routing = options.routing ?? 'file'
+  const routes: { name: string; route: RouteTemplate }[] = []
+  const addRoute = (path: string, name: string, route: RouteTemplate) => {
+    if (routing === 'file')
+      files.push({ path: `${r}/${path}`, code: fileRoute(c, route) })
+    else routes.push({ name, route })
+  }
   const files: ScaffoldFile[] = [
     { path: `${m}/types.ts`, code: types(c) },
     { path: `${m}/constants.ts`, code: constants(c) },
     { path: `${m}/api.ts`, code: api(c) },
-    { path: `${r}/__layout.tsx`, code: sectionRoute(c) },
   ]
+  addRoute('__layout.tsx', `${c.feature}Route`, sectionRoute(c))
   if (has(c, 'list') || hasForm(c))
     files.push({ path: `${m}/schemas.ts`, code: schemas(c) })
   if (has(c, 'list')) {
@@ -610,8 +717,8 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
         code: columns(c),
       },
       { path: `${m}/ListPage.tsx`, code: listPage(c) },
-      { path: `${r}/index.tsx`, code: listRoute(c) },
     )
+    addRoute('index.tsx', `${c.feature}IndexRoute`, listRoute(c))
   }
   if (hasForm(c))
     files.push({
@@ -619,10 +726,8 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
       code: form(c),
     })
   if (has(c, 'form')) {
-    files.push(
-      { path: `${m}/CreatePage.tsx`, code: createPage(c) },
-      { path: `${r}/new.tsx`, code: newRoute(c) },
-    )
+    files.push({ path: `${m}/CreatePage.tsx`, code: createPage(c) })
+    addRoute('new.tsx', `${c.item}NewRoute`, newRoute(c))
   }
   if (has(c, 'dialog'))
     files.push({
@@ -636,26 +741,33 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
         path: `${m}/components/${c.Item}Summary/${c.Item}Summary.tsx`,
         code: summary(c),
       },
-      { path: `${r}/$id/__layout.tsx`, code: detailRoute(c) },
-      { path: `${r}/$id/index.tsx`, code: summaryRoute(c) },
     )
+    addRoute('$id/__layout.tsx', `${c.item}DetailRoute`, detailRoute(c))
+    addRoute('$id/index.tsx', `${c.item}SummaryRoute`, summaryRoute(c))
     if (hasForm(c)) {
-      files.push(
-        { path: `${m}/EditPage.tsx`, code: editPage(c) },
-        { path: `${r}/$id/edit.tsx`, code: editRoute(c) },
-      )
+      files.push({ path: `${m}/EditPage.tsx`, code: editPage(c) })
+      addRoute('$id/edit.tsx', `${c.item}EditRoute`, editRoute(c))
     }
   }
 
+  const snippet = `${m}/routes.snippet.tsx`
+  if (routing === 'code')
+    files.push({ path: snippet, code: codeRoutes(c, routes) })
   const notes = [
     `Add '${c.path}.read'${hasForm(c) ? ` and '${c.path}.write'` : ''} to the Permission union in src/modules/Panel/auth.ts (and grant them).`,
     `${m}/types.ts is a placeholder: use the API's real types, then adjust columns, filters and the form.`,
     `${m}/api.ts assumes ${c.client} exports request<T>(path, { signal, method, json })${has(c, 'list') ? ' and toSearchParams(query)' : ''}; adapt it to your HTTP client.`,
-    'Run the dev server (or `tsr generate`) so routeTree.gen.ts picks up the new routes, then `ravand check`.',
+    routing === 'code'
+      ? `Update the panelRoute import in ${snippet} and add ${c.feature}Routes to panelRoute's children (or the Sketch demo routes array). Set layout to the parent route id if it differs from (app), then run ravand check.`
+      : 'Run the dev server (or `tsr generate`) so routeTree.gen.ts picks up the new routes, then `ravand check`.',
   ]
+  if (routing === 'code' && has(c, 'tabs'))
+    notes.push(
+      "If the code router is registered with TanStack Router, set trailingSlash: 'preserve' in createRouter for the index-tab links.",
+    )
   if (has(c, 'list'))
     notes.push(
-      `Pick the menu icon in ${r}/index.tsx (Tabler) and its menu order.`,
+      `Pick the menu icon in ${routing === 'code' ? snippet : `${r}/index.tsx`} (Tabler) and its menu order.`,
     )
   return { files, notes }
 }

@@ -63,6 +63,65 @@ describe('scaffold', () => {
     expect(result.notes[0]).toContain("'customers.read' and 'customers.write'")
   })
 
+  it('uses English labels and messages while preserving default Persian', () => {
+    const options = {
+      feature: 'Customers',
+      kinds: ['list', 'form', 'dialog', 'tabs'],
+    } as const
+    const fa = scaffold({ ...options, kinds: [...options.kinds] })
+    const en = scaffold({
+      ...options,
+      kinds: [...options.kinds],
+      locale: 'en',
+      itemTitle: "Owner's record",
+    })
+    expect(fa).toEqual(
+      scaffold({
+        ...options,
+        kinds: [...options.kinds],
+        locale: 'fa',
+        routing: 'file',
+      }),
+    )
+    const code = en.files.map((file) => file.code).join('\n')
+    expect(code).not.toMatch(/\p{Script=Arabic}/u)
+    expect(code).toContain('placeholder="Enter a name"')
+    expect(code).toContain('placeholder="Select a status"')
+    expect(code).toContain('<form.SubmitButton>Save</form.SubmitButton>')
+    expect(code).toContain("Owner\\'s record updated.")
+    expect(code).toContain("Create Owner's record")
+  })
+
+  it('assembles a code route subtree with list, create and nested detail routes', () => {
+    const result = scaffold({
+      feature: 'Customers',
+      kinds: ['list', 'form', 'tabs'],
+      layout: 'protected',
+      client: '@/api/client',
+      routing: 'code',
+    })
+    expect(result.files.every((file) => !file.path.startsWith('routes/'))).toBe(
+      true,
+    )
+    const source = result.files.find((file) =>
+      file.path.endsWith('/routes.snippet.tsx'),
+    )!.code
+    expect(source).not.toContain('createFileRoute')
+    expect(source).toContain('getParentRoute: () => panelRoute')
+    expect(source).toContain(
+      'customerDetailRoute.addChildren([customerSummaryRoute, customerEditRoute])',
+    )
+    expect(source).toContain('validateSearch: customersSearch')
+    expect(source).toContain("from './ListPage'")
+    expect(result.notes.join(' ')).toContain("trailingSlash: 'preserve'")
+    expect(
+      result.files.find((file) => file.path.endsWith('/ListPage.tsx'))?.code,
+    ).toContain("getRouteApi('/protected/customers/')")
+    expect(
+      result.files.find((file) => file.path.endsWith('/api.ts'))?.code,
+    ).toContain("from '@/api/client'")
+  })
+
   it('rejects unknown kinds', () => {
     expect(() =>
       scaffold({ feature: 'Customers', kinds: ['grid' as never] }),

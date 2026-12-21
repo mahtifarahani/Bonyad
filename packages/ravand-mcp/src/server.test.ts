@@ -5,6 +5,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { beforeAll, describe, expect, it } from 'vitest'
 
+import { knowledge } from './knowledge.js'
 import { createServer } from './server.js'
 
 const demo = resolve(
@@ -24,6 +25,7 @@ const call = async (name: string, args: Record<string, unknown> = {}) => {
   return {
     text: (result.content as { text: string }[])[0].text,
     isError: Boolean(result.isError),
+    structuredContent: result.structuredContent,
   }
 }
 
@@ -32,20 +34,51 @@ describe('@bonyad/ravand-mcp', () => {
     const { tools } = await client.listTools()
     expect(tools.map((t) => t.name).sort()).toEqual([
       'ravand_check',
+      'ravand_find',
       'ravand_get_api',
       'ravand_get_recipe',
       'ravand_list_recipes',
       'ravand_scaffold',
     ])
+    expect(
+      tools
+        .filter((tool) => tool.outputSchema)
+        .map((tool) => tool.name)
+        .sort(),
+    ).toEqual(['ravand_check', 'ravand_find', 'ravand_list_recipes'])
+    const recipeTool = tools.find((tool) => tool.name === 'ravand_get_recipe')
+    expect(recipeTool?.inputSchema.properties?.slug).toMatchObject({
+      enum: expect.arrayContaining(['offset-list', 'form']),
+    })
     expect(tools.every((t) => t.annotations?.readOnlyHint)).toBe(true)
     expect(client.getInstructions()).toContain('ravand_get_recipe')
   })
 
   it('serves recipes with their demo files', async () => {
-    expect((await call('ravand_list_recipes')).text).toContain('offset-list')
+    const index = await call('ravand_list_recipes')
+    expect(index.text).toContain('offset-list')
+    expect(index.text).not.toContain('Rules:')
+    expect(index.structuredContent).toMatchObject({
+      recipes: expect.arrayContaining([
+        expect.objectContaining({ slug: 'offset-list' }),
+      ]),
+    })
+    expect(index.structuredContent).not.toHaveProperty('rules')
+    expect(
+      (await call('ravand_list_recipes', { includeRules: true }))
+        .structuredContent,
+    ).toMatchObject({ rules: expect.any(Array) })
     const recipe = await call('ravand_get_recipe', { slug: 'offset-list' })
     expect(recipe.text).toContain('src/modules/Orders/schemas.ts')
     expect(recipe.text).toContain('tableSearch(')
+    expect(recipe.text).not.toContain('## Rules')
+    const filtered = await call('ravand_get_recipe', {
+      slug: 'offset-list',
+      files: ['schemas.ts', 'Orders/api'],
+    })
+    expect(filtered.text).toContain('## src/modules/Orders/schemas.ts')
+    expect(filtered.text).toContain('## src/modules/Orders/api.ts')
+    expect(filtered.text).not.toContain('## src/modules/Orders/ListPage.tsx')
     expect((await call('ravand_get_recipe', { slug: 'nope' })).isError).toBe(
       true,
     )
@@ -61,13 +94,126 @@ describe('@bonyad/ravand-mcp', () => {
     expect((await call('ravand_get_api', { name: 'zzz' })).isError).toBe(true)
   })
 
+  it('returns ranked bilingual matches with follow-up tools', async () => {
+    const result = await call('ravand_find', { query: 'دسترسی‌ها', limit: 2 })
+    expect(result.isError).toBe(false)
+    expect(result.text).toContain('ravand_get_')
+    expect(result.structuredContent).toMatchObject({
+      matches: expect.arrayContaining([
+        expect.objectContaining({
+          reasons: expect.any(Array),
+          nextTool: expect.any(String),
+        }),
+      ]),
+    })
+    expect(result.structuredContent).toHaveProperty('matches.length', 2)
+  })
+
+  it('batches details, fields and route metadata alongside compact indices', async () => {
+    const compact = await call('ravand_get_api', { name: 'table' })
+    expect(compact.text).toContain('useTableSearch')
+    expect(compact.text).toContain('includeTypes: true')
+    expect(compact.text).not.toContain('export function')
+    expect(
+      (await call('ravand_get_api', { name: 'table', includeTypes: true }))
+        .text,
+    ).toContain('export function useTableSearch')
+    const batch = await call('ravand_get_api', {
+      names: [
+        'Form',
+        'fields',
+        'field.Input',
+        'StaticDataRouteOption',
+        'useTableSerch',
+      ],
+    })
+    expect(batch.isError).toBe(false)
+    expect(batch.text).toContain("import { Form } from '@bonyad/ravand/form'")
+    expect(batch.text).toContain('field.Input')
+    expect(batch.text).toContain('InputProps')
+    expect(batch.text).toContain('permission')
+    expect(batch.text).toContain('Did you mean: useTableSearch')
+    expect((await call('ravand_get_api', { name: 'data' })).text).toMatch(
+      /Showing 12 of \d+ matches/,
+    )
+  })
+
+  it('prefers enhanced docs and includes recipe backlinks', async () => {
+    const k = knowledge()
+    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair()
+    const enhanced = new Client({ name: 'enhanced-test', version: '0.0.0' })
+    const server = createServer({
+      ...k,
+      docs: {
+        ...k.docs,
+        'fields.md': '# Generated field index',
+        'staticData.md': '# Generated route metadata',
+      },
+      modules: k.modules.map((module) => ({
+        ...module,
+        exports: module.exports.map((entry) =>
+          entry.name === 'useTableSearch'
+            ? { ...entry, usedInRecipes: ['offset-list'] }
+            : entry,
+        ),
+      })),
+    })
+    try {
+      await server.connect(serverSide)
+      await enhanced.connect(clientSide)
+      const result = await enhanced.callTool({
+        name: 'ravand_get_api',
+        arguments: { names: ['fields', 'staticData', 'useTableSearch'] },
+      })
+      expect(result.isError).toBeFalsy()
+      expect(result.content).toEqual([
+        {
+          type: 'text',
+          text: expect.stringContaining('# Generated field index'),
+        },
+      ])
+      expect(result.content).toMatchObject([
+        { text: expect.stringContaining('# Generated route metadata') },
+      ])
+      expect(result.content).toMatchObject([
+        {
+          text: expect.stringContaining(
+            '[offset-list](recipes/offset-list.md)',
+          ),
+        },
+      ])
+    } finally {
+      await enhanced.close()
+      await server.close()
+    }
+  })
+
   it('scaffolds and checks', async () => {
     const files = await call('ravand_scaffold', {
       feature: 'Customers',
       kinds: ['list'],
     })
     expect(files.text).toContain('--- src/modules/Customers/ListPage.tsx')
+    expect(files.text).toContain(
+      '--- src/modules/Customers/types.ts\n' +
+        String.fromCharCode(96).repeat(3) +
+        'ts\n',
+    )
+    const code = await call('ravand_scaffold', {
+      feature: 'Customers',
+      kinds: ['list'],
+      locale: 'en',
+      routing: 'code',
+    })
+    expect(code.text).toContain('routes.snippet.tsx')
+    expect(code.text).toContain("label: 'Search'")
     const result = await call('ravand_check', { appDir: demo })
     expect(result.text).toMatch(/0 problems/)
+    expect(result.structuredContent).toMatchObject({
+      root: resolve(demo, 'src'),
+      files: expect.any(Number),
+      problems: [],
+      escapes: expect.any(Array),
+    })
   })
 })

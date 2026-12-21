@@ -7,7 +7,13 @@ import * as z from 'zod'
 import { check, formatCheck, resolveSrc } from './core/check.js'
 import { SCAFFOLD_KINDS, scaffold } from './core/scaffold.js'
 import { INSTRUCTIONS } from './instructions.js'
-import { knowledge } from './knowledge.js'
+import {
+  fieldBindings,
+  knowledge,
+  STATIC_DATA_SUMMARY,
+  type RavandExport,
+} from './knowledge.js'
+import { editDistance, searchRavand, SEARCH_KINDS } from './search.js'
 
 const text = (value: string) => ({
   content: [{ type: 'text' as const, text: value }],
@@ -32,34 +38,257 @@ function version(): string {
   }
 }
 
-export function createServer(): McpServer {
+const serverVersion = version()
+
+function codeFence(path: string, code: string) {
+  const fence = '```'
+  return `${fence}${path.endsWith('.tsx') ? 'tsx' : 'ts'}\n${code.trimEnd()}\n${fence}`
+}
+
+function recipeLinks(entry: RavandExport) {
+  if (!entry.usedInRecipes?.length) return ''
+  return `Recipes: ${entry.usedInRecipes.map((slug) => `[${slug}](recipes/${slug}.md)`).join(', ')}`
+}
+
+function formatExport(entry: RavandExport) {
+  const docs = [
+    `### ${entry.name} — import { ${entry.typeOnly ? 'type ' : ''}${entry.name} } from '@bonyad/ravand/${entry.module}'`,
+    entry.description,
+    entry.signature && codeFence('signature.ts', entry.signature),
+    ...entry.examples.map((example) => codeFence('example.tsx', example)),
+    recipeLinks(entry),
+  ]
+  return docs.filter(Boolean).join('\n\n')
+}
+
+export function createServer(k = knowledge()): McpServer {
   const server = new McpServer(
-    { name: 'bonyad-ravand', version: version() },
+    { name: 'bonyad-ravand', version: serverVersion },
     { instructions: INSTRUCTIONS },
   )
-  const k = knowledge()
+  const all = k.modules.flatMap((module) => module.exports)
+  const fields = fieldBindings(k)
+  const recipeSlugs = k.recipes.map((recipe) => recipe.slug)
+
+  function api(name: string, includeTypes: boolean | undefined) {
+    const requested = name.trim().replace(/^@bonyad\/ravand\//i, '')
+    const query = requested.toLowerCase()
+    const module = k.modules.find((entry) => entry.name === requested)
+    if (module) {
+      const exports = includeTypes
+        ? module.exports
+        : module.exports.filter((entry) => !entry.typeOnly)
+      return text(
+        [
+          `# ${module.importPath}`,
+          module.summary,
+          ...(includeTypes
+            ? exports.map(formatExport)
+            : exports.map(
+                (entry) =>
+                  `- \`${entry.name}\`${entry.usedInRecipes?.length ? ` — ${recipeLinks(entry)}` : ''}`,
+              )),
+          includeTypes
+            ? ''
+            : 'Pass includeTypes: true for the full module, or pass individual names for signatures, types and examples.',
+        ]
+          .filter(Boolean)
+          .join('\n\n'),
+      )
+    }
+
+    if (query === 'staticdata' || query === 'staticdatarouteoption') {
+      return text(
+        k.docs['staticData.md'] ??
+          [
+            '## Route staticData',
+            k.staticData?.description || STATIC_DATA_SUMMARY,
+            k.staticData && codeFence('staticData.ts', k.staticData.signature),
+            k.staticData?.file && `Source: ${k.staticData.file}`,
+          ]
+            .filter(Boolean)
+            .join('\n\n'),
+      )
+    }
+
+    const fieldIndex =
+      query === 'field' || query === 'fields' || query === 'field.*'
+    const matchingFields = fieldIndex
+      ? fields
+      : fields.filter((field) => `field.${field.name.toLowerCase()}` === query)
+    if (fieldIndex || matchingFields.length) {
+      if (fieldIndex && k.docs['fields.md']) return text(k.docs['fields.md'])
+      return text(
+        [
+          '## Form fields',
+          'Use these bindings inside form.AppField, for example `{(field) => <field.Input label="Name" />}`.',
+          '| Binding | UI component | Value | Extra props | Description |',
+          '| --- | --- | --- | --- | --- |',
+          ...matchingFields.map((field) => {
+            const cells = [
+              `\`field.${field.name}\``,
+              field.uiImport ? `\`${field.uiImport}\`` : field.uiComponent,
+              field.valueType,
+              field.extraProps?.join(', '),
+              field.description,
+            ]
+            return `| ${cells.map((cell) => cell?.replaceAll('|', '\\|').replace(/\s+/g, ' ') || '—').join(' | ')} |`
+          }),
+          ...(!fieldIndex
+            ? all
+                .filter(
+                  (entry) =>
+                    entry.module === 'form' &&
+                    entry.name.toLowerCase() ===
+                      `${matchingFields[0].name.toLowerCase()}props`,
+                )
+                .map(formatExport)
+            : []),
+        ].join('\n'),
+      )
+    }
+
+    const matches = all
+      .map((entry) => {
+        const lower = entry.name.toLowerCase()
+        const score =
+          lower === query
+            ? 4
+            : lower.startsWith(query)
+              ? 3
+              : lower.includes(query)
+                ? 2
+                : Number(
+                    entry.module.toLowerCase().includes(query) ||
+                      entry.description.toLowerCase().includes(query),
+                  )
+        return { entry, score }
+      })
+      .filter(({ score }) => score > 0)
+      .sort((a, b) => b.score - a.score)
+    const exact = matches.filter(({ score }) => score === 4)
+    const ranked = exact.length ? exact : matches
+    const limit = 12
+    if (ranked.length)
+      return text(
+        [
+          ranked.length > limit
+            ? `Showing ${limit} of ${ranked.length} matches`
+            : '',
+          ...ranked.slice(0, limit).map(({ entry }) => formatExport(entry)),
+        ]
+          .filter(Boolean)
+          .join('\n\n'),
+      )
+
+    const suggestions = [
+      ...all.map((entry) => entry.name),
+      ...k.modules.map((entry) => entry.name),
+      ...fields.map((field) => `field.${field.name}`),
+      'fields',
+      'staticData',
+    ]
+      .map((id) => ({ id, distance: editDistance(query, id.toLowerCase()) }))
+      .sort((a, b) => a.distance - b.distance)
+    return fail(
+      `No export matches "${name}". Did you mean: ${suggestions
+        .slice(0, 3)
+        .map(({ id }) => id)
+        .join(', ')}?`,
+    )
+  }
+
+  server.registerTool(
+    'ravand_find',
+    {
+      title: 'Find Ravand recipes and APIs',
+      description:
+        'Search recipes, exports, form bindings and route metadata by concept in English or Persian.',
+      inputSchema: {
+        query: z.string().trim().min(1).max(256),
+        limit: z.number().int().min(1).max(50).default(8),
+      },
+      outputSchema: {
+        matches: z.array(
+          z.object({
+            kind: z.enum(SEARCH_KINDS),
+            id: z.string(),
+            title: z.string(),
+            module: z.string().optional(),
+            summary: z.string(),
+            nextTool: z.enum(['ravand_get_recipe', 'ravand_get_api']),
+            reasons: z.array(z.string()),
+          }),
+        ),
+      },
+      annotations: readOnly,
+    },
+    ({ query, limit }) => {
+      const matches = searchRavand(k, query, limit)
+      return {
+        ...text(
+          matches.length
+            ? matches
+                .map((match) => {
+                  const args =
+                    match.kind === 'recipe'
+                      ? { slug: match.id }
+                      : { name: match.id }
+                  return `- **${match.title}** (${match.kind}): ${match.summary}\n  ${match.reasons.join('; ')}. Next: ${match.nextTool}(${JSON.stringify(args)})`
+                })
+                .join('\n')
+            : 'No matches. Try a recipe topic, export name, or ravand_list_recipes.',
+        ),
+        structuredContent: { matches },
+      }
+    },
+  )
 
   server.registerTool(
     'ravand_list_recipes',
     {
       title: 'List Ravand recipes',
       description:
-        'The Ravand recipes (setup, offset list, cursor list, row/bulk actions, form, tabs, access denied): real files from the demo panel. Start here before writing a page.',
-      inputSchema: {},
+        'Browse working recipes from the demo panel before writing pages.',
+      inputSchema: { includeRules: z.boolean().default(false) },
+      outputSchema: {
+        recipes: z.array(
+          z.object({
+            slug: z.string(),
+            title: z.string(),
+            summary: z.string(),
+            fileCount: z.number(),
+          }),
+        ),
+        rules: z.array(z.string()).optional(),
+      },
       annotations: readOnly,
     },
-    () =>
-      text(
-        [
-          ...k.recipes.map(
-            (recipe) =>
-              `- ${recipe.slug}: ${recipe.title} — ${recipe.summary} (${recipe.files.length} files)`,
-          ),
-          '',
-          'Rules:',
-          ...k.rules.map((rule) => `- ${rule}`),
-        ].join('\n'),
-      ),
+    ({ includeRules }) => {
+      const recipes = k.recipes.map(({ slug, title, summary, files }) => ({
+        slug,
+        title,
+        summary,
+        fileCount: files.length,
+      }))
+      return {
+        ...text(
+          [
+            ...recipes.map(
+              (recipe) =>
+                `- ${recipe.slug}: ${recipe.title} — ${recipe.summary} (${recipe.fileCount} files)`,
+            ),
+            ...(includeRules
+              ? ['', 'Rules:', ...k.rules.map((rule) => `- ${rule}`)]
+              : []),
+          ].join('\n'),
+        ),
+        structuredContent: {
+          recipes,
+          ...(includeRules ? { rules: k.rules } : {}),
+        },
+      }
+    },
   )
 
   server.registerTool(
@@ -67,22 +296,37 @@ export function createServer(): McpServer {
     {
       title: 'Get a Ravand recipe',
       description:
-        'Every file of a recipe (paths relative to the app root), with what to notice. Copy the shape; rename the feature.',
+        'Read working demo files and notes. Filter by file name or a path fragment.',
       inputSchema: {
         slug: z
-          .string()
-          .describe('A slug from ravand_list_recipes, e.g. "offset-list"'),
+          .enum(recipeSlugs)
+          .describe('A slug from ravand_find or ravand_list_recipes'),
+        files: z.array(z.string().min(1)).min(1).optional(),
       },
       annotations: readOnly,
     },
-    ({ slug }) => {
-      const doc = k.docs[`recipes/${slug}.md`]
-      if (!doc)
+    ({ slug, files }) => {
+      const recipe = k.recipes.find((entry) => entry.slug === slug)!
+      const selected = files
+        ? recipe.files.filter((file) =>
+            files.some((pattern) =>
+              file.path.includes(pattern.replaceAll('\\', '/')),
+            ),
+          )
+        : recipe.files
+      if (files && !selected.length)
         return fail(
-          `No recipe "${slug}". Recipes: ${k.recipes.map((r) => r.slug).join(', ')}`,
+          `No matching files. Available paths: ${recipe.files.map((file) => file.path).join(', ')}`,
         )
       return text(
-        `${doc}\n\n## Rules\n\n${k.rules.map((rule) => `- ${rule}`).join('\n')}`,
+        [
+          `# Recipe: ${recipe.title}`,
+          recipe.summary,
+          recipe.points.map((point) => `- ${point}`).join('\n'),
+          ...selected.map(
+            ({ path, code }) => `## ${path}\n\n${codeFence(path, code)}`,
+          ),
+        ].join('\n\n'),
       )
     },
   )
@@ -92,45 +336,37 @@ export function createServer(): McpServer {
     {
       title: 'Get Ravand API',
       description:
-        'Signature, TSDoc and example of a @bonyad/ravand export (e.g. "useTableSearch", "FormDialog"), every export whose name contains the query, or a whole module ("app", "router", "table", "form", "layouts", "dialog").',
-      inputSchema: {
-        name: z.string().describe('Export name, part of one, or a module name'),
-      },
+        'Get export signatures and examples, a compact module index, form bindings, or route staticData. Batch up to ten names.',
+      inputSchema: z
+        .object({
+          name: z.string().trim().min(1).max(256).optional(),
+          names: z
+            .array(z.string().trim().min(1).max(256))
+            .min(1)
+            .max(10)
+            .optional(),
+          includeTypes: z.boolean().optional(),
+        })
+        .refine(
+          ({ name, names }) => Boolean(name || names),
+          'Pass name or names',
+        ),
       annotations: readOnly,
     },
-    ({ name }) => {
-      const query = name.trim().replace(/^@bonyad\/ravand\//, '')
-      if (k.docs[`${query}.md`]) return text(k.docs[`${query}.md`])
-      const all = k.modules.flatMap((module) => module.exports)
-      const exact = all.filter(
-        (entry) => entry.name.toLowerCase() === query.toLowerCase(),
-      )
-      const matches = exact.length
-        ? exact
-        : all.filter((entry) =>
-            entry.name.toLowerCase().includes(query.toLowerCase()),
-          )
-      if (!matches.length)
-        return fail(
-          `No export matches "${name}". Modules: ${k.modules.map((m) => m.name).join(', ')}`,
-        )
-      return text(
-        matches
-          .slice(0, 12)
-          .map((entry) =>
-            [
-              `### ${entry.name} — import { ${entry.typeOnly ? 'type ' : ''}${entry.name} } from '@bonyad/ravand/${entry.module}'`,
-              entry.description,
-              entry.signature && `\`\`\`ts\n${entry.signature}\n\`\`\``,
-              ...entry.examples.map(
-                (example) => `\`\`\`tsx\n${example}\n\`\`\``,
-              ),
-            ]
-              .filter(Boolean)
-              .join('\n\n'),
-          )
-          .join('\n\n'),
-      )
+    ({ name, names, includeTypes }) => {
+      const queries = [...new Set([...(name ? [name] : []), ...(names ?? [])])]
+      if (queries.length > 10) return fail('Pass at most ten distinct names.')
+      if (queries.length === 1) return api(queries[0], includeTypes)
+      const results = queries.map((query) => ({
+        query,
+        result: api(query, includeTypes),
+      }))
+      const value = results
+        .map(({ query, result }) => `## ${query}\n\n${result.content[0].text}`)
+        .join('\n\n')
+      return results.every(({ result }) => 'isError' in result)
+        ? fail(value)
+        : text(value)
     },
   )
 
@@ -149,11 +385,15 @@ export function createServer(): McpServer {
         title: z
           .string()
           .optional()
-          .describe('Persian title of the list/menu, e.g. «مشتری‌ها»'),
+          .describe('Title of the list/menu, e.g. «مشتری‌ها»'),
         itemTitle: z
           .string()
           .optional()
-          .describe('Persian name of one item, e.g. «مشتری»'),
+          .describe('Name of one item, e.g. «مشتری»'),
+        layout: z.string().default('(app)'),
+        client: z.string().default('@/modules/API/client'),
+        locale: z.enum(['fa', 'en']).default('fa'),
+        routing: z.enum(['file', 'code']).default('file'),
       },
       annotations: readOnly,
     },
@@ -163,7 +403,8 @@ export function createServer(): McpServer {
         return text(
           [
             ...result.files.map(
-              (file) => `--- src/${file.path}\n\`\`\`tsx\n${file.code}\`\`\``,
+              (file) =>
+                `--- src/${file.path}\n${codeFence(file.path, file.code)}`,
             ),
             'Next:',
             ...result.notes.map((note) => `- ${note}`),
@@ -190,12 +431,34 @@ export function createServer(): McpServer {
           .optional()
           .describe('Only these paths, relative to src/ (files or folders)'),
       },
+      outputSchema: {
+        root: z.string(),
+        files: z.number(),
+        problems: z.array(
+          z
+            .object({
+              rule: z.string(),
+              file: z.string(),
+              line: z.number(),
+              message: z.string(),
+            })
+            .passthrough(),
+        ),
+        escapes: z.array(
+          z
+            .object({ file: z.string(), line: z.number(), reason: z.string() })
+            .passthrough(),
+        ),
+      },
       annotations: readOnly,
     },
     ({ appDir, files }) => {
       try {
         const result = check(resolveSrc(resolve(appDir)), files)
-        return text(formatCheck(result) || 'No problems.')
+        return {
+          ...text(formatCheck(result) || 'No problems.'),
+          structuredContent: { ...result },
+        }
       } catch (error) {
         return fail(String(error instanceof Error ? error.message : error))
       }

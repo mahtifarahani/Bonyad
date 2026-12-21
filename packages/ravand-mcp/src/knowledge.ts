@@ -9,6 +9,16 @@ export interface RavandExport {
   examples: string[]
   signature?: string
   file?: string
+  usedInRecipes?: string[]
+}
+
+export interface RavandFieldBinding {
+  name: string
+  uiComponent?: string
+  uiImport?: string
+  valueType?: string
+  extraProps?: string[]
+  description?: string
 }
 
 export interface RavandRecipe {
@@ -32,6 +42,8 @@ export interface RavandKnowledge {
     exports: RavandExport[]
   }[]
   recipes: RavandRecipe[]
+  fields?: RavandFieldBinding[]
+  staticData?: { signature: string; description?: string; file?: string }
   guidelines: string
   docs: Record<string, string>
 }
@@ -45,3 +57,21 @@ export function knowledge(): RavandKnowledge {
   ) as RavandKnowledge
   return cached
 }
+
+/** Older manifests expose field bindings as form props with a source path. */
+export function fieldBindings(k: RavandKnowledge): RavandFieldBinding[] {
+  if (k.fields?.length)
+    return k.fields.map((field) => ({
+      ...field,
+      name: field.name.replace(/^field\./, ''),
+    }))
+  return (
+    k.modules.find((module) => module.name === 'form')?.exports ?? []
+  ).flatMap((entry) => {
+    const name = entry.file?.match(/\/fields\/([^/]+)\//)?.[1]
+    return name ? [{ name, description: entry.description }] : []
+  })
+}
+
+export const STATIC_DATA_SUMMARY =
+  'Route metadata: title for headings and breadcrumbs, icon for navigation, permission for guard(), menu for the sidebar, and tab for TabLayout.'
