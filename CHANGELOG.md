@@ -1,3 +1,16 @@
+## [0.6.0](https://github.com/mahtifarahani/Bonyad/compare/0.5.2...0.6.0) (2026-12-21)
+
+### Features
+
+* **ravand:** fix tableSearch and guard, add LTR i18n, theme provider, tree-shakeable fields, and responsive cards ([4e0c11d](https://github.com/mahtifarahani/Bonyad/commit/4e0c11dcda1cea6d62332b98feddbed2290e4ebd))
+* **ui-mcp:** add bonyad-ui doctor CLI, srcDir support, and reduce false positives ([0ca473f](https://github.com/mahtifarahani/Bonyad/commit/0ca473fa6c4d52832e31eaae17ddfd8c5e712baa))
+* **ui:** restore sidebar cookie, localize progress, fix RTL password toggle, and clean publish exports ([a68bdce](https://github.com/mahtifarahani/Bonyad/commit/a68bdced1ecc561bc46114d52747b8362d3e018c))
+
+### Bug Fixes
+
+* **ravand-mcp:** fix multi-path check, json flush, singular scaffolds, and add --api-prefix ([af4ef7a](https://github.com/mahtifarahani/Bonyad/commit/af4ef7a9110c3eae5875df037b1172552219816c))
+* **table:** float mobile selection bar, remove duplicate checkmarks, and localize date range trigger ([d02d71f](https://github.com/mahtifarahani/Bonyad/commit/d02d71f5211f62f2e45d7a6fecc8ae3bc2b488f2))
+
 ## [0.5.2](https://github.com/mahtifarahani/Bonyad/compare/0.5.1...0.5.2) (2026-12-21)
 
 ### Bug Fixes
