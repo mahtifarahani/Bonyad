@@ -1,6 +1,17 @@
 import type { Effort, ModelsResponse } from '../../shared/protocol'
 
+import { useState } from 'react'
+
 import { effortLabel, modelLabel } from '@/lib/labels'
+import { matchesQuery } from '@/lib/search'
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@bonyad/ui/command'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,8 +23,10 @@ import {
 } from '@bonyad/ui/dropdown-menu'
 import { Icon } from '@/components/Icon/Icon'
 import { InputGroupButton } from '@bonyad/ui/input-group'
+import { Popover, PopoverContent, PopoverTrigger } from '@bonyad/ui/popover'
 import { Skeleton } from '@bonyad/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@bonyad/ui/tooltip'
+import { DIR, tx } from '@/lib/i18n'
 
 export function ModelPicker({
   models,
@@ -26,14 +39,16 @@ export function ModelPicker({
   onChange?(id: string): void
   disabled?: boolean
 }) {
+  const [open, setOpen] = useState(false)
   const label = modelLabel(models?.find((model) => model.id === value) ?? value)
+  // shadcn's combobox: a Popover around Command, so a long model list can be searched.
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
         render={
           <InputGroupButton
             size="sm"
-            aria-label={`مدل: ${label}`}
+            aria-label={`${tx('مدل:', 'Model:')} ${label}`}
             data-testid="model-picker"
             disabled={disabled || !models?.length}
             className="h-7 gap-1 rounded-full px-2 text-sm text-muted-foreground"
@@ -42,33 +57,52 @@ export function ModelPicker({
       >
         {label}
         <Icon name="chevron-down" size={12} />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        aria-label="مدل"
+      </PopoverTrigger>
+      <PopoverContent
         side="bottom"
         align="start"
-        className="w-[220px]"
+        className="w-[240px] gap-0 p-0"
       >
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>مدل</DropdownMenuLabel>
-          <DropdownMenuRadioGroup
-            value={value}
-            onValueChange={(id) => onChange?.(id)}
-          >
-            {models?.map((model) => (
-              <DropdownMenuRadioItem
-                key={model.id}
-                value={model.id}
-                closeOnClick
-                className="text-sm"
-              >
-                {modelLabel(model)}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        <Command
+          dir={DIR}
+          loop
+          filter={(itemValue, search, keywords) =>
+            matchesQuery([itemValue, ...(keywords ?? [])].join(' '), search)
+              ? 1
+              : 0
+          }
+        >
+          <CommandInput
+            aria-label={tx('جستجوی مدل', 'Search models')}
+            placeholder={tx('جستجوی مدل…', 'Search models…')}
+          />
+          <CommandList>
+            <CommandEmpty>
+              {tx('مدلی پیدا نشد.', 'No model found.')}
+            </CommandEmpty>
+            <CommandGroup heading={tx('مدل', 'Model')}>
+              {models?.map((model) => (
+                <CommandItem
+                  key={model.id}
+                  value={model.id}
+                  keywords={[modelLabel(model)]}
+                  data-checked={model.id === value}
+                  onSelect={() => {
+                    setOpen(false)
+                    onChange?.(model.id)
+                  }}
+                  className="text-sm"
+                >
+                  <span dir="ltr" className="truncate">
+                    {modelLabel(model)}
+                  </span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   )
 }
 
@@ -96,17 +130,19 @@ export function EffortPicker({
           />
         }
       >
-        استدلال: {value ? effortLabel(value) : ''}
+        {tx('استدلال:', 'Reasoning:')} {value ? effortLabel(value) : ''}
         <Icon name="chevron-down" size={12} />
       </DropdownMenuTrigger>
       <DropdownMenuContent
-        aria-label="میزان استدلال"
+        aria-label={tx('میزان استدلال', 'Reasoning effort')}
         side="bottom"
         align="start"
         className="w-[220px]"
       >
         <DropdownMenuGroup>
-          <DropdownMenuLabel>میزان استدلال</DropdownMenuLabel>
+          <DropdownMenuLabel>
+            {tx('میزان استدلال', 'Reasoning effort')}
+          </DropdownMenuLabel>
           <DropdownMenuRadioGroup
             value={value}
             onValueChange={(effort) => {
@@ -151,9 +187,11 @@ export function ModelPickers({
         <TooltipTrigger
           render={<span className="px-2 text-sm text-muted-foreground" />}
         >
-          مدل پیش‌فرض
+          {tx('مدل پیش‌فرض', 'Default model')}
         </TooltipTrigger>
-        <TooltipContent>لیست مدل‌ها دریافت نشد.</TooltipContent>
+        <TooltipContent>
+          {tx('لیست مدل‌ها دریافت نشد.', 'Could not load the models.')}
+        </TooltipContent>
       </Tooltip>
     )
   return (
@@ -180,7 +218,12 @@ export function ModelPickers({
         />
       </TooltipTrigger>
       {locked && (
-        <TooltipContent>مدل پس از افزودن پیوست ثابت می‌شود.</TooltipContent>
+        <TooltipContent>
+          {tx(
+            'مدل پس از افزودن پیوست ثابت می‌شود.',
+            'The model is fixed once a file is attached.',
+          )}
+        </TooltipContent>
       )}
     </Tooltip>
   )

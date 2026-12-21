@@ -2,6 +2,7 @@ import * as React from 'react'
 import { toast } from 'sonner'
 
 import { cn } from 'tailwind-variants'
+import { tx } from '@/lib/i18n'
 
 type InlineEditProps = {
   value: string
@@ -60,7 +61,12 @@ export function InlineEdit({
     try {
       await onCommit(next)
     } catch {
-      toast.error('تغییر نام انجام نشد. دوباره تلاش کنید.')
+      toast.error(
+        tx(
+          'تغییر نام انجام نشد. دوباره تلاش کنید.',
+          'Renaming failed. Try again.',
+        ),
+      )
     } finally {
       pending.current = false
       setOptimistic(null)

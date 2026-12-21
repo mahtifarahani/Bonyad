@@ -153,14 +153,17 @@ export async function afterTurn(c: TurnEndContext): Promise<ChatEventBody[]> {
   if (user?.type !== 'user' || !user.items?.length) return []
   const outcomes = new Map<number, boolean>()
   for (const match of finalTurnText(events, c.turn).matchAll(
-    /^\s*([0-9۰-۹]+)\.\s*(انجام شد|انجام نشد)/gm,
+    /^\s*([0-9۰-۹]+)\.\s*(انجام شد|انجام نشد|done|not done)/gim,
   )) {
     const n = Number(
       match[1]!.replace(/[۰-۹]/g, (digit) =>
         String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)),
       ),
     )
-    outcomes.set(n, match[2] === 'انجام شد')
+    outcomes.set(
+      n,
+      match[2] === 'انجام شد' || match[2]!.toLowerCase() === 'done',
+    )
   }
   const result: ChatEventBody[] = [
     {

@@ -3,6 +3,7 @@ import type { AttachmentKind } from '../../shared/protocol-inputs'
 import type { IconName } from '@/components/Icon/Icon'
 
 import { api } from '@/lib/api'
+import { tx } from '@/lib/i18n'
 
 export interface ComposerChip {
   key: string
@@ -28,12 +29,12 @@ type Tint = 'pdf' | 'sheet' | 'code' | 'neutral' | 'media'
 
 export const KINDS: Record<AttachmentKind, { icon: IconName; label: string }> =
   {
-    swagger: { icon: 'braces', label: 'سواگر' },
-    table: { icon: 'sheet', label: 'جدول' },
-    pdf: { icon: 'file', label: 'پی‌دی‌اف' },
-    image: { icon: 'image', label: 'تصویر' },
-    text: { icon: 'file', label: 'متن' },
-    figma: { icon: 'frame', label: 'فریم فیگما' },
+    swagger: { icon: 'braces', label: tx('سواگر', 'Swagger') },
+    table: { icon: 'sheet', label: tx('جدول', 'Table') },
+    pdf: { icon: 'file', label: tx('پی‌دی‌اف', 'PDF') },
+    image: { icon: 'image', label: tx('تصویر', 'Image') },
+    text: { icon: 'file', label: tx('متن', 'Text') },
+    figma: { icon: 'frame', label: tx('فریم فیگما', 'Figma frame') },
   }
 
 export const TINTS: Record<AttachmentKind, Tint> = {
@@ -47,8 +48,8 @@ export const TINTS: Record<AttachmentKind, Tint> = {
 
 export const sizeText = (bytes: number, fa: (n: number) => string) =>
   bytes >= 1024 * 1024
-    ? `${fa(Math.round((bytes / 1024 / 1024) * 10) / 10)} مگابایت`
-    : `${fa(Math.max(1, Math.round(bytes / 1024)))} کیلوبایت`
+    ? `${fa(Math.round((bytes / 1024 / 1024) * 10) / 10)} ${tx('مگابایت', 'MB')}`
+    : `${fa(Math.max(1, Math.round(bytes / 1024)))} ${tx('کیلوبایت', 'KB')}`
 
 // Display form of the model-facing label: ستون "x" becomes «x» under the word the PM saw on hover.
 export const displayLabel = (
@@ -58,7 +59,10 @@ export const displayLabel = (
   const shown = ref.display ?? word
   const text = rest.join(' ').replace(/^"([\s\S]*)"$/, '«$1»')
   if (!text) return shown
-  const column = shown === 'سلول' && ref.hint ? ` در ستون «${ref.hint}»` : ''
+  const column =
+    shown === 'سلول' && ref.hint
+      ? tx(` در ستون «${ref.hint}»`, ` in column “${ref.hint}”`)
+      : ''
   return `${shown} ${text}${column}`
 }
 

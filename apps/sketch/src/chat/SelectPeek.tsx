@@ -6,6 +6,7 @@ import * as m from 'motion/react-m'
 import { EASE } from '@/lib/motion'
 
 import { FLIP_BELOW, GAP, MIN_HEIGHT } from './selection-geometry'
+import { tx } from '@/lib/i18n'
 
 // Read-only note bubble shown while a pin or its selection outline is hovered or focused.
 export function SelectPeek({
@@ -47,7 +48,7 @@ export function SelectPeek({
         <div
           className={`text-sm leading-[22px] break-words whitespace-pre-wrap ${note ? '' : 'opacity-55'}`}
         >
-          {note || 'بدون یادداشت'}
+          {note || tx('بدون یادداشت', 'No note')}
         </div>
       </m.div>
     </div>

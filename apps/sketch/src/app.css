@@ -1,7 +1,9 @@
 /* Portions derived from vercel-labs/fx0 (Apache-2.0), modified for sketch. */
-/* The shell's one stylesheet: Bonyad's (Tailwind, the theme, YekanBakh), then sketch's extras.
+/* The shell's one stylesheet, as every Ravand panel's: @bonyad/ui (Tailwind, the theme, YekanBakh),
+   then Ravand (its parts the shell renders: the shortcuts dialog, HotkeyKbd), then sketch's extras.
    Colours come only from Bonyad's tokens; nothing here defines a colour. */
 @import '@bonyad/ui/styles.css';
+@import '@bonyad/ravand/styles.css';
 
 @source './';
 
@@ -37,7 +39,7 @@
   --sidebar-fade-in-duration: 100ms;
   --sidebar-fade-out-duration: 60ms;
   --sidebar-snap-duration: 300ms;
-  --h-header: 48px;
+  --h-header: 56px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --dur-press: 120ms;
@@ -250,16 +252,6 @@ html[data-modality='keyboard']
 }
 html[data-modality='keyboard'] :is([data-open], [data-closed]) {
   animation: none !important;
-}
-[data-theme-switching] *,
-[data-theme-switching] *::before,
-[data-theme-switching] *::after {
-  transition: none !important;
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 200ms;
-  animation-timing-function: ease;
 }
 
 .md {
@@ -487,11 +479,6 @@ html[data-modality='keyboard'] :is([data-open], [data-closed]) {
     --y: 0 !important;
     transform: none !important;
   }
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 200ms !important;
-    animation-timing-function: ease !important;
-  }
   [data-enter] {
     animation: sk-fade var(--dur-row) ease backwards !important;
   }
@@ -507,5 +494,170 @@ html[data-modality='keyboard'] :is([data-open], [data-closed]) {
 @keyframes pulse-dot {
   50% {
     opacity: 0.35;
+  }
+}
+
+/* Start screen hero — inspired by Bonyad's landing intro, using only Bonyad theme tokens. */
+.sketch-start-hero {
+  position: relative;
+  isolation: isolate;
+}
+.sketch-waves {
+  mask-image:
+    radial-gradient(ellipse 40% 58% at 50% 34%, transparent 72%, black),
+    linear-gradient(black 68%, transparent);
+  mask-composite: intersect;
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset-block-start: 0;
+  inset-inline: 0;
+  inline-size: 100%;
+  block-size: clamp(22rem, 52svh, 34rem);
+  color: var(--primary);
+  opacity: 0.9;
+  background:
+    radial-gradient(
+      ellipse 46% 58% at 0% 56%,
+      color-mix(in oklch, currentColor 13%, transparent),
+      transparent 80%
+    ),
+    radial-gradient(
+      ellipse 46% 58% at 100% 56%,
+      color-mix(in oklch, currentColor 13%, transparent),
+      transparent 80%
+    );
+}
+.sketch-motion-control {
+  position: absolute;
+  inset-inline-end: 1rem;
+  inset-block-start: 1rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: color-mix(in oklch, var(--card) 85%, transparent);
+  color: var(--muted-foreground);
+  backdrop-filter: blur(6px);
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+.sketch-motion-control:is(:hover, :focus-visible) {
+  color: var(--primary);
+  border-color: color-mix(in oklch, var(--border), var(--primary) 40%);
+  background: var(--card);
+}
+.sketch-waves:not([data-motion='still']) :where(.sketch-wave, use) {
+  transform-origin: 434px 482px;
+  animation: sketch-ripple 3.6s ease-in-out -1.8s infinite alternate;
+}
+.sketch-waves:not([data-motion='still']) use {
+  animation-name: sketch-swell;
+  animation-delay: 0s;
+}
+.sketch-waves[data-motion='paused'] :is(.sketch-wave, use) {
+  animation-play-state: paused;
+}
+@keyframes sketch-ripple {
+  from {
+    transform: skewY(6deg);
+  }
+  to {
+    transform: skewY(-6deg);
+  }
+}
+@keyframes sketch-swell {
+  from {
+    transform: scale(0.9, 1.04);
+  }
+  to {
+    transform: scale(1.1, 0.96);
+  }
+}
+.sketch-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: color-mix(in oklch, var(--foreground) 82%, var(--primary));
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+.sketch-eyebrow::before,
+.sketch-eyebrow::after {
+  content: '';
+  inline-size: 2.75rem;
+  margin-inline: 0.35rem;
+  block-size: 1px;
+  background: linear-gradient(90deg, transparent, var(--primary));
+  opacity: 0.55;
+}
+.sketch-eyebrow::after {
+  scale: -1 1;
+}
+.sketch-headline {
+  font-size: clamp(2rem, 1.35rem + 2.3vw, 3.25rem);
+  line-height: 1.24;
+  font-weight: 750;
+  letter-spacing: normal;
+  text-wrap: balance;
+}
+.sketch-headline-accent {
+  color: var(--primary);
+}
+.sketch-playground {
+  position: relative;
+  padding: clamp(0.25rem, 0.5vw, 0.4375rem);
+  border: 1px solid color-mix(in oklch, var(--border), var(--primary) 34%);
+  border-radius: calc(var(--radius-2xl) + 0.375rem);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklch, var(--primary) 10%, var(--card)),
+    color-mix(in oklch, var(--secondary) 65%, var(--background)) 65%
+  );
+  box-shadow:
+    0 -10px 64px -26px color-mix(in oklch, var(--primary) 26%, transparent),
+    var(--shadow-surface);
+}
+.sketch-playground::before {
+  content: '';
+  block-size: 1px;
+  position: absolute;
+  inset-inline: 10%;
+  inset-block-start: -1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--primary),
+    var(--foreground),
+    var(--primary),
+    transparent
+  );
+  opacity: 0.7;
+  pointer-events: none;
+}
+@media (width < 40rem) {
+  .sketch-waves {
+    block-size: 18rem;
+    opacity: 0.7;
+  }
+  .sketch-eyebrow::before,
+  .sketch-eyebrow::after {
+    inline-size: 1.5rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-modality='keyboard']) .sketch-hero-enter {
+    animation: sk-enter 0.42s var(--ease-out) backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sketch-motion-control {
+    display: none;
   }
 }

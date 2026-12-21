@@ -18,7 +18,7 @@ export default memo(function Markdown({
           : ''
       }`}
       data-compact={compact || undefined}
-      dir="rtl"
+      dir="auto"
     >
       <ReactMarkdown remarkPlugins={[remarkGfm]}>{children}</ReactMarkdown>
     </div>

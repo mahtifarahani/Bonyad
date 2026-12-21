@@ -1,183 +1,151 @@
-import { useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate, useParams } from '@tanstack/react-router'
+import { useRef, useState } from 'react'
+import { Link, useLocation, useParams } from '@tanstack/react-router'
 
 import { groupSessions } from '@/lib/group-sessions'
+import { tx } from '@/lib/i18n'
 import { displayTitle } from '@/lib/labels'
 import { matchesQuery } from '@/lib/search'
-import { formatShortcut, SHORTCUTS } from '@/lib/shortcuts'
+import { SHORTCUTS } from '@/lib/shortcuts'
 import { useNow } from '@/lib/use-now'
 import { useSessionList } from '@/lib/use-session-list'
-import { cn } from 'tailwind-variants'
 import { Button } from '@bonyad/ui/button'
 import { EmptyState } from '@/components/EmptyState/EmptyState'
 import { IconButton } from '@/components/IconButton/IconButton'
 import { Icon } from '@/components/Icon/Icon'
-import { Kbd } from '@bonyad/ui/kbd'
+import { SketchLogo } from '@/components/SketchLogo/SketchLogo'
+import { HotkeyKbd } from '@bonyad/ravand/app'
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarInput,
   SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
 } from '@bonyad/ui/sidebar'
 import { Skeleton } from '@bonyad/ui/skeleton'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@bonyad/ui/tooltip'
 
 import { useFrame } from './frame'
-import { FADE, RailButton } from './RailButton'
 import { SessionRow } from './SessionRow'
 import { SettingsMenu } from './SettingsMenu'
 
+// Menu rows as in Ravand's MainLayout.
+const MENU_BUTTON = 'h-10 gap-2.5 rounded-lg px-3 text-sm [&_svg]:size-[18px]'
+
 export function AppSidebar({ newChat }: { newChat(): void }) {
-  const { sidebarOpen, sidebarListMounted, setSidebarOpen } = useFrame()
+  const { sidebarOpen } = useFrame()
   const { visible, status, refresh } = useSessionList()
   const id = useParams({ strict: false }).id
   const pathname = useLocation({ select: (location) => location.pathname })
-  const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const now = useNow()
   const input = useRef<HTMLInputElement>(null)
-  const focusSearch = useRef(false)
-  useEffect(() => {
-    if (sidebarOpen && focusSearch.current) {
-      input.current?.focus()
-      focusSearch.current = false
-    }
-  }, [sidebarOpen])
   const groups = groupSessions(
     visible.filter((s) => matchesQuery(displayTitle(s), query)),
     now,
   )
   return (
-    <nav aria-label="نوار کناری">
+    <nav aria-label={tx('نوار کناری', 'Sidebar')}>
       <Sidebar
-        side="right"
         collapsible="icon"
-        dir="rtl"
         data-testid="sidebar"
         data-state={sidebarOpen ? 'expanded' : 'collapsed'}
-        className="border-0!"
       >
-        <SidebarHeader className="h-12 flex-row items-center gap-0 px-2 py-0">
-          <IconButton
-            tooltipSide="inline-end"
-            className="size-9"
-            icon="panel-start"
-            iconSize={18}
-            shortcut={formatShortcut(SHORTCUTS.sidebar)}
-            label={sidebarOpen ? 'جمع کردن لیست' : 'باز کردن لیست'}
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-          />
-          <span
-            data-sidebar-fade
-            className={cn('ms-2 text-sm font-semibold whitespace-nowrap', FADE)}
-          >
-            اسکچ
-          </span>
-        </SidebarHeader>
-        <div className="flex flex-col gap-0.5 px-2">
-          <Tooltip disabled={sidebarOpen}>
-            <TooltipTrigger
-              render={
-                <RailButton icon="new-chat" onClick={newChat}>
-                  گفتگوی تازه
-                </RailButton>
-              }
-            />
-            <TooltipContent side="inline-end">
-              گفتگوی تازه
-              {formatShortcut(SHORTCUTS.newChat).map((key) => (
-                <Kbd key={key}>{key}</Kbd>
-              ))}
-            </TooltipContent>
-          </Tooltip>
-          <Tooltip disabled={sidebarOpen}>
-            <TooltipTrigger
-              render={
-                <RailButton
-                  icon="metrics"
-                  aria-current={
-                    pathname.startsWith('/metrics') ? 'page' : undefined
-                  }
-                  className={
-                    pathname.startsWith('/metrics')
-                      ? 'bg-accent text-foreground'
-                      : undefined
-                  }
-                  onClick={() => navigate({ to: '/metrics' })}
-                >
-                  معیارها
-                </RailButton>
-              }
-            />
-            <TooltipContent side="inline-end">معیارها</TooltipContent>
-          </Tooltip>
-        </div>
-        <div className="relative m-2 h-9">
-          <SidebarInput
-            ref={input}
-            data-testid="session-search"
-            aria-label="جستجوی گفتگوها"
-            placeholder="جستجوی گفتگوها"
-            value={query}
-            inert={!sidebarOpen}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') setQuery('')
-            }}
-            data-sidebar-fade
-            className={cn(
-              'h-9 border-0 bg-muted ps-11 pe-8 text-sm shadow-none',
-              FADE,
-            )}
-          />
-          {sidebarOpen ? (
-            <span className="pointer-events-none absolute start-0 top-0 grid size-9 place-items-center text-muted-foreground">
-              <Icon name="search" />
+        <SidebarHeader className="h-14 justify-center border-b border-sidebar-border py-0">
+          <div className="flex items-center gap-2.5 overflow-hidden px-1">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <SketchLogo className="size-[18px]" />
             </span>
-          ) : (
-            <IconButton
-              tooltipSide="inline-end"
-              className="absolute start-0 top-0 size-9"
-              icon="search"
-              iconSize={18}
-              label="جستجو"
-              onClick={() => {
-                focusSearch.current = true
-                setSidebarOpen(true)
-              }}
-            />
-          )}
-          {sidebarOpen && query && (
-            <IconButton
-              icon="x"
-              label="پاک کردن جستجو"
-              size="sm"
-              className="absolute end-1 top-1 size-7"
-              onClick={() => {
-                setQuery('')
-                input.current?.focus()
-              }}
-            />
-          )}
-        </div>
+            <span className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
+              <span className="block truncate text-sm leading-tight font-semibold text-sidebar-foreground">
+                {tx('اسکچ', 'Sketch')}
+              </span>
+              <span className="block truncate text-xs leading-tight text-muted-foreground">
+                {tx('نمونه‌سازی روی بنیاد', 'Prototyping on Bonyad')}
+              </span>
+            </span>
+          </div>
+        </SidebarHeader>
         <SidebarContent className="gap-0">
-          {sidebarListMounted && (
-            <nav
-              aria-label="لیست گفتگوها"
-              data-sidebar-fade
-              inert={!sidebarOpen}
-              className={cn(
-                'min-h-0 flex-1 overflow-auto px-2',
-                sidebarOpen
-                  ? 'opacity-100 transition-opacity duration-(--sidebar-fade-in-duration) delay-(--sidebar-fade-in-duration) starting:opacity-0'
-                  : 'opacity-0 transition-opacity duration-(--sidebar-fade-out-duration)',
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu className="gap-1">
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    className={MENU_BUTTON}
+                    tooltip={{
+                      children: (
+                        <>
+                          {tx('گفتگوی تازه', 'New chat')}
+                          <HotkeyKbd hotkey={SHORTCUTS.newChat} />
+                        </>
+                      ),
+                    }}
+                    onClick={newChat}
+                  >
+                    <Icon name="new-chat" />
+                    <span>{tx('گفتگوی تازه', 'New chat')}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    className={MENU_BUTTON}
+                    isActive={pathname.startsWith('/metrics')}
+                    tooltip={tx('معیارها', 'Metrics')}
+                    render={<Link to="/metrics" />}
+                  >
+                    <Icon name="metrics" />
+                    <span>{tx('معیارها', 'Metrics')}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+          <SidebarGroup className="min-h-0 flex-1 pt-0 group-data-[collapsible=icon]:hidden">
+            <div className="relative mb-2">
+              <span className="pointer-events-none absolute start-0 top-0 grid size-9 place-items-center text-muted-foreground">
+                <Icon name="search" />
+              </span>
+              <SidebarInput
+                ref={input}
+                data-testid="session-search"
+                aria-label={tx('جستجوی گفتگوها', 'Search chats')}
+                placeholder={tx('جستجوی گفتگوها', 'Search chats')}
+                value={query}
+                inert={!sidebarOpen}
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') setQuery('')
+                }}
+                className="h-9 rounded-lg ps-9 pe-8 text-sm"
+              />
+              {query && (
+                <IconButton
+                  icon="x"
+                  label={tx('پاک کردن جستجو', 'Clear search')}
+                  size="sm"
+                  className="absolute end-1 top-1 size-7"
+                  onClick={() => {
+                    setQuery('')
+                    input.current?.focus()
+                  }}
+                />
               )}
+            </div>
+            <nav
+              aria-label={tx('لیست گفتگوها', 'Chats')}
+              inert={!sidebarOpen}
+              className="min-h-0 flex-1 overflow-auto"
             >
               {status === 'loading' ? (
                 <div>
-                  <output className="sr-only">در حال دریافت گفتگوها…</output>
+                  <output className="sr-only">
+                    {tx('در حال دریافت گفتگوها…', 'Loading chats…')}
+                  </output>
                   {[85, 70, 80, 60, 75, 65].map((width, index) => (
                     <div key={index} className="flex h-8 items-center px-2">
                       <Skeleton
@@ -188,12 +156,14 @@ export function AppSidebar({ newChat }: { newChat(): void }) {
                   ))}
                 </div>
               ) : status === 'error' ? (
-                // The 260 px sidebar cannot hold the text and the button on one row.
-                <div className="flex flex-col items-start ps-8">
+                <div className="flex flex-col items-start">
                   <EmptyState
                     size="sm"
                     tone="error"
-                    title="لیست گفتگوها دریافت نشد."
+                    title={tx(
+                      'لیست گفتگوها دریافت نشد.',
+                      'Could not load the chats.',
+                    )}
                   />
                   <Button
                     size="sm"
@@ -201,7 +171,7 @@ export function AppSidebar({ newChat }: { newChat(): void }) {
                     className="ps-3 pe-2"
                     onClick={refresh}
                   >
-                    تلاش دوباره
+                    {tx('تلاش دوباره', 'Try again')}
                   </Button>
                 </div>
               ) : groups.length === 0 ? (
@@ -209,8 +179,11 @@ export function AppSidebar({ newChat }: { newChat(): void }) {
                   size="sm"
                   title={
                     query.trim()
-                      ? 'گفتگویی با این عنوان پیدا نشد.'
-                      : 'هنوز گفتگویی ندارید.'
+                      ? tx(
+                          'گفتگویی با این عنوان پیدا نشد.',
+                          'No chat matches this title.',
+                        )
+                      : tx('هنوز گفتگویی ندارید.', 'No chats yet.')
                   }
                 />
               ) : (
@@ -218,29 +191,24 @@ export function AppSidebar({ newChat }: { newChat(): void }) {
                   <section
                     key={group.key}
                     aria-label={group.label}
-                    className="mb-4"
+                    className="mb-3"
                   >
-                    <h2 className="flex h-7 items-center ps-11 pe-2 text-xs font-medium text-muted-foreground">
+                    <SidebarGroupLabel render={<h2>{group.label}</h2>}>
                       {group.label}
-                    </h2>
-                    <SidebarMenu className="gap-0">
+                    </SidebarGroupLabel>
+                    <SidebarMenu className="gap-0.5">
                       {group.items.map((s) => (
-                        <SessionRow
-                          key={s.id}
-                          s={s}
-                          active={id === s.id}
-                          onOpen={() => navigate({ to: '/c/' + s.id })}
-                        />
+                        <SessionRow key={s.id} s={s} active={id === s.id} />
                       ))}
                     </SidebarMenu>
                   </section>
                 ))
               )}
             </nav>
-          )}
+          </SidebarGroup>
         </SidebarContent>
-        <SidebarFooter className="border-t border-border p-2">
-          <SettingsMenu collapsed={!sidebarOpen} />
+        <SidebarFooter className="border-t border-sidebar-border">
+          <SettingsMenu />
         </SidebarFooter>
       </Sidebar>
     </nav>

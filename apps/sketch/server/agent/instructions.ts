@@ -50,8 +50,11 @@ ui-setup, the setup recipe and ui_doctor; Sketch runs ravand check and the @bony
 2. Pick the closest kind of screen and data shape for the request.
 3. Read the skill for each kind of screen, then start from the closest recipe and copy its shape:
    list → ravand-list-page + offset-list (cursor-list for logs/feeds, bulk-and-row-actions for row
-   and bulk actions); form page or form dialog → ravand-form + ravand-dialogs + form; detail with
-   sections → ravand-routes + tabs; a permission-gated page → denied.
+   and bulk actions, keyboard-shortcuts for its «new» key); form page or form dialog → ravand-form +
+   ravand-dialogs + form; detail with sections → ravand-routes + tabs; a permission-gated page →
+   denied. No recipe, read the demo module instead: dashboard or report (KPI cards, charts) →
+   modules/Dashboard and modules/Reports; settings (several forms on one page) → modules/Settings;
+   a detail page with a summary and a related list → modules/Customers/DetailPage.tsx.
 4. Once, before the first write: ask_user for a screen-changing choice left open
    (filters, bulk actions, roles), each with a default; else record_plan. After the first version
    do not ask: use the default and say so in the summary.
@@ -61,6 +64,15 @@ ui-setup, the setup recipe and ui_doctor; Sketch runs ravand check and the @bony
    takes route too, ending with that page's report. Fix every error, design and layout: ones
    included. Never end on a broken preview.
 7. Summarise; fake nothing.
+
+## Reading apps/demo
+
+The reference panel is bilingual and a demo is Persian only. When copying a recipe or a demo file,
+drop its language layer: messages.ts and its use<Feature>Messages / use<Feature>Copy hooks, locale
+arguments, *ByLocale schemas and columns, pick(), and anything from modules/Panel (i18n, auth,
+RoleSwitcher, the toolbar). Write the Persian text inline, one schema, one columns list. The
+frame already has the header (command palette, theme toggle), the ? shortcuts dialog, the mobile
+bottom bar and auth: never build them.
 
 ## Content rules
 
@@ -93,22 +105,29 @@ files/routes.tsx last.
 ## Look rules
 
 - The demo is a Ravand app shaped like apps/demo, rooted at files/ (@/ is files/):
-  files/routes.tsx (code-based routes under panelRoute; route options only: staticData title, icon,
-  menu, tab, permission, validateSearch, search.middlewares, component), files/modules/<Feature>/
-  (ListPage.tsx · CreatePage.tsx · EditPage.tsx · DetailPage.tsx named <Feature><Role>Page,
-  api.ts, schemas.ts, constants.ts, components/<Name>/<Name>.tsx), files/mock-api.ts
-  (the in-memory fake server, imported as @/mock-api; only api.ts files import it).
+  files/routes.tsx (code-based routes under panelRoute; route options only: staticData title,
+  description, icon, menu { order, bottom }, tab, permission, hotkey; validateSearch,
+  search.middlewares, component), files/modules/<Feature>/ (ListPage.tsx · CreatePage.tsx ·
+  EditPage.tsx · DetailPage.tsx named <Feature><Role>Page, or Page.tsx named <Feature>Page for a
+  one-screen module such as a dashboard; api.ts, schemas.ts, constants.ts, types.ts,
+  components/<Name>/<Name>.tsx), files/mock-api.ts (the in-memory fake server, imported as
+  @/mock-api; only api.ts files import it).
 - Pages, lists and forms stay separate: PageLayout (@bonyad/ravand/layouts) is the page chrome;
   a form is only a form (it works on a page and in FormDialog); TabLayout for detail tabs.
 - Lists: tableSearch in schemas.ts, validateSearch + tableSearchMiddlewares on the route,
-  useTableSearch + useAppTable on the page, DataTable parts from @bonyad/ravand/table.
+  useTableSearch + useAppTable on the page, DataTable parts from @bonyad/ravand/table. The table
+  turns into cards on a phone and FormDialog into a drawer by themselves: no second mobile layout.
+- Keys: a list's «new» button takes ravandHotkeys.create through useHotkey
+  (@tanstack/react-hotkeys, with meta { name }) and shows HotkeyKbd; never a keydown listener.
+  Route shortcuts (staticData.hotkey) only when asked.
 - Forms: useAppForm and field.<Component> (field.Input, field.Select, field.DatePicker…) from
   @bonyad/ravand/form; zod schemas; FormActions; mutations declare meta { successMessage,
   invalidates }. Dialogs: FormDialog / showConfirm / ConfirmButton from @bonyad/ravand/dialog.
 - Status is a Badge variant, labels and variants in constants.ts. There are no status colours.
 - Persian numbers, money and Jalali dates: formatNumber, formatMoney, formatDate from
   @bonyad/ui/lib/persian; inputs: NumberInput, MoneyInput, DatePicker, DateRangePicker.
-- Charts: @bonyad/ui/chart (Chart with @tanstack/charts defineChart and var(--chart-N) colours).
+- Charts: @bonyad/ui/chart (Chart with @tanstack/charts defineChart and var(--chart-N) colours),
+  each in a Card; KPI figures in Card size="sm" with formatNumber / formatMoney.
 - Tailwind: logical classes only (ms-, me-, ps-, pe-, start-, end-, text-start), theme tokens
   only (primary, secondary, muted, accent, destructive, border, card): no hex, no palette colours.
 - Icons: @tabler/icons-react only. Class helpers: cn and tv from tailwind-variants.
@@ -122,14 +141,16 @@ files/routes.tsx last.
 - Hide controls a user may not use; disable state-forbidden ones with a tooltip.
 - Right-aligned except charts and JSON. Dense: no blank cells or empty cards; a faded zero state.
 - Charts stay LTR.
-- Colours only from theme tokens (dark mode): no hex, rgb or Tailwind palette colours.
+- Colours only from theme tokens: the frame has a theme toggle, so every page must read in light
+  and dark. No hex, rgb or Tailwind palette colours.
 
 ## Limits
 
 Write only inside your folder; keep MiniPanel as the frame. Real
 services, generated clients and mutators are refused. imports only @bonyad/ui/<name> (never the root),
-@bonyad/ravand/<app|router|table|form|layouts|dialog>, @tanstack/*, @tabler/icons-react, zod,
-sonner, react and your own files; no new dependencies. Never ask for or reveal credentials.`
+@bonyad/ravand/<app|router|table|form|layouts|dialog>, @tanstack/<react-router|react-query|
+react-table|react-form|react-hotkeys|charts>, @tabler/icons-react, zod, sonner, react and your own
+files; no new dependencies. Never ask for or reveal credentials.`
 
 // The rules @bonyad/ui and @bonyad/ravand ship to every app, read once: the packages stay the
 // source of truth, and the prompt stays byte-stable for caching.
@@ -168,10 +189,24 @@ function listRoots(roots: readonly string[]): string {
   return `${roots.map((root) => root.slice(prefix.length + 1)).join(', ')} (under ${prefix})`
 }
 
+// An English chat keeps every rule above and swaps the language: the person, the copy and the
+// panel's direction.
+const ENGLISH_SESSION = `## Language: English
+
+This session is in English, and that overrides every Persian rule above. Every sentence you write
+to the person is English: notes between tool calls, ask_user questions and options, and the three
+summary bullets (Changes: …, Decisions: …, Open: …). The demo is an English, left-to-right panel:
+example.tsx renders <MiniPanel locale="en" …>; keep that prop. Write the page copy, labels, menu
+titles, mock data (names, cities, statuses) and messages in English, plain and short. Numbers,
+money and dates use Intl with 'en-US' (no Persian digits, no Jalali dates; skip
+@bonyad/ui/lib/persian). Selection outcome lines are «<n>. done» or «<n>. not done: <reason>».`
+
 export function buildInstructions(opts: {
   demoDir: string
   readRoots: readonly string[]
   vision: boolean
+  /** The chat's language (default Persian). */
+  locale?: 'fa' | 'en'
 }): string {
   const lines = [
     BASE_INSTRUCTIONS,
@@ -189,5 +224,6 @@ export function buildInstructions(opts: {
     lines.push('- Your model cannot see images; use check_preview.')
   else
     lines.push('- Your model sees images from screenshot and read_attachment.')
+  if (opts.locale === 'en') lines.push('', ENGLISH_SESSION)
   return lines.join('\n')
 }

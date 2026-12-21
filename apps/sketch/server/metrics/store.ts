@@ -7,6 +7,7 @@ import {
   readdirSync,
   readFileSync,
   renameSync,
+  rmSync,
   writeFileSync,
 } from 'node:fs'
 import { join } from 'node:path'
@@ -48,6 +49,11 @@ export class MetricsStore {
     renameSync(temp, target)
     this.entries.set(id, metrics)
     return metrics
+  }
+  remove(id: string): void {
+    assertSessionId(id)
+    this.entries.delete(id)
+    rmSync(join(this.dir, `${id}.json`), { force: true })
   }
   get(id: string): SessionMetrics | undefined {
     return this.entries.get(id)

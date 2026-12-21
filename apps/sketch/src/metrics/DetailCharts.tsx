@@ -9,14 +9,21 @@ import { scaleBand } from '@tanstack/charts/scales/band'
 import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { tooltip } from '@tanstack/charts/tooltip'
 
-import { faNumber } from '@/lib/fa'
+import { formatNumber } from '@/lib/intl'
 import { stopReasonLabel } from '@/lib/labels'
 
 import { ChartBody, ChartCard, ChartTip } from './charts'
 import { formatClock, number, toolGrid, turnBars, turnTimeline } from './format'
+import { tx } from '@/lib/i18n'
 
 type TurnTimelineRow = Extract<TimelineRow, { kind: 'turn' }>
 type MessagePoint = { kind: 'message'; id: string; label: string; at: number }
+
+const SERIES_COLOR = {
+  steps: 'var(--chart-1)',
+  input: 'var(--chart-2)',
+  output: 'var(--chart-4)',
+} as const
 
 function Small({
   title,
@@ -35,9 +42,9 @@ function Small({
     dataKey === 'steps'
       ? [1, '']
       : top >= 1e6
-        ? [1e6, 'میلیون']
+        ? [1e6, tx('میلیون', 'M')]
         : top >= 1e3
-          ? [1e3, 'هزار']
+          ? [1e3, tx('هزار', 'K')]
           : [1, '']
   const definition = useMemo(
     () =>
@@ -46,8 +53,8 @@ function Small({
           barY(data, {
             x: 'label',
             y: dataKey,
-            fill: 'var(--muted-foreground)',
-            radius: { end: 4 },
+            fill: SERIES_COLOR[dataKey],
+            radius: { end: 5 },
             maxThickness: 32,
           }),
         ],
@@ -65,7 +72,7 @@ function Small({
               ticks: {
                 size: 0,
                 count: 3,
-                format: (v) => faNumber(Number(v) / div, 1),
+                format: (v) => formatNumber(Number(v) / div, 1),
               },
             },
           },
@@ -85,7 +92,7 @@ function Small({
     >
       <ChartBody
         height={140}
-        empty={none ? 'ثبت نشده است.' : undefined}
+        empty={none ? tx('ثبت نشده است.', 'Not recorded.') : undefined}
         label={title}
       >
         <Chart
@@ -97,7 +104,7 @@ function Small({
             if (!p) return null
             return (
               <ChartTip
-                title={`نوبت ${p.label}`}
+                title={`${tx('نوبت', 'Turn')} ${p.label}`}
                 rows={[[name, number(p[dataKey])]]}
               />
             )
@@ -123,7 +130,7 @@ export default function DetailCharts({
     const userRows: MessagePoint[] = t.userPoints.map((at, index) => ({
       kind: 'message',
       id: `msg-${index}`,
-      label: 'پیام‌ها',
+      label: tx('پیام‌ها', 'Messages'),
       at,
     }))
     const minSpan = Math.max(t.end * 0.004, 1)
@@ -138,7 +145,7 @@ export default function DetailCharts({
           x2: (r) =>
             r.start + (r.open ? minSpan : Math.max(r.duration, minSpan)),
           key: 'turn',
-          fill: 'var(--muted-foreground)',
+          fill: 'var(--chart-1)',
           radius: (r) => (r.open ? 0 : 4),
           maxThickness: 18,
         }),
@@ -146,7 +153,7 @@ export default function DetailCharts({
           ? [
               ruleX([t.firstGreen], {
                 id: 'first-green',
-                stroke: 'var(--foreground)',
+                stroke: 'var(--muted-foreground)',
                 strokeDasharray: '4 4',
               }),
             ]
@@ -155,7 +162,7 @@ export default function DetailCharts({
           ? [
               ruleX([t.approved], {
                 id: 'approved',
-                stroke: 'var(--foreground)',
+                stroke: 'var(--chart-2)',
               }),
             ]
           : []),
@@ -164,9 +171,9 @@ export default function DetailCharts({
           x: 'at',
           y: 'label',
           key: 'id',
-          r: 4,
-          fill: 'var(--foreground)',
-          stroke: 'var(--background)',
+          r: 4.5,
+          fill: 'var(--chart-1)',
+          stroke: 'var(--card)',
           strokeWidth: 2,
         }),
       ],
@@ -194,22 +201,35 @@ export default function DetailCharts({
 
   if (!t || !timelineDef) return null
   const legend: LegendItem[] = [
-    { kind: 'bar', label: 'نوبت' },
-    { kind: 'dot', label: 'پیام کاربر' },
+    { kind: 'bar', label: tx('نوبت', 'Turn') },
+    { kind: 'dot', label: tx('پیام کاربر', 'User message') },
     ...(t.firstGreen !== null
-      ? [{ kind: 'dashed' as const, label: 'اولین پیش‌نمایش سالم' }]
+      ? [
+          {
+            kind: 'dashed' as const,
+            label: tx('اولین پیش‌نمایش سالم', 'First healthy preview'),
+          },
+        ]
       : []),
-    ...(t.approved !== null ? [{ kind: 'line' as const, label: 'تأیید' }] : []),
+    ...(t.approved !== null
+      ? [{ kind: 'line' as const, label: tx('تأیید', 'Approved') }]
+      : []),
   ]
   const height = t.rows.length * 32 + 32
-  const timelineLabel = `${number(s.turns.length)} نوبت در ${formatClock(t.rawEnd)}`
+  const timelineLabel = tx(
+    `${number(s.turns.length)} نوبت در ${formatClock(t.rawEnd)}`,
+    `${number(s.turns.length)} turns in ${formatClock(t.rawEnd)}`,
+  )
 
   return (
-    <div className="mt-8 flex flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <ChartCard
         testId="metrics-timeline"
-        title="خط زمانی نوبت‌ها"
-        subtitle="از اولین پیام کاربر؛ فاصلهٔ میان نوارها زمان انتظار برای کاربر است."
+        title={tx('خط زمانی نوبت‌ها', 'Turn timeline')}
+        subtitle={tx(
+          'از اولین پیام کاربر؛ فاصلهٔ میان نوارها زمان انتظار برای کاربر است.',
+          'From the first user message; gaps between bars are time spent waiting for the user.',
+        )}
         legend={legend}
       >
         <ChartBody height={height} label={timelineLabel}>
@@ -231,13 +251,15 @@ export default function DetailCharts({
                 <ChartTip
                   title={datum.label}
                   rows={[
-                    ['شروع', formatClock(datum.start)],
+                    [tx('شروع', 'Start'), formatClock(datum.start)],
                     [
-                      'مدت',
-                      datum.open ? 'ثبت نشده' : formatClock(datum.duration),
+                      tx('مدت', 'Duration'),
+                      datum.open
+                        ? tx('ثبت نشده', 'Not recorded')
+                        : formatClock(datum.duration),
                     ],
-                    ['گام‌ها', number(datum.steps)],
-                    ['پایان', stopReasonLabel(datum.stopReason)],
+                    [tx('گام‌ها', 'Steps'), number(datum.steps)],
+                    [tx('پایان', 'End'), stopReasonLabel(datum.stopReason)],
                   ]}
                 />
               )
@@ -245,28 +267,34 @@ export default function DetailCharts({
           />
         </ChartBody>
         {t.partialMessages && (
-          <p className="mt-2 text-xs text-muted-foreground">
-            برای این جلسه فقط زمان اولین پیام ثبت شده است.
+          <p className="text-xs text-muted-foreground">
+            {tx(
+              'برای این جلسه فقط زمان اولین پیام ثبت شده است.',
+              'Only the first message’s time was recorded for this session.',
+            )}
           </p>
         )}
       </ChartCard>
 
-      <div data-testid="metrics-turn-charts" className="grid grid-cols-3 gap-4">
+      <div
+        data-testid="metrics-turn-charts"
+        className="grid gap-4 @min-[700px]:grid-cols-3"
+      >
         <Small
-          title="گام‌ها در هر نوبت"
-          name="گام‌ها"
+          title={tx('گام‌ها در هر نوبت', 'Steps per turn')}
+          name={tx('گام‌ها', 'Steps')}
           data={bars}
           dataKey="steps"
         />
         <Small
-          title="توکن ورودی در هر نوبت"
-          name="توکن ورودی"
+          title={tx('توکن ورودی در هر نوبت', 'Input tokens per turn')}
+          name={tx('توکن ورودی', 'Input tokens')}
           data={bars}
           dataKey="input"
         />
         <Small
-          title="توکن خروجی در هر نوبت"
-          name="توکن خروجی"
+          title={tx('توکن خروجی در هر نوبت', 'Output tokens per turn')}
+          name={tx('توکن خروجی', 'Output tokens')}
           data={bars}
           dataKey="output"
         />
@@ -274,13 +302,16 @@ export default function DetailCharts({
 
       <ChartCard
         testId="metrics-tool-grid"
-        title="ابزارها در هر نوبت"
-        subtitle="تعداد فراخوانی؛ خانهٔ تیره‌تر یعنی بیشتر"
+        title={tx('ابزارها در هر نوبت', 'Tools per turn')}
+        subtitle={tx(
+          'تعداد فراخوانی؛ خانهٔ پررنگ‌تر یعنی بیشتر',
+          'Call count; a darker cell means more',
+        )}
       >
         {g.kinds.length ? (
-          <div className="-mx-4 -mb-4 mt-3 overflow-x-auto">
+          <div className="-mx-(--card-spacing) -mb-(--card-spacing) overflow-x-auto">
             <table
-              aria-label="ابزارها در هر نوبت"
+              aria-label={tx('ابزارها در هر نوبت', 'Tools per turn')}
               className="w-full table-fixed border-collapse text-xs"
               style={{ minWidth: 56 + g.kinds.length * 104 }}
             >
@@ -288,18 +319,18 @@ export default function DetailCharts({
                 <col className="w-14" />
               </colgroup>
               <thead>
-                <tr>
+                <tr className="bg-muted/40">
                   <th
                     scope="col"
-                    className="h-8 border-t border-border px-3 text-start font-normal text-muted-foreground"
+                    className="h-9 border-t border-border px-3 text-start font-medium text-muted-foreground"
                   >
-                    نوبت
+                    {tx('نوبت', 'Turn')}
                   </th>
                   {g.kinds.map((k) => (
                     <th
                       key={k.kind}
                       scope="col"
-                      className="h-8 truncate border-t border-border px-2 text-start font-normal text-muted-foreground"
+                      className="h-9 truncate border-t border-border px-2 text-start font-medium text-muted-foreground"
                     >
                       {k.label}
                     </th>
@@ -311,23 +342,29 @@ export default function DetailCharts({
                   <tr key={r.turn}>
                     <th
                       scope="row"
-                      className="h-8 border-t border-border px-3 text-start font-normal text-muted-foreground"
+                      className="h-9 border-t border-border/70 px-3 text-start font-medium text-muted-foreground tabular-nums"
                     >
                       {number(r.turn)}
                     </th>
                     {r.counts.map((c, i) => {
-                      const p = Math.round(8 + (52 * c) / g.max)
+                      const ratio = g.max > 0 ? c / g.max : 0
+                      const strong = ratio >= 0.72
+                      const tint = 10 + Math.round(ratio * 18)
                       return (
-                        <td key={i} className="h-8 border-t border-border px-1">
+                        <td
+                          key={i}
+                          className="h-9 border-t border-border/70 px-1.5"
+                        >
                           {c ? (
                             <span
-                              className="flex h-6 w-full items-center rounded-sm px-2"
+                              className="flex h-6 w-full items-center rounded-md px-2 font-medium tabular-nums"
                               style={{
-                                background: `color-mix(in oklab, var(--foreground) ${p}%, transparent)`,
-                                color:
-                                  p >= 40
-                                    ? 'var(--background)'
-                                    : 'var(--foreground)',
+                                background: strong
+                                  ? 'var(--primary)'
+                                  : `color-mix(in oklch, var(--primary) ${tint}%, transparent)`,
+                                color: strong
+                                  ? 'var(--primary-foreground)'
+                                  : 'var(--foreground)',
                               }}
                             >
                               {number(c)}
@@ -343,7 +380,7 @@ export default function DetailCharts({
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">
-            هنوز ابزاری فراخوانی نشده است.
+            {tx('هنوز ابزاری فراخوانی نشده است.', 'No tools called yet.')}
           </p>
         )}
       </ChartCard>

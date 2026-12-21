@@ -12,5 +12,6 @@ import type { AnyRoute } from '@tanstack/react-router'
 //     component: OrdersListPage,
 //   });
 //
+// staticData also takes description, permission, tab, hotkey and menu.bottom (the mobile bar).
 // Route options only: no hooks, components or fetching here (ravand check).
 export const routes: AnyRoute[] = []

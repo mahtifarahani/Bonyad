@@ -4,12 +4,13 @@ import { useReducedMotion } from 'motion/react'
 import * as m from 'motion/react-m'
 import { useState } from 'react'
 
-import { faNumber } from '@/lib/fa'
+import { formatNumber } from '@/lib/intl'
 import { Icon } from '@/components/Icon/Icon'
 import { DUR, EASE } from '@/lib/motion'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@bonyad/ui/tooltip'
 
 import { KINDS, sizeText, TINTS } from './tile-kinds'
+import { tx } from '@/lib/i18n'
 
 type TileSize = 'md' | 'sm' | 'xs'
 
@@ -25,7 +26,7 @@ function Pin({ n }: { n: number }) {
       aria-hidden="true"
       className="flex size-4 shrink-0 items-center justify-center bg-[var(--sel,#2563eb)] text-[10px] font-semibold leading-none text-white [border-radius:8px_8px_8px_2px]"
     >
-      {faNumber(n)}
+      {formatNumber(n)}
     </span>
   )
 }
@@ -73,7 +74,7 @@ export function Tile({
     state === 'error'
       ? chip.error!
       : uploading && chip.kind !== 'figma'
-        ? 'در حال بارگذاری…'
+        ? tx('در حال بارگذاری…', 'Loading…')
         : isItem
           ? chip.text || chip.label
           : chip.label
@@ -81,14 +82,14 @@ export function Tile({
     chip.kind === 'file' && state === 'done' ? name.lastIndexOf('.') : -1
   const tip = isItem
     ? chip.thumbFailed
-      ? 'تصویر این بخش گرفته نشد'
-      : `${chip.label}: ${chip.note || 'بدون یادداشت'}`
+      ? tx('تصویر این بخش گرفته نشد', 'Could not capture this part')
+      : `${chip.label}: ${chip.note || tx('بدون یادداشت', 'No note')}`
     : state === 'error'
       ? chip.error!
       : [
           chip.label,
           meta.label,
-          chip.size !== undefined && sizeText(chip.size, faNumber),
+          chip.size !== undefined && sizeText(chip.size, formatNumber),
         ]
           .filter(Boolean)
           .join(' · ')
@@ -183,7 +184,7 @@ export function Tile({
                 type="button"
                 aria-label={
                   isItem
-                    ? `یادداشت ${faNumber(chip.n ?? 0)}: ${chip.label}`
+                    ? `${tx('یادداشت', 'Note')} ${formatNumber(chip.n ?? 0)}: ${chip.label}`
                     : chip.label
                 }
                 className={`${frame} outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]`}
@@ -201,7 +202,7 @@ export function Tile({
       {chip.removable !== false && !uploading && (
         <button
           type="button"
-          aria-label="حذف"
+          aria-label={tx('حذف', 'Delete')}
           onClick={chip.onRemove}
           className="absolute end-1 top-1 flex size-5 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity duration-[120ms] group-focus-within/tile:opacity-100 group-hover/tile:opacity-100 active:scale-[0.96] [@media(hover:none)]:opacity-100"
         >

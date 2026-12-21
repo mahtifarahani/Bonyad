@@ -1,22 +1,38 @@
 import type { SessionMetrics } from '../../shared/protocol.ts'
 
 import { useMemo } from 'react'
+import { Badge } from '@bonyad/ui/badge'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@bonyad/ui/card'
 import { Chart } from '@bonyad/ui/chart'
+import {
+  IconCircleCheck,
+  IconClock,
+  IconCoin,
+  IconCpu,
+  IconMessage,
+} from '@tabler/icons-react'
 import { barX, barY, defineChart, dot, ruleY, text } from '@tanstack/charts'
 import { scaleBand } from '@tanstack/charts/scales/band'
 import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { tooltip } from '@tanstack/charts/tooltip'
 import { useNavigate } from '@tanstack/react-router'
+import { cn } from 'tailwind-variants'
 
-import { faNumber } from '@/lib/fa'
 import { EmptyState } from '@/components/EmptyState/EmptyState'
 import { Icon } from '@/components/Icon/Icon'
+import { formatNumber } from '@/lib/intl'
 
 import { ChartBody, ChartCard, ChartTip } from './charts'
 import {
   compact,
   date,
-  faCost,
+  formatCostLocal,
   formatClock,
   number,
   overviewKpis,
@@ -29,6 +45,7 @@ import {
   ttfpSeries,
 } from './format'
 import { kpiLabels } from './summary'
+import { tx } from '@/lib/i18n'
 
 function Kpi({
   testId,
@@ -36,36 +53,53 @@ function Kpi({
   value,
   unit,
   sub,
+  icon: KpiIcon,
 }: {
   testId: string
   label: string
   value: string
   unit?: string
   sub: string
+  icon: typeof IconClock
 }) {
   const none = value === '—'
   return (
-    <div data-testid={testId} className="min-w-0 bg-background px-4 py-3">
-      <dt className="truncate text-xs text-muted-foreground">{label}</dt>
-      <dd
-        className={`mt-1 text-xl font-semibold ${none ? 'text-muted-foreground' : 'text-foreground'}`}
-      >
-        {value}
-        {unit && !none && (
-          <span className="ms-1 text-sm font-normal text-muted-foreground">
-            {unit}
-          </span>
-        )}
-      </dd>
-      <dd className="mt-0.5 min-h-[18px] truncate text-xs text-muted-foreground">
-        {sub}
-      </dd>
-    </div>
+    <Card size="sm" data-testid={testId} className="min-w-0 justify-between">
+      <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
+        <CardTitle className="truncate text-xs font-medium text-muted-foreground">
+          {label}
+        </CardTitle>
+        <span
+          aria-hidden="true"
+          className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+        >
+          <KpiIcon className="size-4" />
+        </span>
+      </CardHeader>
+      <CardContent className="gap-1">
+        <div
+          className={cn(
+            'text-2xl font-bold tracking-tight tabular-nums',
+            none ? 'text-muted-foreground' : 'text-foreground',
+          )}
+        >
+          {value}
+          {unit && !none && (
+            <span className="ms-1 text-sm font-normal text-muted-foreground">
+              {unit}
+            </span>
+          )}
+        </div>
+        <p className="min-h-[18px] truncate text-xs text-muted-foreground">
+          {sub}
+        </p>
+      </CardContent>
+    </Card>
   )
 }
 
 export const KPI_GRID =
-  'grid grid-cols-6 gap-px overflow-hidden rounded-lg border border-border bg-border @min-[880px]:grid-cols-5 [&>*]:col-span-2 [&>*:nth-child(n+4)]:col-span-3 @min-[880px]:[&>*]:col-span-1 @min-[880px]:[&>*:nth-child(n+4)]:col-span-1'
+  'grid gap-4 @min-[520px]:grid-cols-2 @min-[820px]:grid-cols-3 @min-[1100px]:grid-cols-5'
 export const ROW_GRID =
   'grid gap-4 @min-[880px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'
 
@@ -120,9 +154,9 @@ export default function MetricsOverview({
           x: 'at',
           y: 'ms',
           key: 'id',
-          r: 4,
-          fill: 'var(--foreground)',
-          stroke: 'var(--background)',
+          r: 4.5,
+          fill: 'var(--chart-1)',
+          stroke: 'var(--card)',
           strokeWidth: 2,
         }),
         dot(unapprovedPoints, {
@@ -130,10 +164,10 @@ export default function MetricsOverview({
           x: 'at',
           y: 'ms',
           key: 'id',
-          r: 4,
-          fill: 'var(--background)',
+          r: 4.5,
+          fill: 'var(--card)',
           stroke: 'var(--muted-foreground)',
-          strokeWidth: 1.5,
+          strokeWidth: 1.75,
         }),
       ],
       scales: {
@@ -156,7 +190,7 @@ export default function MetricsOverview({
             ticks: {
               size: 0,
               values: minuteTicks.map((m) => m * 60000),
-              format: (ms) => faNumber(Math.round(Number(ms) / 60000)),
+              format: (ms) => formatNumber(Math.round(Number(ms) / 60000)),
             },
           },
         },
@@ -174,8 +208,8 @@ export default function MetricsOverview({
           x: 'count',
           y: 'label',
           key: 'kind',
-          fill: 'var(--muted-foreground)',
-          radius: { end: 4 },
+          fill: 'var(--chart-1)',
+          radius: { end: 5 },
           maxThickness: 16,
         }),
         text(mix, {
@@ -183,7 +217,7 @@ export default function MetricsOverview({
           x: 'count',
           y: 'label',
           key: 'kind',
-          text: (m) => `${percent(m.share)}  ${faNumber(m.count)}`,
+          text: (m) => `${percent(m.share)}  ${formatNumber(m.count)}`,
           dx: 8,
           anchor: 'start',
           fill: 'var(--muted-foreground)',
@@ -216,8 +250,8 @@ export default function MetricsOverview({
             x: 'id',
             y: 'input',
             key: 'id',
-            fill: 'var(--muted-foreground)',
-            radius: { end: 4 },
+            fill: 'var(--chart-2)',
+            radius: { end: 5 },
             maxThickness: 24,
           }),
         ],
@@ -252,74 +286,112 @@ export default function MetricsOverview({
     [bars],
   )
 
-  const ttfpLabel = `زمان تا اولین پیش‌نمایش سالم برای ${number(series.points.length)} جلسه؛ میانه ${formatClock(k.ttfpMedianMs)}`
+  const ttfpLabel = tx(
+    `زمان تا اولین پیش‌نمایش سالم برای ${number(series.points.length)} جلسه؛ میانه ${formatClock(k.ttfpMedianMs)}`,
+    `Time to first healthy preview for ${number(series.points.length)} sessions; median ${formatClock(k.ttfpMedianMs)}`,
+  )
   const mixLabel = mix
     .slice(0, 3)
     .map((m) => `${m.label} ${number(m.count)}`)
-    .join('، ')
-  const tokensLabel = `توکن ورودی برای ${number(bars.length)} جلسه`
+    .join(tx('، ', ', '))
+  const tokensLabel = tx(
+    `توکن ورودی برای ${number(bars.length)} جلسه`,
+    `Input tokens for ${number(bars.length)} sessions`,
+  )
 
   return (
-    <div className="flex flex-col gap-4">
-      <dl data-testid="metrics-kpis" className={KPI_GRID}>
+    <div className="flex flex-col gap-6">
+      <div data-testid="metrics-kpis" className={KPI_GRID}>
         <Kpi
           testId="metrics-kpi-ttfp"
           label={kpiLabels.ttfp}
+          icon={IconClock}
           value={formatClock(k.ttfpMedianMs)}
           sub={
             k.ttfpCount
-              ? `میانهٔ ${number(k.ttfpCount)} جلسه`
-              : 'هنوز پیش‌نمایش سالمی ثبت نشده است.'
+              ? tx(
+                  `میانهٔ ${number(k.ttfpCount)} جلسه`,
+                  `Median of ${number(k.ttfpCount)} sessions`,
+                )
+              : tx(
+                  'هنوز پیش‌نمایش سالمی ثبت نشده است.',
+                  'No healthy preview recorded yet.',
+                )
           }
         />
         <Kpi
           testId="metrics-kpi-messages"
           label={kpiLabels.messages}
+          icon={IconMessage}
           value={
-            k.messagesMedian === null ? '—' : faNumber(k.messagesMedian, 1)
+            k.messagesMedian === null ? '—' : formatNumber(k.messagesMedian, 1)
           }
-          unit="پیام"
+          unit={tx('پیام', 'Message')}
           sub={
             k.approved
-              ? `میانهٔ ${number(k.approved)} جلسهٔ تأییدشده`
-              : 'هنوز جلسه‌ای تأیید نشده است.'
+              ? tx(
+                  `میانهٔ ${number(k.approved)} جلسهٔ تأییدشده`,
+                  `Median of ${number(k.approved)} approved sessions`,
+                )
+              : tx('هنوز جلسه‌ای تأیید نشده است.', 'No session approved yet.')
           }
         />
         <Kpi
           testId="metrics-kpi-approval"
           label={kpiLabels.approval}
+          icon={IconCircleCheck}
           value={percent(k.approvalRate)}
-          sub={`${number(k.approved)} از ${number(k.started)} جلسهٔ شروع‌شده`}
+          sub={tx(
+            `${number(k.approved)} از ${number(k.started)} جلسهٔ شروع‌شده`,
+            `${number(k.approved)} of ${number(k.started)} started sessions`,
+          )}
         />
         <Kpi
           testId="metrics-kpi-tokens"
           label={kpiLabels.tokens}
+          icon={IconCpu}
           value={compact(k.inputTokens)}
-          sub={`خروجی: ${compact(k.outputTokens)}`}
+          sub={tx(
+            `خروجی: ${compact(k.outputTokens)}`,
+            `Output: ${compact(k.outputTokens)}`,
+          )}
         />
         <Kpi
           testId="metrics-kpi-cost"
           label={kpiLabels.cost}
-          value={faCost(k.cost)}
+          icon={IconCoin}
+          value={formatCostLocal(k.cost)}
           sub={
             k.costCount === 0
-              ? 'هزینه از سرویس گزارش نشده است.'
+              ? tx(
+                  'هزینه از سرویس گزارش نشده است.',
+                  'The service did not report a cost.',
+                )
               : k.costCount < k.sessions
-                ? `از ${number(k.costCount)} جلسه`
-                : ''
+                ? tx(
+                    `از ${number(k.costCount)} جلسه`,
+                    `From ${number(k.costCount)} sessions`,
+                  )
+                : tx('مجموع همهٔ جلسه‌ها', 'Total of all sessions')
           }
         />
-      </dl>
+      </div>
 
       <div className={ROW_GRID}>
         <ChartCard
           testId="metrics-chart-ttfp"
-          title="زمان تا اولین پیش‌نمایش سالم در هر جلسه"
-          subtitle="دقیقه؛ هر نقطه یک جلسه است."
+          title={tx(
+            'زمان تا اولین پیش‌نمایش سالم در هر جلسه',
+            'Time to first healthy preview per session',
+          )}
+          subtitle={tx(
+            'دقیقه؛ هر نقطه یک جلسه است.',
+            'minutes; each dot is one session.',
+          )}
           legend={[
-            { kind: 'dot', label: 'تأییدشده' },
-            { kind: 'hollow', label: 'تأییدنشده' },
-            { kind: 'dashed', label: 'میانه' },
+            { kind: 'dot', label: tx('تأییدشده', 'Approved') },
+            { kind: 'hollow', label: tx('تأییدنشده', 'Not approved') },
+            { kind: 'dashed', label: tx('میانه', 'Median') },
           ]}
         >
           <ChartBody
@@ -327,7 +399,10 @@ export default function MetricsOverview({
             empty={
               series.points.length
                 ? undefined
-                : 'هنوز پیش‌نمایش سالمی ثبت نشده است.'
+                : tx(
+                    'هنوز پیش‌نمایش سالمی ثبت نشده است.',
+                    'No healthy preview recorded yet.',
+                  )
             }
             label={ttfpLabel}
           >
@@ -353,9 +428,20 @@ export default function MetricsOverview({
                   <ChartTip
                     title={date(p.at)}
                     rows={[
-                      ['زمان تا پیش‌نمایش', formatClock(p.ms)],
-                      ['پیام‌های کاربر', number(p.userMessages)],
-                      ['وضعیت', p.approved ? 'تأییدشده' : 'تأییدنشده'],
+                      [
+                        tx('زمان تا پیش‌نمایش', 'Time to preview'),
+                        formatClock(p.ms),
+                      ],
+                      [
+                        tx('پیام‌های کاربر', 'User messages'),
+                        number(p.userMessages),
+                      ],
+                      [
+                        tx('وضعیت', 'Status'),
+                        p.approved
+                          ? tx('تأییدشده', 'Approved')
+                          : tx('تأییدنشده', 'Not approved'),
+                      ],
                     ]}
                   />
                 )
@@ -363,25 +449,35 @@ export default function MetricsOverview({
             />
           </ChartBody>
           {series.missing > 0 && (
-            <p className="mt-2 text-xs text-muted-foreground">
-              {number(series.missing)} جلسه بدون پیش‌نمایش سالم رسم نشده است.
+            <p className="text-xs text-muted-foreground">
+              {tx(
+                `${number(series.missing)} جلسه بدون پیش‌نمایش سالم رسم نشده است.`,
+                `${number(series.missing)} sessions without a healthy preview are not drawn.`,
+              )}
             </p>
           )}
         </ChartCard>
 
         <ChartCard
           testId="metrics-chart-tools"
-          title="ترکیب ابزارها"
-          subtitle="تعداد فراخوانی در همهٔ نوبت‌ها، نه زمان"
+          title={tx('ترکیب ابزارها', 'Tool mix')}
+          subtitle={tx(
+            'تعداد فراخوانی در همهٔ نوبت‌ها، نه زمان',
+            'Call count across all turns, not time',
+          )}
         >
           <ChartBody
             height={mixHeight}
-            empty={mix.length ? undefined : 'هنوز ابزاری فراخوانی نشده است.'}
+            empty={
+              mix.length
+                ? undefined
+                : tx('هنوز ابزاری فراخوانی نشده است.', 'No tools called yet.')
+            }
             label={mixLabel}
           >
             <Chart
               definition={mixDef}
-              ariaLabel={mixLabel || 'ترکیب ابزارها'}
+              ariaLabel={mixLabel || tx('ترکیب ابزارها', 'Tool mix')}
               height={mixHeight}
             />
           </ChartBody>
@@ -391,14 +487,20 @@ export default function MetricsOverview({
       <div className={ROW_GRID}>
         <ChartCard
           testId="metrics-chart-tokens"
-          title="توکن ورودی در هر جلسه"
+          title={tx('توکن ورودی در هر جلسه', 'Input tokens per session')}
           subtitle={
-            cut ? `${number(bars.length)} جلسهٔ آخر` : 'هر ستون یک جلسه است.'
+            cut
+              ? `${number(bars.length)} جلسهٔ آخر`
+              : tx('هر ستون یک جلسه است.', 'Each column is one session.')
           }
         >
           <ChartBody
             height={200}
-            empty={bars.length ? undefined : 'هنوز توکنی ثبت نشده است.'}
+            empty={
+              bars.length
+                ? undefined
+                : tx('هنوز توکنی ثبت نشده است.', 'No tokens recorded yet.')
+            }
             label={tokensLabel}
           >
             <Chart
@@ -422,8 +524,8 @@ export default function MetricsOverview({
                   <ChartTip
                     title={date(p.at)}
                     rows={[
-                      ['ورودی', number(p.input)],
-                      ['خروجی', number(p.output)],
+                      [tx('ورودی', 'Input'), number(p.input)],
+                      [tx('خروجی', 'Output'), number(p.output)],
                     ]}
                   />
                 )
@@ -432,51 +534,65 @@ export default function MetricsOverview({
           </ChartBody>
         </ChartCard>
 
-        <section
-          data-testid="metrics-errors-recurring"
-          className="min-w-0 rounded-lg border border-border p-4"
-        >
-          <h2 className="text-sm font-semibold text-foreground">
-            خطاهای تکراری
-          </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            خطاهایی که در بیش از یک جلسه دیده شده‌اند
-          </p>
-          {recurring.length ? (
-            <ul className="-mx-4 -mb-4 mt-3">
-              {recurring.map((e) => (
-                <li
-                  key={e.text}
-                  className="flex items-start gap-2 border-t border-border px-4 py-2"
-                >
-                  <Icon
-                    name="circle-alert"
-                    className="mt-0.5 shrink-0 text-destructive"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium text-foreground">
-                      {e.kind}
-                    </div>
-                    <div
-                      dir="ltr"
-                      title={e.text}
-                      className="mt-0.5 truncate font-mono text-xs text-muted-foreground"
+        <Card data-testid="metrics-errors-recurring" className="min-w-0">
+          <CardHeader className="gap-1">
+            <h2
+              data-slot="card-title"
+              className="font-heading text-[15px] leading-snug font-semibold text-foreground"
+            >
+              {tx('خطاهای تکراری', 'Recurring errors')}
+            </h2>
+            <CardDescription>
+              {tx(
+                'خطاهایی که در بیش از یک جلسه دیده شده‌اند',
+                'Errors seen in more than one session',
+              )}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="gap-0">
+            {recurring.length ? (
+              <ul className="divide-y divide-border/70">
+                {recurring.map((e) => (
+                  <li
+                    key={e.text}
+                    className="flex items-start gap-2.5 py-2.5 first:pt-0 last:pb-0"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-destructive/10 text-destructive"
                     >
-                      {e.text.replace(/^design:\s*/, '')}
+                      <Icon name="circle-alert" size={14} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-medium text-foreground">
+                        {e.kind}
+                      </div>
+                      <div
+                        dir="ltr"
+                        title={e.text}
+                        className="mt-0.5 truncate font-mono text-xs text-muted-foreground"
+                      >
+                        {e.text.replace(/^design:\s*/, '')}
+                      </div>
                     </div>
-                  </div>
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    {number(e.sessions)} جلسه
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="mt-3">
-              <EmptyState size="sm" title="خطای تکراری دیده نشده است." />
-            </div>
-          )}
-        </section>
+                    <Badge
+                      variant="destructive"
+                      className="shrink-0 tabular-nums"
+                    >
+                      {number(e.sessions)}{' '}
+                      {tx('جلسه', e.sessions === 1 ? 'session' : 'sessions')}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyState
+                size="sm"
+                title={tx('خطای تکراری دیده نشده است.', 'No recurring errors.')}
+              />
+            )}
+          </CardContent>
+        </Card>
       </div>
     </div>
   )

@@ -12,6 +12,7 @@ import {
 } from '@bonyad/ui/resizable'
 
 import { useSidePanel } from './side-panel-state'
+import { IS_FA, DIR, tx } from '@/lib/i18n'
 
 const DEFAULT_CHAT_WIDTH = 420
 const panelIds = ['side', 'main']
@@ -80,69 +81,141 @@ export function ChatSplit({
         dragging || collapsed ? '[&_iframe]:pointer-events-none' : undefined
       }
     >
-      <ResizablePanel
-        id="side"
-        panelRef={sideRef}
-        minSize="400px"
-        collapsible
-        collapsedSize="0%"
-        onResize={(size) => {
-          if (!openRef.current && size.asPercentage > 0) {
-            sideRef.current?.collapse()
-            return
-          }
-          setCollapsed(size.asPercentage === 0)
-          if (size.asPercentage === 0 && dragging)
-            setOpen(false, { instant: true })
-        }}
-      >
-        <div
-          dir="rtl"
-          data-slot="split-pane"
-          inert={collapsed}
-          className={cn(
-            'h-full min-w-0',
-            open && !instant && 'animate-in fade-in duration-150',
-          )}
-          style={{ visibility: collapsed ? 'hidden' : 'visible' }}
-        >
-          {panel}
-        </div>
-      </ResizablePanel>
-      <ResizableHandle
-        aria-label="تغییر اندازهٔ پیش‌نمایش"
-        data-testid="split-handle"
-        disabled={collapsed}
-        disableDoubleClick
-        className={collapsed ? 'invisible w-0' : 'z-10'}
-        onPointerDownCapture={() => setDragging(true)}
-        onDoubleClick={() => {
-          if (
-            !mainRef.current ||
-            Math.abs(mainRef.current.getSize().inPixels - DEFAULT_CHAT_WIDTH) <
-              0.5
-          )
-            return
-          // The imperative resize is still a user-driven reset.
-          resetting.current = true
-          mainRef.current.resize(`${DEFAULT_CHAT_WIDTH}px`)
-        }}
-      />
-      <ResizablePanel
-        id="main"
-        panelRef={mainRef}
-        defaultSize={`${DEFAULT_CHAT_WIDTH}px`}
-        minSize="360px"
-        groupResizeBehavior="preserve-pixel-size"
-      >
-        <div
-          dir="rtl"
-          data-side-panel={open ? 'open' : 'closed'}
-          className="h-full w-full min-w-0"
-        >
-          {main}
-        </div>
-      </ResizablePanel>
+      {IS_FA ? (
+        <>
+          <ResizablePanel
+            id="side"
+            panelRef={sideRef}
+            minSize="400px"
+            collapsible
+            collapsedSize="0%"
+            onResize={(size) => {
+              if (!openRef.current && size.asPercentage > 0) {
+                sideRef.current?.collapse()
+                return
+              }
+              setCollapsed(size.asPercentage === 0)
+              if (size.asPercentage === 0 && dragging)
+                setOpen(false, { instant: true })
+            }}
+          >
+            <div
+              dir={DIR}
+              data-slot="split-pane"
+              inert={collapsed}
+              className={cn(
+                'h-full min-w-0',
+                open && !instant && 'animate-in fade-in duration-150',
+              )}
+              style={{ visibility: collapsed ? 'hidden' : 'visible' }}
+            >
+              {panel}
+            </div>
+          </ResizablePanel>
+          <ResizableHandle
+            aria-label={tx('تغییر اندازهٔ پیش‌نمایش', 'Resize the preview')}
+            data-testid="split-handle"
+            disabled={collapsed}
+            disableDoubleClick
+            className={collapsed ? 'invisible w-0' : 'z-10'}
+            onPointerDownCapture={() => setDragging(true)}
+            onDoubleClick={() => {
+              if (
+                !mainRef.current ||
+                Math.abs(
+                  mainRef.current.getSize().inPixels - DEFAULT_CHAT_WIDTH,
+                ) < 0.5
+              )
+                return
+              // The imperative resize is still a user-driven reset.
+              resetting.current = true
+              mainRef.current.resize(`${DEFAULT_CHAT_WIDTH}px`)
+            }}
+          />
+          <ResizablePanel
+            id="main"
+            panelRef={mainRef}
+            defaultSize={`${DEFAULT_CHAT_WIDTH}px`}
+            minSize="360px"
+            groupResizeBehavior="preserve-pixel-size"
+          >
+            <div
+              dir={DIR}
+              data-side-panel={open ? 'open' : 'closed'}
+              className="h-full w-full min-w-0"
+            >
+              {main}
+            </div>
+          </ResizablePanel>
+        </>
+      ) : (
+        <>
+          <ResizablePanel
+            id="main"
+            panelRef={mainRef}
+            defaultSize={`${DEFAULT_CHAT_WIDTH}px`}
+            minSize="360px"
+            groupResizeBehavior="preserve-pixel-size"
+          >
+            <div
+              dir={DIR}
+              data-side-panel={open ? 'open' : 'closed'}
+              className="h-full w-full min-w-0"
+            >
+              {main}
+            </div>
+          </ResizablePanel>
+          <ResizableHandle
+            aria-label={tx('تغییر اندازهٔ پیش‌نمایش', 'Resize the preview')}
+            data-testid="split-handle"
+            disabled={collapsed}
+            disableDoubleClick
+            className={collapsed ? 'invisible w-0' : 'z-10'}
+            onPointerDownCapture={() => setDragging(true)}
+            onDoubleClick={() => {
+              if (
+                !mainRef.current ||
+                Math.abs(
+                  mainRef.current.getSize().inPixels - DEFAULT_CHAT_WIDTH,
+                ) < 0.5
+              )
+                return
+              // The imperative resize is still a user-driven reset.
+              resetting.current = true
+              mainRef.current.resize(`${DEFAULT_CHAT_WIDTH}px`)
+            }}
+          />
+          <ResizablePanel
+            id="side"
+            panelRef={sideRef}
+            minSize="400px"
+            collapsible
+            collapsedSize="0%"
+            onResize={(size) => {
+              if (!openRef.current && size.asPercentage > 0) {
+                sideRef.current?.collapse()
+                return
+              }
+              setCollapsed(size.asPercentage === 0)
+              if (size.asPercentage === 0 && dragging)
+                setOpen(false, { instant: true })
+            }}
+          >
+            <div
+              dir={DIR}
+              data-slot="split-pane"
+              inert={collapsed}
+              className={cn(
+                'h-full min-w-0',
+                open && !instant && 'animate-in fade-in duration-150',
+              )}
+              style={{ visibility: collapsed ? 'hidden' : 'visible' }}
+            >
+              {panel}
+            </div>
+          </ResizablePanel>
+        </>
+      )}
     </ResizablePanelGroup>
   )
 }

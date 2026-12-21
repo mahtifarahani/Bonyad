@@ -147,11 +147,12 @@ test('shell KeyV uses the physical key and ignores inputs and foreign messages',
   await page.evaluate(() =>
     (document.activeElement as HTMLElement | null)?.blur(),
   )
-  await page.evaluate(() =>
-    window.dispatchEvent(
-      new KeyboardEvent('keydown', { code: 'KeyV', key: 'ر', bubbles: true }),
-    ),
-  )
+  await page.evaluate(() => {
+    for (const type of ['keydown', 'keyup'])
+      document.body.dispatchEvent(
+        new KeyboardEvent(type, { code: 'KeyV', key: 'ر', bubbles: true }),
+      )
+  })
   await expect
     .poll(() =>
       page

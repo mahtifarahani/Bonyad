@@ -172,6 +172,10 @@ export interface VersionInfo {
   current: boolean
 }
 
+/** The language a chat is held in: the agent's replies and the demo's copy and direction. */
+export type ChatLocale = 'fa' | 'en'
+export const CHAT_LOCALES = ['fa', 'en'] as const
+
 export interface SessionSummary {
   id: string
   title: string
@@ -182,6 +186,8 @@ export interface SessionSummary {
   running: boolean
   turns: number
   effort?: Effort
+  /** Missing on chats made before languages: Persian. */
+  locale?: ChatLocale
 }
 
 export interface ModelsResponse {
@@ -194,6 +200,17 @@ export interface ModelsResponse {
     defaultEffort?: Effort
   }[]
 }
+/**
+ * The AI endpoint a person sets in their own browser (Settings → AI connection). It travels in the
+ * AGENT_CONNECTION_HEADER of each request, base64url-encoded JSON; the server keeps it in memory
+ * only, for that person's chats, and never writes it to disk.
+ */
+export interface AgentConnection {
+  baseUrl: string
+  apiKey?: string
+}
+export const AGENT_CONNECTION_HEADER = 'x-sketch-agent'
+
 export interface ConfigResponse {
   previewOrigin: string
 }

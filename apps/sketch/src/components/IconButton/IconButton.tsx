@@ -1,10 +1,11 @@
 import type { IconName } from '@/components/Icon/Icon'
+import type { ShellHotkey } from '@/lib/shortcuts'
 import type { ComponentProps } from 'react'
 
 import { cn } from 'tailwind-variants'
+import { HotkeyKbd } from '@bonyad/ravand/app'
 import { Button } from '@bonyad/ui/button'
 import { Icon } from '@/components/Icon/Icon'
-import { Kbd } from '@bonyad/ui/kbd'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@bonyad/ui/tooltip'
 
 export type IconButtonProps = Omit<
@@ -14,7 +15,7 @@ export type IconButtonProps = Omit<
   size?: 'sm' | 'md'
   icon: IconName
   label: string
-  shortcut?: string[]
+  shortcut?: ShellHotkey
   pressed?: boolean
   variant?: 'ghost' | 'outline'
   tooltip?: boolean
@@ -52,9 +53,7 @@ export function IconButton({
       <TooltipTrigger render={button} />
       <TooltipContent side={tooltipSide}>
         {label}
-        {shortcut?.map((key, index) => (
-          <Kbd key={`${key}-${index}`}>{key}</Kbd>
-        ))}
+        {shortcut && <HotkeyKbd hotkey={shortcut} />}
       </TooltipContent>
     </Tooltip>
   ) : (

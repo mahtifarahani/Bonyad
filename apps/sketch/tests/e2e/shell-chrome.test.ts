@@ -161,23 +161,33 @@ test('rename failure rolls back and Escape or blank cancels', async () => {
   }
 })
 
+// A Mod chord as a Persian layout sends it: the physical code with a Persian key, from the focused
+// element (where a real key press starts) and released again, as TanStack Hotkeys expects.
+async function pressOnLayout(code: string, key: string) {
+  await page.evaluate(
+    ([code, key]) => {
+      const mod = /mac/i.test(
+        (navigator as Navigator & { userAgentData?: { platform?: string } })
+          .userAgentData?.platform ?? navigator.platform,
+      )
+        ? { metaKey: true }
+        : { ctrlKey: true }
+      const target = document.activeElement ?? document.body
+      for (const type of ['keydown', 'keyup'])
+        target.dispatchEvent(
+          new KeyboardEvent(type, { code, key, bubbles: true, ...mod }),
+        )
+    },
+    [code, key],
+  )
+}
+
 test('Mod+B toggles sidebar data-state on Latin and Persian layouts', async () => {
   const state = page.getByTestId('sidebar')
   expect(await state.getAttribute('data-state')).toBe('expanded')
   await page.keyboard.press('ControlOrMeta+b')
   await expect.poll(() => state.getAttribute('data-state')).toBe('collapsed')
-  await page.evaluate(() =>
-    window.dispatchEvent(
-      new KeyboardEvent('keydown', {
-        code: 'KeyB',
-        key: 'ذ',
-        bubbles: true,
-        ...(/mac/i.test(navigator.platform)
-          ? { metaKey: true }
-          : { ctrlKey: true }),
-      }),
-    ),
-  )
+  await pressOnLayout('KeyB', 'ذ')
   await expect.poll(() => state.getAttribute('data-state')).toBe('expanded')
   expect(await page.locator('main').count()).toBe(1)
   const main = await page.locator('main').boundingBox()
@@ -516,37 +526,12 @@ test('palette Mod+K opens, toggles on Persian layout and restores focus with a f
     '1',
   )
   await input.fill('کوپن')
-  await page.evaluate(() =>
-    window.dispatchEvent(
-      new KeyboardEvent('keydown', {
-        code: 'KeyK',
-        key: 'ن',
-        bubbles: true,
-        ...(/mac/i.test(
-          (navigator as Navigator & { userAgentData?: { platform?: string } })
-            .userAgentData?.platform ?? navigator.platform,
-        )
-          ? { metaKey: true }
-          : { ctrlKey: true }),
-      }),
-    ),
-  )
+  await pressOnLayout('KeyK', 'ن')
   await palette().waitFor({ state: 'hidden', timeout: 3000 })
   await expect
     .poll(() => trigger.evaluate((el) => el === document.activeElement))
     .toBe(true)
-  await page.evaluate(() =>
-    window.dispatchEvent(
-      new KeyboardEvent('keydown', {
-        code: 'KeyK',
-        key: 'ن',
-        bubbles: true,
-        ...(/mac/i.test(navigator.platform)
-          ? { metaKey: true }
-          : { ctrlKey: true }),
-      }),
-    ),
-  )
+  await pressOnLayout('KeyK', 'ن')
   await palette().waitFor({ timeout: 3000 })
   expect(await input.inputValue()).toBe('')
   await input.fill('zzzz-no-match')

@@ -8,7 +8,7 @@ import * as m from 'motion/react-m'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
-import { faDuration, faNumber, formatDuration } from '@/lib/fa'
+import { formatLongDuration, formatNumber, formatDuration } from '@/lib/intl'
 import { Button } from '@bonyad/ui/button'
 import { Dot } from '@/components/Dot/Dot'
 import { ElapsedTime } from '@/components/ElapsedTime/ElapsedTime'
@@ -27,6 +27,7 @@ import {
 } from '@/components/Trace/Trace'
 
 import { bareToolName as bare, toolMeta, toolNameLabel } from './tool-meta'
+import { tx } from '@/lib/i18n'
 
 const SHIMMER = 'shimmer motion-reduce:shimmer-none'
 
@@ -40,16 +41,16 @@ function Joined({ parts }: { parts: string[] }) {
 }
 
 const PHRASES: Record<ToolKind, (n: string) => string> = {
-  read: (n) => `${n} فایل خوانده شد`,
-  attachment: (n) => `${n} پیوست خوانده شد`,
-  search: (n) => `${n} جستجو`,
-  api: (n) => `${n} مراجعه به مستندات سرویس`,
-  edit: (n) => `${n} ویرایش`,
-  delete: (n) => `${n} فایل حذف شد`,
-  check: (n) => `${n} بررسی پیش‌نمایش`,
-  shot: (n) => `${n} عکس از پیش‌نمایش`,
-  ask: (n) => `${n} پرسش`,
-  other: (n) => `${n} کار دیگر`,
+  read: (n) => tx(`${n} فایل خوانده شد`, `${n} read`),
+  attachment: (n) => tx(`${n} پیوست خوانده شد`, `${n} attachments read`),
+  search: (n) => tx(`${n} جستجو`, `${n} searches`),
+  api: (n) => tx(`${n} مراجعه به مستندات سرویس`, `${n} API doc lookups`),
+  edit: (n) => tx(`${n} ویرایش`, `${n} edits`),
+  delete: (n) => tx(`${n} فایل حذف شد`, `${n} deleted`),
+  check: (n) => tx(`${n} بررسی پیش‌نمایش`, `${n} preview checks`),
+  shot: (n) => tx(`${n} عکس از پیش‌نمایش`, `${n} screenshots`),
+  ask: (n) => tx(`${n} پرسش`, `${n} questions`),
+  other: (n) => tx(`${n} کار دیگر`, `${n} other steps`),
 }
 type Timing = { startedAt: number; endedAt: number | null }
 
@@ -63,21 +64,30 @@ export function summarizeActivity(
   const failed = tools.filter((entry) => entry.isError).length
   const running = state === 'running'
   if (entries.some((entry) => entry.type === 'waiting'))
-    return { title: ['در انتظار نوبت اجرا'], failed, running }
+    return {
+      title: [tx('در انتظار نوبت اجرا', 'Waiting for a run slot')],
+      failed,
+      running,
+    }
   const pending = tools.some(
     (entry) => entry.running && bare(entry.name) === 'ask_user',
   )
-  if (pending) return { title: ['در انتظار پاسخ شما'], failed, running: false }
+  if (pending)
+    return {
+      title: [tx('در انتظار پاسخ شما', 'Waiting for your answer')],
+      failed,
+      running: false,
+    }
   if (running) {
     const tool = tools.findLast((entry) => entry.running)
     return {
       title: [
-        'در حال کار',
+        tx('در حال کار', 'Working'),
         tool
           ? toolNameLabel(tool.name)
           : writing
-            ? 'در حال نوشتن'
-            : 'در حال بررسی',
+            ? tx('در حال نوشتن', 'Writing')
+            : tx('در حال بررسی', 'Checking'),
       ],
       failed,
       running,
@@ -90,28 +100,37 @@ export function summarizeActivity(
   }
   const phrases = (Object.keys(PHRASES) as ToolKind[])
     .filter((kind) => counts.has(kind))
-    .map((kind) => PHRASES[kind](faNumber(counts.get(kind)!)))
+    .map((kind) => PHRASES[kind](formatNumber(counts.get(kind)!)))
   const messages = entries.filter((entry) => entry.type === 'text').length
-  if (messages) phrases.push(`${faNumber(messages)} پیام`)
+  if (messages)
+    phrases.push(
+      tx(
+        `${formatNumber(messages)} پیام`,
+        `${formatNumber(messages)} messages`,
+      ),
+    )
   const failedState = state === 'failed'
   const summary = phrases.length
     ? phrases.slice(0, 2)
     : failedState
       ? []
-      : ['فعالیت']
+      : [tx('فعالیت', 'Activity')]
   const elapsed =
     timing?.endedAt != null ? timing.endedAt - timing.startedAt : 0
-  const duration = elapsed >= 1000 ? faDuration(elapsed) : null
+  const duration = elapsed >= 1000 ? formatLongDuration(elapsed) : null
   return {
     title:
       duration && state !== 'inactive'
-        ? ['کار کرد', duration, ...summary]
+        ? [tx('کار کرد', 'Worked'), duration, ...summary]
         : summary,
     description:
       state === 'failed'
-        ? 'ناموفق'
+        ? tx('ناموفق', 'Failed')
         : failed
-          ? `${faNumber(failed)} ناموفق`
+          ? tx(
+              `${formatNumber(failed)} ناموفق`,
+              `${formatNumber(failed)} failed`,
+            )
           : undefined,
     failed,
     running,
@@ -164,9 +183,11 @@ function ToolWidget({
             <span className="truncate text-muted-foreground">
               {shown
                 .slice(slash + 1)
-                .replace(
-                  /^(\d+) edits$/,
-                  (_, n) => `${faNumber(Number(n))} ویرایش`,
+                .replace(/^(\d+) edits$/, (_, n) =>
+                  tx(
+                    `${formatNumber(Number(n))} ویرایش`,
+                    `${formatNumber(Number(n))} edits`,
+                  ),
                 )}
             </span>
           </>
@@ -176,7 +197,7 @@ function ToolWidget({
         className={`text-end text-sm ${failed ? 'text-destructive' : 'text-muted-foreground'}`}
       >
         {failed
-          ? 'ناموفق'
+          ? tx('ناموفق', 'Failed')
           : entry.durationMs != null && entry.durationMs >= 100
             ? formatDuration(entry.durationMs)
             : ''}
@@ -187,10 +208,10 @@ function ToolWidget({
     try {
       await navigator.clipboard.writeText(entry.content ?? '')
       setCopyState('copied')
-      toast.success('خروجی کپی شد.')
+      toast.success(tx('خروجی کپی شد.', 'Output copied.'))
     } catch {
       setCopyState('error')
-      toast.error('کپی انجام نشد.', { duration: 6000 })
+      toast.error(tx('کپی انجام نشد.', 'Copying failed.'), { duration: 6000 })
     }
   }
   if (!hasOutput)
@@ -214,27 +235,27 @@ function ToolWidget({
       </TraceCollapsibleTrigger>
       <TraceCollapsibleContent className="border-0 ps-0 text-xs">
         <div className="flex h-8 items-center justify-between text-muted-foreground">
-          <span>خروجی</span>
+          <span>{tx('خروجی', 'Output')}</span>
           <Button variant="ghost" size="sm" onClick={() => void copyOutput()}>
             <Icon name={copyState === 'copied' ? 'check' : 'copy'} size={14} />
             {copyState === 'copied'
-              ? 'کپی شد'
+              ? tx('کپی شد', 'Copied')
               : copyState === 'error'
-                ? 'کپی ناموفق'
-                : 'کپی'}
+                ? tx('کپی ناموفق', 'Copy failed')
+                : tx('کپی', 'Copy')}
           </Button>
           <span aria-live="polite" className="sr-only">
             {copyState === 'copied'
-              ? 'خروجی ابزار کپی شد'
+              ? tx('خروجی ابزار کپی شد', 'Tool output copied')
               : copyState === 'error'
-                ? 'کپی خروجی ابزار ممکن نیست'
+                ? tx('کپی خروجی ابزار ممکن نیست', 'Cannot copy the tool output')
                 : ''}
           </span>
         </div>
         {entry.shot && (
           <img
             src={shotUrl(entry.shot)}
-            alt="عکس از پیش‌نمایش"
+            alt={tx('عکس از پیش‌نمایش', 'Preview screenshot')}
             className="max-h-40 max-w-full rounded-md object-contain"
           />
         )}
@@ -242,7 +263,9 @@ function ToolWidget({
           dir="auto"
           className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted p-2.5 font-mono text-xs leading-5 text-muted-foreground"
         >
-          {name === 'screenshot' && entry.shot ? 'عکس ذخیره شد' : entry.content}
+          {name === 'screenshot' && entry.shot
+            ? tx('عکس ذخیره شد', 'Screenshot saved')
+            : entry.content}
         </pre>
       </TraceCollapsibleContent>
     </TraceCollapsible>
@@ -265,7 +288,7 @@ function Reasoning({
           <TraceIcon>
             <Icon name="brain" size={14} />
           </TraceIcon>
-          <TraceTitle>بررسی</TraceTitle>
+          <TraceTitle>{tx('بررسی', 'Reasoning')}</TraceTitle>
         </TraceLine>
       </TraceCollapsibleTrigger>
       <TraceCollapsibleContent
@@ -340,7 +363,9 @@ export function ActivityGroup({
                 >
                   {running && !waiting ? (
                     <>
-                      <span className={SHIMMER}>در حال کار</span>
+                      <span className={SHIMMER}>
+                        {tx('در حال کار', 'Working')}
+                      </span>
                       <Dot />
                       {timing && (
                         <>
@@ -366,12 +391,27 @@ export function ActivityGroup({
           </TraceLine>
           <span className="sr-only">
             {[
-              reasoning ? `${faNumber(reasoning)} بررسی` : '',
-              tools.length ? `${faNumber(tools.length)} فراخوانی ابزار` : '',
-              messages ? `${faNumber(messages)} پیام میانی` : '',
+              reasoning
+                ? tx(
+                    `${formatNumber(reasoning)} بررسی`,
+                    `${formatNumber(reasoning)} reasoning`,
+                  )
+                : '',
+              tools.length
+                ? tx(
+                    `${formatNumber(tools.length)} فراخوانی ابزار`,
+                    `${formatNumber(tools.length)} tool calls`,
+                  )
+                : '',
+              messages
+                ? tx(
+                    `${formatNumber(messages)} پیام میانی`,
+                    `${formatNumber(messages)} interim messages`,
+                  )
+                : '',
             ]
               .filter(Boolean)
-              .join('، ')}
+              .join(tx('، ', ', '))}
           </span>
         </TraceCollapsibleTrigger>
         <TraceCollapsibleContent keepMounted>

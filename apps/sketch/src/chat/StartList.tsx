@@ -3,7 +3,10 @@ import type { useSessionList } from '@/lib/use-session-list'
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 
-import { faNumber } from '@/lib/fa'
+import { Dot } from '@/components/Dot/Dot'
+import { EmptyState } from '@/components/EmptyState/EmptyState'
+import { Icon } from '@/components/Icon/Icon'
+import { formatNumber } from '@/lib/intl'
 import { groupSessions } from '@/lib/group-sessions'
 import { displayTitle, formatRunTime } from '@/lib/labels'
 import { readPref, writePref } from '@/lib/prefs'
@@ -11,11 +14,10 @@ import { sessionActivity } from '@/lib/session-time'
 import { useNow } from '@/lib/use-now'
 import { Badge } from '@bonyad/ui/badge'
 import { Button } from '@bonyad/ui/button'
-import { Dot } from '@/components/Dot/Dot'
-import { EmptyState } from '@/components/EmptyState/EmptyState'
-import { Icon } from '@/components/Icon/Icon'
 import { Skeleton } from '@bonyad/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@bonyad/ui/tabs'
+import { cn } from 'tailwind-variants'
+import { tx } from '@/lib/i18n'
 
 function StartRows({
   status,
@@ -34,12 +36,17 @@ function StartRows({
   const now = useNow()
   if (status === 'loading')
     return (
-      <div aria-busy="true">
-        <span className="sr-only">در حال دریافت گفتگوها…</span>
+      <div
+        aria-busy="true"
+        className="divide-y divide-border/70 overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border"
+      >
+        <span className="sr-only">
+          {tx('در حال دریافت گفتگوها…', 'Loading chats…')}
+        </span>
         {Array.from({ length: 4 }, (_, index) => (
           <div
             key={index}
-            className="flex h-16 flex-col justify-center gap-2 border-b border-border px-4 py-3"
+            className="flex h-16 flex-col justify-center gap-2 px-4 py-3"
           >
             <Skeleton className="h-3.5 w-2/5" />
             <Skeleton className="h-3 w-1/4" />
@@ -49,69 +56,98 @@ function StartRows({
     )
   if (filtered.length === 0)
     return (
-      <div data-testid="start-empty" className="pt-10">
+      <div
+        data-testid="start-empty"
+        className="rounded-xl bg-card shadow-sm ring-1 ring-border"
+      >
         <EmptyState
           icon="circle-check"
-          title="هنوز صفحه‌ای تأیید نشده است"
-          description="پس از تأیید یک صفحه، اینجا نمایش داده می‌شود."
+          title={tx('هنوز صفحه‌ای تأیید نشده است', 'No page approved yet')}
+          description={tx(
+            'پس از تأیید یک صفحه، اینجا نمایش داده می‌شود.',
+            'Once you approve a page, it shows up here.',
+          )}
         />
       </div>
     )
   return (
-    <>
+    <div className="flex flex-col gap-5">
       {groupSessions(shown, now).map((group) => (
         <div key={group.key}>
-          <h2 className="px-4 pt-6 pb-2 text-xs font-medium text-muted-foreground">
+          <h2 className="mb-2 px-1 text-xs font-medium text-muted-foreground">
             {group.label}
           </h2>
-          {group.items.map((session) => (
-            <button
-              key={session.id}
-              type="button"
-              data-testid="start-row"
-              data-session-id={session.id}
-              onClick={() => navigate({ to: '/c/' + session.id })}
-              className="flex min-h-16 w-full items-center gap-3 border-b border-border px-4 py-3 text-start hover:bg-muted active:bg-accent outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-            >
-              <span className="min-w-0 flex-1">
+          <div className="divide-y divide-border/70 overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border">
+            {group.items.map((session) => (
+              <button
+                key={session.id}
+                type="button"
+                data-testid="start-row"
+                data-session-id={session.id}
+                onClick={() => navigate({ to: '/c/' + session.id })}
+                className="group flex min-h-16 w-full items-center gap-3 px-4 py-3 text-start transition-colors outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-accent"
+              >
                 <span
-                  dir="rtl"
-                  className="block truncate text-sm font-medium text-foreground [text-align:right]"
+                  aria-hidden="true"
+                  className={cn(
+                    'flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors',
+                    session.approvedAt !== null || session.running
+                      ? 'bg-primary/10 text-primary'
+                      : 'bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary',
+                  )}
                 >
-                  {displayTitle(session)}
-                </span>
-                <span className="block text-sm text-muted-foreground">
-                  {faNumber(session.turns)} نوبت <Dot /> آخرین اجرا:{' '}
-                  {formatRunTime(sessionActivity(session))}
-                </span>
-              </span>
-              {session.running && (
-                <Badge className="h-[22px]">
-                  <span
-                    aria-hidden="true"
-                    className="size-1.5 animate-pulse rounded-full bg-foreground motion-reduce:animate-none"
+                  <Icon
+                    name={session.approvedAt !== null ? 'circle-check' : 'chat'}
+                    size={18}
                   />
-                  در حال کار
-                </Badge>
-              )}
-              {session.approvedAt !== null && (
-                <Badge variant="default" className="h-[22px]">
-                  <Icon name="check" size={12} />
-                  تأییدشده
-                </Badge>
-              )}
-            </button>
-          ))}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span
+                    dir="auto"
+                    className="block truncate text-sm font-medium text-foreground text-start"
+                  >
+                    {displayTitle(session)}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                    {formatNumber(session.turns)}{' '}
+                    {tx('نوبت', session.turns === 1 ? 'turn' : 'turns')} <Dot />{' '}
+                    {tx('آخرین اجرا:', 'Last run:')}{' '}
+                    {formatRunTime(sessionActivity(session))}
+                  </span>
+                </span>
+                {session.running && (
+                  <Badge variant="secondary" className="h-[22px]">
+                    <span
+                      aria-hidden="true"
+                      className="size-1.5 animate-pulse rounded-full bg-primary motion-reduce:animate-none"
+                    />
+                    {tx('در حال کار', 'Working')}
+                  </Badge>
+                )}
+                {session.approvedAt !== null && (
+                  <Badge variant="default" className="h-[22px]">
+                    <Icon name="check" size={12} />
+                    {tx('تأییدشده', 'Approved')}
+                  </Badge>
+                )}
+                <Icon
+                  name="chevron-start"
+                  size={16}
+                  className="text-muted-foreground/50 transition-colors group-hover:text-foreground"
+                />
+              </button>
+            ))}
+          </div>
         </div>
       ))}
       {filtered.length > limit && (
-        <div className="flex justify-center py-4">
-          <Button variant="ghost" size="sm" onClick={onMore}>
-            نمایش بیشتر
+        <div className="flex justify-center pt-1">
+          <Button variant="outline" size="sm" onClick={onMore}>
+            {tx('نمایش بیشتر', 'Show more')}
           </Button>
         </div>
       )}
-    </>
+    </div>
   )
 }
 
@@ -135,17 +171,22 @@ export function StartList({
   return (
     <section
       data-testid="start-list"
-      aria-label="گفتگوهای اخیر"
+      aria-label={tx('گفتگوهای اخیر', 'Recent chats')}
       className="mx-auto w-full max-w-3xl"
     >
       {status === 'error' ? (
-        <EmptyState
-          size="sm"
-          tone="error"
-          icon="circle-alert"
-          title="گفتگوهای اخیر دریافت نشدند."
-          action={{ label: 'تلاش دوباره', onClick: refresh }}
-        />
+        <div className="rounded-xl bg-card shadow-sm ring-1 ring-border">
+          <EmptyState
+            size="sm"
+            tone="error"
+            icon="circle-alert"
+            title={tx(
+              'گفتگوهای اخیر دریافت نشدند.',
+              'Could not load recent chats.',
+            )}
+            action={{ label: tx('تلاش دوباره', 'Try again'), onClick: refresh }}
+          />
+        </div>
       ) : (
         <Tabs
           data-testid="start-tabs"
@@ -156,25 +197,20 @@ export function StartList({
             setLimit(20)
             writePref('sketch.start-tab', next)
           }}
+          className="gap-5"
         >
-          <TabsList
-            variant="line"
-            aria-label="گفتگوهای اخیر"
-            className="h-10 w-full justify-start gap-0 border-b border-border"
-          >
-            <TabsTrigger
-              value="all"
-              className="h-10 rounded-none px-4 font-normal text-muted-foreground hover:text-muted-foreground data-active:bg-transparent data-active:font-medium"
-            >
-              گفتگوها
-            </TabsTrigger>
-            <TabsTrigger
-              value="approved"
-              className="h-10 rounded-none px-4 font-normal text-muted-foreground hover:text-muted-foreground data-active:bg-transparent data-active:font-medium"
-            >
-              تأییدشده‌ها
-            </TabsTrigger>
-          </TabsList>
+          <div className="flex justify-center">
+            <TabsList aria-label={tx('گفتگوهای اخیر', 'Recent chats')}>
+              <TabsTrigger value="all" className="px-4">
+                <Icon name="chat" size={14} />
+                {tx('گفتگوها', 'Chats')}
+              </TabsTrigger>
+              <TabsTrigger value="approved" className="px-4">
+                <Icon name="circle-check" size={14} />
+                {tx('تأییدشده‌ها', 'Approved')}
+              </TabsTrigger>
+            </TabsList>
+          </div>
           <TabsContent value={tab}>
             <StartRows
               status={status}

@@ -148,6 +148,7 @@ export function previewConfig({
         'react-dom',
         '@base-ui/react',
         'sonner',
+        '@tanstack/react-hotkeys',
         '@tanstack/react-query',
         '@tanstack/react-router',
       ],

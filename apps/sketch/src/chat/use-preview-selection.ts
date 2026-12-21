@@ -13,7 +13,11 @@ import {
   useRef,
   useState,
 } from 'react'
+import { useHotkey } from '@tanstack/react-hotkeys'
 import { toast } from 'sonner'
+
+import { SHORTCUT_GROUP, SHORTCUTS } from '@/lib/shortcuts'
+import { tx } from '@/lib/i18n'
 
 export function usePreviewSelection({
   tray,
@@ -109,6 +113,13 @@ export function usePreviewSelection({
       tray.onPreviewMessage(value)
     }
   }
+  useHotkey(SHORTCUTS.selectMode, () => tray.setSelecting(!selecting), {
+    enabled: canSelect,
+    requireReset: true,
+    meta: { name: tx('حالت انتخاب', 'Selection mode'), group: SHORTCUT_GROUP },
+  })
+  // While selecting, the arrows, Mod+Enter and Escape are the selection's own keys (as a grid's
+  // are), sent on to the preview with their alt state: not shortcuts the `?` dialog lists.
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
       if (
@@ -149,24 +160,6 @@ export function usePreviewSelection({
           return
         }
       }
-      if (
-        !canSelect ||
-        event.code !== 'KeyV' ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.altKey ||
-        event.repeat
-      )
-        return
-      if (
-        event.target instanceof Element &&
-        event.target.closest(
-          'input, textarea, select, [contenteditable]:not([contenteditable="false"])',
-        )
-      )
-        return
-      event.preventDefault()
-      tray.setSelecting(!selecting)
     }
     window.addEventListener('keydown', keydown)
     return () => window.removeEventListener('keydown', keydown)
@@ -220,8 +213,11 @@ export function usePreviewSelection({
     if (!saved.length) return
     setBubble(null)
     tray.discard()
-    toast('یادداشت‌ها پاک شد', {
-      action: { label: 'بازگرداندن', onClick: () => tray.restore(saved) },
+    toast(tx('یادداشت‌ها پاک شد', 'Notes cleared'), {
+      action: {
+        label: tx('بازگرداندن', 'Restore'),
+        onClick: () => tray.restore(saved),
+      },
     })
   }
   const overlays: SelectionOverlaysProps = {

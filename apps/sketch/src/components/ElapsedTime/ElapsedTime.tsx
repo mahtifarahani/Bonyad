@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 
-import { faNumber } from '@/lib/fa'
+import { formatNumber } from '@/lib/intl'
 
-const two = (n: number) => faNumber(n).padStart(2, '۰')
+const two = (n: number) => formatNumber(n).padStart(2, formatNumber(0))
 
 /** Time since `startedAt`, or since it mounted when the start is not known yet. */
 export function ElapsedTime({ startedAt }: { startedAt?: number }) {
@@ -27,7 +27,7 @@ export function ElapsedTime({ startedAt }: { startedAt?: number }) {
       className="inline-block shrink-0"
       style={{ unicodeBidi: 'isolate' }}
     >
-      {hours > 0 && `${faNumber(hours)}:`}
+      {hours > 0 && `${formatNumber(hours)}:`}
       {two(Math.floor(seconds / 60) % 60)}:{two(seconds % 60)}
     </span>
   )

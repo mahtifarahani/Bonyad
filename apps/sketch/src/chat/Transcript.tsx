@@ -10,7 +10,7 @@ import type { IconName } from '@/components/Icon/Icon'
 import { memo, useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 
-import { faNumber } from '@/lib/fa'
+import { formatNumber } from '@/lib/intl'
 import { Alert, AlertDescription, AlertTitle } from '@bonyad/ui/alert'
 import { Badge } from '@bonyad/ui/badge'
 import { Button } from '@bonyad/ui/button'
@@ -39,6 +39,7 @@ import {
   turnFilesByTurn,
 } from './chat-state'
 import { ThreadEntry } from './ThreadEntry'
+import { tx } from '@/lib/i18n'
 
 interface TranscriptProps {
   chatId: string
@@ -105,25 +106,35 @@ export function TurnFiles({
       open={open}
       onOpenChange={setOpen}
       data-testid="turn-files"
-      className="mb-3 min-w-0 overflow-hidden rounded-xl border border-border bg-background"
+      className="mb-3 min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-xs"
     >
       <div className="flex h-14 items-center gap-3 px-3">
-        <Icon name="preview" size={20} className="text-muted-foreground" />
+        <span
+          aria-hidden="true"
+          className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+        >
+          <Icon name="preview" size={18} />
+        </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-foreground">تغییرات صفحه</p>
+          <p className="text-sm font-medium text-foreground">
+            {tx('تغییرات صفحه', 'Page changes')}
+          </p>
           <p className="text-xs text-muted-foreground">
-            {faNumber(files.length)} فایل تغییر کرد
+            {tx(
+              `${formatNumber(files.length)} فایل تغییر کرد`,
+              `${formatNumber(files.length)} files changed`,
+            )}
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={onOpenPreview}>
-          باز کردن
+          {tx('باز کردن', 'Open')}
         </Button>
         <CollapsibleTrigger
           render={
             <IconButton
               icon="chevron-down"
               size="sm"
-              label="لیست فایل‌ها"
+              label={tx('لیست فایل‌ها', 'List files')}
               tooltip={false}
               className="[&_svg]:transition-transform [&[data-panel-open]_svg]:rotate-180"
             />
@@ -163,10 +174,10 @@ export function TurnFiles({
                   }
                 >
                   {file.change === 'write'
-                    ? 'تازه‌نوشته'
+                    ? tx('تازه‌نوشته', 'Just written')
                     : file.change === 'edit'
-                      ? 'ویرایش'
-                      : 'حذف'}
+                      ? tx('ویرایش', 'Edit')
+                      : tx('حذف', 'Delete')}
                 </Badge>
               </Item>
             )
@@ -179,11 +190,18 @@ export function TurnFiles({
 
 function errorMessage(raw: string): string {
   if (/ECONNRESET|ECONNREFUSED|ETIMEDOUT|Connection|fetch failed/i.test(raw))
-    return 'اتصال به سرویس مدل قطع شد.'
+    return tx(
+      'اتصال به سرویس مدل قطع شد.',
+      'Lost the connection to the model service.',
+    )
   if (/stall|no SDK progress|timed? ?out/i.test(raw))
-    return 'مدل مدتی پاسخ نداد و کار متوقف شد.'
-  if (/HTTP 5\d\d|\b5\d\d\b|overloaded/i.test(raw)) return 'سرویس مدل خطا داد.'
-  return 'کار با خطا متوقف شد.'
+    return tx(
+      'مدل مدتی پاسخ نداد و کار متوقف شد.',
+      'The model stopped responding, so the work stopped.',
+    )
+  if (/HTTP 5\d\d|\b5\d\d\b|overloaded/i.test(raw))
+    return tx('سرویس مدل خطا داد.', 'The model service returned an error.')
+  return tx('کار با خطا متوقف شد.', 'The work stopped with an error.')
 }
 
 function TurnError({
@@ -199,7 +217,9 @@ function TurnError({
     try {
       await retry?.()
     } catch {
-      toast.error('ارسال دوباره انجام نشد.', { duration: 6000 })
+      toast.error(tx('ارسال دوباره انجام نشد.', 'Resending failed.'), {
+        duration: 6000,
+      })
     } finally {
       setPending(false)
     }
@@ -210,7 +230,9 @@ function TurnError({
       data-testid="turn-error"
       className="my-3 border-destructive/30 bg-destructive/10 px-4 py-3"
     >
-      <AlertTitle>این نوبت با خطا متوقف شد</AlertTitle>
+      <AlertTitle>
+        {tx('این نوبت با خطا متوقف شد', 'This turn stopped with an error')}
+      </AlertTitle>
       <AlertDescription className="text-sm text-muted-foreground!">
         {errors.map((entry) => (
           <div key={entry.key}>
@@ -223,7 +245,7 @@ function TurnError({
                     size={12}
                     className="transition-transform group-data-[panel-open]/details:rotate-180"
                   />
-                  جزئیات
+                  {tx('جزئیات', 'Details')}
                 </CollapsibleTrigger>
                 <CollapsibleContent>
                   <pre
@@ -247,7 +269,7 @@ function TurnError({
           onClick={() => void submit()}
         >
           {pending ? <Spinner /> : <Icon name="reload" size={14} />}
-          تلاش دوباره
+          {tx('تلاش دوباره', 'Try again')}
         </Button>
       )}
     </Alert>
@@ -286,9 +308,20 @@ export const Transcript = memo(function Transcript({
     async (turn: number) => {
       try {
         await onRestore(turn)
-        toast.success(`نسخهٔ ${faNumber(turn)} بازگردانی شد.`)
+        toast.success(
+          tx(
+            `نسخهٔ ${formatNumber(turn)} بازگردانی شد.`,
+            `Version ${formatNumber(turn)} restored.`,
+          ),
+        )
       } catch {
-        toast.error('بازگردانی انجام نشد. دوباره تلاش کنید.', { duration: 6000 })
+        toast.error(
+          tx(
+            'بازگردانی انجام نشد. دوباره تلاش کنید.',
+            'Restoring failed. Try again.',
+          ),
+          { duration: 6000 },
+        )
       }
     },
     [onRestore],
@@ -335,7 +368,10 @@ export const Transcript = memo(function Transcript({
           >
             {turns.length === 0 ? (
               <p className="py-10 text-center text-sm text-muted-foreground">
-                پیام خود را بنویسید تا ساخت صفحه شروع شود.
+                {tx(
+                  'پیام خود را بنویسید تا ساخت صفحه شروع شود.',
+                  'Write your message to start building the page.',
+                )}
               </p>
             ) : (
               turns.map((block) => (
@@ -439,7 +475,7 @@ export const Transcript = memo(function Transcript({
           className="h-7 rounded-full px-3 text-sm font-medium shadow-(--shadow-float) data-[direction=end]:bottom-3 motion-reduce:transform-none"
         >
           <Icon name="arrow-down" size={14} />
-          پرش به پایین
+          {tx('پرش به پایین', 'Jump to bottom')}
         </MessageScrollerButton>
       </MessageScroller>
     </MessageScrollerProvider>

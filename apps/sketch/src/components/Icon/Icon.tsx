@@ -5,7 +5,7 @@ import {
   IconArchive,
   IconArrowBackUp,
   IconArrowDown,
-  IconArrowRight,
+  IconArrowLeft,
   IconArrowUp,
   IconArrowsHorizontal,
   IconBook,
@@ -34,6 +34,8 @@ import {
   IconHelpCircle,
   IconHistory,
   IconInfoCircle,
+  IconKey,
+  IconLanguage,
   IconLayoutSidebar,
   IconLayoutSidebarRight,
   IconLink,
@@ -87,7 +89,7 @@ export const icons = {
   'chevron-up': IconChevronUp,
   'chevron-end': IconChevronRight,
   'chevron-start': IconChevronLeft,
-  'arrow-back': IconArrowRight,
+  'arrow-back': IconArrowLeft,
   'arrow-down': IconArrowDown,
   more: IconDots,
   copy: IconCopy,
@@ -132,12 +134,15 @@ export const icons = {
   cpu: IconCpu,
   gauge: IconGauge,
   chat: IconMessage,
+  key: IconKey,
+  language: IconLanguage,
 } as const
 
 export type IconName = keyof typeof icons
 
-// Directional icons drawn for LTR; RTL flips them. arrow-back is already drawn pointing right.
+// Directional icons drawn for LTR; RTL flips them.
 export const MIRRORED: ReadonlySet<IconName> = new Set<IconName>([
+  'arrow-back',
   'chevron-end',
   'chevron-start',
   'external',

@@ -191,6 +191,42 @@ test('steered messages split activity into stable parts and finish the earlier p
     },
   ])
 })
+test('work after an answered question stays below the question', () => {
+  const state = [
+    event({ type: 'reasoning', turn: 1, delta: 'before' }, 1),
+    event(
+      {
+        type: 'question',
+        turn: 1,
+        qid: 'q',
+        questions: [
+          {
+            question: 'Which filters?',
+            options: [{ label: 'All' }, { label: 'Search only' }],
+          },
+        ],
+      },
+      2,
+    ),
+    event({ type: 'question_resolved', qid: 'q', answers: {} }, 3),
+    event(
+      { type: 'tool_start', turn: 1, callId: 't', name: 'Write', label: 'w' },
+      4,
+    ),
+    event({ type: 'text', turn: 1, delta: 'after' }, 5),
+  ].reduce(applyChatEvent, initialChatState())
+  expect(groupThreadEntries(state.entries, 1)).toMatchObject([
+    { kind: 'activity', key: 'activity-turn-1', state: 'succeeded' },
+    { kind: 'entry', entry: { type: 'question' } },
+    {
+      kind: 'activity',
+      key: 'activity-turn-1-1',
+      state: 'running',
+      entries: [{ type: 'tool' }],
+    },
+    { kind: 'entry', entry: { type: 'text', text: 'after' } },
+  ])
+})
 test('streaming answer stays outside activity after a steer and becomes narration when a tool follows', () => {
   let entries = [
     event({ type: 'reasoning', turn: 1, delta: 'before' }, 1),
@@ -333,7 +369,7 @@ test('derived thread starts with its attribution', async () => {
 })
 test('activity tool labels and durations are localized', async () => {
   const { toolNameLabel } = await import('../../src/chat/tool-meta.ts')
-  const { formatDuration } = await import('../../src/lib/fa.ts')
+  const { formatDuration } = await import('../../src/lib/intl.ts')
   expect(toolNameLabel('Write')).toBe('نوشتن فایل')
   expect(toolNameLabel('mcp__sketch__api_spec')).toBe('مستندات سرویس')
   expect(toolNameLabel('unknown')).toBe('ابزار')

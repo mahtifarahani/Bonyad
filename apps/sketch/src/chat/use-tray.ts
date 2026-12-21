@@ -22,6 +22,7 @@ import { api } from '@/lib/api'
 import { validPick, validTextEdit } from './preview-message'
 import { trayItemTile } from './tile-kinds'
 import { sentMarkers, trayReducer } from './tray-state'
+import { tx } from '@/lib/i18n'
 
 const EMPTY_ITEMS: TrayItem[] = []
 export interface TrayHandle {
@@ -166,7 +167,13 @@ export function useTray(
           })
         })
         .catch(() => {
-          if (active) setNotice('دریافت موارد انتخاب‌شده انجام نشد.')
+          if (active)
+            setNotice(
+              tx(
+                'دریافت موارد انتخاب‌شده انجام نشد.',
+                'Could not load the selected items.',
+              ),
+            )
         })
     return () => {
       active = false
@@ -179,7 +186,13 @@ export function useTray(
       writes.current = writes.current
         .then(() => api.saveTray(id, items))
         .catch(() => {
-          if (active) setNotice('ذخیرهٔ موارد انتخاب‌شده انجام نشد.')
+          if (active)
+            setNotice(
+              tx(
+                'ذخیرهٔ موارد انتخاب‌شده انجام نشد.',
+                'Could not save the selected items.',
+              ),
+            )
         })
     }, 300)
     return () => {
@@ -282,7 +295,12 @@ export function useTray(
     } else if (message.type === 'sketch:toggle') setSelecting(!selecting)
     else if (message.type === 'sketch:exit') select(false)
     else if (message.type === 'sketch:library')
-      setNotice('این بخش از کتابخانهٔ پنل است')
+      setNotice(
+        tx(
+          'این بخش از کتابخانهٔ پنل است',
+          'This part comes from the panel library',
+        ),
+      )
     else if (message.type === 'sketch:selected' && selecting && loaded) {
       if (!validPick(message)) return
       setNotice('')
@@ -295,7 +313,12 @@ export function useTray(
       }
       const next = trayReducer(items, action)
       if (next.length > 20 || next.some((item) => item.selection.length > 20)) {
-        setNotice('بیش از ۲۰ مورد را نمی‌توان انتخاب کرد.')
+        setNotice(
+          tx(
+            'بیش از ۲۰ مورد را نمی‌توان انتخاب کرد.',
+            'You cannot select more than 20 items.',
+          ),
+        )
         return
       }
       if (message.pickId)
@@ -336,8 +359,11 @@ export function useTray(
           }
           setNotice(
             result.reason === 'from_data'
-              ? 'این متن از داده می‌آید'
-              : 'این متن در چند جای صفحه آمده است',
+              ? tx('این متن از داده می‌آید', 'This text comes from data')
+              : tx(
+                  'این متن در چند جای صفحه آمده است',
+                  'This text appears in several places on the page',
+                ),
           )
           setSaved((current) => {
             if (current.items.length >= 20) return current
@@ -359,7 +385,12 @@ export function useTray(
         })
         .catch(() => {
           if (lifecycle.current.id === currentId)
-            setNotice('تغییر متن انجام نشد. دوباره تلاش کنید.')
+            setNotice(
+              tx(
+                'تغییر متن انجام نشد. دوباره تلاش کنید.',
+                'Changing the text failed. Try again.',
+              ),
+            )
         })
     }
   }

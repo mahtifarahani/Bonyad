@@ -1,7 +1,8 @@
-import { useEffect } from 'react'
+import { useHotkey } from '@tanstack/react-hotkeys'
 
 import { useRegisterCommands } from '@/lib/commands'
-import { matches, SHORTCUTS } from '@/lib/shortcuts'
+import { modalOpen, SHORTCUT_GROUP, SHORTCUTS } from '@/lib/shortcuts'
+import { tx } from '@/lib/i18n'
 
 export function usePanelShortcut({
   chatId,
@@ -14,31 +15,26 @@ export function usePanelShortcut({
   open: boolean
   setOpen(open: boolean): void
 }) {
-  useEffect(() => {
-    if (!chatId) return
-    const onKey = (event: KeyboardEvent) => {
-      if (!matches(event, SHORTCUTS.panel) || !available) return
-      const dialogOpen = [
-        ...document.querySelectorAll('[role="dialog"], [role="alertdialog"]'),
-      ].some(
-        (dialog) =>
-          dialog.getAttribute('aria-modal') !== 'false' &&
-          dialog.getClientRects().length > 0,
-      )
-      if (dialogOpen) return
-      event.preventDefault()
-      setOpen(!open)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [chatId, available, open, setOpen])
+  useHotkey(
+    SHORTCUTS.panel,
+    () => {
+      if (!modalOpen()) setOpen(!open)
+    },
+    {
+      enabled: Boolean(chatId) && available,
+      requireReset: true,
+      meta: { name: tx('پیش‌نمایش', 'Preview'), group: SHORTCUT_GROUP },
+    },
+  )
   useRegisterCommands(
     chatId
       ? [
           {
             id: 'panel',
             group: 'view',
-            label: open ? 'پنهان کردن پیش‌نمایش' : 'نمایش پیش‌نمایش',
+            label: open
+              ? tx('پنهان کردن پیش‌نمایش', 'Hide preview')
+              : tx('نمایش پیش‌نمایش', 'Show preview'),
             icon: 'panel-end',
             shortcut: SHORTCUTS.panel,
             run: () => setOpen(!open),

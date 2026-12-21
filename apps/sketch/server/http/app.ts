@@ -13,11 +13,13 @@ import { Hono } from 'hono'
 import { streamSSE } from 'hono/streaming'
 import { z } from 'zod'
 
-import { EFFORTS } from '../../shared/protocol.ts'
+import { CHAT_LOCALES, EFFORTS } from '../../shared/protocol.ts'
 import type { Runner } from '../chats/runner.ts'
+import { AgentUnreachableError } from '../agent/agent.ts'
 import { RunnerError } from '../chats/runner.ts'
 import { agreementRoutes } from './agreement-routes.ts'
 import { inputRoutes } from './input-routes.ts'
+import { readConnection } from './connection.ts'
 import { sendBodySchema } from './schemas.ts'
 import { snapRoutes } from './snap-routes.ts'
 
@@ -41,6 +43,8 @@ export function createApi(deps: {
             ? 400
             : 404,
       )
+    if (error instanceof AgentUnreachableError)
+      return c.json({ error: 'agent_unreachable' }, 502)
     if (error instanceof z.ZodError || error instanceof SyntaxError)
       return c.json({ error: 'invalid_body' }, 400)
     return c.json({ error: 'internal_error' }, 500)
@@ -49,22 +53,45 @@ export function createApi(deps: {
     const match = /^\/api\/(?:sessions|metrics)\/([^/]+)/.exec(c.req.path)
     if (match && !store.get(decodeURIComponent(match[1]!)))
       return c.json({ error: 'not_found' }, 404)
+    // A chat runs on the endpoint its person last sent; reading it never starts a run.
+    // An unreachable endpoint stops what would run on it, not reading the chat.
+    const connection = readConnection(c)
+    if (connection && match && c.req.path.startsWith('/api/sessions/'))
+      await runner
+        .connect(decodeURIComponent(match[1]!), connection)
+        .catch((error: unknown) => {
+          if (c.req.method !== 'GET') throw error
+        })
     await next()
   })
   api.route('/', agreementRoutes(deps))
   api.route('/', inputRoutes(deps))
   api.route('/', snapRoutes(deps))
   api.get('/api/config', (c) => c.json({ previewOrigin: deps.previewOrigin }))
-  api.get('/api/models', (c) => c.json(deps.models))
+  api.get('/api/models', async (c) => {
+    const connection = readConnection(c)
+    if (!connection) return c.json(deps.models)
+    const { defaultModel, models } = await runner.models(connection)
+    return c.json({ default: defaultModel, models } satisfies ModelsResponse)
+  })
   api.get('/api/sessions', (c) => c.json(runner.list()))
   api.post('/api/sessions', async (c) => {
     const body = z
       .object({
         model: z.string().min(1).optional(),
         effort: z.enum(EFFORTS).optional(),
+        locale: z.enum(CHAT_LOCALES).optional(),
       })
       .parse(await c.req.json())
-    return c.json(await runner.create(body.model, body.effort), 201)
+    return c.json(
+      await runner.create(
+        body.model,
+        body.effort,
+        readConnection(c),
+        body.locale,
+      ),
+      201,
+    )
   })
   api.put('/api/sessions/:id/title', async (c) => {
     const { title } = z
@@ -77,6 +104,10 @@ export function createApi(deps: {
     const id = c.req.param('id')
     store.update(id, { customTitle: t || null })
     return c.json(runner.summary(id))
+  })
+  api.delete('/api/sessions/:id', async (c) => {
+    await runner.remove(c.req.param('id'))
+    return c.body(null, 204)
   })
   api.get('/api/sessions/:id/events', (c) => {
     const id = c.req.param('id')

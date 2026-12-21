@@ -1,11 +1,21 @@
 // The back-office frame every demo renders in: a real Ravand panel (TanStack Router + Query,
-// RavandProvider, guard, MainLayout), shaped like apps/demo. Demos add their pages as routes under
-// `panelRoute`, with `staticData` (title, icon, menu, tab, permission) driving menu, tabs and titles.
+// RavandProvider, guard, MainLayout with the command palette, the theme toggle and the mobile
+// bottom navigation), shaped like apps/demo. Demos add their pages as routes under `panelRoute`,
+// with `staticData` (title, icon, menu, tab, permission, hotkey) driving the menu, the bottom bar,
+// the palette, tabs, titles and route shortcuts.
 import type { RavandAuth, RavandRouterContext } from '@bonyad/ravand/router'
 import type { AnyRoute, ErrorComponentProps } from '@tanstack/react-router'
 
-import { createQueryClient, RavandProvider } from '@bonyad/ravand/app'
-import { MainLayout, MainLayoutError } from '@bonyad/ravand/layouts'
+import {
+  createQueryClient,
+  RavandProvider,
+  ThemeToggle,
+} from '@bonyad/ravand/app'
+import {
+  CommandPalette,
+  MainLayout,
+  MainLayoutError,
+} from '@bonyad/ravand/layouts'
 import {
   ErrorPage,
   guard,
@@ -24,7 +34,15 @@ import {
   RouterProvider,
   useRouter,
 } from '@tanstack/react-router'
-import { useEffect, useMemo, useState } from 'react'
+import {
+  createContext,
+  use,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from 'react'
+import * as z from 'zod'
 
 // The check reads runtime errors from data-sketch-error nodes; a route error is caught by the
 // router's error pages, so they carry that marker under Ravand's own UI.
@@ -51,14 +69,46 @@ function PageError(props: ErrorComponentProps) {
   )
 }
 
-const brand = <strong className="px-2 py-1 text-lg">پیش‌نمایش</strong>
+// The panel's language, provided by MiniPanel around its router.
+const PanelLocale = createContext<'fa' | 'en'>('fa')
 
-export const rootRoute = createRootRouteWithContext<RavandRouterContext>()({
-  component: () => (
-    <RavandProvider>
+function Brand() {
+  const panelLocale = use(PanelLocale)
+  return (
+    <strong className="px-2 py-1 text-lg">
+      {panelLocale === 'en' ? 'Preview' : 'پیش‌نمایش'}
+    </strong>
+  )
+}
+const brand = <Brand />
+
+// apps/demo's header, without its language and role switchers: the palette lists the demo's
+// pages and named shortcuts by itself.
+const toolbar = (
+  <div className="flex min-w-0 flex-1 items-center justify-end gap-1 sm:justify-between sm:gap-2">
+    <CommandPalette />
+    <ThemeToggle size="icon-sm" className="size-9" />
+  </div>
+)
+
+// next-themes renders an inline script that only a server-rendered page runs; in this client-only
+// frame React refuses it with a console error, which the check reports. As a data block it stays
+// inert and quiet.
+const theme = { scriptProps: { type: 'application/json' } }
+
+function PanelRoot() {
+  return (
+    <RavandProvider
+      dir={use(PanelLocale) === 'en' ? 'ltr' : 'rtl'}
+      theme={theme}
+    >
       <Outlet />
     </RavandProvider>
-  ),
+  )
+}
+
+export const rootRoute = createRootRouteWithContext<RavandRouterContext>()({
+  component: PanelRoot,
 })
 
 /** The protected layout: parent of every demo page (`getParentRoute: () => panelRoute`). */
@@ -67,10 +117,17 @@ export const panelRoute = createRoute({
   // The same id as apps/demo's protected layout, so pages read their route with getRouteApi('/(app)/…').
   id: '(app)',
   beforeLoad: guard(),
-  component: () => <MainLayout brand={brand} />,
+  component: () => (
+    <MainLayout brand={brand} toolbar={toolbar} bottomNavigation />
+  ),
   errorComponent: (props) => (
     <>
-      <MainLayoutError {...props} brand={brand} />
+      <MainLayoutError
+        {...props}
+        brand={brand}
+        toolbar={toolbar}
+        bottomNavigation
+      />
       <SketchErrorMarker error={props.error} />
     </>
   ),
@@ -83,6 +140,8 @@ export interface MiniPanelProps {
   start?: string
   /** Permissions the demo user holds; leave it out to grant every permission. */
   granted?: string[]
+  /** The panel's language: Persian right to left (default), or English left to right. */
+  locale?: 'fa' | 'en'
 }
 
 const keyOf = (basepath: string) => `sketch:preview-location:${basepath}`
@@ -96,10 +155,15 @@ function savedLocation(key: string) {
 }
 
 function NoPages() {
+  const panelLocale = use(PanelLocale)
   return (
     <Empty>
       <EmptyHeader>
-        <EmptyTitle>هنوز صفحه‌ای ساخته نشده است</EmptyTitle>
+        <EmptyTitle>
+          {panelLocale === 'en'
+            ? 'No page built yet'
+            : 'هنوز صفحه‌ای ساخته نشده است'}
+        </EmptyTitle>
       </EmptyHeader>
     </Empty>
   )
@@ -120,7 +184,17 @@ function RestoredNotFound() {
 const normalise = (path: string) =>
   path.length > 1 ? path.replace(/\/+$/, '') : path
 
-export function MiniPanel({ routes, start = '/', granted }: MiniPanelProps) {
+export function MiniPanel({
+  routes,
+  start = '/',
+  granted,
+  locale = 'fa',
+}: MiniPanelProps) {
+  useLayoutEffect(() => {
+    document.documentElement.lang = locale
+    document.documentElement.dir = locale === 'en' ? 'ltr' : 'rtl'
+    z.config(locale === 'en' ? z.locales.en() : z.locales.fa())
+  }, [locale])
   const basepath = `/demo/${/^\/demo\/([^/]+)/.exec(location.pathname)?.[1] ?? ''}`
   const locationKey = keyOf(basepath)
   // Set once the router has rendered a page (or its error) inside MainLayout.
@@ -215,9 +289,11 @@ export function MiniPanel({ routes, start = '/', granted }: MiniPanelProps) {
       data-sketch-panel-ready={ready ? '1' : undefined}
       className="relative min-h-[480px] transform-gpu"
     >
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
+      <PanelLocale value={locale}>
+        <QueryClientProvider client={queryClient}>
+          <RouterProvider router={router} />
+        </QueryClientProvider>
+      </PanelLocale>
     </div>
   )
 }

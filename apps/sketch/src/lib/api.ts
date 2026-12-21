@@ -1,5 +1,6 @@
 import type { AttachmentInfo } from '../../shared/protocol-inputs.ts'
 import type {
+  AgentConnection,
   Answers,
   ApproveResult,
   BeforeBody,
@@ -18,16 +19,22 @@ import type {
   VersionInfo,
 } from '../../shared/protocol.ts'
 
+import { LOCALE } from './i18n'
+import { connectionHeader } from './connection'
+
 export async function request<T>(
   path: string,
   body: unknown,
   method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+  connection?: AgentConnection | null,
 ): Promise<T> {
+  const headers = {
+    ...connectionHeader(connection === undefined ? undefined : connection),
+    ...(method === 'GET' ? {} : { 'Content-Type': 'application/json' }),
+  }
   const response = await fetch(`/api${path}`, {
     method,
-    ...(method === 'GET'
-      ? {}
-      : { headers: { 'Content-Type': 'application/json' } }),
+    ...(Object.keys(headers).length ? { headers } : {}),
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   })
   if (!response.ok) throw new Error(await response.text())
@@ -58,10 +65,16 @@ export const api = {
       `/api${session(id)}/snaps/${encodeURIComponent(snap)}`,
   },
   config: () => request<ConfigResponse>('/config', undefined, 'GET'),
-  models: () => request<ModelsResponse>('/models', undefined, 'GET'),
+  models: (connection?: AgentConnection | null) =>
+    request<ModelsResponse>('/models', undefined, 'GET', connection),
   sessions: () => request<SessionSummary[]>('/sessions', undefined, 'GET'),
+  // A chat is held in the interface's language: the agent's replies and the demo's copy.
   create: (model?: string, effort?: Effort) =>
-    request<SessionSummary>('/sessions', { model, effort }, 'POST'),
+    request<SessionSummary>(
+      '/sessions',
+      { model, effort, locale: LOCALE },
+      'POST',
+    ),
   send: (id: string, body: SendBody) =>
     request<SendResult>(`${session(id)}/messages`, body, 'POST'),
   check: (id: string) =>
@@ -81,6 +94,7 @@ export const api = {
       { on, turn } satisfies BeforeBody,
       'POST',
     ),
+  remove: (id: string) => request<void>(session(id), undefined, 'DELETE'),
   rename: (id: string, title: string | null) =>
     request<SessionSummary>(`${session(id)}/title`, { title }, 'PUT'),
   tray: (id: string) =>

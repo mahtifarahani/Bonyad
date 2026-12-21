@@ -2,13 +2,14 @@ import type { SessionMetrics, TurnMetrics } from '../../shared/protocol.ts'
 import type { ToolKind } from '@/chat/tool-meta'
 
 import { toolMeta } from '@/chat/tool-meta'
-import { faNumber, formatDuration } from '@/lib/fa'
+import { formatNumber, formatDuration } from '@/lib/intl'
+import { INTL_LOCALE, IS_FA, tx } from '@/lib/i18n'
 
-const fa = (n: number) => faNumber(n, 1)
+const fa = (n: number) => formatNumber(n, 1)
 export function formatClock(ms: number | null): string {
   if (ms === null || ms < 60000) return formatDuration(ms)
   const whole = Math.round(ms / 1000)
-  const pad = new Intl.NumberFormat('fa-IR', { minimumIntegerDigits: 2 })
+  const pad = new Intl.NumberFormat(INTL_LOCALE, { minimumIntegerDigits: 2 })
   return `${fa(Math.floor(whole / 60))}:${pad.format(whole % 60)}`
 }
 export function formatCost(cost: number | null): string {
@@ -55,30 +56,36 @@ export function sortSessions(
     )
   })
 }
-export const number = (n: number | null) => (n === null ? '—' : faNumber(n, 3))
+export const number = (n: number | null) =>
+  n === null ? '—' : formatNumber(n, 3)
 export const date = (n: number | null) =>
   n === null
     ? '—'
-    : `${new Intl.DateTimeFormat('fa-IR', { dateStyle: 'short' }).format(n)}، ${new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(n)}`
+    : `${new Intl.DateTimeFormat(INTL_LOCALE, { dateStyle: 'short' }).format(n)}${tx('، ', ', ')}${new Intl.DateTimeFormat(INTL_LOCALE, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(n)}`
 
 export const percent = (r: number | null) =>
   r === null
     ? '—'
-    : new Intl.NumberFormat('fa-IR', {
+    : new Intl.NumberFormat(INTL_LOCALE, {
         style: 'percent',
         maximumFractionDigits: 0,
       }).format(r)
 export const compact = (n: number | null) =>
   n === null
     ? '—'
-    : new Intl.NumberFormat('fa-IR', {
+    : new Intl.NumberFormat(INTL_LOCALE, {
         notation: 'compact',
         maximumFractionDigits: 1,
       }).format(n)
 export const shortDate = (ms: number) =>
-  new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long' }).format(ms)
-export const faCost = (c: number | null) =>
-  formatCost(c).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]!)
+  new Intl.DateTimeFormat(INTL_LOCALE, {
+    day: 'numeric',
+    month: IS_FA ? 'long' : 'short',
+  }).format(ms)
+export const formatCostLocal = (c: number | null) =>
+  IS_FA
+    ? formatCost(c).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]!)
+    : formatCost(c)
 
 export function median(values: (number | null | undefined)[]): number | null {
   const sorted = values
@@ -93,12 +100,12 @@ export function median(values: (number | null | undefined)[]): number | null {
 
 export const errorKindLabel = (e: string) =>
   e.startsWith('design:')
-    ? 'بررسی طراحی'
+    ? tx('بررسی طراحی', 'Design check')
     : /\[plugin:vite|failed to resolve import|failed to fetch dynamically imported/i.test(
           e,
         )
-      ? 'خطای ساخت پیش‌نمایش'
-      : 'خطای اجرای پیش‌نمایش'
+      ? tx('خطای ساخت پیش‌نمایش', 'Preview build error')
+      : tx('خطای اجرای پیش‌نمایش', 'Preview runtime error')
 export const visibleErrors = (errors: string[]) =>
   errors.filter((e) => !/^%[osdifcO]$/.test(e.trim()))
 
@@ -125,16 +132,16 @@ export const toolKind = (name: string): ToolKind =>
   toolMeta(LEGACY_TOOLS[name] ?? name).kind
 
 const KIND_LABELS: Record<ToolKind, string> = {
-  read: 'خواندن فایل',
-  edit: 'نوشتن و ویرایش',
-  search: 'جستجو',
-  shot: 'عکس از پیش‌نمایش',
-  check: 'بررسی پیش‌نمایش',
-  ask: 'پرسش',
-  api: 'مستندات سرویس',
-  attachment: 'خواندن پیوست',
-  delete: 'حذف فایل',
-  other: 'سایر',
+  read: tx('خواندن فایل', 'Read file'),
+  edit: tx('نوشتن و ویرایش', 'Write and edit'),
+  search: tx('جستجو', 'Search'),
+  shot: tx('عکس از پیش‌نمایش', 'Preview screenshot'),
+  check: tx('بررسی پیش‌نمایش', 'Preview check'),
+  ask: tx('پرسش', 'Question'),
+  api: tx('مستندات سرویس', 'API docs'),
+  attachment: tx('خواندن پیوست', 'Read attachment'),
+  delete: tx('حذف فایل', 'Delete file'),
+  other: tx('سایر', 'Other'),
 }
 
 type ToolShare = { kind: ToolKind; label: string; count: number; share: number }
@@ -269,7 +276,7 @@ export function tokensPerSession(list: SessionMetrics[]): TokenBar[] {
 }
 
 export type TimelineRow =
-  | { kind: 'messages'; label: 'پیام‌ها'; start: 0; duration: 0 }
+  | { kind: 'messages'; label: string; start: 0; duration: 0 }
   | {
       kind: 'turn'
       label: string
@@ -304,10 +311,15 @@ export function turnTimeline(s: SessionMetrics): Timeline | null {
   const t0 = s.firstUserAt ?? s.turns[0]!.startedAt
   const rel = (x: number) => Math.max(0, x - t0)
   const rows: TimelineRow[] = [
-    { kind: 'messages', label: 'پیام‌ها', start: 0, duration: 0 },
+    {
+      kind: 'messages',
+      label: tx('پیام‌ها', 'Messages'),
+      start: 0,
+      duration: 0,
+    },
     ...s.turns.map((turn) => ({
       kind: 'turn' as const,
-      label: `نوبت ${number(turn.turn)}`,
+      label: tx(`نوبت ${number(turn.turn)}`, `Turn ${number(turn.turn)}`),
       turn: turn.turn,
       start: rel(turn.startedAt),
       duration: turn.durationMs ?? 0,

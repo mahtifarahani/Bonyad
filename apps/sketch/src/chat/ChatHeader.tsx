@@ -7,9 +7,10 @@ import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
 
-import { faDate, faNumber } from '@/lib/fa'
+import { INTL_LOCALE, tx } from '@/lib/i18n'
+import { formatDate, formatNumber } from '@/lib/intl'
 import { displayTitle, modelLabel } from '@/lib/labels'
-import { formatShortcut, SHORTCUTS } from '@/lib/shortcuts'
+import { SHORTCUTS } from '@/lib/shortcuts'
 import { Badge } from '@bonyad/ui/badge'
 import { Button } from '@bonyad/ui/button'
 import { Dot } from '@/components/Dot/Dot'
@@ -25,15 +26,20 @@ import { IconButton } from '@/components/IconButton/IconButton'
 import { Icon } from '@/components/Icon/Icon'
 import { InlineEdit } from '@/components/InlineEdit/InlineEdit'
 import { FADE, useTransitionFor } from '@/lib/motion'
+import { Separator } from '@bonyad/ui/separator'
 import { Skeleton } from '@bonyad/ui/skeleton'
 import { Spinner } from '@bonyad/ui/spinner'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@bonyad/ui/tooltip'
+
+import { PageHeader } from '@/frame/page-header'
 
 import { useSidePanel } from './side-panel-state'
 
 function relativeRun(at: number): string {
   const seconds = Math.max(0, (Date.now() - at) / 1000)
-  const formatter = new Intl.RelativeTimeFormat('fa-IR', { numeric: 'auto' })
+  const formatter = new Intl.RelativeTimeFormat(INTL_LOCALE, {
+    numeric: 'auto',
+  })
   if (seconds < 60) return formatter.format(-Math.floor(seconds), 'second')
   if (seconds < 3600)
     return formatter.format(-Math.floor(seconds / 60), 'minute')
@@ -41,7 +47,7 @@ function relativeRun(at: number): string {
     return formatter.format(-Math.floor(seconds / 3600), 'hour')
   if (seconds < 604800)
     return formatter.format(-Math.floor(seconds / 86400), 'day')
-  return faDate(at)
+  return formatDate(at)
 }
 
 export function ChatHeader({
@@ -74,12 +80,15 @@ export function ChatHeader({
     setApproving(true)
     try {
       await onApprove()
-      toast.success('صفحه تأیید شد.', { duration: 3000 })
+      toast.success(tx('صفحه تأیید شد.', 'Page approved.'), { duration: 3000 })
     } catch {
-      toast.error('تأیید انجام نشد. دوباره تلاش کنید.', {
-        duration: 6000,
-        closeButton: true,
-      })
+      toast.error(
+        tx('تأیید انجام نشد. دوباره تلاش کنید.', 'Approving failed. Try again.'),
+        {
+          duration: 6000,
+          closeButton: true,
+        },
+      )
     } finally {
       setApproving(false)
     }
@@ -87,174 +96,201 @@ export function ChatHeader({
   const titleClass =
     'min-w-0 flex-1 cursor-text rounded-sm text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring'
   return (
-    <header className="flex h-12 min-w-0 shrink-0 items-center gap-3 border-b border-border bg-background px-3">
-      <div className="min-w-0 flex-1">
-        <div className="flex h-[22px] min-w-0 items-center gap-2">
-          {session ? (
-            <h1 className="flex min-w-0 flex-1 text-sm font-medium">
-              <Tooltip>
-                <TooltipTrigger
-                  delay={600}
-                  // While editing it holds the title input, so it cannot be a button then.
-                  render={
-                    editing ? (
-                      <div className={titleClass} />
-                    ) : (
-                      <button
-                        type="button"
-                        aria-label={displayTitle(session)}
-                        className={`${titleClass} text-start`}
-                        onClick={() => setEditing(true)}
-                      />
-                    )
-                  }
-                >
-                  <InlineEdit
-                    data-testid="chat-title"
-                    aria-label="عنوان گفتگو"
-                    value={displayTitle(session)}
-                    editing={editing}
-                    onEditingChange={setEditing}
-                    onCommit={onRename}
-                    className="inline-block h-[22px] max-w-full truncate rounded-sm text-start align-top text-sm leading-[22px] font-medium hover:bg-muted"
-                  />
-                </TooltipTrigger>
-                <TooltipContent>برای تغییر نام کلیک کنید</TooltipContent>
-              </Tooltip>
-            </h1>
-          ) : (
-            <Skeleton className="h-3.5 w-40 max-w-full" />
-          )}
-          {approved && <Badge variant="default">تأییدشده</Badge>}
-        </div>
-        <div className="flex h-[18px] min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-          {session ? (
-            <span className="min-w-0 truncate">
-              {turns > 0 && (
-                <>
-                  <bdi>{faNumber(turns)} نوبت</bdi>
-                  {lastRunAt !== null && runState === 'idle' && (
-                    <>
-                      <Dot />
-                      <bdi>آخرین اجرا {relativeRun(lastRunAt)}</bdi>
-                    </>
-                  )}
-                  <Dot />
-                </>
-              )}
-              {modelLabel(session.model)}
-            </span>
-          ) : (
-            <Skeleton className="h-2.5 w-[220px] max-w-full" />
-          )}
-          <div
-            data-testid="run-state"
-            data-state={runState}
-            aria-live="off"
-            className={
-              runState === 'idle'
-                ? 'grid w-0 shrink-0 overflow-hidden'
-                : 'grid shrink-0'
-            }
-          >
-            <AnimatePresence initial={false}>
-              <m.div
-                key={runState}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={transition}
-                className="col-start-1 row-start-1 flex items-center gap-1.5 whitespace-nowrap font-medium"
-              >
-                {runState === 'running' && (
-                  <>
-                    <Spinner
-                      aria-hidden="true"
-                      role="presentation"
-                      className="size-3"
+    // The chat's row lives in the shell's header (see page-header.tsx), as one bar.
+    <PageHeader>
+      <div
+        data-slot="chat-header"
+        className="flex min-w-0 flex-1 items-center gap-3"
+      >
+        <div className="min-w-0 flex-1">
+          <div className="flex h-[22px] min-w-0 items-center gap-2">
+            {session ? (
+              <h1 className="flex min-w-0 flex-1 text-sm font-medium">
+                <Tooltip>
+                  <TooltipTrigger
+                    delay={600}
+                    // While editing it holds the title input, so it cannot be a button then.
+                    render={
+                      editing ? (
+                        <div className={titleClass} />
+                      ) : (
+                        <button
+                          type="button"
+                          aria-label={displayTitle(session)}
+                          className={`${titleClass} text-start`}
+                          onClick={() => setEditing(true)}
+                        />
+                      )
+                    }
+                  >
+                    <InlineEdit
+                      data-testid="chat-title"
+                      aria-label={tx('عنوان گفتگو', 'Chat title')}
+                      value={displayTitle(session)}
+                      editing={editing}
+                      onEditingChange={setEditing}
+                      onCommit={onRename}
+                      className="inline-block h-[22px] max-w-full truncate rounded-sm text-start align-top text-sm leading-[22px] font-medium hover:bg-muted"
                     />
-                    در حال کار
-                    <Dot className="mx-0" />
-                    <ElapsedTime startedAt={startedAt ?? undefined} />
-                  </>
-                )}
-                {runState === 'waiting' && (
-                  <>
-                    <span className="size-1.5 rounded-full bg-secondary" />
-                    در انتظار پاسخ شما
-                  </>
-                )}
-                {runState === 'error' && (
-                  <>
-                    <span className="size-1.5 rounded-full bg-destructive" />
-                    خطا در آخرین نوبت
-                  </>
-                )}
-                {runState === 'reconnecting' && 'در حال اتصال دوباره…'}
-              </m.div>
-            </AnimatePresence>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    {tx('برای تغییر نام کلیک کنید', 'Click to rename')}
+                  </TooltipContent>
+                </Tooltip>
+              </h1>
+            ) : (
+              <Skeleton className="h-3.5 w-40 max-w-full" />
+            )}
+            {approved && (
+              <Badge variant="default">{tx('تأییدشده', 'Approved')}</Badge>
+            )}
           </div>
-        </div>
-      </div>
-      <div className="flex shrink-0 items-center gap-1">
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <IconButton
-                icon="more"
-                iconSize={18}
-                label="گزینه‌های گفتگو"
-                size="sm"
-                tooltip={false}
-              />
-            }
-          />
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem
-              disabled={!session}
-              onClick={() => setEditing(true)}
-            >
-              <Icon name="pencil" />
-              تغییر نام
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => panel.show('versions')}>
-              <Icon name="history" />
-              نسخه‌ها
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              disabled={!session}
-              onClick={() =>
-                session && navigate({ to: '/metrics/' + session.id })
+          <div className="flex h-[18px] min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+            {session ? (
+              <span className="min-w-0 truncate">
+                {turns > 0 && (
+                  <>
+                    <bdi>
+                      {tx(
+                        `${formatNumber(turns)} نوبت`,
+                        `${formatNumber(turns)} ${turns === 1 ? 'turn' : 'turns'}`,
+                      )}
+                    </bdi>
+                    {lastRunAt !== null && runState === 'idle' && (
+                      <>
+                        <Dot />
+                        <bdi>
+                          {tx('آخرین اجرا', 'Last run')}{' '}
+                          {relativeRun(lastRunAt)}
+                        </bdi>
+                      </>
+                    )}
+                    <Dot />
+                  </>
+                )}
+                {modelLabel(session.model)}
+              </span>
+            ) : (
+              <Skeleton className="h-2.5 w-[220px] max-w-full" />
+            )}
+            <div
+              data-testid="run-state"
+              data-state={runState}
+              aria-live="off"
+              className={
+                runState === 'idle'
+                  ? 'grid w-0 shrink-0 overflow-hidden'
+                  : 'grid shrink-0'
               }
             >
-              <Icon name="metrics" />
-              معیارهای این گفتگو
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <IconButton
-          icon="panel-end"
-          iconSize={18}
-          size="sm"
-          label={panel.open ? 'پنهان کردن پیش‌نمایش' : 'نمایش پیش‌نمایش'}
-          pressed={panel.open}
-          shortcut={formatShortcut(SHORTCUTS.panel)}
-          disabled={!panel.available}
-          onClick={() => panel.setOpen(!panel.open)}
-        />
-        <Button
-          variant={approved ? 'outline' : 'default'}
-          size="sm"
-          className="ms-1 min-w-14 rounded-lg"
-          disabled={!canApprove || approving}
-          aria-busy={approving || undefined}
-          onClick={() => void approve()}
-        >
-          {approving && <Spinner data-icon="inline-start" />}
-          تأیید
-        </Button>
+              <AnimatePresence initial={false}>
+                <m.div
+                  key={runState}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={transition}
+                  className="col-start-1 row-start-1 flex items-center gap-1.5 whitespace-nowrap font-medium"
+                >
+                  {runState === 'running' && (
+                    <>
+                      <Spinner
+                        aria-hidden="true"
+                        role="presentation"
+                        className="size-3"
+                      />
+                      {tx('در حال کار', 'Working')}
+                      <Dot className="mx-0" />
+                      <ElapsedTime startedAt={startedAt ?? undefined} />
+                    </>
+                  )}
+                  {runState === 'waiting' && (
+                    <>
+                      <span className="size-1.5 rounded-full bg-secondary" />
+                      {tx('در انتظار پاسخ شما', 'Waiting for your answer')}
+                    </>
+                  )}
+                  {runState === 'error' && (
+                    <>
+                      <span className="size-1.5 rounded-full bg-destructive" />
+                      {tx('خطا در آخرین نوبت', 'The last turn failed')}
+                    </>
+                  )}
+                  {runState === 'reconnecting' &&
+                    tx('در حال اتصال دوباره…', 'Reconnecting…')}
+                </m.div>
+              </AnimatePresence>
+            </div>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <IconButton
+                  icon="more"
+                  iconSize={18}
+                  label={tx('گزینه‌های گفتگو', 'Chat options')}
+                  size="sm"
+                  tooltip={false}
+                />
+              }
+            />
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                disabled={!session}
+                onClick={() => setEditing(true)}
+              >
+                <Icon name="pencil" />
+                {tx('تغییر نام', 'Rename')}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => panel.show('versions')}>
+                <Icon name="history" />
+                {tx('نسخه‌ها', 'Versions')}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                disabled={!session}
+                onClick={() =>
+                  session && navigate({ to: '/metrics/' + session.id })
+                }
+              >
+                <Icon name="metrics" />
+                {tx('معیارهای این گفتگو', 'Chat metrics')}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <IconButton
+            icon="panel-end"
+            iconSize={18}
+            size="sm"
+            label={
+              panel.open
+                ? tx('پنهان کردن پیش‌نمایش', 'Hide preview')
+                : tx('نمایش پیش‌نمایش', 'Show preview')
+            }
+            pressed={panel.open}
+            shortcut={SHORTCUTS.panel}
+            disabled={!panel.available}
+            onClick={() => panel.setOpen(!panel.open)}
+          />
+          <Separator
+            orientation="vertical"
+            className="mx-0.5 h-4 data-vertical:self-center"
+          />
+          <Button
+            variant={approved ? 'outline' : 'default'}
+            size="sm"
+            className="min-w-14 rounded-lg"
+            disabled={!canApprove || approving}
+            aria-busy={approving || undefined}
+            onClick={() => void approve()}
+          >
+            {approving && <Spinner data-icon="inline-start" />}
+            {tx('تأیید', 'Approve')}
+          </Button>
+        </div>
       </div>
-    </header>
+    </PageHeader>
   )
 }

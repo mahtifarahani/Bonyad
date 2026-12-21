@@ -1,10 +1,11 @@
 import { useReducedMotion } from 'motion/react'
 import * as m from 'motion/react-m'
 
-import { faNumber } from '@/lib/fa'
+import { formatNumber } from '@/lib/intl'
 import { Icon } from '@/components/Icon/Icon'
 import { EASE } from '@/lib/motion'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@bonyad/ui/tooltip'
+import { tx } from '@/lib/i18n'
 
 function Tool({
   label,
@@ -76,16 +77,21 @@ export function SelectToolbar({
         <span className="flex min-w-0 items-center gap-2 px-2.5 text-sm opacity-80">
           {count ? (
             <>
-              <span className="truncate">در حال انتخاب</span>
+              <span className="truncate">
+                {tx('در حال انتخاب', 'Selecting')}
+              </span>
               <span
                 aria-hidden
                 className="h-3.5 w-px shrink-0 bg-current opacity-40"
               />
-              <span>{faNumber(count)}</span>
+              <span>{formatNumber(count)}</span>
             </>
           ) : (
             <span className="truncate">
-              روی هر بخش کلیک کنید؛ ↑ ↓ برای بخش بزرگ‌تر
+              {tx(
+                'روی هر بخش کلیک کنید؛ ↑ ↓ برای بخش بزرگ‌تر',
+                'Click any part; ↑ ↓ for a larger part',
+              )}
             </span>
           )}
         </span>
@@ -93,25 +99,33 @@ export function SelectToolbar({
           aria-hidden
           className="mx-0.5 h-5 w-px shrink-0 bg-current opacity-20"
         />
-        <Tool label="انتخاب بخش" icon="select" pressed />
+        <Tool label={tx('انتخاب بخش', 'Select a part')} icon="select" pressed />
         <Tool
-          label={pinsHidden ? 'نمایش نشانه‌ها' : 'پنهان کردن نشانه‌ها'}
+          label={
+            pinsHidden
+              ? tx('نمایش نشانه‌ها', 'Show markers')
+              : tx('پنهان کردن نشانه‌ها', 'Hide markers')
+          }
           icon="eye"
           pressed={pinsHidden}
           onClick={onTogglePins}
         />
-        <Tool label="پاک کردن همه" icon="trash" onClick={onClear} />
+        <Tool
+          label={tx('پاک کردن همه', 'Clear all')}
+          icon="trash"
+          onClick={onClear}
+        />
         <button
           type="button"
           disabled={sendDisabled}
           onClick={onSend}
           className="press mx-1 h-7 shrink-0 rounded-full bg-background px-3 text-sm font-medium text-foreground disabled:opacity-40"
         >
-          ارسال
+          {tx('ارسال', 'Send')}
         </button>
         <button
           type="button"
-          aria-label="بستن حالت انتخاب"
+          aria-label={tx('بستن حالت انتخاب', 'Close selection mode')}
           onClick={onClose}
           className="press flex size-8 shrink-0 items-center justify-center rounded-full text-current hover:bg-current/10"
         >

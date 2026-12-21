@@ -1,39 +1,31 @@
-const platform =
-  typeof navigator === 'undefined'
-    ? ''
-    : ((navigator as Navigator & { userAgentData?: { platform?: string } })
-        .userAgentData?.platform ?? navigator.platform)
-export const isMac = /mac/i.test(platform)
+import type { HotkeyKbdProps } from '@bonyad/ravand/app'
 
-export type Shortcut = { code: string; mod?: boolean; shift?: boolean }
+import { ravandHotkeys } from '@bonyad/ravand/app'
+import { hotkey } from '@tanstack/react-hotkeys'
+import { tx } from '@/lib/i18n'
+
+export type ShellHotkey = HotkeyKbdProps['hotkey']
+
+// The shell's keys, registered with TanStack's useHotkey as in every Ravand panel, so the `?`
+// dialog lists them. The palette and the sidebar reuse Ravand's own keys.
 export const SHORTCUTS = {
-  palette: { code: 'KeyK', mod: true },
-  newChat: { code: 'KeyO', mod: true, shift: true },
-  sidebar: { code: 'KeyB', mod: true },
-  panel: { code: 'Backslash', mod: true },
-  selectMode: { code: 'KeyV' },
-} as const satisfies Record<string, Shortcut>
+  palette: ravandHotkeys.commandPalette,
+  newChat: hotkey('Mod+Shift+O'),
+  sidebar: ravandHotkeys.toggleSidebar,
+  panel: hotkey('Mod+\\'),
+  selectMode: hotkey('V'),
+} as const satisfies Record<string, ShellHotkey>
 
-export function matches(e: KeyboardEvent, s: Shortcut, mac = isMac): boolean {
-  return (
-    !e.isComposing &&
-    e.keyCode !== 229 &&
-    !e.altKey &&
-    e.code === s.code &&
-    e.shiftKey === !!s.shift &&
-    (mac ? e.metaKey : e.ctrlKey) === !!s.mod &&
-    !(mac ? e.ctrlKey : e.metaKey)
-  )
-}
+export const SHORTCUT_GROUP = tx('اسکچ', 'Sketch')
 
-export function formatShortcut(s: Shortcut, mac = isMac): string[] {
+/** A modal dialog other than `except` is open: the shell's keys leave it alone. */
+export function modalOpen(except?: string): boolean {
   return [
-    ...(s.mod ? [mac ? '⌘' : 'Ctrl'] : []),
-    ...(s.shift ? [mac ? '⇧' : 'Shift'] : []),
-    s.code === 'Backslash' ? '\\' : s.code.replace(/^(Key|Digit)/, ''),
-  ]
-}
-
-export function shortcutText(s: Shortcut, mac = isMac): string {
-  return formatShortcut(s, mac).join(mac ? '' : '+')
+    ...document.querySelectorAll('[role="dialog"], [role="alertdialog"]'),
+  ].some(
+    (dialog) =>
+      !(except && dialog.matches(except)) &&
+      dialog.getAttribute('aria-modal') !== 'false' &&
+      dialog.getClientRects().length > 0,
+  )
 }

@@ -19,6 +19,7 @@ const direct = [
   '@tanstack/charts/scales/time',
   '@tanstack/charts/tooltip',
   '@tanstack/react-form',
+  '@tanstack/react-hotkeys',
   '@tanstack/react-query',
   '@tanstack/react-router',
   '@tanstack/react-table',

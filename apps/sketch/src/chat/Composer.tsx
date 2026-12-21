@@ -17,6 +17,7 @@ import { Spinner } from '@bonyad/ui/spinner'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@bonyad/ui/tooltip'
 
 import { Tile } from './Tile'
+import { tx } from '@/lib/i18n'
 
 export function Composer({
   variant,
@@ -117,11 +118,19 @@ export function Composer({
           : 'shrink-0 overflow-x-hidden [scrollbar-gutter:stable_both-edges]'
       }
     >
-      <div className={start ? 'w-full' : 'chat-column w-full pb-3 pt-2'}>
+      <div
+        className={
+          start ? 'sketch-playground w-full' : 'chat-column w-full pb-3 pt-2'
+        }
+      >
         <div
           ref={root}
-          style={{ borderRadius: start ? 28 : expanded ? 24 : 26 }}
-          className={`border border-input bg-background text-foreground focus-within:border-muted-foreground/70 ${start ? 'rounded-3xl' : expanded ? 'rounded-[24px]' : 'rounded-full'}`}
+          style={{ borderRadius: start ? 20 : expanded ? 20 : 26 }}
+          className={
+            start
+              ? 'rounded-2xl border border-border/80 bg-card text-foreground shadow-sm transition-colors focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15'
+              : `border border-input bg-card text-foreground shadow-xs transition-colors focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15 ${expanded ? 'rounded-[20px]' : 'rounded-full'}`
+          }
         >
           <InputGroup
             data-testid="composer"
@@ -144,7 +153,10 @@ export function Composer({
               >
                 <ul
                   data-testid="composer-tiles"
-                  aria-label="پیوست‌ها و یادداشت‌ها"
+                  aria-label={tx(
+                    'پیوست‌ها و یادداشت‌ها',
+                    'Attachments and notes',
+                  )}
                   className="flex w-full flex-wrap gap-2"
                 >
                   <AnimatePresence initial={false}>
@@ -162,7 +174,10 @@ export function Composer({
             <InputGroupTextarea
               ref={textarea}
               rows={start ? 2 : 1}
-              placeholder="صفحه‌ای را که می‌خواهید توصیف کنید…"
+              placeholder={tx(
+                'صفحه‌ای را که می‌خواهید توصیف کنید…',
+                'Describe the page you want…',
+              )}
               value={value}
               onChange={(event) => onValueChange(event.target.value)}
               onPaste={onPaste}
@@ -220,7 +235,7 @@ export function Composer({
                     render={
                       <InputGroupButton
                         size="icon-sm"
-                        aria-label="حالت انتخاب"
+                        aria-label={tx('حالت انتخاب', 'Selection mode')}
                         aria-pressed={select.pressed}
                         disabled={select.disabled}
                         onClick={select.onToggle}
@@ -235,7 +250,7 @@ export function Composer({
                     <Icon name="select" />
                   </TooltipTrigger>
                   <TooltipContent>
-                    حالت انتخاب <Kbd>V</Kbd>
+                    {tx('حالت انتخاب', 'Selection mode')} <Kbd>V</Kbd>
                   </TooltipContent>
                 </Tooltip>
               )}
@@ -243,7 +258,7 @@ export function Composer({
                 <InputGroupButton
                   data-testid="composer-stop"
                   size="icon-sm"
-                  aria-label="توقف"
+                  aria-label={tx('توقف', 'Stop')}
                   disabled={stopping}
                   className="size-9 rounded-full border border-input bg-background text-foreground"
                   onClick={() => {
@@ -260,7 +275,7 @@ export function Composer({
                 <InputGroupButton
                   data-testid="composer-send"
                   size="icon-sm"
-                  aria-label="ارسال"
+                  aria-label={tx('ارسال', 'Send')}
                   disabled={!ready}
                   className={`size-9 rounded-full disabled:opacity-100 ${ready ? 'bg-primary text-primary-foreground hover:bg-primary/90' : 'bg-accent text-muted-foreground'}`}
                   onClick={() => void send()}
@@ -286,10 +301,13 @@ export function Composer({
           >
             <Icon name="upload" size={24} />
             <span className="text-base font-medium">
-              فایل را اینجا رها کنید
+              {tx('فایل را اینجا رها کنید', 'Drop the file here')}
             </span>
             <span className="text-sm text-muted-foreground">
-              سواگر، اکسل، پی‌دی‌اف، تصویر یا متن
+              {tx(
+                'سواگر، اکسل، پی‌دی‌اف، تصویر یا متن',
+                'Swagger, Excel, PDF, image or text',
+              )}
             </span>
           </div>
         )}

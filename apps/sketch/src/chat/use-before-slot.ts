@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { api } from '@/lib/api'
+import { tx } from '@/lib/i18n'
 
 type Mode = 'compare' | 'view'
 
@@ -49,8 +50,14 @@ export function useBeforeSlot(
       if (version === beforeRequest.current)
         setError(
           mode === 'view'
-            ? 'نمایش این نسخه انجام نشد. دوباره تلاش کنید.'
-            : 'نمایش نسخهٔ قبل انجام نشد. دوباره تلاش کنید.',
+            ? tx(
+                'نمایش این نسخه انجام نشد. دوباره تلاش کنید.',
+                'Could not show this version. Try again.',
+              )
+            : tx(
+                'نمایش نسخهٔ قبل انجام نشد. دوباره تلاش کنید.',
+                'Could not show the previous version. Try again.',
+              ),
         )
     } finally {
       if (version === beforeRequest.current) setBusy(false)

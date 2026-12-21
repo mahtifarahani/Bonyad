@@ -11,14 +11,26 @@ versions and approves. Approval writes a plain `summary.md` of what was agreed.
 In Bonyad, Sketch is its own private app, built on the packages rather than inside them:
 
 - **Demos are Ravand panels.** The preview frame (`preview/mini-panel.tsx`) is a TanStack Router app
-  with `RavandProvider`, `guard()` and `MainLayout`, shaped like `apps/demo`. A demo lives in
-  `demos/<chat>/`: `example.tsx` renders `<MiniPanel routes={routes} />`, and `files/` is the app's
-  `src/` (`@/` points to it): `routes.tsx`, `modules/<Feature>/…`, `mock-api.ts`.
+  with `RavandProvider`, `guard()` and `MainLayout` (with `CommandPalette`, `ThemeToggle` and the
+  mobile bottom navigation), shaped like `apps/demo`. A demo lives in `demos/<chat>/`: `example.tsx`
+  renders `<MiniPanel routes={routes} />`, and `files/` is the app's `src/` (`@/` points to it):
+  `routes.tsx`, `modules/<Feature>/…`, `mock-api.ts`.
+- **The agent builds what `apps/demo` shows** (`server/agent/instructions.ts`): lists, forms, form
+  dialogs, detail tabs, dashboards and settings pages, the «new» key, light and dark. `apps/demo` is
+  bilingual and a demo is Persian only, so the agent drops the demo's language layer when it
+  copies a file.
 - **The agent reads Bonyad's docs.** Each session gets the `bonyad-ui` and `bonyad-ravand` MCP servers
   (recipes, API, components) and may read `apps/demo/src`, `packages/ui/src`, `packages/ravand/src`
   and `docs/`.
-- **Every write is checked** against Bonyad's rules (`server/lint/`): imports by subpath, Tabler icons
-  that exist, theme tokens only, logical classes, Persian copy, and `ravand check` on `files/`.
+- **The shell looks like a Ravand panel.** One header (sidebar toggle, the screen's own row, search,
+  language and theme) beside shadcn's sidebar, as in `MainLayout`. The interface is English by
+  default or Persian (`src/lib/i18n.ts`: `tx(fa, en)`, kept per browser under `sketch.locale`;
+  `VITE_SKETCH_LOCALE=fa` makes Persian the default, which the tests use). A chat keeps the
+  language it was created in (`ChatMeta.locale`): in an English chat the agent writes its notes and
+  questions in English and builds an English, left-to-right demo (`<MiniPanel locale="en">`).
+- **Every write is checked** against Bonyad's rules (`server/lint/`): imports by subpath and only the
+  packages Ravand builds on (`server/lint/provenance.ts`), Tabler icons that exist, theme tokens
+  only, logical classes, Persian copy, and `ravand check` on `files/`.
 
 ## Run
 
@@ -63,6 +75,8 @@ Agent SDK behaviours to know before changing the agent loop.
 
 The server, agent wiring, lint and preview run on Bonyad. The chat shell (`src/`) runs on
 `@bonyad/ui` (components, chart, theme, Tabler icons, `tv`/`cn`), TanStack Router (`src/app.tsx`)
-and TanStack Query (`src/lib/queries.ts`, Ravand's `createQueryClient` and `RavandProvider`).
-Its own pieces with no shadcn equivalent live in `src/components/<Name>/`. The end-to-end tests and
+and TanStack Query (`src/lib/queries.ts`), with Ravand's app layer as in any panel:
+`RavandProvider`, `createQueryClient`, `useTheme` (kept under `sketch.theme`), and TanStack Hotkeys
+for every shortcut (`src/lib/shortcuts.ts`), so the `?` dialog lists them. Its own pieces with no
+shadcn equivalent live in `src/components/<Name>/`. The end-to-end tests and
 their fixtures run on the Ravand preview and the Bonyad shell.

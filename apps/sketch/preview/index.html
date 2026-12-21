@@ -1,9 +1,23 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
   <head>
+    <script>
+      // next-themes applies the theme only after the panel loads; paint the saved one now so the
+      // loading screen is not white in dark mode.
+      try {
+        var t = localStorage.getItem('theme')
+        if (t !== 'light' && t !== 'dark')
+          t = matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light'
+        document.documentElement.classList.toggle('dark', t === 'dark')
+        document.documentElement.style.colorScheme = t
+      } catch (e) {}
+    </script>
     <link rel="icon" href="data:," />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <title>Sketch preview</title>
   </head>
   <body>

@@ -4,11 +4,11 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
 
-import { formatDuration } from '../../src/lib/fa.ts'
+import { formatDuration } from '../../src/lib/intl.ts'
 import { stopReasonLabel } from '../../src/lib/labels.ts'
 import {
   compact,
-  faCost,
+  formatCostLocal,
   formatClock,
   formatCost,
   median,
@@ -125,9 +125,9 @@ test('percent and compact', () => {
   expect(compact(87445)).toBe('۸۷٫۴\u00a0هزار')
   expect(compact(950)).toBe('۹۵۰')
 })
-test('faCost', () => {
-  expect(faCost(null)).toBe('—')
-  expect(faCost(0.25)).toBe('$۰.۲۵')
+test('formatCostLocal', () => {
+  expect(formatCostLocal(null)).toBe('—')
+  expect(formatCostLocal(0.25)).toBe('$۰.۲۵')
 })
 test('visibleErrors drops console format tokens', () =>
   expect(visibleErrors(['%o', ' %s ', 'Boom'])).toEqual(['Boom']))

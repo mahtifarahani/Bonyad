@@ -5,6 +5,7 @@ import {
   localDayStart,
   sessionActivity,
 } from './session-time'
+import { tx } from '@/lib/i18n'
 
 type Group = {
   key: 'today' | 'yesterday' | 'week' | 'older'
@@ -14,10 +15,10 @@ type Group = {
 export function groupSessions(list: SessionSummary[], now: number): Group[] {
   const today = localDayStart(now)
   const groups: Group[] = [
-    { key: 'today', label: 'امروز', items: [] },
-    { key: 'yesterday', label: 'دیروز', items: [] },
-    { key: 'week', label: 'هفتهٔ گذشته', items: [] },
-    { key: 'older', label: 'قدیمی‌تر', items: [] },
+    { key: 'today', label: tx('امروز', 'Today'), items: [] },
+    { key: 'yesterday', label: tx('دیروز', 'Yesterday'), items: [] },
+    { key: 'week', label: tx('هفتهٔ گذشته', 'Last 7 days'), items: [] },
+    { key: 'older', label: tx('قدیمی‌تر', 'Older'), items: [] },
   ]
   const yesterday = localDayStart(now, 1),
     week = localDayStart(now, 7)

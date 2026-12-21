@@ -16,7 +16,7 @@ import {
   useState,
 } from 'react'
 
-import { faNumber } from '@/lib/fa'
+import { formatNumber } from '@/lib/intl'
 import { readPref, writePref } from '@/lib/prefs'
 import { EASE, FADE, INSTANT, useTransitionFor } from '@/lib/motion'
 import { Spinner } from '@bonyad/ui/spinner'
@@ -25,6 +25,7 @@ import { versionRoute } from './preview-route'
 import { PreviewToolbar } from './PreviewToolbar'
 import { SelectionOverlays } from './SelectionOverlays'
 import { usePreviewSelection } from './use-preview-selection'
+import { tx } from '@/lib/i18n'
 
 interface Frame {
   key: string
@@ -106,16 +107,22 @@ export function PreviewPane({
       setCheckFailed(!report.ok)
       setStatus(
         report.ok
-          ? ['پیش‌نمایش سالم است']
+          ? [tx('پیش‌نمایش سالم است', 'The preview is healthy')]
           : [
-              `${faNumber(count)} خطا`,
-              ...(report.timedOut ? ['زمان بررسی تمام شد'] : []),
-              ...(report.empty ? ['پیش‌نمایش خالی است'] : []),
+              tx(`${formatNumber(count)} خطا`, `${formatNumber(count)} errors`),
+              ...(report.timedOut
+                ? [tx('زمان بررسی تمام شد', 'Check timed out')]
+                : []),
+              ...(report.empty
+                ? [tx('پیش‌نمایش خالی است', 'The preview is empty')]
+                : []),
             ],
       )
     } catch {
       setCheckFailed(true)
-      setStatus(['بررسی انجام نشد. دوباره تلاش کنید.'])
+      setStatus([
+        tx('بررسی انجام نشد. دوباره تلاش کنید.', 'Checking failed. Try again.'),
+      ])
     } finally {
       setChecking(false)
     }
@@ -332,7 +339,7 @@ export function PreviewPane({
   const statusParts = [...status, tray.notice, slot.error].filter(Boolean)
   return (
     <section
-      aria-label="پیش‌نمایش"
+      aria-label={tx('پیش‌نمایش', 'Preview')}
       className="flex min-h-0 min-w-0 flex-1 flex-col bg-sidebar"
     >
       <div className="flex min-h-0 flex-1 flex-col">
@@ -369,7 +376,7 @@ export function PreviewPane({
         >
           {visible ? (
             <div
-              className="relative overflow-hidden rounded-(--r-lg) bg-white ring-1 ring-border"
+              className="relative overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border"
               style={{ width: logicalWidth * scale, height: size.height }}
             >
               {[under, preview].map((frame) => {
@@ -384,9 +391,9 @@ export function PreviewPane({
                       if (element) frames.current.set(frame.key, element)
                       else frames.current.delete(frame.key)
                     }}
-                    title="پیش‌نمایش"
+                    title={tx('پیش‌نمایش', 'Preview')}
                     data-testid={isNew ? 'preview-frame' : undefined}
-                    className="border-0 bg-white"
+                    className="border-0 bg-background"
                     initial={{
                       opacity: isNew && layered ? 0 : isNew ? 0.4 : 1,
                     }}
@@ -432,7 +439,10 @@ export function PreviewPane({
             </div>
           ) : (
             <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-              پیش‌نمایش اینجا نمایش داده می‌شود.
+              {tx(
+                'پیش‌نمایش اینجا نمایش داده می‌شود.',
+                'The preview shows up here.',
+              )}
             </div>
           )}
         </div>

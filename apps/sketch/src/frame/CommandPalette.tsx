@@ -8,8 +8,8 @@ import { useCommands, usePalette } from '@/lib/commands'
 import { displayTitle, formatRunTime } from '@/lib/labels'
 import { matchesQuery } from '@/lib/search'
 import { sessionActivity } from '@/lib/session-time'
-import { formatShortcut } from '@/lib/shortcuts'
 import { useSessionList } from '@/lib/use-session-list'
+import { HotkeyKbd } from '@bonyad/ravand/app'
 import {
   Command,
   CommandEmpty,
@@ -26,8 +26,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@bonyad/ui/dialog'
-import { Kbd, KbdGroup } from '@bonyad/ui/kbd'
 import { Skeleton } from '@bonyad/ui/skeleton'
+import { DIR, tx } from '@/lib/i18n'
 
 const itemClass = 'h-8 gap-2.5 px-2.5 transition-none! active:transform-none!'
 
@@ -64,16 +64,11 @@ export function CommandPalette() {
             <Icon name={command.icon} />
             <span className="min-w-0 flex-1 truncate">{command.label}</span>
             {command.shortcut && (
-              <KbdGroup dir="ltr" className="ms-auto">
-                {formatShortcut(command.shortcut).map((key) => (
-                  <Kbd
-                    key={key}
-                    className="border border-border bg-transparent"
-                  >
-                    {key}
-                  </Kbd>
-                ))}
-              </KbdGroup>
+              <HotkeyKbd
+                hotkey={command.shortcut}
+                aria-hidden
+                className="ms-auto [&_kbd]:border [&_kbd]:border-border [&_kbd]:bg-transparent"
+              />
             )}
           </CommandItem>
         ))}
@@ -95,11 +90,16 @@ export function CommandPalette() {
         className="top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0"
       >
         <DialogHeader className="sr-only">
-          <DialogTitle>پالت دستورها</DialogTitle>
-          <DialogDescription>دستور یا گفتگویی را جستجو کنید.</DialogDescription>
+          <DialogTitle>{tx('پالت دستورها', 'Command palette')}</DialogTitle>
+          <DialogDescription>
+            {tx(
+              'دستور یا گفتگویی را جستجو کنید.',
+              'Search for a command or a chat.',
+            )}
+          </DialogDescription>
         </DialogHeader>
         <Command
-          dir="rtl"
+          dir={DIR}
           loop
           vimBindings={false}
           filter={(value, search, keywords) =>
@@ -109,21 +109,32 @@ export function CommandPalette() {
           <CommandInput
             value={query}
             onValueChange={setQuery}
-            aria-label="جستجو و فرمان‌ها"
-            placeholder="یک فرمان یا عنوان گفتگو را بنویسید…"
+            aria-label={tx('جستجو و فرمان‌ها', 'Search and commands')}
+            placeholder={tx(
+              'یک فرمان یا عنوان گفتگو را بنویسید…',
+              'Type a command or a chat title…',
+            )}
           />
           <CommandList>
             <CommandEmpty className="flex h-16 items-center justify-center py-0">
-              نتیجه‌ای پیدا نشد.
+              {tx('نتیجه‌ای پیدا نشد.', 'No results.')}
             </CommandEmpty>
-            {group('actions', 'کارها')}
+            {group('actions', tx('کارها', 'Steps'))}
             <CommandGroup
-              heading={searching ? 'گفتگوها' : 'گفتگوهای اخیر'}
+              heading={
+                searching
+                  ? tx('گفتگوها', 'Chats')
+                  : tx('گفتگوهای اخیر', 'Recent chats')
+              }
               forceMount={status !== 'ready'}
             >
               {status === 'loading' && (
-                <CommandPrimitive.Loading aria-label="در حال دریافت گفتگوها…">
-                  <span className="sr-only">در حال دریافت گفتگوها…</span>
+                <CommandPrimitive.Loading
+                  aria-label={tx('در حال دریافت گفتگوها…', 'Loading chats…')}
+                >
+                  <span className="sr-only">
+                    {tx('در حال دریافت گفتگوها…', 'Loading chats…')}
+                  </span>
                   {['w-3/5', 'w-2/5'].map((width) => (
                     <div key={width} className="flex h-8 items-center px-2.5">
                       <Skeleton className={`h-3 animate-none ${width}`} />
@@ -134,12 +145,18 @@ export function CommandPalette() {
               {status === 'error' && (
                 <CommandItem
                   forceMount
-                  value="گفتگوها دریافت نشدند. تلاش دوباره"
+                  value={tx(
+                    'گفتگوها دریافت نشدند. تلاش دوباره',
+                    'Could not load the chats. Try again',
+                  )}
                   className={itemClass}
                   onSelect={refresh}
                 >
                   <Icon name="circle-alert" className="text-destructive!" />
-                  گفتگوها دریافت نشدند. تلاش دوباره
+                  {tx(
+                    'گفتگوها دریافت نشدند. تلاش دوباره',
+                    'Could not load the chats. Try again',
+                  )}
                 </CommandItem>
               )}
               {chats.map((s) => (
@@ -151,21 +168,21 @@ export function CommandPalette() {
                 >
                   <Icon name="chat" />
                   <span
-                    dir="rtl"
-                    className="min-w-0 flex-1 truncate [text-align:right]"
+                    dir="auto"
+                    className="min-w-0 flex-1 truncate text-start"
                   >
                     {displayTitle(s)}
                   </span>
                   <span className="ms-auto shrink-0 text-xs text-muted-foreground">
                     {s.running
-                      ? 'در حال کار'
+                      ? tx('در حال کار', 'Working')
                       : formatRunTime(sessionActivity(s), { compact: true })}
                   </span>
                 </CommandItem>
               ))}
             </CommandGroup>
-            {group('view', 'نما')}
-            {group('theme', 'پوسته')}
+            {group('view', tx('نما', 'View'))}
+            {group('theme', tx('پوسته', 'Theme'))}
           </CommandList>
         </Command>
       </DialogContent>

@@ -1,6 +1,8 @@
 import type {
+  AgentConnection,
   Answers,
   ApproveResult,
+  ChatLocale,
   Effort,
   ManualEditResult,
   PreviewReport,
@@ -9,7 +11,7 @@ import type {
   SendResult,
   SessionSummary,
 } from '../../shared/protocol.ts'
-import type { SketchAgent } from '../agent/agent.ts'
+import type { ConnectedModels, SketchAgent } from '../agent/agent.ts'
 import type { MetricsStore } from '../metrics/store.ts'
 import type { PreviewView } from '../preview/report.ts'
 import type { QuestionBroker } from '../tools/ask-user.ts'
@@ -19,8 +21,8 @@ import type { ChatStore } from './store.ts'
 
 import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { cp, mkdir } from 'node:fs/promises'
-import { join, relative } from 'node:path'
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { dirname, join, relative } from 'node:path'
 
 import { plainTitle } from '../../shared/plain-title.ts'
 import { hasVision } from '../agent/models.ts'
@@ -98,6 +100,12 @@ export class Runner {
   private readonly preview: PreviewBrowser
   private readonly lint: typeof lintDemo
   private readonly chats = new Map<string, ChatRun>()
+  // A person's own AI endpoint per chat, from their browser: in memory only. A chat without one
+  // (or after a restart) runs on the server's endpoint.
+  private readonly connections = new Map<
+    string,
+    { connection: AgentConnection; models: ConnectedModels['models'] }
+  >()
   // The concurrency semaphore is shared by every chat.
   private slots = 0
   private readonly slotWaiters = new Map<string, (acquired: boolean) => void>()
@@ -241,29 +249,63 @@ export class Runner {
           files: shot.files.map((file) => relative(dir, file)),
         }
       },
-      vision: (id) => hasVision(this.deps.agent().models, this.meta(id).model),
+      vision: (id) =>
+        hasVision(
+          this.connections.get(id)?.models ?? this.deps.agent().models,
+          this.meta(id).model,
+        ),
       questions: this.deps.questions,
       askGate: (id) => askGate(this.deps.store.events(id)),
       ...inputToolDeps(),
     }
   }
+  /** The models of a person's own endpoint, or the server's. */
+  async models(connection?: AgentConnection): Promise<ConnectedModels> {
+    return connection
+      ? this.deps.agent().connect(connection)
+      : this.deps.agent()
+  }
+  /** Runs this chat on the person's own endpoint from now on. */
+  async connect(id: string, connection: AgentConnection) {
+    this.meta(id)
+    const { models } = await this.deps.agent().connect(connection)
+    this.connections.set(id, { connection, models })
+  }
   async create(
-    model = this.deps.agent().defaultModel,
+    model?: string,
     effort?: Effort,
+    connection?: AgentConnection,
+    locale: ChatLocale = 'fa',
   ): Promise<SessionSummary> {
-    const info = this.deps.agent().models.find((m) => m.id === model)
+    const available = connection
+      ? await this.deps.agent().connect(connection)
+      : this.deps.agent()
+    model ??= available.defaultModel
+    const info = available.models.find((m) => m.id === model)
     if (!info) throw new RunnerError('not_found')
     if (effort !== undefined && !(info.efforts ?? []).includes(effort))
       throw new RunnerError('invalid_effort')
     effort ??= info.defaultEffort
     const id = assertSessionId(randomUUID())
     await cp(SCAFFOLD_DIR, demoDir(id), { recursive: true })
+    // An English demo is a left-to-right panel with English validation messages.
+    if (locale === 'en')
+      await writeFile(
+        join(demoDir(id), 'example.tsx'),
+        (await readFile(join(demoDir(id), 'example.tsx'), 'utf8')).replace(
+          '<MiniPanel routes={routes}',
+          '<MiniPanel locale="en" routes={routes}',
+        ),
+      )
     const createdAt = Date.now()
+    if (connection)
+      this.connections.set(id, { connection, models: available.models })
     this.deps.store.create({
       id,
       model,
       createdAt,
       ...(effort ? { effort } : {}),
+      ...(locale === 'en' ? { locale } : {}),
     })
     this.deps.metrics.record(id, {
       kind: 'created',
@@ -280,6 +322,7 @@ export class Runner {
       lastRunAt,
       model,
       effort,
+      locale,
       createdAt,
       approvedAt,
       turns,
@@ -290,6 +333,7 @@ export class Runner {
       lastRunAt: lastRunAt ?? null,
       model,
       ...(effort ? { effort } : {}),
+      ...(locale ? { locale } : {}),
       createdAt,
       approvedAt,
       turns,
@@ -519,10 +563,18 @@ export class Runner {
             }, stallMs)
         }
         try {
+          const connected = this.connections.get(id)
           const q = this.deps.agent().open({
+            ...(connected
+              ? {
+                  connection: connected.connection,
+                  models: connected.models,
+                }
+              : {}),
             chatId: id,
             model: this.meta(id).model,
             effort: this.meta(id).effort,
+            locale: this.meta(id).locale ?? 'fa',
             first: prompt,
             resume,
             sdkSessionId: sessionId,
@@ -686,6 +738,24 @@ export class Runner {
     )
     for (const wake of this.slotWaiters.values()) wake(false)
     this.slotWaiters.clear()
+  }
+  /** Deletes a chat for good: stops its run, then removes its history, demo, snapshots and metrics. */
+  async remove(id: string) {
+    this.meta(id)
+    const chat = this.chat(id)
+    if (chat.active) {
+      await this.cancel(id, false)
+      await this.idle(id)
+    }
+    this.deps.store.remove(id)
+    this.deps.metrics.remove(id)
+    this.chats.delete(id)
+    this.connections.delete(id)
+    await Promise.all(
+      [demoDir(id), dirname(snapshotDir(id, 0))].map((dir) =>
+        rm(dir, { recursive: true, force: true }),
+      ),
+    )
   }
   async cancel(id: string, holdQueue = true) {
     this.meta(id)

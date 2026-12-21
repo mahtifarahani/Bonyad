@@ -8,6 +8,7 @@ import { Icon } from '@/components/Icon/Icon'
 import { EASE } from '@/lib/motion'
 
 import { FLIP_BELOW, GAP, MIN_HEIGHT } from './selection-geometry'
+import { tx } from '@/lib/i18n'
 
 export function SelectBubble({
   rect,
@@ -60,12 +61,12 @@ export function SelectBubble({
       >
         <textarea
           ref={field}
-          dir="rtl"
+          dir="auto"
           rows={1}
           value={value}
           maxLength={2000}
-          aria-label="یادداشت"
-          placeholder="چه چیزی باید تغییر کند؟"
+          aria-label={tx('یادداشت', 'Note')}
+          placeholder={tx('چه چیزی باید تغییر کند؟', 'What should change?')}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={(event) => {
             if (event.nativeEvent.isComposing) return
@@ -88,7 +89,7 @@ export function SelectBubble({
         />
         <button
           type="button"
-          aria-label="ثبت یادداشت"
+          aria-label={tx('ثبت یادداشت', 'Add note')}
           onClick={onSave}
           className="press flex size-7 shrink-0 items-center justify-center rounded-full bg-background text-foreground"
         >

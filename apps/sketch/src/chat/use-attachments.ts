@@ -17,6 +17,7 @@ import { api } from '@/lib/api'
 
 import { parseFigmaUrl } from '../../shared/protocol-inputs.ts'
 import { fileKind, attachmentThumbs as thumbs } from './tile-kinds'
+import { tx } from '@/lib/i18n'
 
 interface AttachmentsHandle {
   chips: ComposerChip[]
@@ -67,7 +68,8 @@ async function downscale(file: File): Promise<File> {
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, 'image/png'),
     )
-    if (!blob) throw new Error('تصویر خوانده نشد.')
+    if (!blob)
+      throw new Error(tx('تصویر خوانده نشد.', 'Could not read the image.'))
     return new File([blob], `${file.name.replace(/\.[^.]*$/, '')}.png`, {
       type: 'image/png',
     })
@@ -146,8 +148,11 @@ export function useAttachments(
         .catch(() =>
           showError(
             chatId,
-            'پیوست‌ها',
-            'پیوست‌ها دریافت نشدند. دوباره تلاش کنید.',
+            tx('پیوست‌ها', 'Attachments'),
+            tx(
+              'پیوست‌ها دریافت نشدند. دوباره تلاش کنید.',
+              'Could not load the attachments. Try again.',
+            ),
           ),
         )
     },
@@ -183,8 +188,11 @@ export function useAttachments(
     } catch {
       showError(
         currentId.current,
-        'پیوست‌ها',
-        'گفتگو ساخته نشد. دوباره تلاش کنید.',
+        tx('پیوست‌ها', 'Attachments'),
+        tx(
+          'گفتگو ساخته نشد. دوباره تلاش کنید.',
+          'Could not create the chat. Try again.',
+        ),
       )
       return
     }
@@ -217,7 +225,11 @@ export function useAttachments(
           showError(
             chatId,
             original.name,
-            error.message || 'فایل اضافه نشد. دوباره تلاش کنید.',
+            error.message ||
+              tx(
+                'فایل اضافه نشد. دوباره تلاش کنید.',
+                'Could not add the file. Try again.',
+              ),
           )
         } else {
           const info: AttachmentInfo = await response.json()
@@ -229,7 +241,14 @@ export function useAttachments(
           load(chatId)
         }
       } catch {
-        showError(chatId, original.name, 'فایل اضافه نشد. دوباره تلاش کنید.')
+        showError(
+          chatId,
+          original.name,
+          tx(
+            'فایل اضافه نشد. دوباره تلاش کنید.',
+            'Could not add the file. Try again.',
+          ),
+        )
       } finally {
         const url = pending[index]!.thumb
         if (url && !stored) URL.revokeObjectURL(url)
@@ -244,7 +263,14 @@ export function useAttachments(
     try {
       chatId = await resolveId()
     } catch {
-      showError(currentId.current, 'فیگما', 'گفتگو ساخته نشد. دوباره تلاش کنید.')
+      showError(
+        currentId.current,
+        tx('فیگما', 'Figma'),
+        tx(
+          'گفتگو ساخته نشد. دوباره تلاش کنید.',
+          'Could not create the chat. Try again.',
+        ),
+      )
       return
     }
     if (!chatId) return
@@ -260,12 +286,23 @@ export function useAttachments(
         const error = await response.json()
         showError(
           chatId,
-          'فیگما',
-          error.message || 'دریافت فریم از فیگما انجام نشد.',
+          tx('فیگما', 'Figma'),
+          error.message ||
+            tx(
+              'دریافت فریم از فیگما انجام نشد.',
+              'Could not fetch the frame from Figma.',
+            ),
         )
       } else load(chatId)
     } catch {
-      showError(chatId, 'فیگما', 'دریافت فریم از فیگما انجام نشد.')
+      showError(
+        chatId,
+        tx('فیگما', 'Figma'),
+        tx(
+          'دریافت فریم از فیگما انجام نشد.',
+          'Could not fetch the frame from Figma.',
+        ),
+      )
     } finally {
       setFigmaPending((previous) =>
         previous.filter((pending) => pending.key !== key),
@@ -310,7 +347,14 @@ export function useAttachments(
       thumbs.delete(a.id)
       if (currentId.current === id) refresh()
     } catch {
-      showError(id, a.name, 'فایل حذف نشد. دوباره تلاش کنید.')
+      showError(
+        id,
+        a.name,
+        tx(
+          'فایل حذف نشد. دوباره تلاش کنید.',
+          'Could not remove the file. Try again.',
+        ),
+      )
     }
   }
   return {
@@ -320,7 +364,7 @@ export function useAttachments(
         .map((pending) => ({
           key: pending.key,
           kind: 'figma' as const,
-          label: 'در حال دریافت از فیگما…',
+          label: tx('در حال دریافت از فیگما…', 'Fetching from Figma…'),
           state: 'uploading' as const,
           removable: false,
           onRemove() {

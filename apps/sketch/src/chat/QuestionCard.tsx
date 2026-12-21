@@ -5,7 +5,7 @@ import type { ChatEntry } from './chat-state'
 import * as m from 'motion/react-m'
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 
-import { faNumber } from '@/lib/fa'
+import { formatNumber } from '@/lib/intl'
 import { Button } from '@bonyad/ui/button'
 import { Dot } from '@/components/Dot/Dot'
 import { Icon } from '@/components/Icon/Icon'
@@ -13,6 +13,7 @@ import { Item } from '@bonyad/ui/item'
 import { Kbd } from '@bonyad/ui/kbd'
 import { FADE, useTransitionFor } from '@/lib/motion'
 import { Spinner } from '@bonyad/ui/spinner'
+import { DIR, tx } from '@/lib/i18n'
 
 type QuestionDraft = {
   selected: Record<string, string[]>
@@ -20,7 +21,10 @@ type QuestionDraft = {
   skipped: Record<string, boolean>
 }
 
-const unansweredCopy = 'به این پرسش پاسخ دهید یا آن را رد کنید.'
+const unansweredCopy = tx(
+  'به این پرسش پاسخ دهید یا آن را رد کنید.',
+  'Answer this question or skip it.',
+)
 const rowClass =
   'min-h-10 flex-nowrap gap-3 rounded-(--radius-md) px-2 py-2 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring'
 
@@ -85,10 +89,15 @@ export function QuestionCard({
     !submitting &&
     questions.every(({ question: name }) => skipped[name] || answered(name))
   const detail = [
-    question.multi ? 'چند گزینه را می‌توانید انتخاب کنید.' : '',
+    question.multi
+      ? tx(
+          'چند گزینه را می‌توانید انتخاب کنید.',
+          'You can pick several options.',
+        )
+      : '',
     question.default &&
     !question.options.some(({ label }) => label === question.default)
-      ? `پیش‌فرض: ${question.default}`
+      ? `${tx('پیش‌فرض:', 'Default:')} ${question.default}`
       : '',
   ].filter(Boolean)
 
@@ -125,7 +134,7 @@ export function QuestionCard({
       busy.current = false
       setSubmitting(false)
       setSubmitError(
-        `${(error as Error).message} انتخاب‌ها را بررسی و دوباره تلاش کنید.`,
+        `${(error as Error).message} ${tx('انتخاب‌ها را بررسی و دوباره تلاش کنید.', 'Check your choices and try again.')}`,
       )
     }
   }
@@ -216,21 +225,24 @@ export function QuestionCard({
     <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade}>
       <section
         ref={card}
-        dir="rtl"
+        dir={DIR}
         data-testid="question-card"
-        className="rounded-(--r-xl) border border-input bg-background p-2 text-foreground"
+        className="rounded-xl border border-border bg-card p-2 text-foreground shadow-sm"
         aria-labelledby={legendId}
         aria-busy={submitting}
       >
         <div className="flex h-8 items-center justify-between gap-2 px-2">
           <p className="text-xs text-muted-foreground">
             {count > 1
-              ? `پرسش ${faNumber(step + 1)} از ${faNumber(count)}`
-              : 'پرسش'}
+              ? tx(
+                  `پرسش ${formatNumber(step + 1)} از ${formatNumber(count)}`,
+                  `Question ${formatNumber(step + 1)} of ${formatNumber(count)}`,
+                )
+              : tx('پرسش', 'Question')}
             {skipped[key] && (
               <>
                 <Dot />
-                رد شد
+                {tx('رد شد', 'Skipped')}
               </>
             )}
           </p>
@@ -248,7 +260,7 @@ export function QuestionCard({
                 )
               }
             >
-              رد کردن همه
+              {tx('رد کردن همه', 'Skip all')}
             </Button>
           )}
         </div>
@@ -262,7 +274,7 @@ export function QuestionCard({
             ref={field}
             tabIndex={-1}
             disabled={submitting}
-            className="min-w-0 rounded-(--r-lg) outline-none"
+            className="min-w-0 rounded-lg outline-none"
           >
             <legend
               id={legendId}
@@ -306,7 +318,7 @@ export function QuestionCard({
                       aria-hidden="true"
                       className="w-5 shrink-0 justify-center border border-border bg-background font-normal text-muted-foreground"
                     >
-                      {faNumber(index + 1)}
+                      {formatNumber(index + 1)}
                     </Kbd>
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="flex items-baseline">
@@ -315,7 +327,7 @@ export function QuestionCard({
                         </span>
                         {option.label === question.default && (
                           <span className="ms-2 text-xs text-muted-foreground">
-                            پیش‌فرض
+                            {tx('پیش‌فرض', 'Default')}
                           </span>
                         )}
                       </span>
@@ -331,7 +343,10 @@ export function QuestionCard({
               })}
               <Item
                 render={
-                  <label htmlFor={`${groupId}-other`} aria-label="سایر" />
+                  <label
+                    htmlFor={`${groupId}-other`}
+                    aria-label={tx('سایر', 'Other')}
+                  />
                 }
                 data-row=""
                 className={`${rowClass.replace('has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring', '')} cursor-text focus-within:bg-muted ${text.trim() ? 'bg-accent' : 'hover:bg-muted'}`}
@@ -341,7 +356,7 @@ export function QuestionCard({
                     aria-hidden="true"
                     className="w-5 shrink-0 justify-center border border-border bg-background font-normal text-muted-foreground"
                   >
-                    {faNumber(question.options.length + 1)}
+                    {formatNumber(question.options.length + 1)}
                   </Kbd>
                 ) : (
                   <span className="w-5 shrink-0" />
@@ -350,8 +365,8 @@ export function QuestionCard({
                   ref={otherInput}
                   id={`${groupId}-other`}
                   type="text"
-                  aria-label="سایر"
-                  placeholder="سایر…"
+                  aria-label={tx('سایر', 'Other')}
+                  placeholder={tx('سایر…', 'Other…')}
                   value={text}
                   onChange={(event) => {
                     setOther((current) => ({
@@ -383,7 +398,7 @@ export function QuestionCard({
               disabled={submitting}
               onClick={() => setStep(step - 1)}
             >
-              قبلی
+              {tx('قبلی', 'Previous')}
             </Button>
           )}
           <span className="flex-1" />
@@ -394,7 +409,7 @@ export function QuestionCard({
             className="text-muted-foreground"
             onClick={skip}
           >
-            رد کردن
+            {tx('رد کردن', 'Skip')}
           </Button>
           <Button
             ref={primary}
@@ -404,7 +419,11 @@ export function QuestionCard({
             onClick={() => (last ? void submit(skipped) : setStep(step + 1))}
           >
             {submitting && <Spinner />}
-            {submitting ? 'در حال ارسال…' : last ? 'ارسال پاسخ' : 'ادامه'}
+            {submitting
+              ? tx('در حال ارسال…', 'Sending…')
+              : last
+                ? tx('ارسال پاسخ', 'Send answer')
+                : tx('ادامه', 'Continue')}
           </Button>
         </div>
       </section>
@@ -420,14 +439,18 @@ export function QuestionSummary({
   const answered = entry.answers !== undefined
   return (
     <section
-      dir="rtl"
+      dir={DIR}
       data-testid="question-card"
-      aria-label="پرسش‌ها"
+      aria-label={tx('پرسش‌ها', 'Questions')}
       className="my-3 text-sm"
     >
       <p className="flex items-center gap-2 text-xs text-muted-foreground">
         <Icon name={answered ? 'check' : 'info'} size={14} />
-        {answered ? 'پاسخ ثبت شد' : entry.cancelled ? 'لغو شد' : 'بی‌پاسخ ماند'}
+        {answered
+          ? tx('پاسخ ثبت شد', 'Answer sent')
+          : entry.cancelled
+            ? tx('لغو شد', 'Cancelled')
+            : tx('بی‌پاسخ ماند', 'Left unanswered')}
       </p>
       {answered && (
         <ul className="mt-1.5 space-y-1 ps-[22px]">
@@ -437,10 +460,14 @@ export function QuestionSummary({
               <li key={question} className="leading-5">
                 <span className="text-muted-foreground">{question}</span>{' '}
                 {answer === undefined ? (
-                  <span className="text-muted-foreground">رد شد</span>
+                  <span className="text-muted-foreground">
+                    {tx('رد شد', 'Skipped')}
+                  </span>
                 ) : (
                   <bdi className="font-medium text-foreground">
-                    {Array.isArray(answer) ? answer.join('، ') : answer}
+                    {Array.isArray(answer)
+                      ? answer.join(tx('، ', ', '))
+                      : answer}
                   </bdi>
                 )}
               </li>

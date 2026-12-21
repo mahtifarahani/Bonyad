@@ -159,11 +159,14 @@ export async function inspectLayoutGeometry(): Promise<GeometryResult> {
       if (getComputedStyle(current).overflowX !== 'visible') found.push(current)
     return found
   }
+  // MainLayout's header (palette, theme toggle) is the frame's, not the demo's: never measured.
+  const inFrameHeader = (element: Element) =>
+    element.closest('[data-slot="main-header"]') !== null
   const headings = [
     ...content.querySelectorAll(
       'h1, h2, h3, h4, h5, h6, [data-slot="card-title"]',
     ),
-  ].filter(visible)
+  ].filter((heading) => visible(heading) && !inFrameHeader(heading))
   const sideOf = (element: Element) =>
     getComputedStyle(element).direction === 'rtl' ? 'right' : 'left'
 
@@ -190,6 +193,7 @@ export async function inspectLayoutGeometry(): Promise<GeometryResult> {
         .filter(
           (control, _i, all) =>
             visible(control) &&
+            !inFrameHeader(control) &&
             !all.some((other) => other !== control && other.contains(control)),
         )
       if (!controls.length) {

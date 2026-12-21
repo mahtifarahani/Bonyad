@@ -50,7 +50,7 @@ test('the effort select follows the chosen model', async () => {
   await page.getByTestId('start-screen').waitFor()
   const effort = page.getByTestId('effort-picker')
   await page.getByTestId('model-picker').click()
-  await page.getByRole('menuitemradio', { name: 'Fake 1' }).click()
+  await page.getByRole('option', { name: 'Fake 1' }).click()
   await effort.click()
   const effortMenu = page.getByRole('menu', {
     name: 'میزان استدلال',
@@ -63,10 +63,10 @@ test('the effort select follows the chosen model', async () => {
   ).toBe('کم')
   await page.keyboard.press('Escape')
   await page.getByTestId('model-picker').click()
-  await page.getByRole('menuitemradio', { name: 'Fake 2' }).click()
+  await page.getByRole('option', { name: 'Fake 2' }).click()
   await expect.poll(() => effort.count()).toBe(0)
   await page.getByTestId('model-picker').click()
-  await page.getByRole('menuitemradio', { name: 'Fake 1' }).click()
+  await page.getByRole('option', { name: 'Fake 1' }).click()
   await page.getByRole('button', { name: 'گفتگوی تازه' }).click()
   await page.getByTestId('start-screen').waitFor()
 })

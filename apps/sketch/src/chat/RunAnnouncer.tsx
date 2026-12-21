@@ -1,13 +1,20 @@
 import type { RunState } from './chat-state'
 
 import { useEffect, useRef, useState } from 'react'
+import { tx } from '@/lib/i18n'
 
 const announcements: Record<RunState, string> = {
-  idle: 'کار تمام شد.',
-  running: 'کار شروع شد.',
-  waiting: 'پرسشی منتظر پاسخ شماست.',
-  error: 'کار با خطا تمام شد.',
-  reconnecting: 'اتصال قطع شد. در حال اتصال دوباره.',
+  idle: tx('کار تمام شد.', 'The work is done.'),
+  running: tx('کار شروع شد.', 'The work started.'),
+  waiting: tx(
+    'پرسشی منتظر پاسخ شماست.',
+    'A question is waiting for your answer.',
+  ),
+  error: tx('کار با خطا تمام شد.', 'The work ended with an error.'),
+  reconnecting: tx(
+    'اتصال قطع شد. در حال اتصال دوباره.',
+    'Disconnected. Reconnecting.',
+  ),
 }
 
 export function RunAnnouncer({
@@ -31,7 +38,7 @@ export function RunAnnouncer({
         chatId,
         text:
           state === 'idle' && cancelled
-            ? 'کار متوقف شد.'
+            ? tx('کار متوقف شد.', 'The work stopped.')
             : announcements[state],
       })
     }, 500)

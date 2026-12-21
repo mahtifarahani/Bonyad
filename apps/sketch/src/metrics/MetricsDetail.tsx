@@ -1,9 +1,11 @@
 import type { SessionMetrics } from '../../shared/protocol.ts'
 
-import { toolNameLabel } from '@/chat/tool-meta'
-import { stopReasonLabel } from '@/lib/labels'
 import { EmptyState } from '@/components/EmptyState/EmptyState'
 import { Icon } from '@/components/Icon/Icon'
+import { toolNameLabel } from '@/chat/tool-meta'
+import { stopReasonLabel } from '@/lib/labels'
+import { Badge } from '@bonyad/ui/badge'
+import { Card, CardDescription, CardHeader } from '@bonyad/ui/card'
 import {
   Table,
   TableBody,
@@ -12,17 +14,19 @@ import {
   TableHeader,
   TableRow,
 } from '@bonyad/ui/table'
+import { cn } from 'tailwind-variants'
 
 import DetailCharts from './DetailCharts'
 import {
   errorKindLabel,
-  faCost,
+  formatCostLocal,
   formatClock,
   number,
   totals,
   visibleErrors,
 } from './format'
 import { sessionSummary } from './summary'
+import { tx } from '@/lib/i18n'
 
 export default function MetricsDetail({
   session: s,
@@ -32,46 +36,67 @@ export default function MetricsDetail({
   const t = totals(s)
   const errors = visibleErrors(s.errorsHit)
   return (
-    <>
-      <dl className="grid grid-cols-3 overflow-hidden rounded-lg border border-border">
-        {sessionSummary.map(({ key, label, value }, index) => {
+    <div className="flex flex-col gap-6">
+      <dl className="grid gap-3 @min-[480px]:grid-cols-2 @min-[780px]:grid-cols-3">
+        {sessionSummary.map(({ key, label, value }) => {
           const text = value(s, t)
           return (
-            <div
-              key={key}
-              className={`min-w-0 px-4 py-3 ${index % 3 !== 2 ? 'border-e border-border' : ''} ${index < sessionSummary.length - 3 ? 'border-b border-border' : ''}`}
-            >
-              <dt className="text-xs text-muted-foreground">{label}</dt>
+            <Card key={key} size="sm" className="min-w-0 gap-1.5 px-4 py-3.5">
+              <dt className="truncate text-xs font-medium text-muted-foreground">
+                {label}
+              </dt>
               <dd
-                className={`mt-1 text-base font-medium ${text === '—' ? 'text-muted-foreground' : 'text-foreground'}`}
+                className={cn(
+                  'truncate text-base font-semibold tabular-nums',
+                  text === '—' ? 'text-muted-foreground' : 'text-foreground',
+                )}
               >
                 {text}
               </dd>
-            </div>
+            </Card>
           )
         })}
       </dl>
+
       <DetailCharts session={s} />
-      <h2 className="mt-8 mb-3 text-sm font-semibold text-foreground">
-        نوبت‌ها
-      </h2>
-      <div className="overflow-hidden rounded-lg border border-border">
+
+      <Card className="gap-0 overflow-hidden py-0">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-border py-4">
+          <div className="space-y-0.5">
+            <h2
+              data-slot="card-title"
+              className="font-heading text-[15px] leading-snug font-semibold text-foreground"
+            >
+              {tx('نوبت‌ها', 'Turns')}
+            </h2>
+            <CardDescription>
+              {tx(
+                'جزئیات اجرا، گام‌ها، ابزارها و مصرف توکن در هر نوبت',
+                'Run details, steps, tools and token use per turn',
+              )}
+            </CardDescription>
+          </div>
+          <Badge variant="secondary" className="tabular-nums">
+            {number(s.turns.length)}{' '}
+            {tx('نوبت', s.turns.length === 1 ? 'turn' : 'turns')}
+          </Badge>
+        </CardHeader>
         {s.turns.length ? (
           <Table className="text-start text-sm">
             <TableHeader>
-              <TableRow className="border-input hover:bg-transparent">
+              <TableRow className="border-border bg-muted/40 hover:bg-muted/40">
                 {[
-                  'نوبت',
-                  'مدت',
-                  'گام‌ها',
-                  'ابزارها',
-                  'توکن‌ها',
-                  'هزینه',
-                  'پایان',
+                  tx('نوبت', 'Turn'),
+                  tx('مدت', 'Duration'),
+                  tx('گام‌ها', 'Steps'),
+                  tx('ابزارها', 'Tools'),
+                  tx('توکن‌ها', 'Tokens'),
+                  tx('هزینه', 'Cost'),
+                  tx('پایان', 'End'),
                 ].map((label) => (
                   <TableHead
                     key={label}
-                    className="h-9 px-3 text-start text-xs font-normal text-muted-foreground"
+                    className="h-9 px-3 text-start text-xs font-medium text-muted-foreground"
                   >
                     {label}
                   </TableHead>
@@ -82,32 +107,32 @@ export default function MetricsDetail({
               {s.turns.map((turn) => (
                 <TableRow
                   key={turn.turn}
-                  className="h-10 border-border transition-none text-muted-foreground"
+                  className="border-border/70 text-muted-foreground transition-colors hover:bg-muted/50"
                 >
-                  <TableCell className="px-3 py-2 text-foreground">
+                  <TableCell className="px-3 py-2.5 font-medium text-foreground tabular-nums">
                     {number(turn.turn)}
                   </TableCell>
-                  <TableCell className="px-3 py-2">
+                  <TableCell className="px-3 py-2.5 whitespace-nowrap tabular-nums">
                     {formatClock(turn.durationMs)}
                   </TableCell>
-                  <TableCell className="px-3 py-2">
+                  <TableCell className="px-3 py-2.5 tabular-nums">
                     {number(turn.steps)}
                   </TableCell>
-                  <TableCell className="px-3 py-2 whitespace-normal">
+                  <TableCell className="px-3 py-2.5 whitespace-normal">
                     {Object.entries(turn.toolCalls)
                       .map(
                         ([name, count]) =>
                           `${toolNameLabel(name)}: ${number(count)}`,
                       )
-                      .join('، ')}
+                      .join(tx('، ', ', '))}
                   </TableCell>
-                  <TableCell className="px-3 py-2">
+                  <TableCell className="px-3 py-2.5 whitespace-nowrap tabular-nums">
                     {number(turn.inputTokens)} / {number(turn.outputTokens)}
                   </TableCell>
-                  <TableCell className="px-3 py-2">
-                    {faCost(turn.cost)}
+                  <TableCell className="px-3 py-2.5 whitespace-nowrap tabular-nums">
+                    {formatCostLocal(turn.cost)}
                   </TableCell>
-                  <TableCell className="px-3 py-2">
+                  <TableCell className="px-3 py-2.5 whitespace-nowrap">
                     {stopReasonLabel(turn.stopReason)}
                   </TableCell>
                 </TableRow>
@@ -115,24 +140,51 @@ export default function MetricsDetail({
             </TableBody>
           </Table>
         ) : (
-          <EmptyState size="sm" title="این جلسه هنوز نوبتی ندارد." />
+          <div className="p-4">
+            <EmptyState
+              size="sm"
+              title={tx(
+                'این جلسه هنوز نوبتی ندارد.',
+                'This session has no turns yet.',
+              )}
+            />
+          </div>
         )}
-      </div>
-      <h2 className="mt-8 mb-3 text-sm font-semibold text-foreground">
-        خطاهای دیده‌شده
-      </h2>
-      <div className="overflow-hidden rounded-lg border border-border">
+      </Card>
+
+      <Card className="gap-0 overflow-hidden py-0">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b border-border py-4">
+          <div className="space-y-0.5">
+            <h2
+              data-slot="card-title"
+              className="font-heading text-[15px] leading-snug font-semibold text-foreground"
+            >
+              {tx('خطاهای دیده‌شده', 'Errors seen')}
+            </h2>
+            <CardDescription>
+              {tx(
+                'خطاهای ساخت، اجرا یا بررسی طراحی در طول این جلسه',
+                'Build, runtime or design-check errors during this session',
+              )}
+            </CardDescription>
+          </div>
+          {errors.length > 0 && (
+            <Badge variant="destructive" className="tabular-nums">
+              {number(errors.length)}{' '}
+              {tx('خطا', errors.length === 1 ? 'error' : 'errors')}
+            </Badge>
+          )}
+        </CardHeader>
         {errors.length ? (
-          <ul>
+          <ul className="divide-y divide-border/70">
             {errors.map((e) => (
-              <li
-                key={e}
-                className="flex items-start gap-2 border-b border-border px-3 py-2 last:border-0"
-              >
-                <Icon
-                  name="circle-alert"
-                  className="mt-0.5 shrink-0 text-destructive"
-                />
+              <li key={e} className="flex items-start gap-2.5 px-4 py-3">
+                <span
+                  aria-hidden="true"
+                  className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-destructive/10 text-destructive"
+                >
+                  <Icon name="circle-alert" size={14} />
+                </span>
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-medium text-foreground">
                     {errorKindLabel(e)}
@@ -148,9 +200,14 @@ export default function MetricsDetail({
             ))}
           </ul>
         ) : (
-          <EmptyState size="sm" title="خطایی ثبت نشده است." />
+          <div className="p-4">
+            <EmptyState
+              size="sm"
+              title={tx('خطایی ثبت نشده است.', 'No errors recorded.')}
+            />
+          </div>
         )}
-      </div>
-    </>
+      </Card>
+    </div>
   )
 }

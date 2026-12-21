@@ -7,7 +7,7 @@ import type { ReactNode } from 'react'
 import { memo, use, useEffect, useId, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
-import { faNumber } from '@/lib/fa'
+import { formatNumber } from '@/lib/intl'
 import { stopReasonLabel } from '@/lib/labels'
 import { Badge } from '@bonyad/ui/badge'
 import { Bubble, BubbleContent } from '@/components/Bubble/Bubble'
@@ -27,6 +27,7 @@ import {
   fileKind,
   trayItemTile,
 } from './tile-kinds'
+import { tx } from '@/lib/i18n'
 
 function EventLine({
   action,
@@ -44,7 +45,7 @@ function EventLine({
       <MarkerIcon>
         <Icon name={icon} size={14} />
       </MarkerIcon>
-      <MarkerContent dir="rtl">
+      <MarkerContent dir="auto">
         {action}
         {detail && <span className="whitespace-pre-wrap"> {detail}</span>}
       </MarkerContent>
@@ -60,7 +61,10 @@ function AutoFixLine({ text }: { text: string }) {
     <div className="mb-4">
       <EventLine
         icon="wrench"
-        action="اصلاح خودکار: پیش‌نمایش خطا داشت و برای رفع آن نوبت تازه‌ای شروع شد."
+        action={tx(
+          'اصلاح خودکار: پیش‌نمایش خطا داشت و برای رفع آن نوبت تازه‌ای شروع شد.',
+          'Auto-fix: the preview had an error, so a new turn started to fix it.',
+        )}
       >
         {text && (
           <Button
@@ -70,7 +74,9 @@ function AutoFixLine({ text }: { text: string }) {
             aria-expanded={open}
             onClick={() => setOpen((value) => !value)}
           >
-            {open ? 'پنهان کردن جزئیات' : 'جزئیات'}
+            {open
+              ? tx('پنهان کردن جزئیات', 'Hide details')
+              : tx('جزئیات', 'Details')}
           </Button>
         )}
       </EventLine>
@@ -149,7 +155,7 @@ function UserMessage({
         {tiles.length > 0 && (
           <ul
             data-testid="message-tiles"
-            aria-label="پیوست‌ها و یادداشت‌ها"
+            aria-label={tx('پیوست‌ها و یادداشت‌ها', 'Attachments and notes')}
             className="flex max-w-[85%] flex-wrap justify-end gap-2 self-end"
           >
             {tiles.map((chip) => (
@@ -162,7 +168,7 @@ function UserMessage({
             <BubbleContent className="rounded-2xl border-0 px-4 py-3 text-sm leading-[1.6] text-foreground">
               {entry.auto && (
                 <Badge variant="outline" className="mb-2 text-muted-foreground">
-                  خودکار
+                  {tx('خودکار', 'Auto')}
                 </Badge>
               )}
               {entry.text && (
@@ -170,7 +176,7 @@ function UserMessage({
                   <div
                     id={textId}
                     ref={text}
-                    dir="rtl"
+                    dir="auto"
                     className="overflow-hidden break-words text-sm"
                     style={
                       expanded
@@ -196,7 +202,9 @@ function UserMessage({
                         aria-expanded={expanded}
                         onClick={() => setExpanded((value) => !value)}
                       >
-                        {expanded ? 'نمایش کمتر' : 'نمایش کامل'}
+                        {expanded
+                          ? tx('نمایش کمتر', 'Show less')
+                          : tx('نمایش کامل', 'Show all')}
                       </Button>
                     </div>
                   )}
@@ -205,7 +213,7 @@ function UserMessage({
             </BubbleContent>
             {entry.steered && (
               <p className="mt-1 text-end text-xs text-muted-foreground">
-                به کار در جریان افزوده شد
+                {tx('به کار در جریان افزوده شد', 'Added to the running work')}
               </p>
             )}
           </Bubble>
@@ -220,24 +228,27 @@ function UserMessage({
               className="inline-flex h-7 items-center gap-1.5 rounded-full bg-muted px-3 text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Icon name="chat" size={14} />
-              {faNumber(items.length)} یادداشت
+              {formatNumber(items.length)}{' '}
+              {tx('یادداشت', items.length === 1 ? 'note' : 'notes')}
             </button>
             {notesOpen && (
               <div className="w-full space-y-2 rounded-2xl bg-muted px-4 py-3">
                 {items.map((item) => {
                   const labels = item.selection
                     .map((s) => displayLabel(s))
-                    .join('، ')
+                    .join(tx('، ', ', '))
                   const done = outcomes?.get(item.n)
                   const open = canFocus
                     ? () => sent.open(entry.turn, items, item.n, outcomes)
                     : undefined
                   const content = (
                     <>
-                      <span className="sr-only">{faNumber(item.n)}. </span>
+                      <span className="sr-only">{formatNumber(item.n)}. </span>
                       <span className="font-medium">{labels}</span>
                       <span className="text-muted-foreground">
-                        {item.note ? `: ${item.note}` : ' (بدون یادداشت)'}
+                        {item.note
+                          ? `: ${item.note}`
+                          : tx(' (بدون یادداشت)', ' (no note)')}
                       </span>
                       {done !== undefined && (
                         <span
@@ -249,7 +260,9 @@ function UserMessage({
                             size={14}
                           />
                           <span className="sr-only">
-                            {done ? 'انجام شد' : 'انجام نشد'}
+                            {done
+                              ? tx('انجام شد', 'Done')
+                              : tx('انجام نشد', 'Failed')}
                           </span>
                         </span>
                       )}
@@ -259,13 +272,13 @@ function UserMessage({
                     <div
                       key={item.n}
                       className="grid grid-cols-[20px_1fr] items-start gap-2 text-sm"
-                      aria-label={`${faNumber(item.n)}. ${labels}${item.note ? `: ${item.note}` : ''}`}
+                      aria-label={`${formatNumber(item.n)}. ${labels}${item.note ? `: ${item.note}` : ''}`}
                     >
                       <span
                         aria-hidden="true"
                         className="flex size-5 items-center justify-center rounded-full bg-background text-xs font-semibold"
                       >
-                        {faNumber(item.n)}
+                        {formatNumber(item.n)}
                       </span>
                       {open ? (
                         <button
@@ -300,7 +313,7 @@ function CopyAnswerButton({ answer }: { answer: string }) {
   return (
     <IconButton
       icon={copied ? 'check' : 'copy'}
-      label="کپی پاسخ"
+      label={tx('کپی پاسخ', 'Copy answer')}
       size="sm"
       className="size-7 text-muted-foreground hover:text-foreground"
       onClick={async () => {
@@ -308,7 +321,9 @@ function CopyAnswerButton({ answer }: { answer: string }) {
           await navigator.clipboard.writeText(answer)
           setCopied(true)
         } catch {
-          toast.error('کپی پاسخ ممکن نیست.', { duration: 6000 })
+          toast.error(tx('کپی پاسخ ممکن نیست.', 'Cannot copy the answer.'), {
+            duration: 6000,
+          })
         }
       }}
     />
@@ -341,7 +356,7 @@ export const ThreadEntry = memo(function ThreadEntry({
         <Message className="mb-3">
           <MessageContent>
             <Bubble variant="ghost" className="w-full">
-              <BubbleContent dir="rtl" className="w-full">
+              <BubbleContent dir="auto" className="w-full">
                 <Markdown>{entry.text}</Markdown>
               </BubbleContent>
             </Bubble>
@@ -360,7 +375,7 @@ export const ThreadEntry = memo(function ThreadEntry({
               onClick={() => onRestore?.(entry.turn)}
               className="shrink-0 text-xs text-muted-foreground"
             >
-              بازگردانی این نسخه
+              {tx('بازگردانی این نسخه', 'Restore this version')}
             </Button>
           )}
         </EventLine>
@@ -385,7 +400,7 @@ export const ThreadEntry = memo(function ThreadEntry({
             {onOpenPreview && (
               <IconButton
                 icon="preview"
-                label="نمایش در پیش‌نمایش"
+                label={tx('نمایش در پیش‌نمایش', 'Show in preview')}
                 size="sm"
                 onClick={onOpenPreview}
                 className="size-7 text-muted-foreground hover:text-foreground"
@@ -394,7 +409,7 @@ export const ThreadEntry = memo(function ThreadEntry({
             {restorable && entry.stopReason !== 'error' && (
               <IconButton
                 icon="undo"
-                label="بازگردانی این نسخه"
+                label={tx('بازگردانی این نسخه', 'Restore this version')}
                 size="sm"
                 onClick={() => onRestore?.(entry.turn)}
                 className="size-7 text-muted-foreground hover:text-foreground"
@@ -402,7 +417,9 @@ export const ThreadEntry = memo(function ThreadEntry({
             )}
           </div>
           {label && <span>{label}</span>}
-          {entry.previewOk === false && <span>پیش‌نمایش خطا دارد</span>}
+          {entry.previewOk === false && (
+            <span>{tx('پیش‌نمایش خطا دارد', 'The preview has errors')}</span>
+          )}
         </div>
       )
     }

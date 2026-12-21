@@ -2,12 +2,13 @@ import type { ChatEvent } from '../../shared/protocol.ts'
 
 import * as childProcess from 'node:child_process'
 import { once } from 'node:events'
+import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { afterAll, beforeAll, expect, test, vi } from 'vitest'
 
-import { chatDir } from '../../server/paths.ts'
+import { chatDir, demoDir } from '../../server/paths.ts'
 import { e2ePort } from './ports.ts'
 import { startSketch } from './server.ts'
 
@@ -146,6 +147,23 @@ test('restore while running is 409', async () => {
   expect(await restored.json()).toEqual({ error: 'busy' })
   await post(`/api/sessions/${session}/cancel`)
   await events(session)
+})
+test('delete stops a running chat and removes it with its demo', async () => {
+  const session = (await (await request('/api/sessions', {})).json()).id
+  await request(`/api/sessions/${session}/messages`, { text: 'SLOW' })
+  const deleted = await fetch(`${server.origin}/api/sessions/${session}`, {
+    method: 'DELETE',
+  })
+  expect(deleted.status).toBe(204)
+  const list: { id: string }[] = await (await request('/api/sessions')).json()
+  expect(list.some((s) => s.id === session)).toBe(false)
+  expect((await request(`/api/sessions/${session}/events`)).status).toBe(404)
+  expect(existsSync(chatDir(session))).toBe(false)
+  expect(existsSync(demoDir(session))).toBe(false)
+  const again = await fetch(`${server.origin}/api/sessions/${session}`, {
+    method: 'DELETE',
+  })
+  expect(again.status).toBe(404)
 })
 test('approve, then metrics list and detail show the session', async () => {
   expect((await post(`/api/sessions/${id}/approve`)).status).toBe(200)

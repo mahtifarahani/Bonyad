@@ -3,7 +3,8 @@ import type { SortKey, totals } from './format'
 
 import { modelLabel } from '@/lib/labels'
 
-import { date, faCost, formatClock, number } from './format'
+import { date, formatCostLocal, formatClock, number } from './format'
+import { tx } from '@/lib/i18n'
 
 type SummaryEntry = {
   key: string
@@ -15,64 +16,64 @@ type SummaryEntry = {
 export const sessionSummary: SummaryEntry[] = [
   {
     key: 'createdAt',
-    label: 'زمان ایجاد',
+    label: tx('زمان ایجاد', 'Created'),
     sort: 'createdAt',
     value: (s) => date(s.createdAt),
   },
   {
     key: 'model',
-    label: 'مدل',
+    label: tx('مدل', 'Model'),
     sort: 'model',
     value: (s) => modelLabel(s.model),
   },
   {
     key: 'turns',
-    label: 'نوبت‌ها',
+    label: tx('نوبت‌ها', 'Turns'),
     sort: 'turns',
     value: (s) => number(s.turns.length),
   },
   {
     key: 'userMessages',
-    label: 'پیام‌های کاربر',
+    label: tx('پیام‌های کاربر', 'User messages'),
     sort: 'userMessages',
     value: (s) => number(s.userMessages),
   },
   {
     key: 'timeToFirstPreviewMs',
-    label: 'زمان تا اولین پیش‌نمایش سالم',
+    label: tx('زمان تا اولین پیش‌نمایش سالم', 'Time to first healthy preview'),
     sort: 'timeToFirstPreviewMs',
     value: (s) => formatClock(s.timeToFirstPreviewMs),
   },
   {
     key: 'tokens',
-    label: 'توکن ورودی/خروجی',
+    label: tx('توکن ورودی/خروجی', 'Input/output tokens'),
     sort: null,
     value: (_, t) => `${number(t.inputTokens)} / ${number(t.outputTokens)}`,
   },
   {
     key: 'cost',
-    label: 'هزینه',
+    label: tx('هزینه', 'Cost'),
     sort: 'cost',
-    value: (_, t) => faCost(t.cost),
+    value: (_, t) => formatCostLocal(t.cost),
   },
   {
     key: 'errorsCleared',
-    label: 'خطاهای رفع‌شده',
+    label: tx('خطاهای رفع‌شده', 'Errors fixed'),
     sort: null,
     value: (s) => number(s.errorsCleared),
   },
   {
     key: 'approvedAt',
-    label: 'تأیید',
+    label: tx('تأیید', 'Approve'),
     sort: null,
     value: (s) => date(s.approvedAt),
   },
 ]
 
 export const kpiLabels = {
-  ttfp: 'اولین پیش‌نمایش سالم',
-  messages: 'پیام تا تأیید',
-  approval: 'نرخ تأیید',
-  tokens: 'توکن ورودی',
-  cost: 'هزینه',
+  ttfp: tx('اولین پیش‌نمایش سالم', 'First healthy preview'),
+  messages: tx('پیام تا تأیید', 'Messages to approval'),
+  approval: tx('نرخ تأیید', 'Approval rate'),
+  tokens: tx('توکن ورودی', 'Input tokens'),
+  cost: tx('هزینه', 'Cost'),
 }

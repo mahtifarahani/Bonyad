@@ -125,11 +125,13 @@ function describe(
 export async function fetchModels(
   env: SketchEnv,
   fetchImpl: typeof fetch = fetch,
+  // strict: a person's own endpoint. Its catalog is the list, and a failure is theirs to see.
+  { strict = false }: { strict?: boolean } = {},
 ): Promise<{
   list: ModelInfo[]
 }> {
   const map: Record<string, Omit<ModelInfo, 'id'>> = Object.create(null)
-  map[env.model] = describe(env.model, {}, true)
+  if (!strict) map[env.model] = describe(env.model, {}, true)
   try {
     const response = await fetchImpl(`${env.baseUrl}/models`, {
       headers: env.apiKey ? { Authorization: `Bearer ${env.apiKey}` } : {},
@@ -145,9 +147,11 @@ export async function fetchModels(
       if (!(id in map) && Object.keys(map).length >= 256) continue
       map[id] = describe(id, entry, id === env.model)
     }
-  } catch {
+  } catch (error) {
+    if (strict) throw error
     console.warn('Model discovery failed; using AGENT_MODEL.')
   }
+  if (strict && !Object.keys(map).length) throw new Error('No models')
   const { effort } = env
   return {
     list: Object.entries(map).map(([id, model]) => ({

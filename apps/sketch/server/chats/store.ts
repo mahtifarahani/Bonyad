@@ -1,13 +1,20 @@
 import type {
   ChatEvent,
   ChatEventBody,
+  ChatLocale,
   Effort,
   SendBody,
   TrayItem,
 } from '../../shared/protocol.ts'
 import type { Waiver } from '../lint/waivers.ts'
 
-import { appendFileSync, mkdirSync, renameSync, writeFileSync } from 'node:fs'
+import {
+  appendFileSync,
+  mkdirSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
@@ -20,6 +27,7 @@ export interface ChatMeta {
   lastRunAt?: number
   model: string
   effort?: Effort
+  locale?: ChatLocale
   createdAt: number
   turns: number
   approvedAt: number | null
@@ -110,6 +118,7 @@ export class ChatStore {
     id: string
     model: string
     effort?: Effort
+    locale?: ChatLocale
     createdAt: number
   }): ChatMeta {
     const id = assertSessionId(init.id)
@@ -147,6 +156,15 @@ export class ChatStore {
     this.persist(meta)
     this.metas.set(id, meta)
     return structuredClone(meta)
+  }
+
+  /** Forgets the chat and deletes its folder (meta, events, attachments, shots). */
+  remove(id: string): void {
+    this.require(id)
+    this.metas.delete(id)
+    this.history.delete(id)
+    this.listeners.delete(id)
+    rmSync(join(this.chatsDir, id), { recursive: true, force: true })
   }
 
   append(id: string, body: ChatEventBody): ChatEvent {

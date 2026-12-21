@@ -45,6 +45,7 @@ import { Transcript } from './Transcript'
 import { useAttachments } from './use-attachments'
 import { useChatEvents } from './use-chat-events'
 import { useTray } from './use-tray'
+import { tx } from '@/lib/i18n'
 
 export default function ChatPage() {
   const id = useParams({ strict: false }).id ?? null
@@ -111,10 +112,16 @@ function ChatContent({ id }: { id: string | null }) {
       patch(id, await api.rename(id, next))
     } catch {
       patch(id, { title: current.title })
-      toast.error('تغییر نام انجام نشد. دوباره تلاش کنید.', {
-        duration: 6000,
-        closeButton: true,
-      })
+      toast.error(
+        tx(
+          'تغییر نام انجام نشد. دوباره تلاش کنید.',
+          'Renaming failed. Try again.',
+        ),
+        {
+          duration: 6000,
+          closeButton: true,
+        },
+      )
     }
   }
   const tray = useTray(id, { running, headTurn: events.headTurn, events })
@@ -134,7 +141,12 @@ function ChatContent({ id }: { id: string | null }) {
         })
         .catch((error) => {
           if (version === generation.current)
-            setNotice('ساخت گفتگو انجام نشد. دوباره تلاش کنید.')
+            setNotice(
+              tx(
+                'ساخت گفتگو انجام نشد. دوباره تلاش کنید.',
+                'Could not create the chat. Try again.',
+              ),
+            )
           throw error
         })
         .finally(() => {
@@ -178,7 +190,9 @@ function ChatContent({ id }: { id: string | null }) {
     ...files.chips,
   ]
   const pending = pendingQuestion(events.entries)
-  const blockedReason = pending ? 'ابتدا به پرسش بالا پاسخ دهید.' : undefined
+  const blockedReason = pending
+    ? tx('ابتدا به پرسش بالا پاسخ دهید.', 'Answer the question above first.')
+    : undefined
   useRefreshOnRunChange({
     activeTurn: events.activeTurn,
     endedTurns: events.endedTurns.length,
@@ -242,7 +256,9 @@ function ChatContent({ id }: { id: string | null }) {
           {
             id: 'selectMode',
             group: 'actions',
-            label: tray.selecting ? 'پایان حالت انتخاب' : 'حالت انتخاب',
+            label: tray.selecting
+              ? tx('پایان حالت انتخاب', 'Exit selection mode')
+              : tx('حالت انتخاب', 'Selection mode'),
             icon: 'select',
             shortcut: SHORTCUTS.selectMode,
             run: () => tray.setSelecting(!tray.selecting),
@@ -251,7 +267,14 @@ function ChatContent({ id }: { id: string | null }) {
       : [],
   )
   const action = (promise: Promise<unknown>) => {
-    void promise.catch(() => setNotice('عملیات انجام نشد. دوباره تلاش کنید.'))
+    void promise.catch(() =>
+      setNotice(
+        tx(
+          'عملیات انجام نشد. دوباره تلاش کنید.',
+          'The action failed. Try again.',
+        ),
+      ),
+    )
   }
   // Typing re-renders this page; stable props let the memoized transcript skip it.
   const latest = useRef({ panel, tray, entries: events.entries })
@@ -317,9 +340,16 @@ function ChatContent({ id }: { id: string | null }) {
       setDraft((value) => (value === submitted ? '' : value))
       tray.clear({ keepFiles: true })
       files.refresh()
-      if (result.steered) toast.info('پیام به کار در جریان اضافه شد')
+      if (result.steered)
+        toast.info(
+          tx(
+            'پیام به کار در جریان اضافه شد',
+            'Message added to the running work',
+          ),
+        )
     } catch (error) {
-      if (version === generation.current) setNotice('ارسال پیام انجام نشد.')
+      if (version === generation.current)
+        setNotice(tx('ارسال پیام انجام نشد.', 'Sending the message failed.'))
       throw error
     }
   }
@@ -335,9 +365,9 @@ function ChatContent({ id }: { id: string | null }) {
     return (
       <div className="grid h-full place-items-center pb-[10vh]">
         <EmptyState
-          title="این گفتگو پیدا نشد."
+          title={tx('این گفتگو پیدا نشد.', 'Chat not found.')}
           action={{
-            label: 'گفتگوی تازه',
+            label: tx('گفتگوی تازه', 'New chat'),
             onClick: () => navigate({ to: '/' }),
           }}
         />
@@ -349,7 +379,9 @@ function ChatContent({ id }: { id: string | null }) {
       <ChatSplit
         main={
           <section
-            aria-label={id ? 'گفتگو' : 'شروع گفتگو'}
+            aria-label={
+              id ? tx('گفتگو', 'Chat') : tx('شروع گفتگو', 'Start a chat')
+            }
             data-testid={!id ? 'start-screen' : undefined}
             className="relative flex h-full min-w-0 flex-col"
             {...files.dropProps}
@@ -395,7 +427,7 @@ function ChatContent({ id }: { id: string | null }) {
                   {!events.opened && events.lastSeq === 0 ? (
                     <div
                       className="chat-column flex w-full flex-col gap-6 py-6"
-                      aria-label="در حال دریافت گفتگو…"
+                      aria-label={tx('در حال دریافت گفتگو…', 'Loading chat…')}
                     >
                       <Skeleton className="ms-auto h-16 w-2/3" />
                       <Skeleton className="h-24 w-5/6" />

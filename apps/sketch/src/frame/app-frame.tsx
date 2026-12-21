@@ -1,6 +1,12 @@
 import type { RefObject } from 'react'
 
-import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { Outlet, useLocation, useNavigate } from '@tanstack/react-router'
 
 import {
@@ -8,43 +14,43 @@ import {
   usePalette,
   useRegisterCommands,
 } from '@/lib/commands'
-import { matches, SHORTCUTS } from '@/lib/shortcuts'
-import { useTheme } from '@/lib/theme'
+import { DIR, tx } from '@/lib/i18n'
+import { modalOpen, SHORTCUT_GROUP, SHORTCUTS } from '@/lib/shortcuts'
 import { ENTER } from '@/lib/motion'
-import { SidebarProvider } from '@bonyad/ui/sidebar'
+import { useTheme } from '@bonyad/ravand/app'
+import { SidebarInset, SidebarProvider } from '@bonyad/ui/sidebar'
+import { useHotkey } from '@tanstack/react-hotkeys'
 
 import { AppSidebar } from './AppSidebar'
 import { CommandPalette } from './CommandPalette'
 import { FrameProvider, NEW_CHAT_EVENT, useFrame } from './frame'
+import { MainHeader } from './MainHeader'
+import { PageHeaderSlot } from './page-header'
 
 function useGlobalShortcuts(newChat: () => void) {
   const { sidebarOpen, setSidebarOpen } = useFrame()
   const { toggle } = usePalette()
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (matches(event, SHORTCUTS.palette)) {
-        const otherDialog = [
-          ...document.querySelectorAll('[role="dialog"], [role="alertdialog"]'),
-        ].some(
-          (dialog) =>
-            !dialog.matches('[data-testid="command-palette"]') &&
-            dialog.getAttribute('aria-modal') !== 'false' &&
-            dialog.getClientRects().length > 0,
-        )
-        if (otherDialog) return
-        event.preventDefault()
-        toggle()
-      } else if (matches(event, SHORTCUTS.newChat)) {
-        event.preventDefault()
-        newChat()
-      } else if (matches(event, SHORTCUTS.sidebar)) {
-        event.preventDefault()
-        setSidebarOpen(!sidebarOpen)
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [sidebarOpen, setSidebarOpen, toggle, newChat])
+  useHotkey(
+    SHORTCUTS.palette,
+    () => {
+      if (!modalOpen('[data-testid="command-palette"]')) toggle()
+    },
+    {
+      requireReset: true,
+      meta: {
+        name: tx('جستجو و فرمان‌ها', 'Search and commands'),
+        group: SHORTCUT_GROUP,
+      },
+    },
+  )
+  useHotkey(SHORTCUTS.newChat, newChat, {
+    requireReset: true,
+    meta: { name: tx('گفتگوی تازه', 'New chat'), group: SHORTCUT_GROUP },
+  })
+  useHotkey(SHORTCUTS.sidebar, () => setSidebarOpen(!sidebarOpen), {
+    requireReset: true,
+    meta: { name: tx('نوار کناری', 'Sidebar'), group: SHORTCUT_GROUP },
+  })
 }
 
 function screenKey(pathname: string) {
@@ -83,7 +89,7 @@ function FrameContents() {
   const navigate = useNavigate()
   const screen = useRef<HTMLDivElement>(null)
   useScreenEnter(screen, screenKey(pathname))
-  const { theme, setTheme } = useTheme()
+  const { resolvedTheme, setTheme } = useTheme()
   const newChat = useCallback(() => {
     if (pathname === '/') window.dispatchEvent(new Event(NEW_CHAT_EVENT))
     else navigate({ to: '/' })
@@ -104,10 +110,10 @@ function FrameContents() {
     {
       id: 'new-chat',
       group: 'actions',
-      label: 'گفتگوی تازه',
+      label: tx('گفتگوی تازه', 'New chat'),
       icon: 'new-chat',
       shortcut: SHORTCUTS.newChat,
-      keywords: ['جدید', 'شروع'],
+      keywords: tx('جدید شروع', 'new start').split(' '),
       run: newChat,
     },
     ...(pathname !== '/metrics'
@@ -115,9 +121,9 @@ function FrameContents() {
           {
             id: 'metrics',
             group: 'actions' as const,
-            label: 'رفتن به معیارها',
+            label: tx('رفتن به معیارها', 'Go to metrics'),
             icon: 'metrics' as const,
-            keywords: ['آمار', 'گزارش'],
+            keywords: tx('آمار گزارش', 'stats report').split(' '),
             run: () => navigate({ to: '/metrics' }),
           },
         ]
@@ -125,7 +131,9 @@ function FrameContents() {
     {
       id: 'sidebar',
       group: 'view',
-      label: sidebarOpen ? 'جمع کردن نوار کناری' : 'باز کردن نوار کناری',
+      label: sidebarOpen
+        ? tx('جمع کردن نوار کناری', 'Collapse sidebar')
+        : tx('باز کردن نوار کناری', 'Expand sidebar'),
       icon: 'panel-start',
       shortcut: SHORTCUTS.sidebar,
       run: () => setSidebarOpen(!sidebarOpen),
@@ -133,44 +141,49 @@ function FrameContents() {
     {
       id: 'theme-light',
       group: 'theme',
-      label: 'پوستهٔ روشن',
+      label: tx('پوستهٔ روشن', 'Light theme'),
       icon: 'sun',
-      keywords: ['تم', 'حالت روز'],
-      checked: theme === 'light',
-      run: () => setTheme('light', { instant: true }),
+      keywords: tx('تم روز', 'theme day').split(' '),
+      checked: resolvedTheme === 'light',
+      run: () => setTheme('light'),
     },
     {
       id: 'theme-dark',
       group: 'theme',
-      label: 'پوستهٔ تیره',
+      label: tx('پوستهٔ تیره', 'Dark theme'),
       icon: 'moon',
-      keywords: ['تم', 'حالت شب'],
-      checked: theme === 'dark',
-      run: () => setTheme('dark', { instant: true }),
+      keywords: tx('تم شب', 'theme night').split(' '),
+      checked: resolvedTheme === 'dark',
+      run: () => setTheme('dark'),
     },
   ])
+  const [headerSlot, setHeaderSlot] = useState<HTMLDivElement | null>(null)
+  // The shell of a Ravand panel (MainLayout): shadcn's sidebar, and an inset with one header and
+  // the screen.
   return (
     <SidebarProvider
-      dir="rtl"
+      dir={DIR}
       open={sidebarOpen}
       onOpenChange={setSidebarOpen}
-      className="h-svh min-h-0 overflow-hidden bg-sidebar text-foreground"
+      className="h-svh min-h-0 overflow-hidden text-foreground"
     >
       <a href="#main" className="skip-link">
-        پرش به محتوای اصلی
+        {tx('پرش به محتوای اصلی', 'Skip to main content')}
       </a>
       <AppSidebar newChat={newChat} />
       <CommandPalette />
-      <main
+      <SidebarInset
         id="main"
-        dir="rtl"
         tabIndex={-1}
-        className="m-2 h-[calc(100svh-16px)] min-w-0 flex-1 overflow-hidden rounded-xl border border-border bg-background"
+        className="h-svh min-h-0 min-w-0 overflow-hidden outline-none"
       >
-        <div ref={screen} data-slot="screen" className="h-full min-w-0">
-          <Outlet />
+        <MainHeader slotRef={setHeaderSlot} />
+        <div ref={screen} data-slot="screen" className="min-h-0 min-w-0 flex-1">
+          <PageHeaderSlot value={headerSlot}>
+            <Outlet />
+          </PageHeaderSlot>
         </div>
-      </main>
+      </SidebarInset>
     </SidebarProvider>
   )
 }

@@ -247,3 +247,18 @@ test('load skips a folder without meta.json instead of failing startup', async (
   expect(loaded.get('one')?.id).toBe('one')
   expect(loaded.get('baseline-only')).toBeUndefined()
 })
+
+test('remove forgets the chat and deletes its folder, so it stays gone after a reload', async () => {
+  store.append('one', { type: 'approved' })
+  store.remove('one')
+  expect(store.get('one')).toBeUndefined()
+  expect(store.list()).toEqual([])
+  expect(() => store.events('one')).toThrow('chat not found')
+  await expect(readFile(join(dir, 'one', 'meta.json'))).rejects.toThrow(
+    'ENOENT',
+  )
+  const reloaded = new ChatStore(dir)
+  await reloaded.load()
+  expect(reloaded.list()).toEqual([])
+  expect(() => store.remove('one')).toThrow('chat not found')
+})

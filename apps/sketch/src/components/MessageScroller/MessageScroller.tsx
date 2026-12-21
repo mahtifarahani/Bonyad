@@ -4,6 +4,7 @@ import * as React from 'react'
 import { cn } from 'tailwind-variants'
 import { Button } from '@bonyad/ui/button'
 import { Icon } from '@/components/Icon/Icon'
+import { tx } from '@/lib/i18n'
 
 function MessageScrollerProvider(
   props: React.ComponentProps<typeof MessageScrollerPrimitive.Provider>,
@@ -103,8 +104,8 @@ function MessageScrollerButton({
           <Icon name="arrow-down" />
           <span className="sr-only">
             {direction === 'end'
-              ? 'رفتن به پایان گفتگو'
-              : 'رفتن به ابتدای گفتگو'}
+              ? tx('رفتن به پایان گفتگو', 'Go to the end of the chat')
+              : tx('رفتن به ابتدای گفتگو', 'Go to the start of the chat')}
           </span>
         </>
       )}

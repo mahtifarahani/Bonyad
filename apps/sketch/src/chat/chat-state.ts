@@ -5,6 +5,8 @@ import type {
   ChatEvent,
   TrayItem,
 } from '../../shared/protocol.ts'
+import { tx } from '@/lib/i18n'
+import { formatNumber } from '@/lib/intl'
 
 export type ChatEntry = { key: string; turn: number } & (
   | { type: 'waiting' }
@@ -289,7 +291,10 @@ function projectChatEvent(entries: ChatEntry[], e: ChatEvent): ChatEntry[] {
         key,
         type: 'manual',
         turn: e.turn,
-        text: `متن «${e.oldText}» به «${e.newText}» تغییر کرد.`,
+        text: tx(
+          `متن «${e.oldText}» به «${e.newText}» تغییر کرد.`,
+          `Text “${e.oldText}” changed to “${e.newText}”.`,
+        ),
       },
     ]
   if (e.type === 'restored')
@@ -299,7 +304,10 @@ function projectChatEvent(entries: ChatEntry[], e: ChatEvent): ChatEntry[] {
         key,
         type: 'status',
         turn: e.turn,
-        text: `به نسخهٔ نوبت ${new Intl.NumberFormat('fa').format(e.turn)} برگشت.`,
+        text: tx(
+          `به نسخهٔ نوبت ${formatNumber(e.turn)} برگشت.`,
+          `Went back to the version of turn ${formatNumber(e.turn)}.`,
+        ),
       },
     ]
   if (e.type === 'approved' || e.type === 'unapproved')
@@ -309,7 +317,10 @@ function projectChatEvent(entries: ChatEntry[], e: ChatEvent): ChatEntry[] {
         key,
         type: 'status',
         turn: 0,
-        text: e.type === 'approved' ? 'تأیید شد.' : 'تأیید لغو شد.',
+        text:
+          e.type === 'approved'
+            ? tx('تأیید شد.', 'Approved.')
+            : tx('تأیید لغو شد.', 'Approval removed.'),
       },
     ]
   return entries
@@ -346,8 +357,9 @@ export function groupThreadEntries(
 
   // A message that joined a turn splits its activity where the model took it,
   // as the fx CLI shows a steer: what the turn did before stays above the
-  // message, what it did after goes below. Each part opens where its first
-  // entry is; the first keeps the key a whole group has.
+  // message, what it did after goes below. A question splits it the same way,
+  // so the work after the answer never lands above the question. Each part
+  // opens where its first entry is; the first keeps the key a whole group has.
   const activityByPart = new Map<
     string,
     { turn: number; entries: ChatEntry[] }
@@ -355,16 +367,16 @@ export function groupThreadEntries(
   const activityEntries = new Set<ChatEntry>()
   const anchorPart = new Map<number, string>()
   const lastPartOfTurn = new Map<number, string>()
-  const partOfTurn = new Map<number, { part: number; messages: number }>()
-  let messages = 0
+  const partOfTurn = new Map<number, { part: number; breaks: number }>()
+  let breaks = 0
   entries.forEach((entry, index) => {
-    if (entry.type === 'user') messages += 1
+    if (entry.type === 'user') breaks += 1
     if (entry.type === 'user') return
     const previous = partOfTurn.get(entry.turn)
     const part =
       previous == null
         ? 0
-        : previous.messages === messages
+        : previous.breaks === breaks
           ? previous.part
           : previous.part + 1
     const key =
@@ -372,8 +384,9 @@ export function groupThreadEntries(
         ? `activity-turn-${entry.turn}`
         : `activity-turn-${entry.turn}-${part}`
     if (previous?.part !== part) anchorPart.set(index, key)
-    partOfTurn.set(entry.turn, { part, messages })
+    partOfTurn.set(entry.turn, { part, breaks })
     lastPartOfTurn.set(entry.turn, key)
+    if (entry.type === 'question') breaks += 1
     if (
       entry.type === 'divider' ||
       entry.type === 'status' ||

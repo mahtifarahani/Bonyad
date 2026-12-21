@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
 import { api } from '@/lib/api'
-import { faDate, faNumber, faTime } from '@/lib/fa'
+import { formatDate, formatNumber, formatTime } from '@/lib/intl'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,6 +35,7 @@ import { Spinner } from '@bonyad/ui/spinner'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@bonyad/ui/tooltip'
 
 import { useSidePanel } from './side-panel-state'
+import { tx } from '@/lib/i18n'
 
 export function VersionRestoreDialog({
   chatId,
@@ -61,9 +62,19 @@ export function VersionRestoreDialog({
       await slot.hide()
       show('preview')
       onClose()
-      toast(`نسخهٔ ${faNumber(turn)} بازگردانی شد.`)
+      toast(
+        tx(
+          `نسخهٔ ${formatNumber(turn)} بازگردانی شد.`,
+          `Version ${formatNumber(turn)} restored.`,
+        ),
+      )
     } catch {
-      toast.error('بازگردانی انجام نشد. دوباره تلاش کنید.')
+      toast.error(
+        tx(
+          'بازگردانی انجام نشد. دوباره تلاش کنید.',
+          'Restoring failed. Try again.',
+        ),
+      )
     } finally {
       setSaving(false)
     }
@@ -78,25 +89,36 @@ export function VersionRestoreDialog({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            بازگردانی نسخهٔ {faNumber(turn ?? 0)}؟
+            {tx(
+              `بازگردانی نسخهٔ ${formatNumber(turn ?? 0)}؟`,
+              `Restore version ${formatNumber(turn ?? 0)}?`,
+            )}
           </AlertDialogTitle>
           <AlertDialogDescription>
-            صفحه به نسخهٔ {faNumber(turn ?? 0)} برمی‌گردد. نسخه‌های بعدی در لیست
-            نسخه‌ها می‌مانند.
+            {tx(
+              `صفحه به نسخهٔ ${formatNumber(turn ?? 0)} برمی‌گردد. نسخه‌های بعدی در لیست نسخه‌ها می‌مانند.`,
+              `The page goes back to version ${formatNumber(turn ?? 0)}. Later versions stay in the list.`,
+            )}
             {trayCount > 0 && (
-              <span className="mt-2 block">موارد انتخاب‌شده پاک می‌شوند.</span>
+              <span className="mt-2 block">
+                {tx(
+                  'موارد انتخاب‌شده پاک می‌شوند.',
+                  'The selected items are cleared.',
+                )}
+              </span>
             )}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel variant="ghost" disabled={saving}>
-            انصراف
+            {tx('انصراف', 'Cancel')}
           </AlertDialogCancel>
           <AlertDialogAction
             disabled={running || saving}
             onClick={() => void restore()}
           >
-            {saving && <Spinner className="size-4" />}بازگردانی
+            {saving && <Spinner className="size-4" />}
+            {tx('بازگردانی', 'Restore')}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -124,14 +146,17 @@ function VersionsBody({
   if (failed)
     return (
       <EmptyState
-        title="دریافت نسخه‌ها انجام نشد."
+        title={tx('دریافت نسخه‌ها انجام نشد.', 'Could not load the versions.')}
         tone="error"
-        action={{ label: 'تلاش دوباره', onClick: onRetry }}
+        action={{ label: tx('تلاش دوباره', 'Try again'), onClick: onRetry }}
       />
     )
   if (versions === null)
     return (
-      <div aria-label="در حال دریافت نسخه‌ها" className="space-y-1">
+      <div
+        aria-label={tx('در حال دریافت نسخه‌ها', 'Loading versions')}
+        className="space-y-1"
+      >
         {[0, 1, 2].map((n) => (
           <Skeleton key={n} className="h-14" />
         ))}
@@ -140,14 +165,17 @@ function VersionsBody({
   if (versions.length === 0)
     return (
       <EmptyState
-        title="هنوز نسخه‌ای ساخته نشده است."
-        description="پس از پایان اولین کار، نسخه‌ها اینجا می‌آیند."
+        title={tx('هنوز نسخه‌ای ساخته نشده است.', 'No versions yet.')}
+        description={tx(
+          'پس از پایان اولین کار، نسخه‌ها اینجا می‌آیند.',
+          'Versions appear here after the first run ends.',
+        )}
       />
     )
   return (
     <ul
       data-testid="versions-list"
-      aria-label="نسخه‌ها"
+      aria-label={tx('نسخه‌ها', 'Versions')}
       className="overflow-hidden rounded-xl border border-border bg-background"
     >
       {versions.map((version) => {
@@ -156,12 +184,18 @@ function VersionsBody({
           new Date(version.at).toDateString() === new Date().toDateString()
         const text =
           version.kind === 'manual_edit'
-            ? `متن به «${version.text}» تغییر کرد`
+            ? tx(
+                `متن به «${version.text}» تغییر کرد`,
+                `Text changed to “${version.text}”`,
+              )
             : version.auto
-              ? 'اصلاح خودکار'
+              ? tx('اصلاح خودکار', 'Auto-fix')
               : version.text ||
                 (version.items > 0
-                  ? `${faNumber(version.items)} مورد انتخاب‌شده`
+                  ? tx(
+                      `${formatNumber(version.items)} مورد انتخاب‌شده`,
+                      `${formatNumber(version.items)} selected items`,
+                    )
                   : '')
         return (
           <li
@@ -180,21 +214,27 @@ function VersionsBody({
                   className="flex h-16 w-full min-w-0 flex-col justify-center gap-1 px-4 pe-12 text-start hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <span className="flex items-center gap-2 text-sm font-medium text-foreground">
-                    نسخهٔ {faNumber(version.turn)}
-                    {version.current && <Badge variant="secondary">فعلی</Badge>}
+                    {tx('نسخهٔ', 'Version')} {formatNumber(version.turn)}
+                    {version.current && (
+                      <Badge variant="secondary">{tx('فعلی', 'Current')}</Badge>
+                    )}
                     {version.kind === 'manual_edit' && (
-                      <Badge variant="secondary">ویرایش دستی</Badge>
+                      <Badge variant="secondary">
+                        {tx('ویرایش دستی', 'Manual edit')}
+                      </Badge>
                     )}
                     {version.previewOk === false && (
-                      <Badge variant="destructive">خطا</Badge>
+                      <Badge variant="destructive">{tx('خطا', 'Error')}</Badge>
                     )}
                   </span>
                   <span className="flex w-full min-w-0 items-center text-xs text-muted-foreground">
-                    {today ? faTime(version.at) : faDate(version.at)}
+                    <span className="shrink-0 whitespace-nowrap">
+                      {today ? formatTime(version.at) : formatDate(version.at)}
+                    </span>
                     {text && (
                       <>
                         <Dot />
-                        <bdi dir="rtl" className="min-w-0 truncate">
+                        <bdi dir="auto" className="min-w-0 truncate">
                           {text}
                         </bdi>
                       </>
@@ -204,7 +244,10 @@ function VersionsBody({
               </TooltipTrigger>
               {running && (
                 <TooltipContent>
-                  در حین کار نمی‌توان نسخه‌ای دیگر را دید.
+                  {tx(
+                    'در حین کار نمی‌توان نسخه‌ای دیگر را دید.',
+                    'You cannot view another version while it works.',
+                  )}
                 </TooltipContent>
               )}
             </Tooltip>
@@ -214,7 +257,10 @@ function VersionsBody({
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    aria-label={`گزینه‌های نسخهٔ ${faNumber(version.turn)}`}
+                    aria-label={tx(
+                      `گزینه‌های نسخهٔ ${formatNumber(version.turn)}`,
+                      `Version ${formatNumber(version.turn)} options`,
+                    )}
                     className={`absolute top-[18px] end-3 ${viewed ? '' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 data-popup-open:opacity-100'}`}
                   />
                 }
@@ -227,7 +273,9 @@ function VersionsBody({
                   onClick={() => void onView(version)}
                 >
                   <Icon name="eye" />
-                  {version.current ? 'دیدن نسخهٔ فعلی' : 'دیدن این نسخه'}
+                  {version.current
+                    ? tx('دیدن نسخهٔ فعلی', 'View the current version')
+                    : tx('دیدن این نسخه', 'View this version')}
                 </DropdownMenuItem>
                 {!version.current && (
                   <>
@@ -236,7 +284,10 @@ function VersionsBody({
                       onClick={() => void onView(version, true)}
                     >
                       <Icon name="compare" />
-                      مقایسه با نسخهٔ فعلی
+                      {tx(
+                        'مقایسه با نسخهٔ فعلی',
+                        'Compare with the current version',
+                      )}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
@@ -244,7 +295,7 @@ function VersionsBody({
                       onClick={() => onRestore(version.turn)}
                     >
                       <Icon name="undo" />
-                      بازگردانی این نسخه
+                      {tx('بازگردانی این نسخه', 'Restore this version')}
                     </DropdownMenuItem>
                   </>
                 )}

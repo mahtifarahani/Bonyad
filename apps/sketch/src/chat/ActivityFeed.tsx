@@ -4,7 +4,7 @@ import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
 import { useLayoutEffect, useRef, useState } from 'react'
 
-import { faNumber, formatDuration } from '@/lib/fa'
+import { formatNumber, formatDuration } from '@/lib/intl'
 import { Dot } from '@/components/Dot/Dot'
 import { EmptyState } from '@/components/EmptyState/EmptyState'
 import { Icon } from '@/components/Icon/Icon'
@@ -24,6 +24,7 @@ import {
 } from '@/components/Trace/Trace'
 
 import { toolMeta, toolNameLabel } from './tool-meta'
+import { tx } from '@/lib/i18n'
 
 export function ActivityFeed(p: {
   entries: ChatEntry[]
@@ -121,8 +122,11 @@ export function ActivityFeed(p: {
       >
         {!turns.length && (
           <EmptyState
-            title="هنوز فعالیتی ثبت نشده است."
-            description="گام‌های کار در هر نوبت اینجا می‌آیند."
+            title={tx('هنوز فعالیتی ثبت نشده است.', 'No activity yet.')}
+            description={tx(
+              'گام‌های کار در هر نوبت اینجا می‌آیند.',
+              'Each turn’s steps appear here.',
+            )}
           />
         )}
         <div className={turns.length ? 'flex flex-col gap-2' : 'hidden'}>
@@ -142,11 +146,13 @@ export function ActivityFeed(p: {
                 }
               >
                 <TraceCollapsibleTrigger className="w-full text-sm font-medium [&_[data-slot=trace-icon]]:size-3.5">
-                  <bdi>نوبت {faNumber(turn)}</bdi>{' '}
+                  <bdi>
+                    {tx('نوبت', 'Turn')} {formatNumber(turn)}
+                  </bdi>{' '}
                   <bdi className="ms-2 font-normal text-muted-foreground">
                     {turn === p.activeTurn
-                      ? 'در حال کار'
-                      : `${faNumber(steps.length)} گام`}
+                      ? tx('در حال کار', 'Working')
+                      : `${formatNumber(steps.length)} ${tx('گام', steps.length === 1 ? 'step' : 'steps')}`}
                   </bdi>
                 </TraceCollapsibleTrigger>
                 <TraceCollapsibleContent className="ms-0 border-0 p-0">
@@ -237,7 +243,7 @@ export function ActivityFeed(p: {
                               <TraceTitle className="flex items-baseline gap-x-1 overflow-visible whitespace-normal [text-overflow:clip]">
                                 <span className="shrink-0">
                                   {question
-                                    ? 'پرسش از شما'
+                                    ? tx('پرسش از شما', 'A question for you')
                                     : toolNameLabel(entry.name)}
                                 </span>
                                 {!question && label && (
@@ -259,7 +265,7 @@ export function ActivityFeed(p: {
                                         entry.label?.replace(
                                           /^(\d+) edits$/,
                                           (_, n) =>
-                                            `${faNumber(Number(n))} ویرایش`,
+                                            `${formatNumber(Number(n))} ${tx('ویرایش', Number(n) === 1 ? 'edit' : 'edits')}`,
                                         )
                                       )}
                                     </bdi>
@@ -268,7 +274,7 @@ export function ActivityFeed(p: {
                                 {!question && entry.isError && (
                                   <span className="text-xs text-destructive">
                                     <Dot />
-                                    ناموفق
+                                    {tx('ناموفق', 'Failed')}
                                   </span>
                                 )}
                                 {question && (
@@ -280,7 +286,9 @@ export function ActivityFeed(p: {
                                     }
                                   >
                                     <Dot />
-                                    {answered ? 'پاسخ داده شد' : 'منتظر پاسخ'}
+                                    {answered
+                                      ? tx('پاسخ داده شد', 'Answered')
+                                      : tx('منتظر پاسخ', 'Awaiting answer')}
                                   </span>
                                 )}
                                 {!question &&
@@ -307,7 +315,10 @@ export function ActivityFeed(p: {
                     <>
                       <ItemSeparator />
                       <p className="text-sm leading-relaxed text-destructive">
-                        کار با خطا متوقف شد.
+                        {tx(
+                          'کار با خطا متوقف شد.',
+                          'The work stopped with an error.',
+                        )}
                       </p>
                     </>
                   )}

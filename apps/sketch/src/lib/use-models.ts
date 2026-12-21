@@ -3,6 +3,7 @@ import type { ModelsResponse } from '../../shared/protocol'
 import { useQuery } from '@tanstack/react-query'
 
 import { modelLabel } from './labels'
+import { useConnection } from './connection'
 import { modelsQuery } from './queries'
 
 export function useModels(): {
@@ -11,7 +12,7 @@ export function useModels(): {
   status: 'loading' | 'ready' | 'error'
   label(id: string): string
 } {
-  const { data, status } = useQuery(modelsQuery)
+  const { data, status } = useQuery(modelsQuery(useConnection()))
   return {
     models: data?.models ?? null,
     defaultId: data?.default ?? null,

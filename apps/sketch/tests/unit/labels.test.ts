@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { toolMeta } from '../../src/chat/tool-meta'
 import { api } from '../../src/lib/api'
-import { faDate, faTime } from '../../src/lib/fa'
+import { formatDate, formatTime } from '../../src/lib/intl'
 import {
   displayTitle,
   EFFORT_LABELS,
@@ -40,13 +40,13 @@ describe('shell labels', () => {
     vi.setSystemTime(now)
     const yesterday = new Date(2026, 10, 13, 14, 32).getTime()
     const earlier = new Date(2026, 9, 10).getTime()
-    expect(formatRunTime(now, { compact: true })).toBe(faTime(now))
-    expect(formatRunTime(now)).toBe(`امروز ${faTime(now)}`)
+    expect(formatRunTime(now, { compact: true })).toBe(formatTime(now))
+    expect(formatRunTime(now)).toBe(`امروز ${formatTime(now)}`)
     expect(formatRunTime(yesterday, { compact: true })).toBe('دیروز')
-    expect(formatRunTime(yesterday)).toBe(`دیروز ${faTime(yesterday)}`)
-    expect(formatRunTime(earlier)).toBe(faDate(earlier))
+    expect(formatRunTime(yesterday)).toBe(`دیروز ${formatTime(yesterday)}`)
+    expect(formatRunTime(earlier)).toBe(formatDate(earlier))
     expect(formatRunTime(new Date(2020, 1, 1).getTime())).toBe(
-      faDate(new Date(2020, 1, 1).getTime()),
+      formatDate(new Date(2020, 1, 1).getTime()),
     )
   })
   it('maps tools and unknown tools', () => {

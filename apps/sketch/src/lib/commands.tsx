@@ -1,4 +1,4 @@
-import type { Shortcut } from './shortcuts'
+import type { ShellHotkey } from './shortcuts'
 import type { IconName } from '@/components/Icon/Icon'
 import type { ReactNode } from 'react'
 
@@ -17,7 +17,7 @@ export type PaletteCommand = {
   group: 'actions' | 'view' | 'theme'
   label: string
   icon: IconName
-  shortcut?: Shortcut
+  shortcut?: ShellHotkey
   keywords?: string[]
   checked?: boolean
   run(): void

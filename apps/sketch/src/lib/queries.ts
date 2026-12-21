@@ -1,15 +1,22 @@
 import { queryOptions } from '@tanstack/react-query'
 
-import type { SessionMetrics } from '../../shared/protocol'
+import type { AgentConnection, SessionMetrics } from '../../shared/protocol'
 
 import { api } from './api'
 
 // The shell's server reads, as TanStack Query options (the same pattern as a Ravand module's api.ts).
-export const modelsQuery = queryOptions({
-  queryKey: ['models'],
-  queryFn: () => api.models(),
-  staleTime: Infinity,
-})
+// Keyed by the person's endpoint, so changing it lists that endpoint's models.
+export const modelsQuery = (connection: AgentConnection | null) =>
+  queryOptions({
+    queryKey: [
+      'models',
+      connection?.baseUrl ?? null,
+      connection?.apiKey ?? null,
+    ],
+    queryFn: () => api.models(connection),
+    staleTime: Infinity,
+    retry: false,
+  })
 
 export const sessionsQuery = queryOptions({
   queryKey: ['sessions'],

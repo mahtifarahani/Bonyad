@@ -19,7 +19,7 @@ export function RailButton({
       type="button"
       data-sidebar-fade
       className={cn(
-        'press flex h-9 w-full items-center overflow-hidden rounded-md text-sm text-muted-foreground transition-[width,background-color] duration-(--sidebar-collapse-duration) ease-[var(--ease-out)] outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring group-data-[collapsible=icon]:w-9',
+        'press flex h-9 w-full items-center overflow-hidden rounded-lg text-sm text-sidebar-foreground/80 transition-[width,background-color,color] duration-(--sidebar-collapse-duration) ease-[var(--ease-out)] outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-ring group-data-[collapsible=icon]:w-9',
         className,
       )}
       {...props}

@@ -74,6 +74,7 @@ test('every icon name the specs use exists', () => {
 test('exactly the directional icons are mirrored', () => {
   expect([...MIRRORED].sort()).toEqual(
     [
+      'arrow-back',
       'chevron-end',
       'chevron-start',
       'external',
@@ -83,12 +84,6 @@ test('exactly the directional icons are mirrored', () => {
       'panel-end',
     ].sort(),
   )
-  for (const name of [
-    'send',
-    'history',
-    'reload',
-    'metrics',
-    'arrow-back',
-  ] as const)
+  for (const name of ['send', 'history', 'reload', 'metrics'] as const)
     expect(MIRRORED.has(name)).toBe(false)
 })
