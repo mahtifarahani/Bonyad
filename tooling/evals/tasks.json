@@ -300,6 +300,151 @@
           "notContains": ["@import ['\"]tailwindcss['\"]"]
         }
       ]
+    },
+    {
+      "id": "invoices-list-page",
+      "package": "ravand",
+      "heldOut": true,
+      "title": "Persian invoice list",
+      "remove": [],
+      "prompt": "Add an Invoices module and a /invoices menu entry with a section layout and index page. Show customer, Persian money and Persian status badges. Keep status labels and variants in constants.ts. Support customer search and status filtering with shareable URLs and numbered pages. Use the shared API client with the existing mock contract GET /api/invoices (page, size, q, status) returning { items: { id: string, customer: string, total: number, status: \"paid\" | \"pending\" }[], total: number }. Assume the endpoint is available.",
+      "assertions": [
+        {
+          "file": "src/routes/(app)/invoices/index.tsx",
+          "contains": ["menu", "validateSearch", "component"]
+        },
+        {
+          "file": "src/routes/(app)/invoices/__layout.tsx",
+          "contains": ["createFileRoute"]
+        },
+        {
+          "file": "src/modules/Invoices/api.ts",
+          "contains": [
+            "API/client",
+            "/api/invoices",
+            "request",
+            "page",
+            "size",
+            "status",
+            "\\bq\\b"
+          ]
+        },
+        {
+          "file": "src/modules/Invoices/constants.ts",
+          "contains": ["paid", "pending", "[آ-ی]"]
+        },
+        {
+          "file": "src/modules/Invoices/schemas.ts",
+          "contains": ["tableSearch", "status", "\\bq\\b"]
+        },
+        {
+          "glob": "src/modules/Invoices/**/*.tsx",
+          "contains": [
+            "useAppTable",
+            "useTableSearch",
+            "DataTablePagination",
+            "DataTableToolbar",
+            "rowCount",
+            "MoneyCell|formatMoney",
+            "StatusCell|Badge",
+            "constants",
+            "customer"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "settings-base-ui-triggers",
+      "package": "ui",
+      "heldOut": true,
+      "title": "Notification preferences",
+      "remove": [],
+      "prompt": "Add a Persian settings screen at /settings in src/modules/Settings/SettingsPage.tsx. In a notification card, use one panel button that shows a helpful tooltip on hover or focus and opens a dialog on click. Inside, let me switch SMS notifications on or off. Remember my choice while this page stays open.",
+      "assertions": [
+        {
+          "file": "src/routes/(app)/settings/index.tsx",
+          "contains": ["SettingsPage"]
+        },
+        {
+          "file": "src/modules/Settings/SettingsPage.tsx",
+          "contains": [
+            "@bonyad/ui/card",
+            "@bonyad/ui/button",
+            "@bonyad/ui/switch",
+            "@bonyad/ui/dialog",
+            "@bonyad/ui/tooltip",
+            "DialogTrigger",
+            "TooltipTrigger",
+            "DialogContent",
+            "TooltipContent",
+            "<Switch",
+            "render="
+          ],
+          "notContains": ["asChild"]
+        }
+      ]
+    },
+    {
+      "id": "customer-account-form",
+      "package": "ravand",
+      "heldOut": true,
+      "title": "Reusable customer account form",
+      "remove": [],
+      "prompt": "Create a reusable AccountForm in src/modules/Customers/components/AccountForm/AccountForm.tsx. Let staff enter a password, a credit limit in Persian money, a Jalali expiry date and an active switch. Include a save action that sends all values to an async onSave callback and warn before leaving with unsaved changes. Keep it independent of any page or dialog.",
+      "assertions": [
+        {
+          "file": "src/modules/Customers/components/AccountForm/AccountForm.tsx",
+          "contains": [
+            "AccountForm",
+            "onSave",
+            "useAppForm",
+            "FormActions",
+            "useLeaveGuard",
+            "field\\.PasswordInput",
+            "field\\.MoneyInput",
+            "field\\.DatePicker",
+            "field\\.Switch"
+          ],
+          "notContains": [
+            "from\\s+['\"]@tanstack/react-form['\"]",
+            "useForm\\s*\\(",
+            "PageLayout",
+            "FormDialog"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reports-ltr-summary",
+      "package": "ui",
+      "heldOut": true,
+      "title": "English reports summary",
+      "remove": [],
+      "prompt": "Replace the placeholder in src/modules/Reports/Page.tsx with an English, left-to-right Monthly summary card showing 37 orders, a Ready badge and a Print button that prints the page. Keep the panel chrome and surrounding direction unchanged. Use theme colors and direction-aware spacing so the layout also works in mirrored panels.",
+      "assertions": [
+        {
+          "file": "src/modules/Reports/Page.tsx",
+          "contains": [
+            "PageLayout",
+            "@bonyad/ui/card",
+            "@bonyad/ui/badge",
+            "@bonyad/ui/button",
+            "dir=['\"]ltr['\"]",
+            "Monthly summary",
+            "37",
+            "Ready",
+            "Print",
+            "print\\(",
+            "\\b(ms-|me-|ps-|pe-|text-start)"
+          ],
+          "notContains": [
+            "#[a-fA-F0-9]{3,8}\\b",
+            "\\b(ml|mr|pl|pr|left|right)-|text-(left|right)",
+            "\\b(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\\d+|-(black|white)\\b",
+            "lucide-react"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -6,6 +6,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readdirSync,
+  realpathSync,
   readFileSync,
   rmSync,
   statSync,
@@ -27,12 +28,67 @@ const demo = join(repo, 'apps/demo')
 export const loadTasks = () =>
   JSON.parse(readFileSync(join(here, 'tasks.json'), 'utf8')).tasks
 
-/**
- * A runnable copy of the demo panel for one task: `src`, `index.html`, `package.json`,
- * a tsconfig with absolute paths, and the demo's node_modules linked in. `reference: true` overlays
- * the reference solution (the demo's own files for removals, plus `reference/<id>/`).
- */
-export function prepare(task, { reference = false } = {}) {
+export const conditions = ['none', 'docs', 'mcp', 'both']
+
+function installPackages(dir, condition) {
+  const docs = condition === 'docs' || condition === 'both'
+  const modules = join(dir, 'node_modules')
+  const linkDependencies = (source, groups) => {
+    const manifest = JSON.parse(
+      readFileSync(join(source, 'package.json'), 'utf8'),
+    )
+    for (const group of groups) {
+      for (const name of Object.keys(manifest[group] ?? {})) {
+        const dest = join(modules, name)
+        if (name.startsWith('@bonyad/') || existsSync(dest)) continue
+        mkdirSync(dirname(dest), { recursive: true })
+        symlinkSync(realpathSync(join(source, 'node_modules', name)), dest)
+      }
+    }
+  }
+  linkDependencies(demo, ['dependencies', 'devDependencies'])
+  for (const name of ['ui', 'ravand']) {
+    const source = join(repo, 'packages', name)
+    const dest = join(modules, '@bonyad', name)
+    linkDependencies(source, ['dependencies', 'peerDependencies'])
+    for (const entry of [
+      'package.json',
+      'dist',
+      ...(docs ? ['AGENTS.md', 'skills'] : []),
+    ]) {
+      cpSync(join(source, entry), join(dest, entry), {
+        recursive: true,
+        filter: (path) =>
+          !path.endsWith('.map') &&
+          (docs ||
+            !/^dist\/(docs|knowledge\.json|llms.*\.txt)$/.test(
+              relative(source, path),
+            )),
+      })
+    }
+  }
+  if (condition === 'mcp' || condition === 'both') {
+    const mcpServers = Object.fromEntries(
+      ['ui', 'ravand'].map((name) => [
+        'bonyad-' + name,
+        {
+          command: 'node',
+          args: [join(repo, 'packages', name + '-mcp', 'dist/index.js')],
+        },
+      ]),
+    )
+    writeFileSync(join(dir, '.mcp.json'), JSON.stringify({ mcpServers }))
+  }
+}
+
+/** Only unconditioned self-checks need the source-linked demo. */
+export function prepare(
+  task,
+  { reference = false, condition, hermetic = condition !== undefined } = {},
+) {
+  if (condition !== undefined && !conditions.includes(condition))
+    throw new Error('Unknown condition: ' + condition)
+  const isolated = hermetic || condition !== undefined
   const dir = mkdtempSync(join(tmpdir(), `bonyad-eval-${task.id}-`))
   cpSync(join(demo, 'src'), join(dir, 'src'), {
     recursive: true,
@@ -40,13 +96,15 @@ export function prepare(task, { reference = false } = {}) {
   })
   for (const file of ['index.html', 'package.json'])
     cpSync(join(demo, file), join(dir, file))
-  if (existsSync(join(repo, '.npmrc')))
-    cpSync(join(repo, '.npmrc'), join(dir, '.npmrc'))
-  symlinkSync(join(demo, 'node_modules'), join(dir, 'node_modules'))
+  if (isolated) installPackages(dir, condition ?? 'none')
+  else symlinkSync(join(demo, 'node_modules'), join(dir, 'node_modules'))
   const tsconfig = JSON.parse(readFileSync(join(demo, 'tsconfig.json'), 'utf8'))
   tsconfig.include = ['src']
+  if (isolated) delete tsconfig.compilerOptions.customConditions
   tsconfig.compilerOptions.paths = {
-    '@/*': ['./src/*', join(repo, 'packages/ui/src/*')],
+    '@/*': isolated
+      ? ['./src/*']
+      : ['./src/*', join(repo, 'packages/ui/src/*')],
   }
   writeFileSync(
     join(dir, 'tsconfig.json'),
@@ -151,7 +209,17 @@ export async function grade(task, dir) {
     (p) => `${p.file}:${p.line} ${p.rule} ${p.message}`,
   )
   result.ravandEscapes = ravand.escapes.length
-  result.doctor = doctor(dir)
+  const findings = doctor(dir)
+  result.doctorWarnings = findings.filter((f) => f.level === 'warn')
+  const source = files(dir, 'src/**/*.tsx')
+    .map((file) => readFileSync(file, 'utf8'))
+    .join('\n')
+  result.asChildCount = source.match(/\basChild\b/g)?.length ?? 0
+  result.physicalClassCount =
+    source.match(
+      /\b(?:(?:ml|mr|pl|pr|left|right)-|(?:text|float|clear|origin|rounded|border)-(?:left|right|l|r)\b)/g,
+    )?.length ?? 0
+  result.doctor = findings
     .filter((f) => f.level === 'error')
     .map((f) => `[${f.check}] ${f.message}`)
   result.assertions = task.assertions.flatMap((a) => assertion(dir, a))
