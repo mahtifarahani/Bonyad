@@ -74,18 +74,56 @@ Then point your MCP config to `"command": "pnpm", "args": ["exec", "bonyad-ui-mc
 
 All tools are read-only (`readOnlyHint: true`) and return both human-readable text and structured data where applicable.
 
-| Tool                 | What it does                                                                                                                                                                                                   |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ui_find_component`  | Semantic + fuzzy search for components and helpers (`persian`, `theme`) in **English or Persian** (supports single `need` or batched `needs[]`, 1–10)                                                          |
-| `ui_get_component`   | Returns exact import path, exports, `tv` variants, `data-slot` parts, props, and shadcn/Bonyad examples. Supports batching (`names[]`, 1–10), `detail` (`compact`, `examples`, `full`), `persian`, and `theme` |
-| `ui_list_components` | Lists all 55 shadcn components, 7 Persian additions, and helper pages grouped by category; filterable by `kind` and `category`, with optional `includeRules`                                                   |
-| `ui_doctor`          | Audits an app directory for setup and convention issues (dependency, stylesheet, `dir`, providers, subpath imports, Tabler icons, logical RTL classes, theme colors)                                           |
+| Tool                 | What it does                                                                                                                                                                                                      |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ui_find_component`  | Semantic + fuzzy search for components and helpers (`persian`, `theme`) in **English or Persian** (supports single `need` or batched `needs[]`, 1–10)                                                             |
+| `ui_get_component`   | Returns exact import path, exports, `tv` variants, `data-slot` parts, props, and shadcn/Bonyad examples. Supports batching (`names[]`, 1–10), `detail` (`compact`, `examples`, `full`), `persian`, and `theme`    |
+| `ui_list_components` | Lists all 55 shadcn components, 7 Persian additions, and helper pages grouped by category; filterable by `kind` and `category`, with optional `includeRules`                                                      |
+| `ui_doctor`          | Audits an app directory for setup and convention issues (dependency, stylesheet, `dir`, providers, subpath imports, Tabler icons, logical RTL classes, theme colors). Input: `appDir`, optional `srcDir`, `files` |
 
 ### Typical agent workflow
 
 1. **Discover:** `ui_find_component({ "needs": ["تاریخ شمسی", "مبلغ تومان", "confirmation modal"] })`
 2. **Inspect:** `ui_get_component({ "names": ["date-picker", "money-input", "alert-dialog"], "detail": "examples" })`
-3. **Verify:** `ui_doctor({ "dir": "." })` after writing UI code to catch RTL, icon, or import mistakes immediately.
+3. **Verify:** `ui_doctor({ "appDir": "/abs/path/to/app" })` after writing UI code to catch RTL, icon, or import mistakes immediately.
+
+### `ui_doctor` input
+
+| Parameter | Required | Meaning                                                                                                                                         |
+| --------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `appDir`  | yes      | Absolute path of the app: the folder with `package.json`.                                                                                       |
+| `srcDir`  | no       | The source folder, relative to `appDir` or absolute (`"app"`, `"client/src"`). Default: `src` if it exists, else `app` (React Router, Next.js). |
+| `files`   | no       | Lint only these source files (relative to `appDir`); the setup checks still run.                                                                |
+
+```json
+{ "appDir": "/home/me/shop", "srcDir": "app", "files": ["app/routes/home.tsx"] }
+```
+
+The document's direction comes from `<html dir>` in `index.html`, or, without one, from the `<html>` a root component renders (`app/root.tsx`, `app/layout.tsx`). A `<DirectionProvider direction="ltr">` beside a provider that follows it (an LTR code block or JSON viewer in an RTL app) is a deliberate region and is not reported. Physical classes (`ml-2`, `text-left`) are reported only where classes are written (`className`, `class`, `…ClassName` props, `tv()`, `cn()`, `clsx()`), never in copy, labels, messages, URLs or comments.
+
+---
+
+## `bonyad-ui doctor` (CLI)
+
+The same check on the command line, for people and CI:
+
+```bash
+pnpm exec bonyad-ui doctor                     # the app in the current folder
+pnpm exec bonyad-ui doctor apps/shop --src-dir app
+pnpm exec bonyad-ui doctor --file src/Page.tsx # lint one file (setup checks still run)
+pnpm exec bonyad-ui doctor --json > doctor.json
+pnpm dlx --package=@bonyad/ui-mcp bonyad-ui doctor --help
+```
+
+| Option            | Meaning                                                              |
+| ----------------- | -------------------------------------------------------------------- |
+| `[dir]`           | The app folder (with `package.json`). Default: `.`                   |
+| `--src-dir <dir>` | The source folder, relative to `dir`. Default: `src`, else `app`     |
+| `--file <path>`   | Lint only this file, relative to the current folder (repeatable)     |
+| `--json`          | Print `{ errors, warnings, findings }`, the tool's structured output |
+| `-h`, `--help`    | Show the usage                                                       |
+
+Exit codes: `0` without errors (warnings do not fail), `1` with errors, `2` on a usage error.
 
 ---
 
@@ -105,7 +143,7 @@ PORT=3939 MCP_PATH=/mcp npx bonyad-ui-mcp-http
 
 `@bonyad/ui-mcp` also exports its core utilities for custom scripts, CLIs, or lint integrations:
 
-- `@bonyad/ui-mcp/doctor` — run project setup and UI convention checks programmatically
+- `@bonyad/ui-mcp/doctor` — run project setup and UI convention checks programmatically: `doctor(appDir, { srcDir, files })`
 - `@bonyad/ui-mcp/lint` — lint source snippets for Bonyad UI rules (icons, classes, tokens)
 - `@bonyad/ui-mcp/search` — search the bundled `@bonyad/ui` knowledge index
 

@@ -250,10 +250,114 @@ export function logicalClass(className: string): string | undefined {
 
 const isCode = (file: string) => /\.[cm]?[jt]sx?$/.test(file)
 
+// Where class names live: `className=` / `class=` (and props, keys or variables named `…ClassName`,
+// `…Class`, `…Classes`), and the class helpers' arguments.
+const CLASS_NAME =
+  /(?<![\w$-])[\w$]*[cC]lass(?:Name)?(?:s|es)?\s*(?:=(?![=>])|:)\s*/g
+const CLASS_CALL =
+  /(?<![\w$.])(?:tv|cn|cx|clsx|cva|twMerge|twJoin|classNames|classnames)\s*\(/g
+// A line break inside a value continues it when the next line starts with an operator.
+const CONTINUES = /^\s*(?:[?:+.]|&&|\|\||\?\?)/
+
+// A quote right after a letter is an apostrophe in JSX text (`Don't`), not a string.
+const opensLiteral = (code: string, i: number) =>
+  code[i] === '`' ||
+  ((code[i] === '"' || code[i] === "'") && !/[\w$]/.test(code[i - 1] ?? ''))
+
+/** End (exclusive) of the string or template literal at `i`; its text goes to `out`. */
+function literalEnd(
+  code: string,
+  i: number,
+  out: [number, number][],
+  multiline = false,
+): number {
+  const quote = code[i]
+  let j = i + 1
+  let from = j
+  while (j < code.length) {
+    const c = code[j]
+    if (c === '\\') j += 2
+    else if (c === quote) break
+    else if (quote === '`' && c === '$' && code[j + 1] === '{') {
+      out.push([from, j])
+      j = expressionEnd(code, j + 2, true, out) + 1
+      from = j
+    } else if (c === '\n' && quote !== '`' && !multiline) break
+    else j++
+  }
+  out.push([from, Math.min(j, code.length)])
+  return j + 1
+}
+
+/**
+ * Where the expression from `i` stops: its unmatched closing bracket or, unless `nested`, a
+ * top-level `,`, `;` or line end. Its string literals go to `out`.
+ */
+function expressionEnd(
+  code: string,
+  i: number,
+  nested: boolean,
+  out: [number, number][],
+): number {
+  let depth = 0
+  let j = i
+  while (j < code.length) {
+    const c = code[j]!
+    if (opensLiteral(code, j)) {
+      j = literalEnd(code, j, out)
+      continue
+    }
+    if (c === '(' || c === '[' || c === '{') depth++
+    else if (c === ')' || c === ']' || c === '}') {
+      if (depth === 0) return j
+      depth--
+    } else if (!nested && depth === 0) {
+      if (c === ',' || c === ';') return j
+      if (c === '\n' && !CONTINUES.test(code.slice(j + 1, j + 80))) return j
+    }
+    j++
+  }
+  return j
+}
+
+/**
+ * `code` with everything blanked but the text of string literals in a styling context
+ * (`className`, `class`, `tv(…)`, `cn(…)`…), so prose, labels, messages and URLs never report
+ * as classes. Offsets and line numbers stay put.
+ */
+export function classText(code: string): string {
+  // `className="…"` inside a string (a code sample) is text, not a styling context.
+  const literals: [number, number][] = []
+  for (let i = 0; i < code.length;)
+    i = opensLiteral(code, i) ? literalEnd(code, i, literals) : i + 1
+  const inLiteral = (index: number) =>
+    literals.some(([from, to]) => index >= from && index < to)
+  const ranges: [number, number][] = []
+  for (const m of code.matchAll(CLASS_NAME)) {
+    if (inLiteral(m.index)) continue
+    const start = m.index + m[0].length
+    const c = code[start]
+    if (c === '"' || c === "'")
+      // A JSX attribute string may span lines.
+      literalEnd(code, start, ranges, m[0].includes('='))
+    else if (c === '`') literalEnd(code, start, ranges)
+    else if (c === '{') expressionEnd(code, start + 1, true, ranges)
+    else expressionEnd(code, start, false, ranges)
+  }
+  for (const m of code.matchAll(CLASS_CALL))
+    if (!inLiteral(m.index))
+      expressionEnd(code, m.index + m[0].length, true, ranges)
+  const out = code.replace(/[^\n]/g, ' ').split('')
+  for (const [from, to] of ranges)
+    for (let i = from; i < to; i++) out[i] = code[i]!
+  return out.join('')
+}
+
 /**
  * Bonyad's source rules for one file: `@bonyad/ui` imports, Base UI's `render` prop, Tabler
  * icons, `tailwind-variants` helpers, logical (RTL/LTR) classes and theme colours. Comments
- * never report; every issue has its line and a fix.
+ * never report, and physical classes report only in a styling context (`className`, `class`,
+ * `tv(…)`, `cn(…)`…), never in copy or other strings; every issue has its line and a fix.
  *
  * @example
  * lintUiSource('src/App.tsx', source, { validComponents: new Set(['button']) })
@@ -359,7 +463,8 @@ export function lintUiSource(
       "Import cn / tv from 'tailwind-variants'",
     )
 
-  for (const m of code.matchAll(PHYSICAL_CLASS)) {
+  // Only real class names: `ml-2` in copy, a label or a URL is not a class.
+  for (const m of classText(code).matchAll(PHYSICAL_CLASS)) {
     const hint = logicalHint(m[0])
     add(
       style,

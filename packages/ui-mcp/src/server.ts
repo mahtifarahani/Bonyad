@@ -434,11 +434,17 @@ export function createServer(): McpServer {
     {
       title: "Check an app's @bonyad/ui setup",
       description:
-        'Checks an app folder: dependency, stylesheet import (no extra tailwindcss), <html dir="rtl"|"ltr">, matching DirectionProvider/RavandProvider dir, valid @bonyad/ui/<name> subpaths, Base UI render vs asChild, Tabler icons, tailwind-variants, logical RTL classes, theme tokens (no hex/palette/status tokens), copied shadcn components.',
+        'Checks an app folder (its source in src/ or app/, or srcDir): dependency, stylesheet import (no extra tailwindcss), <html dir="rtl"|"ltr">, matching DirectionProvider/RavandProvider dir, valid @bonyad/ui/<name> subpaths, Base UI render vs asChild, Tabler icons, tailwind-variants, logical RTL classes, theme tokens (no hex/palette/status tokens), copied shadcn components.',
       inputSchema: {
         appDir: z
           .string()
           .describe('Absolute path of the app (the folder with package.json)'),
+        srcDir: z
+          .string()
+          .optional()
+          .describe(
+            'Source folder, relative to appDir or absolute (e.g. "app" for React Router or Next.js). Default: src, else app',
+          ),
         files: z
           .array(z.string())
           .optional()
@@ -449,9 +455,12 @@ export function createServer(): McpServer {
       outputSchema: doctorOutputSchema,
       annotations: readOnly,
     },
-    ({ appDir, files }) => {
+    ({ appDir, srcDir, files }) => {
       try {
-        const findings = doctor(resolve(appDir), files ? { files } : undefined)
+        const findings = doctor(resolve(appDir), {
+          ...(files ? { files } : {}),
+          ...(srcDir !== undefined ? { srcDir } : {}),
+        })
         const errors = findings.filter((f) => f.level === 'error').length
         const warnings = findings.filter((f) => f.level === 'warn').length
         return {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  classText,
   closestSubpath,
   lintUiSource,
   stripComments,
@@ -121,6 +122,80 @@ describe('lintUiSource', () => {
     expect(
       lint('<div className="ms-2 pe-4 start-0 text-start border-s" />'),
     ).toEqual([])
+  })
+
+  it('reports physical classes only where classes are written', () => {
+    const rtl = (source: string, file?: string) =>
+      lintUiSource(file ?? 'src/App.tsx', source)
+        .filter((i) => i.check === 'rtl')
+        .map((i) => `${i.line}:${i.message.match(/'([^']+)'/)?.[1]}`)
+    // Copy, labels, messages, URLs, object keys and comments are not classes.
+    expect(
+      rtl(
+        [
+          '<p>Use ml-2 or text-left in old code; prefer ms-2.</p>',
+          '<Field label="pr-4 padding" description="border-l-2 is physical" />',
+          "throw new Error('left-0 is not allowed')",
+          "const docs = 'https://example.com/docs/ml-2'",
+          "const hints = { 'text-right': 'align end', 'mr-2': 'gap' }",
+          "toast('Moved rounded-r-md to the right-0 column')",
+          '// className="ml-2"',
+          '/* cn("pl-4") */',
+          '<code>{`<div className="ml-4" />`}</code>',
+          "const align = { textAlign: 'left' }",
+        ].join('\n'),
+      ),
+    ).toEqual([])
+    // Every styling context still reports, with the right line.
+    expect(
+      rtl(
+        [
+          '<div className="ml-2" />',
+          "<div className={'pr-4'} />",
+          "<div className={cn('pl-2', active && 'mr-1', { 'text-left': x })} />",
+          '<div className={`left-0 ${open ? "right-0" : ""}`} />',
+          "const button = tv({ base: 'rounded-l-md', variants: { side: { a: 'border-r' } } })",
+          '<svg class="-ml-1" />',
+          "<Popover contentClassName='scroll-ml-2' />",
+          "const rowClasses = open\n  ? 'border-l-2'\n  : 'pl-3'",
+          "const item = { className: 'rounded-tl-lg' }",
+          '<div\n  className="flex\n    mr-auto"\n/>',
+          "const x = clsx('pr-px')",
+        ].join('\n'),
+      ),
+    ).toEqual([
+      '1:ml-2',
+      '2:pr-4',
+      '3:pl-2',
+      '3:mr-1',
+      '3:text-left',
+      '4:left-0',
+      '4:right-0',
+      '5:rounded-l-md',
+      '5:border-r',
+      '6:-ml-1',
+      '7:scroll-ml-2',
+      '9:border-l-2',
+      '10:pl-3',
+      '11:rounded-tl-lg',
+      '14:mr-auto',
+      '16:pr-px',
+    ])
+    // A value without semicolons ends at its line: the next statement is not a class.
+    expect(
+      rtl("const iconClass = 'size-4'\nconst message = 'ml-2 is physical'"),
+    ).toEqual([])
+    // An apostrophe in copy does not hide the class after it.
+    expect(rtl(`<p>Don't wait <span className="ml-2">!</span></p>`)).toEqual([
+      '1:ml-2',
+    ])
+  })
+
+  it('keeps offsets in classText', () => {
+    const source = '<p title="ml-2">ml-2</p>\n<b className="ml-2" />'
+    const text = classText(source)
+    expect(text).toHaveLength(source.length)
+    expect(text.indexOf('ml-2')).toBe(source.lastIndexOf('ml-2'))
   })
 
   it('reports colours only in code, palette classes and status tokens', () => {

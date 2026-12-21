@@ -174,4 +174,24 @@ describe('@bonyad/ui-mcp', () => {
     })
     expect(Array.isArray(res.structuredContent?.findings)).toBe(true)
   })
+
+  it('takes ui_doctor srcDir as documented', async () => {
+    const { tools } = await client.listTools()
+    const schema = tools.find((t) => t.name === 'ui_doctor')!.inputSchema
+    expect(Object.keys(schema.properties ?? {}).sort()).toEqual([
+      'appDir',
+      'files',
+      'srcDir',
+    ])
+    expect(schema.required).toEqual(['appDir'])
+    const demo = resolve(
+      dirname(fileURLToPath(import.meta.url)),
+      '../../../apps/demo',
+    )
+    const res = await call('ui_doctor', { appDir: demo, srcDir: 'src' })
+    expect(res.structuredContent).toMatchObject({ errors: 0 })
+    const missing = await call('ui_doctor', { appDir: demo, srcDir: 'web' })
+    expect(missing.structuredContent).toMatchObject({ errors: 1 })
+    expect(missing.text).toContain('srcDir "web" is not a folder')
+  })
 })

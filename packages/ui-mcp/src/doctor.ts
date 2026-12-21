@@ -25,7 +25,26 @@ export interface Finding {
 export interface DoctorOptions {
   /** Lint only these source files (relative to the app folder, or absolute). Setup checks still run. */
   files?: string[]
+  /**
+   * The source folder (relative to the app folder, or absolute), e.g. `app` for React Router or
+   * Next.js. Default: `src`, else `app`.
+   */
+  srcDir?: string
 }
+
+/** The app's source folder: `srcDir` when given, else `src`, else `app`; undefined when none exists. */
+export function resolveSrcDir(
+  appDir: string,
+  srcDir?: string,
+): string | undefined {
+  if (srcDir !== undefined) {
+    const dir = resolve(appDir, srcDir)
+    return isDir(dir) ? dir : undefined
+  }
+  return ['src', 'app'].map((name) => join(appDir, name)).find(isDir)
+}
+
+const isDir = (path: string) => existsSync(path) && statSync(path).isDirectory()
 
 // Matches ravand-mcp's `sourceFiles`: generated files, mocks and tests are not the app's code.
 const SKIP = new Set([
@@ -78,6 +97,8 @@ interface Provider {
   name: 'DirectionProvider' | 'RavandProvider'
   dir: Dir | undefined // undefined: set from an expression
   explicit: boolean
+  /** A DirectionProvider given `dir` (not a prop: it renders "ltr"): the value, or `{…}`. */
+  misnamed?: string
   file: string
   line: number
 }
@@ -100,9 +121,25 @@ function providers(file: string, code: string): Provider[] {
     const name = m[1] as Provider['name']
     const attr = name === 'RavandProvider' ? 'dir' : 'direction'
     const tag = openingTag(code, m.index)
-    const value = new RegExp(
-      `\\s${attr}=(?:\\{\\s*["'](rtl|ltr)["']\\s*\\}|["'](rtl|ltr)["']|(\\{))`,
-    ).exec(tag)
+    const attribute = (prop: string) =>
+      new RegExp(
+        `\\s${prop}=(?:\\{\\s*["'](rtl|ltr)["']\\s*\\}|["'](rtl|ltr)["']|(\\{))`,
+      ).exec(tag)
+    const value = attribute(attr)
+    const misnamed = !value && name === 'DirectionProvider' && attribute('dir')
+    if (misnamed) {
+      const given = misnamed[3] ? '{…}' : (misnamed[1] ?? misnamed[2])!
+      out.push({
+        name,
+        dir: 'ltr',
+        // `dir="ltr"` still renders the "ltr" it asks for: a deliberate region.
+        explicit: given === 'ltr',
+        misnamed: given,
+        file,
+        line: lineAt(code, m.index),
+      })
+      continue
+    }
     out.push({
       name,
       // RavandProvider defaults to rtl, shadcn's DirectionProvider to ltr.
@@ -126,9 +163,11 @@ const describeProvider = (p: Provider) =>
     ? p.explicit
       ? `<RavandProvider dir="${p.dir}">`
       : '<RavandProvider> (dir defaults to "rtl")'
-    : p.explicit
-      ? `<DirectionProvider direction="${p.dir}">`
-      : '<DirectionProvider> (direction defaults to "ltr")'
+    : p.misnamed
+      ? `<DirectionProvider dir=${p.misnamed === '{…}' ? p.misnamed : `"${p.misnamed}"`}>`
+      : p.explicit
+        ? `<DirectionProvider direction="${p.dir}">`
+        : '<DirectionProvider> (direction defaults to "ltr")'
 
 const providerFix = (p: Provider, dir: Dir) =>
   p.name === 'RavandProvider'
@@ -187,8 +226,26 @@ export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
       { file: 'package.json', fix: '`pnpm remove lucide-react`' },
     )
 
+  // source folder
+  const srcRoot = resolveSrcDir(appDir, options.srcDir)
+  if (!srcRoot) {
+    add(
+      'error',
+      'source',
+      options.srcDir !== undefined
+        ? `srcDir "${options.srcDir}" is not a folder in ${appDir}.`
+        : `No src/ or app/ folder in ${appDir}.`,
+      {
+        fix: 'Pass the source folder: srcDir (CLI: `bonyad-ui doctor --src-dir <dir>`).',
+      },
+    )
+    return findings
+  }
+  const srcName = rel(srcRoot) || '.'
+  add('ok', 'source', `checking ${srcName}/`)
+
   // stylesheet
-  const css = walk(join(appDir, 'src'), (name) => name.endsWith('.css')).map(
+  const css = walk(srcRoot, (name) => name.endsWith('.css')).map(
     (file) => [file, stripCssComments(read(file))] as const,
   )
   const importing = css.filter(([, text]) =>
@@ -204,9 +261,9 @@ export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
     add(
       'error',
       'css',
-      'No `@import "@bonyad/ui/styles.css";` in src/**/*.css.',
+      `No \`@import "@bonyad/ui/styles.css";\` in ${srcName}/**/*.css.`,
       {
-        fix: 'Add `@import "@bonyad/ui/styles.css";` to the app stylesheet (e.g. src/index.css).',
+        fix: `Add \`@import "@bonyad/ui/styles.css";\` to the app stylesheet (e.g. ${srcName}/index.css).`,
       },
     )
   for (const [file, text] of css) {
@@ -231,29 +288,53 @@ export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
       })
   }
 
-  // html
-  const html = join(appDir, 'index.html')
+  const sources = walk(srcRoot, (name) => /\.[cm]?[jt]sx?$/.test(name))
+  const all = sources.map((file) => [file, stripComments(read(file))] as const)
+
+  // html: index.html, or the <html> a root component renders (React Router's root.tsx,
+  // Next.js's layout.tsx).
+  const htmlFile = join(appDir, 'index.html')
+  const htmlTag = existsSync(htmlFile)
+    ? (() => {
+        const text = read(htmlFile).replace(/<!--[\s\S]*?-->/g, (c) =>
+          c.replace(/[^\n]/g, ' '),
+        )
+        const found = /<html\b[^>]*>/i.exec(text)
+        return {
+          tag: found?.[0] ?? '',
+          file: 'index.html',
+          line: found ? lineAt(text, found.index) : 1,
+        }
+      })()
+    : all
+        .map(([file, code]) => {
+          const found = /<html\b/.exec(code)
+          return (
+            found && {
+              tag: openingTag(code, found.index),
+              file: rel(file),
+              line: lineAt(code, found.index),
+            }
+          )
+        })
+        .find((tag) => tag !== null)
   let htmlDir: Dir | undefined
-  if (existsSync(html)) {
-    const text = read(html).replace(/<!--[\s\S]*?-->/g, (c) =>
-      c.replace(/[^\n]/g, ' '),
-    )
-    const found = /<html[^>]*>/i.exec(text)
-    const tag = found?.[0] ?? ''
-    const at = {
-      file: 'index.html',
-      line: found ? lineAt(text, found.index) : 1,
-    }
-    const dirMatch = /\bdir=["'](rtl|ltr)["']/i.exec(tag)
-    if (dirMatch) {
-      htmlDir = dirMatch[1]!.toLowerCase() as Dir
-      add('ok', 'html', `<html dir="${htmlDir}">`)
+  if (htmlTag) {
+    const at = { file: htmlTag.file, line: htmlTag.line }
+    const dirMatch =
+      /\sdir=(?:["'](rtl|ltr)["']|\{\s*["'](rtl|ltr)["']\s*\}|(\{))/i.exec(
+        htmlTag.tag,
+      )
+    if (dirMatch?.[3]) add('ok', 'html', `<html dir={…}> in ${htmlTag.file}`)
+    else if (dirMatch) {
+      htmlDir = (dirMatch[1] ?? dirMatch[2])!.toLowerCase() as Dir
+      add('ok', 'html', `<html dir="${htmlDir}"> in ${htmlTag.file}`)
     } else
       add('error', 'html', 'set dir="rtl" or dir="ltr" on <html>.', {
         ...at,
         fix: '`<html lang="fa" dir="rtl">` or `<html lang="en" dir="ltr">`',
       })
-    if (!/\blang=["'][^"']+["']/.test(tag))
+    if (!/\slang=(?:["'][^"']+["']|\{)/.test(htmlTag.tag))
       add('warn', 'html', 'set a lang attribute on <html>.', {
         ...at,
         fix: 'lang="fa" or lang="en"',
@@ -262,35 +343,65 @@ export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
     add(
       'warn',
       'html',
-      'No index.html: make sure the document sets dir="rtl" or dir="ltr".',
+      'No index.html or <html> element: make sure the document sets dir="rtl" or dir="ltr".',
     )
 
-  // source
-  const sources = walk(join(appDir, 'src'), (name) =>
-    /\.[cm]?[jt]sx?$/.test(name),
-  )
-  const all = sources.map((file) => [file, stripComments(read(file))] as const)
+  // providers
   const found = all.flatMap(([file, code]) => providers(rel(file), code))
   if (found.length) {
     add('ok', 'providers', 'DirectionProvider (or RavandProvider) found')
-    const known = found.filter((p) => p.dir)
-    if (htmlDir && known.length) {
-      // No provider agrees with <html dir>: the app's direction is wrong. One that disagrees next
-      // to one that agrees is a deliberate region (e.g. an LTR chart), worth a look only.
-      const level: Level = known.some((p) => p.dir === htmlDir)
-        ? 'warn'
-        : 'error'
-      for (const provider of known.filter((p) => p.dir !== htmlDir))
+    for (const provider of found)
+      if (provider.misnamed && provider.misnamed !== 'ltr')
         add(
-          level,
+          'warn',
           'providers',
-          `<html dir="${htmlDir}"> disagrees with ${describeProvider(provider)}.`,
+          `DirectionProvider takes direction, not dir: ${describeProvider(provider)} renders "ltr".`,
           {
             file: provider.file,
             line: provider.line,
-            fix: providerFix(provider, htmlDir),
+            fix: `<DirectionProvider direction=${provider.misnamed === '{…}' ? '{…}' : `"${provider.misnamed}"`}>`,
           },
         )
+    // A provider set from an expression may well follow <html dir>.
+    if (htmlDir && found.some((p) => p.dir !== htmlDir)) {
+      const agreeing = found.some((p) => p.dir === htmlDir || !p.dir)
+      const disagreeing = found.filter(
+        (p) =>
+          p.dir && p.dir !== htmlDir && (!p.misnamed || p.misnamed === 'ltr'),
+      )
+      for (const provider of disagreeing) {
+        const where = { file: provider.file, line: provider.line }
+        // Beside a provider that follows <html dir>, an explicit DirectionProvider scopes a
+        // deliberate region (an LTR code block, JSON viewer or chart in an RTL app).
+        if (
+          agreeing &&
+          provider.name === 'DirectionProvider' &&
+          provider.explicit
+        )
+          add(
+            'ok',
+            'providers',
+            `${describeProvider(provider)} scopes a ${provider.dir} region`,
+            where,
+          )
+        // Without one, the app's direction is wrong; RavandProvider is always the app root; and
+        // a DirectionProvider left at its "ltr" default is likely an oversight.
+        else
+          add(
+            agreeing && provider.name === 'DirectionProvider'
+              ? 'warn'
+              : 'error',
+            'providers',
+            `<html dir="${htmlDir}"> disagrees with ${describeProvider(provider)}.`,
+            {
+              ...where,
+              fix:
+                agreeing && provider.name === 'DirectionProvider'
+                  ? `For a deliberate ${provider.dir} region, set direction="${provider.dir}" explicitly; otherwise set direction="${htmlDir}".`
+                  : providerFix(provider, htmlDir),
+            },
+          )
+      }
     }
   } else
     add('error', 'providers', 'No DirectionProvider or RavandProvider.', {
