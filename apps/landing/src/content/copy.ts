@@ -42,6 +42,7 @@ export const copy = {
       workflow: 'Panel features',
       agents: 'AI agents',
       packages: 'Packages',
+      sketch: 'Sketch',
       docs: 'Docs',
       quickstart: 'Install',
       github: 'GitHub',
@@ -100,6 +101,22 @@ export const copy = {
       subtitle:
         'Fix a button once and deliver the change to every panel with a package upgrade. Start with one screen and keep the router you already use.',
     },
+    sketch: {
+      kicker: 'Sketch',
+      title: 'Prototype admin panels by chat',
+      subtitle:
+        'Describe a screen in plain language, watch a real Ravand panel build live, click any element to leave comments, and run it locally with your own AI key.',
+      seeSketch: 'See Sketch',
+      runLocally: 'Run it locally',
+      terminalTitle: 'Run Sketch on your machine',
+      copyLabel: 'Copy Sketch run commands',
+      steps: [
+        'Clone the repository and build the workspace packages.',
+        'Copy the env file and set your API key in apps/sketch/.env.local.',
+        'Start Sketch with pnpm --filter @bonyad/sketch dev.',
+        'Open http://localhost:6010 in your browser.',
+      ],
+    },
     cta: {
       title: 'Build your first panel',
       subtitle:
@@ -121,6 +138,7 @@ export const copy = {
       workflow: 'امکانات پنل',
       agents: 'ایجنت‌ها',
       packages: 'پکیج‌ها',
+      sketch: 'اسکچ',
       docs: 'مستندات',
       quickstart: 'نصب',
       github: 'گیت‌هاب',
@@ -178,6 +196,22 @@ export const copy = {
       title: 'یک دیزاین‌سیستم برای همهٔ پروژه‌ها',
       subtitle:
         'دکمه را یک‌بار اصلاح کنید و با به‌روزرسانی پکیج، تغییر را به همهٔ پنل‌ها برسانید. می‌توانید از یک صفحه شروع کنید و مسیریابی فعلی را نگه دارید.',
+    },
+    sketch: {
+      kicker: 'اسکچ',
+      title: 'نمونهٔ اولیهٔ پنل با گفتگو',
+      subtitle:
+        'صفحه را با زبان ساده توصیف کنید، ساخت زندهٔ پنل واقعی راوند را ببینید، روی هر بخش نظر بدهید و آن را با کلید هوش مصنوعی خودتان روی سیستم اجرا کنید.',
+      seeSketch: 'مشاهدهٔ اسکچ',
+      runLocally: 'اجرای محلی',
+      terminalTitle: 'اجرای اسکچ روی سیستم خودتان',
+      copyLabel: 'کپی دستورهای اجرای اسکچ',
+      steps: [
+        'مخزن را کلون کنید و پکیج‌های فضای کاری را نصب و بیلد کنید.',
+        'فایل نمونه را کپی کنید و کلید API را در apps/sketch/.env.local بگذارید.',
+        'اسکچ را با دستور pnpm --filter @bonyad/sketch dev اجرا کنید.',
+        'آدرس http://localhost:6010 را در مرورگر باز کنید.',
+      ],
     },
     cta: {
       title: 'اولین پنل خود را بسازید',

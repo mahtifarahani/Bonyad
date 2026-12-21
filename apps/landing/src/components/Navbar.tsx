@@ -34,18 +34,22 @@ export function Navbar({
   const close = () => setOpen(false)
   const links = (
     <>
-      <a onClick={close} href="#showcase">
+      {/* Section links go to the home page, so they also work from /sketch. */}
+      <Link onClick={close} to="/" hash="showcase">
         {nav.showcase}
-      </a>
-      <a onClick={close} href="#agents">
+      </Link>
+      <Link onClick={close} to="/" hash="agents">
         {nav.agents}
-      </a>
-      <a onClick={close} href="#workflow">
+      </Link>
+      <Link onClick={close} to="/" hash="workflow">
         {nav.workflow}
-      </a>
-      <a onClick={close} href="#packages">
+      </Link>
+      <Link onClick={close} to="/" hash="packages">
         {nav.packages}
-      </a>
+      </Link>
+      <Link onClick={close} to="/sketch">
+        {nav.sketch}
+      </Link>
       <Link onClick={close} to="/docs">
         {nav.docs}
       </Link>
@@ -54,15 +58,16 @@ export function Navbar({
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:h-18 sm:px-6">
-        <a
-          href="#top"
+        <Link
+          to="/"
+          hash="top"
           className="flex items-center gap-2.5 transition-opacity hover:opacity-85"
         >
           <BonyadLogo className="size-7 sm:size-8" />
           <span className="text-xl font-semibold tracking-tight sm:text-2xl">
             {brand}
           </span>
-        </a>
+        </Link>
         <nav
           aria-label={label}
           className="hidden items-center gap-6 text-sm text-foreground/75 lg:flex xl:gap-8 [&_a:hover]:text-foreground"
@@ -108,8 +113,9 @@ export function Navbar({
           >
             <IconBrandGithubFilled className="size-[18px]" />
           </a>
-          <a
-            href="#quickstart"
+          <Link
+            to="/"
+            hash="quickstart"
             className={buttonVariants({
               variant: 'outline',
               size: 'sm',
@@ -118,7 +124,7 @@ export function Navbar({
           >
             <IconTerminal2 data-icon="inline-start" />
             {nav.quickstart}
-          </a>
+          </Link>
           <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger
               render={
@@ -138,9 +144,9 @@ export function Navbar({
                 className="flex flex-col [&_a]:rounded-sm [&_a]:p-3 [&_a:hover]:bg-muted"
               >
                 {links}
-                <a onClick={close} href="#quickstart">
+                <Link onClick={close} to="/" hash="quickstart">
                   {nav.quickstart}
-                </a>
+                </Link>
                 <a
                   onClick={close}
                   href={GITHUB_URL}

@@ -17,6 +17,11 @@ const landing = createRoute({
   path: '/',
   component: lazyRouteComponent(() => import('./App'), 'App'),
 })
+const sketch = createRoute({
+  getParentRoute: () => root,
+  path: 'sketch',
+  component: lazyRouteComponent(() => import('./SketchPage'), 'SketchPage'),
+})
 const docs = createRoute({
   getParentRoute: () => root,
   path: 'docs',
@@ -37,7 +42,11 @@ const page = createRoute({
   component: article,
 })
 const router = createRouter({
-  routeTree: root.addChildren([landing, docs.addChildren([overview, page])]),
+  routeTree: root.addChildren([
+    landing,
+    sketch,
+    docs.addChildren([overview, page]),
+  ]),
   defaultPreload: 'intent',
   defaultStaleTime: Infinity,
   defaultGcTime: 120_000,

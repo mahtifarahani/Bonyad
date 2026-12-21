@@ -6,6 +6,7 @@ import { CtaFooter } from './components/CtaFooter'
 import { HeroShowcase } from './components/HeroShowcase'
 import { Navbar } from './components/Navbar'
 import { PackagesBento } from './components/PackagesBento'
+import { SketchSection } from './components/SketchSection'
 import { WorkflowSection } from './components/WorkflowSection'
 import { copy, type Locale } from './content/copy'
 
@@ -53,6 +54,7 @@ export function App() {
           <AgentSection locale={locale} />
           <WorkflowSection locale={locale} />
           <PackagesBento locale={locale} />
+          <SketchSection locale={locale} />
           <CtaFooter locale={locale} />
         </main>
       </div>

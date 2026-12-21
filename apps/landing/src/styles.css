@@ -517,3 +517,84 @@ main :is(pre, .overflow-x-auto, [data-slot='table-container']) {
     max-inline-size: min(35rem, 92%);
   }
 }
+
+/* Sketch animated walkthrough helpers (respects prefers-reduced-motion). */
+.sketch-cursor {
+  --cursor-sign: 1;
+  transition:
+    transform 650ms var(--ease-out),
+    opacity 220ms var(--ease-out);
+}
+[dir='rtl'] .sketch-cursor {
+  --cursor-sign: -1;
+}
+.sketch-cursor[data-state='entering'] {
+  opacity: 0;
+  transform: translate(calc(var(--cursor-sign) * -3.25rem), 3rem) scale(0.95);
+}
+.sketch-cursor[data-state='moving'] {
+  opacity: 1;
+  transform: translate(calc(var(--cursor-sign) * -3.25rem), 3rem) scale(1);
+}
+.sketch-cursor[data-state='target'] {
+  opacity: 1;
+  transform: translate(0, 0) scale(1);
+}
+.sketch-cursor[data-state='pressing'] {
+  opacity: 1;
+  transform: translate(0, 0) scale(0.88);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sketch-caret {
+    animation: sketch-blink 0.9s steps(2, start) infinite;
+  }
+  .sketch-spin {
+    animation: sketch-spin 0.9s linear infinite;
+  }
+  .sketch-shimmer {
+    animation: sketch-pulse 1.4s ease-in-out infinite;
+  }
+  .sketch-flash {
+    animation: sketch-flash 0.95s var(--ease-out) both;
+  }
+  .sketch-enter {
+    animation: sketch-enter 0.24s var(--ease-out) both;
+  }
+  @keyframes sketch-blink {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes sketch-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes sketch-pulse {
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+    50% {
+      opacity: 0.9;
+    }
+  }
+  @keyframes sketch-flash {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in oklch, var(--primary) 55%, transparent);
+    }
+    55% {
+      box-shadow: 0 0 0 8px color-mix(in oklch, var(--primary) 0%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+  @keyframes sketch-enter {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+  }
+}
