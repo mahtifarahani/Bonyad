@@ -1,3 +1,11 @@
+## [0.3.0](https://github.com/mahtifarahani/Bonyad/compare/0.2.0...0.3.0) (2026-12-21)
+
+### Features
+
+* **landing:** add Bonyad landing page and link Vercel homepage in README and npm packages ([f966584](https://github.com/mahtifarahani/Bonyad/commit/f966584bcb3344c558c2c7f6718d3fadae2ee1a4))
+* **landing:** redesign bilingual homepage and default to dark mode ([514ed61](https://github.com/mahtifarahani/Bonyad/commit/514ed61e9a57e995257d41acc8c9edcc31024de8))
+* **ui:** let apps set their own font per language ([8d91c3a](https://github.com/mahtifarahani/Bonyad/commit/8d91c3a3e97c1b4dcbfea2424b85dc60a507dfb0))
+
 ## [0.2.0](https://github.com/mahtifarahani/Bonyad/compare/0.1.0...0.2.0) (2026-12-21)
 
 ### Features

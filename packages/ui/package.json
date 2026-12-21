@@ -1,6 +1,6 @@
 {
   "name": "@bonyad/ui",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Bonyad UI: HeroUI-inspired shadcn/ui on Base UI for bilingual (RTL & LTR) apps, with YekanBakh and Persian additions. One import per component: @bonyad/ui/<name>.",
   "keywords": [
     "bilingual",
