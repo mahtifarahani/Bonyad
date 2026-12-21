@@ -112,11 +112,6 @@
       "types": "./dist/components/ui/carousel.d.ts",
       "import": "./dist/components/ui/carousel.js"
     },
-    "./chart": {
-      "bonyad-source": "./src/components/ui/chart.tsx",
-      "types": "./dist/components/ui/chart.d.ts",
-      "import": "./dist/components/ui/chart.js"
-    },
     "./checkbox": {
       "bonyad-source": "./src/components/ui/checkbox.tsx",
       "types": "./dist/components/ui/checkbox.d.ts",
@@ -327,6 +322,11 @@
       "types": "./dist/components/ui/tooltip.d.ts",
       "import": "./dist/components/ui/tooltip.js"
     },
+    "./chart": {
+      "bonyad-source": "./src/components/bonyad/chart.tsx",
+      "types": "./dist/components/bonyad/chart.d.ts",
+      "import": "./dist/components/bonyad/chart.js"
+    },
     "./date-picker": {
       "bonyad-source": "./src/components/bonyad/date-picker.tsx",
       "types": "./dist/components/bonyad/date-picker.d.ts",
@@ -440,10 +440,6 @@
       "./carousel": {
         "types": "./dist/components/ui/carousel.d.ts",
         "import": "./dist/components/ui/carousel.js"
-      },
-      "./chart": {
-        "types": "./dist/components/ui/chart.d.ts",
-        "import": "./dist/components/ui/chart.js"
       },
       "./checkbox": {
         "types": "./dist/components/ui/checkbox.d.ts",
@@ -613,6 +609,10 @@
         "types": "./dist/components/ui/tooltip.d.ts",
         "import": "./dist/components/ui/tooltip.js"
       },
+      "./chart": {
+        "types": "./dist/components/bonyad/chart.d.ts",
+        "import": "./dist/components/bonyad/chart.js"
+      },
       "./date-picker": {
         "types": "./dist/components/bonyad/date-picker.d.ts",
         "import": "./dist/components/bonyad/date-picker.js"
@@ -673,6 +673,7 @@
     "@base-ui/react": "^1.9.0",
     "@daypicker/persian": "10.0.2",
     "@tabler/icons-react": "^3.55.0",
+    "@tanstack/charts": "^1.5.1",
     "cmdk": "^1.1.1",
     "date-fns": "^4.4.0",
     "date-fns-jalali": "^4.1.0-0",
@@ -682,7 +683,6 @@
     "raqam": "^0.4.4",
     "react-day-picker": "^10.0.2",
     "react-resizable-panels": "^4.27.0",
-    "recharts": "3.8.0",
     "shadcn": "^4.23.1",
     "sonner": "^2.0.8",
     "tailwind-variants": "^4.1.0",

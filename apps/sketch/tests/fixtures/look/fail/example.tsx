@@ -71,12 +71,12 @@ export default function Example() {
         بازنشانی
       </button>
       <Card className="h-[100px] w-[260px] overflow-hidden p-0">
-        <div className="recharts-wrapper">
-          <svg width="320" height="100" direction="ltr">
-            <text className="recharts-cartesian-axis-tick-value" x="270" y="30">
+        <div className="ts-chart-host">
+          <svg className="ts-chart" width="320" height="100" direction="ltr">
+            <text data-ts-key="y-tick-label:0" x="270" y="30">
               برچسب بیرون
             </text>
-            <text className="recharts-label" x="20" y="20">
+            <text data-ts-key="y-label" x="20" y="20">
               <tspan x="20" dy="0">
                 ا
               </tspan>

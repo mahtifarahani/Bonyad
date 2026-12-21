@@ -108,7 +108,7 @@ files/routes.tsx last.
 - Status is a Badge variant, labels and variants in constants.ts. There are no status colours.
 - Persian numbers, money and Jalali dates: formatNumber, formatMoney, formatDate from
   @bonyad/ui/lib/persian; inputs: NumberInput, MoneyInput, DatePicker, DateRangePicker.
-- Charts: @bonyad/ui/chart (ChartContainer with var(--chart-N) colours).
+- Charts: @bonyad/ui/chart (Chart with @tanstack/charts defineChart and var(--chart-N) colours).
 - Tailwind: logical classes only (ms-, me-, ps-, pe-, start-, end-, text-start), theme tokens
   only (primary, secondary, muted, accent, destructive, border, card): no hex, no palette colours.
 - Icons: @tabler/icons-react only. Class helpers: cn and tv from tailwind-variants.

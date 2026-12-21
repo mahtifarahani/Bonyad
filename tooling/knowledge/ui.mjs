@@ -127,7 +127,16 @@ const SYNONYMS = {
   kbd: ['keyboard shortcut', 'key'],
   slider: ['range', 'slide'],
   progress: ['progress bar', 'percent'],
-  chart: ['graph', 'recharts', 'plot'],
+  chart: [
+    'graph',
+    'tanstack charts',
+    'plot',
+    'bar',
+    'line',
+    'area',
+    'pie',
+    'نمودار',
+  ],
   direction: ['rtl', 'ltr', 'right to left'],
   'aspect-ratio': [
     'ratio',

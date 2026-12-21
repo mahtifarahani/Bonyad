@@ -34,12 +34,12 @@ export default function Example() {
         بازنشانی تنظیمات
       </button>
       <Card className="h-[100px] w-[320px] p-0">
-        <div className="recharts-wrapper">
-          <svg width="320" height="100" direction="ltr">
-            <text className="recharts-cartesian-axis-tick-value" x="20" y="30">
+        <div className="ts-chart-host">
+          <svg className="ts-chart" width="320" height="100" direction="ltr">
+            <text data-ts-key="y-tick-label:0" x="20" y="30">
               برچسب کامل
             </text>
-            <text className="recharts-label" x="20" y="50">
+            <text data-ts-key="y-label" x="20" y="50">
               <tspan x="20">دو خط</tspan>
               <tspan x="20" dy="20">
                 خوانا

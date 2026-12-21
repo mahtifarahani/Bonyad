@@ -61,11 +61,6 @@
       "category": "Display & Media",
       "description": "Carousel component using Embla Carousel."
     },
-    "chart": {
-      "title": "Chart",
-      "category": "Display & Media",
-      "description": "Chart components using Recharts."
-    },
     "checkbox": {
       "title": "Checkbox",
       "category": "Form & Input",

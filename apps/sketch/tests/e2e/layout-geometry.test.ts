@@ -135,11 +135,11 @@ const chart = (
   svgWidth = 300,
 ) =>
   `<main><section data-slot="card" style="padding:16px"><h6 style="margin:0">سفارش‌ها در هفته</h6>
-  <div class="recharts-wrapper" dir="ltr" style="width:${svgWidth}px;height:200px"><svg class="recharts-surface" width="${svgWidth}" height="200" viewBox="0 0 ${svgWidth} 200">
-  <g class="recharts-yAxis">${ticks
+  <div class="ts-chart-host" dir="ltr" style="width:${svgWidth}px;height:200px"><svg class="ts-chart" width="${svgWidth}" height="200" viewBox="0 0 ${svgWidth} 200">
+  <g class="ts-chart__axes">${ticks
     .map(
-      (tick) =>
-        `<text class="recharts-cartesian-axis-tick-value" x="${anchorX}" y="${tick.y}" text-anchor="end" font-size="14">${tick.text}</text>`,
+      (tick, i) =>
+        `<text data-ts-key="y-tick-label:${i}" x="${anchorX}" y="${tick.y}" text-anchor="end" font-size="14">${tick.text}</text>`,
     )
     .join('')}</g></svg></div></section></main>`
 
@@ -152,7 +152,7 @@ test('y-axis labels packed closer than their height overlap; spaced ones pass', 
   )
   expect(checks(bad)).toEqual(['chart-labels'])
   expect(bad[0]!.message).toContain('«سفارش‌ها در هفته»')
-  expect(bad[0]!.message).toContain('YAxis a wider width')
+  expect(bad[0]!.message).toContain('wider left margin')
   expect(
     await inspect(
       chart([

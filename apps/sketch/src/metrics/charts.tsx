@@ -1,10 +1,4 @@
-import type { ReactElement } from 'react'
 import type { ReactNode } from 'react'
-
-import { ChartContainer } from '@bonyad/ui/chart'
-
-export const AXIS_TICK = { fontSize: 12, fill: 'var(--muted-foreground)' }
-export const CATEGORY_TICK = { fontSize: 12, fill: 'var(--muted-foreground)' }
 
 export type LegendItem = {
   kind: 'dot' | 'hollow' | 'bar' | 'dashed' | 'line'
@@ -74,7 +68,7 @@ export function ChartBody({
   height: number
   label: string
   empty?: string
-  children: ReactElement
+  children: ReactNode
 }) {
   if (empty)
     return (
@@ -85,19 +79,7 @@ export function ChartBody({
         {empty}
       </p>
     )
-  return (
-    <figure aria-label={label}>
-      <ChartContainer
-        config={{}}
-        dir="ltr"
-        aria-hidden
-        style={{ height }}
-        className="aspect-auto w-full"
-      >
-        {children}
-      </ChartContainer>
-    </figure>
-  )
+  return <figure aria-label={label}>{children}</figure>
 }
 
 export function ChartTip({
@@ -108,10 +90,7 @@ export function ChartTip({
   rows: [string, string][]
 }) {
   return (
-    <div
-      dir="rtl"
-      className="min-w-36 rounded-md border border-border bg-popover px-2.5 py-2 text-xs text-muted-foreground shadow-float"
-    >
+    <div dir="rtl" className="min-w-36 text-xs text-muted-foreground">
       <div className="font-medium text-foreground">{title}</div>
       {rows.map(([k, v]) => (
         <div key={k} className="mt-1 flex justify-between gap-4">

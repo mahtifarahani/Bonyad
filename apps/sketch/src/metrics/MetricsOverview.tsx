@@ -1,32 +1,18 @@
 import type { SessionMetrics } from '../../shared/protocol.ts'
-import type { TokenBar, TtfpPoint } from './format'
 
 import { useMemo } from 'react'
+import { Chart } from '@bonyad/ui/chart'
+import { barX, barY, defineChart, dot, ruleY, text } from '@tanstack/charts'
+import { scaleBand } from '@tanstack/charts/scales/band'
+import { scaleLinear } from '@tanstack/charts/scales/linear'
+import { tooltip } from '@tanstack/charts/tooltip'
 import { useNavigate } from '@tanstack/react-router'
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  LabelList,
-  ReferenceLine,
-  Scatter,
-  ScatterChart,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
 
 import { faNumber } from '@/lib/fa'
 import { EmptyState } from '@/components/EmptyState/EmptyState'
 import { Icon } from '@/components/Icon/Icon'
 
-import {
-  AXIS_TICK,
-  CATEGORY_TICK,
-  ChartBody,
-  ChartCard,
-  ChartTip,
-} from './charts'
+import { ChartBody, ChartCard, ChartTip } from './charts'
 import {
   compact,
   date,
@@ -43,80 +29,6 @@ import {
   ttfpSeries,
 } from './format'
 import { kpiLabels } from './summary'
-
-const tip = {
-  cursor: false,
-  isAnimationActive: false,
-  offset: 12,
-  wrapperStyle: { outline: 'none' },
-}
-
-type TipProps<T> = { active?: boolean; payload?: { payload: T }[] }
-
-function TtfpDot({
-  cx,
-  cy,
-  payload,
-}: {
-  cx?: number
-  cy?: number
-  payload?: TtfpPoint
-}) {
-  if (cx === undefined || cy === undefined || !payload) return null
-  return (
-    <g data-point style={{ cursor: 'pointer' }}>
-      <circle cx={cx} cy={cy} r={10} fill="transparent" />
-      {payload.approved ? (
-        <circle
-          cx={cx}
-          cy={cy}
-          r={4}
-          fill="var(--foreground)"
-          stroke="var(--background)"
-          strokeWidth={2}
-        />
-      ) : (
-        <circle
-          cx={cx}
-          cy={cy}
-          r={4}
-          fill="var(--background)"
-          stroke="var(--muted-foreground)"
-          strokeWidth={1.5}
-        />
-      )}
-    </g>
-  )
-}
-
-function TtfpTip({ active, payload }: TipProps<TtfpPoint>) {
-  const p = payload?.[0]?.payload
-  if (!active || !p) return null
-  return (
-    <ChartTip
-      title={date(p.at)}
-      rows={[
-        ['زمان تا پیش‌نمایش', formatClock(p.ms)],
-        ['پیام‌های کاربر', number(p.userMessages)],
-        ['وضعیت', p.approved ? 'تأییدشده' : 'تأییدنشده'],
-      ]}
-    />
-  )
-}
-
-function TokenTip({ active, payload }: TipProps<TokenBar>) {
-  const p = payload?.[0]?.payload
-  if (!active || !p) return null
-  return (
-    <ChartTip
-      title={date(p.at)}
-      rows={[
-        ['ورودی', number(p.input)],
-        ['خروجی', number(p.output)],
-      ]}
-    />
-  )
-}
 
 function Kpi({
   testId,
@@ -174,15 +86,179 @@ export default function MetricsOverview({
   const maxMinutes = Math.max(0, ...series.points.map((p) => p.ms)) / 60000
   const minuteStep =
     [1, 2, 5, 10, 15, 30, 60].find((s) => maxMinutes / s <= 4) ?? 120
-  const minuteTicks = Array.from(
-    { length: Math.max(1, Math.ceil(maxMinutes / minuteStep)) + 1 },
-    (_, i) => i * minuteStep,
+  const minuteTicks = useMemo(
+    () =>
+      Array.from(
+        { length: Math.max(1, Math.ceil(maxMinutes / minuteStep)) + 1 },
+        (_, i) => i * minuteStep,
+      ),
+    [maxMinutes, minuteStep],
   )
   const open = (id: string) =>
     navigate({ to: `/metrics/${encodeURIComponent(id)}` })
   const mixHeight = Math.max(120, mix.length * 28 + 8)
   const cut =
     bars.length === TOKEN_SESSION_LIMIT && sessions.length > TOKEN_SESSION_LIMIT
+
+  const ttfpDef = useMemo(() => {
+    const approvedPoints = series.points.filter((p) => p.approved)
+    const unapprovedPoints = series.points.filter((p) => !p.approved)
+    const yMax = Math.max(minuteTicks.at(-1)! * 60000, k.ttfpMedianMs ?? 0)
+    return defineChart({
+      marks: [
+        ...(k.ttfpMedianMs !== null
+          ? [
+              ruleY([k.ttfpMedianMs], {
+                id: 'ttfp-median',
+                stroke: 'var(--muted-foreground)',
+                strokeDasharray: '4 4',
+              }),
+            ]
+          : []),
+        dot(approvedPoints, {
+          id: 'ttfp-approved',
+          x: 'at',
+          y: 'ms',
+          key: 'id',
+          r: 4,
+          fill: 'var(--foreground)',
+          stroke: 'var(--background)',
+          strokeWidth: 2,
+        }),
+        dot(unapprovedPoints, {
+          id: 'ttfp-unapproved',
+          x: 'at',
+          y: 'ms',
+          key: 'id',
+          r: 4,
+          fill: 'var(--background)',
+          stroke: 'var(--muted-foreground)',
+          strokeWidth: 1.5,
+        }),
+      ],
+      scales: {
+        x: {
+          scale: () => scaleLinear().domain(series.domain),
+          axis: {
+            line: false,
+            ticks: {
+              size: 0,
+              count: 5,
+              format: (v) => shortDate(Number(v)),
+            },
+          },
+        },
+        y: {
+          scale: () => scaleLinear().domain([0, yMax]),
+          grid: true,
+          axis: {
+            line: false,
+            ticks: {
+              size: 0,
+              values: minuteTicks.map((m) => m * 60000),
+              format: (ms) => faNumber(Math.round(Number(ms) / 60000)),
+            },
+          },
+        },
+      },
+      tooltip: { use: tooltip, sticky: false },
+    })
+  }, [series, minuteTicks, k.ttfpMedianMs])
+
+  const mixDef = useMemo(() => {
+    const maxCount = Math.max(1, ...mix.map((m) => m.count))
+    return defineChart({
+      marks: [
+        barX(mix, {
+          id: 'tool-mix',
+          x: 'count',
+          y: 'label',
+          key: 'kind',
+          fill: 'var(--muted-foreground)',
+          radius: { end: 4 },
+          maxThickness: 16,
+        }),
+        text(mix, {
+          id: 'tool-mix-labels',
+          x: 'count',
+          y: 'label',
+          key: 'kind',
+          text: (m) => `${percent(m.share)}  ${faNumber(m.count)}`,
+          dx: 8,
+          anchor: 'start',
+          fill: 'var(--muted-foreground)',
+          fontSize: 12,
+        }),
+      ],
+      scales: {
+        x: {
+          scale: () => scaleLinear().domain([0, maxCount]),
+          axis: false,
+        },
+        y: {
+          scale: () =>
+            scaleBand<string>()
+              .domain(mix.map((m) => m.label))
+              .padding(0.25),
+          axis: { line: false, ticks: { size: 0 } },
+        },
+      },
+      margin: { top: 4, right: 80, bottom: 4 },
+    })
+  }, [mix])
+
+  const tokensDef = useMemo(
+    () =>
+      defineChart({
+        marks: [
+          barY(bars, {
+            id: 'tokens',
+            x: 'id',
+            y: 'input',
+            key: 'id',
+            fill: 'var(--muted-foreground)',
+            radius: { end: 4 },
+            maxThickness: 24,
+          }),
+        ],
+        scales: {
+          x: {
+            scale: () => scaleBand<string>().padding(0.2),
+            axis: {
+              line: false,
+              ticks: {
+                size: 0,
+                format: (id) =>
+                  shortDate(bars.find((b) => b.id === String(id))?.at ?? 0),
+              },
+            },
+          },
+          y: {
+            scale: scaleLinear,
+            nice: true,
+            grid: true,
+            axis: {
+              line: false,
+              ticks: {
+                size: 0,
+                format: (v) => compact(Number(v)),
+              },
+            },
+          },
+        },
+        focus: 'nearest-x',
+        tooltip: { use: tooltip, sticky: false },
+      }),
+    [bars],
+  )
+
+  const ttfpLabel = `زمان تا اولین پیش‌نمایش سالم برای ${number(series.points.length)} جلسه؛ میانه ${formatClock(k.ttfpMedianMs)}`
+  const mixLabel = mix
+    .slice(0, 3)
+    .map((m) => `${m.label} ${number(m.count)}`)
+    .join('، ')
+  const tokensLabel = `توکن ورودی برای ${number(bars.length)} جلسه`
+
   return (
     <div className="flex flex-col gap-4">
       <dl data-testid="metrics-kpis" className={KPI_GRID}>
@@ -253,53 +329,38 @@ export default function MetricsOverview({
                 ? undefined
                 : 'هنوز پیش‌نمایش سالمی ثبت نشده است.'
             }
-            label={`زمان تا اولین پیش‌نمایش سالم برای ${number(series.points.length)} جلسه؛ میانه ${formatClock(k.ttfpMedianMs)}`}
+            label={ttfpLabel}
           >
-            <ScatterChart
-              accessibilityLayer={false}
-              margin={{ top: 8, right: 16, bottom: 0, left: 0 }}
-            >
-              <CartesianGrid vertical={false} stroke="var(--border)" />
-              <XAxis
-                dataKey="at"
-                type="number"
-                scale="time"
-                domain={series.domain}
-                tickCount={5}
-                tickFormatter={shortDate}
-                axisLine={false}
-                tickLine={false}
-                tick={AXIS_TICK}
-                tickMargin={8}
-              />
-              <YAxis
-                dataKey="ms"
-                type="number"
-                allowDecimals={false}
-                domain={[0, minuteTicks.at(-1)! * 60000]}
-                ticks={minuteTicks.map((m) => m * 60000)}
-                width={40}
-                tickFormatter={(ms: number) => faNumber(Math.round(ms / 60000))}
-                axisLine={false}
-                tickLine={false}
-                tick={AXIS_TICK}
-              />
-              {k.ttfpMedianMs !== null && (
-                <ReferenceLine
-                  y={k.ttfpMedianMs}
-                  stroke="var(--muted-foreground)"
-                  strokeDasharray="4 4"
-                  ifOverflow="extendDomain"
-                />
-              )}
-              <Tooltip {...tip} content={<TtfpTip />} />
-              <Scatter
-                data={series.points}
-                isAnimationActive={false}
-                shape={TtfpDot as never}
-                onClick={(point) => open((point.payload as TtfpPoint).id)}
-              />
-            </ScatterChart>
+            <Chart
+              definition={ttfpDef}
+              ariaLabel={ttfpLabel}
+              height={240}
+              onSelect={(point) => {
+                if (point) open(point.datum.id)
+              }}
+              onRender={({ svg }) => {
+                for (const el of svg.querySelectorAll(
+                  'g[data-ts-key="ttfp-approved"] > circle, g[data-ts-key="ttfp-unapproved"] > circle',
+                )) {
+                  el.setAttribute('data-point', '')
+                  ;(el as SVGElement).style.cursor = 'pointer'
+                }
+              }}
+              renderTooltipBody={({ points }) => {
+                const p = points[0]?.datum
+                if (!p) return null
+                return (
+                  <ChartTip
+                    title={date(p.at)}
+                    rows={[
+                      ['زمان تا پیش‌نمایش', formatClock(p.ms)],
+                      ['پیام‌های کاربر', number(p.userMessages)],
+                      ['وضعیت', p.approved ? 'تأییدشده' : 'تأییدنشده'],
+                    ]}
+                  />
+                )
+              }}
+            />
           </ChartBody>
           {series.missing > 0 && (
             <p className="mt-2 text-xs text-muted-foreground">
@@ -316,67 +377,13 @@ export default function MetricsOverview({
           <ChartBody
             height={mixHeight}
             empty={mix.length ? undefined : 'هنوز ابزاری فراخوانی نشده است.'}
-            label={mix
-              .slice(0, 3)
-              .map((m) => `${m.label} ${number(m.count)}`)
-              .join('، ')}
+            label={mixLabel}
           >
-            <BarChart
-              accessibilityLayer={false}
-              data={mix}
-              layout="vertical"
-              margin={{ top: 0, right: 72, bottom: 0, left: 0 }}
-              barCategoryGap={6}
-            >
-              <XAxis type="number" hide domain={[0, 'dataMax']} />
-              <YAxis
-                type="category"
-                dataKey="label"
-                width={120}
-                axisLine={false}
-                tickLine={false}
-                tick={CATEGORY_TICK}
-                orientation="left"
-              />
-              <Bar
-                dataKey="count"
-                fill="var(--muted-foreground)"
-                radius={[0, 4, 4, 0]}
-                barSize={16}
-                isAnimationActive={false}
-              >
-                <LabelList
-                  dataKey="count"
-                  position="right"
-                  content={
-                    ((props: {
-                      x?: number
-                      y?: number
-                      width?: number
-                      height?: number
-                      index?: number
-                    }) => {
-                      const m = mix[props.index ?? 0]
-                      if (!m) return null
-                      return (
-                        <text
-                          x={(props.x ?? 0) + (props.width ?? 0) + 8}
-                          y={(props.y ?? 0) + (props.height ?? 0) / 2}
-                          dominantBaseline="central"
-                          fontSize={12}
-                          fill="var(--muted-foreground)"
-                        >
-                          {percent(m.share)}
-                          <tspan dx={8} fill="var(--muted-foreground)">
-                            {faNumber(m.count)}
-                          </tspan>
-                        </text>
-                      )
-                    }) as never
-                  }
-                />
-              </Bar>
-            </BarChart>
+            <Chart
+              definition={mixDef}
+              ariaLabel={mixLabel || 'ترکیب ابزارها'}
+              height={mixHeight}
+            />
           </ChartBody>
         </ChartCard>
       </div>
@@ -392,50 +399,36 @@ export default function MetricsOverview({
           <ChartBody
             height={200}
             empty={bars.length ? undefined : 'هنوز توکنی ثبت نشده است.'}
-            label={`توکن ورودی برای ${number(bars.length)} جلسه`}
+            label={tokensLabel}
           >
-            <BarChart
-              accessibilityLayer={false}
-              data={bars}
-              margin={{ top: 8, right: 0, bottom: 0, left: 0 }}
-              barCategoryGap="20%"
-            >
-              <CartesianGrid vertical={false} stroke="var(--border)" />
-              <XAxis
-                dataKey="id"
-                tickFormatter={(id: string) =>
-                  shortDate(bars.find((b) => b.id === id)?.at ?? 0)
+            <Chart
+              definition={tokensDef}
+              ariaLabel={tokensLabel}
+              height={200}
+              onSelect={(point) => {
+                if (point) open(point.datum.id)
+              }}
+              onRender={({ svg }) => {
+                for (const el of svg.querySelectorAll(
+                  'g[data-ts-key="tokens"] > *',
+                )) {
+                  ;(el as SVGElement).style.cursor = 'pointer'
                 }
-                interval="preserveStartEnd"
-                minTickGap={24}
-                axisLine={false}
-                tickLine={false}
-                tick={AXIS_TICK}
-                tickMargin={8}
-              />
-              <YAxis
-                width={48}
-                tickFormatter={compact}
-                axisLine={false}
-                tickLine={false}
-                tick={AXIS_TICK}
-              />
-              <Tooltip
-                {...tip}
-                cursor={{ fill: 'var(--muted)' }}
-                content={<TokenTip />}
-              />
-              <Bar
-                dataKey="input"
-                fill="var(--muted-foreground)"
-                activeBar={{ fill: 'var(--foreground)' }}
-                radius={[4, 4, 0, 0]}
-                maxBarSize={24}
-                isAnimationActive={false}
-                style={{ cursor: 'pointer' }}
-                onClick={(bar) => open((bar.payload as TokenBar).id)}
-              />
-            </BarChart>
+              }}
+              renderTooltipBody={({ points }) => {
+                const p = points[0]?.datum
+                if (!p) return null
+                return (
+                  <ChartTip
+                    title={date(p.at)}
+                    rows={[
+                      ['ورودی', number(p.input)],
+                      ['خروجی', number(p.output)],
+                    ]}
+                  />
+                )
+              }}
+            />
           </ChartBody>
         </ChartCard>
 

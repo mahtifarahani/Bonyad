@@ -1,3 +1,5 @@
+"use client"
+
 import { useMemo } from "react"
 import { cn, tv, type VariantProps } from "tailwind-variants"
 

@@ -61,8 +61,8 @@ test('the report counts tables, rows, columns, charts, forms and empty states', 
       <div data-slot="table-container"><table><thead><tr><th>Name</th></tr></thead>
         <tbody><tr><td>موردی یافت نشد.</td></tr></tbody></table></div>
       <div hidden data-slot="table-container"><table><tbody><tr><td>Hidden</td></tr></tbody></table></div>
-      <div class="recharts-wrapper" style="width:100px;height:100px"></div>
-      <div hidden class="recharts-wrapper"></div>
+      <div class="ts-chart-host" style="width:100px;height:100px"></div>
+      <div hidden class="ts-chart-host"></div>
       <form><input /></form><form hidden><input /></form>
     </body>`)
     const health = await page.evaluate(inspectPreviewContent)
@@ -118,7 +118,7 @@ test('the page counts surfaces outside dialogs: rows, chart marks, empty texts, 
     }
     const emptyShape = `<div style="font-size:28px">—</div><p>داده‌ای وجود ندارد</p>
       <div data-slot="table-container"><table><thead><tr><th>N</th></tr></thead><tbody><tr><td>موردی برای نمایش نمی باشد.</td></tr></tbody></table></div>
-      <div class="recharts-wrapper" style="width:50px;height:50px"><svg class="recharts-surface"></svg></div>`
+      <div class="ts-chart-host" style="width:50px;height:50px"><svg class="ts-chart"><g class="ts-chart__marks"></g></svg></div>`
     expect(await run(emptyShape)).toMatchObject({
       tables: 1,
       tablesWithRows: 0,
@@ -130,7 +130,7 @@ test('the page counts surfaces outside dialogs: rows, chart marks, empty texts, 
     })
     expect(
       await run(
-        `<div style="font-size:28px">۱۲</div><div class="recharts-wrapper" style="width:50px;height:50px"><svg class="recharts-surface"><path class="recharts-rectangle"/></svg></div>`,
+        `<div style="font-size:28px">۱۲</div><div class="ts-chart-host" style="width:50px;height:50px"><svg class="ts-chart"><g class="ts-chart__marks"><rect x="0" y="0" width="10" height="10"/></g></svg></div>`,
       ),
     ).toMatchObject({ kpiFilled: 1, chartsWithMarks: 1 })
     const inDialog = await run(`<div role="dialog">${emptyShape}</div>`)

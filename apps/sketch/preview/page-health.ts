@@ -252,8 +252,7 @@ export function inspectPreviewContent() {
           `Table cell shows a code «${token}»; show its Persian label.`,
         )
   }
-  for (const label of content?.querySelectorAll('.recharts-wrapper text') ??
-    []) {
+  for (const label of content?.querySelectorAll('.ts-chart-host text') ?? []) {
     if (!visible(label)) continue
     const card = label.closest('[data-slot="card"]')
     const bounds = label.getBoundingClientRect()
@@ -302,7 +301,7 @@ export function inspectPreviewContent() {
   const emptyText =
     /^(?:داده ای (?:برای نمایش )?وجود ندارد|اطلاعاتی (?:برای نمایش )?وجود ندارد|موردی (?:برای نمایش )?(?:وجود ندارد|یافت نشد|نمی ?باشد)|بدون داده|No data(?: to display)?)[.!؟]?$/
   const dataCharts = [
-    ...(content?.querySelectorAll('.recharts-wrapper') ?? []),
+    ...(content?.querySelectorAll('.ts-chart-host') ?? []),
   ].filter((element) => visible(element) && outsideDialog(element))
   const dataTables = containers.flatMap((container, index) =>
     outsideDialog(container) ? [tables[index]!] : [],
@@ -329,7 +328,7 @@ export function inspectPreviewContent() {
     charts: dataCharts.length,
     chartsWithMarks: dataCharts.filter((chart) =>
       chart.querySelector(
-        '.recharts-rectangle, .recharts-sector, .recharts-dot, .recharts-curve, .recharts-radar-polygon, .recharts-scatter-symbol',
+        '.ts-chart__marks rect, .ts-chart__marks path, .ts-chart__marks circle, .ts-chart__marks polygon',
       ),
     ).length,
     emptyTexts,
@@ -344,7 +343,7 @@ export function inspectPreviewContent() {
     surfaces,
     blank: !content || (text.length < 3 && controls.length === 0),
     tables,
-    charts: [...(content?.querySelectorAll('.recharts-wrapper') ?? [])].filter(
+    charts: [...(content?.querySelectorAll('.ts-chart-host') ?? [])].filter(
       visible,
     ).length,
     forms: [...(content?.querySelectorAll('form') ?? [])].filter(visible)

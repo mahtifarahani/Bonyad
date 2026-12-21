@@ -8,6 +8,16 @@ import { RAVAND_DIR, UI_DIR } from '../server/paths.ts'
 // get a second copy of React ("Invalid hook call").
 const direct = [
   '@tabler/icons-react',
+  '@tanstack/charts',
+  '@tanstack/charts/polar',
+  '@tanstack/charts/react',
+  '@tanstack/charts/react/tooltip',
+  '@tanstack/charts/scales/band',
+  '@tanstack/charts/scales/linear',
+  '@tanstack/charts/scales/ordinal',
+  '@tanstack/charts/scales/point',
+  '@tanstack/charts/scales/time',
+  '@tanstack/charts/tooltip',
   '@tanstack/react-form',
   '@tanstack/react-query',
   '@tanstack/react-router',
@@ -37,7 +47,7 @@ function sourceFiles(dir: string): string[] {
 }
 
 // Every bare package @bonyad/ui and @bonyad/ravand import from their source, named through the
-// package that depends on it (`@bonyad/ui > recharts`), since the app may not depend on it itself.
+// package that depends on it (`@bonyad/ui > @tanstack/charts`), since the app may not depend on it itself.
 function packageImports(name: string, dir: string): string[] {
   const found = new Set<string>()
   for (const file of sourceFiles(join(dir, 'src')))

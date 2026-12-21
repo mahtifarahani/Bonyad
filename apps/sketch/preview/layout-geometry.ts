@@ -453,22 +453,18 @@ export async function inspectLayoutGeometry(): Promise<GeometryResult> {
     return 'chart'
   }
   const slack = 2
-  for (const chart of content.querySelectorAll('.recharts-wrapper')) {
-    const svg = chart.querySelector('svg.recharts-surface')
+  for (const chart of content.querySelectorAll('.ts-chart-host')) {
+    const svg = chart.querySelector('svg.ts-chart')
     if (!svg || !visible(chart)) continue
     const name = chartName(chart)
     const bounds = ancestors(svg, content, true).map((element) =>
       element.getBoundingClientRect(),
     )
-    for (const [axis, group] of [
-      ['y', '.recharts-yAxis'],
-      ['x', '.recharts-xAxis'],
+    for (const [axis, selector] of [
+      ['y', '.ts-chart__axes text[data-ts-key^="y-tick-label:"]'],
+      ['x', '.ts-chart__axes text[data-ts-key^="x-tick-label:"]'],
     ] as const) {
-      const ticks = [
-        ...chart.querySelectorAll(
-          `${group} .recharts-cartesian-axis-tick-value`,
-        ),
-      ]
+      const ticks = [...chart.querySelectorAll(selector)]
         .filter(visible)
         .map((tick) => ({ tick, box: tick.getBoundingClientRect() }))
       let worst = 0
@@ -489,8 +485,8 @@ export async function inspectLayoutGeometry(): Promise<GeometryResult> {
       measure('chart-labels', `${name} ${axis} overlap`, worst)
       const fix =
         axis === 'y'
-          ? 'give the YAxis a wider width, show fewer ticks (tickCount), or shorten the tick text (tickFormatter, for example thousands)'
-          : 'show fewer ticks (interval), shorten the tick text (tickFormatter), or angle the labels (angle={-45} textAnchor="end" with a taller height)'
+          ? 'give the chart a wider left margin, show fewer ticks (scales.y.axis.ticks.count), or shorten the tick text (scales.y.axis.ticks.format, for example thousands)'
+          : 'show fewer ticks (scales.x.axis.ticks), shorten the tick text (scales.x.axis.ticks.format), or rotate the labels (scales.x.axis.tickLabels.rotate)'
       if (pair)
         fail(
           'chart-labels',
@@ -516,7 +512,7 @@ export async function inspectLayoutGeometry(): Promise<GeometryResult> {
       if (cut > slack)
         fail(
           'chart-labels',
-          `Chart «${name}»: the ${axis.toUpperCase()}-axis label «${cutLabel}» is cut off by ${px(cut)} at the chart edge. ${axis === 'y' ? 'Give the YAxis a wider width (about ' + px(cut) + ' more) or shorten the tick text (tickFormatter)' : 'Angle the labels (angle={-45} textAnchor="end") with a taller XAxis height, or shorten the tick text'}.`,
+          `Chart «${name}»: the ${axis.toUpperCase()}-axis label «${cutLabel}» is cut off by ${px(cut)} at the chart edge. ${axis === 'y' ? 'Increase margin.left (about ' + px(cut) + ' more) or shorten the tick text (scales.y.axis.ticks.format)' : 'Rotate the labels (scales.x.axis.tickLabels.rotate) with extra bottom margin, or shorten the tick text'}.`,
           svg,
         )
     }

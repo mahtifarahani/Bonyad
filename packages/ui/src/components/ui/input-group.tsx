@@ -1,5 +1,3 @@
-"use client"
-
 import * as React from "react"
 import { cn, tv, type VariantProps } from "tailwind-variants"
 

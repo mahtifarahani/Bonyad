@@ -12,7 +12,7 @@ export interface Rung extends Kind {
 const BUTTON =
   'button, [role="button"], a[href], [role="menuitem"], [role="switch"], [role="checkbox"]'
 const SECTION = '[data-slot="card"], section'
-const CHART = '.recharts-wrapper, canvas, [class*="Chart"]'
+const CHART = '.ts-chart-host, [data-slot="chart"], canvas, [class*="Chart"]'
 const HEADING = 'h1, h2, h3, h4, h5, h6, [data-slot="card-title"]'
 const clean = (text: string | null | undefined) =>
   (text ?? '').replace(/\s+/g, ' ').trim()
