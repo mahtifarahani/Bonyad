@@ -91,14 +91,14 @@ Because Ravand exposes TanStack's own APIs in a strict, predictable module struc
 
 Import only the layer you need — dependencies point one way (`form → dialog → app`, `layouts → router → app`, `table → app`), with no root barrel:
 
-| Subpath                  | What it provides                                                                                                                                      |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@bonyad/ravand/app`     | `RavandProvider` (RTL/LTR, tooltips, modals, sonner toasts), `createQueryClient` (panel defaults + mutation `meta` toasts), `ErrorsAdapter` contract  |
-| `@bonyad/ravand/router`  | Typed route `staticData` (`title`, `icon`, `permission`, `menu`, `tab`), `guard()`, `useCan`, `useMenu`, default pending / error / not-found pages    |
-| `@bonyad/ravand/table`   | `useAppTable`, `tableSearch` / `useTableSearch` (URL filters, sort, offset & cursor paging), shadcn `DataTable*` parts, Persian cells, `selectColumn` |
-| `@bonyad/ravand/form`    | `useAppForm` with 17 bound `@bonyad/ui` fields (`field.Input`, `field.DatePicker`, `field.MoneyInput`, …), `Form`, `FormActions`, `useLeaveGuard`     |
-| `@bonyad/ravand/layouts` | `MainLayout` (sidebar from route metadata), `MainLayoutError` (keeps sidebar on 403), `PageLayout` (breadcrumbs + title + actions), `TabLayout`       |
-| `@bonyad/ravand/dialog`  | Imperative modals (`createModal`, `showModal`, `useModal`), `showConfirm`, `ConfirmButton`, responsive `FormDialog`                                   |
+| Subpath                  | What it provides                                                                                                                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@bonyad/ravand/app`     | `RavandProvider` (RTL/LTR + Persian/English strings, light/dark theme, tooltips, modals, sonner toasts), `ThemeToggle`, `useRavandStrings`, `createQueryClient`, `ErrorsAdapter`      |
+| `@bonyad/ravand/router`  | Typed route `staticData` (`title`, `icon`, `permission`, `menu`, `tab`), `guard()`, `useCan`, `useMenu`, default pending / error / not-found pages                                    |
+| `@bonyad/ravand/table`   | `useAppTable`, `tableSearch` / `useTableSearch` (URL filters, sort, offset & cursor paging), shadcn `DataTable*` parts, Persian cells, `selectColumn`                                 |
+| `@bonyad/ravand/form`    | `useAppForm` with 17 bound `@bonyad/ui` fields (`field.Input`, `field.DatePicker`, …), each also exported (`InputField`, …) for lighter hooks, `Form`, `FormActions`, `useLeaveGuard` |
+| `@bonyad/ravand/layouts` | `MainLayout` (sidebar from route metadata), `MainLayoutError` (keeps sidebar on 403), `PageLayout` (breadcrumbs + title + actions), `TabLayout`                                       |
+| `@bonyad/ravand/dialog`  | Imperative modals (`createModal`, `showModal`, `useModal`), `showConfirm`, `ConfirmButton`, responsive `FormDialog`                                                                   |
 
 ---
 
@@ -157,6 +157,41 @@ export const Route = createRootRouteWithContext<RavandRouterContext>()({
   ),
 })
 ```
+
+### 3. Language, direction and theme
+
+`RavandProvider` is Persian and right-to-left by default: Persian digits, Jalali dates and
+Persian labels everywhere Ravand renders text (tables, pagers, filters, dialogs, error pages).
+`dir="ltr"` makes the whole panel English, with Latin digits and Gregorian dates. Override single
+strings (or the number and date formatting) with `strings`, and read them in your own components
+with `useRavandStrings()`:
+
+```tsx
+<RavandProvider
+  dir="ltr"
+  errors={errors}
+  strings={{ emptyList: 'No orders yet' }}
+>
+  <Outlet />
+</RavandProvider>
+```
+
+Light and dark mode come built in (`next-themes`: a `class` on `<html>`, following the system by
+default), shared with sonner's toasts. Drop `ThemeToggle` into the header, read or set the theme
+with `useTheme()`, pass options with `theme={{ defaultTheme: 'dark' }}`, or `theme={false}` when
+your app mounts its own `ThemeProvider`:
+
+```tsx
+import { ThemeToggle } from '@bonyad/ravand/app'
+
+;<MainLayout brand={<Logo />} toolbar={<ThemeToggle className="ms-auto" />} />
+```
+
+### 4. Protect the panel
+
+`guard()` on the protected layout redirects signed-out users to `auth.loginPath?redirect=…`. The
+`redirect` value is always relative to the app (`/orders?page=2`), even when the router has a
+`basepath`: the login page can `navigate({ to: search.redirect })` as is.
 
 ---
 
@@ -264,16 +299,23 @@ export const orderColumns = col.columns([
 ])
 ```
 
-| Table building block                                                                           | What it handles for you                                                                                                            |
-| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `tableSearch`                                                                                  | Zod URL contract; invalid params fall back to defaults; 1-based `page` or `cursor` pagination                                      |
-| `useTableSearch`                                                                               | Controlled `pagination` / `sorting` synced to the URL; filter/sort resets to page 1, replaces history, and debounces text input    |
-| `table.DataTableToolbar`                                                                       | Auto-renders controls from schema + `.meta()`, «پاک کردن فیلترها», and column visibility; pass children with `bind(key)` to extend |
-| `table.DataTable`                                                                              | shadcn `Table` with skeleton loading, error + retry, empty vs. no-results state, refresh spinner, and sticky inline-end `actions`  |
-| `table.DataTablePagination`                                                                    | Offset pagination («صفحهٔ ۲ از ۷») or cursor pagination (`cursors={{ next, prev }}`) + page size selector                           |
-| `table.DataTableSelectionBar`                                                                  | Appears when rows are selected via `selectColumn()`, rendering your bulk actions                                                   |
-| `header.DataTableColumnHeader`                                                                 | Sort menu enabled only for fields listed in `sort`                                                                                 |
-| `cell.TextCell`, `NumberCell`, `MoneyCell`, `DateCell`, `StatusCell`, `BooleanCell`, `LtrCell` | Persian formatting and «—» fallback for empty values                                                                               |
+| Table building block                                                                           | What it handles for you                                                                                                                                                                                                                             |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tableSearch`                                                                                  | Zod URL contract; invalid params fall back to defaults; 1-based `page` or `cursor` pagination                                                                                                                                                       |
+| `useTableSearch`                                                                               | Controlled `pagination` / `sorting` synced to the URL; filter/sort resets to page 1, replaces history, and debounces text input                                                                                                                     |
+| `table.DataTableToolbar`                                                                       | Auto-renders controls from schema + `.meta()`, active filter chips, mobile filter `Drawer`, «پاک کردن فیلترها», and column visibility; pass children with `bind(key)` to extend                                                                     |
+| `table.DataTable`                                                                              | shadcn `Table` on desktop and automatic responsive cards on mobile (`layout="auto" \| "table" \| "cards"`, `meta.card`, `renderCard`), with card sort & select-all, skeletons, error/empty states, refresh spinner, and sticky inline-end `actions` |
+| `table.DataTablePagination`                                                                    | Offset pagination («صفحهٔ ۲ از ۷») or cursor pagination (`cursors={{ next, prev }}`) + page size selector                                                                                                                                            |
+| `table.DataTableSelectionBar`                                                                  | Appears when rows are selected via `selectColumn()`, rendering your bulk actions                                                                                                                                                                    |
+| `header.DataTableColumnHeader`                                                                 | Sort menu enabled only for fields listed in `sort`                                                                                                                                                                                                  |
+| `cell.TextCell`, `NumberCell`, `MoneyCell`, `DateCell`, `StatusCell`, `BooleanCell`, `LtrCell` | Persian formatting (English with `dir="ltr"`) and «—» for empty values; `<cell.LtrCell className="font-mono" />` takes span props                                                                                                                   |
+
+`dateRange()` is recognised however it is wrapped (`dateRange().meta({ … })`, `.optional()`
+before or after `.meta()`), invalid or impossible dates in the URL (`2026-02-30~`, a range whose
+start is after its end) are dropped, and `parseDateRange` returns `undefined` for them. A schema
+derived with `ordersSearch.extend({ tab: z.string().optional() })` keeps the list's settings: use
+it with `validateSearch`, `tableSearchMiddlewares` and `useTableSearch` like the original (the
+added keys are plain search params, not filters).
 
 Need a simple in-memory table inside a tab or dialog? Skip `tableSearch` and just use `useAppTable({ columns, data })` + `<table.DataTable />`.
 
@@ -346,6 +388,36 @@ return (
 
 **Custom app fields:** build them with `useFieldProps()` (gives you `id`, value, handlers, `invalid`, error, and required label) and register them via `ravandForm.extendForm({ fieldComponents })`.
 
+### A lighter form hook
+
+`useAppForm` registers all 17 fields, so a panel that uses it bundles every one of them, the
+Jalali date pickers and the `raqam` number inputs included. Importing anything else from
+`@bonyad/ravand/form` (`Form`, `FormActions`, `fieldContext`, …) pulls in no field. When a panel
+uses only a few fields, register just those with TanStack's own `createFormHook`; each field is
+exported as `<Name>Field`, and keeps its name on `field`:
+
+```ts
+// modules/Panel/form.ts
+import {
+  fieldContext,
+  formContext,
+  InputField,
+  SelectField,
+  SubmitButton,
+} from '@bonyad/ravand/form'
+import { createFormHook } from '@tanstack/react-form'
+
+export const { useAppForm, withForm, withFieldGroup } = createFormHook({
+  fieldContext,
+  formContext,
+  fieldComponents: { Input: InputField, Select: SelectField },
+  formComponents: { SubmitButton },
+})
+// <form.AppField name="title">{(field) => <field.Input label="عنوان" />}</form.AppField>
+```
+
+`Form`, `FormActions`, `FormDialog` and `useLeaveGuard` work the same with this hook.
+
 ---
 
 ## Layouts & dialogs
@@ -354,8 +426,8 @@ return (
 
 - **`MainLayout`** renders the protected app shell and builds the shadcn `Sidebar` automatically from route `staticData.menu` (respecting `staticData.permission`).
 - **`MainLayoutError`** serves as the protected layout's `errorComponent`, keeping navigation visible when a user hits a denied route («دسترسی ندارید»).
-- **`PageLayout`** renders breadcrumbs from matched routes' `staticData.title`, sets `document.title`, and slots page actions cleanly.
-- **`TabLayout`** turns child routes with `staticData.tab` into permission-aware link tabs.
+- **`PageLayout`** renders breadcrumbs from matched routes' `staticData.title`, the route's `staticData.description` under the title (unless you pass `description`), sets `document.title`, and slots page actions cleanly.
+- **`TabLayout`** turns child routes with `staticData.tab` into permission-aware link tabs. Use it directly as `component: TabLayout`: its title and description come from the route's `staticData`.
 
 ### Reuse any form in a responsive dialog
 
@@ -380,7 +452,7 @@ export const CreateOrderDialog = createModal(() => {
 showModal(CreateOrderDialog)
 ```
 
-`FormDialog` renders a `Dialog` on desktop and a `Drawer` on mobile, moving `<FormActions>` into the footer automatically. For custom modals, spread `modalDialogProps(useModal())` onto any shadcn `Dialog`, `AlertDialog`, `Sheet`, or `Drawer`.
+`FormDialog` renders a `Dialog` on desktop and a `Drawer` on mobile, moving `<FormActions>` into the footer automatically, always after «انصراف» ("Cancel"), so the button order is the same on both. For custom modals, spread `modalDialogProps(useModal())` onto any shadcn `Dialog`, `AlertDialog`, `Sheet`, or `Drawer`.
 
 ---
 

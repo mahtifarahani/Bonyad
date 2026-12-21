@@ -15,6 +15,7 @@ import {
 } from '@bonyad/ui/sidebar'
 import { Link, Outlet, useMatchRoute } from '@tanstack/react-router'
 
+import { useRavandStrings } from '../../app'
 import { useMenu } from '../../router'
 
 export interface MainLayoutProps {
@@ -41,12 +42,13 @@ export interface MainLayoutProps {
 export function MainLayout({ brand, toolbar, children }: MainLayoutProps) {
   const menu = useMenu()
   const matchRoute = useMatchRoute()
+  const t = useRavandStrings()
 
   return (
     <SidebarProvider>
       {/* shadcn's Sidebar is a raw div: name it as the navigation landmark. */}
       {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role */}
-      <Sidebar role="navigation" aria-label="منوی اصلی">
+      <Sidebar role="navigation" aria-label={t.mainMenu}>
         {brand && <SidebarHeader>{brand}</SidebarHeader>}
         <SidebarContent>
           <SidebarGroup>

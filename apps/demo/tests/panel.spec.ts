@@ -176,3 +176,84 @@ test('a denied route shows «access denied» inside the panel', async ({
   await expect(page.getByRole('link', { name: 'سفارش‌ها' })).toBeVisible()
   await expectNoAxeViolations(page)
 })
+
+test.describe('mobile card mode and filter drawer', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('orders list renders cards, filters via drawer and chips, sorts and selects all', async ({
+    page,
+  }) => {
+    await page.goto('/orders')
+    const table = page.locator('[data-slot="data-table"]')
+    await expect(table).toHaveAttribute('data-layout', 'cards')
+    const cards = page.locator('[data-slot="data-table-card"]')
+    await expect(cards).toHaveCount(10)
+    await expect(page.locator('[data-slot="data-table"] table')).toHaveCount(0)
+    await expectNoAxeViolations(page)
+
+    // Open mobile filter drawer and pick a status checkbox.
+    await page.getByRole('button', { name: 'فیلترها' }).click()
+    const drawer = page.getByRole('dialog', { name: 'فیلترها' })
+    await expect(drawer).toBeVisible()
+    await drawer.getByRole('checkbox', { name: 'پرداخت‌شده' }).click()
+    await expect.poll(() => search(page).status).toBe('["paid"]')
+    await drawer.getByRole('button', { name: /^نمایش/ }).click()
+    await expect(drawer).toBeHidden()
+
+    // Active count badge updates on the filter trigger and chip renders below.
+    await expect(
+      page.getByRole('button', { name: 'فیلترها، ۱ فعال' }),
+    ).toBeVisible()
+    const chip = page.getByRole('button', {
+      name: 'حذف فیلتر وضعیت: پرداخت‌شده',
+    })
+    await expect(chip).toBeVisible()
+    await expect(cards.filter({ hasText: 'در انتظار' })).toHaveCount(0)
+    await expectNoAxeViolations(page)
+
+    // Removing the chip clears the filter immediately.
+    await chip.click()
+    await expect.poll(() => search(page)).toEqual({})
+    await expect(chip).toBeHidden()
+
+    // Inline search box + clear button work on mobile.
+    const searchBox = page.getByRole('searchbox', { name: 'جستجو' })
+    await searchBox.fill('ORD-101')
+    await expect.poll(() => search(page)).toEqual({ q: 'ORD-101' })
+    await page.getByRole('button', { name: 'پاک کردن', exact: true }).click()
+    await expect.poll(() => search(page)).toEqual({})
+
+    // Sort select updates ?sort= and reorders cards.
+    await page.getByRole('combobox', { name: 'مرتب‌سازی' }).click()
+    await page.getByRole('option', { name: 'مبلغ، صعودی' }).click()
+    await expect.poll(() => search(page)).toEqual({ sort: 'total' })
+
+    // Select-all selects every card on the page and shows the floating selection bar.
+    await page
+      .getByRole('checkbox', { name: 'انتخاب همهٔ ردیف‌های این صفحه' })
+      .click()
+    await expect(cards.first()).toHaveAttribute('data-state', 'selected')
+    const bar = page.getByRole('region', { name: 'عملیات گروهی' })
+    await expect(bar).toContainText('۱۰ ردیف انتخاب شده')
+  })
+
+  test('logs list renders cards and filters via mobile drawer', async ({
+    page,
+  }) => {
+    await page.goto('/logs')
+    await expect(page.locator('[data-slot="data-table"]')).toHaveAttribute(
+      'data-layout',
+      'cards',
+    )
+    const cards = page.locator('[data-slot="data-table-card"]')
+    await expect(cards).toHaveCount(20)
+    await expectNoAxeViolations(page)
+
+    await page.getByRole('button', { name: 'فیلترها' }).click()
+    const drawer = page.getByRole('dialog', { name: 'فیلترها' })
+    await drawer.getByRole('button', { name: 'خطا' }).click()
+    await expect.poll(() => search(page)).toEqual({ level: 'error' })
+    await drawer.getByRole('button', { name: 'نمایش نتایج' }).click()
+    await expect(cards.filter({ hasText: 'هشدار' })).toHaveCount(0)
+  })
+})

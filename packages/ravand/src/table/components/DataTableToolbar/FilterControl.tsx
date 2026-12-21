@@ -9,15 +9,16 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandSeparator,
 } from '@bonyad/ui/command'
 import { DateRangePicker } from '@bonyad/ui/date-range-picker'
 import {
   InputGroup,
   InputGroupAddon,
+  InputGroupButton,
   InputGroupInput,
 } from '@bonyad/ui/input-group'
 import { NumberInput } from '@bonyad/ui/number-input'
-import { toPersianDigits } from '@bonyad/ui/lib/persian'
 import { Popover, PopoverContent, PopoverTrigger } from '@bonyad/ui/popover'
 import {
   Select,
@@ -26,9 +27,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@bonyad/ui/select'
-import { IconCheck, IconCirclePlus, IconSearch } from '@tabler/icons-react'
-import { cn } from 'tailwind-variants'
+import { Separator } from '@bonyad/ui/separator'
+import {
+  IconCheck,
+  IconCirclePlus,
+  IconSearch,
+  IconX,
+} from '@tabler/icons-react'
+import { cn, tv } from 'tailwind-variants'
 
+import { type RavandStrings, useRavandStrings } from '../../../app'
 import {
   type FilterDef,
   formatDateRange,
@@ -38,63 +46,59 @@ import {
 /** How long typing must pause before a text or number filter updates the URL. */
 export const FILTER_DEBOUNCE_MS = 300
 
+/** A button-like filter trigger: dashed while empty, tinted with the brand colour once set. */
+export const filterTrigger = tv({
+  base: 'font-normal',
+  variants: {
+    active: {
+      false: 'border-dashed',
+      true: 'border-primary/40 bg-primary/5 text-foreground hover:bg-primary/10 dark:bg-primary/10',
+    },
+  },
+  defaultVariants: { active: false },
+})
+
 export interface FilterControlProps {
   filter: FilterDef
   value: unknown
   onValueChange: (value: unknown) => void
+  /** The control's id, for a visible `<label htmlFor>`. */
+  id?: string
+  /** Stretch the control to its container (the mobile filter drawer). */
+  fullWidth?: boolean
 }
 
 /** The control for one filter, picked from its schema (see `tableSearch`). */
-export function FilterControl({
-  filter,
-  value,
-  onValueChange,
-}: FilterControlProps) {
-  switch (filter.kind) {
+export function FilterControl(props: FilterControlProps) {
+  switch (props.filter.kind) {
     case 'text':
-      return (
-        <TextFilter
-          filter={filter}
-          value={value}
-          onValueChange={onValueChange}
-        />
-      )
+      return <TextFilter {...props} />
     case 'number':
-      return (
-        <NumberFilter
-          filter={filter}
-          value={value}
-          onValueChange={onValueChange}
-        />
-      )
+      return <NumberFilter {...props} />
     case 'select':
     case 'boolean':
-      return (
-        <SelectFilter
-          filter={filter}
-          value={value}
-          onValueChange={onValueChange}
-        />
-      )
+      return <SelectFilter {...props} />
     case 'multiSelect':
-      return (
-        <MultiSelectFilter
-          filter={filter}
-          value={value}
-          onValueChange={onValueChange}
-        />
-      )
+      return <MultiSelectFilter {...props} />
     case 'dateRange':
-      return (
-        <DateRangePicker
-          aria-label={filter.label}
-          placeholder={filter.placeholder ?? filter.label}
-          className="w-auto"
-          value={parseDateRange(value as string | undefined) ?? null}
-          onValueChange={(range) => onValueChange(formatDateRange(range))}
-        />
-      )
+      return <DateRangeFilter {...props} />
   }
+}
+
+/** A select or boolean filter's options: value → label. */
+export function filterOptions(
+  filter: FilterDef,
+  t: RavandStrings,
+): Record<string, string> {
+  return filter.kind === 'boolean'
+    ? { true: t.yes, false: t.no }
+    : (filter.options ?? {})
+}
+
+/** The URL value for a select option: booleans go back to `true` / `false`. */
+export function optionValue(filter: FilterDef, option: string | null) {
+  if (option === null) return undefined
+  return filter.kind === 'boolean' ? option === 'true' : option
 }
 
 /** Local text that follows the URL value and reports it after a pause. */
@@ -114,69 +118,111 @@ function useDebouncedInput<T>(value: T, onValueChange: (value: T) => void) {
   return [draft, setDraft] as const
 }
 
-function TextFilter({ filter, value, onValueChange }: FilterControlProps) {
+function TextFilter({
+  filter,
+  value,
+  onValueChange,
+  fullWidth,
+  id,
+}: FilterControlProps) {
+  const t = useRavandStrings()
   const [draft, setDraft] = useDebouncedInput(
     (value as string | undefined) ?? '',
     onValueChange,
   )
   return (
-    <InputGroup className="w-full sm:w-64">
+    <InputGroup className={fullWidth ? 'w-full' : 'w-full sm:w-64'}>
       <InputGroupAddon>
         <IconSearch />
       </InputGroupAddon>
       <InputGroupInput
+        id={id}
         type="search"
         aria-label={filter.label}
         placeholder={filter.placeholder ?? filter.label}
+        className="[&::-webkit-search-cancel-button]:appearance-none"
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
       />
+      {draft !== '' && (
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton
+            size="icon-xs"
+            aria-label={t.clear}
+            onClick={() => {
+              // Clearing is a deliberate act: skip the debounce.
+              setDraft('')
+              onValueChange(undefined)
+            }}
+          >
+            <IconX />
+          </InputGroupButton>
+        </InputGroupAddon>
+      )}
     </InputGroup>
   )
 }
 
-function NumberFilter({ filter, value, onValueChange }: FilterControlProps) {
+function NumberFilter({
+  filter,
+  value,
+  onValueChange,
+  fullWidth,
+  id,
+}: FilterControlProps) {
   const [draft, setDraft] = useDebouncedInput(
     (value as number | undefined) ?? null,
     (next: number | null) => onValueChange(next ?? undefined),
   )
   return (
     <NumberInput
+      id={id}
       aria-label={filter.label}
       placeholder={filter.placeholder ?? filter.label}
-      className="w-32"
+      className={fullWidth ? 'w-full' : 'w-36'}
       value={draft}
       onValueChange={setDraft}
     />
   )
 }
 
-function SelectFilter({ filter, value, onValueChange }: FilterControlProps) {
-  const options =
-    filter.kind === 'boolean'
-      ? { true: 'بله', false: 'خیر' }
-      : (filter.options ?? {})
+function SelectFilter({
+  filter,
+  value,
+  onValueChange,
+  fullWidth,
+  id,
+}: FilterControlProps) {
+  const t = useRavandStrings()
+  const options = filterOptions(filter, t)
   const items = [
-    { value: null, label: `${filter.label}: همه` },
+    { value: null, label: t.filterAll(filter.label) },
     ...Object.entries(options).map(([key, label]) => ({ value: key, label })),
   ]
   const current = value === undefined || value === null ? null : String(value)
+  const active = current !== null
   return (
     <Select
       items={items}
       value={current}
-      onValueChange={(next) =>
-        onValueChange(
-          next === null
-            ? undefined
-            : filter.kind === 'boolean'
-              ? next === 'true'
-              : next,
-        )
-      }
+      onValueChange={(next) => onValueChange(optionValue(filter, next))}
     >
-      <SelectTrigger aria-label={filter.label} className="w-auto min-w-36">
-        <SelectValue />
+      <SelectTrigger
+        id={id}
+        aria-label={filter.label}
+        data-active={active ? '' : undefined}
+        className={cn(
+          filterTrigger({ active }),
+          fullWidth ? 'w-full' : 'w-auto min-w-36',
+        )}
+      >
+        <SelectValue>
+          {(selected: string | null) =>
+            selected === null
+              ? t.filterAll(filter.label)
+              : t.filterValue(filter.label, options[selected] ?? selected)
+          }
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {items.map((item) => (
@@ -189,14 +235,21 @@ function SelectFilter({ filter, value, onValueChange }: FilterControlProps) {
   )
 }
 
-/** shadcn's faceted filter: a Popover with a searchable Command list of checkable options. */
+/**
+ * shadcn's faceted filter: a Popover with a searchable Command list of checkable options. The
+ * trigger shows the picked options (or their count past two).
+ */
 function MultiSelectFilter({
   filter,
   value,
   onValueChange,
+  fullWidth,
+  id,
 }: FilterControlProps) {
+  const t = useRavandStrings()
   const selected = new Set(Array.isArray(value) ? value.map(String) : [])
   const options = filter.options ?? {}
+  const active = selected.size > 0
   const toggle = (key: string) => {
     const next = new Set(selected)
     if (next.has(key)) next.delete(key)
@@ -208,21 +261,41 @@ function MultiSelectFilter({
       <PopoverTrigger
         render={
           <Button
+            id={id}
             variant="outline"
-            className="border-dashed"
+            data-active={active ? '' : undefined}
+            className={cn(
+              filterTrigger({ active }),
+              fullWidth && 'w-full justify-start',
+            )}
             aria-label={filter.label}
           />
         }
       >
         <IconCirclePlus data-icon="inline-start" />
         {filter.label}
-        {selected.size > 0 && (
-          <Badge
-            variant="secondary"
-            className="ms-1 rounded-sm px-1 font-normal"
-          >
-            {toPersianDigits(selected.size)}
-          </Badge>
+        {active && (
+          <>
+            <Separator orientation="vertical" className="mx-1 h-4" />
+            {selected.size > 2 ? (
+              <Badge
+                variant="secondary"
+                className="rounded-sm px-1.5 font-normal"
+              >
+                {t.formatNumber(selected.size)}
+              </Badge>
+            ) : (
+              [...selected].map((key) => (
+                <Badge
+                  key={key}
+                  variant="secondary"
+                  className="rounded-sm px-1.5 font-normal"
+                >
+                  {options[key] ?? key}
+                </Badge>
+              ))
+            )}
+          </>
         )}
       </PopoverTrigger>
       <PopoverContent
@@ -233,7 +306,7 @@ function MultiSelectFilter({
         <Command>
           <CommandInput placeholder={filter.label} />
           <CommandList>
-            <CommandEmpty>موردی پیدا نشد</CommandEmpty>
+            <CommandEmpty>{t.noMatches}</CommandEmpty>
             <CommandGroup>
               {Object.entries(options).map(([key, label]) => {
                 const isSelected = selected.has(key)
@@ -259,9 +332,49 @@ function MultiSelectFilter({
                 )
               })}
             </CommandGroup>
+            {active && (
+              <>
+                <CommandSeparator />
+                <CommandGroup>
+                  <CommandItem
+                    onSelect={() => onValueChange([])}
+                    className="justify-center text-center"
+                  >
+                    {t.clear}
+                  </CommandItem>
+                </CommandGroup>
+              </>
+            )}
           </CommandList>
         </Command>
       </PopoverContent>
     </Popover>
+  )
+}
+
+function DateRangeFilter({
+  filter,
+  value,
+  onValueChange,
+  fullWidth,
+  id,
+}: FilterControlProps) {
+  const t = useRavandStrings()
+  const range = parseDateRange(value as string | undefined) ?? null
+  return (
+    <DateRangePicker
+      id={id}
+      aria-label={filter.label}
+      placeholder={filter.placeholder ?? filter.label}
+      clearable
+      clearLabel={t.clear}
+      rangeSeparator={t.dateRangeSeparator}
+      className={cn(
+        filterTrigger({ active: range !== null }),
+        fullWidth ? 'w-full' : 'w-auto',
+      )}
+      value={range}
+      onValueChange={(next) => onValueChange(formatDateRange(next))}
+    />
   )
 }

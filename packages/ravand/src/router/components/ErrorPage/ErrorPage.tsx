@@ -12,7 +12,7 @@ import {
 import { IconAlertTriangle, IconLock } from '@tabler/icons-react'
 import { useRouter } from '@tanstack/react-router'
 
-import { useErrors } from '../../../app'
+import { useErrors, useRavandStrings } from '../../../app'
 import { AccessDeniedError } from '../../guard/guard'
 
 /**
@@ -25,6 +25,7 @@ import { AccessDeniedError } from '../../guard/guard'
 export function ErrorPage({ error, reset }: ErrorComponentProps) {
   const router = useRouter()
   const errors = useErrors()
+  const t = useRavandStrings()
 
   if (error instanceof AccessDeniedError) {
     return (
@@ -34,12 +35,9 @@ export function ErrorPage({ error, reset }: ErrorComponentProps) {
             <IconLock />
           </EmptyMedia>
           <EmptyTitle>
-            <h1>دسترسی ندارید</h1>
+            <h1>{t.accessDeniedTitle}</h1>
           </EmptyTitle>
-          <EmptyDescription>
-            برای دیدن این صفحه دسترسی لازم را ندارید. اگر فکر می‌کنید اشتباه است،
-            با مدیر پنل تماس بگیرید.
-          </EmptyDescription>
+          <EmptyDescription>{t.accessDeniedDescription}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     )
@@ -52,7 +50,7 @@ export function ErrorPage({ error, reset }: ErrorComponentProps) {
           <IconAlertTriangle />
         </EmptyMedia>
         <EmptyTitle>
-          <h1>مشکلی پیش آمد</h1>
+          <h1>{t.errorTitle}</h1>
         </EmptyTitle>
         <EmptyDescription>{errors.toMessage(error)}</EmptyDescription>
       </EmptyHeader>
@@ -64,7 +62,7 @@ export function ErrorPage({ error, reset }: ErrorComponentProps) {
             void router.invalidate()
           }}
         >
-          تلاش دوباره
+          {t.retry}
         </Button>
       </EmptyContent>
     </Empty>

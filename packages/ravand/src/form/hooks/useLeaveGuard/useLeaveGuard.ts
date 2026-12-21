@@ -1,6 +1,7 @@
 import { type AnyFormApi, useStore } from '@tanstack/react-form'
 import { useBlocker } from '@tanstack/react-router'
 
+import { type RavandStrings, useRavandStrings } from '../../../app'
 import { showConfirm } from '../../../dialog'
 
 /**
@@ -13,24 +14,25 @@ import { showConfirm } from '../../../dialog'
  * useLeaveGuard(form)
  */
 export function useLeaveGuard(form: AnyFormApi) {
+  const t = useRavandStrings()
   const isDirty = useStore(
     form.store,
     (s) => s.isDirty && !s.isSubmitting && !s.isSubmitSuccessful,
   )
   useBlocker({
-    shouldBlockFn: confirmLeave,
+    shouldBlockFn: () => confirmLeave(t),
     disabled: !isDirty,
     enableBeforeUnload: isDirty,
   })
 }
 
 /** Resolves `true` (block) unless the user confirms leaving. */
-async function confirmLeave() {
+async function confirmLeave(t: RavandStrings) {
   const leave = await showConfirm({
-    title: 'تغییرات ذخیره نشده‌اند',
-    description: 'اگر از این صفحه خارج شوید، تغییرات از بین می‌روند.',
-    confirmLabel: 'خروج',
-    cancelLabel: 'ماندن',
+    title: t.leaveTitle,
+    description: t.leaveDescription,
+    confirmLabel: t.leaveConfirm,
+    cancelLabel: t.leaveCancel,
     confirmVariant: 'destructive',
   })
   return !leave

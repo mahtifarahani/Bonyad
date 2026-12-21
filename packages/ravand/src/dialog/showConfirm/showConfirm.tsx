@@ -11,6 +11,7 @@ import {
 } from '@bonyad/ui/alert-dialog'
 import { Button } from '@bonyad/ui/button'
 
+import { useRavandStrings } from '../../app'
 import {
   createModal,
   modalDialogProps,
@@ -21,9 +22,9 @@ import {
 export interface ShowConfirmOptions {
   title: ReactNode
   description?: ReactNode
-  /** @default «تأیید» */
+  /** @default «تأیید» / "Confirm" */
   confirmLabel?: string
-  /** @default «انصراف» */
+  /** @default «انصراف» / "Cancel" */
   cancelLabel?: string
   /** `destructive` for deletes and discards. @default 'default' */
   confirmVariant?: 'default' | 'destructive'
@@ -33,10 +34,11 @@ const ConfirmDialog = createModal(
   ({
     title,
     description,
-    confirmLabel = 'تأیید',
-    cancelLabel = 'انصراف',
+    confirmLabel,
+    cancelLabel,
     confirmVariant = 'default',
   }: ShowConfirmOptions) => {
+    const t = useRavandStrings()
     const modal = useModal()
     const answer = (value: boolean) => {
       modal.resolve(value)
@@ -57,9 +59,9 @@ const ConfirmDialog = createModal(
             )}
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{cancelLabel}</AlertDialogCancel>
+            <AlertDialogCancel>{cancelLabel ?? t.cancel}</AlertDialogCancel>
             <Button variant={confirmVariant} onClick={() => answer(true)}>
-              {confirmLabel}
+              {confirmLabel ?? t.confirm}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

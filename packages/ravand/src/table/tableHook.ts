@@ -61,6 +61,7 @@ export const ravandTableOptions = {
   },
 }
 
+// `#__PURE__`: an app that imports only `tableSearch`, a cell or `DataTable` leaves the hook out.
 /**
  * TanStack Table v9's `createTableHook` with Ravand's features, defaults and components:
  * `table.DataTable`, `table.DataTableToolbar`, `table.DataTablePagination`,
@@ -81,4 +82,4 @@ export const {
   useTableContext,
   useHeaderContext,
   useCellContext,
-} = createTableHook(ravandTableOptions)
+} = /*#__PURE__*/ createTableHook(ravandTableOptions)

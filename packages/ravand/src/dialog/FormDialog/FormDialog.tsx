@@ -22,13 +22,14 @@ import {
 import { useIsMobile } from '@bonyad/ui/hooks/use-mobile'
 import { cn } from 'tailwind-variants'
 
+import { useRavandStrings } from '../../app'
 import { modalDialogProps, useModal } from '../modal/modal'
 import { FormActionsTarget } from './formActionsTarget'
 
 export interface FormDialogProps {
   title: ReactNode
   description?: ReactNode
-  /** The form. Its `FormActions` render in the footer, after «انصراف». */
+  /** The form. Its `FormActions` render in the footer, after «انصراف» ("Cancel"). */
   children: ReactNode
   /** Classes for the desktop dialog, e.g. a width: `sm:max-w-2xl` (default `sm:max-w-lg`). */
   className?: string
@@ -36,9 +37,11 @@ export interface FormDialogProps {
 
 /**
  * The frame around a form in a modal (shadcn's responsive dialog): a `Dialog` on desktop and a
- * `Drawer` on mobile, with a title, the form, and a footer holding «انصراف» and the form's
- * `FormActions`. Use it inside `createModal(...)` and open it with `showModal`; every opening
- * starts with a fresh form.
+ * `Drawer` on mobile, with a title, the form, and a footer holding «انصراف» ("Cancel") and the
+ * form's `FormActions`. The footer's order is the same on both: «انصراف» first, then the form's
+ * actions, so keyboard and screen-reader order never changes; stacked on a narrow screen, the
+ * form's main action sits on top in both. Use it inside `createModal(...)` and open it with
+ * `showModal`; every opening starts with a fresh form.
  *
  * @example
  * export const CreateOrderDialog = createModal(() => {
@@ -57,6 +60,7 @@ export function FormDialog({
   children,
   className,
 }: FormDialogProps) {
+  const t = useRavandStrings()
   const modal = useModal()
   const isMobile = useIsMobile()
   const [footer, setFooter] = useState<HTMLElement | null>(null)
@@ -74,11 +78,12 @@ export function FormDialog({
             )}
           </DrawerHeader>
           <div className="min-h-0 overflow-y-auto px-4">{body}</div>
-          <DrawerFooter>
-            {footerSlot}
+          {/* Same order as the dialog: cancel, then the actions (stacked, the actions on top). */}
+          <DrawerFooter className="flex-col-reverse">
             <DrawerClose render={<Button type="button" variant="outline" />}>
-              انصراف
+              {t.cancel}
             </DrawerClose>
+            {footerSlot}
           </DrawerFooter>
         </DrawerContent>
       </Drawer>
@@ -100,7 +105,7 @@ export function FormDialog({
         <div className="-mx-1 min-h-0 overflow-y-auto px-1">{body}</div>
         <DialogFooter>
           <DialogClose render={<Button type="button" variant="outline" />}>
-            انصراف
+            {t.cancel}
           </DialogClose>
           {footerSlot}
         </DialogFooter>

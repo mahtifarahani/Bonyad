@@ -6,6 +6,7 @@ import {
   Select as UiSelect,
 } from '@bonyad/ui/select'
 
+import { useRavandStrings } from '../../../app'
 import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import { FieldFrame, type FieldOptions } from '../FieldFrame'
 
@@ -30,9 +31,10 @@ export function Select({
   description,
   required,
   options,
-  placeholder = 'انتخاب کنید',
+  placeholder,
   disabled,
 }: SelectProps) {
+  const t = useRavandStrings()
   const field = useFieldProps<string | undefined>({ label, required })
   return (
     <FieldFrame field={field} description={description}>
@@ -51,7 +53,7 @@ export function Select({
           className="w-full"
           aria-invalid={field.invalid || undefined}
         >
-          <SelectValue placeholder={placeholder} />
+          <SelectValue placeholder={placeholder ?? t.selectPlaceholder} />
         </SelectTrigger>
         <SelectContent>
           {Object.entries(options).map(([value, text]) => (

@@ -597,26 +597,25 @@ export const orderColumns = col.columns([
 
 #### What the components render (all from ui / shadcn parts)
 
-- **`DataTable`**: renders shadcn's `Table`.
-  - While loading, it shows `Skeleton` rows.
+- **`DataTable`**: renders shadcn's `Table` on desktop and responsive cards below `md` (`layout="auto"` default; `'table'` or `'cards'` to override).
+  - While loading, it shows `Skeleton` rows (or skeleton cards in card mode).
   - On error, it shows an `Empty` with a retry button.
   - When the filters hide every row, it shows an `Empty` with "clear filters".
   - During `keepPreviousData` refreshes, it shows a `Spinner`.
-  - The actions column sticks to the inline end.
+  - The actions column sticks to the inline end in table mode.
+  - In card mode, `columnDef.meta.card` (`'title' | 'subtitle' | 'badge' | 'field' | 'hidden'`) maps columns into card slots (with zero-config defaults), `renderCard` overrides one card's interior, and a compact header provides select-all and a sort `Select`.
 - **`DataTableToolbar`**: the filter bar, built from the schema's `meta`.
 
-  | Filter type   | Control                                                 |
-  | ------------- | ------------------------------------------------------- |
-  | string        | `InputGroup` search, debounced                          |
-  | enum          | `Select`                                                |
-  | enum array    | faceted filter (`Popover` + `Command`), shadcn's recipe |
-  | boolean       | `Select` (yes / no)                                     |
-  | number        | `NumberInput`                                           |
-  | `dateRange()` | `DateRangePicker`                                       |
+  | Filter type   | Control                                                                  |
+  | ------------- | ------------------------------------------------------------------------ |
+  | string        | `InputGroup` search with instant clear, debounced                        |
+  | enum          | `Select` (shows `label: value` when set)                                 |
+  | enum array    | faceted filter (`Popover` + `Command`) with value badges and clear       |
+  | boolean       | `Select` (yes / no)                                                      |
+  | number        | `NumberInput`                                                            |
+  | `dateRange()` | responsive clearable `DateRangePicker` (1 month on mobile, 2 on desktop) |
 
-  The bar also has "clear filters" and `DataTableViewOptions` for column visibility. If you pass
-  children, they replace the generated bar, and `bind('status')` returns `{ value, onValueChange }`
-  for any ui input.
+  Active filters appear below as removable chips with "clear filters". On mobile, the primary search stays inline and secondary filters move into a bottom `Drawer` with touch-friendly toggles/checkboxes, active count badge, and live result count. `DataTableViewOptions` handles column visibility (icon-only on mobile). If you pass children, they replace the generated bar, and `bind('status')` returns `{ value, onValueChange }` for any ui input.
 
 - **`DataTableColumnHeader`**: a sort menu, shown only for fields in the schema's `sort` list.
 - **`DataTablePagination`**: the data-table recipe's pager. Offset lists get «صفحهٔ ۲ از ۷» with

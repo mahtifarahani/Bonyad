@@ -12,6 +12,7 @@ import {
   useComboboxAnchor,
 } from '@bonyad/ui/combobox'
 
+import { useRavandStrings } from '../../../app'
 import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import { FieldFrame, type FieldOptions } from '../FieldFrame'
 
@@ -39,9 +40,10 @@ export function Combobox({
   required,
   options,
   multiple = false,
-  placeholder = 'انتخاب کنید',
+  placeholder,
   disabled,
 }: ComboboxProps) {
+  const t = useRavandStrings()
   const field = useFieldProps<string | string[] | undefined>({
     label,
     required,
@@ -50,7 +52,7 @@ export function Combobox({
   const invalid = field.invalid || undefined
   const list = (
     <ComboboxContent anchor={multiple ? anchor : undefined}>
-      <ComboboxEmpty>موردی پیدا نشد</ComboboxEmpty>
+      <ComboboxEmpty>{t.noMatches}</ComboboxEmpty>
       <ComboboxList>
         {(value: string) => (
           <ComboboxItem key={value} value={value}>
@@ -90,7 +92,11 @@ export function Combobox({
             </ComboboxValue>
             <ComboboxChipsInput
               id={field.id}
-              placeholder={selected.length ? undefined : placeholder}
+              placeholder={
+                selected.length
+                  ? undefined
+                  : (placeholder ?? t.selectPlaceholder)
+              }
               aria-invalid={invalid}
             />
           </ComboboxChips>
@@ -111,7 +117,7 @@ export function Combobox({
       >
         <ComboboxInput
           id={field.id}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t.selectPlaceholder}
           aria-invalid={invalid}
         />
         {list}

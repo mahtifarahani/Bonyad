@@ -1,12 +1,6 @@
-import { Button } from '@bonyad/ui/button'
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@bonyad/ui/empty'
+import type { ReactNode } from 'react'
+
+import { useIsMobile } from '@bonyad/ui/hooks/use-mobile'
 import { Skeleton } from '@bonyad/ui/skeleton'
 import { Spinner } from '@bonyad/ui/spinner'
 import {
@@ -17,16 +11,14 @@ import {
   TableHeader,
   TableRow,
 } from '@bonyad/ui/table'
-import {
-  IconAlertTriangle,
-  IconFilterOff,
-  IconInbox,
-} from '@tabler/icons-react'
+import type { Row } from '@tanstack/react-table'
 import { cn } from 'tailwind-variants'
 
-import { useErrors } from '../../../app'
+import { useRavandStrings } from '../../../app'
 import { getTableSearch } from '../../search/useTableSearch/useTableSearch'
-import { useTableContext } from '../../tableContexts'
+import { type RavandTableFeatures, useTableContext } from '../../tableContexts'
+import { DataTableCards } from './DataTableCards'
+import { DataTableMessage } from './DataTableMessage'
 
 /** The part of a TanStack Query result `DataTable` reads. */
 export interface DataTableQuery {
@@ -37,11 +29,34 @@ export interface DataTableQuery {
   refetch: () => unknown
 }
 
+/**
+ * How `DataTable` renders its rows:
+ * - `'auto'` (default): cards below `md` (`useIsMobile`), table on desktop.
+ * - `'table'`: always a table (scrolls horizontally on narrow screens).
+ * - `'cards'`: always cards, even on desktop.
+ *
+ * @example
+ * <table.DataTable query={orders} layout="table" />
+ */
+export type DataTableLayout = 'auto' | 'table' | 'cards'
+
 export interface DataTableProps {
   /** The list's query: drives the loading, error and refreshing states. */
   query?: DataTableQuery
-  /** Shown when the list is empty and no filter is set. @default «موردی وجود ندارد» */
+  /** Shown when the list is empty and no filter is set. @default «موردی وجود ندارد» / "Nothing here yet" */
   emptyTitle?: string
+  /**
+   * Responsive layout mode: `'auto'` switches to cards below `md`, `'table'` stays a table,
+   * `'cards'` always renders cards.
+   * @default 'auto'
+   */
+  layout?: DataTableLayout
+  /**
+   * Custom content for one card when in card layout. Ravand still renders the list item, card
+   * shell and selected styling around it.
+   */
+  // oxlint-disable-next-line typescript/no-explicit-any -- DataTable is registered without a row generic
+  renderCard?: (row: Row<RavandTableFeatures, any>) => ReactNode
   className?: string
 }
 
@@ -49,29 +64,32 @@ export interface DataTableProps {
  * `useAppTable` attaches `AppCell` / `AppHeader` to the table it puts in context; they provide
  * the cell/header context the registered cell and header components (`cell.MoneyCell`) read.
  */
-type Rendered = { FlexRender: () => React.ReactNode }
+type Rendered = { FlexRender: () => ReactNode }
 type AppParts = {
   AppCell: (props: {
     cell: unknown
-    children: (cell: Rendered) => React.ReactNode
-  }) => React.ReactNode
+    children: (cell: Rendered) => ReactNode
+  }) => ReactNode
   AppHeader: (props: {
     header: unknown
-    children: (header: Rendered) => React.ReactNode
-  }) => React.ReactNode
+    children: (header: Rendered) => ReactNode
+  }) => ReactNode
 }
 
 /** The column that holds row actions stays visible at the inline end while scrolling. */
 const ACTIONS_COLUMN = 'actions'
-// Opaque so scrolled cells pass under it; follows the row's hover and selected colours.
-const stickyClass =
-  'sticky end-0 bg-background shadow-[inset_1px_0_0_var(--border)] [tr:hover>&]:bg-[color-mix(in_oklch,var(--muted)_50%,var(--background))] [tr[data-state=selected]>&]:bg-muted'
+// Opaque so scrolled cells pass under it; matches the card surface, row hover (40% muted) and
+// selection (6% primary), with the inner divider flipped for RTL.
+const stickyCellClass =
+  'sticky end-0 bg-card shadow-[inset_1px_0_0_var(--border)] rtl:shadow-[inset_-1px_0_0_var(--border)] [tr:hover>&]:bg-[color-mix(in_oklch,var(--muted)_40%,var(--card))] [tr[data-state=selected]>&]:bg-[color-mix(in_oklch,var(--primary)_6%,var(--card))]'
+const stickyHeadClass =
+  'sticky end-0 bg-[color-mix(in_oklch,var(--muted)_50%,var(--card))] shadow-[inset_1px_0_0_var(--border)] rtl:shadow-[inset_-1px_0_0_var(--border)]'
 
 /**
- * The table itself (shadcn `Table`), with every state a list needs:
- * skeleton rows while the first page loads, an error with retry, an empty state (with «clear
- * filters» when filters hide every row), and a spinner while `keepPreviousData` refreshes.
- * A column with id `actions` sticks to the inline end.
+ * The table itself (shadcn `Table` on desktop, responsive cards on mobile by default), with
+ * every state a list needs: skeleton rows/cards while the first page loads, an error with retry,
+ * an empty state (with «clear filters» when filters hide every row), and a spinner while
+ * `keepPreviousData` refreshes. A column with id `actions` sticks to the inline end in table mode.
  *
  * @example
  * <table.AppTable>
@@ -82,18 +100,33 @@ const stickyClass =
  */
 export function DataTable({
   query,
-  emptyTitle = 'موردی وجود ندارد',
+  emptyTitle,
+  layout = 'auto',
+  renderCard,
   className,
 }: DataTableProps) {
+  const isMobile = useIsMobile()
+  const t = useRavandStrings()
   const table = useTableContext()
   const app = table as unknown as AppParts
-  const errors = useErrors()
   const search = getTableSearch(table)
+
+  if (layout === 'cards' || (layout === 'auto' && isMobile)) {
+    return (
+      <DataTableCards
+        query={query}
+        emptyTitle={emptyTitle}
+        renderCard={renderCard}
+        className={className}
+      />
+    )
+  }
+
   const columns = table.getVisibleLeafColumns()
   const rows = table.getRowModel().rows
   const refreshing = query && query.isFetching && !query.isPending
 
-  const message = (content: React.ReactNode) => (
+  const message = (content: ReactNode) => (
     <TableRow className="hover:bg-transparent">
       <TableCell colSpan={columns.length} className="p-0">
         {content}
@@ -101,7 +134,7 @@ export function DataTable({
     </TableRow>
   )
 
-  let body: React.ReactNode
+  let body: ReactNode
   if (query?.isPending) {
     body = Array.from(
       { length: Math.min(table.state.pagination.pageSize, 8) },
@@ -117,50 +150,15 @@ export function DataTable({
     )
   } else if (query?.isError) {
     body = message(
-      <Empty className="py-10">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <IconAlertTriangle />
-          </EmptyMedia>
-          <EmptyTitle>بارگذاری فهرست ناموفق بود</EmptyTitle>
-          <EmptyDescription>{errors.toMessage(query.error)}</EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <Button variant="outline" onClick={() => void query.refetch()}>
-            تلاش دوباره
-          </Button>
-        </EmptyContent>
-      </Empty>,
+      <DataTableMessage error={query.error} onRetry={() => query.refetch()} />,
     )
   } else if (rows.length === 0) {
     body = message(
-      search?.hasFilters ? (
-        <Empty className="py-10">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <IconFilterOff />
-            </EmptyMedia>
-            <EmptyTitle>نتیجه‌ای پیدا نشد</EmptyTitle>
-            <EmptyDescription>
-              با فیلترهای فعلی ردیفی وجود ندارد.
-            </EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
-            <Button variant="outline" onClick={search.clearFilters}>
-              پاک کردن فیلترها
-            </Button>
-          </EmptyContent>
-        </Empty>
-      ) : (
-        <Empty className="py-10">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <IconInbox />
-            </EmptyMedia>
-            <EmptyTitle>{emptyTitle}</EmptyTitle>
-          </EmptyHeader>
-        </Empty>
-      ),
+      <DataTableMessage
+        hasFilters={search?.hasFilters}
+        onClearFilters={search?.clearFilters}
+        emptyTitle={emptyTitle}
+      />,
     )
   } else {
     body = rows.map((row) => (
@@ -171,7 +169,7 @@ export function DataTable({
         {row.getVisibleCells().map((cell) => (
           <TableCell
             key={cell.id}
-            className={cn(cell.column.id === ACTIONS_COLUMN && stickyClass)}
+            className={cn(cell.column.id === ACTIONS_COLUMN && stickyCellClass)}
           >
             <app.AppCell cell={cell}>{(c) => <c.FlexRender />}</app.AppCell>
           </TableCell>
@@ -183,12 +181,16 @@ export function DataTable({
   return (
     <div
       data-slot="data-table"
+      data-layout="table"
       aria-busy={query?.isFetching || undefined}
-      className={cn('relative overflow-hidden rounded-md border', className)}
+      className={cn(
+        'relative overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border',
+        className,
+      )}
     >
       {refreshing && (
-        <div className="absolute end-2 top-2 z-10">
-          <Spinner aria-label="در حال به‌روزرسانی فهرست" />
+        <div className="absolute end-3 top-3 z-10">
+          <Spinner aria-label={t.listRefreshing} />
         </div>
       )}
       <Table>
@@ -200,7 +202,7 @@ export function DataTable({
                   key={header.id}
                   colSpan={header.colSpan}
                   className={cn(
-                    header.column.id === ACTIONS_COLUMN && stickyClass,
+                    header.column.id === ACTIONS_COLUMN && stickyHeadClass,
                   )}
                 >
                   {header.isPlaceholder ? null : (

@@ -14,6 +14,7 @@ import {
   IconEyeOff,
 } from '@tabler/icons-react'
 
+import { useRavandStrings } from '../../../app'
 import { getTableSearch } from '../../search/useTableSearch/useTableSearch'
 import { useHeaderContext } from '../../tableContexts'
 
@@ -30,6 +31,7 @@ import { useHeaderContext } from '../../tableContexts'
  */
 export function DataTableColumnHeader({ title }: { title: ReactNode }) {
   const header = useHeaderContext()
+  const t = useRavandStrings()
   const { column } = header
   const search = getTableSearch(header.getContext().table)
   const canSort = search ? search.sort.includes(column.id) : column.getCanSort()
@@ -52,7 +54,7 @@ export function DataTableColumnHeader({ title }: { title: ReactNode }) {
             className="-ms-2 h-8 data-popup-open:bg-accent"
             aria-label={
               typeof title === 'string'
-                ? `${title}، ${sorted === 'asc' ? 'مرتب صعودی' : sorted === 'desc' ? 'مرتب نزولی' : 'مرتب‌سازی'}`
+                ? t.sortButtonLabel(title, sorted)
                 : undefined
             }
           />
@@ -67,16 +69,16 @@ export function DataTableColumnHeader({ title }: { title: ReactNode }) {
       <DropdownMenuContent align="start">
         <DropdownMenuItem onClick={() => column.toggleSorting(false)}>
           <IconArrowUp />
-          صعودی
+          {t.sortAscending}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => column.toggleSorting(true)}>
           <IconArrowDown />
-          نزولی
+          {t.sortDescending}
         </DropdownMenuItem>
         {column.getCanHide() && (
           <DropdownMenuItem onClick={() => column.toggleVisibility(false)}>
             <IconEyeOff />
-            پنهان کردن ستون
+            {t.hideColumn}
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>

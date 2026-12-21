@@ -8,46 +8,48 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@bonyad/ui/dropdown-menu'
+import { useIsMobile } from '@bonyad/ui/hooks/use-mobile'
 import { IconAdjustmentsHorizontal } from '@tabler/icons-react'
 
+import { useRavandStrings } from '../../../app'
+import { columnLabel } from '../../columns/columnLabel'
 import { useTableContext } from '../../tableContexts'
 
-/** A column's name in the menu: `meta.label`, else a string header, else its id. */
-function columnName(column: {
-  id: string
-  columnDef: { header?: unknown; meta?: unknown }
-}) {
-  const label = (column.columnDef.meta as { label?: string } | undefined)?.label
-  return (
-    label ??
-    (typeof column.columnDef.header === 'string'
-      ? column.columnDef.header
-      : column.id)
-  )
-}
-
 /**
- * The «ستون‌ها» menu (shadcn data-table recipe): show or hide each column that can hide.
- * `DataTableToolbar` includes it; use it on its own in a custom bar.
+ * The «ستون‌ها» ("Columns") menu (shadcn data-table recipe): show or hide each column that can hide.
+ * On mobile the button shrinks to its icon. `DataTableToolbar` includes it; use it on its own in a
+ * custom bar.
  *
  * @example
  * <table.DataTableViewOptions />
  */
 export function DataTableViewOptions() {
   const table = useTableContext()
+  const t = useRavandStrings()
+  const isMobile = useIsMobile()
   const columns = table
     .getAllLeafColumns()
     .filter((column) => column.getCanHide())
   if (columns.length === 0) return null
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>
-        <IconAdjustmentsHorizontal data-icon="inline-start" />
-        ستون‌ها
-      </DropdownMenuTrigger>
+      {isMobile ? (
+        <DropdownMenuTrigger
+          render={
+            <Button variant="outline" size="icon" aria-label={t.columns} />
+          }
+        >
+          <IconAdjustmentsHorizontal />
+        </DropdownMenuTrigger>
+      ) : (
+        <DropdownMenuTrigger render={<Button variant="outline" />}>
+          <IconAdjustmentsHorizontal data-icon="inline-start" />
+          {t.columns}
+        </DropdownMenuTrigger>
+      )}
       <DropdownMenuContent align="end" className="w-44">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>نمایش ستون‌ها</DropdownMenuLabel>
+          <DropdownMenuLabel>{t.toggleColumns}</DropdownMenuLabel>
           <DropdownMenuSeparator />
           {columns.map((column) => (
             <DropdownMenuCheckboxItem
@@ -55,7 +57,7 @@ export function DataTableViewOptions() {
               checked={column.getIsVisible()}
               onCheckedChange={(checked) => column.toggleVisibility(checked)}
             >
-              {columnName(column)}
+              {columnLabel(column)}
             </DropdownMenuCheckboxItem>
           ))}
         </DropdownMenuGroup>

@@ -1,7 +1,8 @@
-import type { ColumnDef, RowData } from '@tanstack/react-table'
+import type { ColumnDef, Row, RowData, Table } from '@tanstack/react-table'
 
 import { Checkbox } from '@bonyad/ui/checkbox'
 
+import { useRavandStrings } from '../../../app'
 import type { RavandTableFeatures } from '../../tableContexts'
 
 /**
@@ -21,25 +22,43 @@ export function selectColumn<TData extends RowData>(): ColumnDef<
     id: 'select',
     enableSorting: false,
     enableHiding: false,
-    header: ({ table }) => (
-      <Checkbox
-        aria-label="انتخاب همهٔ ردیف‌های این صفحه"
-        checked={table.getIsAllPageRowsSelected()}
-        indeterminate={
-          !table.getIsAllPageRowsSelected() && table.getIsSomePageRowsSelected()
-        }
-        onCheckedChange={(checked) =>
-          table.toggleAllPageRowsSelected(checked === true)
-        }
-      />
-    ),
-    cell: ({ row }) => (
-      <Checkbox
-        aria-label="انتخاب ردیف"
-        checked={row.getIsSelected()}
-        disabled={!row.getCanSelect()}
-        onCheckedChange={(checked) => row.toggleSelected(checked === true)}
-      />
-    ),
+    header: ({ table }) => <SelectAllCheckbox<TData> table={table} />,
+    cell: ({ row }) => <SelectRowCheckbox<TData> row={row} />,
   }
+}
+
+function SelectAllCheckbox<TData extends RowData>({
+  table,
+}: {
+  table: Table<RavandTableFeatures, TData>
+}) {
+  const t = useRavandStrings()
+  return (
+    <Checkbox
+      aria-label={t.selectAllRows}
+      checked={table.getIsAllPageRowsSelected()}
+      indeterminate={
+        !table.getIsAllPageRowsSelected() && table.getIsSomePageRowsSelected()
+      }
+      onCheckedChange={(checked) =>
+        table.toggleAllPageRowsSelected(checked === true)
+      }
+    />
+  )
+}
+
+function SelectRowCheckbox<TData extends RowData>({
+  row,
+}: {
+  row: Row<RavandTableFeatures, TData>
+}) {
+  const t = useRavandStrings()
+  return (
+    <Checkbox
+      aria-label={t.selectRow}
+      checked={row.getIsSelected()}
+      disabled={!row.getCanSelect()}
+      onCheckedChange={(checked) => row.toggleSelected(checked === true)}
+    />
+  )
 }

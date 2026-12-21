@@ -19,10 +19,12 @@ export const logColumns = col.columns([
         variants={{ info: 'outline', warn: 'secondary', error: 'destructive' }}
       />
     ),
+    meta: { card: 'badge' },
   }),
   col.accessor('message', {
     header: 'پیام',
     cell: ({ cell }) => <cell.TextCell />,
+    meta: { card: 'title' },
   }),
   col.accessor('createdAt', {
     header: 'زمان',

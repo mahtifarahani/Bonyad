@@ -1,5 +1,6 @@
 // @bonyad/ravand/form — TanStack Form with every @bonyad/ui input bound.
-// Fields are used as `field.Input` inside `form.AppField`, never imported one by one.
+// Fields are used as `field.Input` inside `form.AppField`. The fields are also exported one by one
+// (`InputField`, …) only for apps that register a smaller set with their own `createFormHook`.
 export { Form, type FormProps } from './components/Form/Form'
 export {
   FormActions,
@@ -7,25 +8,67 @@ export {
 } from './components/FormActions/FormActions'
 // Defined in `dialog` (frames provide it); re-exported here next to FormActions.
 export { FormActionsTarget } from '../dialog'
-export type { SubmitButtonProps } from './components/SubmitButton/SubmitButton'
-export type { AsyncComboboxProps } from './fields/AsyncCombobox/AsyncCombobox'
-export type { CheckboxProps } from './fields/Checkbox/Checkbox'
-export type { ComboboxProps } from './fields/Combobox/Combobox'
-export type { DatePickerProps } from './fields/DatePicker/DatePicker'
-export type { DateRangePickerProps } from './fields/DateRangePicker/DateRangePicker'
+export {
+  SubmitButton,
+  type SubmitButtonProps,
+} from './components/SubmitButton/SubmitButton'
+export {
+  AsyncCombobox as AsyncComboboxField,
+  type AsyncComboboxProps,
+} from './fields/AsyncCombobox/AsyncCombobox'
+export {
+  Checkbox as CheckboxField,
+  type CheckboxProps,
+} from './fields/Checkbox/Checkbox'
+export {
+  Combobox as ComboboxField,
+  type ComboboxProps,
+} from './fields/Combobox/Combobox'
+export {
+  DatePicker as DatePickerField,
+  type DatePickerProps,
+} from './fields/DatePicker/DatePicker'
+export {
+  DateRangePicker as DateRangePickerField,
+  type DateRangePickerProps,
+} from './fields/DateRangePicker/DateRangePicker'
 export type { FieldOptions } from './fields/FieldFrame'
-export type { FileDropzoneProps } from './fields/FileDropzone/FileDropzone'
-export type { InputProps } from './fields/Input/Input'
-export type { InputOTPProps } from './fields/InputOTP/InputOTP'
-export type { MoneyInputProps } from './fields/MoneyInput/MoneyInput'
-export type { NativeSelectProps } from './fields/NativeSelect/NativeSelect'
-export type { NumberInputProps } from './fields/NumberInput/NumberInput'
-export type { PasswordInputProps } from './fields/PasswordInput/PasswordInput'
-export type { RadioGroupProps } from './fields/RadioGroup/RadioGroup'
-export type { SelectProps } from './fields/Select/Select'
-export type { SliderProps } from './fields/Slider/Slider'
-export type { SwitchProps } from './fields/Switch/Switch'
-export type { TextareaProps } from './fields/Textarea/Textarea'
+export {
+  FileDropzone as FileDropzoneField,
+  type FileDropzoneProps,
+} from './fields/FileDropzone/FileDropzone'
+export { Input as InputField, type InputProps } from './fields/Input/Input'
+export {
+  InputOTP as InputOTPField,
+  type InputOTPProps,
+} from './fields/InputOTP/InputOTP'
+export {
+  MoneyInput as MoneyInputField,
+  type MoneyInputProps,
+} from './fields/MoneyInput/MoneyInput'
+export {
+  NativeSelect as NativeSelectField,
+  type NativeSelectProps,
+} from './fields/NativeSelect/NativeSelect'
+export {
+  NumberInput as NumberInputField,
+  type NumberInputProps,
+} from './fields/NumberInput/NumberInput'
+export {
+  PasswordInput as PasswordInputField,
+  type PasswordInputProps,
+} from './fields/PasswordInput/PasswordInput'
+export {
+  RadioGroup as RadioGroupField,
+  type RadioGroupProps,
+} from './fields/RadioGroup/RadioGroup'
+export { Select as SelectField, type SelectProps } from './fields/Select/Select'
+export { Slider as SliderField, type SliderProps } from './fields/Slider/Slider'
+export { Switch as SwitchField, type SwitchProps } from './fields/Switch/Switch'
+export {
+  Textarea as TextareaField,
+  type TextareaProps,
+} from './fields/Textarea/Textarea'
 export {
   fieldContext,
   formContext,

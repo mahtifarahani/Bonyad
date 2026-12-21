@@ -8,14 +8,14 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@bonyad/ui/breadcrumb'
-import { Link } from '@tanstack/react-router'
+import { Link, useMatch, useMatches } from '@tanstack/react-router'
 
 import { useBreadcrumbs } from '../../router'
 
 export interface PageLayoutProps {
   /** Defaults to the current route's `staticData.title`. Pass it for entity names. */
   title?: ReactNode
-  /** Text under the title. */
+  /** Text under the title. Defaults to the route's `staticData.description`. */
   description?: ReactNode
   /** Buttons at the end of the header, e.g. "new order". */
   actions?: ReactNode
@@ -24,8 +24,8 @@ export interface PageLayoutProps {
 
 /**
  * Page chrome only: a shadcn `Breadcrumb` from the routes' `staticData.title` (when the page is
- * nested), the title, a description, actions, then the content. It also sets the document title.
- * Lists, forms and anything else go inside.
+ * nested), the title, a description (or the route's `staticData.description`), actions, then the
+ * content. It also sets the document title. Lists, forms and anything else go inside.
  *
  * @example
  * <PageLayout actions={<CreateOrderButton />}>
@@ -39,6 +39,24 @@ export function PageLayout({
   children,
 }: PageLayoutProps) {
   const crumbs = useBreadcrumbs()
+  const self = useMatch({ strict: false, select: (match) => match.id })
+  // The description of the route that names this page: the deepest match, up to the one that
+  // renders this layout, with a title or a description (an untitled index route uses its
+  // layout's, like the title does).
+  const routeDescription = useMatches({
+    select: (matches) => {
+      const upToSelf = matches.slice(
+        0,
+        matches.findIndex((match) => match.id === self) + 1,
+      )
+      return upToSelf.findLast(
+        ({ staticData }) =>
+          staticData?.title !== undefined ||
+          staticData?.description !== undefined,
+      )?.staticData?.description
+    },
+  })
+  const subtitle = description ?? routeDescription
   const heading = title ?? crumbs.at(-1)?.title
   const documentTitle =
     typeof heading === 'string' ? heading : crumbs.at(-1)?.title
@@ -73,8 +91,8 @@ export function PageLayout({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-col gap-1">
             <h1 className="text-2xl font-bold">{heading}</h1>
-            {description && (
-              <p className="text-sm text-muted-foreground">{description}</p>
+            {subtitle && (
+              <p className="text-sm text-muted-foreground">{subtitle}</p>
             )}
           </div>
           {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

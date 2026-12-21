@@ -82,6 +82,40 @@
     }
   },
   "publishConfig": {
+    "exports": {
+      "./app": {
+        "types": "./dist/app/index.d.ts",
+        "import": "./dist/app/index.js"
+      },
+      "./router": {
+        "types": "./dist/router/index.d.ts",
+        "import": "./dist/router/index.js"
+      },
+      "./table": {
+        "types": "./dist/table/index.d.ts",
+        "import": "./dist/table/index.js"
+      },
+      "./form": {
+        "types": "./dist/form/index.d.ts",
+        "import": "./dist/form/index.js"
+      },
+      "./layouts": {
+        "types": "./dist/layouts/index.d.ts",
+        "import": "./dist/layouts/index.js"
+      },
+      "./dialog": {
+        "types": "./dist/dialog/index.d.ts",
+        "import": "./dist/dialog/index.js"
+      },
+      "./llms.txt": "./dist/llms.txt",
+      "./llms-full.txt": "./dist/llms-full.txt",
+      "./knowledge.json": "./dist/knowledge.json",
+      "./docs/*": "./dist/docs/*",
+      "./package.json": "./package.json",
+      "./styles.css": {
+        "default": "./dist/styles.css"
+      }
+    },
     "access": "public"
   },
   "scripts": {
@@ -91,6 +125,7 @@
   },
   "dependencies": {
     "@ebay/nice-modal-react": "^1.2.13",
+    "next-themes": "^0.4.6",
     "tailwind-variants": "^4.1.0"
   },
   "devDependencies": {

@@ -3,9 +3,9 @@ import type { ReactNode } from 'react'
 import type { RowData } from '@tanstack/react-table'
 
 import { Button } from '@bonyad/ui/button'
-import { toPersianDigits } from '@bonyad/ui/lib/persian'
 import { IconX } from '@tabler/icons-react'
 
+import { useRavandStrings } from '../../../app'
 import { useTableContext } from '../../tableContexts'
 
 export interface DataTableSelectionBarProps<TData extends RowData> {
@@ -26,21 +26,20 @@ export function DataTableSelectionBar<TData extends RowData>({
   children,
 }: DataTableSelectionBarProps<TData>) {
   const table = useTableContext<TData>()
+  const t = useRavandStrings()
   const rows = table.getSelectedRowModel().rows.map((row) => row.original)
   if (rows.length === 0) return null
   const clear = () => table.resetRowSelection()
   return (
     <section
       data-slot="data-table-selection-bar"
-      aria-label="عملیات گروهی"
-      className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/50 px-3 py-2 text-sm"
+      aria-label={t.bulkActions}
+      className="flex flex-wrap items-center gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3.5 py-2.5 text-sm shadow-xs dark:bg-primary/10 max-md:sticky max-md:bottom-3 max-md:z-20 max-md:bg-popover max-md:shadow-lg"
     >
-      <span className="font-medium">
-        {toPersianDigits(rows.length)} ردیف انتخاب شده
-      </span>
+      <output className="font-medium">{t.rowsSelected(rows.length)}</output>
       <Button variant="ghost" size="sm" onClick={clear}>
         <IconX data-icon="inline-start" />
-        لغو انتخاب
+        {t.clearSelection}
       </Button>
       <div className="ms-auto flex flex-wrap items-center gap-2">
         {children(rows, clear)}

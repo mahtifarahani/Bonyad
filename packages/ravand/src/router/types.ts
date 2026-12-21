@@ -53,6 +53,11 @@ declare module '@tanstack/react-router' {
   interface StaticDataRouteOption {
     /** The page title: menu label, breadcrumb, tab label and document title. */
     title?: string
+    /**
+     * Text under the page title. `PageLayout` and `TabLayout` show it when they get no
+     * `description` prop, so a route can use `component: TabLayout` directly.
+     */
+    description?: string
     /** Menu icon. */
     icon?: RouteIcon
     /**

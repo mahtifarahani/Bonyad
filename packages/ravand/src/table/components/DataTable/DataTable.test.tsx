@@ -1,17 +1,33 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { createAppColumnHelper, selectColumn } from '../../index'
 import {
   columns,
   fetchRows,
   listSearch,
   type Row,
   rows,
+  STATUS_LABELS,
 } from '../../../test/listFixture'
 import { type ListPage, renderList } from '../../../test/renderList'
 
 const bodyRows = () =>
   within(screen.getAllByRole('rowgroup')[1]).getAllByRole('row')
+
+const initialWidth = window.innerWidth
+
+function setViewportWidth(width: number) {
+  Object.defineProperty(window, 'innerWidth', {
+    configurable: true,
+    writable: true,
+    value: width,
+  })
+}
+
+afterEach(() => {
+  setViewportWidth(initialWidth)
+})
 
 describe('DataTable', () => {
   it('renders a page of rows with the registered cells', async () => {
@@ -76,5 +92,152 @@ describe('DataTable', () => {
       fetch: () => ({ items: [], total: 0 }),
     })
     expect(await screen.findByText('موردی وجود ندارد')).toBeTruthy()
+  })
+
+  describe('card mode (mobile & explicit layout)', () => {
+    it('switches to cards automatically on mobile viewports with zero config', async () => {
+      setViewportWidth(375)
+      renderList({ search: listSearch, columns, fetch: fetchRows })
+      expect(await screen.findByText('ORD-1044')).toBeTruthy()
+
+      const wrapper = document.querySelector('[data-slot="data-table"]')
+      expect(wrapper?.getAttribute('data-layout')).toBe('cards')
+      expect(screen.queryByRole('table')).toBeNull()
+
+      const cards = screen.getAllByRole('listitem')
+      expect(cards).toHaveLength(20)
+      const firstCard = cards[0]
+      expect(within(firstCard).getByText('ORD-1044')).toBeTruthy()
+      expect(within(firstCard).getByText('۴۵۰٬۰۰۰ تومان')).toBeTruthy()
+      // Unannotated columns render as labeled dt/dd pairs in card mode.
+      expect(within(firstCard).getByText('مشتری')).toBeTruthy()
+      expect(within(firstCard).getByText('تاریخ')).toBeTruthy()
+    })
+
+    it('respects meta.card roles (title, subtitle, badge, hidden)', async () => {
+      const col = createAppColumnHelper<Row>()
+      const annotated = col.columns([
+        selectColumn<Row>(),
+        col.accessor('code', {
+          header: 'کد',
+          cell: ({ cell }) => <cell.LtrCell />,
+          meta: { card: 'title' },
+        }),
+        col.accessor('customer', {
+          header: 'مشتری',
+          cell: ({ cell }) => <cell.TextCell />,
+          meta: { card: 'subtitle' },
+        }),
+        col.accessor('status', {
+          header: 'وضعیت',
+          cell: ({ cell }) => (
+            <cell.StatusCell
+              labels={STATUS_LABELS}
+              variants={{ paid: 'secondary' }}
+            />
+          ),
+          meta: { card: 'badge' },
+        }),
+        col.accessor('total', {
+          header: 'مبلغ',
+          cell: ({ cell }) => <cell.MoneyCell />,
+        }),
+        col.accessor('createdAt', {
+          header: 'تاریخ',
+          cell: ({ cell }) => <cell.DateCell />,
+          meta: { card: 'hidden' },
+        }),
+      ])
+
+      renderList({
+        search: listSearch,
+        columns: annotated,
+        fetch: fetchRows,
+        layout: 'cards',
+      })
+      expect(await screen.findByText('ORD-1044')).toBeTruthy()
+      const firstCard = screen.getAllByRole('listitem')[0]
+      expect(within(firstCard).getByText('ORD-1044')).toBeTruthy()
+      expect(within(firstCard).getByText('در انتظار')).toBeTruthy()
+      expect(within(firstCard).getByText('مبلغ')).toBeTruthy()
+      // Subtitle, badge and hidden columns are not duplicated as dt labels.
+      expect(within(firstCard).queryByText('مشتری')).toBeNull()
+      expect(within(firstCard).queryByText('وضعیت')).toBeNull()
+      expect(within(firstCard).queryByText('تاریخ')).toBeNull()
+    })
+
+    it('supports select-all and sort selector in card mode', async () => {
+      setViewportWidth(375)
+      const { search } = renderList({
+        search: listSearch,
+        columns,
+        fetch: fetchRows,
+      })
+      expect(await screen.findByText('ORD-1044')).toBeTruthy()
+
+      const selectAll = screen.getByRole('checkbox', {
+        name: 'انتخاب همهٔ ردیف‌های این صفحه',
+      })
+      fireEvent.click(selectAll)
+      await waitFor(() =>
+        expect(
+          screen.getAllByRole('listitem')[0].getAttribute('data-state'),
+        ).toBe('selected'),
+      )
+
+      const sortTrigger = screen.getByRole('combobox', { name: 'مرتب‌سازی' })
+      fireEvent.click(sortTrigger)
+      const ascOption = await screen.findByRole('option', {
+        name: /صعودی/,
+      })
+      fireEvent.pointerDown(ascOption, { pointerType: 'mouse' })
+      fireEvent.mouseDown(ascOption)
+      fireEvent.pointerUp(ascOption, { pointerType: 'mouse' })
+      fireEvent.mouseUp(ascOption)
+      fireEvent.click(ascOption)
+      await waitFor(() => expect(search()).toEqual({ sort: 'total' }))
+      expect(await screen.findByText('ORD-1000')).toBeTruthy()
+    })
+
+    it('supports custom renderCard and explicit layout="table" on mobile', async () => {
+      setViewportWidth(375)
+      const { unmount } = renderList({
+        search: listSearch,
+        columns,
+        fetch: () => ({ items: rows.slice(0, 2), total: 2 }),
+        renderCard: (row) => (
+          <div className="p-4">کارت سفارشی {(row.original as Row).code}</div>
+        ),
+      })
+      expect(await screen.findByText('کارت سفارشی ORD-1000')).toBeTruthy()
+      unmount()
+
+      renderList({
+        search: listSearch,
+        columns,
+        fetch: () => ({ items: rows.slice(0, 2), total: 2 }),
+        layout: 'table',
+      })
+      expect(await screen.findByRole('table')).toBeTruthy()
+    })
+
+    it('shows skeleton cards while loading on mobile', async () => {
+      setViewportWidth(375)
+      let finish: (value: ListPage<Row>) => void = () => {}
+      renderList<Row>({
+        search: listSearch,
+        columns,
+        fetch: () =>
+          new Promise<ListPage<Row>>((resolve) => (finish = resolve)),
+      })
+      await waitFor(() =>
+        expect(
+          document.querySelectorAll('[data-slot="skeleton"]').length,
+        ).toBeGreaterThan(0),
+      )
+      expect(screen.queryByRole('table')).toBeNull()
+      finish({ items: rows.slice(0, 2), total: 2 })
+      expect(await screen.findByText('ORD-1000')).toBeTruthy()
+    })
   })
 })

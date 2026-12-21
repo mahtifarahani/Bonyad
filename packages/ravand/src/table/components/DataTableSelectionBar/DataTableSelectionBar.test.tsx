@@ -57,7 +57,7 @@ describe('DataTableSelectionBar', () => {
       screen.getByRole('checkbox', { name: 'انتخاب همهٔ ردیف‌های این صفحه' }),
     )
     expect(
-      await screen.findByText('۲۰ ردیف انتخاب شده', { selector: 'span' }),
+      await screen.findByText('۲۰ ردیف انتخاب شده', { selector: 'output' }),
     ).toBeTruthy()
   })
 })

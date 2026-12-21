@@ -7,6 +7,8 @@ import {
 } from '@bonyad/ui/empty'
 import { IconError404 } from '@tabler/icons-react'
 
+import { useRavandStrings } from '../../../app'
+
 /**
  * Router default not-found page (shadcn `Empty`).
  *
@@ -14,6 +16,7 @@ import { IconError404 } from '@tabler/icons-react'
  * createRouter({ routeTree, context, defaultNotFoundComponent: NotFoundPage })
  */
 export function NotFoundPage() {
+  const t = useRavandStrings()
   return (
     <Empty>
       <EmptyHeader>
@@ -21,11 +24,9 @@ export function NotFoundPage() {
           <IconError404 />
         </EmptyMedia>
         <EmptyTitle>
-          <h1>صفحه پیدا نشد</h1>
+          <h1>{t.notFoundTitle}</h1>
         </EmptyTitle>
-        <EmptyDescription>
-          آدرس را بررسی کنید یا از منو صفحهٔ دیگری را باز کنید.
-        </EmptyDescription>
+        <EmptyDescription>{t.notFoundDescription}</EmptyDescription>
       </EmptyHeader>
     </Empty>
   )

@@ -1,27 +1,52 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useMemo } from 'react'
 
 import { DirectionProvider } from '@bonyad/ui/direction'
 import { Toaster } from '@bonyad/ui/sonner'
 import { TooltipProvider } from '@bonyad/ui/tooltip'
+import { ThemeProvider } from 'next-themes'
 
 import { ModalProvider } from '../../dialog/modal/modal'
-import { defaultErrors, type ErrorsAdapter, ErrorsContext } from '../errors'
+import { type ErrorsAdapter, ErrorsContext } from '../errors'
+import {
+  enRavandStrings,
+  faRavandStrings,
+  type RavandStrings,
+  RavandStringsContext,
+} from '../strings'
+import type { ThemeConfig } from '../useTheme/useTheme'
 
 export interface RavandProviderProps {
   /** The app's errors adapter. Defaults to the error's own message and no field errors. */
   errors?: ErrorsAdapter
   /**
-   * The panel's reading direction (default `'rtl'`). `'ltr'` gives Base UI left-to-right
-   * behaviour, English strings inside the ui components, and toasts on the bottom right.
+   * The panel's reading direction and language (default `'rtl'`: Persian, Persian digits,
+   * Jalali dates). `'ltr'` gives Base UI left-to-right behaviour, English strings in Ravand and
+   * the ui components (Latin digits, Gregorian dates), and toasts on the bottom right.
    */
   dir?: 'rtl' | 'ltr'
+  /** Overrides some of Ravand's strings (or its number and date formatting) for this panel. */
+  strings?: Partial<RavandStrings>
+  /**
+   * Light / dark mode with `next-themes` (`class` on `<html>`, following the system by default),
+   * shared with sonner's toasts. Pass options to change it, or `false` when the app mounts its
+   * own `ThemeProvider`.
+   */
+  theme?: ThemeConfig | false
   children: ReactNode
+}
+
+const THEME_DEFAULTS: ThemeConfig = {
+  attribute: 'class',
+  defaultTheme: 'system',
+  enableSystem: true,
+  disableTransitionOnChange: true,
 }
 
 /**
  * Mounts what every Ravand panel needs once: the reading direction for Base UI (right to left by
- * default, `dir="ltr"` for an English panel), the tooltip
- * provider, the modal provider (`showModal`), sonner's `Toaster`, and the errors adapter.
+ * default, `dir="ltr"` for an English panel), Ravand's strings for that language, light / dark
+ * mode (`next-themes`), the tooltip provider, the modal provider (`showModal`), sonner's
+ * `Toaster`, and the errors adapter.
  *
  * Render it inside the router (in the root route's component), so modals opened with
  * `showModal` can use `Link`, `useNavigate` and route hooks.
@@ -41,25 +66,61 @@ export interface RavandProviderProps {
  * <RavandProvider dir="ltr" errors={errors}>
  *   <Outlet />
  * </RavandProvider>
+ *
+ * @example
+ * // Dark by default; or theme={false} when the app has its own next-themes ThemeProvider
+ * <RavandProvider theme={{ defaultTheme: 'dark' }}>
+ *   <Outlet />
+ * </RavandProvider>
  */
 export function RavandProvider({
-  errors = defaultErrors,
+  errors,
   dir = 'rtl',
+  strings,
+  theme,
   children,
 }: RavandProviderProps) {
-  return (
+  const value = useMemo(
+    () => ({
+      ...(dir === 'ltr' ? enRavandStrings : faRavandStrings),
+      ...strings,
+    }),
+    [dir, strings],
+  )
+  const adapter = useMemo<ErrorsAdapter>(
+    () =>
+      errors ?? {
+        toMessage: (error) =>
+          error instanceof Error && error.message
+            ? error.message
+            : value.unknownError,
+        toFieldErrors: () => null,
+      },
+    [errors, value],
+  )
+
+  const panel = (
     <DirectionProvider direction={dir}>
-      <TooltipProvider>
-        <ErrorsContext value={errors}>
-          <ModalProvider>
-            {children}
-            <Toaster
-              dir={dir}
-              position={dir === 'rtl' ? 'bottom-left' : 'bottom-right'}
-            />
-          </ModalProvider>
-        </ErrorsContext>
-      </TooltipProvider>
+      <RavandStringsContext value={value}>
+        <TooltipProvider>
+          <ErrorsContext value={adapter}>
+            <ModalProvider>
+              {children}
+              <Toaster
+                dir={dir}
+                position={dir === 'rtl' ? 'bottom-left' : 'bottom-right'}
+              />
+            </ModalProvider>
+          </ErrorsContext>
+        </TooltipProvider>
+      </RavandStringsContext>
     </DirectionProvider>
+  )
+
+  if (theme === false) return panel
+  return (
+    <ThemeProvider {...THEME_DEFAULTS} {...theme}>
+      {panel}
+    </ThemeProvider>
   )
 }

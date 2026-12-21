@@ -33,6 +33,7 @@ export const Route = createFileRoute('/(app)/orders/')({
 ```
 
 - `staticData.title`: page title, breadcrumb, menu and tab label.
+- `staticData.description`: the text under the title in `PageLayout` / `TabLayout`.
 - `staticData.menu: { order }` + `icon`: a sidebar entry (`useMenu`).
 - `staticData.permission`: checked by `guard()`; hidden from the menu and tabs without it.
 - `staticData.tab: { order }` on a child route: a tab of the parent's `TabLayout`.
@@ -57,7 +58,8 @@ src/modules/Customers/
 
 - Pages read route data with `getRouteApi('/(app)/customers/')` (no import of the route file).
 - `PageLayout` (title from staticData, breadcrumbs, `actions`) wraps a page;
-  `TabLayout title=… description=…` is the component of a parent route with tab children.
+  `component: TabLayout` (title and description from its staticData; or
+  `() => <TabLayout title={entityName} />`) is the parent route of tab children.
 - Across modules: `@/modules/X/...`; inside a module: relative imports.
 
 ## Check

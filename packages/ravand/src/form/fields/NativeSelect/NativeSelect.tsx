@@ -5,6 +5,7 @@ import {
   NativeSelect as UiNativeSelect,
 } from '@bonyad/ui/native-select'
 
+import { useRavandStrings } from '../../../app'
 import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import { type Bound, FieldFrame, type FieldOptions } from '../FieldFrame'
 
@@ -15,7 +16,7 @@ export type NativeSelectProps = Omit<
   FieldOptions & {
     /** Value → label. */
     options: Record<string, string>
-    /** The empty first option. @default «انتخاب کنید» */
+    /** The empty first option. @default «انتخاب کنید» / "Select…" */
     placeholder?: string
   }
 
@@ -31,10 +32,11 @@ export function NativeSelect({
   description,
   required,
   options,
-  placeholder = 'انتخاب کنید',
+  placeholder,
   className,
   ...props
 }: NativeSelectProps) {
+  const t = useRavandStrings()
   const field = useFieldProps<string | undefined>({ label, required })
   return (
     <FieldFrame field={field} description={description}>
@@ -48,7 +50,9 @@ export function NativeSelect({
         onBlur={field.onBlur}
         aria-invalid={field.invalid || undefined}
       >
-        <NativeSelectOption value="">{placeholder}</NativeSelectOption>
+        <NativeSelectOption value="">
+          {placeholder ?? t.selectPlaceholder}
+        </NativeSelectOption>
         {Object.entries(options).map(([value, text]) => (
           <NativeSelectOption key={value} value={value}>
             {text}

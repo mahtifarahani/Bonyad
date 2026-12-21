@@ -10,12 +10,14 @@ import {
   useRouter,
 } from '@tanstack/react-router'
 
+import { useRavandStrings } from '../../app'
 import { useCan } from '../../router'
 import { PageLayout } from '../PageLayout/PageLayout'
 
 export interface TabLayoutProps {
   /** Defaults to this route's `staticData.title`. Pass it for entity names. */
   title?: ReactNode
+  /** Text under the title. Defaults to this route's `staticData.description`. */
   description?: ReactNode
   actions?: ReactNode
   /** Replaces the default `<Outlet />`. */
@@ -26,13 +28,14 @@ export interface TabLayoutProps {
  * A page with tabs, one per child route with `staticData.tab` (ordered by `tab.order`, hidden
  * without its `permission`). Each tab is a link to its route (shadcn `Tabs` rendering
  * `Link`s), so tabs have URLs, the back button works, and the child route renders below. Use it
- * as the component of the parent route; the child routes render content only.
+ * as the component of the parent route (`component: TabLayout`: the title and description come
+ * from its `staticData`); the child routes render content only.
  *
  * @example
  * // routes/(app)/orders/$id/__layout.tsx
  * export const Route = createFileRoute('/(app)/orders/$id')({
- *   staticData: { title: 'سفارش' },
- *   component: () => <TabLayout />,
+ *   staticData: { title: 'سفارش', description: 'جزئیات و اقلام سفارش' },
+ *   component: TabLayout,
  * })
  * // routes/(app)/orders/$id/items.tsx
  * export const Route = createFileRoute('/(app)/orders/$id/items')({
@@ -48,6 +51,7 @@ export function TabLayout({
 }: TabLayoutProps) {
   const router = useRouter()
   const can = useCan()
+  const t = useRavandStrings()
   const self = useMatch({ strict: false })
   const params = useParams({ strict: false })
   const matched = useMatches({
@@ -73,11 +77,11 @@ export function TabLayout({
   return (
     <PageLayout
       title={title ?? self.staticData?.title}
-      description={description}
+      description={description ?? self.staticData?.description}
       actions={actions}
     >
       <Tabs value={active}>
-        <TabsList variant="line" aria-label="بخش‌های صفحه">
+        <TabsList variant="line" aria-label={t.pageSections}>
           {tabs.map((route) => {
             const Badge = route.options.staticData?.tab?.badge
             return (

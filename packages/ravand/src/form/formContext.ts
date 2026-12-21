@@ -7,4 +7,4 @@ import { createFormHookContexts } from '@tanstack/react-form'
  * Kept apart from `formHook.ts` so field files can import these without an import cycle.
  */
 export const { fieldContext, formContext, useFieldContext, useFormContext } =
-  createFormHookContexts()
+  /*#__PURE__*/ createFormHookContexts()

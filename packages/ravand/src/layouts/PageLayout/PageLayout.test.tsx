@@ -25,4 +25,18 @@ describe('PageLayout', () => {
     expect(current.getAttribute('aria-current')).toBe('page')
     expect(current.hasAttribute('href')).toBe(false)
   })
+
+  it("shows the route's staticData.description under the title", async () => {
+    // The index route has no staticData: like the title, the description is its layout's.
+    renderApp('/orders')
+    await screen.findByRole('heading', { name: 'سفارش‌ها' })
+    expect(screen.getByText('همهٔ سفارش‌های فروشگاه')).toBeTruthy()
+  })
+
+  it("never shows a child route's description on its parent's page", async () => {
+    // /orders/7/items: TabLayout renders the page; `اقلام` is a tab, not the page.
+    renderApp('/orders/7/items')
+    await screen.findByText('محتوای اقلام')
+    expect(screen.queryByText('اقلام این سفارش')).toBeNull()
+  })
 })

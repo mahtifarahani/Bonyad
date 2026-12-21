@@ -15,9 +15,14 @@ import { guard, type RavandAuth, type RavandRouterContext } from '../router'
 
 /**
  * A small panel: a guarded layout with a menu, an orders list, an order page with three tabs
- * (one needs a permission the user lacks) and a reports page the user may not open.
+ * (one needs a permission the user lacks), a customer page that is `component: TabLayout` alone,
+ * and a reports page the user may not open.
  */
-export function renderApp(url: string, granted = ['orders.read']) {
+export function renderApp(
+  url: string,
+  granted = ['orders.read'],
+  { dir }: { dir?: 'rtl' | 'ltr' } = {},
+) {
   const auth: RavandAuth = {
     isAuthenticated: () => true,
     can: (permission) => granted.includes(permission),
@@ -25,7 +30,7 @@ export function renderApp(url: string, granted = ['orders.read']) {
   }
   const root = createRootRouteWithContext<RavandRouterContext>()({
     component: () => (
-      <RavandProvider>
+      <RavandProvider dir={dir}>
         <Outlet />
       </RavandProvider>
     ),
@@ -40,7 +45,11 @@ export function renderApp(url: string, granted = ['orders.read']) {
   const orders = createRoute({
     getParentRoute: () => app,
     path: 'orders',
-    staticData: { title: 'سفارش‌ها', menu: { order: 1 } },
+    staticData: {
+      title: 'سفارش‌ها',
+      description: 'همهٔ سفارش‌های فروشگاه',
+      menu: { order: 1 },
+    },
     component: () => <PageLayout>فهرست</PageLayout>,
   })
   const order = createRoute({
@@ -58,7 +67,11 @@ export function renderApp(url: string, granted = ['orders.read']) {
   const items = createRoute({
     getParentRoute: () => order,
     path: 'items',
-    staticData: { title: 'اقلام', tab: { order: 2 } },
+    staticData: {
+      title: 'اقلام',
+      description: 'اقلام این سفارش',
+      tab: { order: 2 },
+    },
     component: () => <p>محتوای اقلام</p>,
   })
   const audit = createRoute({
@@ -70,6 +83,18 @@ export function renderApp(url: string, granted = ['orders.read']) {
       permission: 'orders.audit',
     },
     component: () => <p>محتوای تاریخچه</p>,
+  })
+  const customer = createRoute({
+    getParentRoute: () => app,
+    path: 'customers/$id',
+    staticData: { title: 'مشتری', description: 'پروندهٔ مشتری' },
+    component: TabLayout,
+  })
+  const profile = createRoute({
+    getParentRoute: () => customer,
+    path: '/',
+    staticData: { title: 'نمایه', tab: { order: 1 } },
+    component: () => <p>محتوای نمایه</p>,
   })
   const reports = createRoute({
     getParentRoute: () => app,
@@ -99,6 +124,7 @@ export function renderApp(url: string, granted = ['orders.read']) {
           ordersIndex,
           order.addChildren([summary, items, audit]),
         ]),
+        customer.addChildren([profile]),
         reports,
       ]),
     ]),

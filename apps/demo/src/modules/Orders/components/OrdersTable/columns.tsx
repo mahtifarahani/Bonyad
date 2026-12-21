@@ -16,6 +16,7 @@ export const orderColumns = col.columns([
   col.accessor('customer', {
     header: 'مشتری',
     cell: ({ cell }) => <cell.TextCell />,
+    meta: { card: 'subtitle' },
   }),
   col.accessor('status', {
     header: 'وضعیت',
@@ -25,6 +26,7 @@ export const orderColumns = col.columns([
         variants={ORDER_STATUS_VARIANTS}
       />
     ),
+    meta: { card: 'badge' },
   }),
   col.accessor('total', {
     header: ({ header }) => <header.DataTableColumnHeader title="مبلغ" />,

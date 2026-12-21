@@ -1,7 +1,6 @@
 import { useId } from 'react'
 
 import { Button } from '@bonyad/ui/button'
-import { toPersianDigits } from '@bonyad/ui/lib/persian'
 import {
   Select,
   SelectContent,
@@ -16,6 +15,7 @@ import {
   IconChevronsRight,
 } from '@tabler/icons-react'
 
+import { useRavandStrings } from '../../../app'
 import { getTableSearch } from '../../search/useTableSearch/useTableSearch'
 import { useTableContext } from '../../tableContexts'
 
@@ -41,6 +41,7 @@ export interface DataTablePaginationProps {
  */
 export function DataTablePagination({ cursors }: DataTablePaginationProps) {
   const table = useTableContext()
+  const t = useRavandStrings()
   const labelId = useId()
   const search = getTableSearch(table)
   const { pageSize } = table.state.pagination
@@ -54,20 +55,20 @@ export function DataTablePagination({ cursors }: DataTablePaginationProps) {
   return (
     <div
       data-slot="data-table-pagination"
-      className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-1 text-sm"
+      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1 text-sm"
     >
-      <div className="text-muted-foreground">
-        {selected > 0 && `${toPersianDigits(selected)} ردیف انتخاب شده`}
+      <div className="text-muted-foreground max-md:hidden">
+        {selected > 0 && t.rowsSelected(selected)}
       </div>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 max-md:w-full md:gap-x-6">
         <div className="flex items-center gap-2">
-          <span id={labelId} className="font-medium">
-            ردیف در صفحه
+          <span id={labelId} className="font-medium max-md:sr-only">
+            {t.rowsPerPage}
           </span>
           <Select
             items={pageSizes.map((size) => ({
               value: size,
-              label: toPersianDigits(size),
+              label: t.formatNumber(size, { useGrouping: false }),
             }))}
             value={pageSize}
             onValueChange={(size) => setPageSize(Number(size))}
@@ -78,7 +79,7 @@ export function DataTablePagination({ cursors }: DataTablePaginationProps) {
             <SelectContent>
               {pageSizes.map((size) => (
                 <SelectItem key={size} value={size}>
-                  {toPersianDigits(size)}
+                  {t.formatNumber(size, { useGrouping: false })}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -96,7 +97,7 @@ export function DataTablePagination({ cursors }: DataTablePaginationProps) {
                 data-icon="inline-start"
                 className="rtl:rotate-180"
               />
-              قبلی
+              {t.previous}
             </Button>
             <Button
               variant="outline"
@@ -104,7 +105,7 @@ export function DataTablePagination({ cursors }: DataTablePaginationProps) {
               disabled={!cursors?.next}
               onClick={() => search?.setCursor(cursors?.next ?? undefined)}
             >
-              بعدی
+              {t.next}
               <IconChevronRight
                 data-icon="inline-end"
                 className="rtl:rotate-180"
@@ -114,14 +115,17 @@ export function DataTablePagination({ cursors }: DataTablePaginationProps) {
         ) : (
           <>
             <div className="font-medium">
-              صفحهٔ {toPersianDigits(table.state.pagination.pageIndex + 1)} از{' '}
-              {toPersianDigits(Math.max(table.getPageCount(), 1))}
+              {t.pageOf(
+                table.state.pagination.pageIndex + 1,
+                Math.max(table.getPageCount(), 1),
+              )}
             </div>
             <div className="flex items-center gap-1">
               <Button
                 variant="outline"
                 size="icon-sm"
-                aria-label="صفحهٔ اول"
+                className="max-md:hidden"
+                aria-label={t.firstPage}
                 disabled={!table.getCanPreviousPage()}
                 onClick={() => table.setPageIndex(0)}
               >
@@ -130,7 +134,7 @@ export function DataTablePagination({ cursors }: DataTablePaginationProps) {
               <Button
                 variant="outline"
                 size="icon-sm"
-                aria-label="صفحهٔ قبل"
+                aria-label={t.previousPage}
                 disabled={!table.getCanPreviousPage()}
                 onClick={() => table.previousPage()}
               >
@@ -139,7 +143,7 @@ export function DataTablePagination({ cursors }: DataTablePaginationProps) {
               <Button
                 variant="outline"
                 size="icon-sm"
-                aria-label="صفحهٔ بعد"
+                aria-label={t.nextPage}
                 disabled={!table.getCanNextPage()}
                 onClick={() => table.nextPage()}
               >
@@ -148,7 +152,8 @@ export function DataTablePagination({ cursors }: DataTablePaginationProps) {
               <Button
                 variant="outline"
                 size="icon-sm"
-                aria-label="صفحهٔ آخر"
+                className="max-md:hidden"
+                aria-label={t.lastPage}
                 disabled={!table.getCanNextPage()}
                 onClick={() => table.setPageIndex(table.getPageCount() - 1)}
               >

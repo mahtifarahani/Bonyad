@@ -71,7 +71,7 @@ export const Route = createRootRouteWithContext<RavandRouterContext>()({
   ),
 })
 
-// src/routes/(app)/__layout.tsx — the only guard
+// src/routes/(app)/__layout.tsx — the only guard; ?redirect= is app-relative (no basepath)
 export const Route = createFileRoute('/(app)')({
   beforeLoad: guard(),
   component: () => <MainLayout brand={brand} />,
@@ -100,6 +100,9 @@ export const errors = {
 
 ## Rules
 
-- `RavandProvider` replaces DirectionProvider/TooltipProvider/Toaster; don't add them again.
+- `RavandProvider` replaces DirectionProvider/TooltipProvider/Toaster and next-themes'
+  ThemeProvider; don't add them again (`theme={false}` if the app keeps its own). `ThemeToggle`
+  from `@bonyad/ravand/app` switches light / dark.
+- `dir="ltr"` makes the panel English (Latin digits, Gregorian dates); `strings` overrides texts.
 - New permission → add it to the `Permission` union.
 - Don't check permissions in pages; `guard()` reads `staticData.permission` of every matched route.

@@ -16,6 +16,7 @@ import {
   useQuery,
 } from '@tanstack/react-query'
 
+import { useRavandStrings } from '../../../app'
 import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import { FieldFrame, type FieldOptions } from '../FieldFrame'
 
@@ -74,6 +75,7 @@ export function AsyncCombobox<TItem, TQueryKey extends QueryKey = QueryKey>({
   placeholder,
   disabled,
 }: AsyncComboboxProps<TItem, TQueryKey>) {
+  const t = useRavandStrings()
   const field = useFieldProps<string | undefined>({ label, required })
   const [search, setSearch] = useState(initialLabel)
   const text = useDebouncedValue(search, DEBOUNCE_MS)
@@ -120,7 +122,7 @@ export function AsyncCombobox<TItem, TQueryKey extends QueryKey = QueryKey>({
         />
         <ComboboxContent>
           <ComboboxEmpty>
-            {options.isFetching ? <Spinner aria-hidden /> : 'موردی پیدا نشد'}
+            {options.isFetching ? <Spinner aria-hidden /> : t.noMatches}
           </ComboboxEmpty>
           <ComboboxList>
             {(id: string) => (

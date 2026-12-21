@@ -14,7 +14,7 @@ import {
 import { Button } from '@bonyad/ui/button'
 import { Spinner } from '@bonyad/ui/spinner'
 
-import { markErrorHandled, useErrors } from '../../app'
+import { markErrorHandled, useErrors, useRavandStrings } from '../../app'
 
 export type ConfirmButtonProps = Omit<
   ComponentProps<typeof Button>,
@@ -26,7 +26,7 @@ export type ConfirmButtonProps = Omit<
   description?: ReactNode
   /** Extra content inside the dialog, under the description (e.g. a summary of what changes). */
   details?: ReactNode
-  /** Confirm button text. @default «تأیید» */
+  /** Confirm button text. @default «تأیید» / "Confirm" */
   confirmLabel?: string
   /** `destructive` for deletes. @default 'default' */
   confirmVariant?: 'default' | 'destructive'
@@ -58,11 +58,12 @@ export function ConfirmButton({
   title,
   description,
   details,
-  confirmLabel = 'تأیید',
+  confirmLabel,
   confirmVariant = 'default',
   onConfirm,
   ...props
 }: ConfirmButtonProps) {
+  const t = useRavandStrings()
   const errors = useErrors()
   const [open, setOpen] = useState(false)
   const [pending, setPending] = useState(false)
@@ -107,7 +108,7 @@ export function ConfirmButton({
           </Alert>
         )}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>انصراف</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>{t.cancel}</AlertDialogCancel>
           <Button
             variant={confirmVariant}
             aria-busy={pending || undefined}
@@ -116,7 +117,7 @@ export function ConfirmButton({
             onClick={() => void run()}
           >
             {pending && <Spinner aria-hidden data-icon="inline-start" />}
-            {confirmLabel}
+            {confirmLabel ?? t.confirm}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

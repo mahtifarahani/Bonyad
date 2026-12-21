@@ -2,7 +2,14 @@
 export { ErrorPage } from './components/ErrorPage/ErrorPage'
 export { NotFoundPage } from './components/NotFoundPage/NotFoundPage'
 export { PendingPage } from './components/PendingPage/PendingPage'
-export { AccessDeniedError, guard, type GuardArgs } from './guard/guard'
+export {
+  AccessDeniedError,
+  guard,
+  type GuardArgs,
+  type GuardBeforeLoadArgs,
+  type GuardMatch,
+  type GuardOptions,
+} from './guard/guard'
 export type {
   Permission,
   RavandAuth,

@@ -1,0 +1,50 @@
+import { screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
+import { renderTable } from '../../../test/renderTable'
+import { createAppColumnHelper } from '../../tableHook'
+
+interface Row {
+  id: string
+  value: number | null
+}
+
+const col = createAppColumnHelper<Row>()
+const columns = col.columns([
+  col.accessor('value', {
+    header: 'مقدار',
+    cell: ({ cell }) => <cell.MoneyCell />,
+  }),
+])
+const cellText = () => screen.getByRole('cell').textContent
+
+describe('MoneyCell', () => {
+  it('formats in Persian by default', () => {
+    renderTable({ columns, data: [{ id: '1', value: 1250000 }] })
+    expect(cellText()).toBe('۱٬۲۵۰٬۰۰۰ تومان')
+  })
+
+  it('formats in English with Latin digits in an LTR panel', () => {
+    renderTable({ columns, data: [{ id: '1', value: 1250000 }], dir: 'ltr' })
+    expect(cellText()).toBe('1,250,000 Toman')
+  })
+
+  it('shows «—» when empty', () => {
+    renderTable({ columns, data: [{ id: '1', value: null }] })
+    expect(cellText()).toBe('—')
+  })
+
+  it('writes the given unit', () => {
+    renderTable({
+      columns: col.columns([
+        col.accessor('value', {
+          header: 'Total',
+          cell: ({ cell }) => <cell.MoneyCell unit="USD" />,
+        }),
+      ]),
+      data: [{ id: '1', value: 1250 }],
+      dir: 'ltr',
+    })
+    expect(cellText()).toBe('1,250 USD')
+  })
+})

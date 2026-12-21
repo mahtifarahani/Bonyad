@@ -2,7 +2,7 @@
 // the list's state (filters, sort, paging) in the URL.
 export { BooleanCell } from './cells/BooleanCell/BooleanCell'
 export { DateCell } from './cells/DateCell/DateCell'
-export { LtrCell } from './cells/LtrCell/LtrCell'
+export { LtrCell, type LtrCellProps } from './cells/LtrCell/LtrCell'
 export { MoneyCell } from './cells/MoneyCell/MoneyCell'
 export { NumberCell } from './cells/NumberCell/NumberCell'
 export { StatusCell } from './cells/StatusCell/StatusCell'
@@ -10,6 +10,7 @@ export { TextCell } from './cells/TextCell/TextCell'
 export { selectColumn } from './columns/selectColumn/selectColumn'
 export {
   DataTable,
+  type DataTableLayout,
   type DataTableProps,
   type DataTableQuery,
 } from './components/DataTable/DataTable'
@@ -55,4 +56,9 @@ export {
   useHeaderContext,
   useTableContext,
 } from './tableHook'
-export { ravandTableFeatures, type RavandTableFeatures } from './tableContexts'
+export {
+  type DataTableCardRole,
+  type RavandColumnMeta,
+  ravandTableFeatures,
+  type RavandTableFeatures,
+} from './tableContexts'

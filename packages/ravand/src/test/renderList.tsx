@@ -19,7 +19,11 @@ import type { RowData } from '@tanstack/react-table'
 import type * as z from 'zod'
 
 import { RavandProvider } from '../app'
-import type { DataTableCursors } from '../table'
+import type {
+  DataTableCursors,
+  DataTableLayout,
+  DataTableProps,
+} from '../table'
 import { tableSearchMiddlewares, useAppTable, useTableSearch } from '../table'
 
 export interface ListPage<TRow> {
@@ -40,6 +44,12 @@ interface RenderListOptions<TRow extends RowData> {
   url?: string
   /** Rendered in the selection bar for the selected rows. */
   bulk?: (rows: TRow[], clear: () => void) => ReactNode
+  /** Passed to `DataTable` (`'auto' | 'table' | 'cards'`). */
+  layout?: DataTableLayout
+  /** Passed to `DataTable` for custom card content. */
+  renderCard?: DataTableProps['renderCard']
+  /** Reading direction passed to `RavandProvider`. @default 'rtl' */
+  dir?: 'rtl' | 'ltr'
 }
 
 /** A real list page (router, query, `useAppTable` + `useTableSearch`) over a fake API. */
@@ -49,10 +59,13 @@ export function renderList<TRow extends RowData>({
   fetch,
   url = '/list',
   bulk,
+  layout,
+  renderCard,
+  dir = 'rtl',
 }: RenderListOptions<TRow>) {
   const root = createRootRoute({
     component: () => (
-      <RavandProvider>
+      <RavandProvider dir={dir}>
         <Outlet />
       </RavandProvider>
     ),
@@ -81,7 +94,11 @@ export function renderList<TRow extends RowData>({
           {bulk && (
             <table.DataTableSelectionBar>{bulk}</table.DataTableSelectionBar>
           )}
-          <table.DataTable query={query} />
+          <table.DataTable
+            query={query}
+            layout={layout}
+            renderCard={renderCard}
+          />
           <table.DataTablePagination cursors={query.data?.cursors} />
         </table.AppTable>
       )

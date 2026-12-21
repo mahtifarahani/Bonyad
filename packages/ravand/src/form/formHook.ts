@@ -26,7 +26,9 @@ import { fieldContext, formContext } from './formContext'
  * markup (`Field`, `FieldLabel`, the control, `FieldDescription`, `FieldError`).
  *
  * Exported only for apps that build their own `createFormHook`; normally use `useAppForm`, or
- * `ravandForm.extendForm` to add fields.
+ * `ravandForm.extendForm` to add fields. Using this object (or `useAppForm`) bundles every field,
+ * the Jalali date pickers and the number inputs included; for a smaller bundle register only the
+ * fields you use (`InputField`, `SelectField`, …), see `useAppForm`.
  *
  * @example
  * const myForm = createFormHook({
@@ -64,6 +66,8 @@ export const ravandFieldComponents = {
  */
 export const ravandFormComponents = { SubmitButton }
 
+// `#__PURE__`: an app that imports only `Form`, `FormActions`, `fieldContext`, … from this module
+// leaves the hook, and every field it registers, out of its bundle.
 /**
  * Ravand's form hook: TanStack Form's `createFormHook` with every `@bonyad/ui` input bound.
  *
@@ -73,7 +77,7 @@ export const ravandFormComponents = { SubmitButton }
  *   fieldComponents: { MobileInput },
  * })
  */
-export const ravandForm = createFormHook({
+export const ravandForm = /*#__PURE__*/ createFormHook({
   fieldContext,
   formContext,
   fieldComponents: ravandFieldComponents,
@@ -83,11 +87,56 @@ export const ravandForm = createFormHook({
 /**
  * TanStack Form's `useAppForm`, with Ravand's fields (`field.Input`, …) and `form.SubmitButton`.
  *
+ * It registers all 17 fields, so it bundles every one of them (the Jalali date pickers and
+ * `raqam`'s number inputs too). A panel that uses a few fields can register only those with
+ * TanStack's `createFormHook` and the exported fields (`InputField`, `SelectField`, …): the
+ * fields keep their names (`field.Input`) and work exactly the same.
+ *
  * @example
  * const form = useAppForm({
  *   defaultValues: { title: '' },
  *   validators: { onChange: schema },
  *   onSubmit: ({ value }) => save.mutateAsync(value),
  * })
+ *
+ * @example
+ * // modules/Panel/form.ts — a lighter form hook with only the fields this panel uses
+ * import { createFormHook } from '@tanstack/react-form'
+ * import { fieldContext, formContext, InputField, SelectField, SubmitButton } from '@bonyad/ravand/form'
+ *
+ * export const { useAppForm, withForm, withFieldGroup } = createFormHook({
+ *   fieldContext,
+ *   formContext,
+ *   fieldComponents: { Input: InputField, Select: SelectField },
+ *   formComponents: { SubmitButton },
+ * })
  */
-export const { useAppForm, withForm, withFieldGroup } = ravandForm
+export const useAppForm = ravandForm.useAppForm
+
+/**
+ * TanStack Form's `withForm` on Ravand's form hook: a component that receives a typed `form`
+ * (for splitting a large form into parts).
+ *
+ * @example
+ * const AddressFields = withForm({
+ *   defaultValues: emptyOrderForm,
+ *   render: ({ form }) => (
+ *     <form.AppField name="city">{(field) => <field.Input label="شهر" />}</form.AppField>
+ *   ),
+ * })
+ */
+export const withForm = ravandForm.withForm
+
+/**
+ * TanStack Form's `withFieldGroup` on Ravand's form hook: a reusable group of fields bound to
+ * any part of a form.
+ *
+ * @example
+ * const PeriodFields = withFieldGroup({
+ *   defaultValues: { from: '', to: '' },
+ *   render: ({ group }) => (
+ *     <group.AppField name="from">{(field) => <field.DatePicker label="از" />}</group.AppField>
+ *   ),
+ * })
+ */
+export const withFieldGroup = ravandForm.withFieldGroup

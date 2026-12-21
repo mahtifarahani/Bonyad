@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { RavandProvider } from '../../app'
 import { Form, FormActions, useAppForm } from '../../form'
@@ -70,4 +70,41 @@ describe('FormDialog', () => {
     await screen.findByRole('dialog')
     expect(title().value).toBe('')
   })
+
+  it('puts «انصراف» first, then the form actions, on desktop', async () => {
+    render(<RavandProvider>{null}</RavandProvider>)
+    open()
+    const dialog = await screen.findByRole('dialog')
+    const footer = dialog.querySelector('[data-slot="dialog-footer"]')
+    expect(footerButtons(footer)).toEqual(['انصراف', 'ذخیره'])
+  })
+
+  describe('on mobile', () => {
+    const width = window.innerWidth
+    afterEach(() => {
+      window.innerWidth = width
+    })
+
+    it('uses a drawer with the same footer order, the actions stacked on top', async () => {
+      window.innerWidth = 500
+      render(<RavandProvider>{null}</RavandProvider>)
+      open()
+      const drawer = await screen.findByRole('dialog', { name: 'سفارش جدید' })
+      const footer = drawer.querySelector('[data-slot="drawer-footer"]')
+      expect(footer).toBeTruthy()
+      // The same DOM (and tab) order as the desktop dialog…
+      expect(footerButtons(footer)).toEqual(['انصراف', 'ذخیره'])
+      // …and, like DialogFooter on a narrow screen, the main action shows on top.
+      expect(footer?.className).toContain('flex-col-reverse')
+      fireEvent.click(screen.getByRole('button', { name: 'انصراف' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    })
+  })
 })
+
+/** The buttons in a footer, in DOM order (the same as the tab order). */
+function footerButtons(footer: Element | null | undefined) {
+  return [...(footer?.querySelectorAll('button') ?? [])].map(
+    (button) => button.textContent,
+  )
+}

@@ -1,7 +1,10 @@
+import type { AnyRoute } from '@tanstack/react-router'
+
 import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { renderApp } from '../../test/renderApp'
+import { TabLayout } from './TabLayout'
 
 describe('TabLayout', () => {
   it('shows one tab per child route the user may open, in order, as links', async () => {
@@ -29,5 +32,26 @@ describe('TabLayout', () => {
   it('shows a tab that needs a permission to a user who has it', async () => {
     renderApp('/orders/7', ['orders.read', 'orders.audit'])
     expect(await screen.findByRole('tab', { name: 'تاریخچه' })).toBeTruthy()
+  })
+
+  it('works as `component: TabLayout`, with title and description from staticData', async () => {
+    renderApp('/customers/3')
+    expect(await screen.findByRole('heading', { name: 'مشتری' })).toBeTruthy()
+    expect(screen.getByText('پروندهٔ مشتری')).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'نمایه' })).toBeTruthy()
+    expect(screen.getByText('محتوای نمایه')).toBeTruthy()
+  })
+
+  it('lets an explicit description win over staticData', async () => {
+    const router = renderApp('/customers/3')
+    await screen.findByText('پروندهٔ مشتری')
+    // The same route, rendered with a description prop.
+    const routes: Record<string, AnyRoute> = router.routesById
+    routes['/app/customers/$id'].update({
+      component: () => <TabLayout description="توضیح صریح" />,
+    })
+    await router.invalidate()
+    expect(await screen.findByText('توضیح صریح')).toBeTruthy()
+    expect(screen.queryByText('پروندهٔ مشتری')).toBeNull()
   })
 })

@@ -1,0 +1,36 @@
+import { screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
+import { renderTable } from '../../../test/renderTable'
+import { createAppColumnHelper } from '../../tableHook'
+
+interface Row {
+  id: string
+  value: number | null
+}
+
+const col = createAppColumnHelper<Row>()
+const columns = col.columns([
+  col.accessor('value', {
+    header: 'مقدار',
+    cell: ({ cell }) => <cell.NumberCell />,
+  }),
+])
+const cellText = () => screen.getByRole('cell').textContent
+
+describe('NumberCell', () => {
+  it('formats in Persian by default', () => {
+    renderTable({ columns, data: [{ id: '1', value: 1250 }] })
+    expect(cellText()).toBe('۱٬۲۵۰')
+  })
+
+  it('formats in English with Latin digits in an LTR panel', () => {
+    renderTable({ columns, data: [{ id: '1', value: 1250 }], dir: 'ltr' })
+    expect(cellText()).toBe('1,250')
+  })
+
+  it('shows «—» when empty', () => {
+    renderTable({ columns, data: [{ id: '1', value: null }] })
+    expect(cellText()).toBe('—')
+  })
+})

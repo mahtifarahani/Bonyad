@@ -1,0 +1,66 @@
+import { screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
+import { renderTable } from '../../../test/renderTable'
+import { createAppColumnHelper } from '../../tableHook'
+
+interface Row {
+  id: string
+  sku: string | null
+}
+
+const col = createAppColumnHelper<Row>()
+
+describe('LtrCell', () => {
+  it('renders the value left to right', () => {
+    renderTable({
+      columns: col.columns([
+        col.accessor('sku', {
+          header: 'کد',
+          cell: ({ cell }) => <cell.LtrCell />,
+        }),
+      ]),
+      data: [{ id: '1', sku: 'SKU-001' }],
+    })
+    const cell = screen.getByText('SKU-001')
+    expect(cell.getAttribute('dir')).toBe('ltr')
+    expect(cell.className).toBe('inline-block whitespace-nowrap')
+  })
+
+  it('merges className and passes other span props', () => {
+    renderTable({
+      columns: col.columns([
+        col.accessor('sku', {
+          header: 'کد',
+          cell: ({ cell }) => (
+            <cell.LtrCell
+              className="font-mono whitespace-normal"
+              title="شناسهٔ کالا"
+              data-testid="sku"
+            />
+          ),
+        }),
+      ]),
+      data: [{ id: '1', sku: 'SKU-001' }],
+    })
+    const cell = screen.getByTestId('sku')
+    expect(cell.textContent).toBe('SKU-001')
+    expect(cell.getAttribute('dir')).toBe('ltr')
+    expect(cell.getAttribute('title')).toBe('شناسهٔ کالا')
+    // tailwind-variants' cn merges conflicting classes: the caller's wins.
+    expect(cell.className).toBe('inline-block font-mono whitespace-normal')
+  })
+
+  it('shows «—» for an empty value', () => {
+    renderTable({
+      columns: col.columns([
+        col.accessor('sku', {
+          header: 'کد',
+          cell: ({ cell }) => <cell.LtrCell className="font-mono" />,
+        }),
+      ]),
+      data: [{ id: '1', sku: null }],
+    })
+    expect(screen.getByRole('cell').textContent).toBe('—')
+  })
+})

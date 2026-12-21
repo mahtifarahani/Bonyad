@@ -54,17 +54,73 @@ export interface TableSearchDef {
 }
 
 const defs = new WeakMap<z.ZodType, TableSearchDef>()
-const dateRangeSchemas = new WeakSet<z.ZodType>()
+/**
+ * The same settings, keyed by the schema's own `pageSize` key schema. `schema.extend(…)`,
+ * `.pick(…)` and friends make a new object but keep that key's schema, so a derived schema still
+ * finds its list settings.
+ */
+const defsByPageSize = new WeakMap<z.ZodType, TableSearchDef>()
 
-/** The settings `tableSearch` stored for a schema. */
+/** The settings `tableSearch` stored for a schema (or one derived from it with `.extend()`). */
 export function getTableSearchDef(schema: z.ZodType): TableSearchDef {
-  const def = defs.get(schema)
-  if (!def)
+  const own = defs.get(schema)
+  if (own) return own
+  const shape = (schema as { shape?: Record<string, z.ZodType> }).shape
+  const inherited: TableSearchDef | undefined = shape?.pageSize
+    ? defsByPageSize.get(shape.pageSize)
+    : undefined
+  if (!shape || !inherited)
     throw new Error('useTableSearch needs a schema made by tableSearch().')
+  // Keep the filters the derived schema still has; keys it adds are plain search params.
+  const def = {
+    ...inherited,
+    filters: inherited.filters.filter(({ key }) => key in shape),
+  }
+  defs.set(schema, def)
   return def
 }
 
-const DATE_RANGE = /^(\d{4}-\d{2}-\d{2})~(\d{4}-\d{2}-\d{2})?$/
+const ISO_DATE = '(\\d{4}-\\d{2}-\\d{2})'
+const DATE_RANGE = new RegExp(`^${ISO_DATE}~${ISO_DATE}?$`)
+
+/** A real calendar date in `yyyy-MM-dd` (no `2026-02-30`, `2026-13-01` or `2026-00-10`). */
+function isCalendarDate(value: string) {
+  const [year, month, day] = value.split('-').map(Number)
+  if (month < 1 || month > 12 || day < 1) return false
+  // Day 0 of the next month is the last day of this one (leap years included).
+  return day <= new Date(Date.UTC(year, month, 0)).getUTCDate()
+}
+
+/** `from~to` with real dates and `from` not after `to`. */
+function readDateRange(value: unknown) {
+  const match = typeof value === 'string' ? DATE_RANGE.exec(value) : null
+  if (!match) return undefined
+  const [, from, to] = match
+  if (!isCalendarDate(from) || (to !== undefined && !isCalendarDate(to)))
+    return undefined
+  if (to !== undefined && from > to) return undefined
+  return { from, to }
+}
+
+/**
+ * `dateRange()` schemas, by their zod `def`. `.meta()`, `.describe()` and other clones share the
+ * def, so `dateRange().meta({ … })` is still recognised.
+ */
+const dateRangeDefs = new WeakSet<object>()
+const DATE_RANGE_CHECK = 'ravand.dateRange'
+
+/** Whether a (wrapped) schema is a `dateRange()`. */
+function isDateRange(schema: z.ZodType) {
+  if (dateRangeDefs.has(schema.def)) return true
+  // A copy made outside zod's clone (another Ravand instance): recognise its check.
+  const checks = (schema.def as { checks?: object[] }).checks ?? []
+  return checks.some(
+    (check) =>
+      // oxlint-disable-next-line eslint/no-underscore-dangle -- zod keeps a check's params there
+      (check as { _zod?: { def?: { params?: { ravand?: string } } } })._zod?.def
+        ?.params?.ravand === DATE_RANGE_CHECK,
+  )
+}
 
 /**
  * A date-range filter kept as one readable URL value, `from~to` in ISO dates
@@ -75,35 +131,73 @@ const DATE_RANGE = /^(\d{4}-\d{2}-\d{2})~(\d{4}-\d{2}-\d{2})?$/
  * filters: { createdAt: dateRange().optional().meta({ label: 'تاریخ ثبت' }) }
  */
 export function dateRange() {
-  const schema = z.string().regex(DATE_RANGE)
-  dateRangeSchemas.add(schema)
+  const schema = z
+    .string()
+    .regex(DATE_RANGE)
+    .refine((value) => readDateRange(value) !== undefined, {
+      params: { ravand: DATE_RANGE_CHECK },
+    })
+  dateRangeDefs.add(schema.def)
   return schema
 }
 
 /**
- * A `dateRange()` URL value as `{ from, to? }`, for the API call.
+ * A `dateRange()` URL value as `{ from, to? }`, for the API call. `undefined` for anything that
+ * is not a real range: a bad format, an impossible date (`2026-02-30`) or `from` after `to`.
  *
  * @example
  * const { from, to } = parseDateRange(search.createdAt) ?? {}
+ * parseDateRange('2026-01-01~2026-01-31') // { from: '2026-01-01', to: '2026-01-31' }
+ * parseDateRange('2026-99-99~') // undefined
  */
 export function parseDateRange(
   value: string | undefined,
 ): { from: string; to?: string } | undefined {
-  const match = value ? DATE_RANGE.exec(value) : null
-  return match ? { from: match[1], to: match[2] } : undefined
+  return readDateRange(value)
 }
 
-/** Writes `{ from, to? }` as a `dateRange()` URL value. */
+/**
+ * Writes `{ from, to? }` as a `dateRange()` URL value.
+ *
+ * @example
+ * formatDateRange({ from: '2026-01-01' }) // '2026-01-01~'
+ */
 export function formatDateRange(
   range: { from: string; to?: string } | null | undefined,
 ) {
   return range ? `${range.from}~${range.to ?? ''}` : undefined
 }
 
-/** Through `.optional()`, `.nullable()`, `.default()`, `.catch()` to the schema inside. */
-function unwrap(schema: z.ZodType): z.ZodType {
-  const def = schema.def as { innerType?: z.ZodType }
-  return def.innerType ? unwrap(def.innerType) : schema
+/**
+ * The wrappers around a filter, outermost first, down to the schema inside: through
+ * `.optional()`, `.nullable()`, `.default()`, `.catch()`, `.readonly()` and `z.preprocess()`.
+ */
+function layers(schema: z.ZodType): z.ZodType[] {
+  const def = schema.def as {
+    type?: string
+    innerType?: z.ZodType
+    in?: z.ZodType
+    out?: z.ZodType
+  }
+  if (def.innerType) return [schema, ...layers(def.innerType)]
+  // z.preprocess(fn, inner): a pipe from a transform into the real schema.
+  if (def.type === 'pipe' && def.in?.def.type === 'transform' && def.out)
+    return [schema, ...layers(def.out)]
+  return [schema]
+}
+
+/** The schema inside every wrapper. */
+const unwrap = (schema: z.ZodType) => layers(schema).at(-1) as z.ZodType
+
+/**
+ * The filter's `.meta()`, wherever it was set: `dateRange().meta({ … }).optional()` and
+ * `dateRange().optional().meta({ … })` say the same. Outer meta wins key by key.
+ */
+function filterMeta(schema: z.ZodType): FilterMeta {
+  return layers(schema).reduceRight<FilterMeta>(
+    (meta, layer) => ({ ...meta, ...(layer.meta() as FilterMeta | undefined) }),
+    {},
+  )
 }
 
 function enumOptions(
@@ -119,11 +213,11 @@ function enumOptions(
 }
 
 function describeFilter(key: string, schema: z.ZodType): FilterDef {
-  const meta = (schema.meta() ?? {}) as FilterMeta
+  const meta = filterMeta(schema)
   const label = meta.label ?? key
   const base = { key, label, placeholder: meta.placeholder }
   const inner = unwrap(schema)
-  if (dateRangeSchemas.has(inner)) return { ...base, kind: 'dateRange' }
+  if (isDateRange(inner)) return { ...base, kind: 'dateRange' }
   if (inner instanceof z.ZodEnum) {
     return {
       ...base,
@@ -257,7 +351,7 @@ export function tableSearch<
     sort: sortSchema.catch(defaultSort as never).default(defaultSort as never),
   })
 
-  defs.set(schema, {
+  const def: TableSearchDef = {
     pagination,
     filters: Object.entries(filters).map(([key, filter]) =>
       describeFilter(key, filter as z.ZodType),
@@ -266,7 +360,9 @@ export function tableSearch<
     defaultSort,
     pageSize,
     pageSizes,
-  })
+  }
+  defs.set(schema, def)
+  defsByPageSize.set(schema.shape.pageSize, def)
   return schema as unknown as TableSearchSchema<F, S, P>
 }
 
