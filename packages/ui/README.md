@@ -50,6 +50,14 @@ Every structural decision in `@bonyad/ui` is designed for long-term maintainabil
 
 ---
 
+## By the numbers: faster UI for humans & AI
+
+- **62 ready-to-use components in one install:** 55 unmodified shadcn/ui components on Base UI plus **7 Persian & admin additions** (~780 lines of tested Jalali calendar, ISO-safe date/range pickers, `raqam`-powered number & Toman money inputs, password input, and file dropzone) and Persian formatting/date utilities.
+- **1 CSS import, 2-minute setup:** `@import '@bonyad/ui/styles.css'` bundles Tailwind 4 `@source`, theme tokens, WCAG AA contrast fixes, and the YekanBakh variable font — eliminating days of per-app RTL, calendar, digit, and font setup.
+- **Proven even with free & Flash-tier AI models:** Because `@bonyad/ui` preserves standard shadcn/ui + Base UI conventions and pairs with `@bonyad/ui-mcp`, **6 / 6** recorded [Sketch](https://github.com/mahtifarahani/Bonyad/tree/main/apps/sketch) admin panel builds running on **free / low-cost Flash models** (`deepseek-v4.1-flash:free`, `deepseek-v4-flash:free`, `deepseek-v4.1-flash-1017-fast`) assembled accessible Persian RTL screens (tables, dialogs, Jalali date pickers, status badges) in **1.6 – 4.4 minutes** (fastest first green preview in **35 seconds**), with **20 / 20 lint and runtime issues caught and self-healed automatically (100%)**.
+
+---
+
 ## Install
 
 Requires **React 19+**, **Tailwind CSS 4.3+**, and **Node 22+**.

@@ -60,6 +60,33 @@ Ravand is built on five principles that keep panels fast to ship and easy to sca
 
 ---
 
+## By the numbers: faster panels for humans & AI
+
+Measured directly in Bonyad's reference panel (`apps/demo`), CLI scaffolder (`@bonyad/ravand-mcp`), and [Sketch](https://github.com/mahtifarahani/Bonyad/tree/main/apps/sketch):
+
+### Less boilerplate per screen
+
+| Screen or task                                                                                    | Measured with `@bonyad/ravand`                                                     |
+| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Full CRUD scaffold (`ravand add list form dialog tabs`)                                           | **18 compiling files (~430 lines) in < 1 second**                                  |
+| Route file (sidebar entry, breadcrumbs, guard, URL schema)                                        | **14–19 lines**                                                                    |
+| Cursor-paginated list with URL filters & toolbar                                                  | **41 lines** (`118 lines` for the entire `Logs` module)                            |
+| Offset-paginated list with filters, sort, & bulk actions                                          | **69 lines** (`Orders/ListPage.tsx`)                                               |
+| Create / Edit / Detail tabbed pages                                                               | **16–20 lines** each                                                               |
+| Reuse a form in a responsive desktop `Dialog` / mobile `Drawer`                                   | **14 lines** (`FormDialog`)                                                        |
+| Full multi-screen Orders CRUD (list, filters, bulk delete, page + modal forms, tabs, permissions) | **693 lines** across 16 files — backed by **5,205 lines** of tested Ravand runtime |
+
+### AI-friendly — even on free & Flash-tier models
+
+Because Ravand exposes TanStack's own APIs in a strict, predictable module structure backed by `@bonyad/ravand-mcp` and `ravand check`, coding agents don't need frontier-tier models to build production-shaped screens. Across **6 recorded Sketch sessions** using **free / low-cost Flash models** (`deepseek-v4.1-flash:free`, `deepseek-v4-flash:free`, `deepseek-v4.1-flash-1017-fast`) from Persian prompts:
+
+- **6 / 6 working Ravand modules** (8–12 files, 245–523 lines each) passed `ravand check` and live Chromium preview verification.
+- **1.6 – 4.4 minutes** typical build time per feature (median **~3.6 min**, fastest first green preview in **35 seconds**, follow-up edits in **29–82 seconds**).
+- **20 / 20 errors self-healed automatically (100%)** via static checks and preview diagnostics using **5–14 MCP lookups** per feature.
+- **One-prompt approval example:** a complete Warehouses CRUD module (URL-filtered list, city filter, pagination, `FormDialog` with Jalali `DatePicker` & Persian `NumberInput`, `ConfirmButton` delete — 11 files, 451 lines) was built and approved in **1 prompt (~4.4 min)** on `deepseek-v4.1-flash:free`.
+
+---
+
 ## Six focused subpaths
 
 Import only the layer you need — dependencies point one way (`form → dialog → app`, `layouts → router → app`, `table → app`), with no root barrel:

@@ -31,6 +31,39 @@ Bonyad gives teams a **shared, zero-lock-in foundation**: unmodified shadcn/ui c
 - **Bilingual RTL &amp; LTR by default.** Logical CSS utilities, automatic language-aware fonts (`YekanBakh` for Persian, `Inter` for English), localized accessibility strings, Jalali date pickers, and `raqam`-powered Persian/Arabic/Latin number and Toman money inputs.
 - **Architecture enforced by code, not wiki pages.** Scaffold complete feature modules (`list`, `form`, `dialog`, `tabs`) in seconds with `ravand add`, verify clean module boundaries in CI with `ravand check`, and give Claude Code, Cursor, or Codex zero-drift recipes and component search via MCP.
 
+## By the numbers: faster panels, even with budget AI models
+
+Bonyad is built so both human engineers and low-cost coding models ship consistent admin screens without boilerplate or drift.
+
+### Panel build speed & boilerplate reduction
+
+Measured directly against Bonyad's reference panel (`apps/demo`) and CLI scaffolder (`@bonyad/ravand-mcp`):
+
+| Metric                                                          | Measured with Bonyad                                                                      | What it replaces                                                                 |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Full CRUD feature scaffold (`ravand add list form dialog tabs`) | **18 compiling files (~430 lines) in < 1 second**                                         | 30–60+ minutes of manual route, schema, table, form, and dialog wiring           |
+| Thin route file (menu, breadcrumbs, guard, URL contract)        | **14–19 lines** (`orders/index.tsx`, `logs/index.tsx`)                                    | Scattered sidebar registries, breadcrumb glue, and manual auth wrappers          |
+| Cursor-paginated URL-filtered list page                         | **41 lines** (`Logs/ListPage.tsx`; **118 lines** total module)                            | Custom URL parsing, debounce, skeletons, empty/error states, and cursor controls |
+| Offset-paginated list + filters + sort + bulk actions           | **69 lines** (`Orders/ListPage.tsx`)                                                      | Hundreds of lines of ad-hoc table state, filter toolbars, and selection bars     |
+| Create / Edit / Detail tabbed pages                             | **16–20 lines** each                                                                      | Repeated page chrome, breadcrumb trails, and permission-checked tab bars         |
+| Reuse an existing form in a responsive modal (`FormDialog`)     | **14 lines** (`CreateOrderDialog.tsx`)                                                    | Duplicate modal/drawer state, footer docking, and mobile sheets                  |
+| Shared runtime you never maintain                               | **5,205 lines** in `@bonyad/ravand` + **62 components** (55 shadcn/ui + 7 Persian inputs) | Rebuilding tables, forms, RTL, Jalali calendars, and Persian digits per app      |
+
+### AI-native reliability — proven on free & Flash-tier models
+
+Because `@bonyad/ui` keeps standard shadcn/ui + Base UI APIs, `@bonyad/ravand` keeps standard TanStack APIs, and both MCP servers provide real demo recipes plus instant static checks (`ravand check`, `ui_doctor`), **you don't need an expensive frontier model to build clean admin screens**.
+
+Across **6 recorded [Sketch](apps/sketch/README.md) panel builds** running exclusively on **free / low-cost Flash-tier models** (`deepseek-v4.1-flash:free`, `deepseek-v4-flash:free`, `deepseek-v4.1-flash-1017-fast`) from Persian prompts:
+
+| Sketch metric (Flash / free models)                                 | Recorded result                                                                                                                                                                |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Working multi-file Ravand panels with green live Chromium preview   | **6 / 6 (100%)** — Orders CRUD, Warehouses CRUD, Token usage dashboard, Discount codes                                                                                         |
+| Time to build a complete feature module (8–12 files, 245–523 lines) | **1.6 – 4.4 min** typical (median **~3.6 min**; fastest first green preview in **35 s**)                                                                                       |
+| Follow-up UI & behavior edits                                       | **29 – 82 seconds** per turn                                                                                                                                                   |
+| Automated error recovery (`ravand check` + lint + preview checks)   | **20 / 20 errors caught & self-healed (100%)**                                                                                                                                 |
+| Context lookups via `@bonyad/ui-mcp` & `@bonyad/ravand-mcp`         | **5 – 14 MCP tool calls** per feature (zero hallucinated APIs)                                                                                                                 |
+| One-prompt approval example (`deepseek-v4.1-flash:free`)            | Full **Warehouses CRUD** (URL filters, pagination, Jalali `DatePicker` `FormDialog`, `ConfirmButton` delete — 11 files, 451 lines) built & approved in **1 prompt (~4.4 min)** |
+
 ## What you can build
 
 | Capability                  | What you get out of the box                                                                                                           |

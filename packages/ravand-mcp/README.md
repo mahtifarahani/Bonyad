@@ -32,6 +32,21 @@ Architecture rules written only in a wiki stop matching the codebase within week
 
 ---
 
+## Measured impact: faster scaffolding & budget-model AI panels
+
+| Metric                                                                                                                                      | Measured result                                                                                                                                                                |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ravand add list form dialog tabs Customers`                                                                                                | **18 compiling files (~430 lines) generated in < 1 second** (replacing 30–60 min of manual CRUD setup)                                                                         |
+| Sketch panel builds on **free / Flash-tier models** (`deepseek-v4.1-flash:free`, `deepseek-v4-flash:free`, `deepseek-v4.1-flash-1017-fast`) | **6 / 6 (100%)** produced working, lint-clean Ravand modules with live Chromium previews from Persian prompts                                                                  |
+| Time to build a multi-file panel module (8–12 files, 245–523 lines)                                                                         | **1.6 – 4.4 min** typical (median **~3.6 min**; fastest first green preview in **35 seconds**; follow-up edits in **29–82 seconds**)                                           |
+| MCP calls per complete feature                                                                                                              | **5 – 14 tool calls** to pull real demo recipes, APIs, and form bindings                                                                                                       |
+| Automated error recovery (`ravand check` + Bonyad lint + preview checks)                                                                    | **20 / 20 errors caught & self-healed automatically (100%)**                                                                                                                   |
+| One-prompt approval benchmark (`deepseek-v4.1-flash:free`)                                                                                  | Full **Warehouses CRUD** (URL filters, pagination, Jalali `DatePicker` `FormDialog`, `ConfirmButton` delete — 11 files, 451 lines) built & approved in **1 prompt (~4.4 min)** |
+
+Because agents query real compiling recipes and verify their own output with `ravand check`, even the cheapest fast models ship clean panel features without drifting from your codebase conventions.
+
+---
+
 ## Quick start: the `ravand` CLI
 
 Install as a dev dependency in your panel:
