@@ -1,3 +1,9 @@
+## [0.5.0](https://github.com/mahtifarahani/Bonyad/compare/0.4.0...0.5.0) (2026-12-21)
+
+### Features
+
+* **ui:** build NumberInput and MoneyInput on raqam ([4a10201](https://github.com/mahtifarahani/Bonyad/commit/4a10201aefd4ce06dc43fdb8f653fe2e366b0b34))
+
 ## [0.4.0](https://github.com/mahtifarahani/Bonyad/compare/0.3.0...0.4.0) (2026-12-21)
 
 ### Features

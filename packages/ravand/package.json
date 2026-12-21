@@ -1,6 +1,6 @@
 {
   "name": "@bonyad/ravand",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Ravand: admin panels on TanStack Router, Query, Table and Form with @bonyad/ui (shadcn). One subpath per module: app, router, table, form, layouts, dialog.",
   "keywords": [
     "ltr",
