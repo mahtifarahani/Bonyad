@@ -1,7 +1,34 @@
-import { describe, expect, it } from 'vitest'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 
-import { featureNames } from './names.js'
-import { scaffold } from './scaffold.js'
+import { afterAll, describe, expect, it } from 'vitest'
+
+import { check } from './check.js'
+import { featureNames, singular } from './names.js'
+import { scaffold, type ScaffoldOptions } from './scaffold.js'
+
+const dirs: string[] = []
+afterAll(() =>
+  dirs.forEach((dir) => rmSync(dir, { recursive: true, force: true })),
+)
+
+/** Writes a scaffold into a fresh src/ and runs `ravand check` on it. */
+function scaffoldAndCheck(options: ScaffoldOptions) {
+  const src = join(mkdtempSync(join(tmpdir(), 'ravand-scaffold-')), 'src')
+  dirs.push(dirname(src))
+  const result = scaffold(options)
+  for (const file of result.files) {
+    mkdirSync(dirname(join(src, file.path)), { recursive: true })
+    writeFileSync(join(src, file.path), file.code)
+  }
+  return { result, problems: check(src).problems }
+}
+
+const fileCode = (
+  result: ReturnType<typeof scaffold>,
+  suffix: string,
+): string => result.files.find((file) => file.path.endsWith(suffix))!.code
 
 describe('featureNames', () => {
   it('derives the item, camel and URL names', () => {
@@ -15,7 +42,21 @@ describe('featureNames', () => {
     expect(featureNames('Categories').Item).toBe('Category')
     expect(featureNames('OrderItems').path).toBe('order-items')
     expect(featureNames('Staff').Item).toBe('StaffItem')
+    expect(featureNames('Customer').Item).toBe('CustomerItem')
     expect(() => featureNames('customers')).toThrow(/PascalCase/)
+  })
+
+  it('keeps singular words that end in s', () => {
+    expect(singular('Status')).toBe('Status')
+    expect(singular('Statuses')).toBe('Status')
+    expect(singular('OrderStatuses')).toBe('OrderStatus')
+    expect(singular('Campus')).toBe('Campus')
+    expect(singular('Buses')).toBe('Bus')
+    expect(singular('Menus')).toBe('Menu')
+    expect(singular('Houses')).toBe('House')
+    expect(singular('Addresses')).toBe('Address')
+    expect(featureNames('Status').Item).toBe('StatusItem')
+    expect(featureNames('Statuses').Item).toBe('Status')
   })
 })
 
@@ -120,6 +161,106 @@ describe('scaffold', () => {
     expect(
       result.files.find((file) => file.path.endsWith('/api.ts'))?.code,
     ).toContain("from '@/api/client'")
+  })
+
+  it.each(['Customer', 'Order', 'Category', 'Status', 'Staff', 'Person'])(
+    'names the pages of a singular feature (%s) as ravand check expects',
+    (feature) => {
+      const { result, problems } = scaffoldAndCheck({
+        feature,
+        kinds: ['list', 'form', 'dialog', 'tabs'],
+      })
+      expect(problems).toEqual([])
+      expect(fileCode(result, '/CreatePage.tsx')).toContain(
+        `export function ${feature}CreatePage()`,
+      )
+      expect(fileCode(result, '/DetailPage.tsx')).toContain(
+        `export function ${feature}DetailPage()`,
+      )
+      expect(fileCode(result, '/EditPage.tsx')).toContain(
+        `export function ${feature}EditPage()`,
+      )
+      expect(fileCode(result, '/ListPage.tsx')).toContain(
+        `export function ${feature}ListPage()`,
+      )
+      expect(fileCode(result, '/$id/edit.tsx')).toContain(
+        `component: ${feature}EditPage,`,
+      )
+    },
+  )
+
+  it.each([
+    ['Customers', 'Customer'],
+    ['Categories', 'Category'],
+    ['Statuses', 'Status'],
+    ['OrderItems', 'OrderItem'],
+  ])('passes ravand check for the plural %s', (feature, page) => {
+    const { result, problems } = scaffoldAndCheck({
+      feature,
+      kinds: ['list', 'form', 'dialog', 'tabs'],
+    })
+    expect(problems).toEqual([])
+    expect(fileCode(result, '/CreatePage.tsx')).toContain(
+      `export function ${page}CreatePage()`,
+    )
+  })
+
+  it('passes ravand check with English labels and code routing', () => {
+    const { problems } = scaffoldAndCheck({
+      feature: 'Customer',
+      kinds: ['list', 'form', 'tabs'],
+      locale: 'en',
+      routing: 'code',
+    })
+    expect(problems).toEqual([])
+  })
+
+  it('prefixes api.ts paths with /api by default', () => {
+    const api = fileCode(
+      scaffold({ feature: 'Customers', kinds: ['list', 'form'] }),
+      '/api.ts',
+    )
+    expect(api).toContain('`/api/customers?${toSearchParams({')
+    expect(api).toContain('`/api/customers/${id}`, { signal }')
+    expect(api).toContain("request<Customer>('/api/customers', {")
+    expect(
+      scaffold({
+        feature: 'Customers',
+        kinds: ['list', 'form'],
+        apiPrefix: '/api',
+      }),
+    ).toEqual(scaffold({ feature: 'Customers', kinds: ['list', 'form'] }))
+  })
+
+  it.each([
+    ['', '/customers'],
+    ['/', '/customers'],
+    ['/v1', '/v1/customers'],
+    ['v1/', '/v1/customers'],
+    ['/api/v2//', '/api/v2/customers'],
+    ['https://example.com/api', 'https://example.com/api/customers'],
+  ])('uses the api prefix %j', (apiPrefix, endpoint) => {
+    const result = scaffold({
+      feature: 'Customers',
+      kinds: ['list', 'form'],
+      apiPrefix,
+    })
+    const api = fileCode(result, '/api.ts')
+    expect(api).toContain(`\`${endpoint}?\${toSearchParams({`)
+    expect(api).toContain(`\`${endpoint}/\${id}\`, { signal }`)
+    expect(api).toContain(`request<Customer>('${endpoint}', {`)
+    const paths = [...api.matchAll(/request<[^>]+>\(\s*['`]([^'`$?]+)/g)]
+    expect(paths).toHaveLength(4)
+    for (const [, path] of paths)
+      expect(path.replace('://', '')).not.toContain('//')
+    expect(api.includes('/api')).toBe(endpoint.includes('/api'))
+    expect(result.notes.join('\n')).toContain(`requests ${endpoint}`)
+  })
+
+  it('rejects an api prefix that is not a path', () => {
+    expect(() =>
+      scaffold({ feature: 'Customers', kinds: ['list'], apiPrefix: "/a'b" }),
+    ).toThrow(/apiPrefix/)
   })
 
   it('rejects unknown kinds', () => {

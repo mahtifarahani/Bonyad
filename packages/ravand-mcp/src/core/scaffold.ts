@@ -1,5 +1,5 @@
 // `ravand add <kinds> <Feature>`: a feature's files, following the demo's recipes.
-import { featureNames, type FeatureNames } from './names.js'
+import { featureNames, type FeatureNames, singular } from './names.js'
 
 export const SCAFFOLD_KINDS = ['list', 'form', 'dialog', 'tabs'] as const
 export type ScaffoldKind = (typeof SCAFFOLD_KINDS)[number]
@@ -15,6 +15,12 @@ export interface ScaffoldOptions {
   layout?: string
   /** Module that exports `request` and `toSearchParams`. @default '@/modules/API/client' */
   client?: string
+  /**
+   * Prefix of the paths `api.ts` passes to `request()`. Use `''` when the client's base URL
+   * already ends in `/api`, or e.g. `'/v1'`.
+   * @default '/api'
+   */
+  apiPrefix?: string
   locale?: 'fa' | 'en'
   routing?: 'file' | 'code'
 }
@@ -32,10 +38,14 @@ export interface ScaffoldResult {
 }
 
 interface Context extends FeatureNames {
+  /** `Customer` for both `Customers` and `Customer`: pages are `<Page><Role>Page`, as `ravand check` expects. */
+  Page: string
   title: string
   itemTitle: string
   layout: string
   client: string
+  /** `/api/customers`: the resource path `api.ts` requests. */
+  endpoint: string
   kinds: Set<ScaffoldKind>
   locale: NonNullable<ScaffoldOptions['locale']>
 }
@@ -184,7 +194,7 @@ export const ${c.feature}Query = (search: ${c.Feature}Search) =>
     queryFn: ({ signal }) => {
       const created = parseDateRange(search.createdAt)
       return request<{ items: ${c.Item}[]; total: number }>(
-        \`/api/${c.path}?\${toSearchParams({
+        \`${c.endpoint}?\${toSearchParams({
           page: search.page,
           size: search.pageSize,
           sort: search.sort,
@@ -201,7 +211,7 @@ export const ${c.feature}Query = (search: ${c.Feature}Search) =>
   blocks.push(`export const ${c.item}Query = (id: string) =>
   queryOptions({
     queryKey: ${c.feature}Keys.detail(id),
-    queryFn: ({ signal }) => request<${c.Item}>(\`/api/${c.path}/\${id}\`, { signal }),
+    queryFn: ({ signal }) => request<${c.Item}>(\`${c.endpoint}/\${id}\`, { signal }),
   })`)
   if (hasForm(c)) {
     blocks.push(`export type ${c.Item}Input = Omit<${c.Item}, 'id' | 'createdAt'>
@@ -211,8 +221,8 @@ export const save${c.Item} = (id?: string) =>
   mutationOptions({
     mutationFn: (input: ${c.Item}Input) =>
       id
-        ? request<${c.Item}>(\`/api/${c.path}/\${id}\`, { method: 'PUT', json: input })
-        : request<${c.Item}>('/api/${c.path}', { method: 'POST', json: input }),
+        ? request<${c.Item}>(\`${c.endpoint}/\${id}\`, { method: 'PUT', json: input })
+        : request<${c.Item}>('${c.endpoint}', { method: 'POST', json: input }),
     meta: {
       successMessage: id ? ${quote(label(c, `${c.itemTitle} ویرایش شد.`, `${c.itemTitle} updated.`))} : ${quote(label(c, `${c.itemTitle} ثبت شد.`, `${c.itemTitle} created.`))},
       invalidates: [${c.feature}Keys.all],
@@ -407,7 +417,7 @@ import { useNavigate } from '@tanstack/react-router'
 
 import { ${c.Item}Form } from './components/${c.Item}Form/${c.Item}Form'
 
-export function ${c.Item}CreatePage() {
+export function ${c.Page}CreatePage() {
   const navigate = useNavigate()
   const back = () => navigate({ to: '/${c.path}' })
 
@@ -447,7 +457,7 @@ import { ${c.item}Query } from './api'
 const route = getRouteApi('${routeId(c, '/$id')}')
 
 /** The item page: its name as the title, and a tab per child route with \`staticData.tab\`. */
-export function ${c.Item}DetailPage() {
+export function ${c.Page}DetailPage() {
   const { id } = route.useParams()
   const { data: ${c.item} } = useSuspenseQuery(${c.item}Query(id))
   return <TabLayout title={${c.item}.name} />
@@ -510,7 +520,7 @@ import { ${c.Item}Form } from './components/${c.Item}Form/${c.Item}Form'
 const route = getRouteApi('${routeId(c, '/$id/edit')}')
 
 /** The edit tab: only the form (the page around it is the TabLayout's). */
-export function ${c.Item}EditPage() {
+export function ${c.Page}EditPage() {
   const { id } = route.useParams()
   const { data: ${c.item} } = useSuspenseQuery(${c.item}Query(id))
   const navigate = useNavigate()
@@ -551,10 +561,10 @@ import { ${c.feature}Search } from '@/modules/${c.Feature}/schemas'`,
 
 function newRoute(c: Context) {
   return {
-    imports: `import { ${c.Item}CreatePage } from '@/modules/${c.Feature}/CreatePage'`,
+    imports: `import { ${c.Page}CreatePage } from '@/modules/${c.Feature}/CreatePage'`,
     suffix: '/new',
     options: `  staticData: { title: ${quote(newItem(c))}, permission: '${c.path}.write' },
-  component: ${c.Item}CreatePage,
+  component: ${c.Page}CreatePage,
 `,
   }
 }
@@ -562,12 +572,12 @@ function newRoute(c: Context) {
 function detailRoute(c: Context) {
   return {
     imports: `import { ${c.item}Query } from '@/modules/${c.Feature}/api'
-import { ${c.Item}DetailPage } from '@/modules/${c.Feature}/DetailPage'`,
+import { ${c.Page}DetailPage } from '@/modules/${c.Feature}/DetailPage'`,
     suffix: '/$id',
     options: `  staticData: { title: ${quote(c.itemTitle)} },
   loader: ({ context, params }) =>
     context.queryClient.ensureQueryData(${c.item}Query(params.id)),
-  component: ${c.Item}DetailPage,
+  component: ${c.Page}DetailPage,
 `,
   }
 }
@@ -584,10 +594,10 @@ function summaryRoute(c: Context) {
 
 function editRoute(c: Context) {
   return {
-    imports: `import { ${c.Item}EditPage } from '@/modules/${c.Feature}/EditPage'`,
+    imports: `import { ${c.Page}EditPage } from '@/modules/${c.Feature}/EditPage'`,
     suffix: '/$id/edit',
     options: `  staticData: { title: '${label(c, 'ویرایش', 'Edit')}', tab: { order: 2 }, permission: '${c.path}.write' },
-  component: ${c.Item}EditPage,
+  component: ${c.Page}EditPage,
 `,
   }
 }
@@ -676,6 +686,17 @@ import { panelRoute } from './panel'`,
   )
 }
 
+/** `'api/'` → `'/api'`, `'/'` → `''`: a leading slash (unless it is a full URL) and no trailing one. */
+function apiPrefix(prefix: string) {
+  const trimmed = prefix.trim().replace(/\/+$/, '')
+  if (/[\s'"`\\$]/.test(trimmed))
+    throw new Error(
+      `apiPrefix must be a URL path such as /api (got "${prefix}")`,
+    )
+  if (!trimmed || /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)) return trimmed
+  return trimmed.startsWith('/') ? trimmed : `/${trimmed}`
+}
+
 export function scaffold(options: ScaffoldOptions): ScaffoldResult {
   const kinds = new Set(options.kinds)
   if (!kinds.size)
@@ -688,8 +709,10 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
     ...names,
     title: options.title ?? names.Feature,
     itemTitle: options.itemTitle ?? names.Item,
+    Page: singular(names.Feature),
     layout: options.layout ?? '(app)',
     client: options.client ?? '@/modules/API/client',
+    endpoint: `${apiPrefix(options.apiPrefix ?? '/api')}/${names.path}`,
     kinds,
     locale: options.locale ?? 'fa',
   }
@@ -756,7 +779,7 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
   const notes = [
     `Add '${c.path}.read'${hasForm(c) ? ` and '${c.path}.write'` : ''} to the Permission union in src/modules/Panel/auth.ts (and grant them).`,
     `${m}/types.ts is a placeholder: use the API's real types, then adjust columns, filters and the form.`,
-    `${m}/api.ts assumes ${c.client} exports request<T>(path, { signal, method, json })${has(c, 'list') ? ' and toSearchParams(query)' : ''}; adapt it to your HTTP client.`,
+    `${m}/api.ts assumes ${c.client} exports request<T>(path, { signal, method, json })${has(c, 'list') ? ' and toSearchParams(query)' : ''} and requests ${c.endpoint}; adapt it to your HTTP client (apiPrefix / --api-prefix sets the path prefix).`,
     routing === 'code'
       ? `Update the panelRoute import in ${snippet} and add ${c.feature}Routes to panelRoute's children (or the Sketch demo routes array). Set layout to the parent route id if it differs from (app), then run ravand check.`
       : 'Run the dev server (or `tsr generate`) so routeTree.gen.ts picks up the new routes, then `ravand check`.',

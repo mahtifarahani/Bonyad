@@ -207,6 +207,13 @@ describe('@bonyad/ravand-mcp', () => {
     })
     expect(code.text).toContain('routes.snippet.tsx')
     expect(code.text).toContain("label: 'Search'")
+    const prefixed = await call('ravand_scaffold', {
+      feature: 'Customer',
+      kinds: ['list', 'form'],
+      apiPrefix: '/v1',
+    })
+    expect(prefixed.text).toContain("request<CustomerItem>('/v1/customer', {")
+    expect(prefixed.text).toContain('export function CustomerCreatePage()')
     const result = await call('ravand_check', { appDir: demo })
     expect(result.text).toMatch(/0 problems/)
     expect(result.structuredContent).toMatchObject({

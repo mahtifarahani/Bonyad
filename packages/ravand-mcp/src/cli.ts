@@ -1,36 +1,72 @@
 #!/usr/bin/env node
 // `ravand`: the same scaffold and check the MCP server runs, for people.
 //
-//   ravand add <list|form|dialog|tabs>... <Feature> [--title «…»] [--item-title «…»] [--layout <id>] [--client <import>] [--locale fa|en] [--routing file|code] [--dir src] [--dry-run] [--force]
-//   ravand check [dir] [--json]
+//   ravand add <list|form|dialog|tabs>... <Feature> [--title «…»] [--item-title «…»] [--layout <id>] [--client <import>] [--api-prefix <prefix>] [--locale fa|en] [--routing file|code] [--dir src] [--dry-run] [--force]
+//   ravand check [paths...] [--json]
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
-import { check, formatCheck, resolveSrc } from './core/check.js'
+import { check, formatCheck } from './core/check.js'
 import { SCAFFOLD_KINDS, scaffold, type ScaffoldKind } from './core/scaffold.js'
+import { resolveCheckTargets } from './core/targets.js'
+
+const ADD_USAGE = `Usage: ravand add <${SCAFFOLD_KINDS.join('|')}>... <Feature> [options]
+
+Writes a feature module (src/modules/<Feature>/) and its routes.
+
+Options:
+  --title <t>           List/menu title (default: the feature name)
+  --item-title <t>      Name of one item (default: the singular feature name)
+  --layout <id>         Protected layout route group (default: (app))
+  --client <import>     Module exporting request and toSearchParams (default: @/modules/API/client)
+  --api-prefix <p>      Prefix of the paths api.ts requests (default: /api). Pass "" when the
+                        client's base URL already ends in /api, or e.g. /v1
+  --locale fa|en        Labels and messages (default: fa)
+  --routing file|code   File-based routes or a code-based route snippet (default: file)
+  --dir <src>           The app's source folder (default: src)
+  --dry-run             Print the files instead of writing them
+  --force               Overwrite existing files
+  -h, --help            Show this help`
+
+const CHECK_USAGE = `Usage: ravand check [paths...] [--json]
+
+Runs the Ravand structure rules. Each path is the app (the folder with src/), its src/, or
+folders and files inside src/ (e.g. src/modules/Users src/modules/Groups). Default: the
+current directory. Exits 1 when there are problems.
+
+Options:
+  --json                Print the result as JSON
+  -h, --help            Show this help`
 
 const USAGE = `Usage:
-  ravand add <${SCAFFOLD_KINDS.join('|')}>... <Feature> [--title <t>] [--item-title <t>] [--layout <id>] [--client <import>] [--locale fa|en] [--routing file|code] [--dir src] [--dry-run] [--force]
-  ravand check [dir] [--json]`
+  ravand add <${SCAFFOLD_KINDS.join('|')}>... <Feature> [--title <t>] [--item-title <t>] [--layout <id>] [--client <import>] [--api-prefix <prefix>] [--locale fa|en] [--routing file|code] [--dir src] [--dry-run] [--force]
+  ravand check [paths...] [--json]
+
+Run ravand <command> --help for details.`
+
+const VALUE_FLAGS = [
+  'title',
+  'item-title',
+  'dir',
+  'layout',
+  'client',
+  'api-prefix',
+  'locale',
+  'routing',
+]
 
 function flags(args: string[]) {
   const positional: string[] = []
   const named: Record<string, string | true> = {}
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]
-    if (arg.startsWith('--')) {
-      const key = arg.slice(2)
+    if (arg === '-h') named.help = true
+    else if (arg.startsWith('--')) {
+      const [key, inline] = arg.slice(2).split(/=(.*)/s)
       const next = args[i + 1]
-      if (
-        [
-          'title',
-          'item-title',
-          'dir',
-          'layout',
-          'client',
-          'locale',
-          'routing',
-        ].includes(key) &&
+      if (inline !== undefined) named[key] = inline
+      else if (
+        VALUE_FLAGS.includes(key) &&
         next !== undefined &&
         !next.startsWith('--')
       ) {
@@ -42,12 +78,19 @@ function flags(args: string[]) {
   return { positional, named }
 }
 
+const value = (named: Record<string, string | true>, key: string) =>
+  typeof named[key] === 'string' ? named[key] : undefined
+
 function add(args: string[]): number {
   const { positional, named } = flags(args)
+  if (named.help) {
+    console.log(ADD_USAGE)
+    return 0
+  }
   const feature = positional.pop()
   const kinds = positional as ScaffoldKind[]
   if (!feature || !kinds.length) {
-    console.error(USAGE)
+    console.error(ADD_USAGE)
     return 2
   }
   const { locale, routing } = named
@@ -59,17 +102,21 @@ function add(args: string[]): number {
     console.error('--routing expects file or code')
     return 2
   }
-  const srcDir = resolve(typeof named.dir === 'string' ? named.dir : 'src')
+  if (named['api-prefix'] === true) {
+    console.error('--api-prefix expects a path, e.g. /api, /v1 or ""')
+    return 2
+  }
+  const srcDir = resolve(value(named, 'dir') ?? 'src')
   const result = scaffold({
     feature,
     kinds,
     locale,
     routing,
-    title: typeof named.title === 'string' ? named.title : undefined,
-    itemTitle:
-      typeof named['item-title'] === 'string' ? named['item-title'] : undefined,
-    layout: typeof named.layout === 'string' ? named.layout : undefined,
-    client: typeof named.client === 'string' ? named.client : undefined,
+    title: value(named, 'title'),
+    itemTitle: value(named, 'item-title'),
+    layout: value(named, 'layout'),
+    client: value(named, 'client'),
+    apiPrefix: value(named, 'api-prefix'),
   })
   const existing = result.files.filter((file) =>
     existsSync(join(srcDir, file.path)),
@@ -98,18 +145,35 @@ function add(args: string[]): number {
 
 function runCheck(args: string[]): number {
   const { positional, named } = flags(args)
-  const result = check(resolveSrc(resolve(positional[0] ?? '.')))
+  if (named.help) {
+    console.log(CHECK_USAGE)
+    return 0
+  }
+  const { srcDir, files } = resolveCheckTargets(positional)
+  const result = check(srcDir, files)
   console.log(
     named.json ? JSON.stringify(result, null, 2) : formatCheck(result),
   )
   return result.problems.length ? 1 : 0
 }
 
-const [command, ...rest] = process.argv.slice(2)
-const code =
-  command === 'add'
-    ? add(rest)
-    : command === 'check'
-      ? runCheck(rest)
-      : (console.error(USAGE), 2)
-process.exit(code)
+function main(argv: string[]): number {
+  const [command, ...rest] = argv
+  if (command === 'add') return add(rest)
+  if (command === 'check') return runCheck(rest)
+  if (command === '--help' || command === '-h' || command === 'help') {
+    console.log(USAGE)
+    return 0
+  }
+  console.error(USAGE)
+  return 2
+}
+
+// Set the exit code instead of calling process.exit(): exiting at once would cut off stdout
+// when it is a pipe (e.g. `ravand check --json | jq` past 64 KiB).
+try {
+  process.exitCode = main(process.argv.slice(2))
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error))
+  process.exitCode = 2
+}

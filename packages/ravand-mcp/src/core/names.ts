@@ -12,7 +12,15 @@ export interface FeatureNames {
   path: string
 }
 
+/** Singular words that end in `s` (`Status`, `OrderStatus`): kept as they are, and their `-es` plurals map back to them. */
+const SINGULAR_S =
+  /(?:Alias|Analysis|Atlas|Axis|Basis|Bias|Bonus|Bus|Campus|Canvas|Census|Corpus|Focus|Gas|Nexus|Radius|Status|Virus)$/
+
+/** A PascalCase plural's singular (`Customers` → `Customer`); a singular name comes back unchanged. */
 export function singular(word: string): string {
+  if (SINGULAR_S.test(word)) return word
+  const es = /es$/.test(word) ? word.slice(0, -2) : ''
+  if (es && SINGULAR_S.test(es)) return es
   if (/ies$/.test(word)) return word.replace(/ies$/, 'y')
   if (/(ss|sh|ch|x|z)es$/.test(word)) return word.replace(/es$/, '')
   if (/s$/.test(word) && !/ss$/.test(word)) return word.slice(0, -1)

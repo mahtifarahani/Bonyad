@@ -70,14 +70,21 @@ pnpm ravand add list Customers --locale en --routing code --dry-run
 - Writes thin route files and a clean `src/modules/<Feature>/` folder (`--dir` to change root, `--force` to overwrite).
 - Supports any combination of `list`, `form`, `dialog`, and `tabs`.
 - Supports `--locale fa|en`, `--routing file|code`, `--layout <routeId>` (default `(app)`), and `--client <importPath>` (default `@/modules/API/client`).
+- `--api-prefix <prefix>` sets the path prefix `api.ts` passes to `request()` (default `/api`, giving `/api/customers`). Pass `--api-prefix ""` when your client's base URL already ends in `/api` (`/customers`), or e.g. `--api-prefix /v1` (`/v1/customers`). The MCP tool takes it as `apiPrefix`.
+- Accepts a singular feature name too: `ravand add list form tabs Customer` writes `CustomerCreatePage`, `CustomerDetailPage` and `CustomerEditPage`, which pass `ravand check`.
+- `ravand add --help` lists every option.
 - Prints a concise checklist of remaining app-specific wiring (registering permissions, replacing placeholder types, adapting `api.ts`).
 
 ### Enforce architecture in CI
 
 ```bash
-pnpm ravand check         # Exits with code 1 on any rule violation
-pnpm ravand check --json  # Machine-readable report for CI annotations
+pnpm ravand check                                     # The app in the current directory; exits 1 on any rule violation
+pnpm ravand check --json                              # Machine-readable report for CI annotations
+pnpm ravand check apps/admin                          # Another app (the folder with src/), or its src/
+pnpm ravand check src/modules/Users src/modules/Groups  # Only these folders or files
 ```
+
+Paths inside `src/` are checked relative to that `src/`, so `modules/Users/api.ts` is still recognised as the module's API file. All paths must belong to one app. Exit codes: `0` clean (and for `--help`), `1` problems found, `2` usage error.
 
 Add `pnpm ravand check` alongside `tsc` and your linter in CI so structural rules never erode.
 

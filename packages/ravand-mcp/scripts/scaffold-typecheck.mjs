@@ -34,6 +34,9 @@ const FEATURES = [
   { feature: 'Coupons', kinds: ['form'] },
   { feature: 'Warehouses', kinds: ['tabs'] },
   { feature: 'Branches', kinds: ['list', 'dialog'] },
+  // Singular names: pages are still <Feature><Role>Page.
+  { feature: 'Supplier', kinds: ['list', 'form', 'dialog', 'tabs'] },
+  { feature: 'Status', kinds: ['list', 'form', 'tabs'], apiPrefix: '' },
 ]
 
 try {

@@ -1,0 +1,245 @@
+// The `ravand` CLI as people run it: built, spawned, with stdout as a pipe.
+import { execFileSync, spawn } from 'node:child_process'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+
+const pkg = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const demo = resolve(pkg, '../../apps/demo')
+let out: string
+let cli: string
+const dirs: string[] = []
+
+beforeAll(() => {
+  // Build into a temporary folder so the test runs this source without touching dist/.
+  out = mkdtempSync(join(tmpdir(), 'ravand-cli-build-'))
+  dirs.push(out)
+  execFileSync(
+    join(pkg, 'node_modules/.bin/tsc'),
+    ['-p', join(pkg, 'tsconfig.build.json'), '--outDir', out],
+    { cwd: pkg, stdio: 'inherit' },
+  )
+  writeFileSync(join(out, 'package.json'), '{ "type": "module" }\n')
+  cli = join(out, 'cli.js')
+}, 120_000)
+
+afterAll(() =>
+  dirs.forEach((dir) => rmSync(dir, { recursive: true, force: true })),
+)
+
+/** Runs `ravand …` with piped stdio and resolves once the process has exited. */
+function ravand(args: string[], cwd = pkg) {
+  return new Promise<{ code: number | null; stdout: string; stderr: string }>(
+    (done, fail) => {
+      const child = spawn(process.execPath, [cli, ...args], {
+        cwd,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      })
+      const stdout: Buffer[] = []
+      const stderr: Buffer[] = []
+      child.stdout.on('data', (chunk: Buffer) => stdout.push(chunk))
+      child.stderr.on('data', (chunk: Buffer) => stderr.push(chunk))
+      child.on('error', fail)
+      child.on('close', (code) =>
+        done({
+          code,
+          stdout: Buffer.concat(stdout).toString('utf8'),
+          stderr: Buffer.concat(stderr).toString('utf8'),
+        }),
+      )
+    },
+  )
+}
+
+function app(files: Record<string, string>) {
+  const dir = mkdtempSync(join(tmpdir(), 'ravand-cli-'))
+  dirs.push(dir)
+  writeFileSync(join(dir, 'package.json'), '{}\n')
+  for (const [path, code] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, path)), { recursive: true })
+    writeFileSync(join(dir, path), code)
+  }
+  return dir
+}
+
+const featureApp = () =>
+  app({
+    'src/main.tsx': 'export {}\n',
+    'src/modules/Users/api.ts':
+      "import { request } from '@/modules/API/client'\nexport const users = () => request()\n",
+    'src/modules/Users/ListPage.tsx': 'export function UsersListPage() {}\n',
+    'src/modules/Groups/api.ts':
+      "import { request } from '@/modules/API/client'\nexport const groups = () => request()\n",
+    'src/modules/Groups/ListPage.tsx':
+      'export function GroupsListPage() { return fetch("/groups") }\n',
+  })
+
+describe('ravand --help', () => {
+  it.each([
+    [['--help']],
+    [['-h']],
+    [['help']],
+    [['add', '--help']],
+    [['add', '-h']],
+    [['add', 'list', 'Customers', '--help']],
+    [['check', '--help']],
+    [['check', '-h']],
+  ])('ravand %j prints help and exits 0', async (args) => {
+    const { code, stdout } = await ravand(args)
+    expect(code).toBe(0)
+    expect(stdout).toContain('Usage')
+  })
+
+  it('documents --api-prefix', async () => {
+    expect((await ravand(['add', '--help'])).stdout).toContain(
+      '--api-prefix <p>',
+    )
+  })
+
+  it('exits 2 on usage errors', async () => {
+    expect((await ravand([])).code).toBe(2)
+    expect((await ravand(['nope'])).code).toBe(2)
+    expect((await ravand(['add'])).code).toBe(2)
+    expect((await ravand(['add', 'list'])).code).toBe(2)
+  })
+})
+
+describe('ravand check', () => {
+  it('passes the demo, from the app and from its src/', async () => {
+    for (const path of [demo, join(demo, 'src')]) {
+      const { code, stdout } = await ravand(['check', path])
+      expect(code).toBe(0)
+      expect(stdout).toMatch(/ 0 problems/)
+    }
+    expect((await ravand(['check'], demo)).code).toBe(0)
+    expect((await ravand(['check', '.'], demo)).code).toBe(0)
+  })
+
+  it('checks one module without false http-client problems on its api.ts', async () => {
+    const dir = featureApp()
+    const { code, stdout } = await ravand(
+      ['check', 'src/modules/Users', '--json'],
+      dir,
+    )
+    expect(code).toBe(0)
+    expect(JSON.parse(stdout)).toMatchObject({ files: 2, problems: [] })
+  })
+
+  it('checks every path given', async () => {
+    const dir = featureApp()
+    const { code, stdout } = await ravand(
+      ['check', 'src/modules/Users', 'src/modules/Groups', '--json'],
+      dir,
+    )
+    expect(code).toBe(1)
+    const result = JSON.parse(stdout)
+    expect(result.files).toBe(4)
+    expect(result.problems).toMatchObject([
+      { rule: 'http-client', file: 'modules/Groups/ListPage.tsx' },
+    ])
+  })
+
+  it('checks individual files', async () => {
+    const dir = featureApp()
+    const users = await ravand(
+      [
+        'check',
+        'src/modules/Users/api.ts',
+        'src/modules/Users/ListPage.tsx',
+        '--json',
+      ],
+      dir,
+    )
+    expect(users.code).toBe(0)
+    expect(JSON.parse(users.stdout)).toMatchObject({ files: 2, problems: [] })
+    const groups = await ravand(
+      ['check', 'src/modules/Groups/ListPage.tsx'],
+      dir,
+    )
+    expect(groups.code).toBe(1)
+    expect(groups.stdout).toContain('1 files, 1 problem,')
+  })
+
+  it('checks the whole app folder', async () => {
+    const dir = featureApp()
+    const { code, stdout } = await ravand(['check', dir, '--json'])
+    expect(code).toBe(1)
+    expect(JSON.parse(stdout)).toMatchObject({
+      root: join(dir, 'src'),
+      files: 5,
+    })
+  })
+
+  it('reports a missing path without a stack trace', async () => {
+    const { code, stderr } = await ravand(['check', 'does/not/exist'])
+    expect(code).toBe(2)
+    expect(stderr).toMatch(/^Path not found: "does\/not\/exist"/)
+    expect(stderr).not.toContain('    at ')
+  })
+
+  it('writes all of a JSON report past 64 KiB to a pipe', async () => {
+    const calls = Array.from({ length: 600 }, (_, i) => `useThing${i}()`)
+    const dir = app({
+      'src/routes/(app)/big.tsx': `${calls.join('\n')}\nexport const Route = {}\n`,
+    })
+    const { code, stdout } = await ravand(['check', dir, '--json'])
+    expect(Buffer.byteLength(stdout)).toBeGreaterThan(70_000)
+    const result = JSON.parse(stdout)
+    expect(result.problems).toHaveLength(600)
+    expect(code).toBe(1)
+  })
+})
+
+describe('ravand add', () => {
+  it('scaffolds a singular feature that passes ravand check', async () => {
+    const dir = app({})
+    const add = await ravand(['add', 'list', 'form', 'tabs', 'Customer'], dir)
+    expect(add.code).toBe(0)
+    expect(
+      readFileSync(join(dir, 'src/modules/Customer/CreatePage.tsx'), 'utf8'),
+    ).toContain('export function CustomerCreatePage()')
+    const result = await ravand(['check'], dir)
+    expect(result.stdout).toMatch(/ 0 problems/)
+    expect(result.code).toBe(0)
+  })
+
+  it.each([
+    [[], '/api/customers'],
+    [['--api-prefix', ''], '/customers'],
+    [['--api-prefix', '/v1'], '/v1/customers'],
+    [['--api-prefix=/v1/'], '/v1/customers'],
+  ])('ravand add … %j requests %s', async (flags, endpoint) => {
+    const { code, stdout } = await ravand([
+      'add',
+      'list',
+      'form',
+      'Customers',
+      '--dry-run',
+      ...flags,
+    ])
+    expect(code).toBe(0)
+    expect(stdout).toContain(`\`${endpoint}?\${toSearchParams({`)
+    expect(stdout).toContain(`request<Customer>('${endpoint}', {`)
+  })
+
+  it('rejects --api-prefix without a value', async () => {
+    const { code, stderr } = await ravand([
+      'add',
+      'list',
+      'Customers',
+      '--dry-run',
+      '--api-prefix',
+    ])
+    expect(code).toBe(2)
+    expect(stderr).toContain('--api-prefix expects a path')
+  })
+})

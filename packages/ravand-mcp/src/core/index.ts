@@ -17,3 +17,4 @@ export {
   type ScaffoldOptions,
   type ScaffoldResult,
 } from './scaffold.js'
+export { type CheckTargets, resolveCheckTargets } from './targets.js'

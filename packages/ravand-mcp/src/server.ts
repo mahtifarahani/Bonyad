@@ -392,6 +392,12 @@ export function createServer(k = knowledge()): McpServer {
           .describe('Name of one item, e.g. «مشتری»'),
         layout: z.string().default('(app)'),
         client: z.string().default('@/modules/API/client'),
+        apiPrefix: z
+          .string()
+          .default('/api')
+          .describe(
+            'Prefix of the paths api.ts requests: "" when the client base URL already ends in /api, or e.g. "/v1"',
+          ),
         locale: z.enum(['fa', 'en']).default('fa'),
         routing: z.enum(['file', 'code']).default('file'),
       },
