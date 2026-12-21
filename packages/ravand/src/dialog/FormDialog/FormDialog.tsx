@@ -77,7 +77,9 @@ export function FormDialog({
               <DrawerDescription>{description}</DrawerDescription>
             )}
           </DrawerHeader>
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">{body}</div>
+          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 py-4">
+            {body}
+          </div>
           {/* Same order as the dialog: cancel, then the actions (stacked, the actions on top). */}
           <DrawerFooter className="flex-col-reverse border-t pt-4">
             <DrawerClose render={<Button type="button" variant="outline" />}>
@@ -102,7 +104,9 @@ export function FormDialog({
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
-        <div className="-mx-1 min-h-0 overflow-y-auto px-1">{body}</div>
+        <div className="-mx-3 min-h-0 overflow-x-hidden overflow-y-auto px-3">
+          {body}
+        </div>
         <DialogFooter>
           <DialogClose render={<Button type="button" variant="outline" />}>
             {t.cancel}
