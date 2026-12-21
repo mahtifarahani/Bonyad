@@ -1,0 +1,176 @@
+name: Release and Publish
+
+on:
+  push:
+    branches:
+      - main
+      - development
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  verify:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      !startsWith(github.event.head_commit.message, 'chore(release):')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Lint and format check
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm check-types
+
+      - name: Build packages
+        run: pnpm --filter './packages/*' build
+
+      - name: Test packages and knowledge
+        run: pnpm --filter './packages/*' --filter @bonyad/knowledge test
+
+      - name: Verify scaffold and evals
+        run: |
+          pnpm --filter @bonyad/ravand-mcp test:scaffold
+          pnpm --filter @bonyad/evals sanity
+          pnpm --filter @bonyad/evals baseline
+
+  release:
+    needs: verify
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      !startsWith(github.event.head_commit.message, 'chore(release):')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Fetch release branches, tags and notes
+        run: |
+          git config user.name "Bonyad Release Bot"
+          git config user.email "release@bonyad.dev"
+          git fetch origin "+refs/heads/main:refs/remotes/origin/main" --tags --force || true
+          git fetch origin "+refs/heads/development:refs/remotes/origin/development" --tags --force || true
+          git fetch origin "+refs/notes/*:refs/notes/*" --force || true
+
+      - name: Run semantic-release
+        id: semrel
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          before="$(node -p "require('./packages/ui/package.json').version")"
+          if [ "${GITHUB_REF_NAME}" = "main" ]; then
+            pnpm release:main
+          else
+            pnpm release:development
+          fi
+          after="$(node -p "require('./packages/ui/package.json').version")"
+          echo "before=${before}" >> "$GITHUB_OUTPUT"
+          echo "version=${after}" >> "$GITHUB_OUTPUT"
+          if [ "${after}" != "${before}" ]; then
+            echo "released=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "released=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build and publish packages to npm
+        if: steps.semrel.outputs.released == 'true'
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          VERSION: ${{ steps.semrel.outputs.version }}
+        run: |
+          if [ -z "${NPM_TOKEN}" ]; then
+            echo "::error::NPM_TOKEN secret is not configured in GitHub repository settings."
+            exit 1
+          fi
+
+          PACKAGES="$(node -e "const s=require('./release.config.shared.cjs');console.log(s.packageRoots.map(r=>require('./'+r+'/package.json').name).join(' '))")"
+          NPM_DIST_TAG="latest"
+          if echo "${VERSION}" | grep -q -- "-alpha."; then
+            NPM_DIST_TAG="alpha"
+          fi
+
+          pnpm turbo run build $(for p in ${PACKAGES}; do printf -- '--filter=%s ' "$p"; done)
+          printf '\n//registry.npmjs.org/:_authToken=%s\n' "${NPM_TOKEN}" >> .npmrc
+
+          for p in ${PACKAGES}; do
+            v="$(pnpm --filter "$p" exec node -p "require('./package.json').version")"
+            if [ "$v" != "${VERSION}" ]; then
+              echo "Version mismatch: ${p}@${v}, expected ${VERSION}"
+              exit 1
+            fi
+            pnpm --filter "$p" publish --ignore-scripts --no-git-checks --access public --tag "${NPM_DIST_TAG}" --registry https://registry.npmjs.org/
+          done
+
+      - name: Create GitHub Release
+        if: steps.semrel.outputs.released == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.semrel.outputs.version }}
+        run: |
+          PACKAGES="$(node -e "const s=require('./release.config.shared.cjs');console.log(s.packageRoots.map(r=>require('./'+r+'/package.json').name).join(' '))")"
+          NPM_DIST_TAG="latest"
+          PRERELEASE_FLAG=""
+          if echo "${VERSION}" | grep -q -- "-alpha."; then
+            NPM_DIST_TAG="alpha"
+            PRERELEASE_FLAG="--prerelease"
+          fi
+
+          node scripts/extract-release-notes.mjs "${VERSION}" > release-notes.md || true
+          {
+            if [ -s release-notes.md ]; then
+              echo "## What's Changed"
+              echo
+              cat release-notes.md
+              echo
+            fi
+            for p in ${PACKAGES}; do
+              echo "### ${p}"
+              echo
+              echo '```bash'
+              echo "pnpm add ${p}@${VERSION}"
+              echo '```'
+              echo
+            done
+            echo "npm dist-tag: \`${NPM_DIST_TAG}\` · Git tag: \`${VERSION}\`"
+          } > release-description.md
+
+          gh release create "${VERSION}" \
+            --title "Bonyad ${VERSION}" \
+            --notes-file release-description.md \
+            ${PRERELEASE_FLAG}
