@@ -7,7 +7,9 @@
   - `--primary`: electric blue;
   - `--secondary`: soft neutral surface. Only `Button` and `Badge` use it, as
     `variant="secondary"`;
-  - the YekanBakh font and the radius;
+  - the fonts, one stack per language: `--ui-font-fa` (YekanBakh) and `--ui-font-en` (Inter).
+    An app changes a font by setting these on `:root`, never `--font-sans` or `--ui-font-sans`;
+  - the radius;
   - two light-mode contrast fixes, `--muted-foreground` and `--destructive`, which make them
     pass WCAG AA.
 - There are no status tokens (success, warning, info). Use Badge's variants: `default`,

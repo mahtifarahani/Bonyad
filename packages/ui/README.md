@@ -81,6 +81,31 @@ only brand file. It sets:
 There are no status tokens (success, warning). Use Badge's variants. To re-brand an app, import
 `styles.css`, then set the same variables after it.
 
+### Font
+
+Each language has its own font stack, set on `:root`: `--ui-font-fa` (YekanBakh) and
+`--ui-font-en` (Inter, which the app loads itself). Elements pick one by their `lang`, so an
+English island inside a Persian page gets the English stack. To use another font, load it and
+set the stack:
+
+```css
+@import '@bonyad/ui/styles.css';
+
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('./fonts/Vazirmatn[wght].woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --ui-font-fa: 'Vazirmatn', ui-sans-serif, system-ui, sans-serif;
+}
+```
+
+Don't override `--font-sans` or `--ui-font-sans`: the first is inlined by Tailwind and the second
+is set per language. YekanBakh is only downloaded when a stack uses it.
+
 ## How the components are made
 
 `src/components/ui/*`, `src/hooks/*` and `src/styles/globals.css` are **generated, never edited by

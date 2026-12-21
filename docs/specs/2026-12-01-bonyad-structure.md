@@ -243,7 +243,8 @@ sidebar-*. `theme.css` overrides the brand, plus two contrast fixes:
 | `--secondary`            | `oklch(0.848 0.172 85.79)`           | `oklch(0.89 0.138 89.36)`       | Soft neutral surface           |
 | `--secondary-foreground` | black                                | black                           | contrast 13.1 / 15.1           |
 | `--ring`, `--sidebar-*`  | `var(--primary)`                     | `var(--primary)`                | brand focus ring and sidebar   |
-| `--font-sans`            | YekanBakh                            | YekanBakh                       | brand font                     |
+| `--ui-font-fa`           | YekanBakh                            | YekanBakh                       | Persian font stack             |
+| `--ui-font-en`           | Inter                                | Inter                           | English font stack             |
 | `--muted-foreground`     | `oklch(0.53 0 0)` (was 0.556)        | shadcn's value                  | AA on `--muted`: 4.34 → 4.84   |
 | `--destructive`          | `oklch(0.53 0.245 27.3)` (was 0.577) | shadcn's value                  | AA on its 10% tint: 4.0 → 4.55 |
 
@@ -256,7 +257,10 @@ text on dark cards reaches 4.5:1. The two contrast fixes sit under `:root:not(.d
 - **Status chips:** Badge variants only (`default`, `secondary`, `destructive`, `outline`). There
   are no status tokens. If an app needs a coloured dot, it uses Tailwind's palette in app code.
 - **Font:** YekanBakh ships as one variable woff2 (weights 100–900, `font-display: swap`). Persian
-  digits come from formatting (`lib/persian`), not from a separate font.
+  digits come from formatting (`lib/persian`), not from a separate font. `:lang(fa)` and
+  `:lang(en)` point `--ui-font-sans` (which `--font-sans` inlines) at `--ui-font-fa` or
+  `--ui-font-en`; the stacks live only on `:root`, so an app swaps a font by setting one of them
+  there.
 - **Re-branding:** an app imports `@bonyad/ui/styles.css` and then overrides the same variables.
 
 **How the raw files are made** (`scripts/sync-shadcn.mjs`):

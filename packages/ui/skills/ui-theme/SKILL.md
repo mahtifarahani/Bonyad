@@ -45,6 +45,26 @@ Override variables after the import; keep oklch and keep the foreground pairs re
 }
 ```
 
+## Change the font
+
+One stack per language on `:root`: `--ui-font-fa` (YekanBakh) and `--ui-font-en` (Inter). Load
+your font, then set the stack. Never override `--font-sans` or `--ui-font-sans`.
+
+```css
+@import '@bonyad/ui/styles.css';
+
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('./fonts/Vazirmatn[wght].woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --ui-font-fa: 'Vazirmatn', ui-sans-serif, system-ui, sans-serif;
+}
+```
+
 ## Use tokens, not colours
 
 | Want             | Class                                       |
