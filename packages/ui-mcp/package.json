@@ -1,6 +1,6 @@
 {
   "name": "@bonyad/ui-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server for @bonyad/ui: find and look up components (English or Persian), and check an app's setup.",
   "keywords": [
     "ltr",

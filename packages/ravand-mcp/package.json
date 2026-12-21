@@ -1,6 +1,6 @@
 {
   "name": "@bonyad/ravand-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server and `ravand` CLI for @bonyad/ravand: recipes (real demo files), the API with TSDoc, feature scaffolding and the structure check.",
   "keywords": [
     "mcp",
