@@ -67,7 +67,7 @@ export function PageLayout({
 
   return (
     <section data-slot="page-layout" className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2">
+      <header data-slot="page-header" className="flex flex-col gap-2">
         {crumbs.length > 1 && (
           <Breadcrumb>
             <BreadcrumbList>
@@ -88,14 +88,22 @@ export function PageLayout({
             </BreadcrumbList>
           </Breadcrumb>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-col gap-1">
-            <h1 className="text-2xl font-bold">{heading}</h1>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+          <div className="min-w-0 flex-1 space-y-1">
+            <h1 className="text-xl font-bold tracking-tight break-words sm:text-2xl">
+              {heading}
+            </h1>
             {subtitle && (
-              <p className="text-sm text-muted-foreground">{subtitle}</p>
+              <p className="text-sm leading-relaxed text-muted-foreground break-words">
+                {subtitle}
+              </p>
             )}
           </div>
-          {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+          {actions && (
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              {actions}
+            </div>
+          )}
         </div>
       </header>
       {children}

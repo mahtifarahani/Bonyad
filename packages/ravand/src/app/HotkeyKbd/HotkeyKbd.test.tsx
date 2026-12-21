@@ -34,4 +34,11 @@ describe('HotkeyKbd', () => {
       ),
     ).toEqual(['G', 'O'])
   })
+
+  it('hides on touch devices without hover', () => {
+    renderOn('mac', 'Mod+K')
+    expect(screen.getByTestId('keys').className).toContain(
+      '[@media(hover:none)]:hidden',
+    )
+  })
 })

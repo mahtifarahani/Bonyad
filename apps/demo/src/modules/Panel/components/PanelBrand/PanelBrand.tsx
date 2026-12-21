@@ -8,14 +8,14 @@ export function PanelBrand() {
   const { locale } = useDemoLocale()
 
   return (
-    <div className="flex items-center gap-2.5 px-2 py-1.5">
-      <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+    <div className="flex items-center gap-2.5 px-2 py-1.5 in-data-[slot=main-header-brand]:gap-2 in-data-[slot=main-header-brand]:p-0">
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary in-data-[slot=main-header-brand]:size-8">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 32 32"
           fill="currentColor"
           aria-hidden="true"
-          className="size-5"
+          className="size-5 in-data-[slot=main-header-brand]:size-4"
         >
           <path d={BONYAD_LOGO_PATH} />
         </svg>
@@ -24,7 +24,7 @@ export function PanelBrand() {
         <p className="truncate text-sm leading-tight font-semibold text-foreground">
           {pick(locale, { fa: 'بنیاد', en: 'Bonyad' })}
         </p>
-        <p className="truncate text-xs leading-tight text-muted-foreground">
+        <p className="truncate text-xs leading-tight text-muted-foreground in-data-[slot=main-header-brand]:hidden">
           {pick(locale, { fa: 'پنل مدیریت فروشگاه', en: 'Commerce Panel' })}
         </p>
       </div>

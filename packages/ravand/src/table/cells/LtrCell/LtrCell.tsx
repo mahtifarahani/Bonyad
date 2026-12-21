@@ -21,16 +21,18 @@ export type LtrCellProps = Omit<ComponentProps<'span'>, 'children' | 'dir'>
  * col.accessor('code', { header: 'کد', cell: ({ cell }) => <cell.LtrCell /> })
  * col.accessor('sku', { header: 'SKU', cell: ({ cell }) => <cell.LtrCell className="font-mono" /> })
  */
-export function LtrCell({ className, ...props }: LtrCellProps) {
+export function LtrCell({ className, title, ...props }: LtrCellProps) {
   const value = useCellContext().getValue()
   if (isEmptyValue(value)) return <>{EMPTY_CELL}</>
+  const text = String(value)
   return (
     <span
+      title={title ?? text}
       {...props}
       dir="ltr"
-      className={cn('inline-block whitespace-nowrap', className)}
+      className={cn('inline-block max-w-full truncate align-bottom', className)}
     >
-      {String(value)}
+      {text}
     </span>
   )
 }

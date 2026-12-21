@@ -12,7 +12,7 @@ interface Row {
 const col = createAppColumnHelper<Row>()
 
 describe('LtrCell', () => {
-  it('renders the value left to right', () => {
+  it('renders the value left to right with truncation and a title tooltip', () => {
     renderTable({
       columns: col.columns([
         col.accessor('sku', {
@@ -24,7 +24,8 @@ describe('LtrCell', () => {
     })
     const cell = screen.getByText('SKU-001')
     expect(cell.getAttribute('dir')).toBe('ltr')
-    expect(cell.className).toBe('inline-block whitespace-nowrap')
+    expect(cell.getAttribute('title')).toBe('SKU-001')
+    expect(cell.className).toBe('inline-block max-w-full truncate align-bottom')
   })
 
   it('merges className and passes other span props', () => {
@@ -48,7 +49,9 @@ describe('LtrCell', () => {
     expect(cell.getAttribute('dir')).toBe('ltr')
     expect(cell.getAttribute('title')).toBe('شناسهٔ کالا')
     // tailwind-variants' cn merges conflicting classes: the caller's wins.
-    expect(cell.className).toBe('inline-block font-mono whitespace-normal')
+    expect(cell.className).toBe(
+      'inline-block max-w-full truncate align-bottom font-mono whitespace-normal',
+    )
   })
 
   it('shows «—» for an empty value', () => {

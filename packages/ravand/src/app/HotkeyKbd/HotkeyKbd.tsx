@@ -5,6 +5,7 @@ import {
   type formatForDisplay,
   useFormatForDisplay,
 } from '@tanstack/react-hotkeys'
+import { cn } from 'tailwind-variants'
 
 export interface HotkeyKbdProps extends ComponentProps<typeof KbdGroup> {
   /**
@@ -24,14 +25,19 @@ export interface HotkeyKbdProps extends ComponentProps<typeof KbdGroup> {
  *   جستجو <HotkeyKbd hotkey={ravandHotkeys.commandPalette} aria-hidden />
  * </Button>
  */
-export function HotkeyKbd({ hotkey, ...props }: HotkeyKbdProps) {
+export function HotkeyKbd({ hotkey, className, ...props }: HotkeyKbdProps) {
   const formatForDisplay = useFormatForDisplay()
   // A chord gives its keys; a sequence gives its keys step by step.
   const keys = (
     formatForDisplay(hotkey, { parts: true }) as string[] | string[][]
   ).flat()
   return (
-    <KbdGroup data-slot="hotkey-kbd" dir="ltr" {...props}>
+    <KbdGroup
+      data-slot="hotkey-kbd"
+      dir="ltr"
+      className={cn('[@media(hover:none)]:hidden', className)}
+      {...props}
+    >
       {keys.map((key, i) => (
         <Kbd key={i}>{key}</Kbd>
       ))}

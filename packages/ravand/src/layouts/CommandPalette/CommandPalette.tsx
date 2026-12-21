@@ -82,7 +82,7 @@ export function CommandPalette({ children }: CommandPaletteProps) {
         type="button"
         variant="outline"
         size="sm"
-        className="h-9 gap-2 px-3 text-muted-foreground hover:text-foreground sm:min-w-52 md:min-w-64"
+        className="h-9 gap-2 px-3 text-muted-foreground hover:text-foreground max-sm:size-9 max-sm:border-transparent max-sm:bg-transparent max-sm:px-0 max-sm:shadow-none sm:min-w-52 md:min-w-64"
         aria-keyshortcuts={formatForAria(ravandHotkeys.commandPalette)}
         onClick={() => setOpen(true)}
       >

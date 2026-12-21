@@ -395,7 +395,7 @@ export function DataTableCards({
                           <dt className="text-xs text-muted-foreground">
                             {columnLabel(cell.column)}
                           </dt>
-                          <dd className="mt-0.5 text-sm font-medium break-words">
+                          <dd className="mt-0.5 min-w-0 overflow-hidden text-sm font-medium break-words">
                             <AppCell cell={cell}>
                               {(c) => <c.FlexRender />}
                             </AppCell>
