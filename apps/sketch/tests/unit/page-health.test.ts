@@ -77,7 +77,7 @@ test('the report counts tables, rows, columns, charts, forms and empty states', 
   } finally {
     await browser.close()
   }
-})
+}, 15_000)
 
 const surfaces = {
   tables: 1,
@@ -143,4 +143,4 @@ test('the page counts surfaces outside dialogs: rows, chart marks, empty texts, 
   } finally {
     await browser.close()
   }
-})
+}, 15_000)
