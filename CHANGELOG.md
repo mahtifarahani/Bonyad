@@ -1,3 +1,13 @@
+## [0.8.0](https://github.com/mahtifarahani/Bonyad/compare/0.7.0...0.8.0) (2026-12-21)
+
+### Features
+
+* add animated mobile bottom navigation with Apple safe-area support ([e7057f2](https://github.com/mahtifarahani/Bonyad/commit/e7057f208c309ba17ed3b43fe3be88323de554ac))
+
+### Bug Fixes
+
+* improve mobile responsiveness across card header, panel chrome, and table cells ([254c79e](https://github.com/mahtifarahani/Bonyad/commit/254c79ece0ce1bb8c8c16453e0fb6f98dc4adeb8))
+
 ## [0.7.0](https://github.com/mahtifarahani/Bonyad/compare/0.6.0...0.7.0) (2026-12-21)
 
 ### Features
