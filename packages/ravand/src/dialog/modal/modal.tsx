@@ -49,10 +49,10 @@ export function ModalHotkeysScope({ children }: { children: ReactNode }) {
  * // anywhere, e.g. a button's onClick:
  * showModal(CreateOrderDialog)
  */
-// oxlint-disable-next-line typescript/no-empty-object-type -- nice-modal's own constraint
-export function createModal<P extends {}>(
-  Component: ComponentType<P>,
-): FC<P & NiceModalHocProps> {
+export function createModal<
+  // oxlint-disable-next-line typescript/no-empty-object-type -- nice-modal's own constraint
+  P extends {},
+>(Component: ComponentType<P>): FC<P & NiceModalHocProps> {
   return create((props: P) => (
     <ModalHotkeysScope>
       <Component {...props} />
