@@ -1,3 +1,10 @@
+## [0.10.0](https://github.com/mahtifarahani/Bonyad/compare/0.9.0...0.10.0) (2026-12-21)
+
+### Features
+
+* **landing:** add a Sketch page with an animated demo and run guide ([e04b980](https://github.com/mahtifarahani/Bonyad/commit/e04b9801071fc0be5ee57882af57e2db658d30f6))
+* **sketch:** bilingual Ravand shell, English chats and per-browser connection ([0143a11](https://github.com/mahtifarahani/Bonyad/commit/0143a11aaf2eb7b5d874d2977d4624a7a9750d78))
+
 ## [0.9.0](https://github.com/mahtifarahani/Bonyad/compare/0.8.0...0.9.0) (2026-12-21)
 
 ### Features
