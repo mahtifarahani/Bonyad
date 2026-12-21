@@ -1,3 +1,9 @@
+## [0.5.2](https://github.com/mahtifarahani/Bonyad/compare/0.5.1...0.5.2) (2026-12-21)
+
+### Bug Fixes
+
+* **packages:** add panel speed and budget-model AI metrics to READMEs ([eac6318](https://github.com/mahtifarahani/Bonyad/commit/eac63180e57188d2e6ddc919d11e0423c22e81f4))
+
 ## [0.5.1](https://github.com/mahtifarahani/Bonyad/compare/0.5.0...0.5.1) (2026-12-21)
 
 ### Bug Fixes
