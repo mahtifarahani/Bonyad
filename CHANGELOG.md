@@ -1,3 +1,9 @@
+## [0.5.1](https://github.com/mahtifarahani/Bonyad/compare/0.5.0...0.5.1) (2026-12-21)
+
+### Bug Fixes
+
+* **packages:** rewrite npm package READMEs, metadata, and root guide ([b3d3a2f](https://github.com/mahtifarahani/Bonyad/commit/b3d3a2f626bbe268a3b3204682fb084ae497a5dc))
+
 ## [0.5.0](https://github.com/mahtifarahani/Bonyad/compare/0.4.0...0.5.0) (2026-12-21)
 
 ### Features
