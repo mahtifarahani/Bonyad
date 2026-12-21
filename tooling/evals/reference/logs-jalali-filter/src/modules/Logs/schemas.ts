@@ -20,4 +20,24 @@ export const logsSearch = tableSearch({
   pageSize: 20,
 })
 
+export const LOG_LEVEL_LABELS_BY_LOCALE = {
+  fa: LOG_LEVEL_LABELS,
+  en: { info: 'Info', warn: 'Warning', error: 'Error' },
+} as const
+
+export const logsSearchByLocale = {
+  fa: logsSearch,
+  en: tableSearch({
+    filters: {
+      level: z.enum(['info', 'warn', 'error']).optional().meta({
+        label: 'Level',
+        options: LOG_LEVEL_LABELS_BY_LOCALE.en,
+      }),
+      createdAt: dateRange().optional().meta({ label: 'Created at' }),
+    },
+    pagination: 'cursor',
+    pageSize: 20,
+  }),
+}
+
 export type LogsSearch = z.infer<typeof logsSearch>

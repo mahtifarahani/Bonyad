@@ -110,6 +110,10 @@ export function prepare(
     join(dir, 'tsconfig.json'),
     `${JSON.stringify(tsconfig, null, 2)}\n`,
   )
+  if (task.id === 'customers-feature') {
+    for (const path of ['src/modules/Customers', 'src/routes/(app)/customers'])
+      rmSync(join(dir, path), { recursive: true, force: true })
+  }
   if (!reference)
     for (const path of task.remove) rmSync(join(dir, path), { force: true })
   const overlay = join(here, 'reference', task.id)
