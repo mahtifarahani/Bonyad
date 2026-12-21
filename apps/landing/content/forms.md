@@ -183,8 +183,8 @@ Every field renders shadcn's `Field` markup (`FieldLabel`, control, `FieldDescri
 | `field.Input`           | `@bonyad/ui/input`             | `string`                              | All `Input` props                                |
 | `field.Textarea`        | `@bonyad/ui/textarea`          | `string`                              | All `Textarea` props                             |
 | `field.PasswordInput`   | `@bonyad/ui/password-input`    | `string`                              | All `PasswordInput` props                        |
-| `field.NumberInput`     | `@bonyad/ui/number-input`      | `number \| null`                      | `grouping`, `decimal`                            |
-| `field.MoneyInput`      | `@bonyad/ui/money-input`       | `number \| undefined`                 | `unit`                                           |
+| `field.NumberInput`     | `@bonyad/ui/number-input`      | `number \| null`                      | `grouping`, `decimal`, `min`, `max`, `step`      |
+| `field.MoneyInput`      | `@bonyad/ui/money-input`       | `number \| undefined`                 | `unit`, `min`, `max`, `step`                     |
 | `field.Select`          | `@bonyad/ui/select`            | `string \| undefined`                 | `options`, `placeholder`, `disabled`             |
 | `field.NativeSelect`    | `@bonyad/ui/native-select`     | `string \| undefined`                 | `options`, `placeholder`                         |
 | `field.Combobox`        | `@bonyad/ui/combobox`          | `string \| string[] \| undefined`     | `options`, `multiple`, `placeholder`, `disabled` |
@@ -253,7 +253,7 @@ export const OrderItems = withForm({
                 <div className="flex items-end gap-2 md:basis-1/3">
                   <div className="min-w-0 flex-1">
                     <form.AppField name={`items[${i}].qty`}>
-                      {(field) => <field.NumberInput label="تعداد" />}
+                      {(field) => <field.NumberInput label="تعداد" min={1} />}
                     </form.AppField>
                   </div>
                   <Button

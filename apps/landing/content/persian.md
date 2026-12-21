@@ -187,11 +187,13 @@ export function ReportRangeFilter() {
 
 ### `NumberInput` and `useNumberInput`
 
-Accepts Persian (`۰–۹`), Arabic (`٠–٩`), and Latin (`0–9`) digits as well as the Persian decimal separator (`٫`), ignores non-numeric keystrokes, and reports a JavaScript `number` (or `null` when empty).
+Built on [raqam](https://github.com/47vigen/raqam)'s `useNumberField` and rendered with shadcn's `Input`. It accepts Persian (`۰–۹`), Arabic (`٠–٩`), and Latin (`0–9`) digits as well as the Persian decimal separator (`٫`), ignores non-numeric keystrokes, and reports a JavaScript `number` (or `null` when empty). The input is a `spinbutton`, so screen readers announce its value and range.
 
-- `grouping`: inserts thousands separators while typing (`1,250,000`) and preserves the exact caret position in a layout effect when editing in the middle of the number.
+- `grouping`: inserts thousands separators while typing (`1,250,000`) and keeps the caret after the digit you typed when editing in the middle of the number.
 - `decimal`: allows a fractional part and switches `inputMode` from `'numeric'` to `'decimal'`.
-- `useNumberInput` is exported so you can reuse the exact same typing and caret behavior inside custom `<input>` wrappers (just as `MoneyInput` does).
+- `min`, `max`, `step`: ArrowUp / ArrowDown add `step` (Shift: ×10) and stop at the bounds; a typed value outside them is clamped on blur. Negative numbers are allowed only when `min` is below zero.
+- `locale`: the digits and separators shown. `'en-US'` (default) shows `1,250,000`; `'fa-IR'` shows `۱٬۲۵۰٬۰۰۰`. The value is a `number` either way.
+- `useNumberInput` is exported so you can reuse the exact same behavior inside custom `<input>` wrappers (just as `MoneyInput` does): pass it the options and the input's props, and spread the result on the input.
 
 ```tsx
 import { useState } from 'react'
@@ -207,7 +209,9 @@ export function WeightField() {
       <NumberInput
         id="weight"
         decimal
-        grouping
+        min={0}
+        max={30}
+        step={0.5}
         value={weight}
         onValueChange={setWeight}
       />
@@ -221,7 +225,7 @@ export function WeightField() {
 Wraps `useNumberInput` inside [`InputGroup`](/docs/ui/input-group) with `grouping` always enabled and a currency unit addon at the inline end.
 
 - `unit` defaults to `'تومان'` (pass `'ریال'`, `'USD'`, or any `React.ReactNode`).
-- Accepts `decimal` when fractional currency units are needed.
+- Accepts `decimal` when fractional currency units are needed, plus the same `min`, `max`, `step` and `locale` as `NumberInput`.
 
 ```tsx
 import { useState } from 'react'
