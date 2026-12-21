@@ -4,12 +4,12 @@ A read-only [MCP](https://modelcontextprotocol.io) server for `@bonyad/ui`. It s
 the package's own knowledge (built from its source, the shadcn examples and the Persian additions'
 TSDoc), so it works without the Bonyad repo on disk.
 
-| Tool                 | Returns                                                                                                                                                                      |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ui_list_components` | every component by category: name, raw shadcn or Persian addition, one-line purpose; the helper pages and the rules                                                          |
-| `ui_get_component`   | import path, exports, `tv` variants, `data-slot` parts, props (additions), shadcn docs link, Storybook story and an example; also `persian` and `theme`                      |
-| `ui_find_component`  | the best components for a need, in English or Persian («مبلغ», «تاریخ تحویل»), with why each matched                                                                         |
-| `ui_doctor`          | an app's setup: dependency, the one stylesheet import (and no extra `tailwindcss`), `dir="rtl"` or `dir="ltr"`, matching providers, imports, icons, logical classes, colours |
+| Tool                 | Returns                                                                                                                                                                                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ui_list_components` | components by category (name, raw shadcn or Persian addition, one-line purpose) and helper pages; filterable by `kind` and `category`, with optional `includeRules`                                                                                           |
+| `ui_get_component`   | import path, exports, `tv` variants, `data-slot` parts, props (additions), and examples. Supports batching (`names[]`, 1–10), `detail` (`compact` default, `examples`, `full`), `example`, `persian` (including helper names like `formatMoney`), and `theme` |
+| `ui_find_component`  | the best components and helpers (`persian`, `theme`) for one or more needs (`need` or batched `needs[]`, 1–10), in English or Persian, with stemming, compound and fuzzy matching, plus structured output                                                     |
+| `ui_doctor`          | an app's setup (dependency, stylesheet, `dir="rtl"`/`"ltr"`, providers, imports, icons, logical classes, colours) as formatted text and structured `{ errors, warnings, findings }`                                                                           |
 
 ## Use it
 
@@ -25,7 +25,8 @@ TSDoc), so it works without the Bonyad repo on disk.
 Or install it in the app (`pnpm add -D @bonyad/ui-mcp`) and run `bonyad-ui-mcp`.
 
 Hosted: `bonyad-ui-mcp-http` serves stateless Streamable HTTP on `PORT` (default 3939) at `MCP_PATH`
-(default `/mcp`), with `GET /health`. It has no auth: put TLS and auth in front of it.
+(default `/mcp`), with `GET /health` and a 1 MB request body limit. It has no auth: put TLS and auth
+in front of it.
 
 ## How the data is made
 

@@ -1,3 +1,6 @@
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -17,11 +20,14 @@ const call = async (name: string, args: Record<string, unknown> = {}) => {
   return {
     text: (result.content as { text: string }[])[0].text,
     isError: Boolean(result.isError),
+    structuredContent: result.structuredContent as
+      | Record<string, unknown>
+      | undefined,
   }
 }
 
 describe('@bonyad/ui-mcp', () => {
-  it('lists its read-only tools and instructions', async () => {
+  it('lists its read-only tools and sharp instructions', async () => {
     const { tools } = await client.listTools()
     expect(tools.map((t) => t.name).sort()).toEqual([
       'ui_doctor',
@@ -30,21 +36,56 @@ describe('@bonyad/ui-mcp', () => {
       'ui_list_components',
     ])
     expect(tools.every((t) => t.annotations?.readOnlyHint)).toBe(true)
-    expect(client.getInstructions()).toContain('ui_find_component')
+    const instructions = client.getInstructions() ?? ''
+    expect(instructions).toContain('ui_find_component')
+    expect(instructions).toContain('needs[]')
+    expect(instructions).toContain('names[]')
+    expect(instructions).toContain('asChild')
+    expect(instructions).toContain('render')
+    expect(instructions).toContain('@bonyad/ravand-mcp')
   })
 
-  it('lists components by kind', async () => {
+  it('lists components by kind, category and optional rules', async () => {
     const all = await call('ui_list_components')
     expect(all.text).toContain('- button (shadcn)')
     expect(all.text).toContain('- date-picker (addition)')
+    expect(all.text).not.toContain('## Rules')
+
+    const withRules = await call('ui_list_components', { includeRules: true })
+    expect(withRules.text).toContain('## Rules')
+
     const additions = await call('ui_list_components', { kind: 'addition' })
     expect(additions.text).not.toContain('- button (shadcn)')
+
+    const overlays = await call('ui_list_components', {
+      category: 'Overlays & Dialogs',
+    })
+    expect(overlays.text).toContain('## Overlays & Dialogs')
+    expect(overlays.text).toContain('- dialog (shadcn)')
+    expect(overlays.text).not.toContain('- button (shadcn)')
   })
 
-  it('gets a component by name, PascalCase or export', async () => {
-    expect((await call('ui_get_component', { name: 'button' })).text).toContain(
-      "from '@bonyad/ui/button'",
+  it('gets a component by name, PascalCase, export, helper name, or batch', async () => {
+    const buttonCompact = await call('ui_get_component', { name: 'button' })
+    expect(buttonCompact.text).toContain("from '@bonyad/ui/button'")
+    expect(buttonCompact.text).not.toContain('ExampleWrapper')
+
+    const buttonExamples = await call('ui_get_component', {
+      name: 'button',
+      detail: 'examples',
+    })
+    expect(buttonExamples.text.length).toBeGreaterThan(
+      buttonCompact.text.length,
     )
+    expect(buttonExamples.text).toContain('Button')
+
+    const buttonFull = await call('ui_get_component', {
+      name: 'button',
+      detail: 'full',
+    })
+    expect(buttonFull.text).toContain("from '@bonyad/ui/button'")
+    expect(buttonFull.text.length).toBeGreaterThan(buttonCompact.text.length)
+
     expect(
       (await call('ui_get_component', { name: 'DatePicker' })).text,
     ).toContain('# Date Picker')
@@ -54,14 +95,83 @@ describe('@bonyad/ui-mcp', () => {
     expect(
       (await call('ui_get_component', { name: 'persian' })).text,
     ).toContain('formatMoney')
+    expect(
+      (await call('ui_get_component', { name: 'formatMoney' })).text,
+    ).toContain('# Persian helpers')
+    expect(
+      (await call('ui_get_component', { name: 'toPersianDigits' })).text,
+    ).toContain('# Persian helpers')
+    expect((await call('ui_get_component', { name: 'theme' })).text).toContain(
+      '# Theme',
+    )
+
+    const batch = await call('ui_get_component', {
+      names: ['button', 'date-picker', 'formatDate'],
+    })
+    expect(batch.isError).toBe(false)
+    expect(batch.text).toContain('# Button')
+    expect(batch.text).toContain('# Date Picker')
+    expect(batch.text).toContain('# Persian helpers')
+
+    const partial = await call('ui_get_component', {
+      names: ['button', 'datepickr'],
+    })
+    expect(partial.isError).toBe(false)
+    expect(partial.text).toContain('# Button')
+    expect(partial.text).toContain('## Not found')
+    expect(partial.text).toContain('date-picker')
+
     const missing = await call('ui_get_component', { name: 'datepickr' })
     expect(missing.isError).toBe(true)
+    expect(missing.text).toContain('Did you mean:')
+    expect(missing.text).toContain('date-picker')
+
+    const empty = await call('ui_get_component', {})
+    expect(empty.isError).toBe(true)
   })
 
-  it('finds components for a need', async () => {
+  it('finds components and helpers for single and batched needs with structuredContent', async () => {
     const found = await call('ui_find_component', {
       need: 'مبلغ سفارش به تومان',
     })
     expect(found.text.split('\n')[0]).toContain('money-input')
+    expect(found.structuredContent).toBeDefined()
+    const singleResults = found.structuredContent?.results as {
+      need: string
+      matches: { name: string; kind: string }[]
+    }[]
+    expect(singleResults).toHaveLength(1)
+    expect(singleResults[0]!.matches[0]!.name).toBe('money-input')
+
+    const batched = await call('ui_find_component', {
+      needs: ['datepickr', 'dark mode', 'formatMoney'],
+      limit: 3,
+    })
+    expect(batched.isError).toBe(false)
+    const batchResults = batched.structuredContent?.results as {
+      need: string
+      matches: { name: string; kind: string }[]
+    }[]
+    expect(batchResults).toHaveLength(3)
+    expect(batchResults[0]!.matches[0]!.name).toBe('date-picker')
+    expect(batchResults[1]!.matches[0]!.name).toBe('theme')
+    expect(batchResults[2]!.matches[0]!.name).toBe('persian')
+
+    const empty = await call('ui_find_component', {})
+    expect(empty.isError).toBe(true)
+  })
+
+  it('returns structuredContent from ui_doctor', async () => {
+    const demo = resolve(
+      dirname(fileURLToPath(import.meta.url)),
+      '../../../apps/demo',
+    )
+    const res = await call('ui_doctor', { appDir: demo })
+    expect(res.isError).toBe(false)
+    expect(res.text).toContain('0 error(s)')
+    expect(res.structuredContent).toMatchObject({
+      errors: 0,
+    })
+    expect(Array.isArray(res.structuredContent?.findings)).toBe(true)
   })
 })

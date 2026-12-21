@@ -6,8 +6,8 @@ import * as z from 'zod'
 
 import { doctor, formatFindings } from './doctor.js'
 import { INSTRUCTIONS } from './instructions.js'
-import { knowledge } from './knowledge.js'
-import { findComponents } from './search.js'
+import { knowledge, type UiComponent, type UiKnowledge } from './knowledge.js'
+import { findTargets } from './search.js'
 
 const text = (value: string) => ({
   content: [{ type: 'text' as const, text: value }],
@@ -20,7 +20,7 @@ const readOnly = {
   openWorldHint: false,
 }
 
-function version(): string {
+const VERSION = (() => {
   try {
     return (
       JSON.parse(
@@ -30,123 +30,402 @@ function version(): string {
   } catch {
     return '0.0.0'
   }
+})()
+
+const SHADCN_EXAMPLE_HEADING = "## Example (shadcn's, with Bonyad imports)"
+
+function appendRavandHint(doc: string, component: UiComponent): string {
+  if (!component.ravandField || doc.includes(component.ravandField)) return doc
+  return `${doc.trimEnd()}\n\n- Ravand form field: \`${component.ravandField}\` (from \`@bonyad/ravand/form\`).\n`
+}
+
+function formatCompactDoc(doc: string, component: UiComponent): string {
+  let out = doc
+  const exampleIdx = out.indexOf(SHADCN_EXAMPLE_HEADING)
+  if (exampleIdx !== -1) {
+    const before = out.slice(0, exampleIdx).trimEnd()
+    if (component.compactExample) {
+      out = `${before}\n\n## Example\n\n\`\`\`tsx\n${component.compactExample.trimEnd()}\n\`\`\`\n`
+    } else {
+      const sectionHint = component.exampleNames?.length
+        ? ` Available examples: ${component.exampleNames.join(', ')}.`
+        : ''
+      out = `${before}\n\n## Example\n\nCall \`ui_get_component({ name: "${component.name}", detail: "examples" })\` for usage patterns.${sectionHint}\n`
+    }
+  }
+  return appendRavandHint(out, component)
+}
+
+function formatExamplesDoc(
+  k: UiKnowledge,
+  component: UiComponent,
+): string | undefined {
+  const dedicated = k.docs[`${component.name}.examples.md`]
+  if (dedicated) return dedicated
+  const base = k.docs[`${component.name}.md`]
+  if (!base) return undefined
+  const idx = base.indexOf('## Example')
+  if (idx !== -1) {
+    return `# ${component.title} — Examples\n\n${base.slice(idx)}`
+  }
+  return base
+}
+
+function formatNamedExample(
+  component: UiComponent,
+  exampleName: string,
+): { ok: true; text: string } | { ok: false; text: string } {
+  const sections = component.exampleSections
+  if (sections && Object.keys(sections).length > 0) {
+    const needle = exampleName.trim().toLowerCase()
+    const entry = Object.entries(sections).find(
+      ([key]) => key.toLowerCase() === needle,
+    )
+    if (entry) {
+      const [key, code] = entry
+      return {
+        ok: true,
+        text: `# ${component.title} — Example: ${key}\n\n\`\`\`tsx\n${code.trimEnd()}\n\`\`\`\n`,
+      }
+    }
+    return {
+      ok: false,
+      text: `No example "${exampleName}" for "${component.name}". Available examples: ${Object.keys(sections).join(', ')}.`,
+    }
+  }
+  return {
+    ok: false,
+    text: `Component "${component.name}" has no indexed named examples. Pass detail: "examples" for full examples.`,
+  }
+}
+
+type ResolvedTarget =
+  | { kind: 'helper'; name: 'persian' | 'theme'; doc: string }
+  | { kind: 'component'; component: UiComponent }
+  | { kind: 'doc'; name: string; doc: string }
+
+function resolveComponentOrHelper(
+  k: UiKnowledge,
+  rawName: string,
+): ResolvedTarget | undefined {
+  const raw = rawName.trim()
+  if (!raw) return undefined
+  const lower = raw.toLowerCase()
+  const wanted = raw
+    .replace(/^@bonyad\/ui\//, '')
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .toLowerCase()
+
+  if (
+    wanted === 'persian' ||
+    wanted === 'lib/persian' ||
+    k.persian.some((fn) => fn.name.toLowerCase() === lower)
+  ) {
+    const doc = k.docs['persian.md']
+    if (doc) return { kind: 'helper', name: 'persian', doc }
+  }
+  if (wanted === 'theme') {
+    const doc = k.docs['theme.md']
+    if (doc) return { kind: 'helper', name: 'theme', doc }
+  }
+
+  const byName = k.components.find((c) => c.name === wanted)
+  if (byName) return { kind: 'component', component: byName }
+
+  const byExport = k.components.find(
+    (c) =>
+      c.exports.some((e) => e.toLowerCase() === lower) ||
+      c.valueExports?.some((e) => e.toLowerCase() === lower) ||
+      c.typeExports?.some((e) => e.toLowerCase() === lower),
+  )
+  if (byExport) return { kind: 'component', component: byExport }
+
+  const directDoc = k.docs[`${wanted}.md`]
+  if (directDoc) return { kind: 'doc', name: wanted, doc: directDoc }
+
+  return undefined
+}
+
+const findMatchSchema = z.object({
+  name: z.string(),
+  kind: z.enum(['shadcn', 'addition', 'helper']),
+  importPath: z.string(),
+  description: z.string(),
+  score: z.number(),
+  reasons: z.array(z.string()),
+})
+
+const findOutputSchema = {
+  results: z.array(
+    z.object({
+      need: z.string(),
+      matches: z.array(findMatchSchema),
+    }),
+  ),
+}
+
+const doctorFindingSchema = z.object({
+  level: z.enum(['ok', 'warn', 'error']),
+  check: z.string(),
+  message: z.string(),
+  file: z.string().optional(),
+  line: z.number().optional(),
+  fix: z.string().optional(),
+})
+
+const doctorOutputSchema = {
+  errors: z.number().int().nonnegative(),
+  warnings: z.number().int().nonnegative(),
+  findings: z.array(doctorFindingSchema),
 }
 
 export function createServer(): McpServer {
   const server = new McpServer(
-    { name: 'bonyad-ui', version: version() },
+    { name: 'bonyad-ui', version: VERSION },
     { instructions: INSTRUCTIONS },
   )
   const k = knowledge()
+  const categories = [
+    ...new Set(k.components.map((component) => component.category)),
+  ]
 
   server.registerTool(
     'ui_list_components',
     {
       title: 'List @bonyad/ui components',
       description:
-        'Every component: name, raw shadcn or Persian addition, and a one-line purpose, by category. Also lists the helper pages ("persian", "theme") and the rules.',
+        'List @bonyad/ui components by category (name, kind, one-line purpose), plus helper pages ("persian", "theme"). Filter by kind or category; pass includeRules: true to also list all rules.',
       inputSchema: {
         kind: z
           .enum(['shadcn', 'addition'])
           .optional()
           .describe('Only raw shadcn components or only Persian additions'),
+        category: (categories.length
+          ? z.enum(categories as [string, ...string[]])
+          : z.string()
+        )
+          .optional()
+          .describe('Filter by component category'),
+        includeRules: z
+          .boolean()
+          .default(false)
+          .optional()
+          .describe(
+            'Include the full rules section (defaults to false; core rules are in server instructions)',
+          ),
       },
       annotations: readOnly,
     },
-    ({ kind }) => {
+    ({ kind, category, includeRules }) => {
       const components = k.components.filter(
-        (component) => !kind || component.kind === kind,
+        (component) =>
+          (!kind || component.kind === kind) &&
+          (!category || component.category === category),
       )
       const byCategory = Map.groupBy(
         components,
         (component) => component.category,
       )
-      return text(
-        [
-          ...[...byCategory].flatMap(([category, list]) => [
-            `## ${category}`,
-            ...list.map(
-              (c) => `- ${c.name} (${c.kind}): ${c.description.split('\n')[0]}`,
-            ),
-            '',
-          ]),
+      const lines: string[] = [
+        ...[...byCategory].flatMap(([cat, list]) => [
+          `## ${cat}`,
+          ...list.map(
+            (c) => `- ${c.name} (${c.kind}): ${c.description.split('\n')[0]}`,
+          ),
+          '',
+        ]),
+      ]
+      if (!category) {
+        lines.push(
           '## Helpers',
           '- persian: digits, money, Jalali dates (@bonyad/ui/lib/persian)',
           '- theme: tokens and re-branding',
           '',
-          '## Rules',
-          ...k.rules.map((rule) => `- ${rule}`),
-        ].join('\n'),
-      )
+        )
+      }
+      if (includeRules) {
+        lines.push('## Rules', ...k.rules.map((rule) => `- ${rule}`))
+      }
+      return text(lines.join('\n').trimEnd())
     },
   )
 
   server.registerTool(
     'ui_get_component',
     {
-      title: 'Get a @bonyad/ui component',
+      title: 'Get @bonyad/ui component(s)',
       description:
-        'Import path, exports, variants, parts (data-slot), props for additions, the shadcn docs link and an example. Also "persian" (format helpers) and "theme" (tokens).',
+        'Import path, exports, variants, parts (data-slot), props for additions, and examples. Supports batching via names[] (1-10) and compact (default), examples, or full detail modes. Also resolves "persian" (and Persian helper names like "formatMoney") and "theme".',
       inputSchema: {
         name: z
           .string()
+          .optional()
           .describe(
-            'Component name, e.g. "button", "date-picker", "DatePicker", "persian"',
+            'Single component or helper name, e.g. "button", "date-picker", "DatePicker", "formatMoney", "persian", "theme"',
           ),
+        names: z
+          .array(z.string())
+          .min(1)
+          .max(10)
+          .optional()
+          .describe('Batch lookup of 1-10 component or helper names'),
+        detail: z
+          .enum(['compact', 'examples', 'full'])
+          .default('compact')
+          .optional()
+          .describe(
+            'compact (default): concise API + short example; examples: full usage patterns; full: compact + all examples',
+          ),
+        example: z
+          .string()
+          .optional()
+          .describe('Fetch a specific named example section when available'),
       },
       annotations: readOnly,
     },
-    ({ name }) => {
-      const wanted = name
-        .trim()
-        .replace(/^@bonyad\/ui\//, '')
-        .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
-        .toLowerCase()
-      const doc =
-        k.docs[`${wanted}.md`] ??
-        k.docs[
-          `${k.components.find((c) => c.exports.some((e) => e.toLowerCase() === name.trim().toLowerCase()))?.name}.md`
-        ]
-      if (doc) return text(doc)
-      const suggestions = findComponents(k.components, name, 3).map(
-        (m) => m.component.name,
-      )
-      return fail(
-        `No component "${name}".${suggestions.length ? ` Did you mean: ${suggestions.join(', ')}?` : ''} Use ui_list_components.`,
-      )
+    ({ name, names, detail = 'compact', example }) => {
+      const requested = [...(name ? [name] : []), ...(names ?? [])]
+      if (requested.length === 0) {
+        return fail(
+          'Provide "name" or "names" (1-10 component or helper names).',
+        )
+      }
+      if (requested.length > 10) {
+        return fail('Request at most 10 components per call.')
+      }
+
+      const foundDocs: string[] = []
+      const errors: string[] = []
+
+      for (const raw of requested) {
+        const resolved = resolveComponentOrHelper(k, raw)
+        if (!resolved) {
+          const suggestions = findTargets(k, raw, 3).map((m) => m.target.name)
+          errors.push(
+            `No component "${raw}".${suggestions.length ? ` Did you mean: ${suggestions.join(', ')}?` : ''} Use ui_list_components.`,
+          )
+          continue
+        }
+
+        if (resolved.kind === 'helper' || resolved.kind === 'doc') {
+          foundDocs.push(resolved.doc.trimEnd())
+          continue
+        }
+
+        const { component } = resolved
+        if (example) {
+          const section = formatNamedExample(component, example)
+          if (section.ok) foundDocs.push(section.text.trimEnd())
+          else errors.push(section.text)
+          continue
+        }
+
+        if (detail === 'examples') {
+          const examplesDoc = formatExamplesDoc(k, component)
+          if (examplesDoc) foundDocs.push(examplesDoc.trimEnd())
+          else errors.push(`No examples found for "${component.name}".`)
+          continue
+        }
+
+        const baseDoc = k.docs[`${component.name}.md`] ?? ''
+        if (detail === 'full') {
+          const dedicatedExamples = k.docs[`${component.name}.examples.md`]
+          const combined = dedicatedExamples
+            ? `${baseDoc.trimEnd()}\n\n${dedicatedExamples.trimEnd()}`
+            : baseDoc
+          foundDocs.push(appendRavandHint(combined, component).trimEnd())
+          continue
+        }
+
+        foundDocs.push(formatCompactDoc(baseDoc, component).trimEnd())
+      }
+
+      if (foundDocs.length === 0) {
+        return fail(errors.join('\n'))
+      }
+
+      const body = foundDocs.join('\n\n---\n\n')
+      if (errors.length > 0) {
+        return text(
+          `${body}\n\n---\n\n## Not found\n${errors.map((e) => `- ${e}`).join('\n')}`,
+        )
+      }
+      return text(body)
     },
   )
 
   server.registerTool(
     'ui_find_component',
     {
-      title: 'Find a @bonyad/ui component',
+      title: 'Find @bonyad/ui component(s)',
       description:
-        'The best components for a described need (English or Persian), with why each matched. Call once per element of the screen.',
+        'Find the best @bonyad/ui components and helpers ("persian", "theme") for one or more described needs (English or Persian, supports batching via needs[] and fuzzy/stemmed matching).',
       inputSchema: {
         need: z
           .string()
+          .optional()
           .describe(
-            'What the UI element must do, e.g. "pick a delivery date", "searchable dropdown", "مبلغ"',
+            'What a UI element must do, e.g. "pick a delivery date", "searchable dropdown", "مبلغ"',
           ),
+        needs: z
+          .array(z.string())
+          .min(1)
+          .max(10)
+          .optional()
+          .describe('Batch search for 1-10 screen elements in one call'),
         limit: z.number().int().min(1).max(10).optional(),
       },
+      outputSchema: findOutputSchema,
       annotations: readOnly,
     },
-    ({ need, limit }) => {
-      const matches = findComponents(k.components, need, limit ?? 5)
-      if (!matches.length)
-        return text(
-          `Nothing matched "${need}". Try other words, or ui_list_components.`,
+    ({ need, needs, limit }) => {
+      const queries = [...(need ? [need] : []), ...(needs ?? [])]
+      if (queries.length === 0) {
+        return fail('Provide "need" or "needs" (1-10 descriptions).')
+      }
+      if (queries.length > 10) {
+        return fail('Provide at most 10 needs per call.')
+      }
+
+      const max = limit ?? 5
+      const results = queries.map((query) => {
+        const matches = findTargets(k, query, max).map(
+          ({ target, score, reasons }) => ({
+            name: target.name,
+            kind: target.kind,
+            importPath: target.importPath,
+            description: target.description.split('\n')[0] ?? '',
+            score,
+            reasons,
+          }),
         )
-      return text(
-        matches
-          .map(
-            ({ component, reasons }, index) =>
-              `${index + 1}. ${component.name} — import from '${component.importPath}' (${component.kind})\n   ${component.description.split('\n')[0]}\n   matched: ${reasons.join('; ')}`,
-          )
-          .join('\n'),
-      )
+        return { need: query, matches }
+      })
+
+      const formatList = (
+        query: string,
+        matches: (typeof results)[number]['matches'],
+      ) =>
+        matches.length
+          ? matches
+              .map(
+                (match, index) =>
+                  `${index + 1}. ${match.name} — import from '${match.importPath}' (${match.kind})\n   ${match.description}\n   matched: ${match.reasons.join('; ')}`,
+              )
+              .join('\n')
+          : `Nothing matched "${query}". Try other words, or ui_list_components.`
+
+      const rendered =
+        results.length === 1
+          ? formatList(results[0]!.need, results[0]!.matches)
+          : results
+              .map((r) => `## ${r.need}\n${formatList(r.need, r.matches)}`)
+              .join('\n\n')
+
+      return {
+        ...text(rendered),
+        structuredContent: { results },
+      }
     },
   )
 
@@ -161,11 +440,18 @@ export function createServer(): McpServer {
           .string()
           .describe('Absolute path of the app (the folder with package.json)'),
       },
+      outputSchema: doctorOutputSchema,
       annotations: readOnly,
     },
     ({ appDir }) => {
       try {
-        return text(formatFindings(doctor(resolve(appDir))))
+        const findings = doctor(resolve(appDir))
+        const errors = findings.filter((f) => f.level === 'error').length
+        const warnings = findings.filter((f) => f.level === 'warn').length
+        return {
+          ...text(formatFindings(findings)),
+          structuredContent: { errors, warnings, findings },
+        }
       } catch (error) {
         return fail(String(error instanceof Error ? error.message : error))
       }

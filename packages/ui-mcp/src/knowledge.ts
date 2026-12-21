@@ -21,6 +21,18 @@ export interface UiComponent {
   example?: string
   examples?: string[]
   props?: string
+  valueExports?: string[]
+  typeExports?: string[]
+  ravandField?: string
+  baseUiNotes?: string[]
+  compactExample?: string
+  exampleNames?: string[]
+  exampleSections?: Record<string, string>
+  additionalExports?: {
+    name: string
+    signature?: string
+    description?: string
+  }[]
 }
 
 export interface UiKnowledge {
