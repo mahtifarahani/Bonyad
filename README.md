@@ -4,11 +4,11 @@
 
 # Bonyad · بنیاد
 
-**Build bilingual (RTL &amp; LTR) apps and admin panels with shadcn/ui and TanStack.**
+**The open-source UI and admin panel foundation for bilingual (RTL &amp; LTR) React apps — built on shadcn/ui, Base UI, and TanStack.**
 
-Open-source UI &amp; admin panel foundation · RTL &amp; LTR · Reusable panel workflows
+Zero lock-in · First-class Persian inputs · URL-driven lists &amp; reusable forms · AI-native MCP &amp; CLI
 
-[Website](https://bonyad-landing.vercel.app) · [npm packages](#packages) · [Read the UI guide](packages/ui/README.md) · [Read the Ravand guide](packages/ravand/README.md) · [Explore the demo](apps/demo)
+[Website](https://bonyad-landing.vercel.app) · [Documentation](https://bonyad-landing.vercel.app/docs) · [npm packages](#packages) · [UI guide](packages/ui/README.md) · [Ravand guide](packages/ravand/README.md) · [Explore the demo](apps/demo)
 
 </div>
 
@@ -16,38 +16,31 @@ Open-source UI &amp; admin panel foundation · RTL &amp; LTR · Reusable panel w
 
 ## Why Bonyad?
 
-An orders panel needs more than a table. It needs filters that survive a reload, forms that work on a page or in a dialog, and controls that handle Persian dates and amounts. Bonyad gives those workflows a shared starting point. The UI keeps shadcn's component API, and Ravand builds on TanStack's own router, query, table, and form APIs.
+Most teams building React admin panels — especially bilingual Persian/English products — hit the same two walls:
+
+1. **Copy-pasted UI drifts across apps.** Copying shadcn/ui into every repository leaves you maintaining diverging forks, fixing RTL bugs repeatedly, and rebuilding Jalali calendars, Persian number/money inputs, and font loading from scratch.
+2. **Admin panels either devolve into inconsistency or get trapped by heavy CRUD frameworks.** Hand-rolling every screen means every table handles URL filters differently, forms get duplicated between pages and dialogs, and permissions scatter everywhere — while black-box admin frameworks fight you the moment you need custom behavior.
+
+Bonyad gives teams a **shared, zero-lock-in foundation**: unmodified shadcn/ui components packaged with Persian primitives (`@bonyad/ui`), a thin convention layer over TanStack Router, Query, Table, and Form (`@bonyad/ravand`), and executable CLI/MCP tooling (`@bonyad/ui-mcp`, `@bonyad/ravand-mcp`) so both humans and AI coding assistants ship consistent screens from day one.
+
+## Why adopt this architecture?
+
+- **Zero custom API to learn, zero dead ends.** `@bonyad/ui` _is_ shadcn/ui on Base UI (swap `@/components/ui/<name>` → `@bonyad/ui/<name>`), and `@bonyad/ravand` pre-fills TanStack's own factories without hiding them. Drop down to raw shadcn or raw TanStack anywhere, or eject a single component whenever needed.
+- **Declare once, drive the whole panel.** Define a list's filters, sort, and pagination once in a Zod `tableSearch` schema to drive URL state and toolbar controls. Declare `title`, `icon`, `menu`, `tab`, and `permission` once in route `staticData` to drive the sidebar, breadcrumbs, tabs, and route guards.
+- **Pages, lists, and forms stay decoupled.** Build a form once and render it on a dedicated route page or inside a responsive `FormDialog` (`Dialog` on desktop, `Drawer` on mobile).
+- **Bilingual RTL &amp; LTR by default.** Logical CSS utilities, automatic language-aware fonts (`YekanBakh` for Persian, `Inter` for English), localized accessibility strings, Jalali date pickers, and `raqam`-powered Persian/Arabic/Latin number and Toman money inputs.
+- **Architecture enforced by code, not wiki pages.** Scaffold complete feature modules (`list`, `form`, `dialog`, `tabs`) in seconds with `ravand add`, verify clean module boundaries in CI with `ravand check`, and give Claude Code, Cursor, or Codex zero-drift recipes and component search via MCP.
 
 ## What you can build
 
-| Feature                    | What you can do                                                                                                              |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Persian-first interfaces   | Use RTL layouts, YekanBakh, Jalali date and date-range pickers, and Persian number and money inputs                          |
-| Data-heavy panels          | Put filters, sorting, and pagination in the URL. See offset pagination in Orders and cursor pagination in Logs               |
-| Forms and dialogs          | Reuse one form on a dedicated page and in a dialog                                                                           |
-| Navigation and permissions | Build sidebars and breadcrumbs from route metadata and guard restricted routes                                               |
-| Chat-driven prototypes     | Describe a screen in Persian, review a live Ravand preview, and capture the agreed design in [Sketch](apps/sketch/README.md) |
-| Agent-assisted development | Look up components and recipes via MCP, scaffold panel files, and check their structure with the Ravand CLI                  |
-
-## Get started
-
-Run these commands from the repository root. The project uses Node 24 and pnpm 12.18.
-
-```bash
-nvm use
-pnpm install
-pnpm build
-```
-
-Run the app you want to explore.
-
-| App          | Command                                  | Local URL                               |
-| ------------ | ---------------------------------------- | --------------------------------------- |
-| Storybook    | `pnpm storybook`                         | [localhost:6006](http://localhost:6006) |
-| Demo panel   | `pnpm --filter @bonyad/demo dev`         | [localhost:5190](http://localhost:5190) |
-| Frontend Hub | `pnpm --filter @bonyad/frontend-hub dev` | [localhost:5180](http://localhost:5180) |
-
-Start with Storybook to explore components, or open the demo to try orders, logs, and permission checks against a mock API. For the chat-driven workflow, follow the [Sketch setup guide](apps/sketch/README.md#run).
+| Capability                  | What you get out of the box                                                                                                           |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Persian-first &amp; LTR UI  | 55 unmodified shadcn/ui components on Base UI, RTL/LTR theme, YekanBakh, Jalali date &amp; range pickers, Persian number/money inputs |
+| URL-driven data panels      | Shareable filters, sorting, and offset/cursor pagination in the URL, with bulk selection, skeletons, empty states, and retry          |
+| Reusable forms &amp; modals | 17 TanStack Form fields wired to `@bonyad/ui`, Zod validation, backend error mapping, and one form shared across page and dialog      |
+| Navigation &amp; access     | Sidebars, breadcrumbs, document titles, and permission-guarded routes/tabs generated directly from route `staticData`                 |
+| Chat-driven prototypes      | Describe a screen in Persian, review a live Ravand preview, and capture the agreed design in [Sketch](apps/sketch/README.md)          |
+| Agent &amp; CI tooling      | Bilingual component search, `ui_doctor` setup checks, real demo recipes via MCP, feature scaffolding, and `ravand check` in CI        |
 
 ## Packages
 
@@ -57,19 +50,39 @@ Install directly from public npm:
 pnpm add @bonyad/ui @bonyad/ravand @tabler/icons-react
 ```
 
-| Package              | npm                                                                                                                      | Docs                                    | What it provides                                                                                       |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `@bonyad/ui`         | [![npm](https://img.shields.io/npm/v/@bonyad/ui?color=0065E8)](https://www.npmjs.com/package/@bonyad/ui)                 | [README](packages/ui/README.md)         | shadcn/ui on Base UI, refined modern theme with Tailwind Variants, RTL/LTR support, and Persian inputs |
-| `@bonyad/ravand`     | [![npm](https://img.shields.io/npm/v/@bonyad/ravand?color=0065E8)](https://www.npmjs.com/package/@bonyad/ravand)         | [README](packages/ravand/README.md)     | TanStack Router, Query, Table, and Form conventions for admin panels built with Bonyad UI              |
-| `@bonyad/ui-mcp`     | [![npm](https://img.shields.io/npm/v/@bonyad/ui-mcp?color=0065E8)](https://www.npmjs.com/package/@bonyad/ui-mcp)         | [README](packages/ui-mcp/README.md)     | Component search, usage examples, and UI setup checks via MCP                                          |
-| `@bonyad/ravand-mcp` | [![npm](https://img.shields.io/npm/v/@bonyad/ravand-mcp?color=0065E8)](https://www.npmjs.com/package/@bonyad/ravand-mcp) | [README](packages/ravand-mcp/README.md) | Recipes and API references via MCP, plus the `ravand` CLI for scaffolding and structure checks         |
+| Package              | npm                                                                                                                      | Guide                                   | Why install it                                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `@bonyad/ui`         | [![npm](https://img.shields.io/npm/v/@bonyad/ui?color=0065E8)](https://www.npmjs.com/package/@bonyad/ui)                 | [README](packages/ui/README.md)         | 55 shadcn/ui components on Base UI, HeroUI-inspired theme, RTL/LTR support, YekanBakh, and 7 Persian/admin inputs        |
+| `@bonyad/ravand`     | [![npm](https://img.shields.io/npm/v/@bonyad/ravand?color=0065E8)](https://www.npmjs.com/package/@bonyad/ravand)         | [README](packages/ravand/README.md)     | Zero-lock-in admin panel layer on TanStack Router, Query, Table, and Form — URL tables, forms, layouts, and dialogs      |
+| `@bonyad/ui-mcp`     | [![npm](https://img.shields.io/npm/v/@bonyad/ui-mcp?color=0065E8)](https://www.npmjs.com/package/@bonyad/ui-mcp)         | [README](packages/ui-mcp/README.md)     | Zero-drift MCP server for English/Persian component search, examples, and automated `ui_doctor` linting                  |
+| `@bonyad/ravand-mcp` | [![npm](https://img.shields.io/npm/v/@bonyad/ravand-mcp?color=0065E8)](https://www.npmjs.com/package/@bonyad/ravand-mcp) | [README](packages/ravand-mcp/README.md) | `ravand` CLI (`add` &amp; `check`) plus MCP server with real tested recipes from the demo panel and TSDoc API references |
+
+## Run the repository locally
+
+Run these commands from the repository root. The project uses Node 24 and pnpm 12.18.
+
+```bash
+nvm use
+pnpm install
+pnpm build
+```
+
+Run the app you want to explore:
+
+| App          | Command                                  | Local URL                               |
+| ------------ | ---------------------------------------- | --------------------------------------- |
+| Storybook    | `pnpm storybook`                         | [localhost:6006](http://localhost:6006) |
+| Demo panel   | `pnpm --filter @bonyad/demo dev`         | [localhost:5190](http://localhost:5190) |
+| Frontend Hub | `pnpm --filter @bonyad/frontend-hub dev` | [localhost:5180](http://localhost:5180) |
+
+Start with Storybook to explore components, or open the demo to try orders, cursor-paginated logs, and permission checks against a mock API. For the chat-driven workflow, follow the [Sketch setup guide](apps/sketch/README.md#run).
 
 ## Tech stack
 
 | Area                    | Tools                                                                                      |
 | ----------------------- | ------------------------------------------------------------------------------------------ |
 | Interface               | React · TypeScript · shadcn/ui · Base UI · Tailwind CSS · Tailwind Variants · Tabler Icons |
-| Panel workflows         | TanStack Router · Query · Table · Form                                                     |
+| Panel workflows         | TanStack Router · Query · Table · Form · Zod                                               |
 | Development and testing | Vite · pnpm · Turborepo · Storybook · Vitest · Playwright · axe                            |
 
 ## Development

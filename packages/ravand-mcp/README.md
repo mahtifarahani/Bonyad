@@ -1,73 +1,92 @@
 # @bonyad/ravand-mcp
 
-[Website](https://bonyad-landing.vercel.app) · [GitHub](https://github.com/mahtifarahani/Bonyad)
+[![npm version](https://img.shields.io/npm/v/@bonyad/ravand-mcp?color=0065E8)](https://www.npmjs.com/package/@bonyad/ravand-mcp)
+[![license](https://img.shields.io/npm/l/@bonyad/ravand-mcp)](https://github.com/mahtifarahani/Bonyad)
 
-A read-only [MCP](https://modelcontextprotocol.io) server and the `ravand` CLI for `@bonyad/ravand`.
-The recipes are real files from `apps/demo`, and the API comes from the package's TSDoc, so they
-can't drift from the code.
+**The `ravand` CLI and MCP server for `@bonyad/ravand` — scaffold complete admin panel features in seconds, enforce clean architecture in CI, and give AI agents real tested recipes.**
 
-| Tool                  | Returns                                                                                                             |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `ravand_find`         | Ranked recipes, exports, fields and route metadata for an English or Persian query, with suggested follow-up calls. |
-| `ravand_list_recipes` | Recipe summaries and file counts. Pass `includeRules: true` to get the structure rules too.                         |
-| `ravand_get_recipe`   | Demo files and notes for a recipe. Pass `files: ["schemas.ts", "api.ts"]` to select paths by substring.             |
-| `ravand_get_api`      | Export signatures and examples, a compact module index, form field bindings, or route `staticData`.                 |
-| `ravand_scaffold`     | Files and integration steps for a feature module with `list`, `form`, `dialog` and/or `tabs`.                       |
-| `ravand_check`        | Structure check results for an app or selected paths under its `src/`.                                              |
+[Website](https://bonyad-landing.vercel.app) · [AI & Agents Guide](https://bonyad-landing.vercel.app/docs/agents) · [@bonyad/ravand](https://www.npmjs.com/package/@bonyad/ravand) · [GitHub](https://github.com/mahtifarahani/Bonyad)
 
-Start with `ravand_find` (for example, `{ "query": "دسترسی", "limit": 5 }`), then fetch a recipe or API
-from its results. Search defaults to eight matches. `ravand_find`, `ravand_list_recipes` and
-`ravand_check` return both readable text and structured output (`matches`, `recipes` with optional
-`rules`, and `root`, `files`, `problems`, `escapes`, respectively).
+---
 
-Pass `name` or batch up to ten lookups with `names`, for example
-`{ "names": ["useTableSearch", "field.Input", "staticData"] }`. A module name such as `table` returns
-a compact runtime export index. Set `includeTypes: true` for that module's full API, or query
-individual exports for signatures and examples. `fields` lists form bindings and `staticData`
-describes route metadata.
+## Why install `@bonyad/ravand-mcp`?
 
-`ravand_scaffold` accepts `layout` (default `(app)`), `client` (default `@/modules/API/client`),
-`locale` (`fa` by default, or `en` for English labels and messages), and `routing` (`file` by default,
-or `code`). Code routing generates `modules/<Feature>/routes.snippet.tsx` instead of file routes.
-Point its `panelRoute` import to the protected layout and add the exported subtree to that layout's
-children or to Sketch's demo route array. Set `layout` to the parent route ID when it differs from
-`(app)`. When registering a typed code router with tabs, set `trailingSlash: 'preserve'` in
-`createRouter` so Ravand's index-tab links type-check.
+Architecture rules written only in a wiki stop matching the codebase within weeks. When multiple developers — or AI coding assistants — add screens to an admin panel without tooling:
 
-## The CLI
+- Route files bloat with business logic, `fetch` calls, and inline components.
+- Every new CRUD feature takes 30 minutes of copy-paste-and-rename boilerplate across 6–8 files.
+- Cross-module imports tangle into spaghetti, making features hard to refactor or delete.
+- AI agents invent ad-hoc table, form, and permission patterns instead of following your panel's conventions.
+
+`@bonyad/ravand-mcp` turns `@bonyad/ravand`'s panel structure into **executable tooling for both humans and AI**:
+
+1. **`ravand add` (CLI & MCP):** Generates complete, idiomatic, type-safe feature modules (`list`, `form`, `dialog`, `tabs`) in Persian or English, for file-based or code-based TanStack Router.
+2. **`ravand check` (CLI & MCP):** Static structure checker you can run locally and in CI to keep routes thin, API calls isolated, and imports clean — with explicit, auditable escape hatches (`// ravand-escape: <reason>`).
+3. **Zero-drift MCP server:** Feeds your AI coding assistant real, tested, compiling files straight from Bonyad's reference panel (`apps/demo`) and live TSDoc API references — never stale hand-written docs.
+
+## Why teams adopt this structure & tooling
+
+- **Every developer and AI agent builds features the same way:** Whether a senior engineer, a new teammate, or Claude Code adds a "Customers" module, the files land in the exact same places and pass the exact same checks.
+- **Structure enforced by code, not PR nitpicks:** `ravand check` catches architectural drift automatically in CI, freeing code reviews to focus on product logic.
+- **Explicit escape hatches instead of silent workarounds:** When a real edge case requires breaking a rule, mark it with `// ravand-escape: <reason>`. The checker allows it and reports the escape count so tech debt stays visible.
+
+---
+
+## Quick start: the `ravand` CLI
+
+Install as a dev dependency in your panel:
 
 ```bash
 pnpm add -D @bonyad/ravand-mcp
-
-pnpm ravand add list form tabs Customers --title «مشتری‌ها» --item-title «مشتری»
-pnpm ravand add list Customers --locale en --routing code --dry-run
-pnpm ravand check            # exit 1 on problems
-pnpm ravand check --json
 ```
 
-`ravand add` writes into `src/` (`--dir` to change), refuses to overwrite (`--force`), and prints
-what is left: register the new permissions, replace the placeholder types, adapt `api.ts` to the
-app's HTTP client (it assumes `@/modules/API/client` exports `request` and `toSearchParams`, as in the
-demo; `--client` to change). `--layout`, `--locale`, and `--routing` mirror the MCP options.
-`--dry-run` prints the files.
+### Scaffold a new feature module
 
-### `ravand check` rules
+```bash
+# Generate a Persian feature with a URL-driven list, form, and tabs
+pnpm ravand add list form tabs Customers --title "مشتری‌ها" --item-title "مشتری"
 
-| Rule              | Checks                                                                                                  |
-| ----------------- | ------------------------------------------------------------------------------------------------------- |
-| `package-subpath` | `@bonyad/ravand/<app\|router\|table\|form\|layouts\|dialog>` and `@bonyad/ui/<name>` only               |
-| `module-import`   | `@/modules/…` across modules, relative paths inside one; routes import modules with `@/`                |
-| `route-file`      | route files export only `Route`: no hooks, components or functions                                      |
-| `page-name`       | `modules/<Feature>/<Role>Page.tsx` exports `<Feature><Role>Page` (or the singular feature name)         |
-| `component-file`  | `modules/<Feature>/components/<Name>/<Name>.tsx`                                                        |
-| `http-client`     | only `modules/<Feature>/api.ts` (and `modules/API/`) call the client or `fetch`; error classes are free |
-| `icons`           | no `lucide-react`                                                                                       |
-| `class-utils`     | no cva / clsx / tailwind-merge / `@/lib/utils` outside copied `components/ui`                           |
-| `escape-reason`   | `// ravand-escape: <reason>` (it silences its own and the next line, and is counted)                    |
+# Preview English output for code-based routing without writing files
+pnpm ravand add list Customers --locale en --routing code --dry-run
+```
 
-`mocks/`, `test/`, tests, stories and `*.gen.ts` are skipped.
+`ravand add`:
 
-## MCP config
+- Writes thin route files and a clean `src/modules/<Feature>/` folder (`--dir` to change root, `--force` to overwrite).
+- Supports any combination of `list`, `form`, `dialog`, and `tabs`.
+- Supports `--locale fa|en`, `--routing file|code`, `--layout <routeId>` (default `(app)`), and `--client <importPath>` (default `@/modules/API/client`).
+- Prints a concise checklist of remaining app-specific wiring (registering permissions, replacing placeholder types, adapting `api.ts`).
+
+### Enforce architecture in CI
+
+```bash
+pnpm ravand check         # Exits with code 1 on any rule violation
+pnpm ravand check --json  # Machine-readable report for CI annotations
+```
+
+Add `pnpm ravand check` alongside `tsc` and your linter in CI so structural rules never erode.
+
+### What `ravand check` enforces (and why)
+
+| Rule              | What it checks                                                                                        | Why it matters                                                      |
+| ----------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `package-subpath` | Imports only `@bonyad/ravand/<app\|router\|table\|form\|layouts\|dialog>` and `@bonyad/ui/<name>`     | Prevents deep internal imports and accidental barrel bundling       |
+| `module-import`   | Uses `@/modules/…` across modules and relative paths inside a module; routes import modules via `@/`  | Keeps feature boundaries obvious and refactoring safe               |
+| `route-file`      | Route files export only `Route` (no hooks, components, or helper functions)                           | Keeps routing declarative and prevents bloated route modules        |
+| `page-name`       | `modules/<Feature>/<Role>Page.tsx` exports `<Feature><Role>Page` (or singular feature name)           | Makes pages instantly searchable in stack traces and DevTools       |
+| `component-file`  | Feature components live in `modules/<Feature>/components/<Name>/<Name>.tsx`                           | Gives every component a home next to its tests                      |
+| `http-client`     | Only `modules/<Feature>/api.ts` (and `modules/API/`) call the HTTP client or `fetch`                  | Centralizes API contracts, query keys, and invalidation in one spot |
+| `icons`           | Disallows `lucide-react`                                                                              | Keeps iconography consistent on `@tabler/icons-react`               |
+| `class-utils`     | Disallows `cva`, `clsx`, `tailwind-merge`, and `@/lib/utils` outside ejected `components/ui`          | Standardizes styling on `tailwind-variants` (`tv`, `cn`)            |
+| `escape-reason`   | Requires a reason in `// ravand-escape: <reason>` (silences its own and next line, counted in output) | Makes intentional rule exceptions self-documenting and auditable    |
+
+`mocks/`, `test/`, test files, Storybook stories, and `*.gen.ts` files are skipped automatically.
+
+---
+
+## Quick start: MCP server for AI coding assistants
+
+Add to `.mcp.json` (Claude Code, Cursor, Windsurf, Codex, or any MCP client):
 
 ```json
 {
@@ -80,12 +99,50 @@ demo; `--client` to change). `--layout`, `--locale`, and `--routing` mirror the 
 }
 ```
 
-`pnpm dlx @bonyad/ravand-mcp` runs the server (`bonyad-ravand-mcp`); `bonyad-ravand-mcp-http` serves
-stateless Streamable HTTP on `PORT` (default 3940) at `/mcp`, with `GET /health`. POST bodies are limited to 1 MiB. Oversized bodies return 413 and invalid JSON returns 400.
+Or if installed as a devDependency, run the pinned local binary via `"command": "pnpm", "args": ["exec", "bonyad-ravand-mcp"]`.
 
-## Tests
+### Available MCP tools
 
-- `pnpm test`: the rules (the demo must pass with 0 problems), the scaffold, and the server through an
-  in-memory MCP client.
-- `pnpm test:scaffold` (after `pnpm build`): copies the demo to a temp folder, scaffolds five features covering every
-  combination of kinds, regenerates the route tree, then runs `tsc` and `ravand check` on it.
+| Tool                  | What it returns                                                                                                       |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `ravand_find`         | Ranked recipes, API exports, form fields, and route metadata for an **English or Persian** query, plus next steps     |
+| `ravand_list_recipes` | All verified panel recipes with summaries and file counts (pass `includeRules: true` for architecture rules)          |
+| `ravand_get_recipe`   | Real, compiling demo files and implementation notes (filter by substring with `files: ["schemas.ts", "api.ts"]`)      |
+| `ravand_get_api`      | Signatures and `@example` blocks from TSDoc, module indexes, `fields` bindings, or route `staticData` (batch 1–10)    |
+| `ravand_scaffold`     | Generated feature files and integration steps for `list`, `form`, `dialog`, and/or `tabs` (`locale`, `routing`, etc.) |
+| `ravand_check`        | Runs the exact same structure check as `ravand check` on your app or selected paths under `src/`                      |
+
+### Typical agent workflow
+
+1. **Search:** `ravand_find({ "query": "دسترسی", "limit": 5 })` or `ravand_find({ "query": "cursor pagination" })`.
+2. **Read a real recipe or API:** `ravand_get_recipe({ "slug": "orders-list" })` or `ravand_get_api({ "names": ["useTableSearch", "field.MoneyInput", "staticData"] })`.
+3. **Scaffold & verify:** Generate files via `ravand_scaffold`, wire your API/types, then validate with `ravand_check`.
+
+> **Tip for code-based routing with tabs:** When using `routing: "code"` with tabbed features, set `trailingSlash: 'preserve'` in `createRouter` so Ravand's index-tab links type-check cleanly.
+
+---
+
+## Hosted HTTP mode & programmatic API
+
+Run a stateless Streamable HTTP MCP server for shared team setups:
+
+```bash
+PORT=3940 npx bonyad-ravand-mcp-http
+```
+
+- **Endpoint:** `POST /mcp` (1 MiB request body limit; returns `413` if oversized, `400` on invalid JSON)
+- **Health check:** `GET /health`
+- **Security:** Put TLS and authentication in front of it for non-local deployments.
+
+For custom tooling or editor integrations, the core scaffold and checker functions are also exported from `@bonyad/ravand-mcp/core`.
+
+---
+
+## The Bonyad ecosystem
+
+| Package                                                          | Role                                                                         |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| [`@bonyad/ui`](https://www.npmjs.com/package/@bonyad/ui)         | shadcn/ui on Base UI, theme, RTL/LTR, and Persian primitives                 |
+| [`@bonyad/ravand`](https://www.npmjs.com/package/@bonyad/ravand) | Admin panel architecture on TanStack Router, Query, Table, and Form          |
+| [`@bonyad/ui-mcp`](https://www.npmjs.com/package/@bonyad/ui-mcp) | MCP server for bilingual component lookup, examples, and `ui_doctor` linting |
+| **`@bonyad/ravand-mcp`**                                         | You are here — MCP server + `ravand` CLI for scaffolding and structure check |

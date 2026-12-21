@@ -1,12 +1,20 @@
 {
   "name": "@bonyad/ui-mcp",
   "version": "0.5.0",
-  "description": "MCP server for @bonyad/ui: find and look up components (English or Persian), and check an app's setup.",
+  "description": "Zero-drift MCP server for @bonyad/ui — English/Persian component search, variants, examples, and ui_doctor linting for bilingual RTL/LTR React apps.",
   "keywords": [
+    "ai",
+    "bilingual",
+    "bonyad",
+    "components",
+    "linter",
     "ltr",
     "mcp",
+    "model-context-protocol",
+    "persian",
     "rtl",
-    "shadcn"
+    "shadcn",
+    "ui"
   ],
   "homepage": "https://bonyad-landing.vercel.app",
   "bugs": {

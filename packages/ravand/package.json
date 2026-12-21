@@ -1,12 +1,24 @@
 {
   "name": "@bonyad/ravand",
   "version": "0.5.0",
-  "description": "Ravand: admin panels on TanStack Router, Query, Table and Form with @bonyad/ui (shadcn). One subpath per module: app, router, table, form, layouts, dialog.",
+  "description": "Zero-lock-in admin panel layer on TanStack Router, Query, Table, and Form with @bonyad/ui (shadcn) — URL-driven tables, reusable page/dialog forms, route-driven navigation, and permissions.",
   "keywords": [
+    "admin-panel",
+    "bilingual",
+    "bonyad",
+    "dashboard",
     "ltr",
+    "persian",
+    "ravand",
+    "react",
     "rtl",
     "shadcn",
-    "tanstack-intent"
+    "tanstack",
+    "tanstack-form",
+    "tanstack-intent",
+    "tanstack-query",
+    "tanstack-router",
+    "tanstack-table"
   ],
   "homepage": "https://bonyad-landing.vercel.app",
   "bugs": {

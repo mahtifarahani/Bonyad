@@ -1,21 +1,93 @@
 # @bonyad/ravand
 
-[Website](https://bonyad-landing.vercel.app) · [GitHub](https://github.com/mahtifarahani/Bonyad)
+[![npm version](https://img.shields.io/npm/v/@bonyad/ravand?color=0065E8)](https://www.npmjs.com/package/@bonyad/ravand)
+[![license](https://img.shields.io/npm/l/@bonyad/ravand)](https://github.com/mahtifarahani/Bonyad)
 
-Admin panels on TanStack Router, Query, Table and Form, rendered with `@bonyad/ui` (shadcn). Ravand
-pre-fills TanStack's own factories and never hides them: if you know TanStack and shadcn, you know
-Ravand.
+**A clean, zero-lock-in admin panel layer on TanStack Router, Query, Table, and Form — rendered with `@bonyad/ui` (shadcn/ui).**
 
-| Subpath                  | What it gives                                                                                                                                     |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@bonyad/ravand/app`     | `RavandProvider` (RTL, tooltips, modals, sonner), `createQueryClient` (panel defaults, mutation `meta` toasts), the errors adapter                |
-| `@bonyad/ravand/router`  | typed route `staticData` (title, icon, permission, menu), `guard()`, `useCan`, `useMenu`, default pending/error/not-found pages                   |
-| `@bonyad/ravand/form`    | `useAppForm` with one field per `@bonyad/ui` input (`field.Input`, `field.Select`, `field.DatePicker`, …), `Form`, `FormActions`, `useLeaveGuard` |
-| `@bonyad/ravand/dialog`  | `createModal` / `showModal` / `useModal`, `showConfirm`, `ConfirmButton`, `FormDialog`                                                            |
-| `@bonyad/ravand/layouts` | `MainLayout` (shadcn sidebar from route `staticData.menu`), `MainLayoutError`, `PageLayout` (breadcrumbs), `TabLayout`                            |
-| `@bonyad/ravand/table`   | `useAppTable` with shadcn's data-table parts, `tableSearch` / `useTableSearch` (filters, sort and paging in the URL), cells, `selectColumn`       |
+[Website](https://bonyad-landing.vercel.app) · [Panel Guide](https://bonyad-landing.vercel.app/docs/panel) · [Lists](https://bonyad-landing.vercel.app/docs/lists) · [Forms](https://bonyad-landing.vercel.app/docs/forms) · [Adoption Guide](https://bonyad-landing.vercel.app/docs/adoption) · [GitHub](https://github.com/mahtifarahani/Bonyad)
+
+---
+
+## Why install `@bonyad/ravand`?
+
+Every team starts an admin panel thinking _"it's just a few tables and forms."_ Six months later:
+
+- **Every list page invents its own URL state** — refreshing a filtered table wipes search terms, or pasting a link to a teammate opens page 1 with empty filters.
+- **Forms get duplicated** — one version for `/orders/new`, another slightly different version inside a "Quick Create" modal.
+- **Navigation and permissions drift apart** — sidebar items, breadcrumbs, document titles, and permission checks live in four different files and fall out of sync.
+- **Boilerplate drowns out business logic** — every table repeats loading skeletons, empty states, retry buttons, pagination math, and selection bars; every mutation repeats `try/catch` + toast + query invalidation; every backend error adapter is re-coded per form.
+- **Heavy admin frameworks trap you** — black-box CRUD frameworks feel fast on day 1 and fight you on day 60 the moment you need a custom layout, cursor pagination, or a non-standard flow.
+
+`@bonyad/ravand` solves the repetitive 80% of admin panels **without hiding TanStack or locking you into a framework**.
+
+## Why adopt this architecture?
+
+Ravand is built on five principles that keep panels fast to ship and easy to scale across multiple teams (and AI coding assistants):
+
+1. **TanStack's API, never hidden — zero dead ends.**
+   Ravand doesn't invent a proprietary abstraction over TanStack. It pre-fills TanStack's own factories (`useAppForm`, `useAppTable`, `createTableHook`, route `staticData`, `validateSearch`) and connects them to `@bonyad/ui`. Every component accepts the raw TanStack object, and there are no global singletons. Drop down to raw TanStack or raw shadcn anywhere without asking permission.
+
+2. **Declare once, drive the whole panel.**
+   - **Route `staticData`** declares a screen's `title`, `icon`, `permission`, `menu` position, and `tab` once → `MainLayout` builds the sidebar, `PageLayout` builds breadcrumbs and document titles, `TabLayout` renders permission-aware tabs, and `guard()` protects routes centrally while keeping the sidebar intact on denied screens (`MainLayoutError`).
+   - **Zod `tableSearch`** declares a list's filters, sort fields, and pagination once → `useTableSearch` syncs them with the URL (debounced search, reset to page 1 on filter change, clean URLs with defaults stripped), and `DataTableToolbar` renders the filter controls automatically.
+   - **One `ErrorsAdapter`** teaches your app your backend's error shape once → forms automatically route field errors to the right inputs and surface general errors in an `Alert` above the form.
+
+3. **Pages, lists, and forms stay strictly decoupled.**
+   A form is _only_ a form. Write `<OrderForm />` once and render it inside a dedicated route page **or** inside `<FormDialog>` (a `Dialog` on desktop, a `Drawer` on mobile) — `<FormActions>` automatically docks into the dialog footer.
+
+4. **A predictable folder structure any engineer or AI agent can navigate in seconds.**
+   Thin `routes/` files wire metadata and loaders; all business logic lives in self-contained `modules/<Feature>/` folders:
+
+   ```text
+   src/
+   ├── routes/                  # Thin route files: staticData, validateSearch, loader, component
+   └── modules/
+       ├── Panel/               # App-wide glue: auth.ts (router context), errors.ts (ErrorsAdapter)
+       └── Orders/              # Self-contained feature module
+           ├── api.ts           # The only file calling HTTP (queryOptions & mutationOptions)
+           ├── schemas.ts       # Zod tableSearch URL contract + form schema & defaults
+           ├── constants.ts     # Labels and Badge variants
+           ├── ListPage.tsx     # Page chrome + table composition
+           ├── CreatePage.tsx   # Page chrome + OrderForm
+           └── components/
+               └── OrderForm/
+                   └── OrderForm.tsx
+   ```
+
+5. **Enforceable in CI, scaffoldable in seconds.**
+   Pair `@bonyad/ravand` with [`@bonyad/ravand-mcp`](https://www.npmjs.com/package/@bonyad/ravand-mcp) to generate complete, compiling feature modules (`pnpm ravand add list form tabs Customers`) and verify architectural boundaries automatically in CI (`pnpm ravand check`).
+
+---
+
+## Six focused subpaths
+
+Import only the layer you need — dependencies point one way (`form → dialog → app`, `layouts → router → app`, `table → app`), with no root barrel:
+
+| Subpath                  | What it provides                                                                                                                                      |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@bonyad/ravand/app`     | `RavandProvider` (RTL/LTR, tooltips, modals, sonner toasts), `createQueryClient` (panel defaults + mutation `meta` toasts), `ErrorsAdapter` contract  |
+| `@bonyad/ravand/router`  | Typed route `staticData` (`title`, `icon`, `permission`, `menu`, `tab`), `guard()`, `useCan`, `useMenu`, default pending / error / not-found pages    |
+| `@bonyad/ravand/table`   | `useAppTable`, `tableSearch` / `useTableSearch` (URL filters, sort, offset & cursor paging), shadcn `DataTable*` parts, Persian cells, `selectColumn` |
+| `@bonyad/ravand/form`    | `useAppForm` with 17 bound `@bonyad/ui` fields (`field.Input`, `field.DatePicker`, `field.MoneyInput`, …), `Form`, `FormActions`, `useLeaveGuard`     |
+| `@bonyad/ravand/layouts` | `MainLayout` (sidebar from route metadata), `MainLayoutError` (keeps sidebar on 403), `PageLayout` (breadcrumbs + title + actions), `TabLayout`       |
+| `@bonyad/ravand/dialog`  | Imperative modals (`createModal`, `showModal`, `useModal`), `showConfirm`, `ConfirmButton`, responsive `FormDialog`                                   |
+
+---
+
+## Install
+
+```bash
+pnpm add @bonyad/ravand @bonyad/ui @tabler/icons-react \
+  @tanstack/react-router @tanstack/react-query @tanstack/react-table @tanstack/react-form \
+  sonner zod
+```
+
+> Recommended: add `@bonyad/ravand-mcp` as a devDependency for feature scaffolding (`ravand add`), CI structure checks (`ravand check`), and AI coding recipes.
 
 ## Setup
+
+### 1. Import styles
 
 ```css
 /* src/index.css */
@@ -23,9 +95,17 @@ Ravand.
 @import '@bonyad/ravand/styles.css';
 ```
 
+### 2. Wire QueryClient, Router, and `RavandProvider`
+
 ```tsx
 // main.tsx
+import { createQueryClient } from '@bonyad/ravand/app'
+import { ErrorPage, NotFoundPage, PendingPage } from '@bonyad/ravand/router'
+import { createRouter } from '@tanstack/react-router'
+import { z } from 'zod'
+
 z.config(z.locales.fa())
+
 export const queryClient = createQueryClient({ errors })
 export const router = createRouter({
   routeTree,
@@ -34,8 +114,14 @@ export const router = createRouter({
   defaultErrorComponent: ErrorPage,
   defaultNotFoundComponent: NotFoundPage,
 })
+```
 
-// routes/__root.tsx: inside the router, so modals can use router hooks
+```tsx
+// routes/__root.tsx — mount RavandProvider inside the router so modals can use router hooks
+import { RavandProvider } from '@bonyad/ravand/app'
+import type { RavandRouterContext } from '@bonyad/ravand/router'
+import { Outlet, createRootRouteWithContext } from '@tanstack/react-router'
+
 export const Route = createRootRouteWithContext<RavandRouterContext>()({
   component: () => (
     <RavandProvider errors={errors}>
@@ -45,9 +131,140 @@ export const Route = createRootRouteWithContext<RavandRouterContext>()({
 })
 ```
 
-## A form
+---
+
+## Building a URL-driven list
+
+Define your URL contract once in Zod, attach it to the route, and connect it to `useAppTable`:
+
+```ts
+// modules/Orders/schemas.ts — the list's URL contract
+import { dateRange, tableSearch } from '@bonyad/ravand/table'
+import { z } from 'zod'
+
+export const ordersSearch = tableSearch({
+  filters: {
+    q: z.string().optional().meta({ label: 'جستجو' }),
+    status: z
+      .array(z.enum(ORDER_STATUSES))
+      .optional()
+      .meta({ label: 'وضعیت', options: ORDER_STATUS_LABELS }),
+    createdAt: dateRange().optional().meta({ label: 'تاریخ ثبت' }),
+  },
+  sort: ['code', 'total', 'createdAt'],
+  defaultSort: '-createdAt',
+})
+```
 
 ```tsx
+// routes/(app)/orders/index.tsx — thin route file
+import { tableSearchMiddlewares } from '@bonyad/ravand/table'
+import { IconPackage } from '@tabler/icons-react'
+import { createFileRoute } from '@tanstack/react-router'
+
+export const Route = createFileRoute('/(app)/orders/')({
+  staticData: { title: 'سفارش‌ها', icon: IconPackage, menu: { order: 1 } },
+  validateSearch: ordersSearch,
+  search: { middlewares: tableSearchMiddlewares(ordersSearch) }, // keeps defaults out of the URL
+  component: OrdersListPage,
+})
+```
+
+```tsx
+// modules/Orders/ListPage.tsx
+import { PageLayout } from '@bonyad/ravand/layouts'
+import { useAppTable, useTableSearch } from '@bonyad/ravand/table'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { getRouteApi } from '@tanstack/react-router'
+
+const route = getRouteApi('/(app)/orders/')
+
+export function OrdersListPage() {
+  const search = route.useSearch()
+  const orders = useQuery({
+    ...ordersQuery(search),
+    placeholderData: keepPreviousData,
+  })
+  const table = useAppTable({
+    ...useTableSearch(route, ordersSearch),
+    columns: orderColumns,
+    data: orders.data?.items ?? [],
+    rowCount: orders.data?.total,
+  })
+
+  return (
+    <PageLayout actions={<CreateOrderButton />}>
+      <table.AppTable>
+        <table.DataTableToolbar />
+        <table.DataTableSelectionBar>
+          {(rows: Order[], clear) => (
+            <BulkDeleteButton orders={rows} onDone={clear} />
+          )}
+        </table.DataTableSelectionBar>
+        <table.DataTable query={orders} />
+        <table.DataTablePagination />
+      </table.AppTable>
+    </PageLayout>
+  )
+}
+```
+
+```tsx
+// modules/Orders/components/OrderColumns.tsx
+import { createAppColumnHelper, selectColumn } from '@bonyad/ravand/table'
+
+const col = createAppColumnHelper<Order>()
+export const orderColumns = col.columns([
+  selectColumn<Order>(),
+  col.accessor('code', { header: 'کد', cell: ({ cell }) => <cell.LtrCell /> }),
+  col.accessor('status', {
+    header: 'وضعیت',
+    cell: ({ cell }) => (
+      <cell.StatusCell
+        labels={ORDER_STATUS_LABELS}
+        variants={ORDER_STATUS_VARIANTS}
+      />
+    ),
+  }),
+  col.accessor('total', {
+    header: ({ header }) => <header.DataTableColumnHeader title="مبلغ" />,
+    cell: ({ cell }) => <cell.MoneyCell />,
+  }),
+  col.display({
+    id: 'actions',
+    cell: ({ row }) => <OrderRowActions order={row.original} />,
+  }),
+])
+```
+
+| Table building block                                                                           | What it handles for you                                                                                                            |
+| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `tableSearch`                                                                                  | Zod URL contract; invalid params fall back to defaults; 1-based `page` or `cursor` pagination                                      |
+| `useTableSearch`                                                                               | Controlled `pagination` / `sorting` synced to the URL; filter/sort resets to page 1, replaces history, and debounces text input    |
+| `table.DataTableToolbar`                                                                       | Auto-renders controls from schema + `.meta()`, «پاک کردن فیلترها», and column visibility; pass children with `bind(key)` to extend |
+| `table.DataTable`                                                                              | shadcn `Table` with skeleton loading, error + retry, empty vs. no-results state, refresh spinner, and sticky inline-end `actions`  |
+| `table.DataTablePagination`                                                                    | Offset pagination («صفحهٔ ۲ از ۷») or cursor pagination (`cursors={{ next, prev }}`) + page size selector                           |
+| `table.DataTableSelectionBar`                                                                  | Appears when rows are selected via `selectColumn()`, rendering your bulk actions                                                   |
+| `header.DataTableColumnHeader`                                                                 | Sort menu enabled only for fields listed in `sort`                                                                                 |
+| `cell.TextCell`, `NumberCell`, `MoneyCell`, `DateCell`, `StatusCell`, `BooleanCell`, `LtrCell` | Persian formatting and «—» fallback for empty values                                                                               |
+
+Need a simple in-memory table inside a tab or dialog? Skip `tableSearch` and just use `useAppTable({ columns, data })` + `<table.DataTable />`.
+
+---
+
+## Building a reusable form (page & dialog)
+
+Every field renders shadcn's `<Field>` markup, infers `required` from your Zod schema, displays validation errors after touch or submit, and receives mapped server field errors automatically:
+
+```tsx
+import {
+  Form,
+  FormActions,
+  useAppForm,
+  useLeaveGuard,
+} from '@bonyad/ravand/form'
+import { FieldGroup } from '@bonyad/ui/field'
+
 const form = useAppForm({
   defaultValues: order ? toOrderFormValues(order) : emptyOrderForm,
   validators: { onChange: orderFormSchema },
@@ -78,11 +295,9 @@ return (
 )
 ```
 
-Fields read `required` from the zod schema and show the error once a field is touched or the form
-is submitted. Server errors are mapped by the app's `ErrorsAdapter`: field errors go to the
-fields, and anything else becomes an `Alert` above the form.
+### Built-in form fields
 
-| Field             | Renders (`@bonyad/ui`)       | Value                                                |
+| Field             | Renders (`@bonyad/ui`)       | Value type                                           |
 | ----------------- | ---------------------------- | ---------------------------------------------------- |
 | `Input`           | `Input`                      | `string`                                             |
 | `Textarea`        | `Textarea`                   | `string`                                             |
@@ -92,130 +307,39 @@ fields, and anything else becomes an `Alert` above the form.
 | `Select`          | `Select`                     | `string \| undefined`                                |
 | `NativeSelect`    | `NativeSelect`               | `string \| undefined`                                |
 | `Combobox`        | `Combobox`                   | `string \| undefined`, or `string[]` with `multiple` |
-| `AsyncCombobox`   | `Combobox` + a query         | the picked id, `string \| undefined`                 |
+| `AsyncCombobox`   | `Combobox` + TanStack Query  | Selected id (`string \| undefined`)                  |
 | `Checkbox`        | `Checkbox`                   | `boolean`                                            |
 | `RadioGroup`      | `RadioGroup` in a `FieldSet` | `string \| undefined`                                |
 | `Switch`          | `Switch`                     | `boolean`                                            |
 | `Slider`          | `Slider`                     | `number`                                             |
-| `DatePicker`      | `DatePicker` (Jalali)        | ISO `"yyyy-MM-dd"`, `''` when empty                  |
+| `DatePicker`      | `DatePicker` (Jalali)        | ISO `"yyyy-MM-dd"` (`''` when empty)                 |
 | `DateRangePicker` | `DateRangePicker`            | `{ from, to? }` ISO \| `undefined`                   |
-| `InputOTP`        | `InputOTP`                   | `string` of Latin digits                             |
+| `InputOTP`        | `InputOTP`                   | `string` (Latin digits)                              |
 | `FileDropzone`    | `FileDropzone`               | `File[]`                                             |
 
-App fields: build them with `useFieldProps()` (id, value, handlers, `invalid`, error, required label)
-and shadcn's `Field` markup, then register them with `ravandForm.extendForm({ fieldComponents })`.
+**Custom app fields:** build them with `useFieldProps()` (gives you `id`, value, handlers, `invalid`, error, and required label) and register them via `ravandForm.extendForm({ fieldComponents })`.
 
-## A list
+---
 
-```ts
-// modules/Orders/schemas.ts: the list's URL contract
-export const ordersSearch = tableSearch({
-  filters: {
-    q: z.string().optional().meta({ label: 'جستجو' }),
-    status: z
-      .array(z.enum(ORDER_STATUSES))
-      .optional()
-      .meta({ label: 'وضعیت', options: ORDER_STATUS_LABELS }),
-    createdAt: dateRange().optional().meta({ label: 'تاریخ ثبت' }),
-  },
-  sort: ['code', 'total', 'createdAt'],
-  defaultSort: '-createdAt',
-})
+## Layouts & dialogs
 
-// routes/(app)/orders/index.tsx
-export const Route = createFileRoute('/(app)/orders/')({
-  staticData: { title: 'سفارش‌ها', icon: IconPackage, menu: { order: 1 } },
-  validateSearch: ordersSearch,
-  search: { middlewares: tableSearchMiddlewares(ordersSearch) }, // no defaults in the URL
-  component: OrdersListPage,
-})
-```
+### Layouts from route metadata
+
+- **`MainLayout`** renders the protected app shell and builds the shadcn `Sidebar` automatically from route `staticData.menu` (respecting `staticData.permission`).
+- **`MainLayoutError`** serves as the protected layout's `errorComponent`, keeping navigation visible when a user hits a denied route («دسترسی ندارید»).
+- **`PageLayout`** renders breadcrumbs from matched routes' `staticData.title`, sets `document.title`, and slots page actions cleanly.
+- **`TabLayout`** turns child routes with `staticData.tab` into permission-aware link tabs.
+
+### Reuse any form in a responsive dialog
 
 ```tsx
-// modules/Orders/ListPage.tsx
-const route = getRouteApi('/(app)/orders/')
+import {
+  FormDialog,
+  createModal,
+  showModal,
+  useModal,
+} from '@bonyad/ravand/dialog'
 
-export function OrdersListPage() {
-  const search = route.useSearch()
-  const orders = useQuery({
-    ...ordersQuery(search),
-    placeholderData: keepPreviousData,
-  })
-  const table = useAppTable({
-    ...useTableSearch(route, ordersSearch),
-    columns: orderColumns,
-    data: orders.data?.items ?? [],
-    rowCount: orders.data?.total,
-  })
-  return (
-    <PageLayout actions={<CreateOrderButton />}>
-      <table.AppTable>
-        <table.DataTableToolbar />
-        <table.DataTableSelectionBar>
-          {(rows: Order[], clear) => (
-            <BulkDeleteButton orders={rows} onDone={clear} />
-          )}
-        </table.DataTableSelectionBar>
-        <table.DataTable query={orders} />
-        <table.DataTablePagination />
-      </table.AppTable>
-    </PageLayout>
-  )
-}
-```
-
-```tsx
-// columns.tsx
-const col = createAppColumnHelper<Order>()
-export const orderColumns = col.columns([
-  selectColumn<Order>(),
-  col.accessor('code', { header: 'کد', cell: ({ cell }) => <cell.LtrCell /> }),
-  col.accessor('status', {
-    header: 'وضعیت',
-    cell: ({ cell }) => (
-      <cell.StatusCell
-        labels={ORDER_STATUS_LABELS}
-        variants={ORDER_STATUS_VARIANTS}
-      />
-    ),
-  }),
-  col.accessor('total', {
-    header: ({ header }) => <header.DataTableColumnHeader title="مبلغ" />,
-    cell: ({ cell }) => <cell.MoneyCell />,
-  }),
-  col.display({
-    id: 'actions',
-    cell: ({ row }) => <OrderRowActions order={row.original} />,
-  }),
-])
-```
-
-| Piece                                                                                          | What it does                                                                                                                                                  |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tableSearch`                                                                                  | The URL contract as a zod schema. Bad values fall back to defaults; `page` is 1-based; cursor lists use `cursor`                                              |
-| `useTableSearch`                                                                               | Controlled `pagination` / `sorting` from the URL. Filter and sort changes go to page 1, replace history, and debounce text                                    |
-| `table.DataTableToolbar`                                                                       | One control per filter, from its schema and `.meta()`, plus «پاک کردن فیلترها» and the column menu. Pass children with `bind(key)` for your own controls      |
-| `table.DataTable`                                                                              | shadcn `Table` with skeleton, error + retry, empty (and "no results" with clear filters), and a refresh spinner. An `actions` column sticks to the inline end |
-| `table.DataTablePagination`                                                                    | «صفحهٔ ۲ از ۷» with first/prev/next/last, or prev/next with `cursors={{ next, prev }}`; rows per page                                                          |
-| `table.DataTableSelectionBar`                                                                  | Shown while rows are selected (`selectColumn()`), with your bulk actions                                                                                      |
-| `header.DataTableColumnHeader`                                                                 | Sort menu, only for fields in the schema's `sort`                                                                                                             |
-| `cell.TextCell`, `NumberCell`, `MoneyCell`, `DateCell`, `StatusCell`, `BooleanCell`, `LtrCell` | Persian formatting and «—» for empty values                                                                                                                   |
-
-An in-memory table (inside a tab or dialog) is just `useAppTable({ columns, data })` +
-`<table.DataTable />`.
-
-## Layouts
-
-- `MainLayout` is the protected layout's component, and `MainLayoutError` its `errorComponent`, so
-  «دسترسی ندارید» keeps the sidebar.
-- `PageLayout` shows the breadcrumb trail of the routes' `staticData.title` (from `useBreadcrumbs`),
-  the title, description and actions, and sets the document title.
-- `TabLayout` is the component of a parent route. It shows one tab (a link) per child route with
-  `staticData.tab`, hidden without its `permission`; the child route renders below.
-
-## Dialogs
-
-```tsx
 export const CreateOrderDialog = createModal(() => {
   const modal = useModal()
   return (
@@ -224,9 +348,30 @@ export const CreateOrderDialog = createModal(() => {
     </FormDialog>
   )
 })
-// anywhere: showModal(CreateOrderDialog)
+
+// Trigger from anywhere — no local open/close useState boilerplate:
+showModal(CreateOrderDialog)
 ```
 
-`FormDialog` is a `Dialog` on desktop and a `Drawer` on mobile. The form's `FormActions` move into
-its footer. For your own modal, spread `modalDialogProps(useModal())` on any shadcn `Dialog`,
-`AlertDialog`, `Sheet` or `Drawer`.
+`FormDialog` renders a `Dialog` on desktop and a `Drawer` on mobile, moving `<FormActions>` into the footer automatically. For custom modals, spread `modalDialogProps(useModal())` onto any shadcn `Dialog`, `AlertDialog`, `Sheet`, or `Drawer`.
+
+---
+
+## Escape hatches & incremental adoption
+
+You don't need a big-bang rewrite to adopt Ravand:
+
+- Adopt one feature at a time alongside existing routes (see the [Adoption Guide](https://bonyad-landing.vercel.app/docs/adoption)).
+- Write raw TanStack Router / Query / Table / Form or raw `@bonyad/ui` code whenever a screen needs custom behavior.
+- Extend table or form registries with `ravandTableOptions` and `ravandForm.extendForm`.
+
+---
+
+## The Bonyad ecosystem
+
+| Package                                                                  | Role                                                                         |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| [`@bonyad/ui`](https://www.npmjs.com/package/@bonyad/ui)                 | shadcn/ui on Base UI, theme, RTL/LTR, and Persian primitives                 |
+| **`@bonyad/ravand`**                                                     | You are here — TanStack admin panel layer on `@bonyad/ui`                    |
+| [`@bonyad/ui-mcp`](https://www.npmjs.com/package/@bonyad/ui-mcp)         | MCP server for bilingual component lookup, examples, and `ui_doctor` linting |
+| [`@bonyad/ravand-mcp`](https://www.npmjs.com/package/@bonyad/ravand-mcp) | MCP server + `ravand` CLI for scaffolding features and structure checks      |

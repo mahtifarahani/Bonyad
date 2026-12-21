@@ -1,39 +1,85 @@
 # @bonyad/ui
 
-[Website](https://bonyad-landing.vercel.app) · [GitHub](https://github.com/mahtifarahani/Bonyad)
+[![npm version](https://img.shields.io/npm/v/@bonyad/ui?color=0065E8)](https://www.npmjs.com/package/@bonyad/ui)
+[![license](https://img.shields.io/npm/l/@bonyad/ui)](https://github.com/mahtifarahani/Bonyad)
 
-[shadcn/ui](https://ui.shadcn.com) on [Base UI](https://base-ui.com), unchanged apart from two
-things: it uses [tailwind-variants](https://www.tailwind-variants.org) in place of cva and `cn`, and
-it carries a HeroUI-inspired theme (electric blue primary, soft neutral secondary surface, YekanBakh) with bilingual RTL & LTR support.
+**Production-ready shadcn/ui on Base UI for bilingual (RTL & LTR) React apps — packaged, themed, and shipped with first-class Persian inputs.**
 
-If you know shadcn, you know this package. Take any example from the shadcn docs and change one
-import:
+[Website](https://bonyad-landing.vercel.app) · [Getting Started](https://bonyad-landing.vercel.app/docs/start) · [Persian Inputs](https://bonyad-landing.vercel.app/docs/persian) · [Styling](https://bonyad-landing.vercel.app/docs/styling) · [GitHub](https://github.com/mahtifarahani/Bonyad)
 
-```diff
-- import { Button } from "@/components/ui/button"
-+ import { Button } from "@bonyad/ui/button"
-```
+---
+
+## Why install `@bonyad/ui`?
+
+Copy-pasting shadcn/ui works well in a single prototype. Across real production apps — especially bilingual Persian/English products — the cracks show up fast:
+
+- **Copy-paste drift across apps:** Copy `button.tsx`, `dialog.tsx`, and `sidebar.tsx` into three apps and within months you have three incompatible forks, duplicated RTL bug fixes, and painful upgrades.
+- **Bilingual & Persian friction:** Every team ends up rebuilding the same Jalali calendar, ISO-safe date pickers, Persian/Arabic/Latin digit normalization, Toman money inputs, RTL sidebar edge-case fixes, and font loading.
+- **Custom design systems fight developers and AI:** Proprietary UI libraries invent custom token names and prop APIs that new engineers have to relearn and coding assistants constantly hallucinate.
+
+`@bonyad/ui` gives you **55 unmodified shadcn/ui components on Base UI** plus **7 Persian & admin additions**, a **HeroUI-inspired theme**, and the **YekanBakh variable font** inside one versioned, tree-shakeable npm package.
+
+## Why adopt this architecture?
+
+Every structural decision in `@bonyad/ui` is designed for long-term maintainability and zero lock-in:
+
+1. **It _is_ shadcn/ui — zero custom API to learn.**
+   Nothing is renamed or wrapped in a proprietary abstraction. Every example from the official shadcn/ui docs works after a single import change:
+
+   ```diff
+   - import { Button } from "@/components/ui/button"
+   + import { Button } from "@bonyad/ui/button"
+   ```
+
+   Because it stays faithful to shadcn/ui and Base UI, both your engineers and your AI coding tools already know how to use it.
+
+2. **One subpath per component, no root barrel.**
+   You import `@bonyad/ui/button` or `@bonyad/ui/dialog`, never from `@bonyad/ui`. That keeps dev-server startup fast, guarantees clean tree-shaking, and makes bundle dependencies explicit.
+
+3. **Add, never fork — with an instant eject hatch.**
+   The 55 base components are generated directly by the shadcn CLI (`base-vega`, `rtl`, Tabler icons) and verified in CI for zero hand-edits. Persian components (`DatePicker`, `MoneyInput`, `NumberInput`, `FileDropzone`, etc.) live cleanly alongside them in the exact same style. Need to customize one component for a single app? Copy just that component into your repo with the shadcn CLI and keep importing the other 54 from `@bonyad/ui`.
+
+4. **Built for RTL & LTR from day one.**
+   Logical Tailwind utilities (`ms-`, `ps-`, `start-`, `end-`), Base UI's `DirectionProvider`, language-aware font stacks (`--ui-font-fa` and `--ui-font-en`), and automatic UI string localization (Persian in RTL, English in LTR) work out of the box.
+
+5. **Minimal, predictable styling (`tailwind-variants` + one theme file).**
+   `cva`, `clsx`, and `@/lib/utils` are replaced with `tv` and `cn` from [`tailwind-variants`](https://www.tailwind-variants.org). Brand customization lives in CSS variables with WCAG AA light-mode contrast fixes and zero non-standard status tokens.
+
+6. **AI-native out of the box.**
+   The package ships `llms.txt`, `llms-full.txt`, per-component `docs/*.md`, `AGENTS.md`, and Agent Skills — and pairs with [`@bonyad/ui-mcp`](https://www.npmjs.com/package/@bonyad/ui-mcp) for live English/Persian component search and automated setup checks.
+
+---
 
 ## Install
+
+Requires **React 19+**, **Tailwind CSS 4.3+**, and **Node 22+**.
 
 ```bash
 pnpm add @bonyad/ui @tabler/icons-react
 pnpm add -D tailwindcss @tailwindcss/vite
 ```
 
-## Setup
+## 2-minute setup
+
+### 1. Import the stylesheet once
 
 ```css
-/* src/index.css: the only stylesheet you need (it already includes Tailwind) */
+/* src/index.css — includes Tailwind, theme tokens, YekanBakh, and package @source */
 @import '@bonyad/ui/styles.css';
 ```
 
+You don't need `@import 'tailwindcss';` or a manual `@source` directive — `@bonyad/ui/styles.css` handles both automatically, and bundles the YekanBakh variable font.
+
+### 2. Set document language and direction
+
 ```html
-<!-- For RTL (Persian / Arabic) -->
+<!-- Persian / RTL -->
 <html lang="fa" dir="rtl">
-  <!-- Or for LTR (English, etc.) -->
+  <!-- Or English / LTR -->
   <html lang="en" dir="ltr">
 ```
+
+### 3. Wrap your app root
 
 ```tsx
 import { DirectionProvider } from '@bonyad/ui/direction'
@@ -41,8 +87,7 @@ import { TooltipProvider } from '@bonyad/ui/tooltip'
 
 createRoot(root).render(
   <DirectionProvider direction="rtl">
-    {' '}
-    {/* or "ltr" to match <html> */}
+    {/* Use "ltr" to match <html dir="ltr"> */}
     <TooltipProvider>
       <App />
     </TooltipProvider>
@@ -50,43 +95,87 @@ createRoot(root).render(
 )
 ```
 
-The stylesheet tells Tailwind to scan this package itself, so apps don't add an `@source` for it.
-The YekanBakh font ships inside the package and loads from the same import.
+`DirectionProvider` automatically switches internal accessibility labels (such as close buttons, pagination, and mobile sidebar labels) between Persian (`rtl`) and English (`ltr`). To customize them further, wrap with `UiStringsProvider` from `@bonyad/ui/lib/ui-strings`.
 
-## Imports
+---
 
-| shadcn                                | Bonyad                        |
+## Moving from shadcn/ui
+
+| Standard shadcn/ui                    | `@bonyad/ui`                  |
 | ------------------------------------- | ----------------------------- |
 | `@/components/ui/<name>`              | `@bonyad/ui/<name>`           |
 | `@/hooks/use-mobile`                  | `@bonyad/ui/hooks/use-mobile` |
 | `cn` from `@/lib/utils`               | `cn` from `tailwind-variants` |
 | `cva` from `class-variance-authority` | `tv` from `tailwind-variants` |
+| Icons (`lucide-react`)                | `@tabler/icons-react`         |
 
-Icons are [Tabler](https://tabler.io/icons): `import { IconPlus } from '@tabler/icons-react'`.
+> **Note on Base UI composition:** `@bonyad/ui` uses Base UI, not Radix. Compose triggers and links with the `render` prop instead of `asChild` (e.g. `<DialogTrigger render={<Button variant="outline" />} />`).
 
-There is one import per component and no root barrel (`@bonyad/ui` alone exports nothing).
+---
 
-## Theme
+## First-class Persian & admin additions
 
-`styles.css` = shadcn's generated neutral theme (`globals.css`) + `theme.css`. `theme.css` is the
-only brand file. It sets:
+Components shadcn/ui doesn't ship live right alongside the base primitives and follow the exact same conventions:
 
-- `--primary`: electric blue (HeroUI-inspired).
-- `--secondary`: soft neutral surface. Only `Button` and `Badge` use it, through
-  `variant="secondary"`.
-- The font and the radius.
-- Two light-mode contrast fixes to shadcn's neutral theme, `--muted-foreground` and
-  `--destructive`. Both now pass WCAG AA.
+| Import                         | What it provides                                                                                                                                   | Value type                    |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| `@bonyad/ui/jalali-calendar`   | shadcn `Calendar` in the Jalali calendar (Persian month/weekday names, Persian digits, Saturday-first, RTL)                                        | `Date` (DayPicker)            |
+| `@bonyad/ui/date-picker`       | Popover + Button + `JalaliCalendar` returning timezone-safe ISO strings                                                                            | ISO `"yyyy-MM-dd"` \| `null`  |
+| `@bonyad/ui/date-range-picker` | Two-month Jalali date range selector                                                                                                               | `{ from, to? }` ISO \| `null` |
+| `@bonyad/ui/number-input`      | `Input` powered by [raqam](https://github.com/47vigen/raqam): accepts Persian, Arabic, and Latin digits, `grouping`, `decimal`, `min`/`max`/`step` | `number \| null`              |
+| `@bonyad/ui/money-input`       | Grouped `NumberInput` inside an `InputGroup` with currency addon (defaults to «تومان»)                                                             | `number \| null`              |
+| `@bonyad/ui/password-input`    | `InputGroup` with an accessible show/hide toggle (`aria-pressed`)                                                                                  | `string`                      |
+| `@bonyad/ui/file-dropzone`     | Drag-and-drop area + file picker + `Item` preview list                                                                                             | `File[]`                      |
 
-There are no status tokens (success, warning). Use Badge's variants. To re-brand an app, import
-`styles.css`, then set the same variables after it.
+All additions:
 
-### Font
+- Use a clean `value` / `defaultValue` / `onValueChange` API (`PasswordInput` keeps standard `value` / `onChange`).
+- Forward remaining props (`id`, `aria-invalid`, `onBlur`, `disabled`) straight to the focusable control so shadcn's `<Field>` works identically.
+- Keep validation in your form schema rather than hardcoding business rules inside UI inputs.
 
-Each language has its own font stack, set on `:root`: `--ui-font-fa` (YekanBakh) and
-`--ui-font-en` (Inter, which the app loads itself). Elements pick one by their `lang`, so an
-English island inside a Persian page gets the English stack. To use another font, load it and
-set the stack:
+```tsx
+import { DatePicker } from '@bonyad/ui/date-picker'
+import { Field, FieldError, FieldLabel } from '@bonyad/ui/field'
+
+;<Field data-invalid={invalid}>
+  <FieldLabel htmlFor="delivery-date">تاریخ تحویل</FieldLabel>
+  <DatePicker
+    id="delivery-date"
+    aria-invalid={invalid}
+    value={date}
+    onValueChange={setDate}
+  />
+  <FieldError>تاریخ تحویل را انتخاب کنید.</FieldError>
+</Field>
+```
+
+### Persian formatting utilities (`@bonyad/ui/lib/persian`)
+
+Use the same formatting and parsing primitives in your application code:
+
+| Function                                 | Example                                                         |
+| ---------------------------------------- | --------------------------------------------------------------- |
+| `toLatinDigits`, `toPersianDigits`       | `toLatinDigits('۰۹۱۲')` → `'0912'`                              |
+| `formatNumber`, `formatMoney`            | `formatMoney(1250000)` → `'۱٬۲۵۰٬۰۰۰ تومان'`                    |
+| `formatDate`                             | `formatDate('2026-12-01')` → `'۱۰ آذر ۱۴۰۵'`                    |
+| `parseJalaliDate`                        | `parseJalaliDate('۱۴۰۵/۰۹/۱۰')` → `Date` (or `null` if invalid) |
+| `formatRelative`                         | `formatRelative(threeHoursAgo)` → `'۳ ساعت پیش'`                |
+| `toISODate`, `parseISODate`, `isISODate` | Local `yyyy-MM-dd` ↔ `Date` with no timezone shift              |
+
+---
+
+## Theme & typography
+
+`@bonyad/ui/styles.css` layers a single brand file (`theme.css`) on top of shadcn's neutral base:
+
+- **`--primary`**: electric blue (HeroUI-inspired), tuned for light and dark mode.
+- **`--secondary`**: soft neutral surface used by `Button` and `Badge`.
+- **WCAG AA contrast**: light-mode `--muted-foreground` and `--destructive` are adjusted to pass AA contrast.
+- **No status color sprawl**: express status with `Badge` variants (`default`, `secondary`, `destructive`, `outline`).
+
+### Re-branding or changing fonts
+
+Override tokens right after importing `@bonyad/ui/styles.css`. Each language has its own font stack (`--ui-font-fa` for YekanBakh, `--ui-font-en` for Inter) chosen automatically by `lang`, so English islands inside a Persian page use the English font cleanly:
 
 ```css
 @import '@bonyad/ui/styles.css';
@@ -99,103 +188,49 @@ set the stack:
 }
 
 :root {
+  --primary: oklch(0.55 0.2 160);
   --ui-font-fa: 'Vazirmatn', ui-sans-serif, system-ui, sans-serif;
 }
 ```
 
-Don't override `--font-sans` or `--ui-font-sans`: the first is inlined by Tailwind and the second
-is set per language. YekanBakh is only downloaded when a stack uses it.
+> Override `--ui-font-fa` or `--ui-font-en` instead of `--font-sans` or `--ui-font-sans`. YekanBakh is only downloaded when a font stack actually references it.
 
-## How the components are made
+---
 
-`src/components/ui/*`, `src/hooks/*` and `src/styles/globals.css` are **generated, never edited by
-hand**. `pnpm shadcn:sync` produces them in five steps:
+## Ejecting a single component
 
-1. Run the shadcn CLI version pinned in `shadcn.lock.json` (style `base-vega`, `rtl`, Tabler icons)
-   in a temporary project.
-2. Apply one codemod:
-   - `cva("base", {…})` becomes `tv({ base: "base", … })`;
-   - `cn` comes from `tailwind-variants`;
-   - the preset's Inter font import is dropped.
-3. Translate the English text to Persian: `i18n/components.fa.json` for the few strings inside
-   the components (screen-reader labels such as «بستن», the mobile sidebar's title), and
-   `i18n/examples.fa.json` for the Storybook examples. Component and variant names
-   (`Combobox`, `Outline`) stay English. A key is the English text; text without a key stays
-   as it is. `node scripts/i18n.mjs <files>` lists text that has no key yet.
-4. Apply `patches/*.patch`. Each patch says why it exists, and the goal is zero patches. Today:
-   - `button` and `toggle`: resolve a state-function `className` before `tv` (Base UI allows one);
-   - `calendar`: pass `ref={ref}` to `CalendarDayButton`'s Button. Without it, shadcn's base-*
-     calendars lose keyboard navigation (upstream bug).
-   - `sidebar`: shadcn's RTL output makes the border and the offcanvas rail logical while the
-     sidebar is placed physically, so in RTL both sat on the screen's outer edge. They are
-     physical again, and `side` defaults to the inline start (right in RTL).
-5. Generate Storybook's examples and stories from shadcn's official `<name>-example` files.
+Need custom behavior in one app without giving up the rest of the library?
 
-`pnpm shadcn:check` runs the same steps and fails if the repo differs. CI runs it. To update shadcn
-or add a component:
+1. Copy the component into your app using the bundled shadcn preset (`@bonyad/ui/configs/components.json`):
 
-1. Edit `shadcn.lock.json`.
-2. Run `pnpm shadcn:sync`.
-3. Read the diff.
-4. Run the Storybook tests.
+   ```bash
+   npx shadcn@latest add button
+   ```
 
-## Persian additions
+2. Edit your local copy and import it where needed. Everything else stays on `@bonyad/ui/<name>`.
 
-What shadcn doesn't have lives in `src/components/bonyad/`. These components are written in shadcn's
-style and built only from the raw components. They're imported the same way: `@bonyad/ui/<name>`.
+## Shared config presets
 
-| Import                         | What it is                                                                                                                             | Value                         |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| `@bonyad/ui/jalali-calendar`   | shadcn `Calendar` in the Jalali calendar (Persian names and digits, Saturday first, RTL)                                               | `Date`, as in DayPicker       |
-| `@bonyad/ui/date-picker`       | Popover + Button + `JalaliCalendar` (shadcn's date-picker recipe)                                                                      | ISO `"yyyy-MM-dd"` \| `null`  |
-| `@bonyad/ui/date-range-picker` | The same in range mode, two months                                                                                                     | `{ from, to? }` ISO \| `null` |
-| `@bonyad/ui/number-input`      | `Input` on [raqam](https://github.com/47vigen/raqam): Persian/Arabic/Latin digits, `grouping`, `decimal`, `min`/`max`/`step`, `locale` | `number \| null`              |
-| `@bonyad/ui/money-input`       | `NumberInput` in an `InputGroup` with a unit addon («تومان»), always grouped                                                           | `number \| null`              |
-| `@bonyad/ui/password-input`    | `InputGroup` with a show/hide toggle (`aria-pressed`)                                                                                  | `string`, like `Input`        |
-| `@bonyad/ui/file-dropzone`     | `Empty` drop area + `Item` list; drop or pick with the button                                                                          | `File[]`                      |
+`@bonyad/ui/configs/*` also exports ready-to-use tooling presets: `tsconfig.react.json`, `components.json`, `oxlintrc.json`, `oxfmtrc.json`, `commitlint.config.mjs`, and `lint-staged.json`.
 
-All of them:
+---
 
-- take `value` / `defaultValue` / `onValueChange` (`PasswordInput` uses the usual `value` /
-  `onChange`);
-- pass the remaining props to their focusable element, so `id` (for `FieldLabel htmlFor`),
-  `aria-invalid`, `onBlur` and `disabled` work as they do on shadcn inputs;
-- keep validation in the form schema (size, type, range), not in the component.
+## How components stay faithful to upstream shadcn
 
-```tsx
-<Field data-invalid={invalid}>
-  <FieldLabel htmlFor="delivery-date">تاریخ تحویل</FieldLabel>
-  <DatePicker
-    id="delivery-date"
-    aria-invalid={invalid}
-    value={date}
-    onValueChange={setDate}
-  />
-  <FieldError>تاریخ تحویل را انتخاب کنید.</FieldError>
-</Field>
-```
+To prevent divergence and make upstream updates predictable, the 55 base components in `@bonyad/ui` are **never edited by hand**. They are generated by a reproducible pipeline (`pnpm shadcn:sync`, enforced in CI by `pnpm shadcn:check`) that:
 
-`@bonyad/ui/lib/persian` holds the formatting the components use, for app code too:
+1. Generates components from the pinned shadcn CLI (`base-vega`, `rtl`, Tabler icons).
+2. Runs one codemod to convert `cva`/`cn` to `tailwind-variants`.
+3. Wires bilingual UI strings (Persian for RTL, English for LTR).
+4. Applies a minimal, documented set of upstream bug fixes (e.g. Base UI state-function `className`, calendar keyboard navigation ref, and RTL sidebar border alignment).
 
-| Function                                 | Example                                                         |
-| ---------------------------------------- | --------------------------------------------------------------- |
-| `toLatinDigits`, `toPersianDigits`       | `toLatinDigits('۰۹۱۲')` → `'0912'`                              |
-| `formatNumber`, `formatMoney`            | `formatMoney(1250000)` → `'۱٬۲۵۰٬۰۰۰ تومان'`                    |
-| `formatDate`                             | `formatDate('2026-12-01')` → `'۱۰ آذر ۱۴۰۵'`                    |
-| `parseJalaliDate`                        | `parseJalaliDate('۱۴۰۵/۰۹/۱۰')` → `Date` (or `null` if invalid) |
-| `formatRelative`                         | `formatRelative(threeHoursAgo)` → `'۳ ساعت پیش'`                |
-| `toISODate`, `parseISODate`, `isISODate` | local `yyyy-MM-dd` ↔ `Date`, no time-zone shift                 |
+---
 
-## Need to change a component in one app?
+## The Bonyad ecosystem
 
-1. Copy it into the app with `npx shadcn@latest add <name>`, using `configs/components.json`
-   (base-vega, rtl, tabler).
-2. Edit your copy.
-
-The CLI writes cva + `cn` there. That's fine in app code, or you can swap them for `tv` the same way
-this package does.
-
-## Presets
-
-`@bonyad/ui/configs/*` contains `tsconfig.react.json`, `components.json`, `oxlintrc.json`,
-`oxfmtrc.json`, `commitlint.config.mjs` and `lint-staged.json`.
+| Package                                                                  | Role                                                                         |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| **`@bonyad/ui`**                                                         | You are here — shadcn/ui on Base UI, theme, RTL/LTR, and Persian primitives  |
+| [`@bonyad/ravand`](https://www.npmjs.com/package/@bonyad/ravand)         | Admin panel architecture on TanStack Router, Query, Table, and Form          |
+| [`@bonyad/ui-mcp`](https://www.npmjs.com/package/@bonyad/ui-mcp)         | MCP server for bilingual component lookup, examples, and `ui_doctor` linting |
+| [`@bonyad/ravand-mcp`](https://www.npmjs.com/package/@bonyad/ravand-mcp) | MCP server + `ravand` CLI for scaffolding features and structure checks      |
