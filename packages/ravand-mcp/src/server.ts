@@ -441,6 +441,8 @@ export function createServer(k = knowledge()): McpServer {
               file: z.string(),
               line: z.number(),
               message: z.string(),
+              fix: z.string().optional(),
+              recipe: z.string().optional(),
             })
             .passthrough(),
         ),

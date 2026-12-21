@@ -221,7 +221,10 @@ export async function grade(task, dir) {
     )?.length ?? 0
   result.doctor = findings
     .filter((f) => f.level === 'error')
-    .map((f) => `[${f.check}] ${f.message}`)
+    .map(
+      (f) =>
+        `${f.file ? `${f.file}${f.line ? `:${f.line}` : ''} ` : ''}[${f.check}] ${f.message}`,
+    )
   result.assertions = task.assertions.flatMap((a) => assertion(dir, a))
   result.pass =
     result.tsc &&

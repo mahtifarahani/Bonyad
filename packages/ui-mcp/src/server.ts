@@ -434,18 +434,24 @@ export function createServer(): McpServer {
     {
       title: "Check an app's @bonyad/ui setup",
       description:
-        'Checks an app folder: dependency, the one stylesheet import (and no extra tailwindcss import), <html dir="rtl"|"ltr">, matching DirectionProvider/RavandProvider, bare or deep @bonyad/ui imports, lucide icons, cva/clsx, physical direction classes, raw colours, copied shadcn components.',
+        'Checks an app folder: dependency, stylesheet import (no extra tailwindcss), <html dir="rtl"|"ltr">, matching DirectionProvider/RavandProvider dir, valid @bonyad/ui/<name> subpaths, Base UI render vs asChild, Tabler icons, tailwind-variants, logical RTL classes, theme tokens (no hex/palette/status tokens), copied shadcn components.',
       inputSchema: {
         appDir: z
           .string()
           .describe('Absolute path of the app (the folder with package.json)'),
+        files: z
+          .array(z.string())
+          .optional()
+          .describe(
+            'Optional list of source paths (relative to appDir) to lint instead of scanning all files',
+          ),
       },
       outputSchema: doctorOutputSchema,
       annotations: readOnly,
     },
-    ({ appDir }) => {
+    ({ appDir, files }) => {
       try {
-        const findings = doctor(resolve(appDir))
+        const findings = doctor(resolve(appDir), files ? { files } : undefined)
         const errors = findings.filter((f) => f.level === 'error').length
         const warnings = findings.filter((f) => f.level === 'warn').length
         return {
