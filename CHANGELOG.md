@@ -1,3 +1,9 @@
+## [0.4.0](https://github.com/mahtifarahani/Bonyad/compare/0.3.0...0.4.0) (2026-12-21)
+
+### Features
+
+* **landing:** add Fumadocs guides, client-side navigation and interactive demos ([9340827](https://github.com/mahtifarahani/Bonyad/commit/9340827f43820df9b77a10250901922f96a45b15))
+
 ## [0.3.0](https://github.com/mahtifarahani/Bonyad/compare/0.2.0...0.3.0) (2026-12-21)
 
 ### Features
