@@ -1,44 +1,37 @@
 import type { Source } from './provenance.ts'
 
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { check } from '@bonyad/ravand-mcp/core'
 
+import { lintUiSource } from '../../../../packages/ui-mcp/src/lint.ts'
 import { listDemoFiles } from '../demo-files.ts'
+import { UI_DIR } from '../paths.ts'
 import { unknownIcons } from './icons.ts'
 import { lintCopy, lintUi } from './lint-copy.ts'
 import { lintProvenance } from './provenance.ts'
 
-// Bonyad's house rules (AGENTS.md, docs/styling-guidelines.md) for what demos write.
-// Only in code (a string, an arbitrary value, an argument), never in copy such as '#123 order'.
-const HEX = /(?<=['"`[(,:]\s*)#[0-9a-fA-F]{3,8}\b/g
-const COLOUR_FUNCTION = /\b(?:rgb|hsl|oklch|oklab)a?\([^)]*\)/g
-// Tailwind palette colours (bg-red-500, text-emerald-600/80…): brand colours live only in theme.css.
-const PALETTE_CLASS =
-  /\b(?:bg|text|border|ring|fill|stroke|from|via|to|outline|decoration|divide|accent|caret|shadow)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|black|white)(?:-\d{2,3})?\b/g
-// There are no status tokens: use Badge variants.
-const STATUS_TOKEN =
-  /\b(?:bg|text|border)-(?:success|warning|info|danger)(?:-foreground)?\b/g
-// RTL first: logical classes only.
-const PHYSICAL_CLASS =
-  /(?<![\w-])-?(?:ml|mr|pl|pr|left|right|border-l|border-r|rounded-l|rounded-r|rounded-tl|rounded-tr|rounded-bl|rounded-br|scroll-ml|scroll-mr|scroll-pl|scroll-pr)-(?:\d|px|auto|full|\[)|(?<![\w-])text-(?:left|right)\b/g
-const PHYSICAL_HINT: Record<string, string> = {
-  ml: 'ms',
-  mr: 'me',
-  pl: 'ps',
-  pr: 'pe',
-  left: 'start',
-  right: 'end',
-  'border-l': 'border-s',
-  'border-r': 'border-e',
-  'text-left': 'text-start',
-  'text-right': 'text-end',
+// Bonyad's house rules for what demos write: the @bonyad/ui source lint `ui_doctor` runs
+// (imports, Base UI's render prop, Tabler icons, class helpers, logical classes, theme colours),
+// strict here: every finding is a design error. Loaded from source, like the demos' packages.
+let uiSubpaths: ReadonlySet<string> | undefined
+/** Every subpath @bonyad/ui exports (button, lib/persian…), from its package.json. */
+function validComponents(): ReadonlySet<string> {
+  uiSubpaths ??= new Set(
+    Object.keys(
+      (
+        JSON.parse(readFileSync(join(UI_DIR, 'package.json'), 'utf8')) as {
+          exports: Record<string, unknown>
+        }
+      ).exports,
+    )
+      .filter((key) => !key.includes('*'))
+      .map((key) => key.replace(/^\.\//, '')),
+  )
+  return uiSubpaths
 }
-
-const lineAt = (source: string, index: number) =>
-  source.slice(0, index).split('\n').length
 
 export function lintIcons(files: Source[]): string[] {
   return files.flatMap(({ path, source }) =>
@@ -52,38 +45,16 @@ export function lintIcons(files: Source[]): string[] {
 export function lintSources(files: Source[]): string[] {
   const errors: string[] = [...lintIcons(files)]
   for (const { path, source } of files) {
-    const at = (index: number) => `design: ${path}:${lineAt(source, index)}:`
     if (path === 'example.tsx' && !/<MiniPanel\b/.test(source))
       errors.push(
         `design: example.tsx: must render <MiniPanel> from '../../preview/mini-panel', the Ravand panel frame (menu, header, breadcrumbs). Keep the scaffold's example.tsx and build the screen in files/modules/ and files/routes.tsx; never render a bare page.`,
       )
-    for (const m of [
-      ...source.matchAll(HEX),
-      ...source.matchAll(COLOUR_FUNCTION),
-    ])
+    for (const issue of lintUiSource(path, source, {
+      validComponents: validComponents(),
+      strictColours: true,
+    }))
       errors.push(
-        `${at(m.index)} hard-coded colour '${m[0]}'; use theme tokens (bg-primary, text-muted-foreground, border, bg-card…) so both themes read well.`,
-      )
-    for (const m of source.matchAll(PALETTE_CLASS))
-      errors.push(
-        `${at(m.index)} palette colour '${m[0]}'; brand colours live only in theme.css: use primary, secondary, muted, accent or destructive tokens.`,
-      )
-    for (const m of source.matchAll(STATUS_TOKEN))
-      errors.push(
-        `${at(m.index)} '${m[0]}' is not a token; show status with a Badge variant.`,
-      )
-    for (const m of source.matchAll(PHYSICAL_CLASS)) {
-      const name = m[0].replace(/^-/, '')
-      const key = Object.keys(PHYSICAL_HINT)
-        .sort((a, b) => b.length - a.length)
-        .find((k) => name === k || name.startsWith(`${k}-`))
-      errors.push(
-        `${at(m.index)} physical class '${m[0]}'; RTL first: use the logical one${key ? ` (${PHYSICAL_HINT[key]}-…)` : ''}.`,
-      )
-    }
-    if (/from\s+['"]@bonyad\/ui['"]/.test(source))
-      errors.push(
-        `design: ${path}: import components one by one: '@bonyad/ui/<name>'.`,
+        `design: ${path}:${issue.line}: ${issue.message}${issue.fix && !issue.message.includes(issue.fix) ? ` Fix: ${issue.fix}` : ''}`,
       )
     if (/from\s+['"]@\/components\/ui\//.test(source))
       errors.push(

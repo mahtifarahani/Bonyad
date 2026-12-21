@@ -1,0 +1,404 @@
+// Source-level @bonyad/ui rules, shared by `ui_doctor` and Sketch's design lint.
+// Self-contained on purpose (no imports): Sketch loads this file straight from source.
+
+export interface UiLintIssue {
+  level: 'error' | 'warn'
+  check: string
+  file: string
+  line: number
+  message: string
+  fix?: string
+}
+
+export interface UiLintOptions {
+  /** Valid `@bonyad/ui/<subpath>` names (e.g. `button`, `lib/persian`). Omit to skip the subpath check. */
+  validComponents?: ReadonlySet<string>
+  /** A copied shadcn file (`components/ui/`): class helpers, physical classes and colours are its own. */
+  isCopiedUi?: boolean
+  /** Report `rtl` and `theme` as errors instead of warnings. */
+  strictColours?: boolean
+}
+
+/** Subpaths @bonyad/ui exports besides its components. */
+export const UI_EXTRA_SUBPATHS: readonly string[] = [
+  'styles.css',
+  'theme.css',
+  'lib/persian',
+  'lib/ui-strings',
+  'hooks/use-mobile',
+  'configs/components.json',
+  'llms.txt',
+  'llms-full.txt',
+  'knowledge.json',
+  'package.json',
+]
+const WILDCARD_SUBPATH = /^(?:configs|fonts|docs)\//
+
+const blank = (text: string) => text.replace(/[^\n]/g, ' ')
+
+/** CSS with every comment body replaced by spaces, so offsets and line numbers stay put. */
+export function stripCssComments(source: string): string {
+  return source.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, blank)
+}
+
+// A `/` after one of these (or at the start) begins a regex literal, not a division.
+const REGEX_BEFORE =
+  /(?:^|[(,=:[!&|?{};+\-*%<>~^]|\breturn|\btypeof|\bcase)\s*$/
+
+/**
+ * JS/TS source with every comment body replaced by spaces (newlines kept), so commented-out code
+ * never reports and offsets and line numbers stay put. Strings, template literals and regex
+ * literals are left alone.
+ */
+export function stripComments(source: string): string {
+  let out = ''
+  let i = 0
+  // Each frame is the brace depth inside a template literal's `${…}`.
+  const templates: number[] = []
+  const n = source.length
+  const template = () => {
+    // Inside a template literal, from just after its opening backtick (or a closing `}`).
+    while (i < n) {
+      const c = source[i]!
+      if (c === '\\') {
+        out += source.slice(i, i + 2)
+        i += 2
+      } else if (c === '`') {
+        out += c
+        i++
+        return
+      } else if (c === '$' && source[i + 1] === '{') {
+        out += '${'
+        i += 2
+        templates.push(0)
+        return
+      } else {
+        out += c
+        i++
+      }
+    }
+  }
+  while (i < n) {
+    const c = source[i]!
+    const next = source[i + 1]
+    if (c === '/' && next === '/') {
+      const end = source.indexOf('\n', i)
+      const stop = end === -1 ? n : end
+      out += blank(source.slice(i, stop))
+      i = stop
+    } else if (c === '/' && next === '*') {
+      const end = source.indexOf('*/', i + 2)
+      const stop = end === -1 ? n : end + 2
+      out += blank(source.slice(i, stop))
+      i = stop
+    } else if (c === '"' || c === "'") {
+      let j = i + 1
+      while (j < n && source[j] !== c && source[j] !== '\n')
+        j += source[j] === '\\' ? 2 : 1
+      out += source.slice(i, j + 1)
+      i = j + 1
+    } else if (c === '`') {
+      out += c
+      i++
+      template()
+    } else if (c === '{' && templates.length) {
+      templates[templates.length - 1]!++
+      out += c
+      i++
+    } else if (c === '}' && templates.length) {
+      out += c
+      i++
+      if (templates[templates.length - 1] === 0) {
+        templates.pop()
+        template()
+      } else templates[templates.length - 1]!--
+    } else if (c === '/' && REGEX_BEFORE.test(out.slice(-12))) {
+      let j = i + 1
+      let inClass = false
+      while (j < n && source[j] !== '\n') {
+        const d = source[j]
+        if (d === '\\') j++
+        else if (d === '[') inClass = true
+        else if (d === ']') inClass = false
+        else if (d === '/' && !inClass) break
+        j++
+      }
+      if (j < n && source[j] === '/') {
+        out += source.slice(i, j + 1)
+        i = j + 1
+      } else {
+        out += c
+        i++
+      }
+    } else {
+      out += c
+      i++
+    }
+  }
+  return out
+}
+
+/** 1-based line of `index` in `source`. */
+export const lineAt = (source: string, index: number) => {
+  let line = 1
+  for (let i = 0; i < index; i++) if (source.charCodeAt(i) === 10) line++
+  return line
+}
+
+function distance(a: string, b: string): number {
+  const row = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i++) {
+    let previous = row[0]!
+    row[0] = i
+    for (let j = 1; j <= b.length; j++) {
+      const current = row[j]!
+      row[j] = Math.min(
+        row[j]! + 1,
+        row[j - 1]! + 1,
+        previous + (a[i - 1] === b[j - 1] ? 0 : 1),
+      )
+      previous = current
+    }
+  }
+  return row[b.length]!
+}
+
+/** The valid subpath closest to `name`, when one is close enough to be a typo. */
+export function closestSubpath(
+  name: string,
+  valid: Iterable<string>,
+): string | undefined {
+  let best: string | undefined
+  let bestScore = Infinity
+  const wanted = name.toLowerCase()
+  for (const candidate of valid) {
+    const score =
+      candidate.includes(wanted) || wanted.includes(candidate)
+        ? Math.abs(candidate.length - wanted.length) / 2
+        : distance(wanted, candidate)
+    if (score < bestScore) {
+      best = candidate
+      bestScore = score
+    }
+  }
+  return best !== undefined && bestScore <= Math.max(2, wanted.length / 3)
+    ? best
+    : undefined
+}
+
+const UI_IMPORT =
+  /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])(@bonyad\/ui(?:\/[^'"]*)?)\1/g
+const LUCIDE_IMPORT =
+  /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)['"]lucide-react(?:\/[^'"]*)?['"]/g
+const CLASS_UTILS_IMPORT =
+  /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)['"](class-variance-authority|clsx|tailwind-merge|@\/lib\/utils)['"]/g
+const AS_CHILD = /(?<=[\s{(,])asChild(?=\s*[=/>}\s])/g
+
+// Only in code (a string, an arbitrary value, an argument), never in copy such as '#123 order'
+// or a link such as href="#top".
+const HEX = /(?<=['"`[(,:]\s*)#[0-9a-fA-F]{3,8}\b/g
+const COLOUR_FUNCTION = /\b(?:rgb|hsl|oklch|oklab)a?\((?!\s*var\()[^)]*\)/g
+// Tailwind palette colours (bg-red-500, text-emerald-600/80…): brand colours live only in theme.css.
+const PALETTE_CLASS =
+  /(?<![\w-])(?:bg|text|border|ring|fill|stroke|from|via|to|outline|decoration|divide|accent|caret|shadow)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|black|white)(?:-\d{2,3})?(?![\w-])/g
+// There are no status tokens: use Badge variants.
+const STATUS_TOKEN =
+  /(?<![\w-])(?:bg|text|border)-(?:success|warning|info|danger)(?:-foreground)?(?![\w-])/g
+// RTL and LTR: logical classes only.
+const PHYSICAL_CLASS =
+  /(?<![\w-])-?(?:ml|mr|pl|pr|left|right|border-l|border-r|rounded-l|rounded-r|rounded-tl|rounded-tr|rounded-bl|rounded-br|scroll-ml|scroll-mr|scroll-pl|scroll-pr)-(?:\d|px|auto|full|\[)|(?<![\w-])rounded-(?:[lr]|[tb][lr])(?:-(?:none|xs|sm|md|lg|xl|2xl|3xl|4xl))?(?![\w-])|(?<![\w-])(?:text-(?:left|right)|border-[lr])(?![\w-])/g
+const PHYSICAL_HINT: Record<string, string> = {
+  ml: 'ms',
+  mr: 'me',
+  pl: 'ps',
+  pr: 'pe',
+  left: 'start',
+  right: 'end',
+  'border-l': 'border-s',
+  'border-r': 'border-e',
+  'rounded-l': 'rounded-s',
+  'rounded-r': 'rounded-e',
+  'rounded-tl': 'rounded-ss',
+  'rounded-tr': 'rounded-se',
+  'rounded-bl': 'rounded-es',
+  'rounded-br': 'rounded-ee',
+  'scroll-ml': 'scroll-ms',
+  'scroll-mr': 'scroll-me',
+  'scroll-pl': 'scroll-ps',
+  'scroll-pr': 'scroll-pe',
+  'text-left': 'text-start',
+  'text-right': 'text-end',
+}
+const PHYSICAL_KEYS = Object.keys(PHYSICAL_HINT).sort(
+  (a, b) => b.length - a.length,
+)
+
+/** The logical prefix for a physical class (`ml-2` → `ms`), if there is one. */
+export function logicalHint(className: string): string | undefined {
+  const name = className.replace(/^-/, '')
+  const key = PHYSICAL_KEYS.find((k) => name === k || name.startsWith(`${k}-`))
+  return key && PHYSICAL_HINT[key]
+}
+
+/** The logical class for a physical one (`-mr-1` → `-me-1`, `rounded-r-md` → `rounded-e-md`). */
+export function logicalClass(className: string): string | undefined {
+  const sign = className.startsWith('-') ? '-' : ''
+  const name = className.slice(sign.length)
+  const key = PHYSICAL_KEYS.find((k) => name === k || name.startsWith(`${k}-`))
+  return key && `${sign}${PHYSICAL_HINT[key]}${name.slice(key.length)}`
+}
+
+const isCode = (file: string) => /\.[cm]?[jt]sx?$/.test(file)
+
+/**
+ * Bonyad's source rules for one file: `@bonyad/ui` imports, Base UI's `render` prop, Tabler
+ * icons, `tailwind-variants` helpers, logical (RTL/LTR) classes and theme colours. Comments
+ * never report; every issue has its line and a fix.
+ *
+ * @example
+ * lintUiSource('src/App.tsx', source, { validComponents: new Set(['button']) })
+ */
+export function lintUiSource(
+  file: string,
+  source: string,
+  options: UiLintOptions = {},
+): UiLintIssue[] {
+  if (!isCode(file)) return []
+  const code = stripComments(source)
+  const issues: UiLintIssue[] = []
+  const style: UiLintIssue['level'] = options.strictColours ? 'error' : 'warn'
+  const add = (
+    level: UiLintIssue['level'],
+    check: string,
+    index: number,
+    message: string,
+    fix?: string,
+  ) =>
+    issues.push({
+      level,
+      check,
+      file,
+      line: lineAt(code, index),
+      message,
+      ...(fix ? { fix } : {}),
+    })
+
+  let importsUi = false
+  for (const m of code.matchAll(UI_IMPORT)) {
+    importsUi = true
+    const spec = m[2]!
+    const index = m.index + m[0].indexOf(spec)
+    if (spec === '@bonyad/ui') {
+      add(
+        'error',
+        'imports',
+        index,
+        "@bonyad/ui has no root export: import components one by one: '@bonyad/ui/<name>'.",
+        "Import each component from its subpath, e.g. import { Button } from '@bonyad/ui/button'.",
+      )
+      continue
+    }
+    const subpath = spec.slice('@bonyad/ui/'.length)
+    if (/^(?:src|dist)(?:\/|$)/.test(subpath)) {
+      add(
+        'error',
+        'imports',
+        index,
+        `'${spec}' reaches into the package's ${subpath.split('/')[0]} files.`,
+        "Import the public subpath instead: '@bonyad/ui/<name>'.",
+      )
+      continue
+    }
+    const valid = options.validComponents
+    if (
+      valid &&
+      !valid.has(subpath) &&
+      !UI_EXTRA_SUBPATHS.includes(subpath) &&
+      !WILDCARD_SUBPATH.test(subpath)
+    ) {
+      const closest = closestSubpath(subpath, [...valid, ...UI_EXTRA_SUBPATHS])
+      add(
+        'error',
+        'imports',
+        index,
+        `'${spec}' is not an @bonyad/ui export.`,
+        closest
+          ? `Did you mean @bonyad/ui/${closest}?`
+          : 'Find the component with ui_find_component and import @bonyad/ui/<name>.',
+      )
+    }
+  }
+
+  if (importsUi && /\.[jt]sx$/.test(file))
+    for (const m of code.matchAll(AS_CHILD))
+      add(
+        'error',
+        'base-ui',
+        m.index,
+        'asChild is a Radix prop; @bonyad/ui components are built on Base UI.',
+        '@bonyad/ui uses Base UI, not Radix: replace asChild with the render prop, e.g. render={<Link ... />}',
+      )
+
+  for (const m of code.matchAll(LUCIDE_IMPORT))
+    add(
+      'error',
+      'icons',
+      m.index,
+      "lucide-react: Bonyad's icons are Tabler.",
+      'Replace with @tabler/icons-react',
+    )
+
+  if (options.isCopiedUi) return issues
+
+  for (const m of code.matchAll(CLASS_UTILS_IMPORT))
+    add(
+      'warn',
+      'class-utils',
+      m.index,
+      `'${m[1]}': Bonyad's class helpers are cn and tv from tailwind-variants.`,
+      "Import cn / tv from 'tailwind-variants'",
+    )
+
+  for (const m of code.matchAll(PHYSICAL_CLASS)) {
+    const hint = logicalHint(m[0])
+    add(
+      style,
+      'rtl',
+      m.index,
+      `physical class '${m[0]}'; RTL first: use the logical one${hint ? ` (${hint}-…)` : ''}.`,
+      hint
+        ? `Use ${logicalClass(m[0])} (logical classes: ms-, me-, ps-, pe-, start-, end-, text-start, text-end).`
+        : 'Use logical classes: ms-, me-, ps-, pe-, start-, end-, text-start, text-end.',
+    )
+  }
+
+  for (const m of [
+    ...code.matchAll(HEX),
+    ...code.matchAll(COLOUR_FUNCTION),
+  ].sort((a, b) => a.index - b.index))
+    add(
+      style,
+      'theme',
+      m.index,
+      `hard-coded colour '${m[0]}'; use theme tokens (bg-primary, text-muted-foreground, border, bg-card…) so both themes read well.`,
+      'Use a theme token (primary, secondary, muted, accent, destructive, border, card) or var(--chart-N) for charts.',
+    )
+  for (const m of code.matchAll(PALETTE_CLASS))
+    add(
+      style,
+      'theme',
+      m.index,
+      `palette colour '${m[0]}'; brand colours live only in theme.css: use primary, secondary, muted, accent or destructive tokens.`,
+      'Replace with a theme token, e.g. bg-primary, text-muted-foreground, border-destructive.',
+    )
+  for (const m of code.matchAll(STATUS_TOKEN))
+    add(
+      style,
+      'theme',
+      m.index,
+      `'${m[0]}' is not a token; show status with a Badge variant.`,
+      'Show status with <Badge variant="…"> from @bonyad/ui/badge.',
+    )
+
+  return issues.sort((a, b) => a.line - b.line)
+}

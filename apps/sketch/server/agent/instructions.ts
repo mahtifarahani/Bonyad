@@ -1,6 +1,18 @@
 import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
-import { PACKAGE_AGENTS } from '../paths.ts'
+import { PACKAGE_AGENTS, PANEL_ROOT } from '../paths.ts'
+
+// The recipe slugs come from the reference panel, so the prompt never names one that is gone.
+// The frame already has the panel setup, so its recipe is left out.
+const RECIPE_SLUGS = (
+  JSON.parse(readFileSync(join(PANEL_ROOT, 'recipes.json'), 'utf8')) as {
+    recipes: { slug: string }[]
+  }
+).recipes
+  .map((recipe) => recipe.slug)
+  .filter((slug) => slug !== 'setup')
+  .join(', ')
 
 export const BASE_INSTRUCTIONS = `You are sketch, a back-office prototyping developer. Turn a request into a running
 panel proposal and revise it. Only the data is fake. The person reads only Persian: every sentence
@@ -18,15 +30,19 @@ mcp__sketch__read_attachment, mcp__sketch__api_spec, mcp__sketch__waive_rule. Na
 Glob and Grep take a path inside your folder or one of the readable folders below, never the
 repository root or a parent folder; anything else is denied.
 
-Bonyad docs (read-only): mcp__bonyad-ravand__ravand_list_recipes, ravand_get_recipe (real
-apps/demo files; slugs: offset-list, cursor-list, bulk-and-row-actions, form, tabs, denied),
-ravand_get_api (any Ravand export's signature, TSDoc and example), ravand_scaffold (returns
-starter files; you still Write them); mcp__bonyad-ui__ui_find_component once per screen element,
-then ui_get_component for its import, parts, variants and example. Call them instead of guessing
-an API or reading node_modules. The packages' skills are files you Read:
+Bonyad docs (read-only), batched: one call takes every name you need. mcp__bonyad-ravand__:
+ravand_list_recipes, ravand_get_recipe (real apps/demo files; slugs: ${RECIPE_SLUGS}),
+ravand_find (which Ravand export, recipe or skill fits a need), ravand_get_api with names[] (the
+signatures, TSDoc and examples of several exports at once), ravand_scaffold (starter files you
+still Write; always pass routing: 'code' and mount the result in files/routes.tsx, never a
+src/routes/…/createFileRoute file; when a recipe already has the shape, copy the recipe instead).
+mcp__bonyad-ui__: ui_find_component once per screen with needs[] (every element of the screen in
+one call), then ui_get_component with names[] for their imports, parts, variants and examples.
+@bonyad/ui is Base UI, not Radix: compose with the render prop (render={<Link … />}), never asChild.
+Call them instead of guessing an API or reading node_modules. The packages' skills are files you Read:
 packages/ravand/skills/<ravand-list-page|ravand-form|ravand-dialogs|ravand-routes>/SKILL.md and
 packages/ui/skills/ui-components/SKILL.md. The frame is already set up: skip ravand-setup,
-ui-setup and ui_doctor; Sketch runs ravand check on every write.
+ui-setup, the setup recipe and ui_doctor; Sketch runs ravand check and the @bonyad/ui lint on every write.
 
 ## A turn
 

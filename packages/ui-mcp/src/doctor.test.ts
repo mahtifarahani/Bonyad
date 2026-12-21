@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 import { afterAll, describe, expect, it } from 'vitest'
 
-import { doctor } from './doctor.js'
+import { doctor, formatFindings } from './doctor.js'
 
 const dirs: string[] = []
 afterAll(() =>
@@ -38,6 +38,7 @@ describe('ui_doctor', () => {
       '../../../apps/demo',
     )
     expect(errors(demo)).toEqual([])
+    expect(warnings(demo)).toEqual([])
   })
 
   it('reports every setup mistake', () => {
@@ -100,5 +101,107 @@ describe('ui_doctor', () => {
       'src/main.tsx': `import { DirectionProvider } from '@bonyad/ui/direction'\nexport const A = () => <DirectionProvider direction="rtl"><div className="ms-2 text-start" /></DirectionProvider>\n`,
     })
     expect(errors(dir)).toEqual(['providers'])
+  })
+  const setup = (
+    html: string,
+    main: string,
+    extra: Record<string, string> = {},
+  ) =>
+    app({
+      'package.json': JSON.stringify({
+        dependencies: { '@bonyad/ui': '^0.1.0', '@tabler/icons-react': '^3' },
+        devDependencies: { '@tailwindcss/vite': '^4' },
+      }),
+      'index.html': html,
+      'src/index.css': `@import '@bonyad/ui/styles.css';\n`,
+      'src/main.tsx': main,
+      ...extra,
+    })
+
+  it('defaults RavandProvider to rtl', () => {
+    const main = `import { RavandProvider } from '@bonyad/ravand/app'\nexport const A = () => <RavandProvider errors={{}}>x</RavandProvider>\n`
+    expect(errors(setup('<html lang="fa" dir="rtl">', main))).toEqual([])
+    const findings = doctor(setup('<html lang="en" dir="ltr">', main))
+    expect(findings.filter((f) => f.level === 'error')).toEqual([
+      expect.objectContaining({
+        check: 'providers',
+        file: 'src/main.tsx',
+        line: 2,
+        message: expect.stringContaining('dir defaults to "rtl"'),
+        fix: expect.stringContaining('<RavandProvider dir="ltr">'),
+      }),
+    ])
+    const ltr = main.replace('errors={{}}', 'dir="ltr" errors={{}}')
+    expect(errors(setup('<html lang="en" dir="ltr">', ltr))).toEqual([])
+  })
+
+  it('defaults DirectionProvider to ltr', () => {
+    const main = `import { DirectionProvider } from '@bonyad/ui/direction'\nexport const A = () => <DirectionProvider>x</DirectionProvider>\n`
+    expect(errors(setup('<html lang="fa" dir="rtl">', main))).toEqual([
+      'providers',
+    ])
+  })
+
+  it('reports any disagreeing provider, as a warning beside one that agrees', () => {
+    const two = `export const A = () => <RavandProvider dir="ltr"><DirectionProvider direction={'ltr'}>x</DirectionProvider></RavandProvider>\n`
+    expect(errors(setup('<html lang="fa" dir="rtl">', two))).toEqual([
+      'providers',
+      'providers',
+    ])
+    const region = `export const A = () => <RavandProvider><DirectionProvider direction="ltr">chart</DirectionProvider></RavandProvider>\n`
+    const dir = setup('<html lang="fa" dir="rtl">', region)
+    expect(errors(dir)).toEqual([])
+    expect(warnings(dir)).toEqual(['providers'])
+    const dynamic = `export const A = ({ d }) => <RavandProvider dir={d}>x</RavandProvider>\n`
+    expect(errors(setup('<html lang="en" dir="ltr">', dynamic))).toEqual([])
+  })
+
+  it('skips tests, stories, mocks and generated files, and ignores comments', () => {
+    const bad = `import { Button } from '@bonyad/ui'\n`
+    const dir = setup(
+      '<html lang="fa" dir="rtl">',
+      `import { DirectionProvider } from '@bonyad/ui/direction'\n// import { X } from '@bonyad/ui'\nexport const A = () => <DirectionProvider direction="rtl">x</DirectionProvider>\n`,
+      {
+        'src/index.css': `/* @import 'tailwindcss'; */\n@import '@bonyad/ui/styles.css';\n`,
+        'src/a.test.tsx': bad,
+        'src/a.stories.tsx': bad,
+        'src/routeTree.gen.ts': bad,
+        'src/mocks/handlers.ts': bad,
+        'src/__tests__/a.tsx': bad,
+      },
+    )
+    expect(doctor(dir).filter((f) => f.level !== 'ok')).toEqual([])
+  })
+
+  it('gives source findings a file, a line and a fix, and lints only the files asked for', () => {
+    const dir = setup(
+      '<html lang="fa" dir="rtl">',
+      `import { DirectionProvider } from '@bonyad/ui/direction'\nexport const A = () => <DirectionProvider direction="rtl">x</DirectionProvider>\n`,
+      {
+        'src/Page.tsx': `import { Button } from '@bonyad/ui/buton'\nexport const P = () => <Button asChild><a /></Button>\n`,
+      },
+    )
+    const findings = doctor(dir).filter((f) => f.level === 'error')
+    expect(findings).toEqual([
+      expect.objectContaining({
+        check: 'imports',
+        file: 'src/Page.tsx',
+        line: 1,
+        fix: 'Did you mean @bonyad/ui/button?',
+      }),
+      expect.objectContaining({
+        check: 'base-ui',
+        file: 'src/Page.tsx',
+        line: 2,
+      }),
+    ])
+    expect(formatFindings(findings)).toContain(
+      "✗ [imports] src/Page.tsx:1: '@bonyad/ui/buton' is not an @bonyad/ui export.\n    fix: Did you mean @bonyad/ui/button?",
+    )
+    expect(
+      doctor(dir, { files: ['src/main.tsx'] }).filter(
+        (f) => f.level === 'error',
+      ),
+    ).toEqual([])
   })
 })

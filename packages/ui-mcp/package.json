@@ -33,6 +33,10 @@
       "types": "./dist/doctor.d.ts",
       "import": "./dist/doctor.js"
     },
+    "./lint": {
+      "types": "./dist/lint.d.ts",
+      "import": "./dist/lint.js"
+    },
     "./search": {
       "types": "./dist/search.d.ts",
       "import": "./dist/search.js"

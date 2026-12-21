@@ -1,6 +1,14 @@
 // `ui_doctor`: checks an app's @bonyad/ui setup on disk.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { isAbsolute, join, relative, resolve, sep } from 'node:path'
+
+import { knowledge } from './knowledge.js'
+import {
+  lineAt,
+  lintUiSource,
+  stripComments,
+  stripCssComments,
+} from './lint.js'
 
 export type Level = 'ok' | 'warn' | 'error'
 
@@ -8,15 +16,29 @@ export interface Finding {
   level: Level
   check: string
   message: string
+  /** Relative to the app folder. */
+  file?: string
+  line?: number
+  fix?: string
 }
 
+export interface DoctorOptions {
+  /** Lint only these source files (relative to the app folder, or absolute). Setup checks still run. */
+  files?: string[]
+}
+
+// Matches ravand-mcp's `sourceFiles`: generated files, mocks and tests are not the app's code.
 const SKIP = new Set([
   'node_modules',
   'dist',
   '.tanstack',
   'storybook-static',
   'coverage',
+  'mocks',
+  'test',
+  '__tests__',
 ])
+const SKIP_FILE = /\.(?:test|spec|stories)\.[cm]?[jt]sx?$|\.gen\.ts$|\.d\.ts$/
 
 function walk(
   dir: string,
@@ -28,18 +50,100 @@ function walk(
     const full = join(dir, name)
     if (statSync(full).isDirectory()) {
       if (!SKIP.has(name) && !name.startsWith('.')) walk(full, test, out)
-    } else if (test(name)) out.push(full)
+    } else if (test(name) && !SKIP_FILE.test(name)) out.push(full)
   }
   return out
 }
 
 const read = (path: string) => readFileSync(path, 'utf8')
+const toPosix = (path: string) => path.split(sep).join('/')
 
-export function doctor(appDir: string): Finding[] {
+/** Every `@bonyad/ui/<subpath>` the knowledge base knows, or undefined when it is not built. */
+function validComponents(): ReadonlySet<string> | undefined {
+  try {
+    return new Set(
+      knowledge().components.map((c) =>
+        c.importPath.startsWith('@bonyad/ui/')
+          ? c.importPath.slice('@bonyad/ui/'.length)
+          : c.name,
+      ),
+    )
+  } catch {
+    return undefined
+  }
+}
+
+type Dir = 'rtl' | 'ltr'
+interface Provider {
+  name: 'DirectionProvider' | 'RavandProvider'
+  dir: Dir | undefined // undefined: set from an expression
+  explicit: boolean
+  file: string
+  line: number
+}
+
+/** The text of a JSX opening tag starting at `start`, up to its `>` outside braces. */
+function openingTag(code: string, start: number): string {
+  let depth = 0
+  for (let i = start; i < code.length; i++) {
+    const c = code[i]
+    if (c === '{') depth++
+    else if (c === '}') depth--
+    else if (c === '>' && depth === 0) return code.slice(start, i + 1)
+  }
+  return code.slice(start)
+}
+
+function providers(file: string, code: string): Provider[] {
+  const out: Provider[] = []
+  for (const m of code.matchAll(/<(DirectionProvider|RavandProvider)\b/g)) {
+    const name = m[1] as Provider['name']
+    const attr = name === 'RavandProvider' ? 'dir' : 'direction'
+    const tag = openingTag(code, m.index)
+    const value = new RegExp(
+      `\\s${attr}=(?:\\{\\s*["'](rtl|ltr)["']\\s*\\}|["'](rtl|ltr)["']|(\\{))`,
+    ).exec(tag)
+    out.push({
+      name,
+      // RavandProvider defaults to rtl, shadcn's DirectionProvider to ltr.
+      dir: value
+        ? value[3]
+          ? undefined
+          : ((value[1] ?? value[2]) as Dir)
+        : name === 'RavandProvider'
+          ? 'rtl'
+          : 'ltr',
+      explicit: Boolean(value),
+      file,
+      line: lineAt(code, m.index),
+    })
+  }
+  return out
+}
+
+const describeProvider = (p: Provider) =>
+  p.name === 'RavandProvider'
+    ? p.explicit
+      ? `<RavandProvider dir="${p.dir}">`
+      : '<RavandProvider> (dir defaults to "rtl")'
+    : p.explicit
+      ? `<DirectionProvider direction="${p.dir}">`
+      : '<DirectionProvider> (direction defaults to "ltr")'
+
+const providerFix = (p: Provider, dir: Dir) =>
+  p.name === 'RavandProvider'
+    ? `Set <RavandProvider dir="${dir}">, or change <html dir> to match.`
+    : `Set <DirectionProvider direction="${dir}">, or change <html dir> to match.`
+
+export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
   const findings: Finding[] = []
-  const add = (level: Level, check: string, message: string) =>
-    findings.push({ level, check, message })
-  const rel = (path: string) => relative(appDir, path)
+  const add = (
+    level: Level,
+    check: string,
+    message: string,
+    at: Pick<Finding, 'file' | 'line' | 'fix'> = {},
+  ) => findings.push({ level, check, message, ...at })
+  const rel = (path: string) => toPosix(relative(appDir, path))
 
   // package.json
   const pkgPath = join(appDir, 'package.json')
@@ -59,80 +163,101 @@ export function doctor(appDir: string): Finding[] {
   if (deps['@bonyad/ui'])
     add('ok', 'package', `@bonyad/ui ${deps['@bonyad/ui']}`)
   else
-    add(
-      'error',
-      'package',
-      '@bonyad/ui is not a dependency: `pnpm add @bonyad/ui @tabler/icons-react`.',
-    )
+    add('error', 'package', '@bonyad/ui is not a dependency.', {
+      file: 'package.json',
+      fix: '`pnpm add @bonyad/ui @tabler/icons-react`',
+    })
   if (!deps['@tabler/icons-react'])
     add(
       'warn',
       'package',
       "@tabler/icons-react is missing (Bonyad's icon library).",
+      { file: 'package.json', fix: '`pnpm add @tabler/icons-react`' },
     )
   if (!deps['@tailwindcss/vite'] && !deps['@tailwindcss/postcss'])
-    add(
-      'warn',
-      'package',
-      'No Tailwind 4 plugin (`@tailwindcss/vite`) in devDependencies.',
-    )
+    add('warn', 'package', 'No Tailwind 4 plugin in devDependencies.', {
+      file: 'package.json',
+      fix: '`pnpm add -D @tailwindcss/vite tailwindcss`',
+    })
   if (deps['lucide-react'])
     add(
       'warn',
       'package',
       'lucide-react is installed: Bonyad uses Tabler icons.',
+      { file: 'package.json', fix: '`pnpm remove lucide-react`' },
     )
 
   // stylesheet
-  const css = walk(join(appDir, 'src'), (name) => name.endsWith('.css'))
-  const importing = css.filter((file) =>
-    /@import\s+['"]@bonyad\/ui\/styles\.css['"]/.test(read(file)),
+  const css = walk(join(appDir, 'src'), (name) => name.endsWith('.css')).map(
+    (file) => [file, stripCssComments(read(file))] as const,
+  )
+  const importing = css.filter(([, text]) =>
+    /@import\s+['"]@bonyad\/ui\/styles\.css['"]/.test(text),
   )
   if (importing.length)
     add(
       'ok',
       'css',
-      `@bonyad/ui/styles.css imported in ${importing.map(rel).join(', ')}`,
+      `@bonyad/ui/styles.css imported in ${importing.map(([file]) => rel(file)).join(', ')}`,
     )
   else
     add(
       'error',
       'css',
       'No `@import "@bonyad/ui/styles.css";` in src/**/*.css.',
+      {
+        fix: 'Add `@import "@bonyad/ui/styles.css";` to the app stylesheet (e.g. src/index.css).',
+      },
     )
-  for (const file of css) {
-    if (/@import\s+['"]tailwindcss['"]/.test(read(file))) {
+  for (const [file, text] of css) {
+    const tailwind = /@import\s+['"]tailwindcss['"]/.exec(text)
+    if (tailwind)
       add(
         'error',
         'css',
-        `${rel(file)} imports tailwindcss: @bonyad/ui/styles.css already does; remove it.`,
+        'imports tailwindcss: @bonyad/ui/styles.css already does.',
+        {
+          file: rel(file),
+          line: lineAt(text, tailwind.index),
+          fix: 'Remove `@import "tailwindcss";`.',
+        },
       )
-    }
-    if (/@source\s+['"][^'"]*@bonyad\/ui/.test(read(file)))
-      add('warn', 'css', `${rel(file)}: no @source is needed for @bonyad/ui.`)
+    const source = /@source\s+['"][^'"]*@bonyad\/ui/.exec(text)
+    if (source)
+      add('warn', 'css', 'no @source is needed for @bonyad/ui.', {
+        file: rel(file),
+        line: lineAt(text, source.index),
+        fix: 'Remove the @source line.',
+      })
   }
 
   // html
   const html = join(appDir, 'index.html')
-  let htmlDir: 'rtl' | 'ltr' | undefined
+  let htmlDir: Dir | undefined
   if (existsSync(html)) {
-    const tag = /<html[^>]*>/i.exec(read(html))?.[0] ?? ''
+    const text = read(html).replace(/<!--[\s\S]*?-->/g, (c) =>
+      c.replace(/[^\n]/g, ' '),
+    )
+    const found = /<html[^>]*>/i.exec(text)
+    const tag = found?.[0] ?? ''
+    const at = {
+      file: 'index.html',
+      line: found ? lineAt(text, found.index) : 1,
+    }
     const dirMatch = /\bdir=["'](rtl|ltr)["']/i.exec(tag)
     if (dirMatch) {
-      htmlDir = dirMatch[1]!.toLowerCase() as 'rtl' | 'ltr'
+      htmlDir = dirMatch[1]!.toLowerCase() as Dir
       add('ok', 'html', `<html dir="${htmlDir}">`)
     } else
-      add(
-        'error',
-        'html',
-        'index.html: set dir="rtl" or dir="ltr" on <html> (e.g. `<html lang="fa" dir="rtl">` or `<html lang="en" dir="ltr">`).',
-      )
+      add('error', 'html', 'set dir="rtl" or dir="ltr" on <html>.', {
+        ...at,
+        fix: '`<html lang="fa" dir="rtl">` or `<html lang="en" dir="ltr">`',
+      })
     if (!/\blang=["'][^"']+["']/.test(tag))
-      add(
-        'warn',
-        'html',
-        'index.html: set a lang attribute (e.g. lang="fa" or lang="en").',
-      )
+      add('warn', 'html', 'set a lang attribute on <html>.', {
+        ...at,
+        fix: 'lang="fa" or lang="en"',
+      })
   } else
     add(
       'warn',
@@ -141,95 +266,58 @@ export function doctor(appDir: string): Finding[] {
     )
 
   // source
-  const sources = walk(
-    join(appDir, 'src'),
-    (name) => /\.(tsx?|jsx?)$/.test(name) && !name.endsWith('.d.ts'),
+  const sources = walk(join(appDir, 'src'), (name) =>
+    /\.[cm]?[jt]sx?$/.test(name),
   )
-  const all = sources.map((file) => [file, read(file)] as const)
-  if (
-    all.some(([, text]) => /\b(DirectionProvider|RavandProvider)\b/.test(text))
-  ) {
+  const all = sources.map((file) => [file, stripComments(read(file))] as const)
+  const found = all.flatMap(([file, code]) => providers(rel(file), code))
+  if (found.length) {
     add('ok', 'providers', 'DirectionProvider (or RavandProvider) found')
-    if (htmlDir) {
-      const providerDirs = new Set<'rtl' | 'ltr'>()
-      for (const [, text] of all) {
-        for (const match of text.matchAll(
-          /<(?:DirectionProvider|RavandProvider)\b[^>]*\bdirection=(?:\{["'](rtl|ltr)["']\}|["'](rtl|ltr)["'])/g,
-        )) {
-          providerDirs.add(
-            (match[1] ?? match[2])!.toLowerCase() as 'rtl' | 'ltr',
-          )
-        }
-      }
-      if (providerDirs.size === 1) {
-        const [providerDir] = providerDirs
-        if (providerDir !== htmlDir) {
-          add(
-            'error',
-            'providers',
-            `<html dir="${htmlDir}"> disagrees with direction="${providerDir}" on DirectionProvider/RavandProvider.`,
-          )
-        }
-      }
+    const known = found.filter((p) => p.dir)
+    if (htmlDir && known.length) {
+      // No provider agrees with <html dir>: the app's direction is wrong. One that disagrees next
+      // to one that agrees is a deliberate region (e.g. an LTR chart), worth a look only.
+      const level: Level = known.some((p) => p.dir === htmlDir)
+        ? 'warn'
+        : 'error'
+      for (const provider of known.filter((p) => p.dir !== htmlDir))
+        add(
+          level,
+          'providers',
+          `<html dir="${htmlDir}"> disagrees with ${describeProvider(provider)}.`,
+          {
+            file: provider.file,
+            line: provider.line,
+            fix: providerFix(provider, htmlDir),
+          },
+        )
     }
   } else
-    add(
-      'error',
-      'providers',
-      'Wrap the app in `<DirectionProvider direction="rtl">` (or `"ltr"`) from @bonyad/ui/direction (Ravand: RavandProvider).',
-    )
+    add('error', 'providers', 'No DirectionProvider or RavandProvider.', {
+      fix: 'Wrap the app in `<DirectionProvider direction="rtl">` (or `"ltr"`) from @bonyad/ui/direction (Ravand: `<RavandProvider dir="rtl">`).',
+    })
 
-  const copied = all.filter(([file]) =>
-    /[\\/]components[\\/]ui[\\/]/.test(file),
+  const only = options.files?.map((file) =>
+    isAbsolute(file) ? resolve(file) : resolve(appDir, file),
   )
-  for (const [file, text] of all) {
-    const name = rel(file)
-    if (/from\s+['"]@bonyad\/ui['"]/.test(text))
-      add(
-        'error',
-        'imports',
-        `${name}: \`@bonyad/ui\` has no root export; import @bonyad/ui/<name>.`,
-      )
-    if (/from\s+['"]@bonyad\/ui\/(src|dist)\//.test(text))
-      add(
-        'error',
-        'imports',
-        `${name}: import @bonyad/ui/<name>, not its src/dist files.`,
-      )
-    if (/from\s+['"]lucide-react['"]/.test(text))
-      add('error', 'icons', `${name}: lucide-react; use @tabler/icons-react.`)
-    if (copied.some(([copy]) => copy === file)) continue
-    if (
-      /from\s+['"](class-variance-authority|clsx|tailwind-merge|@\/lib\/utils)['"]/.test(
-        text,
-      )
-    ) {
-      add('warn', 'class-utils', `${name}: use cn / tv from tailwind-variants.`)
-    }
-    const physical = text.match(
-      /\b(?:ml|mr|pl|pr|left|right)-(?:\d|auto|px|\[)|\btext-(?:left|right)\b|\brounded-[lr]-/g,
-    )
-    if (physical)
-      add(
-        'warn',
-        'rtl',
-        `${name}: physical direction classes (${[...new Set(physical)].slice(0, 4).join(', ')}): use ms-/me-/ps-/pe-/start-/end-/text-start.`,
-      )
-    const colours = text.match(/#[0-9a-fA-F]{3,8}\b|\b(?:bg|text|border)-\[#/g)
-    if (colours && /className|tv\(/.test(text))
-      add(
-        'warn',
-        'theme',
-        `${name}: raw colours (${colours.slice(0, 3).join(', ')}): use theme tokens.`,
-      )
+  const isCopy = (file: string) => /[\\/]components[\\/]ui[\\/]/.test(file)
+  const valid = validComponents()
+  for (const file of sources) {
+    if (only && !only.includes(resolve(file))) continue
+    for (const issue of lintUiSource(rel(file), read(file), {
+      validComponents: valid,
+      isCopiedUi: isCopy(file),
+    }))
+      findings.push(issue)
   }
-  if (copied.length) {
+  const copied = sources.filter(isCopy)
+  if (copied.length)
     add(
       'warn',
       'copies',
-      `Copied shadcn components (${copied.map(([file]) => rel(file)).join(', ')}): fine when deliberate; otherwise import @bonyad/ui/<name>.`,
+      `Copied shadcn components (${copied.map(rel).join(', ')}): fine when deliberate.`,
+      { fix: 'Import @bonyad/ui/<name> instead of a local copy.' },
     )
-  }
   return findings
 }
 
@@ -238,7 +326,11 @@ export function formatFindings(findings: Finding[]): string {
   const errors = findings.filter((f) => f.level === 'error').length
   const warnings = findings.filter((f) => f.level === 'warn').length
   return [
-    ...findings.map((f) => `${icon[f.level]} [${f.check}] ${f.message}`),
+    ...findings.flatMap((f) => {
+      const where = f.file ? `${f.file}${f.line ? `:${f.line}` : ''}: ` : ''
+      const head = `${icon[f.level]} [${f.check}] ${where}${f.message}`
+      return f.fix ? [head, `    fix: ${f.fix}`] : [head]
+    }),
     '',
     `${errors} error(s), ${warnings} warning(s)`,
   ].join('\n')
