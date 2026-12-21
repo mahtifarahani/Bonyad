@@ -1,3 +1,17 @@
+## [0.7.0](https://github.com/mahtifarahani/Bonyad/compare/0.6.0...0.7.0) (2026-12-21)
+
+### Features
+
+* add ravand hotkeys and command palette, ui motion polish, and expanded demo panel ([c5cecdb](https://github.com/mahtifarahani/Bonyad/commit/c5cecdb158cca3cbde6eec84a34690b3b18a33aa))
+* **ui:** replace recharts with @tanstack/charts across ui, storybook, and sketch ([a7ba42a](https://github.com/mahtifarahani/Bonyad/commit/a7ba42ae20a3f95304419c9fdf4f4e2309cf165e))
+
+### Bug Fixes
+
+* **evals:** align reference overlays with expanded demo app ([79587c6](https://github.com/mahtifarahani/Bonyad/commit/79587c658b87b892a8ec7c7c7819d792ec704883))
+* **ravand-mcp:** avoid Customers name collision with demo in scaffold typecheck ([9fa99fd](https://github.com/mahtifarahani/Bonyad/commit/9fa99fd34309d946f5703e4b25fb840a0196e9ac))
+* **ravand:** keep TSDoc attached to createModal ([8d92872](https://github.com/mahtifarahani/Bonyad/commit/8d92872276f056f8df978b503bac0af2d674a431))
+* **ravand:** prevent horizontal overflow in FormDialog ([094b755](https://github.com/mahtifarahani/Bonyad/commit/094b7557e52c3f8e8cf12813bc58dbc3df646c64))
+
 ## [0.6.0](https://github.com/mahtifarahani/Bonyad/compare/0.5.2...0.6.0) (2026-12-21)
 
 ### Features
