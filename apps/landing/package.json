@@ -5,16 +5,22 @@
   "description": "Bonyad marketing landing page: bilingual RTL & LTR showcase of @bonyad/ui, @bonyad/ravand, Sketch, and MCP tooling.",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build && tsc --noEmit",
+    "dev": "node scripts/docs.mjs && vite",
+    "build": "node scripts/docs.mjs && vite build && tsc --noEmit",
     "preview": "vite preview",
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
+    "@bonyad/ravand": "workspace:*",
     "@bonyad/ui": "workspace:*",
     "@tabler/icons-react": "^3.55.0",
+    "@tanstack/react-router": "^1.171.0",
+    "fumadocs-core": "^17.0.2",
+    "fumadocs-ui": "^17.0.2",
+    "marked": "^18.4.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "shiki": "^4.6.1",
     "tailwind-variants": "^4.1.0"
   },
   "devDependencies": {

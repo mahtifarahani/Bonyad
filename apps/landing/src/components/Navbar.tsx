@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { Button, buttonVariants } from '@bonyad/ui/button'
 import {
   IconBrandGithub,
@@ -26,7 +27,7 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-19 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-19 max-w-6xl items-center justify-between gap-1 px-3 sm:px-6">
         <a
           href="#top"
           className="flex items-center gap-2.5 text-foreground transition-opacity hover:opacity-85"
@@ -59,15 +60,15 @@ export function Navbar({
           >
             {t.nav.packages}
           </a>
-          <a
-            href="#quickstart"
-            className="transition-colors hover:text-foreground"
-          >
-            {t.nav.quickstart}
-          </a>
+          <Link to="/docs" className="transition-colors hover:text-foreground">
+            {locale === 'fa' ? 'مستندات' : 'Docs'}
+          </Link>
         </nav>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-0 sm:gap-2">
+          <Link to="/docs" className="text-sm md:hidden">
+            {locale === 'fa' ? 'مستندات' : 'Docs'}
+          </Link>
           <Button
             type="button"
             variant="ghost"
@@ -103,13 +104,17 @@ export function Navbar({
             target="_blank"
             rel="noreferrer"
             aria-label={t.nav.github}
-            className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
+            className={buttonVariants({
+              variant: 'ghost',
+              size: 'icon-sm',
+              className: 'hidden sm:flex',
+            })}
           >
             <IconBrandGithub className="size-4" />
           </a>
 
-          <a
-            href="#quickstart"
+          <Link
+            to="/docs/start"
             className={buttonVariants({
               variant: 'outline',
               size: 'sm',
@@ -117,7 +122,7 @@ export function Navbar({
             })}
           >
             {t.nav.getStarted}
-          </a>
+          </Link>
         </div>
       </div>
     </header>

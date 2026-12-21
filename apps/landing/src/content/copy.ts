@@ -85,14 +85,14 @@ export const copy: Record<Locale, CopyBundle> = {
       packages: 'پکیج‌ها',
       quickstart: 'شروع سریع',
       github: 'گیت‌هاب',
-      getStarted: 'نصب سریع',
+      getStarted: 'شروع کنید',
     },
     hero: {
       badge: 'متن‌باز برای ری‌اکت',
-      titleMain: 'یک پنل،',
-      titleAccent: 'در هر دو جهت.',
+      titleMain: 'یک استاندارد،',
+      titleAccent: 'ساخت سریع‌تر پنل',
       subtitle:
-        'با بنیاد، فرم‌ها و جدول‌های فارسی و انگلیسی را با یک کد بسازید. تقویم جلالی، ورودی مبلغ و فیلترهای قابل اشتراک آماده‌اند.',
+        'فرم‌ها، جدول‌ها و مسیرها از قبل آماده‌اند. همهٔ تیم‌های سازمان با همین اجزا پنل‌های مدیریتی یکدست می‌سازند.',
       primaryCta: 'شروع کنید',
       secondaryCta: 'گیت‌هاب',
       copied: 'کپی شد',
@@ -102,7 +102,8 @@ export const copy: Record<Locale, CopyBundle> = {
           id: 'order',
           file: 'order-form.tsx',
           label: 'فرم سفارش',
-          code: `import { DatePicker } from '@bonyad/ui/date-picker'
+          code: `import { useState } from 'react'
+import { DatePicker } from '@bonyad/ui/date-picker'
 import { MoneyInput } from '@bonyad/ui/money-input'
 import { Field, FieldLabel } from '@bonyad/ui/field'
 import { Button } from '@bonyad/ui/button'
@@ -115,11 +116,17 @@ export function OrderForm() {
     <form className="grid gap-4">
       <Field>
         <FieldLabel htmlFor="amount">مبلغ سفارش</FieldLabel>
-        <MoneyInput id="amount" value={total} onValueChange={setTotal} />
+        <MoneyInput
+          id="amount" value={total}
+          onValueChange={setTotal}
+        />
       </Field>
       <Field>
         <FieldLabel htmlFor="delivery">تاریخ تحویل</FieldLabel>
-        <DatePicker id="delivery" value={date} onValueChange={setDate} />
+        <DatePicker
+          id="delivery" value={date}
+          onValueChange={setDate}
+        />
       </Field>
       <Button type="submit">ثبت سفارش</Button>
     </form>
@@ -231,7 +238,7 @@ $ pnpm ravand check`,
       packages: [
         {
           name: '@bonyad/ui',
-          version: 'v0.1.0',
+          version: 'npm',
           description:
             'کامپوننت‌های shadcn روی Base UI با tailwind-variants، تم مدرن و کنترل‌های فارسی (تقویم جلالی، مبلغ و عدد).',
           command: 'pnpm add @bonyad/ui @tabler/icons-react',
@@ -239,7 +246,7 @@ $ pnpm ravand check`,
         },
         {
           name: '@bonyad/ravand',
-          version: 'v0.1.0',
+          version: 'npm',
           description:
             'لایه پنل ادمین روی TanStack Router، Query، Table و Form با چیدمان آماده، تب‌ها، دیالوگ و گارد دسترسی.',
           command: 'pnpm add @bonyad/ravand',
@@ -294,10 +301,10 @@ $ pnpm ravand check`,
     },
     hero: {
       badge: 'Open source for React',
-      titleMain: 'Admin panels,',
-      titleAccent: 'both directions.',
+      titleMain: 'One standard.',
+      titleAccent: 'Faster panels.',
       subtitle:
-        'Build English and Persian interfaces with the same React components. Get Jalali dates, money inputs and URL-synced tables out of the box.',
+        'Give every team in your organization the same starting point for admin panels. Routing, permissions, tables and forms are already wired together.',
       primaryCta: 'Get started',
       secondaryCta: 'View on GitHub',
       copied: 'Copied',
@@ -307,24 +314,40 @@ $ pnpm ravand check`,
           id: 'order',
           file: 'order-form.tsx',
           label: 'Order Form',
-          code: `import { DatePicker } from '@bonyad/ui/date-picker'
+          code: `import { useState } from 'react'
+import { Calendar } from '@bonyad/ui/calendar'
+import { Popover, PopoverContent,
+  PopoverTrigger } from '@bonyad/ui/popover'
 import { MoneyInput } from '@bonyad/ui/money-input'
 import { Field, FieldLabel } from '@bonyad/ui/field'
 import { Button } from '@bonyad/ui/button'
 
 export function OrderForm() {
   const [total, setTotal] = useState<number | null>(2450000)
-  const [date, setDate] = useState<string | null>('2026-12-21')
+  const [date, setDate] = useState<Date | undefined>(
+    new Date(2026, 11, 21)
+  )
 
   return (
     <form className="grid gap-4">
       <Field>
         <FieldLabel htmlFor="amount">Order Total</FieldLabel>
-        <MoneyInput id="amount" value={total} onValueChange={setTotal} />
+        <MoneyInput
+          id="amount" value={total}
+          onValueChange={setTotal}
+        />
       </Field>
       <Field>
-        <FieldLabel htmlFor="delivery">Delivery Date</FieldLabel>
-        <DatePicker id="delivery" value={date} onValueChange={setDate} />
+        <FieldLabel htmlFor="delivery">Delivery date</FieldLabel>
+        <Popover>
+          <PopoverTrigger id="delivery" render={<Button variant="outline" />}>
+            {date?.toLocaleDateString('en-US') ?? 'Select date'}
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0">
+            <Calendar mode="single" defaultMonth={date}
+              selected={date} onSelect={setDate} />
+          </PopoverContent>
+        </Popover>
       </Field>
       <Button type="submit">Create Order</Button>
     </form>
@@ -385,9 +408,9 @@ $ pnpm ravand check`,
       steps: [
         {
           num: '01',
-          title: 'shadcn/ui on Base UI + Persian inputs',
+          title: 'Date and money inputs',
           description:
-            'Jalali calendar, Persian number and money inputs, and every shadcn component styled with OKLCH tokens and WCAG AA contrast.',
+            'Pick a delivery date and enter an invoice amount. Your API gets an ISO date and a number, regardless of the display language.',
           tag: '@bonyad/ui',
         },
         {
@@ -436,7 +459,7 @@ $ pnpm ravand check`,
       packages: [
         {
           name: '@bonyad/ui',
-          version: 'v0.1.0',
+          version: 'npm',
           description:
             'shadcn/ui on Base UI with tailwind-variants, HeroUI-inspired OKLCH theme, RTL/LTR support, and Persian inputs.',
           command: 'pnpm add @bonyad/ui @tabler/icons-react',
@@ -444,7 +467,7 @@ $ pnpm ravand check`,
         },
         {
           name: '@bonyad/ravand',
-          version: 'v0.1.0',
+          version: 'npm',
           description:
             'TanStack Router, Query, Table, and Form conventions for admin panels: layouts, URL filters, tabs, and dialogs.',
           command: 'pnpm add @bonyad/ravand',

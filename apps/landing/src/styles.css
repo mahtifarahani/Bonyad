@@ -1,9 +1,10 @@
 @import '@bonyad/ui/styles.css';
+@import './docs/docs.css';
 
 @source '.';
 
 @layer base {
-  html {
+  html:has(.intro) {
     scroll-behavior: smooth;
   }
 
@@ -15,7 +16,7 @@
   }
 }
 
-html {
+html:has(.intro) {
   scroll-padding-block-start: 5rem;
 }
 .intro {
@@ -28,7 +29,7 @@ html {
   font-size: clamp(2.5rem, 6.1vw, 4.65rem);
   line-height: 1.04;
   font-weight: 600;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.04em;
   margin-block-start: 1.5rem;
 }
 .headline:lang(en) span {
@@ -36,7 +37,7 @@ html {
     italic 1.08em/1.06 Georgia,
     'Times New Roman',
     serif;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.04em;
 }
 .headline:lang(fa) {
   letter-spacing: normal;
@@ -78,8 +79,11 @@ html {
 .wiring {
   mask-image: radial-gradient(ellipse, black 44%, transparent 73%);
 }
-main h2:lang(en) {
-  letter-spacing: -0.045em;
+#top h2:lang(en),
+#workflow h2:lang(en),
+#packages h2:lang(en),
+#quickstart h2:lang(en) {
+  letter-spacing: -0.04em;
   font-weight: 550;
 }
 @media (max-width: 52rem) {
@@ -91,7 +95,7 @@ main h2:lang(en) {
   .headline {
     font-size: clamp(2.3rem, 11.8vw, 4rem);
   }
-  .foundation {
+  .assembly {
     max-inline-size: 28rem;
     justify-self: center;
   }
@@ -103,7 +107,220 @@ main h2:lang(en) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html:has(.intro) {
     scroll-behavior: auto;
+  }
+}
+
+.assembly {
+  position: relative;
+  inline-size: 100%;
+  container-type: inline-size;
+}
+.layer-link {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inline-size: 17%;
+  min-block-size: clamp(1.5rem, 7cqi, 2rem);
+  transform: translateY(-50%);
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
+  color: var(--foreground);
+  border-radius: 0.5rem;
+  background: var(--card);
+  font: 500 clamp(0.625rem, 2.6cqi, 0.9rem) var(--font-mono);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.layer-link:nth-of-type(odd) {
+  inset-inline-start: 0;
+}
+.layer-link:nth-of-type(even) {
+  inset-inline-end: 0;
+}
+.layer-link:is(:hover, :focus-visible) {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.layer {
+  transition: filter 0.3s;
+}
+.layer[data-active='true'] {
+  filter: brightness(1.45) drop-shadow(0 0 6px currentColor);
+}
+.motion-control {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: 2%;
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--muted-foreground);
+}
+.motion-control:hover {
+  color: var(--primary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sheet {
+    animation: levitate 6s ease-in-out infinite;
+  }
+  .wiring path {
+    stroke-dasharray: 5 9;
+    animation: signal 3s linear infinite;
+  }
+  .layer[data-active='true'] .sheet,
+  .assembly[data-paused='true'] :is(.sheet, .wiring path) {
+    animation-play-state: paused;
+  }
+  .intro > :first-child > * {
+    animation: arrive 0.65s ease-out backwards;
+  }
+  .intro .headline {
+    animation-delay: 0.08s;
+  }
+  .intro .hero-actions {
+    animation-delay: 0.16s;
+  }
+  @keyframes levitate {
+    0%,
+    100% {
+      transform: translateY(6px);
+    }
+    50% {
+      transform: translateY(-7px);
+    }
+  }
+  @keyframes signal {
+    to {
+      stroke-dashoffset: -56;
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-control {
+    display: none;
+  }
+}
+@media (max-width: 30rem) {
+  .headline:lang(fa) {
+    font-size: 9.7vw;
+  }
+}
+
+/* Keep native scrolling and keyboard interaction on small screens. */
+html,
+main :is(pre, .overflow-x-auto, [data-slot='table-container']) {
+  --scroll-thumb: var(--muted-foreground);
+  --scroll-track: var(--muted);
+  scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+  scrollbar-width: thin;
+}
+
+@supports not (scrollbar-color: auto) {
+  html,
+  main :is(pre, .overflow-x-auto, [data-slot='table-container']) {
+    scrollbar-width: auto;
+    &::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    &::-webkit-scrollbar-track {
+      background: var(--scroll-track);
+    }
+    &::-webkit-scrollbar-thumb {
+      background: var(--scroll-thumb);
+      border-radius: 1rem;
+    }
+  }
+}
+
+/* The circuit and glass move independently of the fixed link targets. */
+.current {
+  opacity: 0;
+  pointer-events: none;
+}
+.layer-link[data-active='true'] {
+  border-color: var(--primary);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--primary) 24%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .intro,
+  #packages [data-slot='card'] {
+    position: relative;
+    isolation: isolate;
+  }
+  .intro::before,
+  #packages [data-slot='card']::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.35s;
+    background: radial-gradient(
+      circle at calc(var(--pointer-x, 0.5) * 100%)
+        calc(var(--pointer-y, 0.5) * 100%),
+      color-mix(in srgb, var(--primary) 16%, transparent),
+      transparent 17rem
+    );
+  }
+  .intro::before {
+    z-index: -1;
+    background:
+      radial-gradient(circle, currentColor 0.8px, transparent 1px) center / 18px
+        18px,
+      radial-gradient(ellipse, currentColor, transparent 70%);
+    color: var(--primary);
+    mask-image: radial-gradient(
+      circle at calc(var(--pointer-x, 0.5) * 100%)
+        calc(var(--pointer-y, 0.5) * 100%),
+      black,
+      transparent 15rem
+    );
+  }
+  main:not(:has(.assembly[data-paused='true'])) .intro:hover::before {
+    opacity: 0.32;
+  }
+  main:not(:has(.assembly[data-paused='true']))
+    #packages
+    [data-slot='card']:hover::before {
+    opacity: 1;
+  }
+  .foundation {
+    transition: transform 0.42s ease-out;
+  }
+  .intro:hover .assembly[data-paused='false'] .foundation {
+    --shift: calc((var(--pointer-x, 0.5) - 0.5) * 9px);
+    transform: perspective(960px)
+      rotateX(calc((0.5 - var(--pointer-y, 0.5)) * 15deg))
+      rotateY(calc((var(--pointer-x, 0.5) - 0.5) * 18deg));
+  }
+  .plate {
+    transition:
+      transform 0.4s ease-out,
+      scale 0.35s ease-out;
+  }
+  .assembly[data-paused='false'] .layer[data-active='true'] .plate {
+    scale: 1.09;
+  }
+  .assembly[data-paused='false'] .layer[data-active='true'] .current {
+    opacity: 0.9;
+    animation: trace-rim 2.4s linear infinite;
+  }
+  @keyframes trace-rim {
+    to {
+      stroke-dashoffset: -1216;
+    }
   }
 }

@@ -1,0 +1,97 @@
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+@source './main.tsx';
+@source '../components/BonyadLogo.tsx';
+
+:root,
+:root.dark {
+  --color-fd-background: var(--background);
+  --color-fd-foreground: var(--foreground);
+  --color-fd-primary: var(--primary);
+  --color-fd-primary-foreground: var(--primary-foreground);
+  --color-fd-border: var(--border);
+  --color-fd-card: var(--card);
+}
+body {
+  margin: 0;
+}
+#root {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+}
+.prose {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.prose :is(h2, h3) {
+  scroll-margin-block-start: 6rem;
+}
+.prose :is(h2, h3) a {
+  text-decoration: none;
+  color: inherit;
+}
+.prose :is(h2, h3) a:hover::after {
+  content: ' #';
+  color: var(--primary);
+}
+.prose table {
+  display: block;
+  overflow-x: auto;
+}
+.prose :is(td, th) {
+  min-inline-size: 8rem;
+}
+.prose .snippet {
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+  overflow: clip;
+  margin-block: 1.25rem;
+  background: var(--card);
+}
+.snippet .toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font: 0.75rem var(--font-mono);
+}
+.snippet button {
+  cursor: pointer;
+  padding: 0.25rem;
+  color: var(--foreground);
+}
+.snippet button:hover {
+  color: var(--primary);
+}
+.prose .snippet pre {
+  margin: 0;
+  padding: 1rem 0;
+  overflow: auto;
+  max-block-size: 38rem;
+  font-size: 0.83rem;
+  line-height: 1.7;
+  tab-size: 2;
+}
+.prose .snippet code {
+  display: block;
+  min-inline-size: max-content;
+  font-family: var(--font-mono);
+}
+
+.static-article {
+  inline-size: min(100%, 900px);
+  margin-inline: auto;
+  padding: 2rem;
+}
+.static-article h1 {
+  margin-block-end: 1rem;
+}
+@media (min-width: 80rem) {
+  .static-article {
+    max-inline-size: calc(100% - 34rem);
+    padding-block-start: 5.75rem;
+  }
+}

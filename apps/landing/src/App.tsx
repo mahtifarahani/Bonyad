@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { DirectionProvider } from '@bonyad/ui/direction'
 
 import { CtaFooter } from './components/CtaFooter'
@@ -10,15 +10,24 @@ import type { Locale } from './content/copy'
 
 export function App() {
   const [locale, setLocale] = useState<Locale>('en')
-  const [dark, setDark] = useState(true)
+  const [dark, setDark] = useState(() =>
+    document.documentElement.classList.contains('dark'),
+  )
 
   const dir = locale === 'fa' ? 'rtl' : 'ltr'
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement
     root.lang = locale
     root.dir = dir
     root.classList.toggle('dark', dark)
+    document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute(
+        'content',
+        'Build admin panels with shared React components, routing, permissions, forms and tables.',
+      )
     document.title =
       locale === 'fa'
         ? 'بنیاد · Bonyad — فاندیشن UI و پنل ادمین دوزبانه'
@@ -32,7 +41,14 @@ export function App() {
           locale={locale}
           onToggleLocale={() => setLocale((l) => (l === 'fa' ? 'en' : 'fa'))}
           dark={dark}
-          onToggleTheme={() => setDark((d) => !d)}
+          onToggleTheme={() => {
+            setDark(!dark)
+            try {
+              localStorage.setItem('bonyad-docs-theme', dark ? 'light' : 'dark')
+            } catch {
+              /* Storage may be blocked. */
+            }
+          }}
         />
         <main>
           <HeroShowcase locale={locale} />

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Badge } from '@bonyad/ui/badge'
 import { Button } from '@bonyad/ui/button'
-import { DatePicker } from '@bonyad/ui/date-picker'
 import {
   Dialog,
   DialogContent,
@@ -24,6 +23,7 @@ import {
 import { cn } from 'tailwind-variants'
 
 import { copy, type Locale } from '../content/copy'
+import { DeliveryDate } from './DeliveryDate'
 
 interface WorkflowSectionProps {
   locale: Locale
@@ -141,7 +141,7 @@ export function WorkflowSection({ locale }: WorkflowSectionProps) {
   const [activeStep, setActiveStep] = useState(0)
 
   // Step 01 state
-  const [jalaliDate, setJalaliDate] = useState<string | null>('2026-12-21')
+  const [deliveryDate, setDeliveryDate] = useState<string | null>('2026-12-21')
   const [invoiceAmount, setInvoiceAmount] = useState<number | null>(12750000)
 
   // Step 02 state (URL-synced table preview)
@@ -259,14 +259,12 @@ export function WorkflowSection({ locale }: WorkflowSectionProps) {
                     <div className="flex items-center justify-between gap-2">
                       <div>
                         <h3 className="text-base font-semibold">
-                          {isFa
-                            ? 'کنترل‌های بومی فارسی'
-                            : 'Persian-First Inputs'}
+                          {isFa ? 'کنترل‌های بومی فارسی' : 'Order details'}
                         </h3>
                         <p className="text-xs text-muted-foreground">
                           {isFa
                             ? 'خروجی استاندارد ISO و عدد خالص برای API و Zod'
-                            : 'Clean ISO strings and raw numbers for APIs & Zod'}
+                            : 'Dates and amounts ready for your API'}
                         </p>
                       </div>
                       <Badge variant="secondary">@bonyad/ui</Badge>
@@ -275,19 +273,19 @@ export function WorkflowSection({ locale }: WorkflowSectionProps) {
                     <div className="grid gap-4 sm:grid-cols-2">
                       <Field>
                         <FieldLabel htmlFor="wf-date">
-                          {isFa ? 'انتخاب تاریخ جلالی' : 'Jalali DatePicker'}
+                          {isFa ? 'انتخاب تاریخ جلالی' : 'Delivery date'}
                         </FieldLabel>
-                        <DatePicker
+                        <DeliveryDate
+                          locale={locale}
                           id="wf-date"
-                          value={jalaliDate}
-                          onValueChange={setJalaliDate}
-                          className="w-full"
+                          value={deliveryDate}
+                          onValueChange={setDeliveryDate}
                         />
                       </Field>
 
                       <Field>
                         <FieldLabel htmlFor="wf-money">
-                          {isFa ? 'مبلغ فاکتور' : 'Invoice MoneyInput'}
+                          {isFa ? 'مبلغ فاکتور' : 'Invoice amount'}
                         </FieldLabel>
                         <MoneyInput
                           id="wf-money"
@@ -305,7 +303,7 @@ export function WorkflowSection({ locale }: WorkflowSectionProps) {
                       <div className="mb-1 text-[11px] text-muted-foreground">
                         {'// Form payload sent to backend'}
                       </div>
-                      {`{ "deliveryDate": "${jalaliDate ?? ''}", "amount": ${invoiceAmount ?? 0} }`}
+                      {`{ "deliveryDate": ${JSON.stringify(deliveryDate)}, "amount": ${invoiceAmount} }`}
                     </div>
                   </div>
                 )}
@@ -499,7 +497,7 @@ export function WorkflowSection({ locale }: WorkflowSectionProps) {
                       <p className="text-foreground">
                         {isFa
                           ? '«یه صفحه لیست مشتریان بساز با فیلتر وضعیت، جستجو در URL و فرم افزودن داخل دیالوگ با تاریخ جلالی.»'
-                          : '“Build a Customers list with URL status filters, search, and a create form in a FormDialog with a Jalali date picker.”'}
+                          : '“Build a Customers list with URL status filters, search, and a create form in a FormDialog with a delivery date.”'}
                       </p>
                     </div>
 

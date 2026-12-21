@@ -16,6 +16,7 @@ import {
   IconTerminal2,
 } from '@tabler/icons-react'
 
+import { trackPointer } from '../pointer'
 import { copy, type Locale } from '../content/copy'
 
 interface PackagesBentoProps {
@@ -57,7 +58,7 @@ export function PackagesBento({ locale }: PackagesBentoProps) {
         {/* 2-Card DX Showcase (Mobbin Resend DX + Lens-inspired) */}
         <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2">
           {/* Card 1: OKLCH & Bilingual Specimen */}
-          <Card className="overflow-hidden">
+          <Card onPointerMove={trackPointer} className="overflow-hidden">
             <CardContent className="pt-6">
               <div className="rounded-xl border border-border bg-muted/40 p-4">
                 <div className="flex items-center justify-between gap-2 pb-3">
@@ -115,7 +116,7 @@ export function PackagesBento({ locale }: PackagesBentoProps) {
           </Card>
 
           {/* Card 2: AI & MCP Developer Experience */}
-          <Card className="overflow-hidden">
+          <Card onPointerMove={trackPointer} className="overflow-hidden">
             <CardContent className="pt-6">
               <div
                 dir="ltr"
@@ -173,6 +174,7 @@ export function PackagesBento({ locale }: PackagesBentoProps) {
               return (
                 <Card
                   key={pkg.name}
+                  onPointerMove={trackPointer}
                   className="flex flex-col justify-between transition-colors hover:border-primary/40"
                 >
                   <CardHeader>
@@ -202,7 +204,9 @@ export function PackagesBento({ locale }: PackagesBentoProps) {
                       onClick={() => copyCommand(pkg.name, pkg.command)}
                       className="flex w-full items-center justify-between gap-2 rounded-lg border border-border bg-muted/50 px-3 py-2 font-mono text-xs text-foreground transition-colors hover:border-primary/40"
                     >
-                      <span className="truncate">{pkg.command}</span>
+                      <span className="text-start wrap-anywhere">
+                        {pkg.command}
+                      </span>
                       <span className="inline-flex shrink-0 items-center gap-1 text-muted-foreground">
                         {isCopied ? (
                           <>

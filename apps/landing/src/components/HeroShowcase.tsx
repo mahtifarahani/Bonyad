@@ -1,7 +1,7 @@
+import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Badge } from '@bonyad/ui/badge'
 import { Button, buttonVariants } from '@bonyad/ui/button'
-import { DatePicker } from '@bonyad/ui/date-picker'
 import { DirectionProvider } from '@bonyad/ui/direction'
 import { Field, FieldLabel } from '@bonyad/ui/field'
 import { Input } from '@bonyad/ui/input'
@@ -18,7 +18,9 @@ import {
 } from '@tabler/icons-react'
 import { cn } from 'tailwind-variants'
 
+import { trackPointer } from '../pointer'
 import { copy, GITHUB_URL, type Locale } from '../content/copy'
+import { DeliveryDate } from './DeliveryDate'
 import { Foundation } from './Foundation'
 
 const INSTALL_CMD = 'pnpm add @bonyad/ui @bonyad/ravand'
@@ -47,7 +49,9 @@ export function HeroShowcase({ locale }: HeroShowcaseProps) {
   const [mcpTool, setMcpTool] = useState<'ui' | 'ravand'>('ui')
 
   const currentTab =
-    t.hero.tabs.find((item) => item.id === activeTab) ?? t.hero.tabs[0]!
+    copy[previewDir === 'rtl' ? 'fa' : 'en'].hero.tabs.find(
+      (item) => item.id === activeTab,
+    ) ?? t.hero.tabs[0]!
 
   const handleCopy = async () => {
     try {
@@ -62,7 +66,7 @@ export function HeroShowcase({ locale }: HeroShowcaseProps) {
   return (
     <section id="top" className="border-b border-border pb-20">
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
-        <div className="intro">
+        <div className="intro" onPointerMove={trackPointer}>
           <div className="min-w-0">
             <p className="kicker">{t.hero.badge}</p>
             <h1 className="headline">
@@ -74,8 +78,8 @@ export function HeroShowcase({ locale }: HeroShowcaseProps) {
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3 hero-actions">
-              <a
-                href="#quickstart"
+              <Link
+                to="/docs/start"
                 className={buttonVariants({ variant: 'default', size: 'lg' })}
               >
                 <span>{t.hero.primaryCta}</span>
@@ -84,7 +88,7 @@ export function HeroShowcase({ locale }: HeroShowcaseProps) {
                 ) : (
                   <IconArrowRight data-icon="inline-end" />
                 )}
-              </a>
+              </Link>
 
               <a
                 href={GITHUB_URL}
@@ -105,7 +109,7 @@ export function HeroShowcase({ locale }: HeroShowcaseProps) {
               className="mt-5 inline-flex max-w-full items-center gap-2 py-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground sm:text-[13px]"
             >
               <IconTerminal2 className="size-4 shrink-0 text-primary" />
-              <span className="truncate">{INSTALL_CMD}</span>
+              <span className="text-start wrap-anywhere">{INSTALL_CMD}</span>
               <span className="inline-flex shrink-0 items-center gap-1 px-1 py-0.5 text-[11px] font-sans font-medium text-secondary-foreground">
                 {copied ? (
                   <>
@@ -119,7 +123,7 @@ export function HeroShowcase({ locale }: HeroShowcaseProps) {
             </button>
           </div>
 
-          <Foundation />
+          <Foundation locale={locale} />
         </div>
         <div id="showcase" className="border-t border-border pt-12">
           <p className="kicker">
@@ -209,7 +213,7 @@ export function HeroShowcase({ locale }: HeroShowcaseProps) {
                 <span>src/modules/Orders/{currentTab.file}</span>
                 <span>TypeScript</span>
               </div>
-              <pre className="max-h-72 overflow-auto whitespace-pre text-[12px] leading-6 lg:max-h-[30rem]">
+              <pre className="whitespace-pre-wrap wrap-anywhere text-xs leading-5 max-md:max-h-72 max-md:overflow-auto">
                 <code>{currentTab.code}</code>
               </pre>
             </div>
@@ -292,16 +296,16 @@ export function HeroShowcase({ locale }: HeroShowcaseProps) {
                         <FieldLabel htmlFor="hero-date">
                           {previewDir === 'rtl'
                             ? 'تاریخ تحویل (جلالی)'
-                            : 'Jalali Delivery'}
+                            : 'Delivery date'}
                         </FieldLabel>
-                        <DatePicker
+                        <DeliveryDate
+                          locale={previewDir === 'rtl' ? 'fa' : 'en'}
                           id="hero-date"
                           value={deliveryDate}
                           onValueChange={(v) => {
                             setDeliveryDate(v)
                             setSubmitted(false)
                           }}
-                          className="w-full"
                         />
                       </Field>
                     </div>
@@ -409,7 +413,7 @@ export function HeroShowcase({ locale }: HeroShowcaseProps) {
                         </Button>
                       </div>
                     </div>
-                    <pre className="overflow-x-auto rounded-lg border border-border bg-muted/50 p-3.5 font-mono text-[11.5px] leading-relaxed text-foreground">
+                    <pre className="whitespace-pre-wrap wrap-anywhere rounded-lg border border-border bg-muted/50 p-3.5 font-mono text-[11.5px] leading-relaxed text-foreground">
                       {mcpTool === 'ui'
                         ? `{
   "tool": "bonyad-ui.search_components",
