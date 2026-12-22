@@ -4,10 +4,13 @@ import { redirect } from '@tanstack/react-router'
 
 import type { RavandRouterContext } from '../types'
 
-/** Thrown by `guard()` when the user lacks a route's `staticData.permission`. */
+/**
+ * Thrown by `guard()` when the user lacks a route's `staticData.permission`. Its message is for
+ * logs; `ErrorPage` shows the user the text from `RavandProvider`'s strings.
+ */
 export class AccessDeniedError extends Error {
   constructor() {
-    super('دسترسی به این صفحه را ندارید.')
+    super('Access denied: missing permission for this route')
     this.name = 'AccessDeniedError'
   }
 }
