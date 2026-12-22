@@ -48,6 +48,16 @@ export function ModalHotkeysScope({ children }: { children: ReactNode }) {
  * })
  * // anywhere, e.g. a button's onClick:
  * showModal(CreateOrderDialog)
+ *
+ * @example
+ * // With props: optional ones are optional in the type, with no `= {}` default on the parameter.
+ * export const CreateDiscountDialog = createModal(({ eventId }: { eventId?: string }) => (
+ *   <FormDialog title="کد تخفیف جدید">
+ *     <DiscountForm eventId={eventId} />
+ *   </FormDialog>
+ * ))
+ * showModal(CreateDiscountDialog)
+ * showModal(CreateDiscountDialog, { eventId: event.id })
  */
 export function createModal<
   // oxlint-disable-next-line typescript/no-empty-object-type -- nice-modal's own constraint

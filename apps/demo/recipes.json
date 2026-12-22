@@ -149,6 +149,7 @@
       "summary": "In-browser mock backend with MSW: worker setup, handler registration, offset-list (filter/sort/page) and cursor handlers, and deterministic seed data.",
       "demoPath": "/orders",
       "points": [
+        "The list handlers read `page`, `size` and `sort`. `tableSearch` gives `page`, `pageSize` and `sort`, so api.ts sends `size: search.pageSize`.",
         "Run `pnpm exec msw init public` once to generate `public/mockServiceWorker.js`.",
         "Start the worker in `main.tsx` before `createRoot` (gate on `import.meta.env.DEV` if you only mock locally).",
         "`handlers/index.ts` auto-registers every `handlers/*.ts` file via `import.meta.glob`, so adding a new feature handler needs no barrel edit.",
