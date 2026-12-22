@@ -558,11 +558,15 @@
 [data-slot='tabs'][data-orientation='horizontal']
   [data-slot='tabs-list'][data-variant='line']
   > [data-slot='tabs-indicator'] {
-  bottom: 0;
+  top: 0;
   left: 0;
   width: var(--active-tab-width);
   height: 2px;
-  transform: translate3d(var(--active-tab-left), 0, 0);
+  transform: translate3d(
+    var(--active-tab-left),
+    calc(var(--active-tab-top) + var(--active-tab-height)),
+    0
+  );
   border-radius: 9999px;
   background-color: var(--primary);
 }
