@@ -75,6 +75,7 @@ describe('@bonyad/ravand-mcp', () => {
     expect(recipe.text).toContain(
       '`@/modules/API/client` is in the `setup` recipe',
     )
+    expect(recipe.text).toContain('One-language panel')
     expect(recipe.text).not.toContain('## Rules')
     const setup = await call('ravand_get_recipe', { slug: 'setup' })
     expect(setup.text).not.toContain('## vite.config.ts')
