@@ -266,6 +266,23 @@ export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
         fix: `Add \`@import "@bonyad/ui/styles.css";\` to the app stylesheet (e.g. ${srcName}/index.css).`,
       },
     )
+  // Ravand's classes are only generated through its own stylesheet; without it dialogs, for example,
+  // have no height limit and nothing else reports it.
+  if (
+    deps['@bonyad/ravand'] &&
+    !css.some(([, text]) =>
+      /@import\s+['"]@bonyad\/ravand\/styles\.css['"]/.test(text),
+    )
+  )
+    add(
+      'error',
+      'css',
+      `@bonyad/ravand is installed, but no stylesheet in ${srcName}/ imports its styles: classes used inside Ravand are missing.`,
+      {
+        ...(importing[0] && { file: rel(importing[0][0]) }),
+        fix: 'Add `@import "@bonyad/ravand/styles.css";` after `@import "@bonyad/ui/styles.css";`.',
+      },
+    )
   for (const [file, text] of css) {
     const tailwind = /@import\s+['"]tailwindcss['"]/.exec(text)
     if (tailwind)

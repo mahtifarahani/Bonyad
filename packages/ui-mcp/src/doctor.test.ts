@@ -77,6 +77,27 @@ describe('ui_doctor', () => {
     expect(doctor(dir).filter((f) => f.level !== 'ok')).toEqual([])
   })
 
+  it("requires Ravand's stylesheet when Ravand is installed", () => {
+    const files = (css: string) => ({
+      'package.json': JSON.stringify({
+        dependencies: {
+          '@bonyad/ui': '^0.1.0',
+          '@bonyad/ravand': '^0.1.0',
+          '@tabler/icons-react': '^3',
+        },
+        devDependencies: { '@tailwindcss/vite': '^4' },
+      }),
+      'index.html': '<html lang="fa" dir="rtl"><body></body></html>',
+      'src/index.css': css,
+      'src/main.tsx': `import { DirectionProvider } from '@bonyad/ui/direction'\nexport const A = () => <DirectionProvider direction="rtl"><div /></DirectionProvider>\n`,
+    })
+    const ui = `@import '@bonyad/ui/styles.css';\n`
+    expect(errors(app(files(ui)))).toEqual(['css'])
+    expect(
+      errors(app(files(`${ui}@import '@bonyad/ravand/styles.css';\n`))),
+    ).toEqual([])
+  })
+
   it('accepts a correct LTR app', () => {
     const dir = app({
       'package.json': JSON.stringify({
