@@ -7,7 +7,12 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
 import { check, formatCheck } from './core/check.js'
-import { SCAFFOLD_KINDS, scaffold, type ScaffoldKind } from './core/scaffold.js'
+import {
+  SCAFFOLD_KINDS,
+  scaffold,
+  type ScaffoldFile,
+  type ScaffoldKind,
+} from './core/scaffold.js'
 import { resolveCheckTargets } from './core/targets.js'
 
 const ADD_USAGE = `Usage:
@@ -27,7 +32,7 @@ Options:
   --routing file|code   File-based routes or a code-based route snippet (default: file)
   --dir <src>           The app's source folder (default: src)
   --dry-run             Print the files instead of writing them
-  --force               Overwrite existing files
+  --force               Overwrite existing files (never index.html or tsconfig.json)
   -h, --help            Show this help`
 
 const CHECK_USAGE = `Usage: ravand check [paths...] [--json]
@@ -124,8 +129,9 @@ function add(args: string[]): number {
     client: value(named, 'client'),
     apiPrefix: value(named, 'api-prefix'),
   })
-  const existing = result.files.filter((file) =>
-    existsSync(join(srcDir, file.path)),
+  const exists = (file: ScaffoldFile) => existsSync(join(srcDir, file.path))
+  const existing = result.files.filter(
+    (file) => !file.keepExisting && exists(file),
   )
   if (existing.length && !named.force && !named['dry-run']) {
     console.error(
@@ -137,6 +143,10 @@ function add(args: string[]): number {
     const shown = displayPath(file.path)
     if (named['dry-run']) {
       console.log(`--- ${shown}\n${file.code}`)
+      continue
+    }
+    if (file.keepExisting && exists(file)) {
+      console.log(`kept your ${shown}`)
       continue
     }
     const target = join(srcDir, file.path)

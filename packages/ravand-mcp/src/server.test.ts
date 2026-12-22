@@ -97,7 +97,7 @@ describe('@bonyad/ravand-mcp', () => {
     const denied = await call('ravand_get_recipe', { slug: 'denied' })
     expect(denied.text).toContain('`@/modules/Reports/Page`: your own page')
     const mockApi = await call('ravand_get_recipe', { slug: 'mock-api' })
-    expect(mockApi.text).toContain('pnpm exec msw init public')
+    expect(mockApi.text).toContain('pnpm exec msw init public --save')
     expect(mockApi.text).toContain('## src/mocks/browser.ts')
     expect(mockApi.text).toContain('## src/mocks/handlers/index.ts')
     expect(mockApi.text).toContain('## src/mocks/handlers/orders.ts')
@@ -323,7 +323,7 @@ describe('@bonyad/ravand-mcp', () => {
     expect(panel.isError).toBe(false)
     expect(panel.text).toContain('--- vite.config.ts\n')
     expect(panel.text).toContain('--- src/styles/index.css\n```css\n')
-    expect(panel.text).toContain('pnpm exec msw init public')
+    expect(panel.text).toContain('pnpm exec msw init public --save')
     const inferredEn = await call('ravand_scaffold', {
       feature: 'Vehicles',
       kinds: ['list'],

@@ -57,9 +57,8 @@ z.config(z.locales.${locale}())
 
 async function start() {
   if (import.meta.env.DEV) {
-    const { worker } = await import('@/mocks/browser')
-    // msw 3 has no onUnhandledRequest option.
-    await worker.start()
+    const { startMocks } = await import('@/mocks/browser')
+    await startMocks()
   }
 
   const root = document.getElementById('root')
@@ -283,25 +282,70 @@ export async function request<T>(
 
 function mocksBrowser() {
   return `import { setupWorker } from 'msw/browser'
+import { HttpNetworkFrame } from 'msw/experimental'
 
 import { handlers } from './handlers'
 
 export const worker = setupWorker(...handlers)
+
+/** Starts the worker. Only a request to \`/api/\` without a handler warns, not a page or a file. */
+export const startMocks = () =>
+  worker.start({
+    onUnhandledFrame: ({ frame, defaults }) => {
+      const isApi =
+        !(frame instanceof HttpNetworkFrame) ||
+        new URL(frame.data.request.url).pathname.startsWith('/api/')
+      if (isApi) defaults.warn()
+    },
+  })
 `
 }
 
 function mocksHandlersIndex() {
-  return `import type { RequestHandler } from 'msw'
+  return `import { RequestHandler } from 'msw'
 
 // Auto-register every handler file in this folder so adding a mock module needs no barrel edit.
-const modules = import.meta.glob<Record<string, RequestHandler[]>>(
+// A file may export its data too: only MSW handlers (or lists of them) are registered.
+const modules = import.meta.glob<Record<string, unknown>>(
   ['./*.ts', '!./index.ts'],
   { eager: true },
 )
 
-export const handlers: RequestHandler[] = Object.values(modules).flatMap(
-  (mod) => Object.values(mod).flat(),
-)
+export const handlers = Object.values(modules)
+  .flatMap((mod) => Object.values(mod).flat())
+  .filter((value) => value instanceof RequestHandler)
+`
+}
+
+function indexHtml(locale: 'fa' | 'en', dir: 'rtl' | 'ltr') {
+  return `<!doctype html>
+<html lang="${locale}" dir="${dir}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>${t(locale, 'پنل مدیریت', 'Admin panel')}</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+`
+}
+
+/** `types` brings in `import.meta.env` and `.css` imports, so there is no `vite-env.d.ts`. */
+function tsconfig() {
+  return `{
+  "extends": "@bonyad/ui/configs/tsconfig.react.json",
+  "include": ["src", "vite.config.ts"],
+  "compilerOptions": {
+    "types": ["node", "vite/client"],
+    "paths": { "@/*": ["./src/*"] }
+  }
+}
 `
 }
 
@@ -314,6 +358,12 @@ export function scaffoldPanel(
   const layout = options.layout ?? '(app)'
 
   const files: ScaffoldFile[] = [
+    {
+      path: '../index.html',
+      code: indexHtml(locale, dir),
+      keepExisting: true,
+    },
+    { path: '../tsconfig.json', code: tsconfig(), keepExisting: true },
     { path: '../vite.config.ts', code: viteConfig() },
     { path: 'styles/index.css', code: styles() },
     { path: 'main.tsx', code: mainTsx(locale) },
@@ -334,9 +384,9 @@ export function scaffoldPanel(
   ]
 
   const notes = [
-    'Run `pnpm exec msw init public` once to generate `public/mockServiceWorker.js` (or remove the MSW block in `src/main.tsx` if you already have a backend). The mocks run only in `vite dev`: for a demo build without a backend (`vite build` + `vite preview`), drop the `import.meta.env.DEV` condition.',
-    `Set \`<html lang="${locale}" dir="${dir}">\` in \`index.html\`.`,
-    'Install required packages if missing: `@bonyad/ui`, `@bonyad/ravand`, `@tanstack/react-query`, `@tanstack/react-router`, `@tanstack/react-table`, `@tanstack/react-form`, `@tanstack/react-hotkeys`, `@tabler/icons-react`, `sonner`, `tailwind-variants`, `zod`; devDependencies: `@tanstack/router-plugin`, `@tailwindcss/vite`, `@vitejs/plugin-react`, `tailwindcss`, `typescript`, `vite`, `msw`.',
+    'Run `pnpm exec msw init public --save` once to generate `public/mockServiceWorker.js` (or remove the MSW block in `src/main.tsx` if you already have a backend). The mocks run only in `vite dev`: for a demo build without a backend (`vite build` + `vite preview`), drop the `import.meta.env.DEV` condition.',
+    `If \`index.html\` or \`tsconfig.json\` was there already, it is kept: set \`<html lang="${locale}" dir="${dir}">\` and \`<div id="root">\` in the first, and the \`@/*\` path and \`"types": ["node", "vite/client"]\` in the second.`,
+    'Install required packages if missing: `@bonyad/ui`, `@bonyad/ravand`, `@tanstack/react-query`, `@tanstack/react-router`, `@tanstack/react-table`, `@tanstack/react-form`, `@tanstack/react-hotkeys`, `@tabler/icons-react`, `sonner`, `tailwind-variants`, `zod`; devDependencies: `@tanstack/router-plugin`, `@tailwindcss/vite`, `@vitejs/plugin-react`, `tailwindcss`, `typescript`, `vite`, `msw`, `@types/node`, `@types/react`, `@types/react-dom`.',
     'Run the dev server (or `tsr generate`) to generate `src/routeTree.gen.ts`, then `ravand check`.',
   ]
 

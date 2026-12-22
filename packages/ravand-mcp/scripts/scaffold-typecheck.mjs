@@ -106,18 +106,6 @@ try {
     const panelDir = mkdtempSync(join(tmpdir(), `ravand-panel-${locale}-`))
     try {
       symlinkSync(join(demo, 'node_modules'), join(panelDir, 'node_modules'))
-      const panelTsconfig = JSON.parse(
-        readFileSync(join(demo, 'tsconfig.json'), 'utf8'),
-      )
-      panelTsconfig.include = ['src', 'vite.config.ts']
-      panelTsconfig.compilerOptions.paths = {
-        '@/*': ['./src/*', join(repo, 'packages/ui/src/*')],
-      }
-      writeFileSync(
-        join(panelDir, 'tsconfig.json'),
-        JSON.stringify(panelTsconfig, null, 2),
-      )
-
       const panel = scaffold({ kinds: ['panel'], locale })
       const feature = scaffold({
         feature: 'Invoices',

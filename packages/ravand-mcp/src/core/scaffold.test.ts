@@ -301,6 +301,8 @@ describe('scaffold', () => {
       expect(problems).toEqual([])
       expect(result.files.map((f) => f.path)).toEqual(
         expect.arrayContaining([
+          '../index.html',
+          '../tsconfig.json',
           '../vite.config.ts',
           'styles/index.css',
           'main.tsx',
@@ -322,7 +324,9 @@ describe('scaffold', () => {
       expect(fileCode(result, '__root.tsx')).toContain(
         `dir="${locale === 'en' ? 'ltr' : 'rtl'}"`,
       )
-      expect(result.notes.join('\n')).toContain('pnpm exec msw init public')
+      expect(result.notes.join('\n')).toContain(
+        'pnpm exec msw init public --save',
+      )
     }
     expect(() =>
       scaffold({ feature: 'Orders', kinds: ['panel', 'list'] }),

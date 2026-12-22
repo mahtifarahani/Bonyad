@@ -245,6 +245,16 @@ describe('ravand add', () => {
     expect(checked.stdout).toMatch(/ 0 problems/)
   })
 
+  it('keeps an index.html and tsconfig.json that are already there', async () => {
+    const dir = app({})
+    writeFileSync(join(dir, 'index.html'), '<!-- mine -->')
+    const added = await ravand(['add', 'panel', '--locale', 'fa'], dir)
+    expect(added.code).toBe(0)
+    expect(added.stdout).toContain('kept your index.html')
+    expect(added.stdout).toContain('wrote tsconfig.json')
+    expect(readFileSync(join(dir, 'index.html'), 'utf8')).toBe('<!-- mine -->')
+  })
+
   it('rejects --api-prefix without a value', async () => {
     const { code, stderr } = await ravand([
       'add',

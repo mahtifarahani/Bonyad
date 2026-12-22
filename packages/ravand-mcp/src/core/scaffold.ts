@@ -38,6 +38,8 @@ export interface ScaffoldFile {
   /** Relative to the app's `src/`. */
   path: string
   code: string
+  /** A project file the app may have already (`index.html`): never overwritten, also with `--force`. */
+  keepExisting?: boolean
 }
 
 export interface ScaffoldResult {
@@ -105,10 +107,10 @@ export const ${constName(c)}_STATUS_LABELS: Record<${c.Item}Status, string> = {
   inactive: '${label(c, 'غیرفعال', 'Inactive')}',
 }
 
-/** Badge variants per status (Bonyad has no status colours). */
-export const ${constName(c)}_STATUS_VARIANTS = {
-  active: 'default',
-  inactive: 'outline',
+/** Badge colours by meaning: success, warning, info, destructive; secondary has none. */
+export const ${constName(c)}_STATUS_COLORS = {
+  active: 'success',
+  inactive: 'secondary',
 } as const satisfies Record<${c.Item}Status, string>
 
 export const ${constName(c)}_STATUSES = Object.keys(${constName(c)}_STATUS_LABELS) as [
@@ -258,7 +260,7 @@ function columns(c: Context) {
   const C = constName(c)
   return `import { createAppColumnHelper } from '@bonyad/ravand/table'
 
-import { ${C}_STATUS_LABELS, ${C}_STATUS_VARIANTS } from '../../constants'
+import { ${C}_STATUS_LABELS, ${C}_STATUS_COLORS } from '../../constants'
 import type { ${c.Item} } from '../../types'
 
 const col = createAppColumnHelper<${c.Item}>()
@@ -271,7 +273,7 @@ export const ${c.item}Columns = col.columns([
   col.accessor('status', {
     header: '${label(c, 'وضعیت', 'Status')}',
     cell: ({ cell }) => (
-      <cell.StatusCell labels={${C}_STATUS_LABELS} variants={${C}_STATUS_VARIANTS} />
+      <cell.StatusCell labels={${C}_STATUS_LABELS} colors={${C}_STATUS_COLORS} />
     ),
   }),
   col.accessor('createdAt', {
@@ -485,7 +487,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 
 import { ${c.item}Query } from '../../api'
-import { ${C}_STATUS_LABELS, ${C}_STATUS_VARIANTS } from '../../constants'
+import { ${C}_STATUS_LABELS, ${C}_STATUS_COLORS } from '../../constants'
 
 const route = getRouteApi('${routeId(c, '/$id/')}')
 
@@ -504,7 +506,7 @@ export function ${c.Item}Summary() {
           <div className="flex flex-col gap-1">
             <dt className="text-sm text-muted-foreground">${label(c, 'وضعیت', 'Status')}</dt>
             <dd>
-              <Badge variant={${C}_STATUS_VARIANTS[${c.item}.status]}>
+              <Badge variant="secondary" color={${C}_STATUS_COLORS[${c.item}.status]}>
                 {${C}_STATUS_LABELS[${c.item}.status]}
               </Badge>
             </dd>
