@@ -31,6 +31,9 @@ pnpm add -D tailwindcss @tailwindcss/vite
 @import '@bonyad/ui/styles.css';
 ```
 
+The app's entry imports this file: `import './index.css'` in `src/main.tsx`. Don't import
+`@bonyad/ui/styles.css` from a `.ts`/`.tsx` file.
+
 It already contains `@import "tailwindcss"`, the theme, the YekanBakh font and an `@source` for the
 package. Do **not** add another `@import "tailwindcss"` or an `@source` for `@bonyad/ui`.
 

@@ -53,6 +53,27 @@ describe('DatePicker', () => {
     expect(trigger.textContent).toContain('۱۱ آذر ۱۴۰۵')
   })
 
+  it('takes an array of matchers for the days that cannot be picked', async () => {
+    // As in the TSDoc: no past days (today stays), no Fridays.
+    render(
+      <DatePicker
+        aria-label="روز رزرو"
+        defaultValue="2026-12-01"
+        calendarProps={{
+          disabled: [{ before: new Date(2026, 11, 1, 15) }, { dayOfWeek: [5] }],
+        }}
+      />,
+    )
+    await userEvent.click(screen.getByRole('button', { name: /روز رزرو/ }))
+    const grid = await screen.findByRole('grid', { name: 'آذر ۱۴۰۵' })
+    const disabled = (name: RegExp) =>
+      within(grid).getByRole<HTMLButtonElement>('button', { name }).disabled
+    expect(disabled(/ ۹-ام آذر/)).toBe(true)
+    expect(disabled(/ ۱۰-ام آذر/)).toBe(false)
+    expect(disabled(/^جمعه ۱۳-ام آذر/)).toBe(true)
+    expect(disabled(/ ۱۴-ام آذر/)).toBe(false)
+  })
+
   it('shows the placeholder when empty', () => {
     render(<DatePicker aria-label="تاریخ" />)
     expect(screen.getByRole('button', { name: 'تاریخ' }).textContent).toContain(

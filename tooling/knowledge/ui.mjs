@@ -219,15 +219,56 @@ const RULES = [
   'Import one component per subpath: `@bonyad/ui/<name>` (e.g. `@bonyad/ui/button`). There is no root import.',
   'A shadcn example works after one change: `@/components/ui/<name>` → `@bonyad/ui/<name>`. `cn` and `tv` come from `tailwind-variants` (never cva, clsx or `@/lib/utils`).',
   'Icons are Tabler: `import { IconPlus } from "@tabler/icons-react"`, with `data-icon="inline-start"` / `"inline-end"` inside buttons.',
-  'The app imports one stylesheet: `@import "@bonyad/ui/styles.css";` — it includes Tailwind and scans the package; do not import tailwindcss again.',
-  'The page is `<html lang="fa" dir="rtl">`, and the app is wrapped in `DirectionProvider direction="rtl"` (Ravand\'s `RavandProvider` does it).',
+  'The app has one `.css` file with `@import "@bonyad/ui/styles.css";`, and its entry imports that file (`import "./index.css"`). It includes Tailwind and scans the package; do not import tailwindcss again.',
+  'Direction is set twice, with the same value: `<html lang="fa" dir="rtl">` and `<DirectionProvider direction="rtl">` for a Persian app, `<html lang="en" dir="ltr">` and `<DirectionProvider direction="ltr">` for an English one (in a Ravand app, `<RavandProvider dir="…">` is the provider).',
   'Use logical classes (`ms-`, `ps-`, `start-`, `end-`, `text-start`), never `ml-` / `left-` / `text-left`.',
   'Brand colours are only `primary` (electric blue) and `secondary` (a soft neutral surface, for quiet buttons and badges). There are no success/warning tokens: use Badge variants (`default`, `secondary`, `destructive`, `outline`).',
   '`@bonyad/ui` is built on Base UI, not Radix: there is no `asChild`. Compose with the `render` prop (`<DialogTrigger render={<Button variant="outline" />}>`, `<Button render={<Link to="/orders" />}>`), and add `nativeButton={false}` when `render` swaps a button for a non-button element (a link, `a`, `span`).',
-  'Numbers, money and dates on screen use `@bonyad/ui/lib/persian` (`formatNumber`, `formatMoney`, `formatDate`); values stay machine-friendly (number, ISO date).',
-  'Persian inputs: `DatePicker` / `DateRangePicker` (Jalali, ISO values), `NumberInput` / `MoneyInput` (Persian digits accepted), `PasswordInput`, `FileDropzone`.',
+  'Numbers, money and dates on screen: in a Persian UI use `@bonyad/ui/lib/persian` (`formatNumber`, `formatMoney`, `formatDate`), which always writes Persian; in an English UI use `Intl`. Values stay machine-friendly (number, ISO date).',
+  'Inputs that follow the direction: `DatePicker` / `DateRangePicker` (Jalali in RTL, Gregorian in LTR, ISO values), `NumberInput` / `MoneyInput` (Persian and Latin digits accepted), `PasswordInput`, `FileDropzone`.',
+  'The text in the examples is Persian sample copy: keep the markup and write the text in the language of the app.',
   'Never edit `src/components/ui/*` in the package: it is generated. To change a component for one app, copy it with the shadcn CLI and `@bonyad/ui/configs/components.json`.',
 ]
+
+/**
+ * What a generated shadcn file can't say about itself (it has no TSDoc and no official example):
+ * description, props, notes and example, shown on the component's page.
+ */
+const HAND_WRITTEN = {
+  direction: {
+    description:
+      'Sets the direction, `rtl` or `ltr`, of every component inside it, and with it their default texts, digits and calendar. Wrap the app in it once.',
+    props: `type DirectionProviderProps = {
+  /** The same value as <html dir>. */
+  direction?: 'rtl' | 'ltr' // default 'ltr'
+  children?: React.ReactNode
+}`,
+    notes: [
+      '`useDirection()` returns the current direction, `rtl` or `ltr`.',
+      'The prop is `direction`, not `dir`. It does not set `dir` in the document: write that on `<html>` too, with the same value.',
+    ],
+    example: `// src/main.tsx, with <html lang="en" dir="ltr"> in index.html
+import { DirectionProvider } from '@bonyad/ui/direction'
+
+createRoot(document.getElementById('root')!).render(
+  <DirectionProvider direction="ltr">
+    <App />
+  </DirectionProvider>,
+)
+
+// A Persian app: <html lang="fa" dir="rtl"> and
+// <DirectionProvider direction="rtl">`,
+  },
+}
+
+/** The example a component's page shows, where the first short one misses its main parts. */
+const MAIN_EXAMPLE = {
+  accordion: 'AccordionBasic',
+  card: 'CardDefault',
+  dialog: 'DialogWithForm',
+  progress: 'ProgressWithLabel',
+  tabs: 'TabsWithContent',
+}
 
 function componentFiles(root, dir) {
   const full = join(root, 'packages/ui/src/components', dir)
@@ -337,6 +378,46 @@ const MAX_COMPACT_LINES = 35
 const MAX_FALLBACK_LINES = 120
 const MAX_HELPER_LINES = 12
 
+/**
+ * An official example without what only shadcn's own site can use: the `style-<name>:` classes of
+ * its style switcher, Next.js's Image and Link, remote photos, and Radix's word "asChild".
+ */
+export function cleanShadcnExample(text) {
+  let out = text
+    .replace(/ ?[^\s"'`]*\bstyle-[a-z]+:(?:\[[^\]]*\]|[^\s"'`[])+/g, '')
+    .replace(/(className=")\s+/g, '$1')
+    .replace(/\s+className=""/g, '')
+    // An icon the registry swapped in: `<IconPlus\n            />`.
+    .replace(/<(Icon\w+)\s+\/>/g, '<$1 />')
+    .replace(/\btitle="([^"]*)\basChild"/g, 'title="$1پیوند با render"')
+    .replace(/https:\/\/images\.unsplash\.com\/[^"'\s]*/g, '/images/photo.jpg')
+    .replace(/https:\/\/github\.com\/([\w-]+)\.png/g, '/avatars/$1.png')
+    .replace(/https:\/\/avatar\.vercel\.sh\/([\w-]+)/g, '/images/$1.png')
+    .replace(/\s+title="Photo by [^"]*"/g, '')
+    .replace(/alt="Photo by [^"]*"/g, 'alt="عکس"')
+    // A bar with no children has no ProgressLabel, so it needs a name.
+    .replace(
+      /<Progress (?![^>]*aria-label)([^>]*\/>)/g,
+      '<Progress aria-label="پیشرفت" $1',
+    )
+  for (const [from, name, tag] of [
+    ['next/image', 'Image', 'img'],
+    ['next/link', 'Link', 'a'],
+  ]) {
+    const statement = new RegExp(
+      `^import ${name} from ["']${from}["'];?\\n`,
+      'm',
+    )
+    if (!statement.test(out)) continue
+    out = out
+      .replace(statement, '')
+      .replace(new RegExp(`<(/?)${name}\\b`, 'g'), `<$1${tag}`)
+      // `fill` is next/image's.
+      .replace(/(<img\b[^>]*?)\s+fill(?=\s)/g, '$1')
+  }
+  return out
+}
+
 /** Top-level chunks of an example file: imports, then each declaration, split at column 0. */
 function topLevelChunks(text) {
   const lines = text.replace(/^["']use client["'];?\n+/, '').split('\n')
@@ -360,18 +441,44 @@ function topLevelChunks(text) {
   })
 }
 
-/** `<Example title="…">…</Example>` → a fragment: the wrapper is a Storybook layout helper. */
+/**
+ * `<Example title="…">…</Example>` → its content (a fragment when that is more than one element):
+ * the wrapper is a Storybook layout helper.
+ */
 const unwrapExample = (code) =>
   code
     .replace(/<Example\b(?:[^>"']|"[^"]*"|'[^']*'|\{[^}]*\})*>/g, '<>')
     .replace(/<\/Example>/g, '</>')
+    .replace(/^( *)<>\n([\s\S]*?)\n\1<\/>$/gm, (fragment, indent, body) => {
+      const lines = body.split('\n')
+      // The lines at the child level: one element has only its own opening and closing ones.
+      const roots = lines.filter((line) =>
+        new RegExp(`^${indent}  \\S`).test(line),
+      )
+      const single =
+        /^\s*<\w/.test(roots[0]) &&
+        roots
+          .slice(1)
+          .every((line, i, rest) =>
+            i === rest.length - 1
+              ? /^\s*(?:<\/[\w.]+>|\/>)$/.test(line)
+              : /^\s*>$/.test(line),
+          )
+      return single
+        ? lines.map((line) => line.replace(/^ {2}/, '')).join('\n')
+        : fragment
+    })
 
 const uses = (code, name) => new RegExp(`\\b${name}\\b`).test(code)
 
 /** The import statements a piece of code needs, cut to the names it uses. */
 function importsFor(imports, code) {
   return imports
-    .map(({ from, names, typeOnly }) => {
+    .map(({ from, names, typeOnly, whole }) => {
+      if (whole)
+        return uses(code, whole.split(' ').pop())
+          ? `import ${typeOnly ? 'type ' : ''}${whole} from '${from}'`
+          : undefined
       const used = names.filter((name) =>
         uses(code, name.split(/\s+as\s+/).pop()),
       )
@@ -380,6 +487,18 @@ function importsFor(imports, code) {
     })
     .filter(Boolean)
 }
+
+const MAX_TEXT = 100
+
+/** Long sample prose (a string or text on its own line) cut to its first words. */
+const shortProse = (code) =>
+  code.replace(
+    /^(\s*)("?)([^\s"<>{}=][^"<>{}=]*)("?,?)$/gm,
+    (line, indent, open, prose, close) =>
+      prose.length <= MAX_TEXT
+        ? line
+        : `${indent}${open}${prose.slice(0, prose.lastIndexOf(' ', MAX_TEXT))}…${close}`,
+  )
 
 /** A long data constant (a 400-item list) cut to a stub in the compact example. */
 const shortHelper = (code) => {
@@ -394,10 +513,11 @@ const shortHelper = (code) => {
  * Parses `apps/storybook/src/examples/<name>-example.tsx`: drops the Storybook wrappers
  * (`Example`, `ExampleWrapper`, `./example`), then returns each named section
  * (`exampleSections`, by the `<Example title>`), the shared data they use, and `compactExample`:
- * the first section short enough to read at a glance, with its imports and data.
+ * the `main` section, else the first one short enough to read at a glance, with its imports and
+ * data.
  */
-export function parseShadcnExample(text) {
-  const chunks = topLevelChunks(text)
+export function parseShadcnExample(text, main) {
+  const chunks = topLevelChunks(cleanShadcnExample(text))
   const imports = chunks
     .filter((chunk) => chunk.code.startsWith('import'))
     .map((chunk) => {
@@ -405,6 +525,18 @@ export function parseShadcnExample(text) {
         /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+["']([^"']+)["']/.exec(
           chunk.code,
         )
+      // `import * as React from "react"` or a default import.
+      const whole =
+        /^import\s+(type\s+)?(\*\s+as\s+\w+|\w+)\s+from\s+["']([^"']+)["']/.exec(
+          chunk.code,
+        )
+      if (whole)
+        return {
+          typeOnly: Boolean(whole[1]),
+          from: whole[3],
+          names: [],
+          whole: whole[2],
+        }
       return match
         ? {
             typeOnly: Boolean(match[1]),
@@ -487,7 +619,11 @@ export function parseShadcnExample(text) {
   }))
   const lineCount = (candidate) => candidate.code.split('\n').length
   const shortest = candidates.toSorted((a, b) => lineCount(a) - lineCount(b))[0]
+  const mainCandidate = candidates.find(({ section }) => section.name === main)
+  if (main && !mainCandidate)
+    throw new Error(`No example function "${main}": update MAIN_EXAMPLE.`)
   const primary =
+    mainCandidate ??
     candidates.find((candidate) => lineCount(candidate) <= MAX_COMPACT_LINES) ??
     (shortest && lineCount(shortest) <= MAX_FALLBACK_LINES
       ? shortest
@@ -499,7 +635,7 @@ export function parseShadcnExample(text) {
     exampleHelpers: helpers
       .filter((helper) => helper.name)
       .map((helper) => helper.code),
-    compactExample: primary?.code,
+    compactExample: primary && shortProse(primary.code),
   }
 }
 
@@ -527,16 +663,13 @@ function baseUiNotes(name, text, exports, example) {
     example,
     new RegExp(`<(?:${parts})\\b[^>]*\\brender=\\{<`),
   )
-  notes.push(
-    `Built on Base UI (${primitive.map((p) => `\`@base-ui/react/${p}\``).join(', ')}), not Radix: there is no \`asChild\`. Compose with the \`render\` prop${renderLine ? `, e.g. \`${renderLine}\`` : ' (`render={<Link to="…" />}`)'}.`,
-  )
-  if (
+  // A part that is a `<button>` until `render` changes it.
+  const isButton =
     exports.some((e) => /Trigger$/.test(e)) ||
     primitive.some((p) => /^(button|toggle)$/.test(p))
+  notes.push(
+    `Base UI, not Radix: compose with \`render\`, never \`asChild\`${renderLine ? `, e.g. \`${renderLine}\`` : ''}.${isButton ? ' A non-button in `render` (`Link`, `a`, `span`) also needs `nativeButton={false}`.' : ''}`,
   )
-    notes.push(
-      '`render` that swaps the `<button>` for a non-button element (a router `Link`, `a`, `span`) also needs `nativeButton={false}`.',
-    )
   const main = pascal(name)
   if (example && new RegExp(`<${main}\\b[^>]*\\bitems=`).test(example)) {
     const itemsLine = sampleLine(
@@ -550,8 +683,8 @@ function baseUiNotes(name, text, exports, example) {
     )
   }
   if (primitive.some((p) => /^(progress|meter)$/.test(p)))
-    notes.push(
-      `Without a visible \`${main}Label\`, give \`${main}\` an \`aria-label\`: a bar with no name fails accessibility checks.`,
+    notes.unshift(
+      `Name every bar: put a \`${main}Label\` inside \`${main}\`, or give it an \`aria-label\` (\`<${main} value={40} aria-label="…" />\`). A bar with no name fails accessibility checks (axe \`aria-progressbar-name\`).`,
     )
   return notes
 }
@@ -592,11 +725,18 @@ function themeTokens(root) {
     return Object.fromEntries(
       [...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, n, v]) => [
         n,
-        v.trim(),
+        v.trim().replace(/\s+/g, ' '),
       ]),
     )
   }
+  // The tokens with a Tailwind colour class (`--color-card: var(--card)` → `bg-card`).
+  const classes = [
+    ...read(join(root, 'packages/ui/src/styles/globals.css')).matchAll(
+      /--color-([\w-]+):\s*var\(--\1\)/g,
+    ),
+  ].map((match) => match[1])
   return {
+    classes,
     light: { ...block(':root'), ...block(':root:not(.dark)') },
     dark: block('.dark'),
     source: css,
@@ -622,7 +762,10 @@ export function buildUiManifest(root) {
     const text = read(join(root, 'packages/ui/src/components/ui', file))
     const exampleFile = join(root, STORYBOOK_EXAMPLES, `${name}-example.tsx`)
     const rawExample = existsSync(exampleFile) ? read(exampleFile) : undefined
-    const parsed = rawExample ? parseShadcnExample(rawExample) : undefined
+    const parsed = rawExample
+      ? parseShadcnExample(rawExample, MAIN_EXAMPLE[name])
+      : undefined
+    const written = HAND_WRITTEN[name]
     const entries = exportEntries(text)
     const exports = exportListNames(text)
     components.push({
@@ -630,7 +773,7 @@ export function buildUiManifest(root) {
       kind: 'shadcn',
       title: described[name]?.title ?? pascal(name),
       category: described[name]?.category ?? 'Misc',
-      description: described[name]?.description ?? '',
+      description: written?.description ?? described[name]?.description ?? '',
       importPath: `${pkg.name}/${name}`,
       exports,
       ...imports(entries),
@@ -641,7 +784,12 @@ export function buildUiManifest(root) {
       story: lock.noExample?.includes(name)
         ? undefined
         : `ui-${name}--all-states`,
-      baseUiNotes: baseUiNotes(name, text, exports, rawExample),
+      baseUiNotes: [
+        ...(written?.notes ?? []),
+        ...baseUiNotes(name, text, exports, rawExample),
+      ],
+      props: written?.props,
+      compactExample: written?.example,
       ravandField: fieldLinks[name],
       ...(parsed && {
         exampleNames: parsed.exampleNames,

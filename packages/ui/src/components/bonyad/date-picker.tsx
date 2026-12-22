@@ -27,7 +27,11 @@ type DatePickerProps = Omit<
   onValueChange?: (value: string | null) => void
   /** Text shown when no date is selected (default «انتخاب تاریخ», in LTR `Pick a date`). */
   placeholder?: string
-  /** Extra props for the calendar, e.g. `disabled={{ after: new Date() }}`. */
+  /**
+   * Extra props for the calendar. `disabled` takes one react-day-picker matcher or an array of
+   * them: `{ before: new Date() }` (no past days), `{ after: date }`, `{ dayOfWeek: [5] }`
+   * (0 is Sunday, 5 Friday, 6 Saturday), a `Date`, or `(date) => boolean`.
+   */
   calendarProps?: Omit<
     React.ComponentProps<typeof PickerCalendar>,
     'mode' | 'selected' | 'onSelect'
@@ -46,6 +50,15 @@ type DatePickerProps = Omit<
  *   <FieldLabel htmlFor="delivery-date">تاریخ تحویل</FieldLabel>
  *   <DatePicker id="delivery-date" value={date} onValueChange={setDate} />
  * </Field>
+ *
+ * @example
+ * // A booking: no past days and no Fridays (today stays selectable)
+ * <DatePicker
+ *   aria-label="روز رزرو"
+ *   value={date}
+ *   onValueChange={setDate}
+ *   calendarProps={{ disabled: [{ before: new Date() }, { dayOfWeek: [5] }] }}
+ * />
  */
 function DatePicker({
   value,

@@ -7,8 +7,10 @@
   is no root import.
 - `cn` and `tv` come from `tailwind-variants`. Never add cva, clsx, tailwind-merge or `@/lib/utils`.
 - Icons: `@tabler/icons-react` only (`<IconPlus data-icon="inline-start" />` inside a Button).
-- One stylesheet: `@import "@bonyad/ui/styles.css";` (it includes Tailwind; don't import tailwindcss
-  again). `<html lang="fa" dir="rtl">`, and `DirectionProvider direction="rtl"` around the app.
+- One stylesheet: a `.css` file with `@import "@bonyad/ui/styles.css";`, imported by the app's entry
+  (it includes Tailwind; don't import tailwindcss again).
+- Direction, the same in both places: `<html lang="fa" dir="rtl">` and `<DirectionProvider direction="rtl">`,
+  or `<html lang="en" dir="ltr">` and `<DirectionProvider direction="ltr">`.
 - Logical classes only: `ms-`/`me-`/`ps-`/`pe-`/`start-`/`end-`/`text-start`.
 - Base UI, not Radix: there is no `asChild`. Compose with the `render` prop
   (`<DialogTrigger render={<Button variant="outline" />}>`, `<Button render={<Link to="/orders" />}>`),

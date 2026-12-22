@@ -103,7 +103,8 @@ describe('Sidebar exports', () => {
         [...documented].sort(),
       )
       const docs = readFileSync(join(distDir, 'docs/sidebar.md'), 'utf8')
-      for (const name of documented) expect(docs).toContain(`\`${name}\``)
+      const imported = /^- Import: `import \{ ([^}]*) \}/m.exec(docs)![1]
+      expect(imported.split(', ').sort()).toEqual([...documented].sort())
     },
   )
 

@@ -197,8 +197,13 @@ Override tokens right after importing `@bonyad/ui/styles.css`. Each language has
   font-display: swap;
 }
 
+:root:not(.dark) {
+  --primary: oklch(0.5 0.15 160);
+}
+.dark {
+  --primary: oklch(0.7 0.17 160);
+}
 :root {
-  --primary: oklch(0.55 0.2 160);
   --ui-font-fa: 'Vazirmatn', ui-sans-serif, system-ui, sans-serif;
 }
 ```

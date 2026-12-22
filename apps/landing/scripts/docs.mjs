@@ -76,16 +76,11 @@ for (const file of Object.keys(ui).sort()) {
   const slug = file.slice(0, -3)
   const examples = ui[slug + '.examples.md']
   let source = ui[file]
-    .replace(
-      /^- (All shadcn examples|Storybook stor(?:y|ies)|Kind): .*\n/gm,
-      '',
-    )
-    .replace(/ \(more in `.*?\.examples.md`\)/g, '')
+    .replace(/^- More examples: .*\n/gm, '')
     .replace(
       "see @bonyad/ravand's `fields.md`",
       'see [form fields](/docs/ravand/fields)',
     )
-  if (slug === 'theme') source = source.replaceAll(/,\n +'/g, ", '")
   if (examples)
     source +=
       '\n\n## More examples\n\n' +
