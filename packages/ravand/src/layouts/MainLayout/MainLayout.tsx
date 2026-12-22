@@ -174,12 +174,14 @@ export function MainLayout({
         </header>
         {/* SidebarInset is the page's <main>. Scrolling here keeps the scrollbar on the inline-end
             edge (left in RTL Persian, right in LTR English) so it never shifts the sidebar. The
-            router resets and restores it by these attributes (`scrollToTopSelectors`). */}
+            router resets and restores it by these attributes (`scrollToTopSelectors`).
+            `relative`: it must contain the absolute hidden inputs of radios, checkboxes and selects.
+            Otherwise they overflow the <main>, and focusing one scrolls the whole shell away. */}
         <div
           data-slot="main-content"
           data-scroll-restoration-id="main-content"
           className={cn(
-            'min-h-0 min-w-0 flex-1 overflow-y-auto p-4 [scrollbar-gutter:stable] md:p-6',
+            'relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 [scrollbar-gutter:stable] md:p-6',
             showBottomNav &&
               bottomNavVariant === 'floating' &&
               'max-md:pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))]',
@@ -236,7 +238,7 @@ function MainLayoutMobileNav({
       className={variant === 'docked' ? 'shrink-0' : undefined}
     >
       <BottomNavigationList>
-        {visibleItems.map(({ to, title, icon: Icon }) => (
+        {visibleItems.map(({ to, title, shortTitle, icon: Icon }) => (
           <BottomNavigationItem
             key={to}
             isActive={to === activePath}
@@ -247,7 +249,7 @@ function MainLayoutMobileNav({
                 <Icon />
               </BottomNavigationIcon>
             )}
-            <BottomNavigationLabel>{title}</BottomNavigationLabel>
+            <BottomNavigationLabel>{shortTitle ?? title}</BottomNavigationLabel>
           </BottomNavigationItem>
         ))}
         {needsMoreButton && (

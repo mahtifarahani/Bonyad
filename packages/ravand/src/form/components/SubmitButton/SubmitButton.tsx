@@ -20,8 +20,9 @@ export type SubmitButtonProps = Omit<
 
 /**
  * Submit button of the enclosing `Form` (text «ذخیره» / "Save" by default): a shadcn `Button` with a spinner and `aria-busy` while
- * submitting, and `aria-keyshortcuts` for the form's shortcut (`Mod+S`). It stays clickable
- * (validation runs on submit). Registered as a form component, so
+ * submitting, and `aria-keyshortcuts` for the form's shortcut (`Mod+S`). It is disabled only while
+ * the form submits, and keeps the focus then; an invalid form leaves it on (validation runs on
+ * submit). Registered as a form component, so
  * use it as `form.SubmitButton`, usually inside `FormActions`; it submits its `Form` even when
  * `FormActions` moves it into a dialog footer.
  *
@@ -37,7 +38,11 @@ export type SubmitButtonProps = Omit<
  *   <form.SubmitButton onClick={() => form.setFieldValue('status', 'published')}>انتشار</form.SubmitButton>
  * </FormActions>
  */
-export function SubmitButton({ children, ...props }: SubmitButtonProps) {
+export function SubmitButton({
+  children,
+  disabled,
+  ...props
+}: SubmitButtonProps) {
   const t = useRavandStrings()
   const form = useFormContext()
   const isSubmitting = useStore(form.store, (s) => s.isSubmitting)
@@ -46,10 +51,12 @@ export function SubmitButton({ children, ...props }: SubmitButtonProps) {
   return (
     <Button
       aria-keyshortcuts={formatForAria(ravandHotkeys.submitForm, { platform })}
+      focusableWhenDisabled={isSubmitting}
       {...props}
       type="submit"
       form={use(FormElementIdContext)}
       aria-busy={isSubmitting || undefined}
+      disabled={disabled || isSubmitting}
     >
       {isSubmitting && <Spinner aria-hidden data-icon="inline-start" />}
       {children ?? t.save}

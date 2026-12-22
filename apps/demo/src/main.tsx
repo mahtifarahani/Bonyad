@@ -12,9 +12,8 @@ import '@/styles/index.css'
 applyLocaleSideEffects(getLocale())
 
 async function start() {
-  const { worker } = await import('@/mocks/browser')
-  // msw 3 has no onUnhandledRequest option.
-  await worker.start()
+  const { startMocks } = await import('@/mocks/browser')
+  await startMocks()
 
   const root = document.getElementById('root')
   if (!root) throw new Error('Root element #root not found')

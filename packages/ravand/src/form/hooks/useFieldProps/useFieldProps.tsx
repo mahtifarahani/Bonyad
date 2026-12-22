@@ -37,8 +37,8 @@ export interface FieldProps<TValue> {
 
 /**
  * Wires a control to the current TanStack Form field: id, value, change and blur handlers, the
- * error, the required flag and the label (with its asterisk). Use it to build app fields with
- * shadcn's `Field` markup, then register them with `ravandForm.extendForm({ fieldComponents })`.
+ * error, the required flag and the label (with its asterisk). Use it to build app fields inside
+ * `FieldFrame` (shadcn's `Field` markup), then register them with `ravandForm.extendForm({ fieldComponents })`.
  *
  * A field is required when the form's zod schema (`validators.onChange`, else `onSubmit`) rejects
  * an empty value: `z.string().min(1)`, `z.enum(…)` and `z.number()` are required; `z.string()`
@@ -49,8 +49,7 @@ export interface FieldProps<TValue> {
  * export function MobileInput({ label }: { label: string }) {
  *   const field = useFieldProps<string>({ label })
  *   return (
- *     <Field data-invalid={field.invalid}>
- *       <FieldLabel htmlFor={field.id}>{field.label}</FieldLabel>
+ *     <FieldFrame field={field}>
  *       <Input
  *         id={field.id}
  *         name={field.name}
@@ -61,8 +60,7 @@ export interface FieldProps<TValue> {
  *         onBlur={field.onBlur}
  *         aria-invalid={field.invalid}
  *       />
- *       {field.invalid && <FieldError>{field.errorMessage}</FieldError>}
- *     </Field>
+ *     </FieldFrame>
  *   )
  * }
  * // modules/Panel/form.ts

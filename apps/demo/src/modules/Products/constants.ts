@@ -5,8 +5,8 @@ export const PRODUCT_CATEGORIES = [
   'stationery',
 ] as const
 export const PRODUCT_STATUSES = ['active', 'draft', 'out_of_stock'] as const
-export const PRODUCT_STATUS_VARIANTS = {
-  active: 'default',
+export const PRODUCT_STATUS_COLORS = {
+  active: 'success',
   draft: 'secondary',
   out_of_stock: 'destructive',
 } as const

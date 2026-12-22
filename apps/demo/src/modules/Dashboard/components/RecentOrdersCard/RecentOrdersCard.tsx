@@ -17,14 +17,14 @@ import { useDemoLocale } from '@/modules/Panel/i18n'
 import { useDashboardCopy } from '../../messages'
 import type { OrderStatus, RecentOrderSummary } from '../../types'
 
-const STATUS_VARIANTS = {
-  pending: 'outline',
-  paid: 'secondary',
-  shipped: 'default',
+const STATUS_COLORS = {
+  pending: 'warning',
+  paid: 'success',
+  shipped: 'info',
   cancelled: 'destructive',
 } as const satisfies Record<
   OrderStatus,
-  'outline' | 'secondary' | 'default' | 'destructive'
+  'warning' | 'success' | 'info' | 'destructive'
 >
 
 interface RecentOrdersCardProps {
@@ -79,7 +79,10 @@ export function RecentOrdersCard({ orders }: RecentOrdersCardProps) {
                       >
                         {order.code}
                       </span>
-                      <Badge variant={STATUS_VARIANTS[order.status]}>
+                      <Badge
+                        variant="secondary"
+                        color={STATUS_COLORS[order.status]}
+                      >
                         {copy.statuses[order.status]}
                       </Badge>
                     </div>

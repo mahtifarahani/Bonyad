@@ -23,8 +23,12 @@ describe('SubmitButton', () => {
     expect(button.getAttribute('form')).toBe(document.querySelector('form')!.id)
     fireEvent.click(button)
     await waitFor(() => expect(button.getAttribute('aria-busy')).toBe('true'))
+    // Looks and reads disabled, but keeps the focus.
+    expect(button.getAttribute('aria-disabled')).toBe('true')
+    expect(button.hasAttribute('disabled')).toBe(false)
     finish()
     await waitFor(() => expect(button.getAttribute('aria-busy')).toBeNull())
+    expect(button.getAttribute('aria-disabled')).toBeNull()
   })
 
   it('submits the value its onClick sets, so two buttons can save differently', async () => {

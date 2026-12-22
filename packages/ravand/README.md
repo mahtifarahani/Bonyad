@@ -47,7 +47,7 @@ Ravand is built on five principles that keep panels fast to ship and easy to sca
        └── Orders/              # Self-contained feature module
            ├── api.ts           # The only file calling HTTP (queryOptions & mutationOptions)
            ├── schemas.ts       # Zod tableSearch URL contract + form schema & defaults
-           ├── constants.ts     # Labels and Badge variants
+           ├── constants.ts     # Labels and Badge colours
            ├── ListPage.tsx     # Page chrome + table composition
            ├── CreatePage.tsx   # Page chrome + OrderForm
            └── components/
@@ -287,7 +287,7 @@ export const orderColumns = col.columns([
     cell: ({ cell }) => (
       <cell.StatusCell
         labels={ORDER_STATUS_LABELS}
-        variants={ORDER_STATUS_VARIANTS}
+        colors={ORDER_STATUS_COLORS}
       />
     ),
   }),
@@ -315,7 +315,8 @@ export const orderColumns = col.columns([
 
 `dateRange()` is recognised however it is wrapped (`dateRange().meta({ … })`, `.optional()`
 before or after `.meta()`), invalid or impossible dates in the URL (`2026-02-30~`, a range whose
-start is after its end) are dropped, and `parseDateRange` returns `undefined` for them. A schema
+start is after its end) are dropped, and `parseDateRange` returns `undefined` for them.
+`dateRange({ maxDays: 31 })` also limits the calendar and drops a longer range. A schema
 derived with `ordersSearch.extend({ tab: z.string().optional() })` keeps the list's settings: use
 it with `validateSearch`, `tableSearchMiddlewares` and `useTableSearch` like the original (the
 added keys are plain search params, not filters).
@@ -374,7 +375,7 @@ return (
 | `Input`           | `Input`                      | `string`                                             |
 | `Textarea`        | `Textarea`                   | `string`                                             |
 | `PasswordInput`   | `PasswordInput`              | `string`                                             |
-| `NumberInput`     | `NumberInput`                | `number \| null`                                     |
+| `NumberInput`     | `NumberInput`                | `number \| undefined`                                |
 | `MoneyInput`      | `MoneyInput`                 | `number \| undefined`                                |
 | `Select`          | `Select`                     | `string \| undefined`                                |
 | `NativeSelect`    | `NativeSelect`               | `string \| undefined`                                |
@@ -389,7 +390,11 @@ return (
 | `InputOTP`        | `InputOTP`                   | `string` (Latin digits)                              |
 | `FileDropzone`    | `FileDropzone`               | `File[]`                                             |
 
-**Custom app fields:** build them with `useFieldProps()` (gives you `id`, value, handlers, `invalid`, error, and required label) and register them via `ravandForm.extendForm({ fieldComponents })`.
+**Options:** `Select`, `NativeSelect`, `Combobox` and `RadioGroup` take a value → label record, or a list of `{ value, label, disabled }`. Use the list for numeric ids (JavaScript sorts such keys of a record) and for one disabled option.
+
+**After a failed submit** the first invalid field gets the focus and scrolls into view, also for server field errors.
+
+**Custom app fields:** build them with `useFieldProps()` (gives you `id`, value, handlers, `invalid`, error, and required label) inside `FieldFrame` (label, description and error markup) and register them via `ravandForm.extendForm({ fieldComponents })`.
 
 ### A lighter form hook
 
@@ -427,10 +432,10 @@ export const { useAppForm, withForm, withFieldGroup } = createFormHook({
 
 ### Layouts from route metadata
 
-- **`MainLayout`** renders the protected app shell and builds the shadcn `Sidebar` automatically from route `staticData.menu` (respecting `staticData.permission`). Pass `bottomNavigation` (or `bottomNavigation={{ variant: 'floating' | 'docked', maxItems: 5 }}`) to enable an animated, Apple safe-area-aware mobile bottom navigation bar (`< md`), with optional per-route pinning via `staticData.menu.bottom`. When routes overflow the bar, its "More" button opens the whole menu in a bottom drawer.
+- **`MainLayout`** renders the protected app shell and builds the shadcn `Sidebar` automatically from route `staticData.menu` (respecting `staticData.permission`). Pass `bottomNavigation` (or `bottomNavigation={{ variant: 'floating' | 'docked', maxItems: 5 }}`) to enable an animated, Apple safe-area-aware mobile bottom navigation bar (`< md`), with optional per-route pinning via `staticData.menu.bottom` and a shorter label for the bar via `staticData.menu.shortTitle`. When routes overflow the bar, its "More" button opens the whole menu in a bottom drawer.
 - **`MainLayoutError`** serves as the protected layout's `errorComponent`, keeping navigation visible when a user hits a denied route («دسترسی ندارید»).
 - **`PageLayout`** renders breadcrumbs from matched routes' `staticData.title`, the route's `staticData.description` under the title (unless you pass `description`), sets `document.title`, and slots page actions cleanly.
-- **`TabLayout`** turns child routes with `staticData.tab` into permission-aware link tabs. Use it directly as `component: TabLayout`: its title and description come from the route's `staticData`.
+- **`TabLayout`** turns child routes with `staticData.tab` into permission-aware link tabs. Use it directly as `component: TabLayout`: its title and description come from the route's `staticData`. `beforeTabs` puts content, such as an import's steps, between the header and the tabs.
 
 ### Reuse any form in a responsive dialog
 
@@ -455,7 +460,7 @@ export const CreateOrderDialog = createModal(() => {
 showModal(CreateOrderDialog)
 ```
 
-`FormDialog` renders a `Dialog` on desktop and a `Drawer` on mobile, moving `<FormActions>` into the footer automatically, always after «انصراف» ("Cancel"), so the button order is the same on both. For custom modals, spread `modalDialogProps(useModal())` onto any shadcn `Dialog`, `AlertDialog`, `Sheet`, or `Drawer`.
+`FormDialog` renders a `Dialog` on desktop and a `Drawer` on mobile, moving `<FormActions>` into the footer automatically, always after «انصراف» ("Cancel"), so the button order is the same on both. For custom modals, spread `modalDialogProps(useModal())` onto any shadcn `Dialog`, `AlertDialog`, `Sheet`, or `Drawer`. `await showModal(…)` gives the value passed to `modal.resolve(value)`, or `undefined` when the modal just closes.
 
 ---
 

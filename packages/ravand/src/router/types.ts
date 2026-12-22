@@ -67,14 +67,16 @@ declare module '@tanstack/react-router' {
     icon?: RouteIcon
     /**
      * Permission needed to open this route (and every route below it). `guard()` enforces it;
-     * menus and tabs hide routes the user cannot open.
+     * menus and tabs hide routes the user cannot open. A list needs all of them:
+     * `['shipments.update', 'shipments.register']`.
      */
-    permission?: Permission
+    permission?: Permission | readonly Permission[]
     /**
      * Show this route in the sidebar (and optionally pin or exclude it in `MainLayout`'s mobile
      * `bottomNavigation` with `bottom: true | false`). Nesting follows the route tree.
+     * `shortTitle` replaces a long `title` in that bar, where there is room for about ten letters.
      */
-    menu?: { order?: number; bottom?: boolean }
+    menu?: { order?: number; bottom?: boolean; shortTitle?: string }
     /** Show this route as a tab of its parent's `TabLayout`. */
     tab?: { order?: number; badge?: ComponentType }
     /**

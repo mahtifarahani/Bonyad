@@ -10,6 +10,7 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { createPortal } from 'react-dom'
 import { describe, expect, it, vi } from 'vitest'
 import * as z from 'zod'
 
@@ -129,6 +130,81 @@ describe('Form', () => {
     expect((await screen.findByRole('alert')).textContent).toBe(
       'سرور در دسترس نیست',
     )
+  })
+
+  it('focuses the first invalid field after a failed submit, client or server', async () => {
+    function TwoFields({ fail }: { fail: () => void }) {
+      const form = useAppForm({
+        defaultValues: { code: 'A', way: undefined as string | undefined },
+        validators: {
+          onChange: z.object({
+            code: z.string(),
+            way: z.string('روش را انتخاب کنید'),
+          }),
+        },
+        onSubmit: async () => fail(),
+      })
+      return (
+        <Form form={form}>
+          <form.AppField name="code">
+            {(f) => <f.Input label="کد" />}
+          </form.AppField>
+          <form.AppField name="way">
+            {(f) => <f.RadioGroup label="روش" options={{ post: 'پست' }} />}
+          </form.AppField>
+          <form.SubmitButton />
+        </Form>
+      )
+    }
+    renderInRouter(() => (
+      <TwoFields
+        fail={() => {
+          throw new FieldsError({ code: 'تکراری است' })
+        }}
+      />
+    ))
+    await submit()
+    // A group's own element can't take the focus: its first radio does.
+    const radio = await screen.findByRole('radio', { name: 'پست' })
+    await waitFor(() => expect(document.activeElement).toBe(radio))
+
+    fireEvent.click(radio)
+    await submit()
+    await screen.findByText('تکراری است')
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole('textbox', { name: 'کد' }),
+      ),
+    )
+  })
+
+  it('submits only itself when it is inside another form through a portal', async () => {
+    const outer = vi.fn<(v: { title: string }) => Promise<void>>(async () => {})
+    const inner = vi.fn<(v: { title: string }) => Promise<void>>(async () => {})
+    function Nested() {
+      const a = useAppForm({
+        defaultValues: { title: 'بیرونی' },
+        onSubmit: ({ value }) => outer(value),
+      })
+      const b = useAppForm({
+        defaultValues: { title: 'درونی' },
+        onSubmit: ({ value }) => inner(value),
+      })
+      return (
+        <Form form={a}>
+          {createPortal(
+            <Form form={b}>
+              <b.SubmitButton>ثبت درونی</b.SubmitButton>
+            </Form>,
+            document.body,
+          )}
+        </Form>
+      )
+    }
+    render(<Nested />)
+    fireEvent.click(screen.getByRole('button', { name: 'ثبت درونی' }))
+    await waitFor(() => expect(inner).toHaveBeenCalledTimes(1))
+    expect(outer).not.toHaveBeenCalled()
   })
 
   it('shows a failed mutation once: as the alert, without an extra toast', async () => {

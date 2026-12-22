@@ -78,7 +78,10 @@ export function LowStockCard({ products }: LowStockCardProps) {
                       <span>{copy.categories[product.category]}</span>
                     </span>
                   </div>
-                  <Badge variant={isOutOfStock ? 'destructive' : 'outline'}>
+                  <Badge
+                    variant="secondary"
+                    color={isOutOfStock ? 'destructive' : 'warning'}
+                  >
                     {isOutOfStock && (
                       <IconAlertTriangle
                         className="size-3"

@@ -14,7 +14,7 @@ import { useDemoLocale } from '@/modules/Panel/i18n'
 import {
   PRODUCT_CATEGORY_LABELS,
   PRODUCT_STATUS_LABELS,
-  PRODUCT_STATUS_VARIANTS,
+  PRODUCT_STATUS_COLORS,
 } from '../../constants'
 import { productMessages } from '../../messages'
 import type { Product } from '../../types'
@@ -47,7 +47,10 @@ export function ProductGrid({ products }: { products: Product[] }) {
               <Badge variant="outline">
                 {PRODUCT_CATEGORY_LABELS[locale][product.category]}
               </Badge>
-              <Badge variant={PRODUCT_STATUS_VARIANTS[product.status]}>
+              <Badge
+                variant="secondary"
+                color={PRODUCT_STATUS_COLORS[product.status]}
+              >
                 {PRODUCT_STATUS_LABELS[locale][product.status]}
               </Badge>
               {product.featured && (

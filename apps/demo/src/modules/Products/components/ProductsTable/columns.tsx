@@ -7,7 +7,7 @@ import type { Locale } from '@/modules/Panel/i18n'
 import {
   PRODUCT_CATEGORY_LABELS,
   PRODUCT_STATUS_LABELS,
-  PRODUCT_STATUS_VARIANTS,
+  PRODUCT_STATUS_COLORS,
 } from '../../constants'
 import { productMessages } from '../../messages'
 import type { Product } from '../../types'
@@ -74,7 +74,7 @@ export function getProductColumns(locale: Locale) {
       cell: ({ cell }) => (
         <cell.StatusCell
           labels={PRODUCT_STATUS_LABELS[locale]}
-          variants={PRODUCT_STATUS_VARIANTS}
+          colors={PRODUCT_STATUS_COLORS}
         />
       ),
     }),

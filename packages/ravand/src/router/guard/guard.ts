@@ -2,6 +2,7 @@ import type { StaticDataRouteOption } from '@tanstack/react-router'
 
 import { redirect } from '@tanstack/react-router'
 
+import { hasPermission } from '../hasPermission'
 import type { RavandRouterContext } from '../types'
 
 /**
@@ -137,9 +138,7 @@ export function guard({ basepath }: GuardOptions = {}) {
       throw redirect({ to: loginPath, search: { redirect: back } } as never)
     }
     const denied = matches.some(
-      ({ staticData }) =>
-        staticData?.permission !== undefined &&
-        !auth.can(staticData.permission),
+      ({ staticData }) => !hasPermission(auth.can, staticData?.permission),
     )
     if (denied) throw new AccessDeniedError()
   }

@@ -13,10 +13,11 @@ import {
 
 import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import type { FieldOptions } from '../FieldFrame'
+import { type SelectOptions, toOptionList } from '../options'
 
 export interface RadioGroupProps extends FieldOptions {
-  /** Value → label. */
-  options: Record<string, string>
+  /** Value → label, or a list of `{ value, label, disabled }` (numeric ids, a disabled option). */
+  options: SelectOptions
   disabled?: boolean
   orientation?: 'vertical' | 'horizontal'
 }
@@ -28,6 +29,16 @@ export interface RadioGroupProps extends FieldOptions {
  * <form.AppField name="shipping">
  *   {(field) => <field.RadioGroup label="روش ارسال" options={SHIPPING_LABELS} />}
  * </form.AppField>
+ *
+ * @example
+ * // One option that can't be picked now
+ * <field.RadioGroup
+ *   label="روش ارسال"
+ *   options={[
+ *     { value: 'courier', label: 'پیک' },
+ *     { value: 'center', label: 'تحویل در مرکز', disabled: true },
+ *   ]}
+ * />
  */
 export function RadioGroup({
   label,
@@ -60,18 +71,24 @@ export function RadioGroup({
           orientation === 'horizontal' ? 'flex flex-wrap gap-4' : undefined
         }
       >
-        {Object.entries(options).map(([value, text]) => (
-          <Field key={value} orientation="horizontal" data-invalid={invalid}>
+        {toOptionList(options).map((option) => (
+          <Field
+            key={option.value}
+            orientation="horizontal"
+            data-invalid={invalid}
+            data-disabled={option.disabled || undefined}
+          >
             <RadioGroupItem
-              value={value}
-              id={`${field.id}-${value}`}
+              value={option.value}
+              disabled={option.disabled}
+              id={`${field.id}-${option.value}`}
               aria-invalid={invalid}
             />
             <FieldLabel
-              htmlFor={`${field.id}-${value}`}
+              htmlFor={`${field.id}-${option.value}`}
               className="font-normal"
             >
-              {text}
+              {option.label}
             </FieldLabel>
           </Field>
         ))}

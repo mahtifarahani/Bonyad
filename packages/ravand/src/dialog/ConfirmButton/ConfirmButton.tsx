@@ -31,6 +31,8 @@ export type ConfirmButtonProps = Omit<
   confirmLabel?: string
   /** `destructive` for deletes. @default 'default' */
   confirmVariant?: 'default' | 'destructive'
+  /** The confirm button's colour, e.g. `success` to approve. @default the variant's own */
+  confirmColor?: ComponentProps<typeof Button>['color']
   /**
    * The action. The dialog shows a pending state until it settles, closes when it resolves, and
    * shows the error (through the app's errors adapter) when it throws.
@@ -62,6 +64,7 @@ export function ConfirmButton({
   details,
   confirmLabel,
   confirmVariant = 'default',
+  confirmColor,
   onConfirm,
   ...props
 }: ConfirmButtonProps) {
@@ -114,6 +117,7 @@ export function ConfirmButton({
             <AlertDialogCancel disabled={pending}>{t.cancel}</AlertDialogCancel>
             <Button
               variant={confirmVariant}
+              color={confirmColor}
               aria-busy={pending || undefined}
               disabled={pending}
               focusableWhenDisabled

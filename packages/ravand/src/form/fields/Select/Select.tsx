@@ -10,10 +10,14 @@ import {
 import { useRavandStrings } from '../../../app'
 import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import { FieldFrame, type FieldOptions } from '../FieldFrame'
+import { type SelectOptions, toOptionList } from '../options'
 
 export interface SelectProps extends FieldOptions {
-  /** Value → label, e.g. `{ paid: 'پرداخت‌شده', pending: 'در انتظار' }`. */
-  options: Record<string, string>
+  /**
+   * Value → label, e.g. `{ paid: 'پرداخت‌شده', pending: 'در انتظار' }`, or a list of
+   * `{ value, label, disabled }` (numeric ids, a disabled option).
+   */
+  options: SelectOptions
   placeholder?: string
   disabled?: boolean
 }
@@ -36,6 +40,7 @@ export function Select({
   disabled,
 }: SelectProps) {
   const t = useRavandStrings()
+  const list = toOptionList(options)
   const field = useFieldProps<string | undefined>({
     label,
     required,
@@ -45,7 +50,7 @@ export function Select({
     <FieldFrame field={field} description={description}>
       <UiSelect
         name={field.name}
-        items={options}
+        items={list}
         value={field.value ?? null}
         onValueChange={(value) =>
           field.onChange((value as string | null) ?? undefined)
@@ -62,9 +67,13 @@ export function Select({
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
-            {Object.entries(options).map(([value, text]) => (
-              <SelectItem key={value} value={value}>
-                {text}
+            {list.map((option) => (
+              <SelectItem
+                key={option.value}
+                value={option.value}
+                disabled={option.disabled}
+              >
+                {option.label}
               </SelectItem>
             ))}
           </SelectGroup>

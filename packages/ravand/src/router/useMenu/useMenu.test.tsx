@@ -37,6 +37,16 @@ describe('useMenu', () => {
           menu: { order: 2 },
         },
       }),
+      // A list needs every permission in it.
+      createRoute({
+        getParentRoute: () => root,
+        path: '/refunds',
+        staticData: {
+          title: 'بازپرداخت‌ها',
+          permission: ['orders.read', 'orders.refund'],
+          menu: { order: 3 },
+        },
+      }),
       createRoute({
         getParentRoute: () => root,
         path: '/reports',

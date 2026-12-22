@@ -32,7 +32,12 @@ export {
   DateRangePicker as DateRangePickerField,
   type DateRangePickerProps,
 } from './fields/DateRangePicker/DateRangePicker'
-export type { FieldOptions } from './fields/FieldFrame'
+export {
+  FieldFrame,
+  type FieldFrameProps,
+  type FieldOptions,
+} from './fields/FieldFrame'
+export type { SelectOption, SelectOptions } from './fields/options'
 export {
   FileDropzone as FileDropzoneField,
   type FileDropzoneProps,

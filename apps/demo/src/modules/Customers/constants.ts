@@ -14,7 +14,7 @@ export const CUSTOMER_TIERS = Object.keys(
   CUSTOMER_TIER_LABELS_BY_LOCALE.fa,
 ) as [CustomerTier, ...CustomerTier[]]
 
-/** Badge variants per tier (Bonyad has no status colours; see the spec §3.3). */
+/** Badge variants per tier. */
 export const CUSTOMER_TIER_VARIANTS = {
   vip: 'default',
   regular: 'secondary',
@@ -54,9 +54,9 @@ export const CUSTOMER_ORDER_STATUS_LABELS: Record<
   },
 }
 
-export const CUSTOMER_ORDER_STATUS_VARIANTS = {
-  pending: 'outline',
-  paid: 'secondary',
-  shipped: 'default',
+export const CUSTOMER_ORDER_STATUS_COLORS = {
+  pending: 'warning',
+  paid: 'success',
+  shipped: 'info',
   cancelled: 'destructive',
 } as const

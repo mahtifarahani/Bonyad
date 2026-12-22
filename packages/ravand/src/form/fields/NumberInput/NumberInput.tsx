@@ -12,7 +12,8 @@ export type NumberInputProps = Bound<ComponentProps<typeof UiNumberInput>> &
  * `NumberInput` (Persian digits accepted) as a form field → `number`, `undefined` when empty.
  * `grouping`, `decimal` (needed for a fractional `step`), `min`, `max`, `step` and `locale` go to the
  * input. `min` / `max` only stop the arrow keys: put the rule in the schema too, which reports a
- * typed value outside it (`clamp` changes the value on blur instead).
+ * typed value outside it (the field sets
+ * `clamp={false}`; pass `clamp` to change the value on blur instead).
  *
  * @example
  * // schema: say it in your words; the default message for an empty field mentions `undefined`

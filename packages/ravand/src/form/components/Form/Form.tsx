@@ -1,4 +1,4 @@
-import { type ReactNode, useId, useRef } from 'react'
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 
 import { Alert, AlertDescription } from '@bonyad/ui/alert'
 import { type AnyFormApi, useStore } from '@tanstack/react-form'
@@ -11,6 +11,7 @@ import {
   useRavandStrings,
 } from '../../../app'
 import { formContext, useFormContext } from '../../formContext'
+import { focusFirstInvalid } from './focusFirstInvalid'
 import { FormElementIdContext } from './formElementId'
 
 export interface FormProps {
@@ -27,6 +28,7 @@ export interface FormProps {
  * - submits through TanStack Form;
  * - maps an error thrown from `onSubmit` through the app's errors adapter: field errors go onto
  *   their fields (and clear when the user fixes them); anything else becomes an alert at the top;
+ * - after a failed submit, focuses the first invalid field and scrolls to it (or to the alert);
  * - submits on `Mod+S` or `Mod+Enter` (`ravandHotkeys.submitForm`) while focus is inside it, even
  *   in a text field, so two forms on one page never both submit.
  *
@@ -48,9 +50,15 @@ export function Form({ form, children, className }: FormProps) {
     target: ref,
     meta: { name: t.submitForm, group: t.shortcutsForm },
   })
+  // Counts failed submits. The effect runs once the errors are on the page.
+  const [failures, setFailures] = useState(0)
+  useEffect(() => {
+    if (failures && ref.current) focusFirstInvalid(ref.current)
+  }, [failures])
   const submit = async () => {
     try {
       await form.handleSubmit()
+      if (!form.state.isValid) setFailures((n) => n + 1)
     } catch (error) {
       // Shown here (on fields or as the alert), so createQueryClient doesn't toast it too.
       markErrorHandled(error)
@@ -61,6 +69,7 @@ export function Form({ form, children, className }: FormProps) {
           fields: fields ?? {},
         },
       })
+      setFailures((n) => n + 1)
     }
   }
 
@@ -74,6 +83,9 @@ export function Form({ form, children, className }: FormProps) {
           className={className}
           onSubmit={(e) => {
             e.preventDefault()
+            // React events pass through portals: a form in a dialog opened inside this one must not
+            // submit both.
+            e.stopPropagation()
             void submit()
           }}
         >

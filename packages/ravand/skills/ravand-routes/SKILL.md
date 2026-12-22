@@ -34,8 +34,8 @@ export const Route = createFileRoute('/(app)/orders/')({
 
 - `staticData.title`: page title, breadcrumb, menu and tab label.
 - `staticData.description`: the text under the title in `PageLayout` / `TabLayout`.
-- `staticData.menu: { order, bottom? }` + `icon`: a sidebar entry (`useMenu`); when `MainLayout` enables `bottomNavigation`, routes with `bottom: true` are pinned to the mobile bottom bar (or the first items fill the bar with a "More" overflow button opening the whole menu in a bottom drawer).
-- `staticData.permission`: checked by `guard()`; hidden from the menu and tabs without it.
+- `staticData.menu: { order, bottom?, shortTitle? }` + `icon`: a sidebar entry (`useMenu`); when `MainLayout` enables `bottomNavigation`, routes with `bottom: true` are pinned to the mobile bottom bar (or the first items fill the bar with a "More" overflow button opening the whole menu in a bottom drawer). `shortTitle` is the label there when the title is long («مدیریت مرسولات» → «مرسولات»).
+- `staticData.permission`: checked by `guard()`; hidden from the menu and tabs without it. A list needs all of them.
 - `staticData.tab: { order }` on a child route: a tab of the parent's `TabLayout`.
 - `staticData.hotkey: ['G', 'O']`: a shortcut that opens the route (`MainLayout` registers it; a
   tab's key works while its parent page is open).
@@ -50,7 +50,7 @@ No hooks, no JSX components, no fetching and no other exports in route files.
 src/modules/Customers/
   api.ts        queryOptions / mutationOptions — the only file that calls the HTTP client
   schemas.ts    tableSearch + form schema + defaults
-  constants.ts  labels, Badge variants
+  constants.ts  labels, Badge colours
   types.ts
   ListPage.tsx      export function CustomersListPage()
   CreatePage.tsx    export function CustomerCreatePage()

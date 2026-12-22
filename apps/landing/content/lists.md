@@ -137,7 +137,7 @@ Build columns with `createAppColumnHelper<T>()`, which exposes Ravand's pre-regi
 // src/modules/Orders/components/OrdersTable/columns.tsx
 import { createAppColumnHelper, selectColumn } from '@bonyad/ravand/table'
 
-import { ORDER_STATUS_LABELS, ORDER_STATUS_VARIANTS } from '../../constants'
+import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS } from '../../constants'
 import type { Order } from '../../types'
 import { OrderRowActions } from '../OrderRowActions/OrderRowActions'
 
@@ -159,7 +159,7 @@ export const orderColumns = col.columns([
     cell: ({ cell }) => (
       <cell.StatusCell
         labels={ORDER_STATUS_LABELS}
-        variants={ORDER_STATUS_VARIANTS}
+        colors={ORDER_STATUS_COLORS}
       />
     ),
   }),

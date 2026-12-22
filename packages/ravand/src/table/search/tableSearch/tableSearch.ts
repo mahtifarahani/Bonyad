@@ -45,6 +45,8 @@ export interface FilterDef {
   placeholder?: string
   /** For `select` / `multiSelect`: value → label, in order. */
   options?: Record<string, string>
+  /** For `dateRange`: the longest range the user can pick, in days. */
+  maxDays?: number
   /** True when `.meta({ hidden: true })` opts the key out of the toolbar, chips and clear-filters. */
   hidden?: boolean
 }
@@ -114,38 +116,65 @@ function readDateRange(value: unknown) {
  * `dateRange()` schemas, by their zod `def`. `.meta()`, `.describe()` and other clones share the
  * def, so `dateRange().meta({ … })` is still recognised.
  */
-const dateRangeDefs = new WeakSet<object>()
+const dateRangeDefs = new WeakMap<object, DateRangeOptions>()
 const DATE_RANGE_CHECK = 'ravand.dateRange'
 
-/** Whether a (wrapped) schema is a `dateRange()`. */
-function isDateRange(schema: z.ZodType) {
-  if (dateRangeDefs.has(schema.def)) return true
+/** The options of a `dateRange()`, or `undefined` for any other schema. */
+function dateRangeOptions(schema: z.ZodType): DateRangeOptions | undefined {
+  const own = dateRangeDefs.get(schema.def)
+  if (own) return own
   // A copy made outside zod's clone (another Ravand instance): recognise its check.
   const checks = (schema.def as { checks?: object[] }).checks ?? []
-  return checks.some(
-    (check) =>
-      // oxlint-disable-next-line eslint/no-underscore-dangle -- zod keeps a check's params there
-      (check as { _zod?: { def?: { params?: { ravand?: string } } } })._zod?.def
-        ?.params?.ravand === DATE_RANGE_CHECK,
-  )
+  return checks
+    .map(
+      (check) =>
+        // oxlint-disable-next-line eslint/no-underscore-dangle -- zod keeps a check's params there
+        (check as { _zod?: { def?: { params?: DateRangeParams } } })._zod?.def
+          ?.params,
+    )
+    .find((params) => params?.ravand === DATE_RANGE_CHECK)
 }
+
+export interface DateRangeOptions {
+  /** The longest range, in days, with both ends counted: `31` allows the 1st to the 31st. */
+  maxDays?: number
+}
+
+interface DateRangeParams extends DateRangeOptions {
+  ravand?: string
+}
+
+/** The days in a range, both ends counted. */
+const daysIn = (from: string, to: string) =>
+  (Date.parse(to) - Date.parse(from)) / 86_400_000 + 1
 
 /**
  * A date-range filter kept as one readable URL value, `from~to` in ISO dates
  * (`2026-01-01~2026-01-31`; `2026-01-01~` while only the start is picked). The filter bar shows
- * a Jalali `DateRangePicker`; read it with `parseDateRange`.
+ * a Jalali `DateRangePicker`; read it with `parseDateRange`. With `maxDays` the calendar can't pick
+ * a longer range, and a URL with one is dropped like any other invalid value.
  *
  * @example
  * filters: { createdAt: dateRange().optional().meta({ label: 'تاریخ ثبت' }) }
+ *
+ * @example
+ * // The API takes 31 days at most
+ * filters: { createdAt: dateRange({ maxDays: 31 }).optional().meta({ label: 'تاریخ ثبت' }) }
  */
-export function dateRange() {
+export function dateRange(options: DateRangeOptions = {}) {
+  const { maxDays } = options
   const schema = z
     .string()
     .regex(DATE_RANGE)
-    .refine((value) => readDateRange(value) !== undefined, {
-      params: { ravand: DATE_RANGE_CHECK },
-    })
-  dateRangeDefs.add(schema.def)
+    .refine(
+      (value) => {
+        const range = readDateRange(value)
+        if (!range) return false
+        return !maxDays || !range.to || daysIn(range.from, range.to) <= maxDays
+      },
+      { params: { ravand: DATE_RANGE_CHECK, maxDays } },
+    )
+  dateRangeDefs.set(schema.def, options)
   return schema
 }
 
@@ -230,7 +259,13 @@ function describeFilter(key: string, schema: z.ZodType): FilterDef {
     ...(meta.hidden && { hidden: true }),
   }
   const inner = unwrap(schema)
-  if (isDateRange(inner)) return { ...base, kind: 'dateRange' }
+  const range = dateRangeOptions(inner)
+  if (range)
+    return {
+      ...base,
+      kind: 'dateRange',
+      ...(range.maxDays && { maxDays: range.maxDays }),
+    }
   if (inner instanceof z.ZodEnum) {
     return {
       ...base,

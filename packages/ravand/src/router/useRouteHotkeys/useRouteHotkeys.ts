@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-router'
 
 import { outsideOverlay, useRavandStrings } from '../../app'
+import { hasPermission } from '../hasPermission'
 import type { RavandRouterContext } from '../types'
 
 /**
@@ -42,7 +43,7 @@ export function useRouteHotkeys(): void {
     (route): UseHotkeyDefinition[] => {
       const data = route.options.staticData
       if (!data?.hotkey) return []
-      if (data.permission !== undefined && !auth.can(data.permission)) return []
+      if (!hasPermission(auth.can, data.permission)) return []
       const parent = route.parentRoute?.id
       if (route.fullPath.includes('$') && !(parent && open.includes(parent)))
         return []

@@ -37,6 +37,34 @@ describe('Combobox', () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(['teh', 'isf']))
   })
 
+  it('keeps the order of a list with numeric ids, and one option disabled', async () => {
+    renderField<string | undefined>({
+      defaultValue: '10',
+      field: (f) => (
+        <f.Combobox
+          label="شهر"
+          options={[
+            { value: '10', label: 'یزد' },
+            { value: '2', label: 'اراک', disabled: true },
+            { value: '1', label: 'تهران' },
+          ]}
+        />
+      ),
+    })
+    const input = screen.getByRole<HTMLInputElement>('combobox', {
+      name: /شهر/,
+    })
+    expect(input.value).toBe('یزد')
+    fireEvent.click(screen.getByRole('button', { name: 'نمایش گزینه‌ها' }))
+    const options = await screen.findAllByRole('option')
+    expect(options.map((option) => option.textContent)).toEqual([
+      'یزد',
+      'اراک',
+      'تهران',
+    ])
+    expect(options[1].getAttribute('aria-disabled')).toBe('true')
+  })
+
   it('shows the required asterisk and the error', async () => {
     const { submit } = renderField<string | undefined>({
       defaultValue: undefined,

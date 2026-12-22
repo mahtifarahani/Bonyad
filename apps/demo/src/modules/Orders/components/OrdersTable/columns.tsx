@@ -4,7 +4,7 @@ import type { Locale } from '@/modules/Panel/i18n'
 
 import {
   ORDER_STATUS_LABELS_BY_LOCALE,
-  ORDER_STATUS_VARIANTS,
+  ORDER_STATUS_COLORS,
 } from '../../constants'
 import { getOrdersMessages } from '../../messages'
 import type { Order } from '../../types'
@@ -36,7 +36,7 @@ export const getOrderColumns = (locale: Locale) => {
       cell: ({ cell }) => (
         <cell.StatusCell
           labels={ORDER_STATUS_LABELS_BY_LOCALE[locale]}
-          variants={ORDER_STATUS_VARIANTS}
+          colors={ORDER_STATUS_COLORS}
         />
       ),
       meta: { card: 'badge' },

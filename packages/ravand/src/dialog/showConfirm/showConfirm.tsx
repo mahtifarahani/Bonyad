@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import {
   AlertDialog,
@@ -28,6 +28,8 @@ export interface ShowConfirmOptions {
   cancelLabel?: string
   /** `destructive` for deletes and discards. @default 'default' */
   confirmVariant?: 'default' | 'destructive'
+  /** The confirm button's colour, e.g. `success` to approve. @default the variant's own */
+  confirmColor?: ComponentProps<typeof Button>['color']
 }
 
 const ConfirmDialog = createModal(
@@ -37,6 +39,7 @@ const ConfirmDialog = createModal(
     confirmLabel,
     cancelLabel,
     confirmVariant = 'default',
+    confirmColor,
   }: ShowConfirmOptions) => {
     const t = useRavandStrings()
     const modal = useModal()
@@ -60,7 +63,11 @@ const ConfirmDialog = createModal(
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{cancelLabel ?? t.cancel}</AlertDialogCancel>
-            <Button variant={confirmVariant} onClick={() => answer(true)}>
+            <Button
+              variant={confirmVariant}
+              color={confirmColor}
+              onClick={() => answer(true)}
+            >
               {confirmLabel ?? t.confirm}
             </Button>
           </AlertDialogFooter>

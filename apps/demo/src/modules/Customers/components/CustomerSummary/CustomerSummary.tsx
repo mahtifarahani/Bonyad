@@ -57,7 +57,10 @@ export function CustomerSummary() {
               <Badge variant={CUSTOMER_TIER_VARIANTS[customer.tier]}>
                 {CUSTOMER_TIER_LABELS_BY_LOCALE[locale][customer.tier]}
               </Badge>
-              <Badge variant={customer.active ? 'secondary' : 'outline'}>
+              <Badge
+                variant="secondary"
+                color={customer.active ? 'success' : 'secondary'}
+              >
                 {customer.active ? t.activeBadge : t.inactiveBadge}
               </Badge>
             </div>

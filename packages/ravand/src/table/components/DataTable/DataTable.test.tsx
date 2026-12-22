@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { createAppColumnHelper, selectColumn } from '../../index'
+import { createAppColumnHelper, selectColumn, tableSearch } from '../../index'
 import {
   columns,
   fetchRows,
@@ -145,7 +145,7 @@ describe('DataTable', () => {
           cell: ({ cell }) => (
             <cell.StatusCell
               labels={STATUS_LABELS}
-              variants={{ paid: 'secondary' }}
+              colors={{ pending: 'warning' }}
             />
           ),
           meta: { card: 'badge' },
@@ -170,7 +170,9 @@ describe('DataTable', () => {
       expect(await screen.findByText('ORD-1044')).toBeTruthy()
       const firstCard = screen.getAllByRole('listitem')[0]
       expect(within(firstCard).getByText('ORD-1044')).toBeTruthy()
-      expect(within(firstCard).getByText('در انتظار')).toBeTruthy()
+      const badge = within(firstCard).getByText('در انتظار')
+      expect(badge.className).toContain('tone-warning')
+      expect(badge.dataset.variant).toBe('secondary')
       expect(within(firstCard).getByText('مبلغ')).toBeTruthy()
       // Subtitle, badge and hidden columns are not duplicated as dt labels.
       expect(within(firstCard).queryByText('مشتری')).toBeNull()
@@ -399,6 +401,31 @@ describe('DataTable string sortable headers', () => {
       await screen.findByRole('menuitemcheckbox', { name: 'مبلغ کل' }),
     ).toBeTruthy()
     expect(screen.queryByRole('menuitemcheckbox', { name: 'total' })).toBeNull()
+  })
+
+  it('leaves a sort key without a column out of the card sort menu', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    renderList<Row>({
+      search: tableSearch({
+        sort: ['total', 'updated_at'],
+        defaultSort: '-updated_at',
+      }),
+      columns: stringHeaderColumns,
+      fetch: () => ({ items: rows.slice(0, 2), total: 2 }),
+      layout: 'cards',
+    })
+    await screen.findByText('ORD-1000')
+    const trigger = screen.getByRole('combobox', { name: 'مرتب‌سازی' })
+    expect(trigger.textContent).not.toContain('updated_at')
+    fireEvent.click(trigger)
+    const options = await screen.findAllByRole('option')
+    expect(options).toHaveLength(2)
+    expect(options[0].textContent).toContain('مبلغ کل')
+    const logged = [...warn.mock.calls, ...error.mock.calls].flat().join(' ')
+    expect(logged).not.toContain('updated_at')
+    warn.mockRestore()
+    error.mockRestore()
   })
 
   it('gives card titles room to wrap wide labelled actions onto their own row in LTR and RTL', async () => {

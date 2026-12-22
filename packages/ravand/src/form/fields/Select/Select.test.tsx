@@ -26,6 +26,27 @@ describe('Select', () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith('paid'))
   })
 
+  it('keeps the order of a list with numeric ids, and one option disabled', async () => {
+    renderField<string | undefined>({
+      defaultValue: '10',
+      field: (f) => (
+        <f.Select
+          label="شهر"
+          options={[
+            { value: '10', label: 'یزد' },
+            { value: '2', label: 'اراک', disabled: true },
+          ]}
+        />
+      ),
+    })
+    const trigger = screen.getByRole('combobox', { name: /شهر/ })
+    expect(trigger.textContent).toContain('یزد')
+    fireEvent.click(trigger)
+    const options = await screen.findAllByRole('option')
+    expect(options.map((option) => option.textContent)).toEqual(['یزد', 'اراک'])
+    expect(options[1].getAttribute('aria-disabled')).toBe('true')
+  })
+
   it('shows the required asterisk and the error', async () => {
     const { submit } = renderField<string | undefined>({
       defaultValue: undefined,

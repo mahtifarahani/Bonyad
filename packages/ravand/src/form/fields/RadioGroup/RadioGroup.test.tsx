@@ -20,6 +20,28 @@ describe('RadioGroup', () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith('courier'))
   })
 
+  it('keeps the order of a list with numeric ids, and one option disabled', () => {
+    renderField<string | undefined>({
+      defaultValue: undefined,
+      field: (f) => (
+        <f.RadioGroup
+          label="روش ارسال"
+          options={[
+            { value: '10', label: 'پیک' },
+            { value: '2', label: 'تحویل در مرکز', disabled: true },
+            { value: '1', label: 'پست' },
+          ]}
+        />
+      ),
+    })
+    const radios = screen.getAllByRole('radio')
+    expect(
+      radios.map((radio) => radio.getAttribute('aria-disabled') === 'true'),
+    ).toEqual([false, true, false])
+    expect(screen.getByRole('radio', { name: 'پیک' })).toBe(radios[0])
+    expect(screen.getByRole('radio', { name: 'پست' })).toBe(radios[2])
+  })
+
   it('shows the required asterisk and the error', async () => {
     const { submit } = renderField<string | undefined>({
       defaultValue: undefined,

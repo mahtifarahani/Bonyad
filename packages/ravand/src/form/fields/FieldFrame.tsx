@@ -32,19 +32,41 @@ export type Bound<P> = Omit<
   | 'required'
 >
 
+export interface FieldFrameProps {
+  /** What `useFieldProps` returned. */
+  field: Pick<FieldProps<unknown>, 'id' | 'label' | 'invalid' | 'errorMessage'>
+  /** Help text under the control. */
+  description?: ReactNode
+  /** The control, with `id={field.id}` and `aria-invalid`. */
+  children: ReactNode
+}
+
 /**
  * shadcn's TanStack Form markup around one control:
- * `Field` → `FieldLabel` → control → `FieldDescription` → `FieldError`.
+ * `Field` → `FieldLabel` → control → `FieldDescription` → `FieldError`. Every Ravand field uses it;
+ * build your own fields with it too, from what `useFieldProps` returns.
+ *
+ * @example
+ * // modules/Panel/fields/MobileInput.tsx
+ * export function MobileInput({ label, description, required }: FieldOptions) {
+ *   const field = useFieldProps<string>({ label, required, emptyValue: '' })
+ *   return (
+ *     <FieldFrame field={field} description={description}>
+ *       <Input
+ *         id={field.id}
+ *         name={field.name}
+ *         dir="ltr"
+ *         inputMode="tel"
+ *         value={field.value ?? ''}
+ *         onChange={(e) => field.onChange(toLatinDigits(e.target.value))}
+ *         onBlur={field.onBlur}
+ *         aria-invalid={field.invalid || undefined}
+ *       />
+ *     </FieldFrame>
+ *   )
+ * }
  */
-export function FieldFrame({
-  field,
-  description,
-  children,
-}: {
-  field: Pick<FieldProps<unknown>, 'id' | 'label' | 'invalid' | 'errorMessage'>
-  description?: ReactNode
-  children: ReactNode
-}) {
+export function FieldFrame({ field, description, children }: FieldFrameProps) {
   return (
     <Field data-invalid={field.invalid || undefined}>
       {field.label != null && (

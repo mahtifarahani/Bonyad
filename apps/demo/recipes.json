@@ -15,7 +15,7 @@
       "summary": "The stylesheets, query client, router with context and default pages, protected shell, auth, errors and HTTP client.",
       "demoPath": "/orders",
       "points": [
-        "Starting from an empty app? Call `ravand_scaffold` with `kinds: [\"panel\"]` (or run `ravand add panel --locale fa|en`) to generate a minimal standalone starter (including vite.config.ts, styles, auth, errors, client and MSW).",
+        "Starting from an empty app? Call `ravand_scaffold` with `kinds: [\"panel\"]` (or run `ravand add panel --locale fa|en`) to generate a minimal standalone starter (including index.html, tsconfig.json, vite.config.ts, styles, auth, errors, client and MSW).",
         "RavandProvider sits inside the router (in PanelShell.tsx), so modals opened with showModal can use router hooks.",
         "guard() once, on the protected layout; MainLayoutError keeps «access denied» inside the shell.",
         "errors.ts is the only file that knows the backend error format; client.ts throws ApiError with status and field errors."
@@ -90,7 +90,9 @@
       "points": [
         "Fields are named after the @bonyad/ui component they render: field.Input, field.MoneyInput, field.DatePicker.",
         "A dependent field (the cancel reason) is TanStack Form’s own listeners + form.Subscribe.",
-        "FormActions renders in place on a page and moves into the dialog footer by itself."
+        "FormActions renders in place on a page and moves into the dialog footer by itself.",
+        "Type the form's values from the schema, `z.input<typeof schema>`, and loosen only the keys that start empty (`total: number | undefined`). A hand-written `city: string | undefined` doesn't fit `z.string().optional()`, whose key is optional.",
+        "A failed submit focuses the first invalid field, also for server field errors."
       ],
       "files": [
         "modules/Orders/components/OrderForm/OrderForm.tsx",
@@ -150,9 +152,10 @@
       "demoPath": "/orders",
       "points": [
         "The list handlers read `page`, `size` and `sort`. `tableSearch` gives `page`, `pageSize` and `sort`, so api.ts sends `size: search.pageSize`.",
-        "Run `pnpm exec msw init public` once to generate `public/mockServiceWorker.js`.",
+        "Run `pnpm exec msw init public --save` once to generate `public/mockServiceWorker.js` (without `--save` or `--no-save` it asks a question and waits).",
         "Start the worker in `main.tsx` before `createRoot` (gate on `import.meta.env.DEV` if you only mock locally).",
-        "`handlers/index.ts` auto-registers every `handlers/*.ts` file via `import.meta.glob`, so adding a new feature handler needs no barrel edit.",
+        "`handlers/index.ts` auto-registers every `handlers/*.ts` file via `import.meta.glob`, so adding a new feature handler needs no barrel edit. Other exports of those files, such as seed data, are ignored.",
+        "MSW 3 replaced `onUnhandledRequest` with `onUnhandledFrame`: `startMocks()` warns only for `/api/` requests without a handler, not for page loads. Change the prefix there if your API has another.",
         "Return `{ message, errors: { field: message } }` with HTTP 422 for server field errors and 204 for deletes; `client.ts` and `errors.ts` (in `setup`) map them to toasts and form fields."
       ],
       "files": [

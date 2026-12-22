@@ -14,7 +14,7 @@ import { getRouteApi } from '@tanstack/react-router'
 import { cn } from 'tailwind-variants'
 
 import { orderQuery } from '../../api'
-import { getOrderStatusLabels, ORDER_STATUS_VARIANTS } from '../../constants'
+import { getOrderStatusLabels, ORDER_STATUS_COLORS } from '../../constants'
 import { useOrdersMessages } from '../../messages'
 
 const route = getRouteApi('/(app)/orders/$id/')
@@ -49,7 +49,11 @@ export function OrderSummary() {
     ],
     [
       t.fields.status,
-      <Badge key="status" variant={ORDER_STATUS_VARIANTS[order.status]}>
+      <Badge
+        key="status"
+        variant="secondary"
+        color={ORDER_STATUS_COLORS[order.status]}
+      >
         {getOrderStatusLabels(locale)[order.status]}
       </Badge>,
     ],

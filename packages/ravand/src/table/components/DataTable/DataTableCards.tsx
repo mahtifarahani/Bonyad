@@ -131,13 +131,11 @@ export function DataTableCards({
 
   // Mirror DataTableColumnHeader: use `tableSearch.sort` when present, else sortable columns.
   const sortableColumns = search
-    ? search.sort.map((id) => ({
-        id,
-        label: (() => {
-          const col = table.getColumn(id)
-          return col ? columnLabel(col) : id
-        })(),
-      }))
+    ? // A key the server can sort by but no column shows has no label: it stays out of the menu.
+      search.sort.flatMap((id) => {
+        const col = table.getAllLeafColumns().find((c) => c.id === id)
+        return col ? [{ id, label: columnLabel(col) }] : []
+      })
     : table
         .getAllLeafColumns()
         .filter(
@@ -154,9 +152,10 @@ export function DataTableCards({
   ])
 
   const activeSort = table.state.sorting[0]
-  const currentSort = activeSort
-    ? `${activeSort.desc ? '-' : ''}${activeSort.id}`
-    : null
+  const currentSort =
+    activeSort && sortableColumns.some(({ id }) => id === activeSort.id)
+      ? `${activeSort.desc ? '-' : ''}${activeSort.id}`
+      : null
 
   const showControls =
     !query?.isPending &&
@@ -338,44 +337,53 @@ export function DataTableCards({
                         slots.fields.length > 0 && 'pb-3',
                       )}
                     >
-                      {(slots.select || slots.title || slots.subtitle) && (
-                        <div className="flex min-w-[min(10rem,100%)] flex-1 items-start gap-3">
-                          {slots.select && (
-                            <div className="shrink-0 pt-0.5">
-                              <AppCell cell={slots.select}>
-                                {(c) => <c.FlexRender />}
-                              </AppCell>
-                            </div>
-                          )}
-
-                          {(slots.title || slots.subtitle) && (
-                            <div className="min-w-0 flex-1">
-                              {slots.title && (
-                                <div className="line-clamp-2 text-[15px] leading-snug font-semibold break-words">
-                                  <AppCell cell={slots.title}>
+                      {/* Badges wrap under the title in here, so a long one never pushes the actions
+                          off the top corner. Only actions too wide for the row wrap. */}
+                      {(slots.select ||
+                        slots.title ||
+                        slots.subtitle ||
+                        slots.badges.length > 0) && (
+                        <div className="flex min-w-[min(10rem,100%)] flex-1 flex-wrap items-start gap-x-3 gap-y-2">
+                          {(slots.select || slots.title || slots.subtitle) && (
+                            <div className="flex min-w-[min(10rem,100%)] flex-1 items-start gap-3">
+                              {slots.select && (
+                                <div className="shrink-0 pt-0.5">
+                                  <AppCell cell={slots.select}>
                                     {(c) => <c.FlexRender />}
                                   </AppCell>
                                 </div>
                               )}
-                              {slots.subtitle && (
-                                <div className="mt-0.5 truncate text-[13px] text-muted-foreground">
-                                  <AppCell cell={slots.subtitle}>
-                                    {(c) => <c.FlexRender />}
-                                  </AppCell>
+
+                              {(slots.title || slots.subtitle) && (
+                                <div className="min-w-0 flex-1">
+                                  {slots.title && (
+                                    <div className="line-clamp-2 text-[15px] leading-snug font-semibold break-words">
+                                      <AppCell cell={slots.title}>
+                                        {(c) => <c.FlexRender />}
+                                      </AppCell>
+                                    </div>
+                                  )}
+                                  {slots.subtitle && (
+                                    <div className="mt-0.5 truncate text-[13px] text-muted-foreground">
+                                      <AppCell cell={slots.subtitle}>
+                                        {(c) => <c.FlexRender />}
+                                      </AppCell>
+                                    </div>
+                                  )}
                                 </div>
                               )}
                             </div>
                           )}
-                        </div>
-                      )}
 
-                      {slots.badges.length > 0 && (
-                        <div className="ms-auto flex shrink-0 items-center gap-1.5">
-                          {slots.badges.map((cell) => (
-                            <AppCell key={cell.id} cell={cell}>
-                              {(c) => <c.FlexRender />}
-                            </AppCell>
-                          ))}
+                          {slots.badges.length > 0 && (
+                            <div className="ms-auto flex shrink-0 items-center gap-1.5">
+                              {slots.badges.map((cell) => (
+                                <AppCell key={cell.id} cell={cell}>
+                                  {(c) => <c.FlexRender />}
+                                </AppCell>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       )}
 

@@ -28,11 +28,11 @@ export const getOrderStatusLabels = (locale: Locale) =>
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> =
   ORDER_STATUS_LABELS_BY_LOCALE.fa
 
-/** Badge variants per status (Bonyad has no status colours; see the spec §3.3). */
-export const ORDER_STATUS_VARIANTS = {
-  pending: 'outline',
-  paid: 'secondary',
-  shipped: 'default',
+/** Badge colours per status, by meaning. */
+export const ORDER_STATUS_COLORS = {
+  pending: 'warning',
+  paid: 'success',
+  shipped: 'info',
   cancelled: 'destructive',
 } as const satisfies Record<OrderStatus, string>
 

@@ -8,14 +8,15 @@ import {
 import { useRavandStrings } from '../../../app'
 import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import { type Bound, FieldFrame, type FieldOptions } from '../FieldFrame'
+import { type SelectOptions, toOptionList } from '../options'
 
 export type NativeSelectProps = Omit<
   Bound<ComponentProps<typeof UiNativeSelect>>,
   'children'
 > &
   FieldOptions & {
-    /** Value → label. */
-    options: Record<string, string>
+    /** Value → label, or a list of `{ value, label, disabled }` (numeric ids, a disabled option). */
+    options: SelectOptions
     /** The empty first option. @default «انتخاب کنید» / "Select…" */
     placeholder?: string
   }
@@ -57,9 +58,13 @@ export function NativeSelect({
         <NativeSelectOption value="">
           {placeholder ?? t.selectPlaceholder}
         </NativeSelectOption>
-        {Object.entries(options).map(([value, text]) => (
-          <NativeSelectOption key={value} value={value}>
-            {text}
+        {toOptionList(options).map((option) => (
+          <NativeSelectOption
+            key={option.value}
+            value={option.value}
+            disabled={option.disabled}
+          >
+            {option.label}
           </NativeSelectOption>
         ))}
       </UiNativeSelect>

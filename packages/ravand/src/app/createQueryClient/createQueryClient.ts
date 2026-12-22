@@ -23,7 +23,10 @@ export interface RavandMutationMeta extends Record<string, unknown> {
   successMessage?: string
   /** Query keys invalidated (and awaited) when the mutation succeeds. */
   invalidates?: QueryKey[]
-  /** `false` turns the automatic error toast off; a string replaces its text. */
+  /**
+   * `false` turns the automatic error toast off, for an error your own UI always shows; a string
+   * replaces its text.
+   */
   errorMessage?: string | false
 }
 
@@ -47,9 +50,10 @@ const MAX_RETRIES = 2
  * - queries: no refetch on window focus; a 4xx is never retried, anything else at most twice;
  * - mutations: never retried;
  * - mutation `meta`: `successMessage` → sonner toast, `invalidates` → `invalidateQueries`;
- * - failures → one error toast, unless the error was already shown: validation errors
- *   (`errors.toFieldErrors` maps them) belong to the form that submitted them, and errors marked
- *   with `markErrorHandled` (Ravand's `Form` and `ConfirmButton` mark theirs) are not repeated.
+ * - failures → one error toast, unless the error was already shown: Ravand's `Form` (which puts
+ *   field errors on their fields) and `ConfirmButton` mark theirs with `markErrorHandled`, and you
+ *   can too, in a `catch` around `mutateAsync` or in the `onError` of `mutate`. A field error that
+ *   no form shows is toasted like any other. `meta.errorMessage: false` turns the toast off.
  *
  * @example
  * export const queryClient = createQueryClient({ errors })
@@ -98,17 +102,6 @@ export function createQueryClient({
             )
           }
         },
-        onError: (error, _variables, _context, mutation) => {
-          const meta = mutation.meta
-          if (meta?.errorMessage === false) return
-          if (errors.toFieldErrors(error)) return
-          // Wait one task: the code that awaited the mutation (a Ravand `Form`, a
-          // `ConfirmButton`, the app's own catch) runs first and may show the error itself.
-          setTimeout(() => {
-            if (isErrorHandled(error)) return
-            toast.error(meta?.errorMessage ?? errors.toMessage(error))
-          }, 0)
-        },
       }),
     defaultOptions: {
       ...config.defaultOptions,
@@ -121,5 +114,21 @@ export function createQueryClient({
       mutations: { retry: false, ...config.defaultOptions?.mutations },
     },
   })
+
+  // The app's own cache handles its own errors. Not the cache's `onError`: that runs before the
+  // mutation's callbacks. By this event they have all run, `mutate`'s `onError` included.
+  if (!config.mutationCache)
+    queryClient.getMutationCache().subscribe((event) => {
+      if (event.type !== 'updated' || event.action.type !== 'error') return
+      const { error } = event.action
+      const { meta } = event.mutation
+      if (meta?.errorMessage === false) return
+      // Wait one task: the code that awaited the mutation (a Ravand `Form`, a `ConfirmButton`,
+      // the app's own catch) runs first and may show the error itself.
+      setTimeout(() => {
+        if (isErrorHandled(error)) return
+        toast.error(meta?.errorMessage ?? errors.toMessage(error))
+      }, 0)
+    })
   return queryClient
 }

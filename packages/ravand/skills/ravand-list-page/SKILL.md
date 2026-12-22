@@ -100,7 +100,7 @@ export const orderColumns = col.columns([
     cell: ({ cell }) => (
       <cell.StatusCell
         labels={ORDER_STATUS_LABELS}
-        variants={ORDER_STATUS_VARIANTS}
+        colors={ORDER_STATUS_COLORS}
       />
     ),
   }),

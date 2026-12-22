@@ -414,6 +414,8 @@ function DateRangeFilter({
       clearLabel={t.clear}
       rangeSeparator={t.dateRangeSeparator}
       formatDate={t.formatDate}
+      // The calendar counts the days between the two ends; `maxDays` counts both ends.
+      calendarProps={filter.maxDays ? { max: filter.maxDays - 1 } : undefined}
       className={filterTrigger({ active: range !== null, fullWidth })}
       value={range}
       onValueChange={(next) => onValueChange(formatDateRange(next))}

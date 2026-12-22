@@ -20,6 +20,8 @@ export interface TabLayoutProps {
   /** Text under the title. Defaults to this route's `staticData.description`. */
   description?: ReactNode
   actions?: ReactNode
+  /** Shown between the page header and the tabs, e.g. the steps of an import or a summary strip. */
+  beforeTabs?: ReactNode
   /** Replaces the default `<Outlet />`. */
   children?: ReactNode
 }
@@ -70,6 +72,7 @@ export function TabLayout({
   title,
   description,
   actions,
+  beforeTabs,
   children,
 }: TabLayoutProps) {
   const router = useRouter()
@@ -103,6 +106,7 @@ export function TabLayout({
       description={description ?? self.staticData?.description}
       actions={actions}
     >
+      {beforeTabs}
       <Tabs value={active}>
         <TabsList variant="line" aria-label={t.pageSections}>
           {tabs.map((route) => {

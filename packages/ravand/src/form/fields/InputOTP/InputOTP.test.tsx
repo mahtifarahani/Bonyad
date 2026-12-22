@@ -32,6 +32,30 @@ describe('InputOTP', () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith('1245'))
   })
 
+  it('focuses itself with autoFocus and can submit on the last digit', async () => {
+    const { onSubmit } = renderField({
+      defaultValue: '',
+      field: (f) => (
+        <f.InputOTP
+          label="کد تأیید"
+          length={4}
+          // oxlint-disable-next-line jsx-a11y/no-autofocus -- the prop under test
+          autoFocus
+          onComplete={(_code, form) => form?.requestSubmit()}
+        />
+      ),
+    })
+    const input = screen.getByRole<HTMLInputElement>('textbox', {
+      name: 'کد تأیید',
+    })
+    expect(document.activeElement).toBe(input)
+    fireEvent.change(input, { target: { value: '۱۲۳' } })
+    expect(onSubmit).not.toHaveBeenCalled()
+    fireEvent.change(input, { target: { value: '۱۲۳۴' } })
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith('1234'))
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+  })
+
   it('shows the required asterisk and the error', async () => {
     const { submit } = renderField({
       defaultValue: '',

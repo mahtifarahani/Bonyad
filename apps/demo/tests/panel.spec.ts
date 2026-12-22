@@ -529,3 +529,77 @@ test.describe('panel shell', () => {
     expect(await scrollTop(page)).toBeGreaterThan(before - 50)
   })
 })
+
+test.describe('fixes found in a real panel', () => {
+  test('a failed submit goes to the first invalid field', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 600 })
+    await page.goto('/orders/new')
+    const code = page.getByRole('textbox', { name: /کد سفارش/ })
+    await expect(code).toBeVisible()
+    await page.getByRole('button', { name: 'ذخیره' }).click()
+    await expect(code).toBeFocused()
+    await expect(code).toBeInViewport()
+  })
+
+  test('hidden inputs stay inside the scrolling area', async ({ page }) => {
+    // Checkboxes, radios and selects hide an absolute input. Outside the scrolling area's box it
+    // overflows the shell, and focusing it scrolls the header away.
+    await page.goto('/orders')
+    await expect(bodyRows(page)).toHaveCount(10)
+    const content = page.locator('[data-slot="main-content"]')
+    await content.evaluate((element) => {
+      const input = document.createElement('input')
+      input.type = 'radio'
+      input.id = 'far'
+      input.style.cssText = 'position:absolute;margin-top:1500px;opacity:0'
+      element.append(input)
+      input.focus()
+    })
+    const inset = page.locator('[data-slot="sidebar-inset"]')
+    expect(
+      await inset.evaluate((el) => [
+        el.scrollTop,
+        el.scrollHeight - el.clientHeight,
+      ]),
+    ).toEqual([0, 0])
+    await expect(page.locator('[data-slot="main-header"]')).toBeInViewport()
+  })
+
+  test('Persian numbers keep their normal digit width', async ({ page }) => {
+    await page.goto('/orders')
+    await expect(bodyRows(page)).toHaveCount(10)
+    const widths = await page.evaluate(() => {
+      const width = (className: string, lang: string) => {
+        const span = document.createElement('span')
+        span.className = className
+        span.lang = lang
+        span.textContent = '۱۱۱'
+        document.body.append(span)
+        const { width: value } = span.getBoundingClientRect()
+        span.remove()
+        return value
+      }
+      return [width('tabular-nums', 'fa'), width('', 'fa')]
+    })
+    expect(widths[0]).toBe(widths[1])
+  })
+
+  test('a long badge leaves the card’s actions in the top corner', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/orders')
+    const card = page.locator('[data-slot="data-table-card"]').first()
+    const header = card.locator('[data-slot="data-table-card-header"]')
+    const actions = card.locator('[data-slot="data-table-card-actions"]')
+    await expect(actions).toBeVisible()
+    await header
+      .locator('[data-slot="badge"]')
+      .first()
+      .evaluate((badge) => {
+        badge.textContent = 'در انتظار جمع‌آوری از فروشگاه مرکزی'
+      })
+    const top = (await header.boundingBox())!.y
+    expect((await actions.boundingBox())!.y - top).toBeLessThan(24)
+  })
+})

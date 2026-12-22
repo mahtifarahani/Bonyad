@@ -1,4 +1,8 @@
-import type { MutationOptions, QueryClient } from '@tanstack/react-query'
+import {
+  type MutationOptions,
+  MutationObserver,
+  type QueryClient,
+} from '@tanstack/react-query'
 
 import { toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -88,15 +92,46 @@ describe('createQueryClient', () => {
     expect(toast.error).not.toHaveBeenCalled()
   })
 
-  it('leaves validation errors to the form', async () => {
+  it('toasts a field error that no form showed', async () => {
     const client = createQueryClient({ errors })
     await run(client, {
       mutationFn: async () => {
-        throw new ApiError('invalid', 422, { code: 'تکراری است' })
+        throw new ApiError('نشانی ذخیره نشد', 422, { code: 'تکراری است' })
       },
     })
     await nextTask()
+    expect(toast.error).toHaveBeenCalledWith('نشانی ذخیره نشد')
+  })
+
+  it('does not repeat an error marked in the `onError` of `mutate`', async () => {
+    const client = createQueryClient({ errors })
+    const observer = new MutationObserver<unknown, Error, void>(client, {
+      mutationFn: async () => {
+        throw new ApiError('printer:unavailable', 503)
+      },
+      // Slow callbacks run first; the toast waits for them too.
+      onSettled: () => new Promise((resolve) => setTimeout(resolve, 10)),
+    })
+    const stop = observer.subscribe(() => {})
+    await observer
+      .mutate(undefined, { onError: (error) => markErrorHandled(error) })
+      .catch(() => undefined)
+    await nextTask()
     expect(toast.error).not.toHaveBeenCalled()
+    stop()
+  })
+
+  it('follows meta.errorMessage: false for no toast, a string for its text', async () => {
+    const client = createQueryClient({ errors })
+    const mutationFn = async () => {
+      throw new ApiError('raw', 500)
+    }
+    await run(client, { mutationFn, meta: { errorMessage: false } })
+    await nextTask()
+    expect(toast.error).not.toHaveBeenCalled()
+    await run(client, { mutationFn, meta: { errorMessage: 'چاپ نشد' } })
+    await nextTask()
+    expect(toast.error).toHaveBeenCalledWith('چاپ نشد')
   })
 
   it('never retries a 4xx query, retries others twice', () => {

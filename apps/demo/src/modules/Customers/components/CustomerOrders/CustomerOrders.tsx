@@ -9,7 +9,7 @@ import { type Locale, useDemoLocale } from '@/modules/Panel/i18n'
 import { type CustomerOrder, customerOrdersQuery } from '../../api'
 import {
   CUSTOMER_ORDER_STATUS_LABELS,
-  CUSTOMER_ORDER_STATUS_VARIANTS,
+  CUSTOMER_ORDER_STATUS_COLORS,
 } from '../../constants'
 import { customerText } from '../../messages'
 
@@ -40,7 +40,7 @@ function getOrderColumns(locale: Locale) {
       cell: ({ cell }) => (
         <cell.StatusCell
           labels={CUSTOMER_ORDER_STATUS_LABELS[locale]}
-          variants={CUSTOMER_ORDER_STATUS_VARIANTS}
+          colors={CUSTOMER_ORDER_STATUS_COLORS}
         />
       ),
       meta: { label: t.orderStatus, card: 'badge' },

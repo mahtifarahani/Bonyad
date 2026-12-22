@@ -1,11 +1,14 @@
 import type { Hotkey } from '@tanstack/react-hotkeys'
 import { useRouter, useRouterState } from '@tanstack/react-router'
 
+import { hasPermission } from '../hasPermission'
 import type { RavandRouterContext, RouteIcon } from '../types'
 
 export interface MenuItem {
   to: string
   title: string
+  /** From `staticData.menu.shortTitle`: the label in `MainLayout`'s mobile bottom navigation. */
+  shortTitle?: string
   icon?: RouteIcon
   /** The route's `staticData.hotkey`. */
   hotkey?: Hotkey
@@ -32,7 +35,7 @@ export function useMenu(): MenuItem[] {
       return (
         data?.menu &&
         !route.fullPath.includes('$') &&
-        (data.permission === undefined || auth.can(data.permission))
+        hasPermission(auth.can, data.permission)
       )
     })
     .sort(
@@ -43,6 +46,7 @@ export function useMenu(): MenuItem[] {
     .map((route) => ({
       to: route.fullPath,
       title: route.options.staticData?.title ?? route.fullPath,
+      shortTitle: route.options.staticData?.menu?.shortTitle,
       icon: route.options.staticData?.icon,
       hotkey: route.options.staticData?.hotkey,
       bottom: route.options.staticData?.menu?.bottom,

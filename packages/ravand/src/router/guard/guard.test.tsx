@@ -118,6 +118,25 @@ describe('guard', () => {
     expect(await screen.findByText('دسترسی ندارید')).toBeTruthy()
   })
 
+  it('needs every permission of a list', () => {
+    const args = (permission: string[]): GuardArgs => ({
+      context: {
+        queryClient: {} as QueryClient,
+        auth: {
+          isAuthenticated: () => true,
+          can: (p) => ['a', 'b'].includes(p),
+          loginPath: '/login',
+        },
+      },
+      location: { href: '/', pathname: '/', searchStr: '', hash: '' },
+      matches: [{ staticData: { permission } }],
+    })
+    expect(thrownBy(() => check(args(['a', 'b'])))).toBeUndefined()
+    expect(thrownBy(() => check(args(['a', 'c'])))).toBeInstanceOf(
+      AccessDeniedError,
+    )
+  })
+
   it('denies child pages of a forbidden route too', async () => {
     setup({ url: '/reports/7' })
     expect(await screen.findByText('دسترسی ندارید')).toBeTruthy()

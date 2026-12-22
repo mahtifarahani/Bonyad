@@ -15,10 +15,14 @@ import {
 import { useRavandStrings } from '../../../app'
 import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import { FieldFrame, type FieldOptions } from '../FieldFrame'
+import { type SelectOptions, toOptionList } from '../options'
 
 export interface ComboboxProps extends FieldOptions {
-  /** Value → label, e.g. `{ teh: 'تهران', shz: 'شیراز' }`. */
-  options: Record<string, string>
+  /**
+   * Value → label, e.g. `{ teh: 'تهران', shz: 'شیراز' }`, or a list of
+   * `{ value, label, disabled }` (numeric ids, a disabled option).
+   */
+  options: SelectOptions
   /** Pick several values, shown as chips; the value is then `string[]`. */
   multiple?: boolean
   placeholder?: string
@@ -44,6 +48,10 @@ export function Combobox({
   disabled,
 }: ComboboxProps) {
   const t = useRavandStrings()
+  const byValue = new Map(
+    toOptionList(options).map((option) => [option.value, option]),
+  )
+  const labelOf = (value: string) => byValue.get(value)?.label ?? value
   const field = useFieldProps<string | string[] | undefined>({
     label,
     required,
@@ -56,8 +64,12 @@ export function Combobox({
       <ComboboxEmpty>{t.noMatches}</ComboboxEmpty>
       <ComboboxList>
         {(value: string) => (
-          <ComboboxItem key={value} value={value}>
-            {options[value]}
+          <ComboboxItem
+            key={value}
+            value={value}
+            disabled={byValue.get(value)?.disabled}
+          >
+            {labelOf(value)}
           </ComboboxItem>
         )}
       </ComboboxList>
@@ -65,8 +77,8 @@ export function Combobox({
   )
   const common = {
     name: field.name,
-    items: Object.keys(options),
-    itemToStringLabel: (value: string) => options[value] ?? value,
+    items: [...byValue.keys()],
+    itemToStringLabel: labelOf,
     disabled,
     onOpenChange: (open: boolean) => !open && field.onBlur(),
   }
@@ -85,9 +97,7 @@ export function Combobox({
             <ComboboxValue>
               {(chosen: string[]) =>
                 chosen.map((value) => (
-                  <ComboboxChip key={value}>
-                    {options[value] ?? value}
-                  </ComboboxChip>
+                  <ComboboxChip key={value}>{labelOf(value)}</ComboboxChip>
                 ))
               }
             </ComboboxValue>

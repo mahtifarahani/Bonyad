@@ -98,7 +98,8 @@ The same component works on a page (`<PageLayout><OrderForm … /></PageLayout>`
 `Combobox`, `AsyncCombobox`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `DatePicker`,
 `DateRangePicker`, `InputOTP`, `FileDropzone`. Each takes `label`, `description`, `required`
 (read from the schema by default) plus its `@bonyad/ui` component's props. `options` is a
-value → label record.
+value → label record, or a list of `{ value, label, disabled }`: use the list for numeric ids (a
+record sorts them) and for one disabled option.
 
 ## Patterns
 
@@ -107,9 +108,11 @@ value → label record.
 - **Arrays:** `<form.AppField name="items" mode="array">` + `field.pushValue(...)`, then
   `form.AppField name={`items[${i}].qty`}`.
 - **Server errors:** throw from `mutationFn`; the app's `errors.toFieldErrors` maps them onto fields
-  and other errors show above the form. No try/catch in the form.
+  and other errors show above the form. No try/catch in the form. The first invalid field gets the
+  focus by itself. A mutation outside a form toasts its error, field errors included;
+  `meta: { errorMessage: false }` turns that off when your own UI always shows it.
 - **Mutations:** `mutationOptions({ mutationFn, meta: { successMessage: 'ذخیره شد.', invalidates: [keys.all] } })`.
-- **Custom field:** build it with `useFieldProps()` and shadcn's `Field` markup, then
+- **Custom field:** build it with `useFieldProps()` inside `<FieldFrame field={field}>`, then
   `export const { useAppForm } = ravandForm.extendForm({ fieldComponents: { MobileInput } })` in
   `src/modules/Panel/form.ts`.
 

@@ -42,6 +42,24 @@ describe('TabLayout', () => {
     expect(screen.getByText('محتوای نمایه')).toBeTruthy()
   })
 
+  it('shows beforeTabs between the header and the tabs', async () => {
+    const router = renderApp('/customers/3')
+    await screen.findByText('پروندهٔ مشتری')
+    const routes: Record<string, AnyRoute> = router.routesById
+    routes['/app/customers/$id'].update({
+      component: () => <TabLayout beforeTabs={<p>گام ۲ از ۳</p>} />,
+    })
+    await router.invalidate()
+    const steps = await screen.findByText('گام ۲ از ۳')
+    const after = Node.DOCUMENT_POSITION_FOLLOWING
+    expect(
+      screen.getByRole('heading').compareDocumentPosition(steps) & after,
+    ).toBeTruthy()
+    expect(
+      steps.compareDocumentPosition(screen.getByRole('tablist')) & after,
+    ).toBeTruthy()
+  })
+
   it('lets an explicit description win over staticData', async () => {
     const router = renderApp('/customers/3')
     await screen.findByText('پروندهٔ مشتری')

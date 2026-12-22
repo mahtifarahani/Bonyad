@@ -145,6 +145,22 @@ describe('tableSearch', () => {
     })
   })
 
+  it('drops a range longer than maxDays, and tells the filter bar the limit', () => {
+    const schema = tableSearch({
+      filters: {
+        createdAt: dateRange({ maxDays: 31 }).optional().meta({ label: 'ثبت' }),
+      },
+    })
+    const read = (createdAt: string) => schema.parse({ createdAt }).createdAt
+    expect(read('2026-01-01~2026-01-31')).toBe('2026-01-01~2026-01-31')
+    expect(read('2026-01-01~')).toBe('2026-01-01~')
+    expect(read('2026-01-01~2026-02-01')).toBeUndefined()
+    expect(getTableSearchDef(schema).filters[0]).toMatchObject({
+      kind: 'dateRange',
+      maxDays: 31,
+    })
+  })
+
   it('drops an impossible dateRange from the URL instead of passing it on', () => {
     expect(schema.parse({ createdAt: '2026-99-99~' }).createdAt).toBeUndefined()
     expect(

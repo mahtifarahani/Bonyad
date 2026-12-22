@@ -49,6 +49,15 @@ const handledErrors = new WeakSet<object>()
  *   markErrorHandled(error)
  *   setInlineError(errors.toMessage(error))
  * }
+ *
+ * @example
+ * // With `mutate`, in its `onError`
+ * print.mutate(label, {
+ *   onError: (error) => {
+ *     markErrorHandled(error)
+ *     void showModal(PrinterHelpDialog)
+ *   },
+ * })
  */
 export function markErrorHandled(error: unknown): void {
   if (typeof error === 'object' && error !== null) handledErrors.add(error)

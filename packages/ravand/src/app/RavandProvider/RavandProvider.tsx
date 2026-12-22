@@ -1,6 +1,7 @@
 import { type ReactNode, useMemo } from 'react'
 
 import { DirectionProvider } from '@bonyad/ui/direction'
+import { useIsMobile } from '@bonyad/ui/hooks/use-mobile'
 import { Toaster } from '@bonyad/ui/sonner'
 import { TooltipProvider } from '@bonyad/ui/tooltip'
 import {
@@ -26,7 +27,8 @@ export interface RavandProviderProps {
   /**
    * The panel's reading direction and language (default `'rtl'`: Persian, Persian digits,
    * Jalali dates). `'ltr'` gives Base UI left-to-right behaviour, English strings in Ravand and
-   * the ui components (Latin digits, Gregorian dates), and toasts on the bottom right.
+   * the ui components (Latin digits, Gregorian dates), and toasts on the bottom right (on a phone
+   * they are at the top in both, clear of a drawer's buttons and the bottom navigation).
    */
   dir?: 'rtl' | 'ltr'
   /** Overrides some of Ravand's strings (or its number and date formatting) for this panel. */
@@ -128,6 +130,7 @@ export function RavandProvider({
     [errors, value],
   )
 
+  const isMobile = useIsMobile()
   const panel = (
     <HotkeysProvider {...hotkeys}>
       <DirectionProvider direction={dir}>
@@ -139,7 +142,13 @@ export function RavandProvider({
                 <KeyboardShortcuts />
                 <Toaster
                   dir={dir}
-                  position={dir === 'rtl' ? 'bottom-left' : 'bottom-right'}
+                  position={
+                    isMobile
+                      ? 'top-center'
+                      : dir === 'rtl'
+                        ? 'bottom-left'
+                        : 'bottom-right'
+                  }
                 />
               </ModalProvider>
             </ErrorsContext>

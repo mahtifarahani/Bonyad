@@ -9,6 +9,9 @@ afterEach(() => {
   HotkeyManager.resetInstance()
 })
 
+// jsdom has no layout; input-otp asks what covers the focused input.
+document.elementFromPoint ??= () => null
+
 // jsdom has no matchMedia; shadcn's useIsMobile listens to it (FormDialog: dialog or drawer).
 // Desktop by default.
 window.matchMedia ??= (query: string) =>

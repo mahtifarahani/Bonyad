@@ -36,7 +36,8 @@ export const CreateOrderDialog = createModal(() => {
 ```
 
 `FormActions` inside the form moves into the dialog footer by itself; the dialog adds «انصراف».
-`showModal(Modal, props)` returns a promise resolved by `modal.resolve(value)`.
+`showModal(Modal, props)` returns a promise: the value given to `modal.resolve(value)`, or `undefined`
+when the modal just closes (Escape, «انصراف», `modal.hide()`).
 
 ## Confirm a destructive action
 
@@ -58,6 +59,7 @@ const remove = useMutation(removeOrder())
 
 `onConfirm` may return a promise; the dialog stays open with a spinner until it settles.
 From code: `if (await showConfirm({ title, description, confirmVariant: 'destructive' })) …`.
+For an approval, `confirmColor="success"` (both take it); a plain confirm needs neither.
 
 ## Your own modal
 
