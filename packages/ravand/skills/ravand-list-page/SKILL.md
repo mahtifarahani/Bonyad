@@ -92,9 +92,8 @@ const col = createAppColumnHelper<Order>()
 export const orderColumns = col.columns([
   selectColumn<Order>(),
   col.accessor('code', {
-    header: ({ header }) => <header.DataTableColumnHeader title="کد" />, // sortable: in `sort`
+    header: 'کد', // plain string: DataTable adds DataTableColumnHeader automatically for fields in `sort`
     cell: ({ cell }) => <cell.LtrCell />,
-    meta: { label: 'کد' },
   }),
   col.accessor('status', {
     header: 'وضعیت',

@@ -44,9 +44,12 @@ src/modules/Panel/  auth.ts (router context), errors.ts (the ErrorsAdapter)
     sidebar.
 - **Lists:** `tableSearch` in `schemas.ts`, then `validateSearch` and
   `search.middlewares: tableSearchMiddlewares(schema)` on the route, then `useTableSearch` +
-  `useAppTable` on the page. For server-loaded filter choices, keep the schema static (`z.string()`
-  or `z.array(z.string())`) and pass `{ options }` to `useTableSearch`; mark non-toolbar URL keys
-  such as saved-view tabs with `.meta({ hidden: true })`.
+  `useAppTable` on the page. Write plain string column headers (`header: 'مبلغ'`): `DataTable`
+  wraps fields in `tableSearch`'s `sort` with `DataTableColumnHeader` automatically and reuses the
+  title in cards, card sort and the Columns menu (custom JSX headers need `meta: { label }`). For
+  server-loaded filter choices, keep the schema static (`z.string()` or `z.array(z.string())`) and
+  pass `{ options }` to `useTableSearch`; mark non-toolbar URL keys such as saved-view tabs with
+  `.meta({ hidden: true })`.
 - **Forms:**
   - a form component is only a form: it works on a page and in `FormDialog`;
   - `FormActions` moves into the dialog footer by itself;

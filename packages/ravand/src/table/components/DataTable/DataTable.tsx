@@ -15,6 +15,7 @@ import type { Row } from '@tanstack/react-table'
 import { cn } from 'tailwind-variants'
 
 import { useRavandStrings } from '../../../app'
+import { DataTableColumnHeader } from '../../headers/DataTableColumnHeader/DataTableColumnHeader'
 import { getTableSearch } from '../../search/useTableSearch/useTableSearch'
 import { type RavandTableFeatures, useTableContext } from '../../tableContexts'
 import { DataTableCards } from './DataTableCards'
@@ -77,6 +78,8 @@ type AppParts = {
   }) => ReactNode
 }
 
+/** The column that holds row selection checkboxes. */
+const SELECT_COLUMN = 'select'
 /** The column that holds row actions stays visible at the inline end while scrolling. */
 const ACTIONS_COLUMN = 'actions'
 // Opaque so scrolled cells pass under it; matches the card surface, row hover (40% muted) and
@@ -217,21 +220,48 @@ export function DataTable({
         <TableHeader>
           {table.getHeaderGroups().map((group) => (
             <TableRow key={group.id} className="hover:bg-transparent">
-              {group.headers.map((header) => (
-                <TableHead
-                  key={header.id}
-                  colSpan={header.colSpan}
-                  className={cn(
-                    header.column.id === ACTIONS_COLUMN && stickyHeadClass,
-                  )}
-                >
-                  {header.isPlaceholder ? null : (
-                    <app.AppHeader header={header}>
-                      {(h) => <h.FlexRender />}
-                    </app.AppHeader>
-                  )}
-                </TableHead>
-              ))}
+              {group.headers.map((header) => {
+                const isStringHeader =
+                  typeof header.column.columnDef.header === 'string'
+                const isSortable = Boolean(
+                  search?.sort.includes(header.column.id) &&
+                  header.column.id !== SELECT_COLUMN &&
+                  header.column.id !== ACTIONS_COLUMN,
+                )
+                const sorted = header.column.getIsSorted()
+                const ariaSort =
+                  !header.isPlaceholder && (isSortable || sorted)
+                    ? sorted === 'asc'
+                      ? 'ascending'
+                      : sorted === 'desc'
+                        ? 'descending'
+                        : 'none'
+                    : undefined
+                return (
+                  <TableHead
+                    key={header.id}
+                    colSpan={header.colSpan}
+                    aria-sort={ariaSort}
+                    className={cn(
+                      header.column.id === ACTIONS_COLUMN && stickyHeadClass,
+                    )}
+                  >
+                    {header.isPlaceholder ? null : (
+                      <app.AppHeader header={header}>
+                        {(h) =>
+                          isStringHeader && isSortable ? (
+                            <DataTableColumnHeader
+                              title={header.column.columnDef.header as string}
+                            />
+                          ) : (
+                            <h.FlexRender />
+                          )
+                        }
+                      </app.AppHeader>
+                    )}
+                  </TableHead>
+                )
+              })}
             </TableRow>
           ))}
         </TableHeader>

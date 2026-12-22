@@ -312,3 +312,80 @@ describe('DataTable keyboard', () => {
     expect(document.activeElement).toBe(box)
   })
 })
+
+describe('DataTable string sortable headers', () => {
+  const col = createAppColumnHelper<Row>()
+  const stringHeaderColumns = col.columns([
+    selectColumn<Row>(),
+    col.accessor('code', {
+      header: 'کد سفارش',
+      cell: ({ cell }) => <cell.LtrCell />,
+    }),
+    col.accessor('total', {
+      header: 'مبلغ کل',
+      cell: ({ cell }) => <cell.MoneyCell />,
+    }),
+    col.display({
+      id: 'actions',
+      header: () => <span className="sr-only">عملیات</span>,
+      enableHiding: false,
+      cell: () => <button type="button">حذف</button>,
+    }),
+  ])
+
+  it('auto-renders DataTableColumnHeader and aria-sort for string headers in tableSearch.sort', async () => {
+    const { search } = renderList<Row>({
+      search: listSearch,
+      columns: stringHeaderColumns,
+      fetch: fetchRows,
+      layout: 'table',
+    })
+    await screen.findByText('ORD-1044')
+
+    // `code` is not in listSearch's `sort`: plain text, no sort button, no aria-sort.
+    const codeHeader = screen.getByRole('columnheader', { name: 'کد سفارش' })
+    expect(codeHeader.getAttribute('aria-sort')).toBeNull()
+    expect(screen.queryByRole('button', { name: /کد سفارش/ })).toBeNull()
+
+    // `total` is in listSearch's `sort` (defaultSort: '-total'): renders sort menu and aria-sort="descending".
+    const totalButton = screen.getByRole('button', { name: /مبلغ کل/ })
+    expect(totalButton.closest('th')?.getAttribute('aria-sort')).toBe(
+      'descending',
+    )
+
+    fireEvent.click(totalButton)
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'صعودی' }))
+    await waitFor(() => expect(search()).toEqual({ sort: 'total' }))
+    expect(
+      screen
+        .getByRole('button', { name: /مبلغ کل/ })
+        .closest('th')
+        ?.getAttribute('aria-sort'),
+    ).toBe('ascending')
+  })
+
+  it('uses plain string headers in cards, card sort menu and Columns menu without meta.label', async () => {
+    renderList<Row>({
+      search: listSearch,
+      columns: stringHeaderColumns,
+      fetch: () => ({ items: rows.slice(0, 2), total: 2 }),
+      layout: 'cards',
+    })
+    await screen.findByText('ORD-1000')
+    // Card detail label shows Persian title, never raw `total`.
+    expect(screen.getAllByText('مبلغ کل').length).toBeGreaterThan(0)
+    expect(screen.queryByText('total')).toBeNull()
+
+    // Card sort menu shows Persian title.
+    const sortTrigger = screen.getByRole('combobox', { name: 'مرتب‌سازی' })
+    expect(sortTrigger.textContent).toContain('مبلغ کل')
+    expect(sortTrigger.textContent).not.toContain('total')
+
+    // Columns menu shows Persian titles.
+    fireEvent.click(screen.getByRole('button', { name: 'ستون‌ها' }))
+    expect(
+      await screen.findByRole('menuitemcheckbox', { name: 'مبلغ کل' }),
+    ).toBeTruthy()
+    expect(screen.queryByRole('menuitemcheckbox', { name: 'total' })).toBeNull()
+  })
+})
