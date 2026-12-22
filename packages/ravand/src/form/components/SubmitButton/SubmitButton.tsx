@@ -29,6 +29,13 @@ export type SubmitButtonProps = Omit<
  * <FormActions>
  *   <form.SubmitButton>ذخیره</form.SubmitButton>
  * </FormActions>
+ *
+ * @example
+ * // Two ways to save: `onClick` runs before the submit, so set the field that differs there.
+ * <FormActions>
+ *   <form.SubmitButton onClick={() => form.setFieldValue('status', 'draft')}>پیش‌نویس</form.SubmitButton>
+ *   <form.SubmitButton onClick={() => form.setFieldValue('status', 'published')}>انتشار</form.SubmitButton>
+ * </FormActions>
  */
 export function SubmitButton({ children, ...props }: SubmitButtonProps) {
   const t = useRavandStrings()

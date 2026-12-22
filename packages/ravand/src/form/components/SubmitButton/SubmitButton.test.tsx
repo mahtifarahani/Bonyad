@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { useAppForm } from '../../formHook'
 import { Form } from '../Form/Form'
@@ -25,5 +25,38 @@ describe('SubmitButton', () => {
     await waitFor(() => expect(button.getAttribute('aria-busy')).toBe('true'))
     finish()
     await waitFor(() => expect(button.getAttribute('aria-busy')).toBeNull())
+  })
+
+  it('submits the value its onClick sets, so two buttons can save differently', async () => {
+    const onSubmit = vi.fn<(value: { status: string }) => void>()
+    function Harness() {
+      const form = useAppForm({
+        defaultValues: { status: 'draft' },
+        onSubmit: ({ value }) => onSubmit(value),
+      })
+      return (
+        <Form form={form}>
+          <form.SubmitButton
+            onClick={() => form.setFieldValue('status', 'draft')}
+          >
+            پیش‌نویس
+          </form.SubmitButton>
+          <form.SubmitButton
+            onClick={() => form.setFieldValue('status', 'published')}
+          >
+            انتشار
+          </form.SubmitButton>
+        </Form>
+      )
+    }
+    render(<Harness />)
+    fireEvent.click(screen.getByRole('button', { name: 'انتشار' }))
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenLastCalledWith({ status: 'published' }),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'پیش‌نویس' }))
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenLastCalledWith({ status: 'draft' }),
+    )
   })
 })
