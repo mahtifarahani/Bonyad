@@ -88,7 +88,8 @@ function factoryShapes(srcDir) {
     '// table: the TanStack Table instance (getRowModel, getSelectedRowModel, setPageIndex, …) plus',
     `//   ${members('table', table)}`,
     '// column defs (createAppColumnHelper<Row>(): col.columns([...]), col.accessor(key, {...}), col.display({...})):',
-    `//   header: ({ header }) => <header.${header[0]} title="…" />   (${members('header', header)})`,
+    "//   header: 'Title'   (a plain string: DataTable adds the sort menu for fields in tableSearch's `sort`)",
+    `//   custom JSX title: header: ({ header }) => <header.${header[0]} title={…} />, meta: { label: 'Title' }   (${members('header', header)})`,
     `//   cell: ({ cell }) => <cell.${cell[0]} />   (${members('cell', cell)})`,
   ]
   const contextLines = [

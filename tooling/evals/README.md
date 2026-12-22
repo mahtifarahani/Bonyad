@@ -9,7 +9,7 @@ ask for it back. The held-out tasks have `heldOut: true` and test combinations o
 
 | Id                           | Package | What the agent builds                                                |
 | ---------------------------- | ------- | -------------------------------------------------------------------- |
-| `orders-offset-list`         | ravand  | the orders list: filters, sort, paging, row and bulk actions         |
+| `orders-offset-list-2`       | ravand  | the orders list: filters, sort, paging, row and bulk actions         |
 | `logs-cursor-list`           | ravand  | a cursor-paged list                                                  |
 | `order-create-page`          | ravand  | a create page around an existing form                                |
 | `order-quick-dialog`         | ravand  | a form dialog opened with `showModal`                                |
@@ -26,7 +26,9 @@ ask for it back. The held-out tasks have `heldOut: true` and test combinations o
 | `customer-account-form`      | ravand  | reusable account form with four controls and a leave guard           |
 | `reports-ltr-summary`        | ui      | English report inside a Persian panel with logical spacing           |
 
-Tasks are frozen: once a baseline is recorded, a change means a new id.
+Tasks are frozen: once a baseline is recorded, a change means a new id. `orders-offset-list-2` replaces
+`orders-offset-list`, which required `DataTableColumnHeader` in the columns: a plain string header now
+gets the sort menu by itself.
 
 ## Grading (`eval.mjs`)
 

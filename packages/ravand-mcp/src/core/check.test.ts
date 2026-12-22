@@ -100,6 +100,9 @@ describe('ravand check', () => {
     const dir = app({
       'modules/Dashboard/DashboardPage.tsx':
         'export function DashboardPage() {}\n',
+      // The older name for the same file stays valid.
+      'modules/Settings/SettingsPage.tsx':
+        'export function SettingsSettingsPage() {}\n',
       'modules/Attendance/AttendancePage.tsx':
         'export function AttendancePage() {}\n',
       'modules/Grades/GradesPage.tsx': 'export function GradesPage() {}\n',

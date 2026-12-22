@@ -337,6 +337,7 @@ export type TableSearchSchema<
  *   sort: ['createdAt', 'total'],
  *   defaultSort: '-createdAt',
  * })
+ * // In the URL but not in the toolbar (a view tab): z.enum(VIEWS).optional().meta({ hidden: true })
  * // Single value: /orders?status=paid&page=2&sort=-total
  * // Multiple values: /orders?status=["pending","paid"]&q=…
  */

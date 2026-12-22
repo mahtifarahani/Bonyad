@@ -2,7 +2,7 @@
   "$comment": "Frozen eval tasks. Each starts from a copy of apps/demo with `remove` deleted, then the agent works from `prompt`. The reference solution is the demo's own files (for removals) plus `reference/<id>/` overlaid. Never change a task after a baseline is recorded: add a new id instead.",
   "tasks": [
     {
-      "id": "orders-offset-list",
+      "id": "orders-offset-list-2",
       "package": "ravand",
       "title": "Offset list with filters, sort, paging and bulk delete",
       "remove": [
@@ -29,13 +29,7 @@
         },
         {
           "glob": "src/modules/Orders/**/*.tsx",
-          "contains": [
-            "selectColumn",
-            "StatusCell",
-            "MoneyCell",
-            "DateCell",
-            "DataTableColumnHeader"
-          ]
+          "contains": ["selectColumn", "StatusCell", "MoneyCell", "DateCell"]
         }
       ]
     },

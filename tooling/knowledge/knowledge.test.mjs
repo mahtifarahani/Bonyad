@@ -300,6 +300,11 @@ test('destructured and object consts get informative signatures', () => {
     ravandExport('createAppColumnHelper').signature,
     /header\.DataTableColumnHeader/,
   )
+  // The column-label check rejects DataTableColumnHeader without meta.label.
+  assert.match(
+    ravandExport('useAppTable').signature,
+    /header: 'Title'[\s\S]*meta: \{ label:/,
+  )
   assert.match(ravandExport('useCellContext').signature, /useCellContext\(\)/)
   const form = ravandExport('useAppForm').signature
   for (const member of [

@@ -613,13 +613,19 @@ export function check(srcDir: string, only?: string[]): CheckResult {
         const allowed = [
           ...new Set(
             isFeaturePage
-              ? [`${module}Page`, `${sing}Page`]
+              ? [
+                  `${module}Page`,
+                  `${sing}Page`,
+                  // <Feature><Role>Page, where the role repeats the feature: valid, not suggested.
+                  `${module}${role}Page`,
+                  `${sing}${role}Page`,
+                ]
               : [`${module}${role}Page`, `${sing}${role}Page`],
           ),
         ]
         if (!exported.some((name) => allowed.includes(name))) {
           const expected =
-            allowed.length > 1 ? `${allowed[0]} (or ${allowed[1]})` : allowed[0]
+            module === sing ? allowed[0] : `${allowed[0]} (or ${allowed[1]})`
           report(
             'page-name',
             1,
