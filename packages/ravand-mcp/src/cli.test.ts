@@ -242,4 +242,21 @@ describe('ravand add', () => {
     expect(code).toBe(2)
     expect(stderr).toContain('--api-prefix expects a path')
   })
+
+  it('infers English locale from an English --title when --locale is omitted', async () => {
+    const { code, stdout } = await ravand([
+      'add',
+      'list',
+      'Vehicles',
+      '--title',
+      'Vehicles',
+      '--dry-run',
+    ])
+    expect(code).toBe(0)
+    expect(stdout).toContain("label: 'Search'")
+    expect(stdout).not.toMatch(/\p{Script=Arabic}/u)
+    expect(stdout).toContain(
+      "REQUIRED (won't type-check otherwise): add 'vehicles.read'",
+    )
+  })
 })

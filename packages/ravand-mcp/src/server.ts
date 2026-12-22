@@ -47,7 +47,7 @@ function codeFence(path: string, code: string) {
 
 function recipeLinks(entry: RavandExport) {
   if (!entry.usedInRecipes?.length) return ''
-  return `Recipes: ${entry.usedInRecipes.map((slug) => `[${slug}](recipes/${slug}.md)`).join(', ')}`
+  return `Recipes: ${entry.usedInRecipes.map((slug) => `ravand_get_recipe ${JSON.stringify({ slug })}`).join(', ')}`
 }
 
 function formatExport(entry: RavandExport) {
@@ -217,7 +217,9 @@ export function createServer(k = knowledge()): McpServer {
             module: z.string().optional(),
             summary: z.string(),
             nextTool: z.enum(['ravand_get_recipe', 'ravand_get_api']),
+            nextArgs: z.record(z.string(), z.string()),
             reasons: z.array(z.string()),
+            weak: z.boolean().optional(),
           }),
         ),
       },
@@ -225,20 +227,24 @@ export function createServer(k = knowledge()): McpServer {
     },
     ({ query, limit }) => {
       const matches = searchRavand(k, query, limit)
+      const uiCall = `ui_find_component(${JSON.stringify({ needs: [query.trim()] })})`
+      const isWeak = matches.length > 0 && matches.every((match) => match.weak)
+      const body = matches.length
+        ? [
+            ...matches.map(
+              (match) =>
+                `- **${match.title}** (${match.kind}): ${match.summary}\n  ${match.reasons.join('; ')}. Next: ${match.nextTool}(${JSON.stringify(match.nextArgs)})`,
+            ),
+            ...(isWeak
+              ? [
+                  '',
+                  `Weak match — if this is a UI component, call ${uiCall} on the bonyad-ui server.`,
+                ]
+              : []),
+          ].join('\n')
+        : `No Ravand match for "${query}". If this is a UI component, call ${uiCall} on the bonyad-ui server, or browse recipes with ravand_list_recipes({}).`
       return {
-        ...text(
-          matches.length
-            ? matches
-                .map((match) => {
-                  const args =
-                    match.kind === 'recipe'
-                      ? { slug: match.id }
-                      : { name: match.id }
-                  return `- **${match.title}** (${match.kind}): ${match.summary}\n  ${match.reasons.join('; ')}. Next: ${match.nextTool}(${JSON.stringify(args)})`
-                })
-                .join('\n')
-            : 'No matches. Try a recipe topic, export name, or ravand_list_recipes.',
-        ),
+        ...text(body),
         structuredContent: { matches },
       }
     },
@@ -299,14 +305,29 @@ export function createServer(k = knowledge()): McpServer {
         'Read working demo files and notes. Filter by file name or a path fragment.',
       inputSchema: {
         slug: z
-          .enum(recipeSlugs)
-          .describe('A slug from ravand_find or ravand_list_recipes'),
+          .string()
+          .trim()
+          .min(1)
+          .optional()
+          .describe(
+            `Recipe slug from ravand_find or ravand_list_recipes (${recipeSlugs.join(', ')})`,
+          ),
+        id: z.string().trim().min(1).optional().describe('Alias for slug'),
         files: z.array(z.string().min(1)).min(1).optional(),
       },
       annotations: readOnly,
     },
-    ({ slug, files }) => {
-      const recipe = k.recipes.find((entry) => entry.slug === slug)!
+    ({ slug, id, files }) => {
+      const requested = slug ?? id
+      if (!requested)
+        return fail(
+          `Pass slug (or id). Available recipes: ${recipeSlugs.join(', ')}.`,
+        )
+      const recipe = k.recipes.find((entry) => entry.slug === requested)
+      if (!recipe)
+        return fail(
+          `Unknown recipe "${requested}". Available recipes: ${recipeSlugs.join(', ')}.`,
+        )
       const selected = files
         ? recipe.files.filter((file) =>
             files.some((pattern) =>
@@ -336,15 +357,11 @@ export function createServer(k = knowledge()): McpServer {
     {
       title: 'Get Ravand API',
       description:
-        'Get export signatures and examples, a compact module index, form bindings, or route staticData. Batch up to ten names.',
+        'Get export signatures and examples, a compact module index, form bindings, or route staticData. Answers up to ten names per call and lists any extras for a follow-up call.',
       inputSchema: z
         .object({
           name: z.string().trim().min(1).max(256).optional(),
-          names: z
-            .array(z.string().trim().min(1).max(256))
-            .min(1)
-            .max(10)
-            .optional(),
+          names: z.array(z.string().trim().min(1).max(256)).min(1).optional(),
           includeTypes: z.boolean().optional(),
         })
         .refine(
@@ -354,16 +371,25 @@ export function createServer(k = knowledge()): McpServer {
       annotations: readOnly,
     },
     ({ name, names, includeTypes }) => {
+      const MAX_BATCH = 10
       const queries = [...new Set([...(name ? [name] : []), ...(names ?? [])])]
-      if (queries.length > 10) return fail('Pass at most ten distinct names.')
-      if (queries.length === 1) return api(queries[0], includeTypes)
-      const results = queries.map((query) => ({
+      const batch = queries.slice(0, MAX_BATCH)
+      const omitted = queries.slice(MAX_BATCH)
+      if (batch.length === 1 && !omitted.length)
+        return api(batch[0], includeTypes)
+      const results = batch.map((query) => ({
         query,
         result: api(query, includeTypes),
       }))
-      const value = results
-        .map(({ query, result }) => `## ${query}\n\n${result.content[0].text}`)
-        .join('\n\n')
+      const sections = results.map(
+        ({ query, result }) => `## ${query}\n\n${result.content[0].text}`,
+      )
+      if (omitted.length) {
+        sections.push(
+          `Omitted (${omitted.length} past the ${MAX_BATCH}-name limit): ${omitted.join(', ')}. Call ravand_get_api(${JSON.stringify({ names: omitted })}) for the rest.`,
+        )
+      }
+      const value = sections.join('\n\n')
       return results.every(({ result }) => 'isError' in result)
         ? fail(value)
         : text(value)
@@ -398,7 +424,12 @@ export function createServer(k = knowledge()): McpServer {
           .describe(
             'Prefix of the paths api.ts requests: "" when the client base URL already ends in /api, or e.g. "/v1"',
           ),
-        locale: z.enum(['fa', 'en']).default('fa'),
+        locale: z
+          .enum(['fa', 'en'])
+          .optional()
+          .describe(
+            'Labels and messages locale. When omitted, inferred from title/itemTitle (no Persian letters -> "en", otherwise "fa").',
+          ),
         routing: z.enum(['file', 'code']).default('file'),
       },
       annotations: readOnly,
@@ -408,6 +439,7 @@ export function createServer(k = knowledge()): McpServer {
         const result = scaffold(input)
         return text(
           [
+            `> ${result.notes[0]}`,
             ...result.files.map(
               (file) =>
                 `--- src/${file.path}\n${codeFence(file.path, file.code)}`,

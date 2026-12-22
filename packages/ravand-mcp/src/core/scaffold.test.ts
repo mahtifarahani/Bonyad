@@ -133,6 +133,35 @@ describe('scaffold', () => {
     expect(code).toContain("Create Owner's record")
   })
 
+  it('infers locale from title/itemTitle when omitted and highlights required permissions', () => {
+    const inferredEn = scaffold({
+      feature: 'Vehicles',
+      kinds: ['list', 'form'],
+      title: 'Vehicles',
+    })
+    const enCode = inferredEn.files.map((file) => file.code).join('\n')
+    expect(enCode).not.toMatch(/\p{Script=Arabic}/u)
+    expect(enCode).toContain("label: 'Search'")
+    expect(inferredEn.notes[0]).toMatch(
+      /^REQUIRED.*'vehicles\.read' and 'vehicles\.write'/,
+    )
+
+    const inferredFa = scaffold({
+      feature: 'Vehicles',
+      kinds: ['list'],
+      title: 'خودروها',
+    })
+    expect(fileCode(inferredFa, '/schemas.ts')).toContain("label: 'جستجو'")
+
+    const explicitFa = scaffold({
+      feature: 'Vehicles',
+      kinds: ['list'],
+      title: 'Vehicles',
+      locale: 'fa',
+    })
+    expect(fileCode(explicitFa, '/schemas.ts')).toContain("label: 'جستجو'")
+  })
+
   it('assembles a code route subtree with list, create and nested detail routes', () => {
     const result = scaffold({
       feature: 'Customers',

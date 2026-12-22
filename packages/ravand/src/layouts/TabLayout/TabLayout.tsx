@@ -27,21 +27,42 @@ export interface TabLayoutProps {
 /**
  * A page with tabs, one per child route with `staticData.tab` (ordered by `tab.order`, hidden
  * without its `permission`). Each tab is a link to its route (shadcn `Tabs` rendering
- * `Link`s), so tabs have URLs, the back button works, and the child route renders below. Use it
- * as the component of the parent route (`component: TabLayout`: the title and description come
- * from its `staticData`); the child routes render content only.
+ * `Link`s), so tabs have URLs, the back button works, and the child route renders below.
+ * Child routes render content only.
+ *
+ * Choose between two patterns for the parent route:
+ * - **Static title/description** (from `staticData`, no actions): pass `component: TabLayout`
+ *   directly on the route.
+ * - **Dynamic title, description, or actions** (from loaded data): render `<TabLayout>` inside
+ *   a `DetailPage` wrapper component (see the `tabs` recipe).
  *
  * @example
- * // routes/(app)/orders/$id/__layout.tsx
- * export const Route = createFileRoute('/(app)/orders/$id')({
- *   staticData: { title: 'سفارش', description: 'جزئیات و اقلام سفارش' },
+ * // Static title from staticData — use TabLayout directly on the route:
+ * // routes/(app)/settings/__layout.tsx
+ * export const Route = createFileRoute('/(app)/settings')({
+ *   staticData: { title: 'تنظیمات', description: 'پیکربندی پنل' },
  *   component: TabLayout,
  * })
- * // routes/(app)/orders/$id/items.tsx
- * export const Route = createFileRoute('/(app)/orders/$id/items')({
- *   staticData: { title: 'اقلام', tab: { order: 2 } },
- *   component: OrderItemsTab,
+ * // routes/(app)/settings/security.tsx
+ * export const Route = createFileRoute('/(app)/settings/security')({
+ *   staticData: { title: 'امنیت', tab: { order: 2 } },
+ *   component: SettingsSecurityPage,
  * })
+ *
+ * @example
+ * // Dynamic title and actions from loaded data — wrap TabLayout in a DetailPage:
+ * // modules/Orders/DetailPage.tsx
+ * export function OrderDetailPage() {
+ *   const { id } = route.useParams()
+ *   const { data: order } = useSuspenseQuery(orderQuery(id))
+ *   return (
+ *     <TabLayout
+ *       title={order.code}
+ *       description={order.customer}
+ *       actions={<OrderStatusAction order={order} />}
+ *     />
+ *   )
+ * }
  */
 export function TabLayout({
   title,

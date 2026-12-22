@@ -21,6 +21,7 @@ export interface ScaffoldOptions {
    * @default '/api'
    */
   apiPrefix?: string
+  /** Labels and messages locale. When omitted, inferred from `title`/`itemTitle` (no Persian letters → `'en'`, otherwise `'fa'`). */
   locale?: 'fa' | 'en'
   routing?: 'file' | 'code'
 }
@@ -697,6 +698,15 @@ function apiPrefix(prefix: string) {
   return trimmed.startsWith('/') ? trimmed : `/${trimmed}`
 }
 
+function inferLocale(
+  options: Pick<ScaffoldOptions, 'locale' | 'title' | 'itemTitle'>,
+): 'fa' | 'en' {
+  if (options.locale) return options.locale
+  const given = [options.title, options.itemTitle].filter(Boolean).join(' ')
+  if (!given) return 'fa'
+  return /\p{Script=Arabic}/u.test(given) ? 'fa' : 'en'
+}
+
 export function scaffold(options: ScaffoldOptions): ScaffoldResult {
   const kinds = new Set(options.kinds)
   if (!kinds.size)
@@ -714,7 +724,7 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
     client: options.client ?? '@/modules/API/client',
     endpoint: `${apiPrefix(options.apiPrefix ?? '/api')}/${names.path}`,
     kinds,
-    locale: options.locale ?? 'fa',
+    locale: inferLocale(options),
   }
   const m = `modules/${c.Feature}`
   const r = `routes/${c.layout}/${c.path}`
@@ -777,7 +787,7 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
   if (routing === 'code')
     files.push({ path: snippet, code: codeRoutes(c, routes) })
   const notes = [
-    `Add '${c.path}.read'${hasForm(c) ? ` and '${c.path}.write'` : ''} to the Permission union in src/modules/Panel/auth.ts (and grant them).`,
+    `REQUIRED (won't type-check otherwise): add '${c.path}.read'${hasForm(c) ? ` and '${c.path}.write'` : ''} to the Permission union in src/modules/Panel/auth.ts and grant ${hasForm(c) ? 'them' : 'it'}.`,
     `${m}/types.ts is a placeholder: use the API's real types, then adjust columns, filters and the form.`,
     `${m}/api.ts assumes ${c.client} exports request<T>(path, { signal, method, json })${has(c, 'list') ? ' and toSearchParams(query)' : ''} and requests ${c.endpoint}; adapt it to your HTTP client (apiPrefix / --api-prefix sets the path prefix).`,
     routing === 'code'
