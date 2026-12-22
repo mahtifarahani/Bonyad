@@ -92,11 +92,13 @@ Display values with `@bonyad/ui/lib/persian`: `formatNumber`, `formatMoney`, `fo
 
 ## Status
 
-There are no success/warning colours. Map statuses to Badge variants:
+`variant` is the shape (`default` solid, `secondary` soft, `outline`, `ghost`, `link`), `color` the
+meaning; `Button`, `Badge` and `Alert` take both. Map a status to a colour: `success` done or approved,
+`warning` needs attention, `info` in progress, `destructive` failed, `secondary` no meaning:
 
 ```tsx
-const STATUS_VARIANTS = { pending: 'outline', paid: 'secondary', shipped: 'default', cancelled: 'destructive' } as const
-<Badge variant={STATUS_VARIANTS[order.status]}>{STATUS_LABELS[order.status]}</Badge>
+const STATUS_COLORS = { pending: 'warning', paid: 'success', shipped: 'info', cancelled: 'destructive' } as const
+<Badge variant="secondary" color={STATUS_COLORS[order.status]}>{STATUS_LABELS[order.status]}</Badge>
 ```
 
 ## Don't

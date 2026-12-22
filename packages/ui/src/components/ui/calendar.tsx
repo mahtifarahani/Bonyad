@@ -217,6 +217,8 @@ function CalendarDayButton({
         className
       )}
       {...props}
+      // The HTML attribute (any string) is not Button's color.
+      color={undefined}
     />
   )
 }

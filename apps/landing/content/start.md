@@ -490,7 +490,7 @@ Then edit your local copy while importing all other components from `@bonyad/ui/
 - **Mismatched `dir` and `DirectionProvider`:** `DirectionProvider`'s `direction` prop defaults to `"ltr"`. If `<html dir="rtl">` is set without `<DirectionProvider direction="rtl">`, menus, sheets, sidebars, calendars, and built-in UI strings will disagree with the page direction.
 - **Using `asChild`:** Base UI ignores or errors on `asChild`. Use `render={<... />}` instead.
 - **Using `lucide-react`, `cva`, `clsx`, or `tailwind-merge`:** Standardize on `@tabler/icons-react` and `cn` / `tv` from `tailwind-variants`.
-- **Using status tokens like `bg-success` or raw hex colors:** Bonyad intentionally defines no status color tokens. Represent status with [`Badge`](/docs/ui/badge) variants (`default`, `secondary`, `destructive`, `outline`), and use semantic tokens like `bg-card` and `text-muted-foreground`.
+- **Using raw hex or palette colors (`text-emerald-600`):** Represent status with a [`Badge`](/docs/ui/badge) `color` (`success`, `warning`, `info`, `destructive`), and use semantic tokens like `bg-card` and `text-muted-foreground`.
 
 ## Next steps
 

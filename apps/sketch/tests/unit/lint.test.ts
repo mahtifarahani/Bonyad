@@ -28,8 +28,8 @@ test('hard-coded and palette colours, status tokens and physical classes are fla
   expect(lint('const a = <div className="text-emerald-600" />;')).toEqual([
     expect.stringContaining("palette colour 'text-emerald-600'"),
   ])
-  expect(lint('const a = <div className="bg-success" />;')).toEqual([
-    expect.stringContaining('show status with a Badge variant'),
+  expect(lint('const a = <div className="bg-danger" />;')).toEqual([
+    expect.stringContaining('the status colours are success'),
   ])
   expect(lint('const a = <div className="ml-2 pr-4 text-left" />;')).toEqual([
     expect.stringContaining(

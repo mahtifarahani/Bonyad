@@ -54,6 +54,21 @@ describe('@bonyad/ui-mcp', () => {
       '<DirectionProvider direction="ltr">',
     ])
       expect(instructions).toContain(part)
+    // The hex written in the instructions is the theme's.
+    const theme = (await call('ui_get_component', { name: 'theme' })).text
+    const colours = [...instructions.matchAll(/^ +- (\w+) (#[0-9a-f]{6}):/gm)]
+    expect(colours.map(([, name]) => name)).toEqual([
+      'primary',
+      'success',
+      'warning',
+      'info',
+      'secondary',
+      'destructive',
+    ])
+    for (const [, name, hex] of colours)
+      expect(theme).toMatch(
+        new RegExp(`\\| \`${name}\` \\|.*\\| \`${hex}\` \\|`),
+      )
   })
 
   it('lists components by kind, category and optional rules', async () => {
@@ -249,7 +264,7 @@ describe('@bonyad/ui-mcp', () => {
       'button card badge dialog accordion tabs select checkbox textarea file-dropzone'
     const bytes = (text: string) => Buffer.byteLength(text)
     const got = await call('ui_get_component', { names: common.split(' ') })
-    expect(bytes(got.text)).toBeLessThan(16_000)
+    expect(bytes(got.text)).toBeLessThan(16_500)
     expect(got.text.match(/^## Example$/gm)).toHaveLength(10)
     for (const part of [
       'DialogFooter',

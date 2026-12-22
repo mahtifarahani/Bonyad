@@ -53,6 +53,7 @@ function NumberStepper({
       decrementLabel: strings.Decrease,
     })
 
+  // `color={undefined}`: raqam's props carry the HTML attribute, which is not Button's `color`.
   return (
     <InputGroup
       data-slot="number-stepper"
@@ -60,13 +61,21 @@ function NumberStepper({
       className={className}
     >
       <InputGroupAddon align="inline-start">
-        <InputGroupButton size="icon-xs" {...decrementButtonProps}>
+        <InputGroupButton
+          size="icon-xs"
+          {...decrementButtonProps}
+          color={undefined}
+        >
           <IconMinus aria-hidden="true" />
         </InputGroupButton>
       </InputGroupAddon>
       <InputGroupInput className="text-center tabular-nums" {...inputProps} />
       <InputGroupAddon align="inline-end">
-        <InputGroupButton size="icon-xs" {...incrementButtonProps}>
+        <InputGroupButton
+          size="icon-xs"
+          {...incrementButtonProps}
+          color={undefined}
+        >
           <IconPlus aria-hidden="true" />
         </InputGroupButton>
       </InputGroupAddon>

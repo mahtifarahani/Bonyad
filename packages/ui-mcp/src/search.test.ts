@@ -114,6 +114,8 @@ describe('ui_find_component search', () => {
     ['formatNumber', 'persian'],
     ['toPersianDigits', 'persian'],
     ['dark mode', 'theme'],
+    ['success color', 'theme'],
+    ['رنگ وضعیت', 'theme'],
     ['rebrand', 'theme'],
     ['css tokens', 'theme'],
     ['colors', 'theme'],

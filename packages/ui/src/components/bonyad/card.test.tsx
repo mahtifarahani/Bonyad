@@ -1,9 +1,26 @@
-import { render } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { Card, CardContent, CardFooter } from '@/components/ui/card'
+import { Card, CardContent, CardFooter, CardTitle } from '@/components/ui/card'
 
 describe('Card (patched)', () => {
+  it('renders CardTitle as a div, or as a heading with `render`', () => {
+    const { container } = render(
+      <>
+        <CardTitle>ساده</CardTitle>
+        {/* oxlint-disable-next-line jsx-a11y/heading-has-content -- CardTitle fills it */}
+        <CardTitle render={<h2 />} className="text-lg">
+          سفارش‌ها
+        </CardTitle>
+      </>,
+    )
+    expect(container.querySelector('div[data-slot="card-title"]')).toBeTruthy()
+    const heading = screen.getByRole('heading', { level: 2, name: 'سفارش‌ها' })
+    expect(heading.dataset.slot).toBe('card-title')
+    expect(heading.className).toContain('font-semibold')
+    expect(heading.className).toContain('text-lg')
+  })
+
   it('drops bottom padding via :has() instead of negative margin on a bordered CardFooter', () => {
     const { container } = render(
       <Card className="overflow-hidden p-0">

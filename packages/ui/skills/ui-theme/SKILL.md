@@ -26,7 +26,8 @@ The tokens are listed in `node_modules/@bonyad/ui/dist/docs/theme.md`, with ever
 - Everything else is shadcn's neutral theme (two light-mode contrast fixes: `--muted-foreground`,
   `--destructive`).
 - Dark mode: add the `dark` class to `<html>`.
-- There are **no** status tokens (success, warning, info). Use Badge variants.
+- Status colours, by meaning only: `success`, `warning`, `info`, `destructive`. `theme.md` says what
+  each is for, with its hex.
 
 ## Re-brand one app
 
@@ -42,12 +43,18 @@ Override variables after the import; keep oklch and keep the foreground pairs re
 :root:not(.dark) {
   --primary: oklch(0.5 0.15 150);
   --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.94 0.03 150);
+  --secondary-foreground: oklch(0.3 0.06 150);
 }
 .dark {
   --primary: oklch(0.7 0.17 150);
   --primary-foreground: oklch(0.145 0 0);
+  --secondary: oklch(0.3 0.03 150);
+  --secondary-foreground: oklch(0.95 0.02 150);
 }
 ```
+
+`--success`, `--warning`, `--info` and `--destructive` change the same way.
 
 ## Change the font
 
@@ -82,7 +89,10 @@ in number columns only, not on headline numbers.
 | ---------------- | ------------------------------------------- |
 | brand action     | `bg-primary text-primary-foreground`        |
 | quiet text       | `text-muted-foreground`                     |
-| error            | `text-destructive`, `variant="destructive"` |
+| error, delete    | `text-destructive`, `variant="destructive"` |
+| done, approved   | `text-success`, `color="success"`           |
+| needs attention  | `text-warning`, `color="warning"`           |
+| in progress, new | `text-info`, `color="info"`                 |
 | borders, inputs  | `border-border`, `border-input`             |
 | cards / popovers | `bg-card`, `bg-popover`                     |
 

@@ -393,7 +393,7 @@ function ButtonGroupPagination() {
     <Example title="Pagination">
       <ButtonGroup>
         <Button variant="outline" size="sm">
-          <IconArrowLeft data-icon="inline-start" />
+          <IconArrowLeft data-icon="inline-start" className="rtl:rotate-180" />
           قبلی
         </Button>
         <Button variant="outline" size="sm">
@@ -413,7 +413,7 @@ function ButtonGroupPagination() {
         </Button>
         <Button variant="outline" size="sm">
           بعدی
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
       </ButtonGroup>
     </Example>

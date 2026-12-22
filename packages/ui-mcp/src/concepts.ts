@@ -268,6 +268,11 @@ export const CONCEPTS: Concept[] = [
   },
   {
     aliases:
+      'success color|success colour|warning color|warning colour|info color|status color|status colour|green button|approve button|رنگ موفقیت|رنگ هشدار|رنگ وضعیت|دکمه سبز|دکمه تایید',
+    targets: ['theme', 'button', 'badge'],
+  },
+  {
+    aliases:
       'toggle dark mode|dark mode toggle|dark mode switch|theme toggle|theme switch|theme switcher',
     targets: ['theme', 'switch'],
   },

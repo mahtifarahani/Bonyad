@@ -17,7 +17,47 @@ const badgeVariants = tv({
           "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-primary underline-offset-4 hover:underline",
       },
+      color: {
+        primary: "tone-primary",
+        secondary: "tone-secondary",
+        success: "tone-success",
+        warning: "tone-warning",
+        info: "tone-info",
+        destructive: "tone-destructive",
+      },
     },
+    compoundVariants: [
+      {
+        variant: "default",
+        color: ["secondary", "success", "warning", "info", "destructive"],
+        class:
+          "bg-tone text-tone-foreground focus-visible:ring-tone-text/20 [a]:hover:bg-tone/90",
+      },
+      {
+        variant: "secondary",
+        color: ["primary", "success", "warning", "info", "destructive"],
+        class:
+          "border-tone-text/15 bg-tone/8 text-tone-text focus-visible:ring-tone-text/20 dark:border-tone-text/20 dark:bg-tone/14 [a]:hover:bg-tone/14",
+      },
+      {
+        variant: "outline",
+        color: ["primary", "secondary", "success", "warning", "info", "destructive"],
+        class:
+          "border-tone-text/30 text-tone-text focus-visible:ring-tone-text/20 [a]:hover:bg-tone/8",
+      },
+      {
+        variant: "ghost",
+        color: ["primary", "secondary", "success", "warning", "info", "destructive"],
+        class:
+          "text-tone-text hover:bg-tone/8 hover:text-tone-text dark:hover:bg-tone/14",
+      },
+      {
+        variant: "link",
+        color: ["primary", "secondary", "success", "warning", "info", "destructive"],
+        class:
+          "text-tone-text",
+      },
+    ],
     defaultVariants: {
       variant: "default",
     },
@@ -27,6 +67,7 @@ const badgeVariants = tv({
 function Badge({
   className,
   variant = "default",
+  color,
   render,
   ...props
 }: useRender.ComponentProps<"span"> & VariantProps<typeof badgeVariants>) {
@@ -34,7 +75,7 @@ function Badge({
     defaultTagName: "span",
     props: mergeProps<"span">(
       {
-        className: cn(badgeVariants({ variant }), className),
+        className: cn(badgeVariants({ variant, color }), className),
       },
       props
     ),
@@ -42,6 +83,7 @@ function Badge({
     state: {
       slot: "badge",
       variant,
+      color,
     },
   })
 }

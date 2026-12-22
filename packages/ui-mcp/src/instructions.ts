@@ -22,7 +22,14 @@ Core rules:
 - Class utilities: cn and tv from tailwind-variants (never cva, clsx, or @/lib/utils).
 - Icons: Tabler (@tabler/icons-react), never lucide-react.
 - Bilingual RTL/LTR: logical classes only (ms-/me-/ps-/pe-/start-/end-/text-start), never ml-/mr-/left-/right-/text-left.
-- Theme tokens only: no hex colours, Tailwind palette classes, or status tokens (use Badge variants).
+- Theme tokens only: no hex colours or Tailwind palette classes in code. Button, Badge and Alert take the colour in color, apart from the shape in variant (default solid, secondary soft, outline, ghost, link): <Badge variant="secondary" color="success">, <Button color="success">. Elsewhere use the class (text-success). Colours by meaning, with the light hex so you know the colour:
+  - primary #0850d8: the main action (save, confirm), links, the active item.
+  - success #007742: done or approved (paid, delivered, active), an approve button beside a reject one.
+  - warning #925600: needs attention, not failed (waiting, low stock, near a deadline).
+  - info #006e8c: neutral news or in progress (in transit, processing).
+  - secondary #eef0f4: a quiet button or badge with no meaning.
+  - destructive #c91927: an error, or delete, cancel, reject.
+  Never decoration, and never colour alone: add a word or an icon. Dark values and recipes: ui_get_component "theme".
 - Persian needs (dates, money, numbers, passwords, files): prefer the dedicated @bonyad/ui Persian additions and @bonyad/ui/lib/persian helpers.
 - Dates, digits and default texts follow DirectionProvider: Jalali and Persian digits in RTL, Gregorian and Latin digits in LTR. Values never change (number, ISO date). Exception: NumberInput and MoneyInput show Latin digits in both; in a Persian UI give them locale="fa-IR".
 - In a Persian UI no Latin digit goes inside Persian text: numbers through formatNumber (\`\${formatNumber(65)} متری\`), times and codes through toPersianDigits ('۱۳:۳۰'), also in labels, options and mock data shown as they are.`

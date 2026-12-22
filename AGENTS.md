@@ -91,8 +91,10 @@ a public API.
 - **Class names:** `tv` and `cn` from `tailwind-variants`. Never cva, clsx, `cn` from
   `@/lib/utils`, or the `cn` package.
 - **Icons:** Tabler (`@tabler/icons-react`).
-- **Theme:** brand colours live only in `theme.css`, as `primary` and `secondary`. There are no
-  status tokens: use Badge variants.
+- **Theme:** brand colours live only in `theme.css`, as `primary` and `secondary`. Status
+  colours are `success`, `warning`, `info` and `destructive`, by meaning only (`COLOUR_USES` in
+  `tooling/knowledge/ui.mjs`). `Button`, `Badge` and `Alert` take them as `color`, apart from
+  shadcn's `variant` (the shape); both read the `tone-*` utilities in `theme.css`.
 - **Bilingual (RTL & LTR):** use logical classes (`ms-`, `ps-`, `start-`, `end-`), never `ml-`/`left-`.
 - **Keep it simple:** build only what a real page needs, with no speculative options. A helper
   enters Ravand when three pages repeat it.

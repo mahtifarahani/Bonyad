@@ -203,9 +203,9 @@ const COLOUR_FUNCTION = /\b(?:rgb|hsl|oklch|oklab)a?\((?!\s*var\()[^)]*\)/g
 // Tailwind palette colours (bg-red-500, text-emerald-600/80…): brand colours live only in theme.css.
 const PALETTE_CLASS =
   /(?<![\w-])(?:bg|text|border|ring|fill|stroke|from|via|to|outline|decoration|divide|accent|caret|shadow)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|black|white)(?:-\d{2,3})?(?![\w-])/g
-// There are no status tokens: use Badge variants.
+// Names from other kits: Bonyad's status tokens are success, warning, info and destructive.
 const STATUS_TOKEN =
-  /(?<![\w-])(?:bg|text|border)-(?:success|warning|info|danger)(?:-foreground)?(?![\w-])/g
+  /(?<![\w-])(?:bg|text|border)-(?:danger|error|positive|negative)(?:-foreground)?(?![\w-])/g
 // RTL and LTR: logical classes only.
 const PHYSICAL_CLASS =
   /(?<![\w-])-?(?:ml|mr|pl|pr|left|right|border-l|border-r|rounded-l|rounded-r|rounded-tl|rounded-tr|rounded-bl|rounded-br|scroll-ml|scroll-mr|scroll-pl|scroll-pr)-(?:\d|px|auto|full|\[)|(?<![\w-])rounded-(?:[lr]|[tb][lr])(?:-(?:none|xs|sm|md|lg|xl|2xl|3xl|4xl))?(?![\w-])|(?<![\w-])(?:text-(?:left|right)|border-[lr])(?![\w-])/g
@@ -260,6 +260,52 @@ const LATIN_NUMBER = new RegExp(
 )
 // `toPersianDigits('65 متری')` and `formatNumber(…)` arguments are being converted already.
 const CONVERTED = /\b(?:toPersianDigits|formatNumber|formatMoney)\(\s*$/
+
+/** Where each `<CardTitle>` is that takes a muted colour from an element around it. */
+function mutedCardTitles(code: string): number[] {
+  const found = new Set<number>()
+  for (const m of code.matchAll(/<([A-Za-z][\w.]*)(?=\s)/g)) {
+    const end = openingTagEnd(code, m.index)
+    const tag = code.slice(m.index, end)
+    // `**:[svg]:text-muted-foreground` and `hover:…` don't colour the text inside.
+    if (tag.endsWith('/>') || !/(?<=["'`\s])text-muted-foreground\b/.test(tag))
+      continue
+    // The matching closing tag, past nested elements of the same name.
+    const name = m[1]!.replace('.', '\\.')
+    let depth = 1
+    let close = code.length
+    for (const t of code
+      .slice(end)
+      .matchAll(new RegExp(`<(/?)${name}(?=[\\s>/])`, 'g'))) {
+      const at = end + t.index
+      if (t[1]) depth--
+      else if (!code.slice(at, openingTagEnd(code, at)).endsWith('/>')) depth++
+      if (depth === 0) {
+        close = at
+        break
+      }
+    }
+    for (const title of code
+      .slice(end, close)
+      .matchAll(/<CardTitle(?=[\s>])/g)) {
+      const at = end + title.index
+      const own = code.slice(at, openingTagEnd(code, at))
+      if (!/\btext-(?:card-)?foreground\b/.test(own)) found.add(at)
+    }
+  }
+  return [...found]
+}
+
+/** End (exclusive) of the JSX opening tag at `start`: its `>` outside braces. */
+function openingTagEnd(code: string, start: number): number {
+  let depth = 0
+  for (let i = start; i < code.length; i++) {
+    if (code[i] === '{') depth++
+    else if (code[i] === '}') depth--
+    else if (code[i] === '>' && depth === 0) return i + 1
+  }
+  return code.length
+}
 
 const isCode = (file: string) => /\.[cm]?[jt]sx?$/.test(file)
 
@@ -503,6 +549,16 @@ export function lintUiSource(
     }
   }
 
+  if (importsUi && /\.[jt]sx$/.test(file))
+    for (const index of mutedCardTitles(code))
+      add(
+        'warn',
+        'theme',
+        index,
+        'CardTitle is inside a text-muted-foreground element, so the title is grey, unlike other cards.',
+        'Put the muted colour on the icon or the description only, e.g. <CardTitle className="flex items-center gap-2"><IconPackage className="size-4 text-muted-foreground" />…</CardTitle>.',
+      )
+
   // Only real class names: `ml-2` in copy, a label or a URL is not a class.
   for (const m of classText(code).matchAll(PHYSICAL_CLASS)) {
     const hint = logicalHint(m[0])
@@ -526,23 +582,23 @@ export function lintUiSource(
       'theme',
       m.index,
       `hard-coded colour '${m[0]}'; use theme tokens (bg-primary, text-muted-foreground, border, bg-card…) so both themes read well.`,
-      'Use a theme token (primary, secondary, muted, accent, destructive, border, card) or var(--chart-N) for charts.',
+      'Use a theme token (primary, secondary, muted, accent, success, warning, info, destructive, border, card) or var(--chart-N) for charts.',
     )
   for (const m of code.matchAll(PALETTE_CLASS))
     add(
       style,
       'theme',
       m.index,
-      `palette colour '${m[0]}'; brand colours live only in theme.css: use primary, secondary, muted, accent or destructive tokens.`,
-      'Replace with a theme token, e.g. bg-primary, text-muted-foreground, border-destructive.',
+      `palette colour '${m[0]}'; brand colours live only in theme.css: use primary, secondary, muted, success, warning, info or destructive tokens.`,
+      'Replace with a theme token, e.g. bg-primary, text-muted-foreground, text-success (green), text-warning (amber), text-info (cyan), text-destructive (red).',
     )
   for (const m of code.matchAll(STATUS_TOKEN))
     add(
       style,
       'theme',
       m.index,
-      `'${m[0]}' is not a token; show status with a Badge variant.`,
-      'Show status with <Badge variant="…"> from @bonyad/ui/badge.',
+      `'${m[0]}' is not a token; the status colours are success, warning, info and destructive.`,
+      'Use success, warning, info or destructive (text-destructive, bg-success/10), or <Badge variant="secondary" color="success"> for a status.',
     )
 
   return issues.sort((a, b) => a.line - b.line)

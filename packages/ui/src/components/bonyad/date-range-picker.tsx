@@ -47,12 +47,14 @@ type DateRangePickerProps = Omit<
   /**
    * Extra props for the calendar. `disabled` takes one react-day-picker matcher or an array of
    * them: `{ before: new Date() }` (no past days), `{ after: date }`, `{ dayOfWeek: [5] }`
-   * (0 is Sunday, 5 Friday, 6 Saturday), a `Date`, or `(date) => boolean`.
+   * (0 is Sunday, 5 Friday, 6 Saturday), a `Date`, or `(date) => boolean`. `min` and `max` limit
+   * the days between the two ends: `max: 30` allows 31 days with both counted. A click past it
+   * starts a new range.
    */
   calendarProps?: Omit<
     React.ComponentProps<typeof PickerCalendar>,
     'mode' | 'selected' | 'onSelect' | 'numberOfMonths'
-  >
+  > & { min?: number; max?: number }
 }
 
 const toRange = (value: DateRangeValue | null): DateRange | undefined =>

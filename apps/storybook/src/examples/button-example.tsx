@@ -93,37 +93,37 @@ function ButtonIconRight() {
       <div className="flex flex-wrap items-center gap-2">
         <Button size="xs">
           Default{" "}
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button size="xs" variant="secondary">
           Secondary{" "}
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button size="xs" variant="outline">
           Outline{" "}
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button size="xs" variant="ghost">
           Ghost{" "}
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button size="xs" variant="destructive">
           Destructive{" "}
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button size="xs" variant="link">
           Link{" "}
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm">
           Default
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button size="sm" variant="secondary">
           Secondary{" "}
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button size="sm" variant="outline">
           Outline{" "}
@@ -132,67 +132,67 @@ function ButtonIconRight() {
         </Button>
         <Button size="sm" variant="ghost">
           Ghost{" "}
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button size="sm" variant="destructive">
           Destructive{" "}
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button size="sm" variant="link">
           Link{" "}
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button>
           Default{" "}
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button variant="secondary">
           Secondary{" "}
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button variant="outline">
           Outline{" "}
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button variant="ghost">
           Ghost{" "}
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button variant="destructive">
           Destructive{" "}
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button variant="link">
           Link{" "}
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button size="lg">
           Default{" "}
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button size="lg" variant="secondary">
           Secondary{" "}
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button size="lg" variant="outline">
           Outline{" "}
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button size="lg" variant="ghost">
           Ghost{" "}
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button size="lg" variant="destructive">
           Destructive{" "}
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button size="lg" variant="link">
           Link{" "}
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
       </div>
     </Example>
@@ -429,13 +429,13 @@ function ButtonExamples() {
           <Button variant="outline">انصراف</Button>
           <Button>
             ثبت{" "}
-            <IconArrowRight data-icon="inline-end" />
+            <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
           </Button>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="destructive">حذف</Button>
           <Button size="icon">
-            <IconArrowRight data-icon="inline-end" />
+            <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
           </Button>
         </div>
         <a href="#" className={buttonVariants()}>

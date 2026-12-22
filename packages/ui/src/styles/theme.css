@@ -3,8 +3,12 @@
  * file defines the bilingual font stacks and type scale, the WCAG AA OKLCH palette (light &
  * dark), the surface ladder, radii, layered shadows and motion tokens.
  *
- *   primary     Electric blue        oklch(0.545 0.22 258) · dark oklch(0.66 0.18 256)
+ *   primary     Electric blue        oklch(0.488 0.217 262) · dark oklch(0.66 0.18 256)
  *   secondary   Soft neutral surface oklch(0.955 0.005 260) · dark oklch(0.24 0.009 260)
+ *
+ * Status colours, only for meaning (what each is for: COLOUR_USES in tooling/knowledge/ui.mjs):
+ *   success     Green  done, approved     warning  Amber  needs attention
+ *   info        Cyan   neutral news       destructive  Red  error, delete
  *
  * Surface ladder: light canvas oklch(0.978) → white cards, fields and popovers;
  * dark canvas oklch(0.125) → card 0.165 → popover 0.2, each with a hairline
@@ -13,9 +17,11 @@
  * Contrast (WCAG AA 4.5:1 text, 3:1 controls):
  *   Light: primary-fg/primary 5.10:1 (hover 6.16:1), primary/bg 4.78:1,
  *          secondary-fg/secondary 16.6:1, muted-fg/muted 5.26:1, muted-fg/bg 5.63:1,
- *          destructive on its 6–8% tint 5.0:1+, control-border-strong/white 3.64:1.
+ *          destructive on its 6–8% tint 5.0:1+, control-border-strong/white 3.64:1,
+ *          success, warning and info: 5.2:1+ on bg, 4.6:1+ on their 10% tint and under white text.
  *   Dark:  primary-fg/primary 6.42:1, primary/card 6.13:1, primary/popover 5.75:1,
- *          muted-fg/popover 7.03:1, destructive on its 14% tint 6.0:1+.
+ *          muted-fg/popover 7.03:1, destructive on its 14% tint 6.0:1+,
+ *          success, warning and info: 8.3:1+ on popover, 6.5:1+ on their 14% tint.
  *
  * Light-only overrides live in `:root:not(.dark)` so `.dark` is never clobbered
  * even if stylesheet order changes.
@@ -23,6 +29,18 @@
 @theme inline {
   --font-sans: var(--ui-font-sans);
   --font-heading: var(--ui-font-sans);
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-tone: var(--tone);
+  --color-tone-foreground: var(--tone-foreground);
+  --color-tone-text: var(--tone-text);
 
   --radius-sm: 0.5rem;
   --radius-md: 0.625rem;
@@ -37,6 +55,45 @@
 
   --default-transition-timing-function: var(--ease-out);
   --default-transition-duration: 160ms;
+}
+
+/* Colour apart from shape: `tone-<colour>` sets three slots, and the classes tone, tone-foreground
+   and tone-text read them (`bg-tone text-tone-foreground`, `bg-tone/10 text-tone-text`). The
+   `color` prop of Button, Badge and Alert is one of these, so a `variant` (the shape) works with
+   every colour, and changing a token (--success) changes it everywhere.
+     --tone             the fill
+     --tone-foreground  text on the fill
+     --tone-text        text on the page, a card or a light tint of the fill */
+@utility tone-primary {
+  --tone: var(--primary);
+  --tone-foreground: var(--primary-foreground);
+  --tone-text: var(--primary);
+}
+/* A quiet fill can't be text, so its text is the page's text mixed with a little of it. */
+@utility tone-secondary {
+  --tone: var(--secondary);
+  --tone-foreground: var(--secondary-foreground);
+  --tone-text: color-mix(in oklch, var(--secondary) 35%, var(--foreground));
+}
+@utility tone-success {
+  --tone: var(--success);
+  --tone-foreground: var(--success-foreground);
+  --tone-text: var(--success);
+}
+@utility tone-warning {
+  --tone: var(--warning);
+  --tone-foreground: var(--warning-foreground);
+  --tone-text: var(--warning);
+}
+@utility tone-info {
+  --tone: var(--info);
+  --tone-foreground: var(--info-foreground);
+  --tone-text: var(--info);
+}
+@utility tone-destructive {
+  --tone: var(--destructive);
+  --tone-foreground: var(--destructive-foreground);
+  --tone-text: var(--destructive);
 }
 
 :root {
@@ -82,6 +139,12 @@
 
 :lang(en) {
   --ui-font-sans: var(--ui-font-en);
+}
+
+/* YekanBakh's tabular digits are up to twice as wide as its normal ones, so `tabular-nums` tears a
+   Persian number into separate digits. This is the variable Tailwind's own utility sets. */
+.tabular-nums:lang(fa) {
+  --tw-numeric-spacing: proportional-nums;
 }
 
 /* The type scale per language, on the same names Tailwind's utilities read
@@ -171,6 +234,13 @@
   --accent: oklch(0.955 0.006 260);
   --accent-foreground: oklch(0.175 0.01 260);
   --destructive: oklch(0.535 0.205 25);
+  --destructive-foreground: oklch(1 0 0);
+  --success: oklch(0.5 0.125 155);
+  --success-foreground: oklch(1 0 0);
+  --warning: oklch(0.51 0.115 65);
+  --warning-foreground: oklch(1 0 0);
+  --info: oklch(0.5 0.095 225);
+  --info-foreground: oklch(1 0 0);
   --border: oklch(0.905 0.004 260);
   --input: oklch(0.88 0.006 260);
   --ring: var(--primary);
@@ -229,6 +299,13 @@
   --accent: oklch(0.25 0.01 260);
   --accent-foreground: oklch(0.97 0.003 260);
   --destructive: oklch(0.72 0.17 22);
+  --destructive-foreground: oklch(0.125 0.006 260);
+  --success: oklch(0.74 0.16 155);
+  --success-foreground: oklch(0.125 0.006 260);
+  --warning: oklch(0.8 0.15 78);
+  --warning-foreground: oklch(0.125 0.006 260);
+  --info: oklch(0.75 0.12 225);
+  --info-foreground: oklch(0.125 0.006 260);
   --border: oklch(1 0 0 / 8%);
   --input: oklch(1 0 0 / 12%);
   --ring: var(--primary);

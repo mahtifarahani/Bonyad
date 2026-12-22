@@ -237,7 +237,7 @@ const RULES = [
   'The app has one `.css` file with `@import "@bonyad/ui/styles.css";`, and its entry imports that file (`import "./index.css"`). It includes Tailwind and scans the package; do not import tailwindcss again.',
   'Direction is set twice, with the same value: `<html lang="fa" dir="rtl">` and `<DirectionProvider direction="rtl">` for a Persian app, `<html lang="en" dir="ltr">` and `<DirectionProvider direction="ltr">` for an English one (in a Ravand app, `<RavandProvider dir="…">` is the provider).',
   'Use logical classes (`ms-`, `ps-`, `start-`, `end-`, `text-start`), never `ml-` / `left-` / `text-left`.',
-  'Brand colours are only `primary` (electric blue) and `secondary` (a soft neutral surface, for quiet buttons and badges). There are no success/warning tokens: use Badge variants (`default`, `secondary`, `destructive`, `outline`).',
+  'Brand colours are only `primary` (electric blue) and `secondary` (a soft neutral surface, for quiet buttons and badges). `success`, `warning`, `info` and `destructive` are for meaning, never decoration: `Button`, `Badge` and `Alert` take them as `color`, apart from the shape in `variant`: `<Badge variant="secondary" color="success">`, `<Button variant="outline" color="warning">`. Always with a text or an icon too. What each is for, with its hex: the `theme` page.',
   '`@bonyad/ui` is built on Base UI, not Radix: there is no `asChild`. Compose with the `render` prop (`<DialogTrigger render={<Button variant="outline" />}>`, `<Button render={<Link to="/orders" />}>`), and add `nativeButton={false}` when `render` swaps a button for a non-button element (a link, `a`, `span`).',
   'Numbers, money and dates on screen: in a Persian UI use `@bonyad/ui/lib/persian` (`formatNumber`, `formatMoney`, `formatDate`), which always writes Persian; in an English UI use `Intl`. Values stay machine-friendly (number, ISO date).',
   'Inputs that follow the direction: `DatePicker` / `DateRangePicker` (Jalali in RTL, Gregorian in LTR, ISO values), `PasswordInput`, `FileDropzone`. `NumberInput` / `MoneyInput` do not: people can type Persian or Latin digits, but the field shows Latin ones unless it has `locale="fa-IR"`, so set that in a Persian UI.',
@@ -334,11 +334,14 @@ function ViewSwitcher() {
     notes: [
       '`Card` has the vertical padding and the gap between its parts, and the parts have only the side padding. So no `p-*` / `py-*` on `CardContent`: it doubles the space. For a tighter card use `size="sm"`.',
       'In a form, put `<form>` around `Card`. Inside it, the form hides the parts from the gap: then give it `className="flex flex-col gap-(--card-spacing)"`.',
+      'A title with an icon: put the icon inside `CardTitle`, and mute only the icon: `<CardTitle className="flex items-center gap-2"><IconPackage className="size-4 text-muted-foreground" />سفارش‌ها</CardTitle>`. `CardTitle` takes the colour around it (so it works on `bg-primary`): inside a `text-muted-foreground` wrapper the title turns grey.',
+      '`CardTitle` is a `<div>`. Where it names a page or a section, make it a heading: `<CardTitle render={<h2 />}>`.',
     ],
   },
   badge: {
     notes: [
-      '`destructive` is a transparent tint. On a picture or a colour use `default` or `secondary`, or put a solid background behind it: `<span className="inline-flex rounded-full bg-card"><Badge variant="destructive">…</Badge></span>`.',
+      'A status: `<Badge variant="secondary" color="success">` (soft). `success` paid, active; `warning` waiting; `info` in transit; `destructive` failed; `secondary` no meaning.',
+      '`secondary` with a colour, and `destructive`, are transparent tints. On a picture or a colour use `default` or `secondary`, or put a solid background behind it: `<span className="inline-flex rounded-full bg-card"><Badge variant="destructive">…</Badge></span>`.',
     ],
   },
   table: {
@@ -807,6 +810,49 @@ function persianLib(root) {
   })
 }
 
+/**
+ * What each colour is for. The theme page shows it next to the colour's hex, because an agent
+ * can't tell from a name or an oklch() value which colour it is choosing.
+ */
+export const COLOUR_USES = {
+  primary:
+    'The main action of the page or dialog (save, confirm, continue), links, the active item. One per view.',
+  success:
+    'Something went well or is approved: paid, delivered, active, verified, a rise in a number; the «approve» button beside a «reject» one.',
+  warning:
+    'Needs attention, nothing has failed yet: waiting for approval, low stock, near its deadline, unsaved changes.',
+  info: 'Neutral news or a step in progress: in transit, processing, new, a hint.',
+  destructive:
+    'An error, or an action that can’t be undone: failed, cancelled, out of stock, delete, reject.',
+  secondary: 'A quiet button or badge: no meaning of its own, draft, archived.',
+  muted: 'A quiet surface; `text-muted-foreground` is for secondary text.',
+}
+
+/** `oklch(L C H)` as `#rrggbb`; undefined for a value with alpha or a `var()`. */
+export function oklchToHex(value) {
+  const match = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/.exec(value ?? '')
+  if (!match) return undefined
+  const [lightness, chroma, hue] = match.slice(1).map(Number)
+  const a = chroma * Math.cos((hue * Math.PI) / 180)
+  const b = chroma * Math.sin((hue * Math.PI) / 180)
+  const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3
+  const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3
+  const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3
+  const channels = [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ].map((channel) => {
+    const linear = Math.min(1, Math.max(0, channel))
+    const srgb =
+      linear <= 0.0031308 ? 12.92 * linear : 1.055 * linear ** (1 / 2.4) - 0.055
+    return Math.round(srgb * 255)
+      .toString(16)
+      .padStart(2, '0')
+  })
+  return `#${channels.join('')}`
+}
+
 function themeTokens(root) {
   const css = read(join(root, 'packages/ui/src/styles/theme.css'))
   const block = (selector) => {
@@ -821,15 +867,22 @@ function themeTokens(root) {
     )
   }
   // The tokens with a Tailwind colour class (`--color-card: var(--card)` → `bg-card`).
+  const globals = read(join(root, 'packages/ui/src/styles/globals.css'))
   const classes = [
-    ...read(join(root, 'packages/ui/src/styles/globals.css')).matchAll(
-      /--color-([\w-]+):\s*var\(--\1\)/g,
-    ),
+    ...`${globals}\n${css}`.matchAll(/--color-([\w-]+):\s*var\(--\1\)/g),
   ].map((match) => match[1])
+  const light = { ...block(':root'), ...block(':root:not(.dark)') }
+  const dark = block('.dark')
   return {
     classes,
-    light: { ...block(':root'), ...block(':root:not(.dark)') },
-    dark: block('.dark'),
+    light,
+    dark,
+    colours: Object.entries(COLOUR_USES).map(([name, use]) => ({
+      name,
+      use,
+      light: oklchToHex(light[name]),
+      dark: oklchToHex(dark[name]),
+    })),
     source: css,
   }
 }

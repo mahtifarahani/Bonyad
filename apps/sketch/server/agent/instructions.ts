@@ -124,7 +124,9 @@ files/routes.tsx last.
 - Forms: useAppForm and field.<Component> (field.Input, field.Select, field.DatePicker…) from
   @bonyad/ravand/form; zod schemas; FormActions; mutations declare meta { successMessage,
   invalidates }. Dialogs: FormDialog / showConfirm / ConfirmButton from @bonyad/ravand/dialog.
-- Status is a Badge variant, labels and variants in constants.ts. There are no status colours.
+- Status is a soft Badge, <Badge variant="secondary" color="success"> (StatusCell: labels and
+  colors), with labels and colours in constants.ts. variant is the shape, color the meaning: success (done, approved), warning (needs attention), info (in progress), destructive
+  (failed, delete); never as decoration.
 - Latin codes (SKU, invoice number) in a table are LtrCell; elsewhere an inline <span dir="ltr">,
   never a block with dir="ltr" (it moves to the other side of its cell).
 - Persian numbers, money and Jalali dates: formatNumber, formatMoney, formatDate from

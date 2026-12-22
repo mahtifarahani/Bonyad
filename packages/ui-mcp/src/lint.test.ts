@@ -204,9 +204,9 @@ describe('lintUiSource', () => {
         [
           '<div className="bg-[#ff9800]" />',
           "<div style={{ color: 'rgba(0,0,0,.2)' }} />",
-          '<div className="text-emerald-600 bg-success" />',
+          '<div className="text-emerald-600 bg-danger" />',
           '<a href="#top">#123 order</a>',
-          '<div style={{ fill: \'hsl(var(--chart-1))\' }} className="bg-primary text-muted-foreground" />',
+          '<div style={{ fill: \'hsl(var(--chart-1))\' }} className="bg-primary text-success bg-warning/10 text-info-foreground" />',
         ].join('\n'),
       ),
     ).toEqual(['warn:theme:1', 'warn:theme:2', 'warn:theme:3', 'warn:theme:3'])
@@ -253,6 +253,34 @@ describe('lintUiSource', () => {
       ),
     ).toEqual([])
     expect(lintUiSource('src/a.tsx', "const a = '65 متری'")).toEqual([])
+  })
+
+  it('flags a CardTitle that turns grey from a muted wrapper', () => {
+    const ui = "import { Button } from '@bonyad/ui/button'\n"
+    expect(
+      checks(
+        `${ui}const a = (
+  <div className="flex gap-2 text-muted-foreground">
+    <div><IconBox /></div>
+    <CardTitle>سفارش‌ها</CardTitle>
+  </div>
+)`,
+      ),
+    ).toEqual(['warn:theme:5'])
+    // The icon alone is muted, a sibling is, or the title says its own colour.
+    expect(
+      checks(
+        `${ui}const a = (
+  <div>
+    <p className="text-muted-foreground">متن</p>
+    <CardTitle><IconBox className="text-muted-foreground" />سفارش‌ها</CardTitle>
+    <div className="text-muted-foreground">
+      <CardTitle className="text-card-foreground">کالاها</CardTitle>
+    </div>
+  </div>
+)`,
+      ),
+    ).toEqual([])
   })
 
   it('ignores non-code files', () => {

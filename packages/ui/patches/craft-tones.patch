@@ -1,0 +1,206 @@
+Why: shadcn's variant is shape and colour in one (`destructive` is a colour, `outline` a shape),
+so a green outline button or an amber badge needed its own classes. `color` is separate, like
+Material's: any variant with primary, secondary, success, warning, info or destructive, through
+the tone-* utilities of theme.css. Without `color` every variant looks as before, and shadcn's
+`destructive` variant stays. Runs after the craft-* patches it builds on.
+
+--- a/packages/ui/src/components/ui/button.tsx
++++ b/packages/ui/src/components/ui/button.tsx
+@@ -18,6 +18,14 @@
+           "border-destructive/15 bg-destructive/8 text-destructive hover:border-destructive/25 hover:bg-destructive/14 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:border-destructive/20 dark:bg-destructive/14 dark:hover:bg-destructive/22 dark:focus-visible:ring-destructive/40",
+         link: "text-primary underline-offset-4 hover:underline",
+       },
++      color: {
++        primary: "tone-primary",
++        secondary: "tone-secondary",
++        success: "tone-success",
++        warning: "tone-warning",
++        info: "tone-info",
++        destructive: "tone-destructive",
++      },
+       size: {
+         default:
+           "h-10 gap-2 px-4 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pe-3 has-data-[icon=inline-start]:ps-3",
+@@ -32,6 +40,38 @@
+         "icon-lg": "size-11",
+       },
+     },
++    compoundVariants: [
++      {
++        variant: "default",
++        color: ["secondary", "success", "warning", "info", "destructive"],
++        class:
++          "bg-tone text-tone-foreground shadow-none hover:bg-tone/90 aria-expanded:bg-tone/90 focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
++      },
++      {
++        variant: "secondary",
++        color: ["primary", "success", "warning", "info", "destructive"],
++        class:
++          "border-tone-text/15 bg-tone/8 text-tone-text hover:border-tone-text/25 hover:bg-tone/14 aria-expanded:bg-tone/14 aria-expanded:text-tone-text dark:border-tone-text/20 dark:bg-tone/14 dark:hover:bg-tone/22 focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
++      },
++      {
++        variant: "outline",
++        color: ["primary", "secondary", "success", "warning", "info", "destructive"],
++        class:
++          "border-tone-text/30 text-tone-text hover:border-tone-text/50 hover:bg-tone/8 aria-expanded:bg-tone/8 aria-expanded:text-tone-text dark:hover:bg-tone/14 focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
++      },
++      {
++        variant: "ghost",
++        color: ["primary", "secondary", "success", "warning", "info", "destructive"],
++        class:
++          "text-tone-text hover:bg-tone/8 hover:text-tone-text aria-expanded:bg-tone/8 aria-expanded:text-tone-text dark:hover:bg-tone/14 focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
++      },
++      {
++        variant: "link",
++        color: ["primary", "secondary", "success", "warning", "info", "destructive"],
++        class:
++          "text-tone-text",
++      },
++    ],
+     defaultVariants: {
+       variant: "default",
+       size: "default",
+@@ -48,6 +88,7 @@
+ function Button({
+   className,
+   variant = "default",
++  color,
+   size = "default",
+   render,
+   ...props
+@@ -61,6 +102,7 @@
+       className={(state) =>
+         buttonVariants({
+           variant,
++          color,
+           size,
+           className: typeof className === "function" ? className(state) : className,
+         })
+--- a/packages/ui/src/components/ui/badge.tsx
++++ b/packages/ui/src/components/ui/badge.tsx
+@@ -17,7 +17,47 @@
+           "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
+         link: "text-primary underline-offset-4 hover:underline",
+       },
++      color: {
++        primary: "tone-primary",
++        secondary: "tone-secondary",
++        success: "tone-success",
++        warning: "tone-warning",
++        info: "tone-info",
++        destructive: "tone-destructive",
++      },
+     },
++    compoundVariants: [
++      {
++        variant: "default",
++        color: ["secondary", "success", "warning", "info", "destructive"],
++        class:
++          "bg-tone text-tone-foreground focus-visible:ring-tone-text/20 [a]:hover:bg-tone/90",
++      },
++      {
++        variant: "secondary",
++        color: ["primary", "success", "warning", "info", "destructive"],
++        class:
++          "border-tone-text/15 bg-tone/8 text-tone-text focus-visible:ring-tone-text/20 dark:border-tone-text/20 dark:bg-tone/14 [a]:hover:bg-tone/14",
++      },
++      {
++        variant: "outline",
++        color: ["primary", "secondary", "success", "warning", "info", "destructive"],
++        class:
++          "border-tone-text/30 text-tone-text focus-visible:ring-tone-text/20 [a]:hover:bg-tone/8",
++      },
++      {
++        variant: "ghost",
++        color: ["primary", "secondary", "success", "warning", "info", "destructive"],
++        class:
++          "text-tone-text hover:bg-tone/8 hover:text-tone-text dark:hover:bg-tone/14",
++      },
++      {
++        variant: "link",
++        color: ["primary", "secondary", "success", "warning", "info", "destructive"],
++        class:
++          "text-tone-text",
++      },
++    ],
+     defaultVariants: {
+       variant: "default",
+     },
+@@ -27,6 +67,7 @@
+ function Badge({
+   className,
+   variant = "default",
++  color,
+   render,
+   ...props
+ }: useRender.ComponentProps<"span"> & VariantProps<typeof badgeVariants>) {
+@@ -34,7 +75,7 @@
+     defaultTagName: "span",
+     props: mergeProps<"span">(
+       {
+-        className: cn(badgeVariants({ variant }), className),
++        className: cn(badgeVariants({ variant, color }), className),
+       },
+       props
+     ),
+@@ -42,6 +83,7 @@
+     state: {
+       slot: "badge",
+       variant,
++      color,
+     },
+   })
+ }
+--- a/packages/ui/src/components/ui/alert.tsx
++++ b/packages/ui/src/components/ui/alert.tsx
+@@ -9,7 +9,23 @@
+         destructive:
+           "border-destructive/25 bg-destructive/6 text-destructive *:data-[slot=alert-description]:text-destructive *:[svg]:text-current",
+       },
++      color: {
++        primary: "tone-primary",
++        secondary: "tone-secondary",
++        success: "tone-success",
++        warning: "tone-warning",
++        info: "tone-info",
++        destructive: "tone-destructive",
++      },
+     },
++    compoundVariants: [
++      {
++        variant: "default",
++        color: ["primary", "secondary", "success", "warning", "info", "destructive"],
++        class:
++          "border-tone-text/25 bg-tone/6 text-tone-text *:data-[slot=alert-description]:text-tone-text",
++      },
++    ],
+     defaultVariants: {
+       variant: "default",
+     },
+@@ -19,13 +35,14 @@
+ function Alert({
+   className,
+   variant,
++  color,
+   ...props
+ }: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
+   return (
+     <div
+       data-slot="alert"
+       role="alert"
+-      className={cn(alertVariants({ variant }), className)}
++      className={cn(alertVariants({ variant, color }), className)}
+       {...props}
+     />
+   )
+--- a/packages/ui/src/components/ui/calendar.tsx
++++ b/packages/ui/src/components/ui/calendar.tsx
+@@ -217,6 +217,8 @@
+         className
+       )}
+       {...props}
++      // The HTML attribute (any string) is not Button's color.
++      color={undefined}
+     />
+   )
+ }

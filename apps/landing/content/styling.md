@@ -41,7 +41,7 @@ Bonyad uses a deliberate elevation ladder so surfaces separate cleanly in both l
 | `--card-foreground`      | `text-card-foreground`      | `oklch(0.175 0.01 260)`    | `oklch(0.97 0.003 260)`  | Text inside cards                            |
 | `--popover`              | `bg-popover`                | `oklch(1 0 0)`             | `oklch(0.2 0.008 260)`   | Dialogs, menus, popovers                     |
 | `--popover-foreground`   | `text-popover-foreground`   | `oklch(0.175 0.01 260)`    | `oklch(0.97 0.003 260)`  | Text inside overlays                         |
-| `--primary`              | `bg-primary`                | `oklch(0.545 0.22 258)`    | `oklch(0.66 0.18 256)`   | Electric blue brand accent                   |
+| `--primary`              | `bg-primary`                | `oklch(0.488 0.217 262)`   | `oklch(0.66 0.18 256)`   | Electric blue brand accent                   |
 | `--primary-foreground`   | `text-primary-foreground`   | `oklch(1 0 0)`             | `oklch(0.125 0.006 260)` | Text on primary surfaces                     |
 | `--secondary`            | `bg-secondary`              | `oklch(0.955 0.005 260)`   | `oklch(0.24 0.009 260)`  | Soft neutral surface (`variant="secondary"`) |
 | `--secondary-foreground` | `text-secondary-foreground` | `oklch(0.175 0.01 260)`    | `oklch(0.97 0.003 260)`  | Text on secondary surfaces                   |
@@ -50,6 +50,9 @@ Bonyad uses a deliberate elevation ladder so surfaces separate cleanly in both l
 | `--accent`               | `bg-accent`                 | `oklch(0.955 0.006 260)`   | `oklch(0.25 0.01 260)`   | Hover and active item backgrounds            |
 | `--accent-foreground`    | `text-accent-foreground`    | `oklch(0.175 0.01 260)`    | `oklch(0.97 0.003 260)`  | Text on accent fills                         |
 | `--destructive`          | `text-destructive`          | `oklch(0.535 0.205 25)`    | `oklch(0.72 0.17 22)`    | Errors and destructive actions (AA contrast) |
+| `--success`              | `text-success`              | `oklch(0.5 0.125 155)`     | `oklch(0.74 0.16 155)`   | Done, approved                               |
+| `--warning`              | `text-warning`              | `oklch(0.51 0.115 65)`     | `oklch(0.8 0.15 78)`     | Needs attention                              |
+| `--info`                 | `text-info`                 | `oklch(0.5 0.095 225)`     | `oklch(0.75 0.12 225)`   | In progress, neutral news                    |
 | `--border`               | `border-border`             | `oklch(0.905 0.004 260)`   | `oklch(1 0 0 / 8%)`      | Hairline dividers and card rings             |
 | `--input`                | `border-input`              | `oklch(0.88 0.006 260)`    | `oklch(1 0 0 / 12%)`     | Input borders                                |
 | `--ring`                 | `ring-ring`                 | `var(--primary)`           | `var(--primary)`         | Focus rings                                  |
@@ -64,22 +67,22 @@ In addition to standard shadcn tokens, `theme.css` defines control and interacti
 - `--control-track` — Unchecked track background for switches and sliders
 - `--overlay-scrim` — Modal/drawer backdrop scrim (`oklch(0.2 0.015 260 / 24%)` light, `oklch(0 0 0 / 55%)` dark)
 
-### No status color tokens
+### Status colors
 
-Bonyad intentionally does **not** define `--success`, `--warning`, or `--info` tokens. Adding ad-hoc green/amber/cyan badges quickly degrades contrast and visual hierarchy across themes. Instead, map domain states to [`Badge`](/docs/ui/badge) variants:
+`--success` (done, approved), `--warning` (needs attention), `--info` (in progress) and `--destructive` (error, delete) carry a meaning, never decoration. Each passes AA contrast in both themes. [`Button`](/docs/ui/button), [`Badge`](/docs/ui/badge) and [`Alert`](/docs/ui/alert) take them as `color`, separate from the shape in `variant` (`default` solid, `secondary` soft, `outline`, `ghost`, `link`), so the two combine. Map domain states to a `color`:
 
 ```tsx
 import { Badge } from '@bonyad/ui/badge'
 
 type OrderStatus = 'pending' | 'paid' | 'shipped' | 'cancelled'
 
-const STATUS_VARIANTS: Record<
+const STATUS_COLORS: Record<
   OrderStatus,
-  'outline' | 'secondary' | 'default' | 'destructive'
+  'warning' | 'success' | 'info' | 'destructive'
 > = {
-  pending: 'outline',
-  paid: 'secondary',
-  shipped: 'default',
+  pending: 'warning',
+  paid: 'success',
+  shipped: 'info',
   cancelled: 'destructive',
 }
 
@@ -90,7 +93,11 @@ export function OrderStatusBadge({
   status: OrderStatus
   label: string
 }) {
-  return <Badge variant={STATUS_VARIANTS[status]}>{label}</Badge>
+  return (
+    <Badge variant="secondary" color={STATUS_COLORS[status]}>
+      {label}
+    </Badge>
+  )
 }
 ```
 
@@ -112,14 +119,20 @@ Notice that `theme.css` puts light-mode color tokens inside `:root:not(.dark)` r
   --primary: oklch(0.52 0.19 155);
   --primary-hover: oklch(0.47 0.185 155);
   --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.94 0.03 155);
+  --secondary-foreground: oklch(0.3 0.06 155);
 }
 
 .dark {
   --primary: oklch(0.7 0.16 155);
   --primary-hover: oklch(0.75 0.15 155);
   --primary-foreground: oklch(0.14 0.01 155);
+  --secondary: oklch(0.3 0.03 155);
+  --secondary-foreground: oklch(0.95 0.02 155);
 }
 ```
+
+`--success`, `--warning`, `--info` and `--destructive` are overridden the same way.
 
 When re-branding, keep values in `oklch(...)` and verify WCAG AA contrast (at least `4.5:1` for text on `--primary` and for `--primary` links on `--background` and `--card`). See [Accessibility](/docs/accessibility) for the exact contrast targets.
 

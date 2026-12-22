@@ -74,27 +74,27 @@ function BadgeWithIconRight() {
       <div className="flex flex-wrap gap-2 style-sera:gap-6">
         <Badge>
           Default
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Badge>
         <Badge variant="secondary">
           Secondary
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Badge>
         <Badge variant="destructive">
           Destructive
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Badge>
         <Badge variant="outline">
           Outline
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Badge>
         <Badge variant="ghost">
           Ghost
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Badge>
         <Badge variant="link">
           Link
-          <IconArrowRight data-icon="inline-end" />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Badge>
       </div>
     </Example>

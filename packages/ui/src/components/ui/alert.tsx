@@ -9,7 +9,23 @@ const alertVariants = tv({
         destructive:
           "border-destructive/25 bg-destructive/6 text-destructive *:data-[slot=alert-description]:text-destructive *:[svg]:text-current",
       },
+      color: {
+        primary: "tone-primary",
+        secondary: "tone-secondary",
+        success: "tone-success",
+        warning: "tone-warning",
+        info: "tone-info",
+        destructive: "tone-destructive",
+      },
     },
+    compoundVariants: [
+      {
+        variant: "default",
+        color: ["primary", "secondary", "success", "warning", "info", "destructive"],
+        class:
+          "border-tone-text/25 bg-tone/6 text-tone-text *:data-[slot=alert-description]:text-tone-text",
+      },
+    ],
     defaultVariants: {
       variant: "default",
     },
@@ -19,13 +35,14 @@ const alertVariants = tv({
 function Alert({
   className,
   variant,
+  color,
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
   return (
     <div
       data-slot="alert"
       role="alert"
-      className={cn(alertVariants({ variant }), className)}
+      className={cn(alertVariants({ variant, color }), className)}
       {...props}
     />
   )

@@ -22,7 +22,7 @@
 | Class names         | **tailwind-variants only**: `tv` and its `cn`. No cva, no `cn` package, no `lib/utils`. One codemod applies this on top of the CLI output (§3.3).                        |
 | Font                | **YekanBakh**, shipped inside `@bonyad/ui`.                                                                                                                              |
 | Icons               | **Tabler** (`@tabler/icons-react`, through shadcn's `iconLibrary: "tabler"`).                                                                                            |
-| Status colours      | **No** success, warning or info tokens. Status chips use Badge's own variants.                                                                                           |
+| Status colours      | `success`, `warning` and `info` tokens next to `destructive`, as a `color` prop apart from `variant` (since 2026-12-22; before that there were none).                    |
 | Docs                | A deployed hub site with a wiki, a deployed Storybook, guideline docs in the repo, and docs shipped inside each package (README, AGENTS, llms, templates) plus the MCP.  |
 | TanStack vs shadcn  | **TanStack's API, shadcn's names and markup.** Hooks and options are TanStack's. Components, file names and the markup inside them are shadcn's.                         |
 | Kept from Ravand v2 | Thin `routes/` + `modules/<Feature>/`, a filter bar above the table, layouts and dialogs, no auth store, no HTTP client, one subpath per module.                         |
@@ -254,8 +254,9 @@ text on dark cards reaches 4.5:1. The two contrast fixes sit under `:root:not(.d
 
 - **Yellow stays contained.** In base-vega, only `Button variant="secondary"` and
   `Badge variant="secondary"` use `secondary`, so a yellow secondary changes nothing else.
-- **Status chips:** Badge variants only (`default`, `secondary`, `destructive`, `outline`). There
-  are no status tokens. If an app needs a coloured dot, it uses Tailwind's palette in app code.
+- **Status colours:** `success`, `warning`, `info` and `destructive`, by meaning only. `Button`,
+  `Badge` and `Alert` take them as `color`, apart from shadcn's `variant` (the shape), through the
+  `tone-*` utilities of `theme.css`. An icon or a dot uses the token (`text-success`).
 - **Font:** YekanBakh ships as one variable woff2 (weights 100–900, `font-display: swap`). Persian
   digits come from formatting (`lib/persian`), not from a separate font. `:lang(fa)` and
   `:lang(en)` point `--ui-font-sans` (which `--font-sans` inlines) at `--ui-font-fa` or
@@ -580,7 +581,7 @@ export const orderColumns = col.columns([
     cell: ({ cell }) => (
       <cell.StatusCell
         labels={ORDER_STATUS_LABELS}
-        variants={ORDER_STATUS_VARIANTS}
+        colors={ORDER_STATUS_COLORS}
       />
     ),
   }),
@@ -1175,5 +1176,5 @@ ui's raw components before the additions exist.
 
 ## 11. Open questions
 
-None. The decisions are finalized: the font is YekanBakh, the icons are Tabler, there are no status
-tokens, and packages publish publicly under `@bonyad` on npm.
+None. The decisions are finalized: the font is YekanBakh, the icons are Tabler, status colours
+are `success`, `warning`, `info` and `destructive` (a `color` prop), and packages publish publicly under `@bonyad` on npm.

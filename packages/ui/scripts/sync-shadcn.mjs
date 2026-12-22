@@ -13,7 +13,8 @@
 // tailwind-variants (`tv`, `cn`). The components' English text then reads
 // direction-aware strings (src/lib/ui-strings.tsx, keys from
 // i18n/components.fa.json); the Storybook examples become Persian
-// (i18n/components.fa.json + i18n/examples.fa.json). Patches in packages/ui/patches/*.patch are applied last.
+// (i18n/components.fa.json + i18n/examples.fa.json) and their arrows mirror in
+// RTL. Patches in packages/ui/patches/*.patch are applied last.
 import { execFileSync } from 'node:child_process'
 import {
   cpSync,
@@ -273,6 +274,13 @@ outputs.set(
   join(pkgDir, 'src', 'styles', 'globals.css'),
   globalsCss.replace(interImport, ''),
 )
+// The examples are shown right to left, where "forward" is left: an arrow beside a
+// text (`data-icon`) mirrors, as the components' own arrows do.
+const mirrorArrows = (source) =>
+  source.replace(
+    /<(IconArrow(?:Right|Left)) (data-icon="inline-(?:start|end)") \/>/g,
+    '<$1 $2 className="rtl:rotate-180" />',
+  )
 // Examples (and their shared `example.tsx` wrapper) land outside components/ui.
 for (const entry of readdirSync(join(tmp, 'src', 'components'), {
   withFileTypes: true,
@@ -282,9 +290,11 @@ for (const entry of readdirSync(join(tmp, 'src', 'components'), {
       join(examplesDir, entry.name),
       toPersian(
         toUiImports(
-          toTailwindVariants(
-            readFileSync(join(tmp, 'src', 'components', entry.name), 'utf8'),
-            entry.name,
+          mirrorArrows(
+            toTailwindVariants(
+              readFileSync(join(tmp, 'src', 'components', entry.name), 'utf8'),
+              entry.name,
+            ),
           ),
         ),
         { ...componentStrings, ...exampleStrings },

@@ -12,8 +12,15 @@
   - the radius;
   - two light-mode contrast fixes, `--muted-foreground` and `--destructive`, which make them
     pass WCAG AA.
-- There are no status tokens (success, warning, info). Use Badge's variants: `default`,
-  `secondary`, `destructive`, `outline`.
+- `--success` (green: done, approved), `--warning` (amber: needs attention), `--info` (cyan: in
+  progress, neutral news) and `--destructive` (red: error, delete) carry a meaning, never
+  decoration. Never show a status by colour alone. What each is
+  for lives in `COLOUR_USES` (`tooling/knowledge/ui.mjs`), which the MCP serves with the hex.
+- **Shape and colour are apart.** `variant` is shadcn's and means the shape; `color` (`primary`,
+  `secondary`, `success`, `warning`, `info`, `destructive`) is Bonyad's, on `Button`, `Badge` and
+  `Alert` (`patches/craft-tones.patch`). A colour is a `tone-*` utility of `theme.css` that sets
+  `--tone`, `--tone-foreground` and `--tone-text`; variants read only those, so a new colour or a
+  re-brand is a token change, never a component change.
 - Dark mode is the `.dark` class. Light-only fixes go under `:root:not(.dark)`, because
   `:root` and `.dark` have the same specificity.
 
@@ -27,7 +34,8 @@
   - use logical utilities: `ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `border-s`,
     `rounded-e-*`, `text-start`;
   - a directional icon either comes from a component that already flips it (shadcn uses
-    `rtl:rotate-180`), or is picked for its meaning: "next" points to the inline end;
+    `rtl:rotate-180`), or is picked for its meaning: "next" points to the inline end, so
+    `IconArrowRight` needs `className="rtl:rotate-180"`;
   - left-to-right text (codes, phone numbers, emails) goes in `dir="ltr"` (Ravand's `LtrCell`).
 - **Numbers and dates on screen** are Persian: `formatNumber`, `formatMoney` and `formatDate`
   from `@bonyad/ui/lib/persian`. Values stay machine-friendly.
@@ -54,8 +62,11 @@
 - **Line height:** use the utility's own or `leading-*`. `leading-none` and `leading-[…]` are the
   same in both languages, so they cut Persian descenders in text that wraps or truncates.
 - **`tabular-nums`** is for numbers that line up in a column or change in place (`MoneyCell`,
-  `NumberCell`, a slider's value). YekanBakh's tabular digits are wide: leave it off a headline
-  number, a badge and a number in a sentence.
+  `NumberCell`, a slider's value). It works on Latin digits only: YekanBakh's tabular digits are up
+  to twice as wide as its normal ones and tear a number apart, so `theme.css` turns it off in
+  `:lang(fa)`.
+- **Font smoothing:** `surfaces.css` sets `antialiased` in dark mode and in English only. On macOS it
+  makes dark YekanBakh on a light page thin and grey, so an app must not add it to `html` or `body`.
 - **Percent** goes through `formatNumber(rate, { style: 'percent' })`, which writes `٪` in Persian.
 - **Vertical centring** is in YekanBakh's `@font-face` (`ascent-override`), not in components.
   Never nudge Persian text with padding. An app's own font needs its own overrides if it sits high.

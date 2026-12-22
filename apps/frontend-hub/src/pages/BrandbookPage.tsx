@@ -32,6 +32,21 @@ const brandColors = [
     name: 'Soft surface',
     use: 'HeroUI-style neutral pill surface for secondary actions, chips and subtle controls.',
   },
+  {
+    token: 'success',
+    name: 'Success',
+    use: 'Done or approved: paid, delivered, active.',
+  },
+  {
+    token: 'warning',
+    name: 'Warning',
+    use: 'Needs attention, nothing has failed yet: waiting, low stock.',
+  },
+  {
+    token: 'info',
+    name: 'Info',
+    use: 'Neutral news or a step in progress: in transit, processing.',
+  },
 ] as const
 
 const surfaceTokens = [
@@ -133,7 +148,7 @@ export function BrandbookPage() {
 
       <section aria-labelledby="colors" className="flex flex-col gap-4">
         <h2 id="colors" className="text-xl font-semibold">
-          Brand &amp; interactive colours
+          Brand, interactive &amp; status colours
         </h2>
         {brandColors.map((color) => (
           <div key={color.token} className="flex flex-col gap-3">
@@ -187,8 +202,9 @@ export function BrandbookPage() {
           </div>
         </div>
         <p className="text-sm text-muted-foreground">
-          No status tokens (success, warning, info): status chips use
-          Badge&apos;s variants.
+          Success, warning, info and destructive carry a meaning, never
+          decoration. Button, Badge and Alert take them as <code>color</code>,
+          apart from the shape in <code>variant</code>.
         </p>
       </section>
 

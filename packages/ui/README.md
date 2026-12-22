@@ -43,7 +43,7 @@ Every structural decision in `@bonyad/ui` is designed for long-term maintainabil
    Logical Tailwind utilities (`ms-`, `ps-`, `start-`, `end-`), Base UI's `DirectionProvider`, language-aware font stacks (`--ui-font-fa` and `--ui-font-en`), and automatic UI string localization (Persian in RTL, English in LTR) work out of the box.
 
 5. **Minimal, predictable styling (`tailwind-variants` + one theme file).**
-   `cva`, `clsx`, and `@/lib/utils` are replaced with `tv` and `cn` from [`tailwind-variants`](https://www.tailwind-variants.org). Brand customization lives in CSS variables with WCAG AA light-mode contrast fixes and zero non-standard status tokens.
+   `cva`, `clsx`, and `@/lib/utils` are replaced with `tv` and `cn` from [`tailwind-variants`](https://www.tailwind-variants.org). Brand customization lives in CSS variables with WCAG AA light-mode contrast fixes and four status colours (`success`, `warning`, `info`, `destructive`).
 
 6. **AI-native out of the box.**
    The package ships `llms.txt`, `llms-full.txt`, per-component `docs/*.md`, `AGENTS.md`, and Agent Skills — and pairs with [`@bonyad/ui-mcp`](https://www.npmjs.com/package/@bonyad/ui-mcp) for live English/Persian component search and automated setup checks.
@@ -182,7 +182,8 @@ Use the same formatting and parsing primitives in your application code:
 - **`--primary`**: electric blue (HeroUI-inspired), tuned for light and dark mode.
 - **`--secondary`**: soft neutral surface used by `Button` and `Badge`.
 - **WCAG AA contrast**: light-mode `--muted-foreground` and `--destructive` are adjusted to pass AA contrast.
-- **No status color sprawl**: express status with `Badge` variants (`default`, `secondary`, `destructive`, `outline`).
+- **Status colours by meaning**: `success` (done, approved), `warning` (needs attention), `info` (in progress) and `destructive` (error, delete), as classes (`text-success`) and as `color` on `Button`, `Badge` and `Alert`.
+- **Shape and colour apart**: `variant` is the shape and `color` the colour, so they combine: `<Button variant="outline" color="success">`, `<Badge variant="secondary" color="warning">`. Both read the tokens, so overriding `--success` changes it everywhere.
 
 ### Re-branding or changing fonts
 
@@ -200,9 +201,11 @@ Override tokens right after importing `@bonyad/ui/styles.css`. Each language has
 
 :root:not(.dark) {
   --primary: oklch(0.5 0.15 160);
+  --secondary: oklch(0.94 0.03 160);
 }
 .dark {
   --primary: oklch(0.7 0.17 160);
+  --secondary: oklch(0.3 0.03 160);
 }
 :root {
   --ui-font-fa: 'Vazirmatn', ui-sans-serif, system-ui, sans-serif;

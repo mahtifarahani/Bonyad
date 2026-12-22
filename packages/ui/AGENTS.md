@@ -15,8 +15,10 @@
 - Base UI, not Radix: there is no `asChild`. Compose with the `render` prop
   (`<DialogTrigger render={<Button variant="outline" />}>`, `<Button render={<Link to="/orders" />}>`),
   plus `nativeButton={false}` when `render` swaps a button for a non-button element (link, `a`, `span`).
-- Colours: `primary` (electric blue) and `secondary` (a soft neutral surface) only. No
-  success/warning tokens: Badge variants `default` | `secondary` | `destructive` | `outline`. No hex
+- Colours: `primary` (electric blue) and `secondary` (a soft neutral surface); by
+  meaning, `success` (done, approved), `warning` (needs attention), `info` (in progress) and
+  `destructive` (error, delete), as `color` on `Button`, `Badge` and `Alert`, apart from the shape in `variant`:
+  `<Badge variant="secondary" color="success">`. Hex values: `dist/docs/theme.md`. No hex
   values or arbitrary colours.
 - Persian & mobile additions: `DatePicker`/`DateRangePicker` (Jalali in RTL, Gregorian in LTR, ISO values), `NumberInput`/`NumberStepper`/`MoneyInput`,
   `PasswordInput`, `FileDropzone`, `BottomNavigation` (`@bonyad/ui/bottom-navigation`, mobile bar with

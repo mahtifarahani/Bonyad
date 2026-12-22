@@ -18,6 +18,14 @@ const buttonVariants = tv({
           "border-destructive/15 bg-destructive/8 text-destructive hover:border-destructive/25 hover:bg-destructive/14 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:border-destructive/20 dark:bg-destructive/14 dark:hover:bg-destructive/22 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
       },
+      color: {
+        primary: "tone-primary",
+        secondary: "tone-secondary",
+        success: "tone-success",
+        warning: "tone-warning",
+        info: "tone-info",
+        destructive: "tone-destructive",
+      },
       size: {
         default:
           "h-10 gap-2 px-4 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pe-3 has-data-[icon=inline-start]:ps-3",
@@ -32,6 +40,38 @@ const buttonVariants = tv({
         "icon-lg": "size-11",
       },
     },
+    compoundVariants: [
+      {
+        variant: "default",
+        color: ["secondary", "success", "warning", "info", "destructive"],
+        class:
+          "bg-tone text-tone-foreground shadow-none hover:bg-tone/90 aria-expanded:bg-tone/90 focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
+      },
+      {
+        variant: "secondary",
+        color: ["primary", "success", "warning", "info", "destructive"],
+        class:
+          "border-tone-text/15 bg-tone/8 text-tone-text hover:border-tone-text/25 hover:bg-tone/14 aria-expanded:bg-tone/14 aria-expanded:text-tone-text dark:border-tone-text/20 dark:bg-tone/14 dark:hover:bg-tone/22 focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
+      },
+      {
+        variant: "outline",
+        color: ["primary", "secondary", "success", "warning", "info", "destructive"],
+        class:
+          "border-tone-text/30 text-tone-text hover:border-tone-text/50 hover:bg-tone/8 aria-expanded:bg-tone/8 aria-expanded:text-tone-text dark:hover:bg-tone/14 focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
+      },
+      {
+        variant: "ghost",
+        color: ["primary", "secondary", "success", "warning", "info", "destructive"],
+        class:
+          "text-tone-text hover:bg-tone/8 hover:text-tone-text aria-expanded:bg-tone/8 aria-expanded:text-tone-text dark:hover:bg-tone/14 focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
+      },
+      {
+        variant: "link",
+        color: ["primary", "secondary", "success", "warning", "info", "destructive"],
+        class:
+          "text-tone-text",
+      },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",
@@ -48,6 +88,7 @@ function isLink(render: ButtonPrimitive.Props["render"]) {
 function Button({
   className,
   variant = "default",
+  color,
   size = "default",
   render,
   ...props
@@ -61,6 +102,7 @@ function Button({
       className={(state) =>
         buttonVariants({
           variant,
+          color,
           size,
           className: typeof className === "function" ? className(state) : className,
         })

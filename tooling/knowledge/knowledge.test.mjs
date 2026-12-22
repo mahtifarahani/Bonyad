@@ -23,6 +23,7 @@ import {
   buildUiManifest,
   cleanShadcnExample,
   parseShadcnExample,
+  oklchToHex,
 } from './ui.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -210,8 +211,8 @@ test('recipes stay lean, never serve demo vite.config, and render dependencies',
   ])
     assert.ok(mockPaths.includes(required), `mock-api misses ${required}`)
   assert.ok(
-    mockApi.points.some((p) => p.includes('pnpm exec msw init public')),
-    'mock-api should mention pnpm exec msw init public',
+    mockApi.points.some((p) => p.includes('pnpm exec msw init public --save')),
+    'mock-api should mention pnpm exec msw init public --save',
   )
 })
 
@@ -513,6 +514,22 @@ test('direction, theme, progress and date-picker answer what builders asked', ()
   assert.match(docs['direction.md'], /<DirectionProvider direction="rtl">/)
   assert.match(docs['theme.md'], /class `dark` on `<html>`/)
   assert.match(docs['theme.md'], /:root:not\(\.dark\) \{/)
+  // What each colour is for, with its hex: an agent can't see a name or an oklch() value.
+  assert.equal(oklchToHex('oklch(1 0 0)'), '#ffffff')
+  assert.equal(oklchToHex('oklch(1 0 0 / 8%)'), undefined)
+  for (const { name, use, light, dark } of ui.theme.colours) {
+    assert.match(`${light} ${dark}`, /^#[0-9a-f]{6} #[0-9a-f]{6}$/, name)
+    assert.ok(
+      docs['theme.md'].includes(
+        `| \`${name}\` | ${use} | \`${light}\` | \`${dark}\` |`,
+      ),
+      name,
+    )
+  }
+  for (const name of ['success', 'warning', 'info']) {
+    assert.ok(ui.theme.classes.includes(name), name)
+    assert.ok(ui.theme.classes.includes(`${name}-foreground`), name)
+  }
   for (const token of Object.keys(ui.theme.light))
     assert.ok(docs['theme-tokens.md'].includes(`\`--${token}\``), token)
   assert.match(uiComponent('progress').compactExample, /<ProgressLabel>/)

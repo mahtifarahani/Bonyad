@@ -5,7 +5,10 @@
  * utilities in @layer utilities always win.
  */
 @layer base {
-  html {
+  /* On macOS this thins every stem. Light text on a dark page glows and Inter is heavy enough, but
+     dark YekanBakh on a light page turns thin and grey: there it keeps the system's smoothing. */
+  html.dark,
+  html:lang(en) {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -15,6 +18,12 @@
   /* Firm typography on solid primary buttons so white Persian text stays crisp. */
   :where([data-slot='button'].bg-primary) {
     font-weight: 600;
+  }
+
+  /* A disabled button that keeps the focus (`focusableWhenDisabled`, e.g. while saving) has no
+     `disabled` attribute, so Button's own `disabled:opacity-50` misses it. */
+  :where([data-slot='button'][data-disabled]) {
+    opacity: 0.5;
   }
 
   /* Elevated modal dialogs and alert dialogs. */
