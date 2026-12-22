@@ -30,7 +30,8 @@ type DatePickerProps = Omit<
   /**
    * Extra props for the calendar. `disabled` takes one react-day-picker matcher or an array of
    * them: `{ before: new Date() }` (no past days), `{ after: date }`, `{ dayOfWeek: [5] }`
-   * (0 is Sunday, 5 Friday, 6 Saturday), a `Date`, or `(date) => boolean`.
+   * (0 is Sunday, 5 Friday, 6 Saturday), a `Date`, or `(date) => boolean`. For a birth date use
+   * `captionLayout: 'dropdown'` with `startMonth` and `endMonth` (see the example).
    */
   calendarProps?: Omit<
     React.ComponentProps<typeof PickerCalendar>,
@@ -58,6 +59,20 @@ type DatePickerProps = Omit<
  *   value={date}
  *   onValueChange={setDate}
  *   calendarProps={{ disabled: [{ before: new Date() }, { dayOfWeek: [5] }] }}
+ * />
+ *
+ * @example
+ * // A birth date, or any date far away: month and year dropdowns. They need `startMonth` and `endMonth`
+ * <DatePicker
+ *   aria-label="تاریخ تولد"
+ *   value={birthDate}
+ *   onValueChange={setBirthDate}
+ *   calendarProps={{
+ *     captionLayout: 'dropdown',
+ *     startMonth: new Date(1930, 0),
+ *     endMonth: new Date(),
+ *     disabled: { after: new Date() },
+ *   }}
  * />
  */
 function DatePicker({

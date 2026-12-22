@@ -74,6 +74,40 @@ describe('DatePicker', () => {
     expect(disabled(/ ۱۴-ام آذر/)).toBe(false)
   })
 
+  it('reaches a birth date through Jalali month and year dropdowns', async () => {
+    const onValueChange = vi.fn<(value: string | null) => void>()
+    render(
+      <DatePicker
+        aria-label="تاریخ تولد"
+        onValueChange={onValueChange}
+        calendarProps={{
+          today: new Date(2026, 11, 1),
+          captionLayout: 'dropdown',
+          startMonth: new Date(1930, 0),
+          endMonth: new Date(2026, 11, 1),
+        }}
+      />,
+    )
+    await userEvent.click(screen.getByRole('button', { name: /تاریخ تولد/ }))
+    const year = await screen.findByRole('combobox', { name: /سال/ })
+    const labels = within(year)
+      .getAllByRole('option')
+      .map((option) => option.textContent)
+    expect([labels[0], labels.at(-1)]).toEqual(['۱۳۰۸', '۱۴۰۵'])
+    const month = screen.getByRole('combobox', { name: /ماه/ })
+    // Dey 1405 is after `endMonth`.
+    expect(
+      within(month).getByRole<HTMLOptionElement>('option', { name: 'دی' })
+        .disabled,
+    ).toBe(true)
+    await userEvent.selectOptions(year, '۱۳۷۰')
+    await userEvent.selectOptions(month, 'مرداد')
+    await userEvent.click(
+      screen.getByRole('button', { name: /۱۲-ام مرداد ۱۳۷۰/ }),
+    )
+    expect(onValueChange).toHaveBeenLastCalledWith('1991-08-03')
+  })
+
   it('shows the placeholder when empty', () => {
     render(<DatePicker aria-label="تاریخ" />)
     expect(screen.getByRole('button', { name: 'تاریخ' }).textContent).toContain(

@@ -311,10 +311,11 @@ describe('@bonyad/ui-mcp', () => {
 
     const alone = await call('ui_get_component', { name: 'date-picker' })
     expect(alone.text).toContain('{ dayOfWeek: [5] }] }}')
+    expect(alone.text).toContain("captionLayout: 'dropdown',\n")
     const batch = await call('ui_get_component', {
       names: ['date-picker', 'button'],
     })
-    expect(batch.text).toContain('1 more: `ui_get_component(')
+    expect(batch.text).toContain('2 more: `ui_get_component(')
   })
 
   it('shows lines, stacked bars, the tooltip context and axis format for chart', async () => {

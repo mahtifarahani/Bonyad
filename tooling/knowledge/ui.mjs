@@ -105,7 +105,11 @@ const SYNONYMS = {
     'date field',
     'pick a date',
     'jalali date',
+    'birth date',
+    'birthday',
+    'date of birth',
     'تاریخ',
+    'تاریخ تولد',
   ],
   'date-range-picker': ['date range', 'period', 'from to', 'بازه'],
   'number-input': [

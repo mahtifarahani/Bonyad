@@ -100,6 +100,44 @@ function ControlledDateRangePicker() {
 
 export const Range: Story = { render: () => <ControlledDateRangePicker /> }
 
+function BirthDatePicker({ id, label }: { id: string; label: string }) {
+  const [value, setValue] = useState<string | null>(null)
+  return (
+    <Field>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <DatePicker
+        id={id}
+        value={value}
+        onValueChange={setValue}
+        calendarProps={{
+          today: STORY_TODAY,
+          captionLayout: 'dropdown',
+          startMonth: new Date(1930, 0),
+          endMonth: STORY_TODAY,
+          disabled: { after: STORY_TODAY },
+        }}
+      />
+      <FieldDescription dir="ltr">value: {String(value)}</FieldDescription>
+    </Field>
+  )
+}
+
+/** A date far away: the month and the year are dropdowns. */
+export const BirthDate: Story = {
+  render: () => <BirthDatePicker id="birth-date" label="تاریخ تولد" />,
+}
+
+/** The same in an English app: Gregorian months and years. */
+export const BirthDateLeftToRight: Story = {
+  render: () => (
+    <DirectionProvider direction="ltr">
+      <div dir="ltr" lang="en">
+        <BirthDatePicker id="birth-date-ltr" label="Birth date" />
+      </div>
+    </DirectionProvider>
+  ),
+}
+
 /** `DirectionProvider direction="ltr"`: Gregorian dates, Latin digits, English texts; ISO values. */
 export const LeftToRight: Story = {
   render: (args) => (

@@ -46,6 +46,9 @@ describe('ui_find_component search', () => {
   it.each([
     ['pick a delivery date', 'date-picker'],
     ['تاریخ تحویل', 'date-picker'],
+    ['birth date', 'date-picker'],
+    ['date of birth', 'date-picker'],
+    ['تاریخ تولد', 'date-picker'],
     ['date range filter from to', 'date-range-picker'],
     ['price in toman', 'money-input'],
     ['مبلغ سفارش', 'money-input'],
