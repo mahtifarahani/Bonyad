@@ -3,7 +3,7 @@ name: ui-components
 description: >-
   Choose and use @bonyad/ui components: shadcn/ui composition with Bonyad import paths, variants
   through tailwind-variants, Tabler icons, Field for labelled inputs, and the Persian additions
-  (DatePicker, DateRangePicker, NumberInput, MoneyInput, PasswordInput, FileDropzone, JalaliCalendar).
+  (DatePicker, DateRangePicker, NumberInput, NumberStepper, MoneyInput, PasswordInput, FileDropzone, JalaliCalendar).
   Use when building any screen with @bonyad/ui.
 metadata:
   type: core
@@ -75,6 +75,7 @@ In a Ravand form, use `field.Input` etc. from `@bonyad/ravand/form` instead (the
 | a date range                    | `DateRangePicker` from `@bonyad/ui/date-range-picker`     | `{ from, to? }` or `null`    |
 | a calendar on the page          | `JalaliCalendar` from `@bonyad/ui/jalali-calendar`        | `Date` (DayPicker)           |
 | a number (Persian digits)       | `NumberInput` from `@bonyad/ui/number-input`              | `number` or `null`           |
+| a quantity (`-` / value / `+`)  | `NumberStepper` from `@bonyad/ui/number-stepper`          | `number` or `null`           |
 | an amount of money              | `MoneyInput` from `@bonyad/ui/money-input` (unit «تومان») | `number` or `null`           |
 | a password                      | `PasswordInput` from `@bonyad/ui/password-input`          | `string`                     |
 | files                           | `FileDropzone` from `@bonyad/ui/file-dropzone`            | `File[]`                     |

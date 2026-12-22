@@ -4,7 +4,9 @@ card uses shadow-xs, which made a card no more raised than an input. Its edge is
 the theme's hairline border (ring-border) instead of a foreground/10 ring that
 reads grey on the light canvas; the title is semibold, the description 13px and
 relaxed, and a footer with border-t gets a muted band that reaches the card's
-bottom edge. Remove if the theme maps these itself.
+bottom edge by dropping the card's bottom padding (rather than a negative margin,
+which clips inside `<Card className="p-0 overflow-hidden">`). Remove if the theme
+maps these itself.
 
 --- a/packages/ui/src/components/ui/card.tsx
 +++ b/packages/ui/src/components/ui/card.tsx
@@ -13,7 +15,7 @@ bottom edge. Remove if the theme maps these itself.
        data-size={size}
        className={cn(
 -        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground shadow-xs ring-1 ring-foreground/10 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
-+        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground shadow-sm ring-1 ring-border [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
++        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground shadow-sm ring-1 ring-border [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 has-[>[data-slot=card-footer].border-t]:pb-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
          className
        )}
        {...props}
@@ -40,7 +42,7 @@ bottom edge. Remove if the theme maps these itself.
        data-slot="card-footer"
        className={cn(
 -        "flex items-center rounded-b-xl px-(--card-spacing) [.border-t]:pt-(--card-spacing)",
-+        "flex items-center rounded-b-xl px-(--card-spacing) [.border-t]:-mb-(--card-spacing) [.border-t]:bg-muted/50 [.border-t]:py-4",
++        "flex items-center rounded-b-xl px-(--card-spacing) [.border-t]:bg-muted/50 [.border-t]:py-4",
          className
        )}
        {...props}

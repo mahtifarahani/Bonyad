@@ -9,8 +9,41 @@ import { useDirection } from "@/components/ui/direction"
 import { IconX } from "@tabler/icons-react"
 import { UiStringsContext } from "@/lib/ui-strings"
 
-function Sheet({ ...props }: SheetPrimitive.Root.Props) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />
+function isToastDismiss(eventDetails: { reason: string; event?: Event }) {
+  const target =
+    eventDetails.reason === "outside-press"
+      ? eventDetails.event?.target
+      : eventDetails.reason === "focus-out" &&
+          eventDetails.event instanceof FocusEvent
+        ? eventDetails.event.relatedTarget
+        : null
+  const el =
+    target instanceof Element
+      ? target
+      : target instanceof Node
+        ? target.parentElement
+        : null
+  return el?.closest("[data-sonner-toaster]") != null
+}
+
+function Sheet({ onOpenChange, ...props }: SheetPrimitive.Root.Props) {
+  const handleOpenChange: SheetPrimitive.Root.Props["onOpenChange"] = (
+    open,
+    eventDetails
+  ) => {
+    if (!open && isToastDismiss(eventDetails)) {
+      eventDetails.cancel()
+      return
+    }
+    onOpenChange?.(open, eventDetails)
+  }
+  return (
+    <SheetPrimitive.Root
+      data-slot="sheet"
+      onOpenChange={handleOpenChange}
+      {...props}
+    />
+  )
 }
 
 function SheetTrigger({ ...props }: SheetPrimitive.Trigger.Props) {

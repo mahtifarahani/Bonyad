@@ -120,6 +120,17 @@ const SYNONYMS = {
     'عدد',
     'تعداد',
   ],
+  'number-stepper': [
+    'quantity stepper',
+    'plus minus counter',
+    'plus minus',
+    'counter',
+    'quantity',
+    'increment decrement',
+    'تعداد',
+    'شمارنده',
+    'کم و زیاد',
+  ],
   'money-input': [
     'price',
     'amount',
@@ -761,6 +772,10 @@ function baseUiNotes(name, text, exports, example) {
   if (primitive.some((p) => /^(progress|meter)$/.test(p)))
     notes.unshift(
       `Name every bar: put a \`${main}Label\` inside \`${main}\`, or give it an \`aria-label\` (\`<${main} value={40} aria-label="…" />\`). A bar with no name fails accessibility checks (axe \`aria-progressbar-name\`).`,
+    )
+  if (primitive.includes('slider'))
+    notes.push(
+      'Give `Slider` an accessible name: `aria-label` or `aria-labelledby` for a single name, or `getAriaLabel={(i) => (i === 0 ? "Minimum" : "Maximum")}` to name each thumb of a range slider.',
     )
   return notes
 }

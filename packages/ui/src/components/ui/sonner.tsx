@@ -1,5 +1,7 @@
 "use client"
 
+import * as React from "react"
+import { createPortal } from "react-dom"
 import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 import { useDirection } from "@/components/ui/direction"
@@ -8,8 +10,13 @@ import { IconCircleCheck, IconInfoCircle, IconAlertTriangle, IconAlertOctagon, I
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme()
   const direction = useDirection()
+  const [mounted, setMounted] = React.useState(false)
 
-  return (
+  React.useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  const toaster = (
     <Sonner
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
@@ -47,6 +54,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       {...props}
     />
   )
+
+  return mounted ? createPortal(toaster, document.body) : null
 }
 
 export { Toaster }

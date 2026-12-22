@@ -290,7 +290,10 @@ export const CONCEPTS: Concept[] = [
     targets: ['combobox', 'select'],
   },
   { aliases: 'pricing table|pricing card', targets: ['card'] },
-  { aliases: 'number stepper|quantity stepper', targets: ['number-input'] },
+  {
+    aliases: 'number stepper|quantity stepper|plus minus counter',
+    targets: ['number-stepper', 'number-input'],
+  },
   { aliases: 'image gallery|گالری|گالری تصاویر', targets: ['carousel'] },
   { aliases: 'حذف|تایید حذف', targets: ['alert-dialog'] },
   { aliases: 'لیست|فهرست', targets: ['table', 'item'] },
