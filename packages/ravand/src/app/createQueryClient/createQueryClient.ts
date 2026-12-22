@@ -14,7 +14,12 @@ import { defaultErrors, type ErrorsAdapter, isErrorHandled } from '../errors'
  */
 // Extends Record so TanStack Query accepts it as `mutationMeta` (it requires an index signature).
 export interface RavandMutationMeta extends Record<string, unknown> {
-  /** Shown as a toast when the mutation succeeds. */
+  /**
+   * Shown as a toast when the mutation succeeds. Static `string` only (not a function of the
+   * response); for a toast that includes data from the response, omit `successMessage` and call
+   * `toast.success(...)` in the component after `mutateAsync` / in `onSuccess` while keeping
+   * `invalidates` here.
+   */
   successMessage?: string
   /** Query keys invalidated (and awaited) when the mutation succeeds. */
   invalidates?: QueryKey[]
@@ -55,6 +60,18 @@ const MAX_RETRIES = 2
  *     mutationFn: (input: OrderInput) => (id ? updateOrder(id, input) : createOrder(input)),
  *     meta: { successMessage: 'سفارش ذخیره شد', invalidates: [ordersKeys.all] },
  *   })
+ *
+ * // Response-dependent toast (`meta.successMessage` is static string only):
+ * // 1. In modules/Orders/api.ts — keep `invalidates`, omit `successMessage`:
+ * export const refundOrder = (id: string) =>
+ *   mutationOptions({
+ *     mutationFn: () => request<{ receipt: string }>(`/api/orders/${id}/refund`, { method: 'POST' }),
+ *     meta: { invalidates: [ordersKeys.all] },
+ *   })
+ * // 2. In the component — toast with the returned data:
+ * const refund = useMutation(refundOrder(order.id))
+ * const { receipt } = await refund.mutateAsync()
+ * toast.success(`بازپرداخت ثبت شد (${receipt})`)
  */
 export function createQueryClient({
   errors = defaultErrors,
