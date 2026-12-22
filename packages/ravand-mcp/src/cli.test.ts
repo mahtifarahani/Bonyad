@@ -231,6 +231,20 @@ describe('ravand add', () => {
     expect(stdout).toContain(`request<Customer>('${endpoint}', {`)
   })
 
+  it('scaffolds a starter panel without a feature name and passes ravand check', async () => {
+    const dir = app({})
+    const added = await ravand(['add', 'panel', '--locale', 'en'], dir)
+    expect(added.code).toBe(0)
+    expect(added.stdout).toContain('wrote vite.config.ts')
+    expect(added.stdout).toContain('wrote src/main.tsx')
+    expect(readFileSync(join(dir, 'vite.config.ts'), 'utf8')).toContain(
+      "routeToken: '__layout'",
+    )
+    const checked = await ravand(['check', dir])
+    expect(checked.code).toBe(0)
+    expect(checked.stdout).toMatch(/ 0 problems/)
+  })
+
   it('rejects --api-prefix without a value', async () => {
     const { code, stderr } = await ravand([
       'add',

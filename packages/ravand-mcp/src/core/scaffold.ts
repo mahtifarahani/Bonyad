@@ -1,11 +1,19 @@
 // `ravand add <kinds> <Feature>`: a feature's files, following the demo's recipes.
 import { featureNames, type FeatureNames, singular } from './names.js'
+import { scaffoldPanel } from './scaffold-panel.js'
 
-export const SCAFFOLD_KINDS = ['list', 'form', 'dialog', 'tabs'] as const
+export const SCAFFOLD_KINDS = [
+  'panel',
+  'list',
+  'form',
+  'dialog',
+  'tabs',
+] as const
 export type ScaffoldKind = (typeof SCAFFOLD_KINDS)[number]
 
 export interface ScaffoldOptions {
-  feature: string
+  /** PascalCase feature name (e.g. "Customers"). Omit when scaffolding `panel`. */
+  feature?: string
   kinds: ScaffoldKind[]
   /** The list/menu title, e.g. «مشتری‌ها». Defaults to the feature name. */
   title?: string
@@ -704,6 +712,13 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
   for (const kind of kinds)
     if (!SCAFFOLD_KINDS.includes(kind))
       throw new Error(`Unknown kind "${kind}" (${SCAFFOLD_KINDS.join(', ')})`)
+  if (kinds.has('panel')) {
+    if (kinds.size > 1)
+      throw new Error('Scaffold "panel" on its own, then scaffold features.')
+    return scaffoldPanel(options)
+  }
+  if (!options.feature)
+    throw new Error('Pass a PascalCase feature name (e.g. "Customers")')
   const names = featureNames(options.feature)
   const c: Context = {
     ...names,

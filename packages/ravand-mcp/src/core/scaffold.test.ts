@@ -263,6 +263,43 @@ describe('scaffold', () => {
     ).toThrow(/apiPrefix/)
   })
 
+  it('scaffolds a minimal standalone panel in fa and en without a feature name', () => {
+    for (const locale of ['fa', 'en'] as const) {
+      const { result, problems } = scaffoldAndCheck({
+        kinds: ['panel'],
+        locale,
+      })
+      expect(problems).toEqual([])
+      expect(result.files.map((f) => f.path)).toEqual(
+        expect.arrayContaining([
+          '../vite.config.ts',
+          'styles/index.css',
+          'main.tsx',
+          'router.ts',
+          'routes/__root.tsx',
+          'routes/index.tsx',
+          'routes/(app)/__layout.tsx',
+          'routes/(app)/dashboard/index.tsx',
+          'modules/Dashboard/Page.tsx',
+          'modules/Panel/auth.ts',
+          'modules/Panel/errors.ts',
+          'modules/API/client.ts',
+          'mocks/browser.ts',
+          'mocks/handlers/index.ts',
+        ]),
+      )
+      expect(fileCode(result, 'vite.config.ts')).not.toContain('ravand-source')
+      expect(fileCode(result, 'main.tsx')).toContain(`z.locales.${locale}()`)
+      expect(fileCode(result, '__root.tsx')).toContain(
+        `dir="${locale === 'en' ? 'ltr' : 'rtl'}"`,
+      )
+      expect(result.notes.join('\n')).toContain('pnpm exec msw init public')
+    }
+    expect(() =>
+      scaffold({ feature: 'Orders', kinds: ['panel', 'list'] }),
+    ).toThrow(/on its own/)
+  })
+
   it('rejects unknown kinds', () => {
     expect(() =>
       scaffold({ feature: 'Customers', kinds: ['grid' as never] }),

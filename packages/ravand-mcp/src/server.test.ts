@@ -77,17 +77,19 @@ describe('@bonyad/ravand-mcp', () => {
     )
     expect(recipe.text).not.toContain('## Rules')
     const setup = await call('ravand_get_recipe', { slug: 'setup' })
-    expect(setup.text).toContain('## vite.config.ts')
+    expect(setup.text).not.toContain('## vite.config.ts')
+    expect(setup.text).toContain('ravand_scaffold')
     expect(setup.text).toContain('## src/styles/index.css\n\n```css')
     expect(setup.text).toContain(
       '## src/modules/Panel/components/PanelShell/PanelShell.tsx',
     )
     expect(setup.text).toContain('## src/modules/API/client.ts')
-    expect(setup.text).toContain('## src/modules/Panel/i18n.ts')
     expect(setup.text).toContain(
       '`@/mocks/browser` is in the `mock-api` recipe',
     )
     expect(setup.text).toContain('`@/routeTree.gen` is generated')
+    const denied = await call('ravand_get_recipe', { slug: 'denied' })
+    expect(denied.text).toContain('`@/modules/Reports/Page`: your own page')
     const mockApi = await call('ravand_get_recipe', { slug: 'mock-api' })
     expect(mockApi.text).toContain('pnpm exec msw init public')
     expect(mockApi.text).toContain('## src/mocks/browser.ts')
@@ -237,6 +239,14 @@ describe('@bonyad/ravand-mcp', () => {
     })
     expect(prefixed.text).toContain("request<CustomerItem>('/v1/customer', {")
     expect(prefixed.text).toContain('export function CustomerCreatePage()')
+    const panel = await call('ravand_scaffold', {
+      kinds: ['panel'],
+      locale: 'en',
+    })
+    expect(panel.isError).toBe(false)
+    expect(panel.text).toContain('--- vite.config.ts\n')
+    expect(panel.text).toContain('--- src/styles/index.css\n```css\n')
+    expect(panel.text).toContain('pnpm exec msw init public')
     const result = await call('ravand_check', { appDir: demo })
     expect(result.text).toMatch(/0 problems/)
     expect(result.structuredContent).toMatchObject({

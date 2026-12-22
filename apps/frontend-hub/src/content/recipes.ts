@@ -3,7 +3,7 @@
 import data from '../../../demo/recipes.json'
 
 const sources = import.meta.glob<string>(
-  ['../../../demo/src/**/*.{ts,tsx,css}', '../../../demo/vite.config.ts'],
+  '../../../demo/src/**/*.{ts,tsx,css}',
   {
     query: '?raw',
     import: 'default',
@@ -29,12 +29,9 @@ export interface Recipe {
 export const recipes: Recipe[] = data.recipes.map((recipe) => ({
   ...recipe,
   files: recipe.files.map((file) => {
-    const relativeToDemo = file.startsWith('../')
-      ? file.slice(3)
-      : `src/${file}`
-    const code = sources[`../../../demo/${relativeToDemo}`]
+    const code = sources[`../../../demo/src/${file}`]
     if (code === undefined)
       throw new Error(`recipes.json names a missing demo file: ${file}`)
-    return { path: `apps/demo/${relativeToDemo}`, code }
+    return { path: `apps/demo/src/${file}`, code }
   }),
 }))

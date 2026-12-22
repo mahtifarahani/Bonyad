@@ -100,6 +100,77 @@ try {
   const result = check(join(tmp, 'src'))
   console.log(formatCheck(result))
   if (result.problems.length) process.exitCode = 1
+
+  // Also prove a fresh `panel` starter + a full feature compiles and passes `ravand check` in fa and en.
+  for (const locale of ['fa', 'en']) {
+    const panelDir = mkdtempSync(join(tmpdir(), `ravand-panel-${locale}-`))
+    try {
+      symlinkSync(join(demo, 'node_modules'), join(panelDir, 'node_modules'))
+      const panelTsconfig = JSON.parse(
+        readFileSync(join(demo, 'tsconfig.json'), 'utf8'),
+      )
+      panelTsconfig.include = ['src', 'vite.config.ts']
+      panelTsconfig.compilerOptions.paths = {
+        '@/*': ['./src/*', join(repo, 'packages/ui/src/*')],
+      }
+      writeFileSync(
+        join(panelDir, 'tsconfig.json'),
+        JSON.stringify(panelTsconfig, null, 2),
+      )
+
+      const panel = scaffold({ kinds: ['panel'], locale })
+      const feature = scaffold({
+        feature: 'Invoices',
+        kinds: ['list', 'form', 'dialog', 'tabs'],
+        locale,
+      })
+      for (const file of [...panel.files, ...feature.files]) {
+        const target = join(panelDir, 'src', file.path)
+        mkdirSync(dirname(target), { recursive: true })
+        writeFileSync(target, file.code)
+      }
+      const panelAuth = join(panelDir, 'src/modules/Panel/auth.ts')
+      writeFileSync(
+        panelAuth,
+        readFileSync(panelAuth, 'utf8').replace(
+          "export type Permission = 'dashboard.read'",
+          "export type Permission = 'dashboard.read' | 'invoices.read' | 'invoices.write'",
+        ),
+      )
+
+      const panelConfig = getConfig(
+        {
+          target: 'react',
+          routeToken: '__layout',
+          routesDirectory: join(panelDir, 'src/routes'),
+          generatedRouteTree: join(panelDir, 'src/routeTree.gen.ts'),
+        },
+        panelDir,
+      )
+      await new Generator({
+        config: panelConfig,
+        root: panelDir,
+        writeRouteFiles: false,
+      }).run()
+
+      execFileSync(
+        join(repo, 'node_modules/.bin/tsc'),
+        ['--noEmit', '-p', panelDir],
+        { stdio: 'inherit' },
+      )
+      const panelCheck = check(join(panelDir, 'src'))
+      console.log(
+        `panel (${locale}) + Invoices: tsc OK, ${panelCheck.problems.length} check problems`,
+      )
+      if (panelCheck.problems.length) {
+        console.error(formatCheck(panelCheck))
+        process.exitCode = 1
+      }
+    } finally {
+      if (keep) console.log(`kept ${panelDir}`)
+      else rmSync(panelDir, { recursive: true, force: true })
+    }
+  }
 } finally {
   if (keep) console.log(`kept ${tmp}`)
   else rmSync(tmp, { recursive: true, force: true })

@@ -25,6 +25,7 @@ export interface RavandRecipeDependency {
   importPath: string
   path: string
   recipe?: string
+  note?: string
   generated?: boolean
 }
 

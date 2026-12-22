@@ -8,6 +8,7 @@ import {
   analyzeRecipeDependencies,
   buildRavandManifest,
   RAVAND_RULES,
+  recipePlaceholders,
 } from './ravand.mjs'
 import { renderRavand, renderUi } from './render.mjs'
 import {
@@ -91,14 +92,26 @@ test('recipes carry their demo files', () => {
     for (const file of recipe.files) assert.ok(file.code.length > 0)
 })
 
-test('every recipe local import is provided by a recipe or is generated', () => {
+test('every recipe local import is provided by a recipe, marked placeholder, or generated', () => {
   const demoRoot = join(root, 'apps/demo')
-  const { missing } = analyzeRecipeDependencies(ravand.recipes, demoRoot)
+  const placeholders = recipePlaceholders(root)
+  const { missing, usedPlaceholders } = analyzeRecipeDependencies(
+    ravand.recipes,
+    demoRoot,
+    placeholders,
+  )
   assert.deepEqual(
     missing,
     [],
     `Unprovided recipe imports:\n${missing.map((m) => `  ${m.recipe}: ${m.from} -> ${m.specifier} (${m.resolvedPath})`).join('\n')}`,
   )
+  for (const key of Object.keys(placeholders)) {
+    const normalized = key.startsWith('src/') ? key : `src/${key}`
+    assert.ok(
+      usedPlaceholders.has(normalized),
+      `unused placeholder in recipes.json: ${key}`,
+    )
+  }
 
   const synthetic = analyzeRecipeDependencies(
     [
@@ -125,22 +138,21 @@ test('every recipe local import is provided by a recipe or is generated', () => 
   ])
 })
 
-test('setup and mock-api recipes are self-contained and render dependencies', () => {
+test('recipes stay lean, never serve demo vite.config, and render dependencies', () => {
   const setup = ravand.recipes.find((r) => r.slug === 'setup')
   assert.ok(setup)
   const setupPaths = setup.files.map((f) => f.path)
+  assert.ok(
+    !setupPaths.includes('vite.config.ts'),
+    'setup must not serve demo vite.config.ts',
+  )
   for (const required of [
-    'vite.config.ts',
     'src/styles/index.css',
     'src/modules/Panel/components/PanelShell/PanelShell.tsx',
     'src/modules/API/client.ts',
-    'src/modules/Panel/i18n.ts',
   ])
     assert.ok(setupPaths.includes(required), `setup misses ${required}`)
-  assert.ok(
-    setup.points.some((p) => /single-language/i.test(p)),
-    'setup should explain single-language panel minimum',
-  )
+  assert.match(setup.points[0], /ravand_scaffold.*panel/)
   assert.ok(
     setup.dependencies?.some(
       (d) => d.importPath === '@/routeTree.gen' && d.generated,
@@ -157,6 +169,19 @@ test('setup and mock-api recipes are self-contained and render dependencies', ()
     ravandDocs.docs['recipes/offset-list.md'],
     /`@\/modules\/API\/client` is in the \[`setup`\]\(setup\.md\) recipe/,
   )
+  assert.match(
+    ravandDocs.docs['recipes/denied.md'],
+    /`@\/modules\/Reports\/Page`: your own page/,
+  )
+
+  for (const recipe of ravand.recipes) {
+    if (recipe.slug === 'mock-api') continue
+    const chars = recipe.files.reduce((sum, f) => sum + f.code.length, 0)
+    assert.ok(
+      chars <= 15_000,
+      `recipe ${recipe.slug} is ${chars} chars (limit 15,000)`,
+    )
+  }
 
   const mockApi = ravand.recipes.find((r) => r.slug === 'mock-api')
   assert.ok(mockApi)

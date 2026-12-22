@@ -1,32 +1,34 @@
 {
-  "$comment": "The Ravand recipes: real demo files (paths relative to apps/demo/src; ../ reaches the app root), shown by the hub at /ravand and served by @bonyad/ravand-mcp.",
+  "$comment": "The Ravand recipes: real demo files (paths relative to apps/demo/src), shown by the hub at /ravand and served by @bonyad/ravand-mcp. `placeholders` lists demo-only files intentionally omitted from recipes with a one-line description.",
+  "placeholders": {
+    "modules/Panel/i18n.ts": "demo bilingual locale store; drop for a single-language panel (pass dir directly to RavandProvider and use plain strings in titles)",
+    "modules/Panel/components/PanelBrand/PanelBrand.tsx": "your own sidebar brand element (optional `brand` prop on MainLayout)",
+    "modules/Panel/components/PanelToolbar/PanelToolbar.tsx": "your own header toolbar (optional `toolbar` prop on MainLayout, e.g. ThemeToggle or CommandPalette)",
+    "modules/Orders/messages.ts": "demo bilingual copy dictionary; replace with plain strings in a single-language panel",
+    "modules/Orders/components/OrderStatusStrip/OrderStatusStrip.tsx": "optional status-count summary strip above the table; omit if your list does not need one",
+    "modules/Reports/Page.tsx": "your own page component (rendered only when the user has the route's permission)"
+  },
   "recipes": [
     {
       "slug": "setup",
       "title": "Panel setup",
-      "summary": "Vite config, stylesheets, query client, router with context and default pages, protected shell, auth, errors, i18n and HTTP client.",
+      "summary": "The stylesheets, query client, router with context and default pages, protected shell, auth, errors and HTTP client.",
       "demoPath": "/orders",
       "points": [
+        "Starting from an empty app? Call `ravand_scaffold` with `kinds: [\"panel\"]` (or run `ravand add panel --locale fa|en`) to generate a minimal standalone starter (including vite.config.ts, styles, auth, errors, client and MSW).",
         "RavandProvider sits inside the router (in PanelShell.tsx), so modals opened with showModal can use router hooks.",
         "guard() once, on the protected layout; MainLayoutError keeps «access denied» inside the shell.",
-        "errors.ts is the only file that knows the backend error format; client.ts throws ApiError with status and field errors.",
-        "Single-language panel (fa only or en only): drop modules/Panel/i18n.ts, RoleSwitcher.tsx and the language button in PanelToolbar.tsx; set <html lang=\"fa\" dir=\"rtl\"> (or en/ltr), call z.config(z.locales.fa()) once in main.tsx, pass dir=\"rtl\" directly to RavandProvider, and use plain strings in staticData.title and errors.ts.",
-        "Standalone vite.config.ts: keep tanstackRouter({ target: 'react', autoCodeSplitting: true, routeToken: '__layout' }), react(), tailwindcss(), and resolve.alias['@'] -> src; drop the monorepo-only atAlias plugin and ravand-source/bonyad-source conditions."
+        "errors.ts is the only file that knows the backend error format; client.ts throws ApiError with status and field errors."
       ],
       "files": [
-        "../vite.config.ts",
         "styles/index.css",
         "main.tsx",
         "router.ts",
         "routes/__root.tsx",
         "routes/(app)/__layout.tsx",
         "modules/Panel/components/PanelShell/PanelShell.tsx",
-        "modules/Panel/components/PanelBrand/PanelBrand.tsx",
-        "modules/Panel/components/PanelToolbar/PanelToolbar.tsx",
-        "modules/Panel/components/RoleSwitcher/RoleSwitcher.tsx",
         "modules/Panel/auth.ts",
         "modules/Panel/errors.ts",
-        "modules/Panel/i18n.ts",
         "modules/API/client.ts"
       ]
     },
@@ -43,12 +45,10 @@
       "files": [
         "modules/Orders/types.ts",
         "modules/Orders/constants.ts",
-        "modules/Orders/messages.ts",
         "modules/Orders/schemas.ts",
         "routes/(app)/orders/index.tsx",
         "modules/Orders/api.ts",
         "modules/Orders/components/OrdersTable/columns.tsx",
-        "modules/Orders/components/OrderStatusStrip/OrderStatusStrip.tsx",
         "modules/Orders/ListPage.tsx"
       ]
     },
@@ -123,17 +123,8 @@
       "title": "A route the user may not open",
       "summary": "The permission lives in staticData; the menu hides the route and guard() denies the URL.",
       "demoPath": "/reports",
-      "points": [
-        "Only routes/(app)/reports/index.tsx is needed for the permission check; the Reports module files show the page rendered once access is granted."
-      ],
-      "files": [
-        "routes/(app)/reports/index.tsx",
-        "modules/Reports/types.ts",
-        "modules/Reports/messages.ts",
-        "modules/Reports/api.ts",
-        "modules/Reports/components/CategoryChart/CategoryChart.tsx",
-        "modules/Reports/Page.tsx"
-      ]
+      "points": [],
+      "files": ["routes/(app)/reports/index.tsx"]
     },
     {
       "slug": "keyboard-shortcuts",

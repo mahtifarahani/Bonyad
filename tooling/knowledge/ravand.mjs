@@ -399,10 +399,14 @@ function resolveDemoImport(demoRoot, fromRelPath, spec) {
 }
 
 /**
- * Computes every recipe's cross-recipe and generated file dependencies from its files' imports,
- * and reports any local import that no recipe provides.
+ * Computes every recipe's cross-recipe, placeholder and generated file dependencies from its files'
+ * imports, and reports any local import that is neither provided nor explicitly marked in `placeholders`.
  */
-export function analyzeRecipeDependencies(recipeList, demoRoot) {
+export function analyzeRecipeDependencies(
+  recipeList,
+  demoRoot,
+  placeholders = {},
+) {
   const recipeOrder = new Map(recipeList.map((r, index) => [r.slug, index]))
   const fileToRecipes = new Map()
   for (const recipe of recipeList) {
@@ -411,9 +415,16 @@ export function analyzeRecipeDependencies(recipeList, demoRoot) {
       fileToRecipes.get(file.path).push(recipe.slug)
     }
   }
+  const placeholderMap = new Map(
+    Object.entries(placeholders).map(([path, note]) => [
+      path.startsWith('src/') ? path : `src/${path}`,
+      note,
+    ]),
+  )
 
   const dependenciesBySlug = new Map()
   const missing = []
+  const usedPlaceholders = new Set()
 
   for (const recipe of recipeList) {
     const own = new Set(recipe.files.map((file) => file.path))
@@ -438,6 +449,16 @@ export function analyzeRecipeDependencies(recipeList, demoRoot) {
             path: resolved.path,
             recipe: owners[0],
           })
+          continue
+        }
+        const note = placeholderMap.get(resolved.path)
+        if (note) {
+          usedPlaceholders.add(resolved.path)
+          seen.set(resolved.path, {
+            importPath: resolved.importPath,
+            path: resolved.path,
+            note,
+          })
         } else {
           seen.set(resolved.path, null)
           missing.push({
@@ -450,8 +471,8 @@ export function analyzeRecipeDependencies(recipeList, demoRoot) {
       }
     }
     const deps = [...seen.values()].filter(Boolean).sort((a, b) => {
-      if (Boolean(a.generated) !== Boolean(b.generated))
-        return a.generated ? 1 : -1
+      const rank = (d) => (d.recipe ? 0 : d.note ? 1 : 2)
+      if (rank(a) !== rank(b)) return rank(a) - rank(b)
       const orderA = recipeOrder.get(a.recipe) ?? Infinity
       const orderB = recipeOrder.get(b.recipe) ?? Infinity
       if (orderA !== orderB) return orderA - orderB
@@ -460,7 +481,12 @@ export function analyzeRecipeDependencies(recipeList, demoRoot) {
     dependenciesBySlug.set(recipe.slug, deps)
   }
 
-  return { dependenciesBySlug, missing }
+  return { dependenciesBySlug, missing, usedPlaceholders }
+}
+
+export function recipePlaceholders(root) {
+  const data = JSON.parse(read(join(root, 'apps/demo/recipes.json')))
+  return data.placeholders ?? {}
 }
 
 function recipes(root) {
@@ -481,7 +507,11 @@ function recipes(root) {
       }
     }),
   }))
-  const { dependenciesBySlug } = analyzeRecipeDependencies(loaded, demoRoot)
+  const { dependenciesBySlug } = analyzeRecipeDependencies(
+    loaded,
+    demoRoot,
+    data.placeholders ?? {},
+  )
   return loaded.map((recipe) => {
     const dependencies = dependenciesBySlug.get(recipe.slug)
     return dependencies?.length ? { ...recipe, dependencies } : recipe

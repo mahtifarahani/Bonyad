@@ -17,4 +17,5 @@ export {
   type ScaffoldOptions,
   type ScaffoldResult,
 } from './scaffold.js'
+export { scaffoldPanel } from './scaffold-panel.js'
 export { type CheckTargets, resolveCheckTargets } from './targets.js'

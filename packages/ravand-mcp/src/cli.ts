@@ -10,9 +10,11 @@ import { check, formatCheck } from './core/check.js'
 import { SCAFFOLD_KINDS, scaffold, type ScaffoldKind } from './core/scaffold.js'
 import { resolveCheckTargets } from './core/targets.js'
 
-const ADD_USAGE = `Usage: ravand add <${SCAFFOLD_KINDS.join('|')}>... <Feature> [options]
+const ADD_USAGE = `Usage:
+  ravand add panel [--locale fa|en] [--layout <id>] [--dir src] [--dry-run] [--force]
+  ravand add <list|form|dialog|tabs>... <Feature> [options]
 
-Writes a feature module (src/modules/<Feature>/) and its routes.
+Writes a starter panel (panel) or a feature module (src/modules/<Feature>/) and its routes.
 
 Options:
   --title <t>           List/menu title (default: the feature name)
@@ -81,15 +83,19 @@ function flags(args: string[]) {
 const value = (named: Record<string, string | true>, key: string) =>
   typeof named[key] === 'string' ? named[key] : undefined
 
+const displayPath = (path: string) =>
+  path.startsWith('../') ? path.slice(3) : `src/${path}`
+
 function add(args: string[]): number {
   const { positional, named } = flags(args)
   if (named.help) {
     console.log(ADD_USAGE)
     return 0
   }
-  const feature = positional.pop()
-  const kinds = positional as ScaffoldKind[]
-  if (!feature || !kinds.length) {
+  const isPanel = positional.length === 1 && positional[0] === 'panel'
+  const feature = isPanel ? undefined : positional.pop()
+  const kinds = (isPanel ? ['panel'] : positional) as ScaffoldKind[]
+  if ((!isPanel && !feature) || !kinds.length) {
     console.error(ADD_USAGE)
     return 2
   }
@@ -123,19 +129,20 @@ function add(args: string[]): number {
   )
   if (existing.length && !named.force && !named['dry-run']) {
     console.error(
-      `These files exist (merge by hand, or pass --force to overwrite):\n${existing.map((f) => `  src/${f.path}`).join('\n')}`,
+      `These files exist (merge by hand, or pass --force to overwrite):\n${existing.map((f) => `  ${displayPath(f.path)}`).join('\n')}`,
     )
     return 1
   }
   for (const file of result.files) {
+    const shown = displayPath(file.path)
     if (named['dry-run']) {
-      console.log(`--- src/${file.path}\n${file.code}`)
+      console.log(`--- ${shown}\n${file.code}`)
       continue
     }
     const target = join(srcDir, file.path)
     mkdirSync(dirname(target), { recursive: true })
     writeFileSync(target, file.code)
-    console.log(`wrote src/${file.path}`)
+    console.log(`wrote ${shown}`)
   }
   console.log(
     `\nNext:\n${result.notes.map((note) => `  - ${note}`).join('\n')}`,
