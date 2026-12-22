@@ -1,3 +1,4 @@
+import * as React from "react"
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { tv, type VariantProps } from "tailwind-variants"
 
@@ -38,15 +39,25 @@ const buttonVariants = tv({
   }
 )
 
+/** `<a href>`, or a router's `<Link to>`. */
+function isLink(render: ButtonPrimitive.Props["render"]) {
+  if (!React.isValidElement<{ href?: unknown; to?: unknown }>(render)) return false
+  return render.props.href !== undefined || render.props.to !== undefined
+}
+
 function Button({
   className,
   variant = "default",
   size = "default",
+  render,
   ...props
 }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
   return (
     <ButtonPrimitive
       data-slot="button"
+      render={render}
+      // Base UI gives every non-<button> role="button"; a link stays a link.
+      {...(isLink(render) && { role: undefined })}
       className={(state) =>
         buttonVariants({
           variant,
