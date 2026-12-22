@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { type CSSProperties, type ReactNode, useState } from 'react'
 
 import {
   BottomNavigation,
@@ -8,6 +8,13 @@ import {
   BottomNavigationLabel,
   BottomNavigationList,
 } from '@bonyad/ui/bottom-navigation'
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from '@bonyad/ui/drawer'
 import { Separator } from '@bonyad/ui/separator'
 import {
   Sidebar,
@@ -38,7 +45,7 @@ export interface MainLayoutBottomNavOptions {
   variant?: 'floating' | 'docked'
   /**
    * Maximum slots shown in the mobile bar (default `5`). When more menu routes exist, the last
-   * slot becomes a "More" button that opens the sidebar sheet.
+   * slot becomes a "More" button that opens the whole menu in a bottom drawer.
    */
   maxItems?: number
   /** Show the "More" button when menu routes overflow `maxItems` (default `true`). */
@@ -180,7 +187,7 @@ export function MainLayout({
   )
 }
 
-/** Mobile bottom navigation bar wired to `useMenu()` and the mobile sidebar sheet. */
+/** Mobile bottom navigation bar wired to `useMenu()` and the menu drawer. */
 function MainLayoutMobileNav({
   menu,
   options,
@@ -190,7 +197,6 @@ function MainLayoutMobileNav({
 }) {
   const activePath = useActivePath(menu)
   const t = useRavandStrings()
-  const { openMobile, setOpenMobile } = useSidebar()
 
   const variant = options.variant ?? 'floating'
   const maxItems = Math.max(2, options.maxItems ?? 5)
@@ -237,19 +243,62 @@ function MainLayoutMobileNav({
           </BottomNavigationItem>
         ))}
         {needsMoreButton && (
-          <BottomNavigationItem
-            aria-expanded={openMobile}
-            onClick={() => setOpenMobile(true)}
-          >
+          <MenuDrawer menu={menu}>
             <BottomNavigationIcon>
               <IconDots />
               {hasActiveOverflow && <BottomNavigationBadge variant="dot" />}
             </BottomNavigationIcon>
             <BottomNavigationLabel>{t.moreMenu}</BottomNavigationLabel>
-          </BottomNavigationItem>
+          </MenuDrawer>
         )}
       </BottomNavigationList>
     </BottomNavigation>
+  )
+}
+
+/** The bar's "More" button and the drawer it slides up: every menu route as a grid of tiles. */
+function MenuDrawer({
+  menu,
+  children,
+}: {
+  menu: MenuItem[]
+  children: ReactNode
+}) {
+  const activePath = useActivePath(menu)
+  const t = useRavandStrings()
+  const { isMobile } = useSidebar()
+  const [open, setOpen] = useState(false)
+  // The drawer is portaled, so the bar's `md:hidden` doesn't hide it on a wider window.
+  if (open && !isMobile) setOpen(false)
+
+  return (
+    <Drawer showSwipeHandle open={open} onOpenChange={setOpen}>
+      <DrawerTrigger render={<BottomNavigationItem />}>
+        {children}
+      </DrawerTrigger>
+      <DrawerContent>
+        <DrawerHeader className="pb-1">
+          <DrawerTitle>{t.mainMenu}</DrawerTitle>
+        </DrawerHeader>
+        <nav
+          aria-label={t.mainMenu}
+          className="grid min-h-0 grid-cols-3 gap-2 overflow-y-auto p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]"
+        >
+          {menu.map(({ to, title, icon: Icon }) => (
+            <MenuLink
+              key={to}
+              to={to}
+              active={to === activePath}
+              onClick={() => setOpen(false)}
+              className="flex min-h-20 min-w-0 flex-col items-center justify-center gap-2 rounded-2xl bg-muted/50 px-2 py-3 text-center text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-(--primary-hover)"
+            >
+              {Icon && <Icon className="size-6" />}
+              <span className="max-w-full truncate">{title}</span>
+            </MenuLink>
+          ))}
+        </nav>
+      </DrawerContent>
+    </Drawer>
   )
 }
 

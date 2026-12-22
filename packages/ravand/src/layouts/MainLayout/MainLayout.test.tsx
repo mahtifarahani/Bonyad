@@ -7,8 +7,15 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, onTestFinished } from 'vitest'
 
 import { RavandProvider } from '../../app'
 import { type RavandAuth, type RavandRouterContext } from '../../router'
@@ -195,5 +202,55 @@ describe('MainLayout shortcuts', () => {
         'بررسی درخواست‌ها',
       ])
     }
+  })
+
+  it('opens the whole menu in a bottom drawer from "More" and closes it on navigation', async () => {
+    const width = window.innerWidth
+    onTestFinished(() => {
+      window.innerWidth = width
+    })
+    window.innerWidth = 390
+
+    const root = createRootRouteWithContext<RavandRouterContext>()({
+      component: () => (
+        <RavandProvider>
+          <Outlet />
+        </RavandProvider>
+      ),
+    })
+    const app = createRoute({
+      getParentRoute: () => root,
+      id: 'app',
+      component: () => <MainLayout bottomNavigation={{ maxItems: 2 }} />,
+    })
+    const pages = ['داشبورد', 'سفارش‌ها', 'گزارش‌ها'].map((title, order) =>
+      createRoute({
+        getParentRoute: () => app,
+        path: `page-${order}`,
+        staticData: { title, menu: { order } },
+        component: () => <PageLayout>{title}</PageLayout>,
+      }),
+    )
+    const router = createRouter({
+      routeTree: root.addChildren([app.addChildren(pages)]),
+      history: createMemoryHistory({ initialEntries: ['/page-0'] }),
+      context: {
+        queryClient: new QueryClient(),
+        auth: {
+          isAuthenticated: () => true,
+          can: () => true,
+          loginPath: '/login',
+        } satisfies RavandAuth,
+      },
+    })
+    render(<RouterProvider router={router} />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'بیشتر' }))
+    const drawer = await screen.findByRole('dialog', { name: 'منوی اصلی' })
+    expect(within(drawer).getAllByRole('link')).toHaveLength(3)
+
+    await userEvent.click(within(drawer).getByRole('link', { name: 'سفارش‌ها' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(router.state.location.pathname).toBe('/page-1')
   })
 })

@@ -424,7 +424,7 @@ export const { useAppForm, withForm, withFieldGroup } = createFormHook({
 
 ### Layouts from route metadata
 
-- **`MainLayout`** renders the protected app shell and builds the shadcn `Sidebar` automatically from route `staticData.menu` (respecting `staticData.permission`). Pass `bottomNavigation` (or `bottomNavigation={{ variant: 'floating' | 'docked', maxItems: 5 }}`) to enable an animated, Apple safe-area-aware mobile bottom navigation bar (`< md`), with optional per-route pinning via `staticData.menu.bottom`.
+- **`MainLayout`** renders the protected app shell and builds the shadcn `Sidebar` automatically from route `staticData.menu` (respecting `staticData.permission`). Pass `bottomNavigation` (or `bottomNavigation={{ variant: 'floating' | 'docked', maxItems: 5 }}`) to enable an animated, Apple safe-area-aware mobile bottom navigation bar (`< md`), with optional per-route pinning via `staticData.menu.bottom`. When routes overflow the bar, its "More" button opens the whole menu in a bottom drawer.
 - **`MainLayoutError`** serves as the protected layout's `errorComponent`, keeping navigation visible when a user hits a denied route («دسترسی ندارید»).
 - **`PageLayout`** renders breadcrumbs from matched routes' `staticData.title`, the route's `staticData.description` under the title (unless you pass `description`), sets `document.title`, and slots page actions cleanly.
 - **`TabLayout`** turns child routes with `staticData.tab` into permission-aware link tabs. Use it directly as `component: TabLayout`: its title and description come from the route's `staticData`.

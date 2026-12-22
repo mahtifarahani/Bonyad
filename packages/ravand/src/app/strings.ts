@@ -63,7 +63,7 @@ export interface RavandStrings {
   mainMenu: string
   /** `MainLayout`'s mobile bottom navigation landmark. */
   bottomNavigation: string
-  /** Overflow button in `MainLayout`'s mobile bottom navigation that opens the sidebar sheet. */
+  /** Overflow button in `MainLayout`'s mobile bottom navigation that opens the menu drawer. */
   moreMenu: string
   /** `TabLayout`'s tab list. */
   pageSections: string

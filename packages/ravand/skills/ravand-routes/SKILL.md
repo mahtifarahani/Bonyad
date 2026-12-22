@@ -34,7 +34,7 @@ export const Route = createFileRoute('/(app)/orders/')({
 
 - `staticData.title`: page title, breadcrumb, menu and tab label.
 - `staticData.description`: the text under the title in `PageLayout` / `TabLayout`.
-- `staticData.menu: { order, bottom? }` + `icon`: a sidebar entry (`useMenu`); when `MainLayout` enables `bottomNavigation`, routes with `bottom: true` are pinned to the mobile bottom bar (or the first items fill the bar with a "More" overflow button opening the sidebar sheet).
+- `staticData.menu: { order, bottom? }` + `icon`: a sidebar entry (`useMenu`); when `MainLayout` enables `bottomNavigation`, routes with `bottom: true` are pinned to the mobile bottom bar (or the first items fill the bar with a "More" overflow button opening the whole menu in a bottom drawer).
 - `staticData.permission`: checked by `guard()`; hidden from the menu and tabs without it.
 - `staticData.tab: { order }` on a child route: a tab of the parent's `TabLayout`.
 - `staticData.hotkey: ['G', 'O']`: a shortcut that opens the route (`MainLayout` registers it; a
