@@ -17,7 +17,10 @@ export interface PageLayoutProps {
   title?: ReactNode
   /** Text under the title. Defaults to the route's `staticData.description`. */
   description?: ReactNode
-  /** Buttons at the end of the header, e.g. "new order". */
+  /**
+   * Buttons at the end of the header, e.g. "new order". Keep every control here at its default
+   * size, so headers match from page to page; `size="sm"` is for inside cards, tables and bars.
+   */
   actions?: ReactNode
   children: ReactNode
 }

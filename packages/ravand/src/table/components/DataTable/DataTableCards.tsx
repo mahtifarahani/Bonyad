@@ -4,6 +4,7 @@ import { Checkbox } from '@bonyad/ui/checkbox'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -219,11 +220,13 @@ export function DataTableCards({
                   <SelectValue placeholder={t.sortBy} />
                 </SelectTrigger>
                 <SelectContent align="end">
-                  {sortItems.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
+                  <SelectGroup>
+                    {sortItems.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
                 </SelectContent>
               </Select>
             )}

@@ -4,6 +4,7 @@ import { Button } from '@bonyad/ui/button'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -77,11 +78,13 @@ export function DataTablePagination({ cursors }: DataTablePaginationProps) {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {pageSizes.map((size) => (
-                <SelectItem key={size} value={size}>
-                  {t.formatNumber(size, { useGrouping: false })}
-                </SelectItem>
-              ))}
+              <SelectGroup>
+                {pageSizes.map((size) => (
+                  <SelectItem key={size} value={size}>
+                    {t.formatNumber(size, { useGrouping: false })}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
             </SelectContent>
           </Select>
         </div>

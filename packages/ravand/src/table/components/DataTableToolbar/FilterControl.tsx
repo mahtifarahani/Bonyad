@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 
 import { Badge } from '@bonyad/ui/badge'
-import { Button } from '@bonyad/ui/button'
+import { Button, buttonVariants } from '@bonyad/ui/button'
 import {
   Command,
   CommandEmpty,
@@ -23,9 +23,9 @@ import { Popover, PopoverContent, PopoverTrigger } from '@bonyad/ui/popover'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
-  SelectValue,
 } from '@bonyad/ui/select'
 import { Separator } from '@bonyad/ui/separator'
 import {
@@ -46,14 +46,23 @@ import {
 /** How long typing must pause before a text or number filter updates the URL. */
 export const FILTER_DEBOUNCE_MS = 300
 
-/** A button-like filter trigger: dashed while empty, tinted with the brand colour once set. */
+/**
+ * The one look of every filter that opens something (select, multi-select, date range): an outline
+ * Button, dashed while empty, tinted with the brand colour once set. It also undoes what the form
+ * inputs add for themselves (muted empty text). Fill it with `FilterTriggerContent`; style a new
+ * kind of filter here, not on its control.
+ */
 export const filterTrigger = tv({
-  base: 'font-normal',
+  base: [
+    buttonVariants({ variant: 'outline' }),
+    'justify-start ps-3 pe-4 font-normal data-empty:text-foreground data-placeholder:text-foreground',
+  ],
   variants: {
     active: {
       false: 'border-dashed',
-      true: 'border-primary/40 bg-primary/5 text-foreground hover:bg-primary/10 dark:bg-primary/10',
+      true: 'border-primary/40 bg-primary/5 hover:bg-primary/10 dark:bg-primary/10',
     },
+    fullWidth: { true: 'w-full' },
   },
   defaultVariants: { active: false },
 })
@@ -190,6 +199,40 @@ function NumberFilter({
   )
 }
 
+/** What every `filterTrigger` shows: ⊕ and the label, then the picked values. */
+function FilterTriggerContent({
+  label,
+  values,
+}: {
+  label: string
+  values: string[]
+}) {
+  return (
+    <>
+      <IconCirclePlus data-icon="inline-start" />
+      {label}
+      {values.length > 0 && (
+        <>
+          <Separator
+            orientation="vertical"
+            className="mx-1 h-4 data-vertical:self-center"
+          />
+          {values.map((value, index) => (
+            <Badge
+              // Two options can share a label, so the label is not a key.
+              key={index}
+              variant="secondary"
+              className="rounded-sm px-1.5 font-normal"
+            >
+              {value}
+            </Badge>
+          ))}
+        </>
+      )}
+    </>
+  )
+}
+
 function SelectFilter({
   filter,
   value,
@@ -216,24 +259,24 @@ function SelectFilter({
         aria-label={filter.label}
         data-active={active ? '' : undefined}
         className={cn(
-          filterTrigger({ active }),
-          fullWidth ? 'w-full' : 'w-auto min-w-36',
+          filterTrigger({ active, fullWidth }),
+          // SelectTrigger always ends with a chevron; the other filters have none.
+          '[&>svg:last-child]:hidden',
         )}
       >
-        <SelectValue>
-          {(selected: string | null) =>
-            selected === null
-              ? t.filterAll(filter.label)
-              : t.filterValue(filter.label, options[selected] ?? selected)
-          }
-        </SelectValue>
+        <FilterTriggerContent
+          label={filter.label}
+          values={current === null ? [] : [options[current] ?? current]}
+        />
       </SelectTrigger>
       <SelectContent>
-        {items.map((item) => (
-          <SelectItem key={String(item.value)} value={item.value}>
-            {item.label}
-          </SelectItem>
-        ))}
+        <SelectGroup>
+          {items.map((item) => (
+            <SelectItem key={String(item.value)} value={item.value}>
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectGroup>
       </SelectContent>
     </Select>
   )
@@ -268,38 +311,18 @@ function MultiSelectFilter({
             id={id}
             variant="outline"
             data-active={active ? '' : undefined}
-            className={cn(
-              filterTrigger({ active }),
-              fullWidth && 'w-full justify-start',
-            )}
+            className={filterTrigger({ active, fullWidth })}
           />
         }
       >
-        <IconCirclePlus data-icon="inline-start" />
-        {filter.label}
-        {active && (
-          <>
-            <Separator orientation="vertical" className="mx-1 h-4" />
-            {selected.size > 2 ? (
-              <Badge
-                variant="secondary"
-                className="rounded-sm px-1.5 font-normal"
-              >
-                {t.formatNumber(selected.size)}
-              </Badge>
-            ) : (
-              [...selected].map((key) => (
-                <Badge
-                  key={key}
-                  variant="secondary"
-                  className="rounded-sm px-1.5 font-normal"
-                >
-                  {options[key] ?? key}
-                </Badge>
-              ))
-            )}
-          </>
-        )}
+        <FilterTriggerContent
+          label={filter.label}
+          values={
+            selected.size > 2
+              ? [t.formatNumber(selected.size)]
+              : [...selected].map((key) => options[key] ?? key)
+          }
+        />
       </PopoverTrigger>
       <PopoverContent
         className="w-56 p-0"
@@ -330,6 +353,8 @@ function MultiSelectFilter({
                       )}
                     >
                       <IconCheck
+                        // At 12px the default stroke is a 1px hairline.
+                        stroke={3}
                         className={cn(
                           'size-3 text-primary-foreground! transition-[opacity,transform] duration-150 motion-reduce:transition-opacity',
                           isSelected
@@ -389,12 +414,14 @@ function DateRangeFilter({
       clearLabel={t.clear}
       rangeSeparator={t.dateRangeSeparator}
       formatDate={t.formatDate}
-      className={cn(
-        filterTrigger({ active: range !== null }),
-        fullWidth ? 'w-full' : 'w-auto',
-      )}
+      className={filterTrigger({ active: range !== null, fullWidth })}
       value={range}
       onValueChange={(next) => onValueChange(formatDateRange(next))}
-    />
+    >
+      <FilterTriggerContent
+        label={rangeText ? filter.label : (filter.placeholder ?? filter.label)}
+        values={rangeText ? [rangeText] : []}
+      />
+    </DateRangePicker>
   )
 }

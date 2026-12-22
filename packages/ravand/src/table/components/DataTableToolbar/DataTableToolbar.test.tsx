@@ -116,7 +116,9 @@ describe('DataTableToolbar', () => {
       fetch: fetchRows,
     })
     const trigger = await screen.findByRole('combobox', { name: 'وضعیت' })
-    expect(trigger.textContent).toContain('وضعیت: همه')
+    // Empty: only the label, like a multi-select filter; «همه» is an item of the menu.
+    expect(trigger.textContent).toContain('وضعیت')
+    expect(trigger.textContent).not.toContain('همه')
     fireEvent.click(trigger)
     const option = await screen.findByRole('option', { name: 'پرداخت‌شده' })
     fireEvent.pointerDown(option, { pointerType: 'mouse' })
@@ -175,7 +177,9 @@ describe('DataTableToolbar', () => {
       dir: 'ltr',
     })
     const trigger = await screen.findByRole('button', { name: /^Created/ })
-    expect(trigger.textContent).toBe('Dec 1, 2026 – Dec 6, 2026')
+    // The label stays next to the value, like every other filter.
+    expect(within(trigger).getByText('Dec 1, 2026 – Dec 6, 2026')).toBeTruthy()
+    expect(trigger.textContent).toContain('Created')
     fireEvent.click(trigger)
     expect(
       await screen.findByRole('grid', { name: 'December 2026' }),
@@ -226,10 +230,10 @@ describe('DataTableToolbar', () => {
       url: '/list?status=paid&vip=true',
     })
     const status = await screen.findByRole('combobox', { name: 'وضعیت' })
-    expect(status.textContent).toContain('وضعیت: پرداخت‌شده')
+    expect(within(status).getByText('پرداخت‌شده')).toBeTruthy()
     expect(status.hasAttribute('data-active')).toBe(true)
     const vip = screen.getByRole('combobox', { name: 'ویژه' })
-    expect(vip.textContent).toContain('ویژه: بله')
+    expect(within(vip).getByText('بله')).toBeTruthy()
   })
 
   it('clears the search box at once, without waiting for the debounce', async () => {
@@ -415,8 +419,10 @@ describe('DataTableToolbar', () => {
       },
     })
     expect(
-      (await screen.findByRole('combobox', { name: 'مسئول' })).textContent,
-    ).toContain('مسئول: d1')
+      within(await screen.findByRole('combobox', { name: 'مسئول' })).getByText(
+        'd1',
+      ),
+    ).toBeTruthy()
     expect(
       screen.getByRole('button', { name: 'حذف فیلتر مسئول: d1' }),
     ).toBeTruthy()

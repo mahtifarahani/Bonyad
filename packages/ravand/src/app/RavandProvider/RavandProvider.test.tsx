@@ -125,10 +125,10 @@ describe('RavandProvider dir="ltr"', () => {
     expect(screen.getByRole('searchbox', { name: 'Search' })).toBeTruthy()
     expect(
       screen.getByRole('combobox', { name: 'Status' }).textContent,
-    ).toContain('Status: All')
+    ).toContain('Status')
     expect(
       screen.getByRole('combobox', { name: 'Active' }).textContent,
-    ).toContain('Active: All')
+    ).toContain('Active')
     expect(screen.getByRole('button', { name: /Created/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Columns' })).toBeTruthy()
 

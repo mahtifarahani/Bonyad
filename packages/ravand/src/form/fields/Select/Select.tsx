@@ -1,5 +1,6 @@
 import {
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -60,11 +61,13 @@ export function Select({
           <SelectValue placeholder={placeholder ?? t.selectPlaceholder} />
         </SelectTrigger>
         <SelectContent>
-          {Object.entries(options).map(([value, text]) => (
-            <SelectItem key={value} value={value}>
-              {text}
-            </SelectItem>
-          ))}
+          <SelectGroup>
+            {Object.entries(options).map(([value, text]) => (
+              <SelectItem key={value} value={value}>
+                {text}
+              </SelectItem>
+            ))}
+          </SelectGroup>
         </SelectContent>
       </UiSelect>
     </FieldFrame>

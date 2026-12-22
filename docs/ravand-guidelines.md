@@ -42,6 +42,8 @@ src/modules/Panel/  auth.ts (router context), errors.ts (the ErrorsAdapter)
   - pages never check their own permission, because `guard()` on the protected layout does it;
   - the protected layout's `errorComponent` is `MainLayoutError`, so «access denied» keeps the
     sidebar.
+- **Page headers:** every control in `PageLayout`'s `actions` keeps its default size (40px), so
+  headers match from page to page. `size="sm"` is for controls inside cards, tables and bars.
 - **Lists:** `tableSearch` in `schemas.ts`, then `validateSearch` and
   `search.middlewares: tableSearchMiddlewares(schema)` on the route, then `useTableSearch` +
   `useAppTable` on the page. Write plain string column headers (`header: 'مبلغ'`): `DataTable`
@@ -50,6 +52,8 @@ src/modules/Panel/  auth.ts (router context), errors.ts (the ErrorsAdapter)
   server-loaded filter choices, keep the schema static (`z.string()` or `z.array(z.string())`) and
   pass `{ options }` to `useTableSearch`; mark non-toolbar URL keys such as saved-view tabs with
   `.meta({ hidden: true })`.
+  Every filter that opens something looks the same: `filterTrigger` and `FilterTriggerContent` own
+  that look, so a new kind of filter uses them instead of its input's own trigger styles.
 - **Forms:**
   - a form component is only a form: it works on a page and in `FormDialog`;
   - `FormActions` moves into the dialog footer by itself;
