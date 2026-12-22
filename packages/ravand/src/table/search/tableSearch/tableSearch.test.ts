@@ -280,6 +280,31 @@ describe('tableSearch', () => {
     })
   })
 
+  it('coerces a single plain value into a one-item array for enum and string array filters', () => {
+    const multi = tableSearch({
+      filters: {
+        status: z.array(z.enum(STATUSES)).optional(),
+        assignee: z.array(z.string()).optional(),
+      },
+    })
+    expect(multi.parse({ status: 'paid', assignee: 42 })).toMatchObject({
+      status: ['paid'],
+      assignee: ['42'],
+    })
+    expect(
+      multi.parse({ status: ['pending', 'paid'], assignee: ['a', 7] }),
+    ).toMatchObject({
+      status: ['pending', 'paid'],
+      assignee: ['a', '7'],
+    })
+    // Empty string or invalid enum value is dropped instead of becoming [''] or throwing.
+    expect(multi.parse({ status: 'invalid', assignee: '' })).toEqual({
+      page: 1,
+      pageSize: 20,
+      sort: undefined,
+    })
+  })
+
   it('still refuses a schema tableSearch() did not make', () => {
     expect(() => getTableSearchDef(z.object({ q: z.string() }))).toThrow(
       /tableSearch/,
