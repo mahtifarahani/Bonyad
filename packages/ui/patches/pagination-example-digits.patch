@@ -1,0 +1,16 @@
+Without `items` the trigger shows the raw value, 25, beside options that read ۲۵.
+diff --git a/apps/storybook/src/examples/pagination-example.tsx b/apps/storybook/src/examples/pagination-example.tsx
+--- a/apps/storybook/src/examples/pagination-example.tsx
++++ b/apps/storybook/src/examples/pagination-example.tsx
+@@ -96,7 +96,10 @@
+       <div className="flex items-center justify-between gap-4">
+         <Field orientation="horizontal" className="w-fit">
+           <FieldLabel htmlFor="select-rows-per-page">ردیف در هر صفحه</FieldLabel>
+-          <Select defaultValue="25">
++          <Select
++            defaultValue="25"
++            items={{ 10: "۱۰", 25: "۲۵", 50: "۵۰", 100: "۱۰۰" }}
++          >
+             <SelectTrigger className="w-20" id="select-rows-per-page">
+               <SelectValue />
+             </SelectTrigger>

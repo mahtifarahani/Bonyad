@@ -90,7 +90,7 @@ function FileUploadList() {
         id: "2",
         name: "presentation.pptx",
         progress: 78,
-        timeRemaining: "45s",
+        timeRemaining: "۴۵ ثانیه",
       },
       {
         id: "3",

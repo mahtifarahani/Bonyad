@@ -24,5 +24,5 @@ Core rules:
 - Bilingual RTL/LTR: logical classes only (ms-/me-/ps-/pe-/start-/end-/text-start), never ml-/mr-/left-/right-/text-left.
 - Theme tokens only: no hex colours, Tailwind palette classes, or status tokens (use Badge variants).
 - Persian needs (dates, money, numbers, passwords, files): prefer the dedicated @bonyad/ui Persian additions and @bonyad/ui/lib/persian helpers.
-- Dates, digits and default texts follow DirectionProvider: Jalali and Persian digits in RTL, Gregorian and Latin digits in LTR. Values never change (number, ISO date).
+- Dates, digits and default texts follow DirectionProvider: Jalali and Persian digits in RTL, Gregorian and Latin digits in LTR. Values never change (number, ISO date). Exception: NumberInput and MoneyInput show Latin digits in both; in a Persian UI give them locale="fa-IR".
 - In a Persian UI no Latin digit goes inside Persian text: numbers through formatNumber (\`\${formatNumber(65)} متری\`), times and codes through toPersianDigits ('۱۳:۳۰'), also in labels, options and mock data shown as they are.`

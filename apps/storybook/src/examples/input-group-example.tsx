@@ -172,7 +172,7 @@ function InputGroupWithAddons() {
           <InputGroup className="h-auto">
             <InputGroupInput id="input-addon-21" />
             <InputGroupAddon align="block-end">
-              <InputGroupText>20/240 characters</InputGroupText>
+              <InputGroupText>۲۰/۲۴۰ نویسه</InputGroupText>
               <IconInfoCircle className="ms-auto text-muted-foreground" />
             </InputGroupAddon>
           </InputGroup>
@@ -588,7 +588,7 @@ function InputGroupInCard() {
                   className="min-h-[100px]"
                 />
                 <InputGroupAddon align="block-end">
-                  <InputGroupText>0/500 characters</InputGroupText>
+                  <InputGroupText>۰/۵۰۰ نویسه</InputGroupText>
                 </InputGroupAddon>
               </InputGroup>
             </Field>
@@ -679,7 +679,7 @@ function InputGroupTextareaExamples() {
               placeholder="متن خود را اینجا بنویسید..."
             />
             <InputGroupAddon align="block-end">
-              <InputGroupText>0/280 characters</InputGroupText>
+              <InputGroupText>۰/۲۸۰ نویسه</InputGroupText>
               <InputGroupButton
                 variant="default"
                 size="icon-xs"

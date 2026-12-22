@@ -69,7 +69,10 @@ export function translate(source, map) {
       return `${lead.includes('\n') ? lead : lead.replace(/ +/, ' ')}${map[key]}${trail.includes('\n') ? trail : trail.replace(/ +/, ' ')}`
     }
     const key = collapse(string)
-    if (!(key in map) || isCode(source, offset, key)) return whole
+    // An amount or a duration looks like code to `isCode`, but no code is `"$250.00"` or `"45s"`.
+    const isAmount = /^(?:\$[\d.,]+|\d+s)$/.test(key)
+    if (!(key in map) || (!isAmount && isCode(source, offset, key)))
+      return whole
     used.add(key)
     return JSON.stringify(map[key])
   })

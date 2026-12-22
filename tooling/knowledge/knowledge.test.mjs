@@ -512,6 +512,48 @@ test('direction, theme, progress and date-picker answer what builders asked', ()
   )
 })
 
+test('command, sheet, toggle-group and table say what their code hides', () => {
+  const { docs } = uiDocs
+  for (const part of [
+    'title?: string',
+    'description?: string',
+    'showCloseButton?',
+  ])
+    assert.ok(docs['command.md'].includes(part), part)
+  assert.match(
+    docs['sheet.md'],
+    /side\?: 'top' \| 'right' \| 'bottom' \| 'left'/,
+  )
+  assert.match(docs['sheet.md'], /no `start` \/ `end`/)
+  assert.match(docs['toggle-group.md'], /value\?: string\[\]/)
+  assert.match(uiComponent('toggle-group').compactExample, /value=\{\[view\]\}/)
+  assert.match(docs['table.md'], /whitespace-normal/)
+  // The hand-written types agree with the source.
+  const source = (name) =>
+    readFileSync(
+      join(root, `packages/ui/src/components/ui/${name}.tsx`),
+      'utf8',
+    )
+  assert.match(source('command'), /showCloseButton = false/)
+  assert.match(
+    source('sheet'),
+    /side\?: "top" \| "right" \| "bottom" \| "left"/,
+  )
+  assert.match(source('toggle-group'), /spacing = 2,/)
+  assert.match(source('table'), /whitespace-nowrap/)
+})
+
+test('the examples show Persian digits, and the number inputs say when they do', () => {
+  for (const c of ui.components)
+    for (const code of Object.values(c.exampleSections ?? {}))
+      // Text between tags, but not dialling codes (+44).
+      for (const [, text] of code.matchAll(/>\s*([$\d][\d.,]*K?)\s*</g))
+        assert.fail(`${c.name}: "${text}" in Latin digits`)
+  for (const name of ['number-input', 'money-input'])
+    assert.match(uiComponent(name).compactExample, /locale="fa-IR"/)
+  assert.match(ui.rules.join('\n'), /`NumberInput` \/ `MoneyInput` do not/)
+})
+
 test('Base UI components carry notes about render and nativeButton', () => {
   assert.ok(
     uiComponent('button').baseUiNotes.some((note) =>
@@ -531,7 +573,7 @@ test('Base UI components carry notes about render and nativeButton', () => {
       note.includes('aria-label'),
     ),
   )
-  assert.deepEqual(uiComponent('table').baseUiNotes, [])
+  assert.doesNotMatch(uiComponent('table').baseUiNotes.join('\n'), /Base UI/)
 })
 
 test('every shadcn component has synonyms', () => {

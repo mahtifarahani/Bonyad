@@ -37,43 +37,43 @@ const invoices = [
   {
     invoice: "INV001",
     paymentStatus: "پرداخت‌شده",
-    totalAmount: "$250.00",
+    totalAmount: "۲۵۰ دلار",
     paymentMethod: "کارت بانکی",
   },
   {
     invoice: "INV002",
     paymentStatus: "در انتظار",
-    totalAmount: "$150.00",
+    totalAmount: "۱۵۰ دلار",
     paymentMethod: "PayPal",
   },
   {
     invoice: "INV003",
     paymentStatus: "پرداخت‌نشده",
-    totalAmount: "$350.00",
+    totalAmount: "۳۵۰ دلار",
     paymentMethod: "انتقال بانکی",
   },
   {
     invoice: "INV004",
     paymentStatus: "پرداخت‌شده",
-    totalAmount: "$450.00",
+    totalAmount: "۴۵۰ دلار",
     paymentMethod: "کارت بانکی",
   },
   {
     invoice: "INV005",
     paymentStatus: "پرداخت‌شده",
-    totalAmount: "$550.00",
+    totalAmount: "۵۵۰ دلار",
     paymentMethod: "PayPal",
   },
   {
     invoice: "INV006",
     paymentStatus: "در انتظار",
-    totalAmount: "$200.00",
+    totalAmount: "۲۰۰ دلار",
     paymentMethod: "انتقال بانکی",
   },
   {
     invoice: "INV007",
     paymentStatus: "پرداخت‌نشده",
-    totalAmount: "$300.00",
+    totalAmount: "۳۰۰ دلار",
     paymentMethod: "کارت بانکی",
   },
 ]
@@ -150,7 +150,7 @@ function TableWithFooter() {
         <TableFooter>
           <TableRow>
             <TableCell colSpan={3}>مجموع</TableCell>
-            <TableCell className="text-end">$2,500.00</TableCell>
+            <TableCell className="text-end">۲٬۵۰۰ دلار</TableCell>
           </TableRow>
         </TableFooter>
       </Table>
@@ -262,7 +262,7 @@ function TableWithActions() {
         <TableBody>
           <TableRow>
             <TableCell className="font-medium">ماوس بی‌سیم</TableCell>
-            <TableCell>$29.99</TableCell>
+            <TableCell>۲۹٫۹۹ دلار</TableCell>
             <TableCell className="text-end">
               <DropdownMenu>
                 <DropdownMenuTrigger
@@ -287,7 +287,7 @@ function TableWithActions() {
           </TableRow>
           <TableRow>
             <TableCell className="font-medium">صفحه‌کلید مکانیکی</TableCell>
-            <TableCell>$129.99</TableCell>
+            <TableCell>۱۲۹٫۹۹ دلار</TableCell>
             <TableCell className="text-end">
               <DropdownMenu>
                 <DropdownMenuTrigger
@@ -312,7 +312,7 @@ function TableWithActions() {
           </TableRow>
           <TableRow>
             <TableCell className="font-medium">USB-C Hub</TableCell>
-            <TableCell>$49.99</TableCell>
+            <TableCell>۴۹٫۹۹ دلار</TableCell>
             <TableCell className="text-end">
               <DropdownMenu>
                 <DropdownMenuTrigger
@@ -436,7 +436,7 @@ function TableWithInput() {
                 min="0"
               />
             </TableCell>
-            <TableCell>$29.99</TableCell>
+            <TableCell>۲۹٫۹۹ دلار</TableCell>
           </TableRow>
           <TableRow>
             <TableCell className="font-medium">صفحه‌کلید مکانیکی</TableCell>
@@ -448,7 +448,7 @@ function TableWithInput() {
                 min="0"
               />
             </TableCell>
-            <TableCell>$129.99</TableCell>
+            <TableCell>۱۲۹٫۹۹ دلار</TableCell>
           </TableRow>
           <TableRow>
             <TableCell className="font-medium">USB-C Hub</TableCell>
@@ -460,7 +460,7 @@ function TableWithInput() {
                 min="0"
               />
             </TableCell>
-            <TableCell>$49.99</TableCell>
+            <TableCell>۴۹٫۹۹ دلار</TableCell>
           </TableRow>
         </TableBody>
       </Table>

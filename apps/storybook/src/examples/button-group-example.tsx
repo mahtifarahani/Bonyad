@@ -324,7 +324,7 @@ function ButtonGroupWithLike() {
           render={<span />}
           nativeButton={false}
         >
-          1.2K
+          ۱٫۲ هزار
         </Button>
       </ButtonGroup>
     </Example>
@@ -397,19 +397,19 @@ function ButtonGroupPagination() {
           قبلی
         </Button>
         <Button variant="outline" size="sm">
-          1
+          ۱
         </Button>
         <Button variant="outline" size="sm">
-          2
+          ۲
         </Button>
         <Button variant="outline" size="sm">
-          3
+          ۳
         </Button>
         <Button variant="outline" size="sm">
-          4
+          ۴
         </Button>
         <Button variant="outline" size="sm">
-          5
+          ۵
         </Button>
         <Button variant="outline" size="sm">
           بعدی
@@ -426,19 +426,19 @@ function ButtonGroupPaginationSplit() {
       <ButtonGroup>
         <ButtonGroup>
           <Button variant="outline" size="sm">
-            1
+            ۱
           </Button>
           <Button variant="outline" size="sm">
-            2
+            ۲
           </Button>
           <Button variant="outline" size="sm">
-            3
+            ۳
           </Button>
           <Button variant="outline" size="sm">
-            4
+            ۴
           </Button>
           <Button variant="outline" size="sm">
-            5
+            ۵
           </Button>
         </ButtonGroup>
         <ButtonGroup>

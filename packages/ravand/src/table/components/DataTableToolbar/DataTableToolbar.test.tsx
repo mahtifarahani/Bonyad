@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as z from 'zod'
 
@@ -10,6 +10,7 @@ import {
 } from '../../../test/listFixture'
 import { dateRange, tableSearch } from '../../search/tableSearch/tableSearch'
 import { renderList } from '../../../test/renderList'
+import { FILTER_DEBOUNCE_MS } from './FilterControl'
 
 const CHANNEL_LABELS = { web: 'وب', app: 'اپ', phone: 'تلفن' }
 
@@ -35,6 +36,34 @@ const richSearch = tableSearch({
 const channels = (...values: string[]) =>
   `channel=${encodeURIComponent(JSON.stringify(values))}`
 
+/**
+ * Holds the debounce timers, so a test decides when the pause is over and a slow machine can't end
+ * it early. Every other timer runs as usual.
+ */
+function holdDebounce() {
+  const held = new Map<number, () => void>()
+  const { setTimeout: start, clearTimeout: stop } = globalThis
+  let next = -1
+  vi.stubGlobal('setTimeout', (run: () => void, ms?: number) => {
+    if (ms !== FILTER_DEBOUNCE_MS) return start(run, ms)
+    held.set(next, run)
+    return next--
+  })
+  vi.stubGlobal('clearTimeout', (id: number) => {
+    if (!held.delete(id)) stop(id)
+  })
+  return {
+    pending: () => held.size,
+    /** The pause is over: runs what was not cancelled. */
+    end: () =>
+      act(async () => {
+        const runs = [...held.values()]
+        held.clear()
+        for (const run of runs) run()
+      }),
+  }
+}
+
 const desktopWidth = window.innerWidth
 afterEach(() => {
   window.innerWidth = desktopWidth
@@ -50,8 +79,13 @@ describe('DataTableToolbar', () => {
       url: '/list?page=2',
     })
     const box = await screen.findByRole('searchbox', { name: 'جستجو' })
+    const debounce = holdDebounce()
+    fireEvent.change(box, { target: { value: 'ORD-10' } })
     fireEvent.change(box, { target: { value: 'ORD-100' } })
+    // One timer for both changes, and the URL waits for it.
+    expect(debounce.pending()).toBe(1)
     expect(search()).toEqual({ page: 2 })
+    await debounce.end()
     await waitFor(() => expect(search()).toEqual({ q: 'ORD-100' }))
     expect(await screen.findByText('ORD-1009')).toBeTruthy()
   })
@@ -63,10 +97,14 @@ describe('DataTableToolbar', () => {
       fetch: fetchRows,
     })
     const box = await screen.findByRole('searchbox', { name: 'جستجو' })
+    const debounce = holdDebounce()
     fireEvent.change(box, { target: { value: 'ORD-100' } })
+    expect(debounce.pending()).toBe(1)
     await router.navigate({ to: '/list/$id' as string, params: { id: '7' } })
     expect(await screen.findByText('صفحهٔ جزئیات')).toBeTruthy()
-    await new Promise((resolve) => setTimeout(resolve, 400))
+    // Leaving neither leaves a timer behind nor reports the draft to the list's URL.
+    await debounce.end()
+    await act(() => router.load())
     expect(router.state.location.pathname).toBe('/list/7')
     expect(screen.getByText('صفحهٔ جزئیات')).toBeTruthy()
   })
@@ -203,10 +241,10 @@ describe('DataTableToolbar', () => {
     })
     const box = await screen.findByRole('searchbox', { name: 'جستجو' })
     expect((box as HTMLInputElement).value).toBe('ORD-100')
-    const started = Date.now()
+    // The debounce never ends here: only an immediate report changes the URL.
+    holdDebounce()
     fireEvent.click(screen.getByRole('button', { name: 'پاک کردن' }))
-    await waitFor(() => expect(search()).toEqual({}), { timeout: 250 })
-    expect(Date.now() - started).toBeLessThan(250)
+    await waitFor(() => expect(search()).toEqual({}))
     expect((box as HTMLInputElement).value).toBe('')
     expect(screen.queryByRole('button', { name: 'پاک کردن' })).toBeNull()
   })

@@ -43,6 +43,7 @@ describe('@bonyad/ui-mcp', () => {
     expect(instructions).toContain('asChild')
     expect(instructions).toContain('render')
     expect(instructions).toContain('@bonyad/ravand-mcp')
+    expect(instructions).toContain('give them locale="fa-IR"')
     // The app setup, for both directions.
     for (const part of [
       '@import "@bonyad/ui/styles.css";',
