@@ -412,4 +412,27 @@ describe('DataTableToolbar', () => {
       screen.queryByRole('button', { name: 'پاک کردن فیلترها' }),
     ).toBeNull()
   })
+
+  it('passes generated filters as the second argument to children so custom controls can sit beside them', async () => {
+    const { search } = renderList({
+      search: listSearch,
+      columns,
+      fetch: fetchRows,
+      toolbar: (bind, filters) => (
+        <>
+          {filters}
+          <button
+            type="button"
+            onClick={() => bind('status').onValueChange('paid')}
+          >
+            فقط پرداخت‌شده
+          </button>
+        </>
+      ),
+    })
+    expect(await screen.findByRole('searchbox', { name: 'جستجو' })).toBeTruthy()
+    expect(screen.getByRole('combobox', { name: 'وضعیت' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'فقط پرداخت‌شده' }))
+    await waitFor(() => expect(search()).toEqual({ status: 'paid' }))
+  })
 })

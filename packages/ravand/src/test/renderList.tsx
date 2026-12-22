@@ -23,6 +23,7 @@ import type {
   DataTableCursors,
   DataTableLayout,
   DataTableProps,
+  DataTableToolbarProps,
   UseTableSearchOptions,
 } from '../table'
 import { tableSearchMiddlewares, useAppTable, useTableSearch } from '../table'
@@ -53,6 +54,8 @@ interface RenderListOptions<TRow extends RowData> {
   dir?: 'rtl' | 'ltr'
   /** Runtime options passed to `useTableSearch` (e.g. dynamic filter options). */
   searchOptions?: UseTableSearchOptions
+  /** Passed as `children` to `DataTableToolbar`. */
+  toolbar?: DataTableToolbarProps['children']
 }
 
 /** A real list page (router, query, `useAppTable` + `useTableSearch`) over a fake API. */
@@ -66,6 +69,7 @@ export function renderList<TRow extends RowData>({
   renderCard,
   dir = 'rtl',
   searchOptions,
+  toolbar,
 }: RenderListOptions<TRow>) {
   const root = createRootRoute({
     component: () => (
@@ -94,7 +98,7 @@ export function renderList<TRow extends RowData>({
       })
       return (
         <table.AppTable>
-          <table.DataTableToolbar />
+          <table.DataTableToolbar>{toolbar}</table.DataTableToolbar>
           {bulk && (
             <table.DataTableSelectionBar>{bulk}</table.DataTableSelectionBar>
           )}
