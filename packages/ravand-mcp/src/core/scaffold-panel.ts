@@ -97,6 +97,9 @@ export const router = createRouter({
   defaultPendingComponent: PendingPage,
   defaultErrorComponent: ErrorPage,
   defaultNotFoundComponent: NotFoundPage,
+  // MainLayout scrolls the page inside the shell: open a new page at its top, restore on Back.
+  scrollRestoration: true,
+  scrollToTopSelectors: ['[data-slot="main-content"]'],
 })
 
 declare module '@tanstack/react-router' {

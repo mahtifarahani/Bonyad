@@ -78,6 +78,11 @@ export interface MainLayoutProps {
  * panel's shortcuts: `Mod+B` toggles the sidebar, and each route's `staticData.hotkey` opens it
  * (`useRouteHotkeys`).
  *
+ * The page scrolls inside the shell (`data-slot="main-content"`), not in the window. Give
+ * `createRouter` `scrollRestoration: true` and
+ * `scrollToTopSelectors: ['[data-slot="main-content"]']`, so a new page opens at its top and Back
+ * returns to where the user was.
+ *
  * @example
  * export const Route = createFileRoute('/(app)')({
  *   beforeLoad: guard(),
@@ -168,8 +173,11 @@ export function MainLayout({
           )}
         </header>
         {/* SidebarInset is the page's <main>. Scrolling here keeps the scrollbar on the inline-end
-            edge (left in RTL Persian, right in LTR English) so it never shifts the sidebar. */}
+            edge (left in RTL Persian, right in LTR English) so it never shifts the sidebar. The
+            router resets and restores it by these attributes (`scrollToTopSelectors`). */}
         <div
+          data-slot="main-content"
+          data-scroll-restoration-id="main-content"
           className={cn(
             'min-h-0 min-w-0 flex-1 overflow-y-auto p-4 [scrollbar-gutter:stable] md:p-6',
             showBottomNav &&

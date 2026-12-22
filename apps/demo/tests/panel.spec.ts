@@ -487,3 +487,45 @@ test.describe('keyboard shortcuts', () => {
     await expect(page).toHaveURL(/\/orders\/[^/]+\/items$/)
   })
 })
+
+test.describe('panel shell', () => {
+  const content = (page: Page) => page.locator('[data-slot="main-content"]')
+  const scrollTop = (page: Page) => content(page).evaluate((el) => el.scrollTop)
+
+  test('opens a new page at its top, and Back returns to the scroll position', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 500 })
+    await page.goto('/dashboard')
+    const menu = page.getByRole('navigation', { name: 'منوی اصلی' })
+    await expect(page.getByText('سفارش‌های اخیر')).toBeVisible()
+    await menu.getByRole('link', { name: 'سفارش‌ها' }).click()
+    await expect(bodyRows(page)).toHaveCount(10)
+
+    await content(page).evaluate((el) => el.scrollTo(0, 300))
+    await expect.poll(() => scrollTop(page)).toBe(300)
+    await menu.getByRole('link', { name: 'داشبورد' }).click()
+    await expect(page.getByText('سفارش‌های اخیر')).toBeVisible()
+    await expect.poll(() => scrollTop(page)).toBe(0)
+
+    await page.goBack()
+    await expect(bodyRows(page)).toHaveCount(10)
+    await expect.poll(() => scrollTop(page)).toBe(300)
+  })
+
+  test('keeps the scroll position when a list only changes its search', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 500 })
+    await page.goto('/orders')
+    await expect(bodyRows(page)).toHaveCount(10)
+    await page
+      .getByRole('button', { name: 'صفحهٔ بعد' })
+      .scrollIntoViewIfNeeded()
+    const before = await scrollTop(page)
+    expect(before).toBeGreaterThan(0)
+    await page.getByRole('button', { name: 'صفحهٔ بعد' }).click()
+    await expect(page.getByText(/صفحهٔ ۲ از ۱۴/)).toBeVisible()
+    expect(await scrollTop(page)).toBeGreaterThan(before - 50)
+  })
+})

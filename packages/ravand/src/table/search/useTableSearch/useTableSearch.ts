@@ -40,6 +40,7 @@ export interface TableSearchRoute {
 type Navigate = (options: {
   search: (previous: Record<string, unknown>) => Record<string, unknown>
   replace?: boolean
+  resetScroll?: boolean
 }) => unknown
 
 /** What the table components read from `meta.ravand`. */
@@ -153,6 +154,8 @@ export function useTableSearch(
           def,
         ),
       replace: true,
+      // The same list with other rows: keep the page where the user scrolled it.
+      resetScroll: false,
     })
   }
 

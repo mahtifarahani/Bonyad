@@ -258,6 +258,8 @@ export function MiniPanel({
       defaultPendingComponent: PendingPage,
       defaultErrorComponent: PageError,
       defaultNotFoundComponent: RestoredNotFound,
+      scrollRestoration: true,
+      scrollToTopSelectors: ['[data-slot="main-content"]'],
     })
   })
   // A hot update of files/routes.tsx brings new route objects under the same rootRoute, so the
