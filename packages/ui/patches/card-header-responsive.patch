@@ -2,9 +2,11 @@ Why: CardHeader already establishes `@container/card-header`, yet unconditionall
 locks CardAction into a second `auto` column (`grid-cols-[1fr_auto]` /
 `col-start-2 row-span-2 row-start-1`). On narrow mobile cards with a text button
 inside CardAction, the button claims the `auto` column and squeezes CardTitle
-and CardDescription into a narrow strip. Gate the two-column layout behind
-`@sm/card-header:` so CardAction stacks below the header text on narrow
-containers and sits beside it once there is room.
+and CardDescription into a narrow strip. Gate CardAction's placement behind
+`@sm/card-header:` so it stacks below the header text on narrow containers and
+sits beside it once there is room. CardHeader is that container, so it cannot
+query its own width: it declares one `1fr` column (`grid-cols-1`), and
+CardAction's `col-start-2` adds the `auto` one.
 
 --- a/packages/ui/src/components/ui/card.tsx
 +++ b/packages/ui/src/components/ui/card.tsx
@@ -13,7 +15,7 @@ containers and sits beside it once there is room.
        data-slot="card-header"
        className={cn(
 -        "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)",
-+        "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-(--card-spacing) has-data-[slot=card-description]:grid-rows-[auto_auto] @sm/card-header:has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-(--card-spacing)",
++        "group/card-header @container/card-header grid auto-rows-min grid-cols-1 items-start gap-1 rounded-t-xl px-(--card-spacing) has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)",
          className
        )}
        {...props}

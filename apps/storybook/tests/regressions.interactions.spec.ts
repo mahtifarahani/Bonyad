@@ -49,6 +49,41 @@ test('Card: bordered CardFooter sits flush on default Card and is not clipped wi
   )
 })
 
+test('Card: CardAction takes only its own width beside the title, and stacks below it in a narrow card', async ({
+  page,
+}) => {
+  await openStory(page, 'ui-card--all-states', 'light')
+  const header = page
+    .locator('[data-slot="card-header"]')
+    .filter({ has: page.locator('[data-slot="card-action"]') })
+    .first()
+  const measure = (width: number) =>
+    header.evaluate((el, px) => {
+      const card = el.closest<HTMLElement>('[data-slot="card"]')!
+      card.style.width = card.style.minWidth = card.style.maxWidth = `${px}px`
+      const box = (slot: string) =>
+        el.querySelector(`[data-slot="${slot}"]`)!.getBoundingClientRect()
+      const { paddingLeft, paddingRight } = getComputedStyle(el)
+      const title = box('card-title')
+      const action = box('card-action')
+      return {
+        // What the row leaves empty: only the 4px gap.
+        spare:
+          el.clientWidth -
+          parseFloat(paddingLeft) -
+          parseFloat(paddingRight) -
+          title.width -
+          action.width,
+        sameRow: action.top < title.bottom,
+      }
+    }, width)
+
+  const wide = await measure(560)
+  expect(wide.sameRow).toBe(true)
+  expect(wide.spare).toBeLessThan(5)
+  expect((await measure(300)).sameRow).toBe(false)
+})
+
 for (const overlay of [
   {
     name: 'Sheet',
