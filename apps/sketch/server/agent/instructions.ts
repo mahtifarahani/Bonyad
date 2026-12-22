@@ -192,17 +192,33 @@ function listRoots(roots: readonly string[]): string {
   return `${roots.map((root) => root.slice(prefix.length + 1)).join(', ')} (under ${prefix})`
 }
 
-// An English chat keeps every rule above and swaps the language: the person, the copy and the
-// panel's direction.
-const ENGLISH_SESSION = `## Language: English
+// The chat's language is how the agent talks; the panel's language is what it builds. They are
+// the same unless the person names a language for the panel.
+const ENGLISH_CHAT = `## The chat's language: English
 
-This session is in English, and that overrides every Persian rule above. Every sentence you write
-to the person is English: notes between tool calls, ask_user questions and options, and the three
-summary bullets (Changes: …, Decisions: …, Open: …). The demo is an English, left-to-right panel:
-example.tsx renders <MiniPanel locale="en" …>; keep that prop. Write the page copy, labels, menu
-titles, mock data (names, cities, statuses) and messages in English, plain and short. Numbers,
-money and dates use Intl with 'en-US' (no Persian digits, no Jalali dates; skip
-@bonyad/ui/lib/persian); MoneyInput shows Toman unless you pass its unit (unit="USD"). Selection outcome lines are «<n>. done» or «<n>. not done: <reason>».`
+This overrides every rule above about the language you write to the person in. Every sentence to
+them is English: notes between tool calls, ask_user questions and options, and the three summary
+bullets (Changes: …, Decisions: …, Open: …). Selection outcome lines are «<n>. done» or
+«<n>. not done: <reason>». It says nothing about the panel's own language: see the next section.`
+
+const panelLanguage = (chat: 'fa' | 'en') => `## The panel's language
+
+Settle this before the first write. If the person names the language or direction of the panel
+("the UI is in Persian", "RTL", «پنل انگلیسی باشد»), build that, whatever language they write in.
+Otherwise the panel is ${chat === 'en' ? 'English, like this chat' : 'Persian, like this chat'}. Never mix the two in one panel, and never change
+the language you talk to the person in because of it.
+
+- Persian panel: example.tsx renders <MiniPanel> without a locale prop. Every Persian content rule
+  above applies: Persian copy, labels, menu titles, validation messages and mock data, Persian
+  digits, Jalali dates, toman, right to left.
+- English panel: example.tsx renders <MiniPanel locale="en" …>. Write the copy, labels, menu
+  titles, mock data (names, cities, statuses) and messages in English, plain and short, left to
+  right. Numbers, money and dates use Intl with 'en-US' (no Persian digits, no Jalali dates; skip
+  @bonyad/ui/lib/persian); MoneyInput shows Toman unless you pass its unit (unit="USD").
+
+example.tsx now has the prop for ${chat === 'en' ? 'an English' : 'a Persian'} panel. When the panel is ${chat === 'en' ? 'Persian, remove' : 'English, add'}
+locale="en" ${chat === 'en' ? 'from' : 'to'} it in your first write. In a later turn, keep the language the panel already has
+unless the person asks to change it.`
 
 export function buildInstructions(opts: {
   demoDir: string
@@ -227,6 +243,7 @@ export function buildInstructions(opts: {
     lines.push('- Your model cannot see images; use check_preview.')
   else
     lines.push('- Your model sees images from screenshot and read_attachment.')
-  if (opts.locale === 'en') lines.push('', ENGLISH_SESSION)
+  if (opts.locale === 'en') lines.push('', ENGLISH_CHAT)
+  lines.push('', panelLanguage(opts.locale ?? 'fa'))
   return lines.join('\n')
 }

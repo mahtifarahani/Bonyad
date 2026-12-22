@@ -27,7 +27,9 @@ In Bonyad, Sketch is its own private app, built on the packages rather than insi
   default or Persian (`src/lib/i18n.ts`: `tx(fa, en)`, kept per browser under `sketch.locale`;
   `VITE_SKETCH_LOCALE=fa` makes Persian the default, which the tests use). A chat keeps the
   language it was created in (`ChatMeta.locale`): in an English chat the agent writes its notes and
-  questions in English and builds an English, left-to-right demo (`<MiniPanel locale="en">`).
+  questions in English. The panel has the chat's language too (`<MiniPanel locale="en">` is an
+  English, left-to-right one), unless the person names another: "the UI is in Persian" in an
+  English chat builds a Persian panel.
 - **Every write is checked** against Bonyad's rules (`server/lint/`): imports by subpath and only the
   packages Ravand builds on (`server/lint/provenance.ts`), Tabler icons that exist, theme tokens
   only, logical classes, Persian copy, and `ravand check` on `files/`.

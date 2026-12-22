@@ -9,7 +9,7 @@ const demos = import.meta.glob<{ default: ComponentType }>(
   '@sketch-demos/*/example.tsx',
 )
 
-// The demo files' text, to know a chat's language before its module loads: an English chat's
+// The demo files' text, to know a panel's language before its module loads: an English panel's
 // example.tsx renders <MiniPanel locale="en" …>.
 const sources = import.meta.glob<string>('@sketch-demos/*/example.tsx', {
   query: '?raw',
