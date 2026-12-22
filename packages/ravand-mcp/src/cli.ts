@@ -23,7 +23,7 @@ Options:
   --client <import>     Module exporting request and toSearchParams (default: @/modules/API/client)
   --api-prefix <p>      Prefix of the paths api.ts requests (default: /api). Pass "" when the
                         client's base URL already ends in /api, or e.g. /v1
-  --locale fa|en        Labels and messages (default: fa)
+  --locale fa|en        Labels and messages (default: inferred from --title/--item-title; fa when omitted)
   --routing file|code   File-based routes or a code-based route snippet (default: file)
   --dir <src>           The app's source folder (default: src)
   --dry-run             Print the files instead of writing them

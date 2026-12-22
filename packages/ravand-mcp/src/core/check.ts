@@ -40,7 +40,7 @@ export const RULES: Record<RuleId, string> = {
   'flat-route':
     'Keep nested route files in folders (e.g. routes/(app)/orders/new.tsx) instead of flat dotted files without a sibling layout.',
   'page-name':
-    'A page lives in modules/<Feature>/<Role>Page.tsx and is named <Feature><Role>Page.',
+    'A page lives in modules/<Feature>/<Role>Page.tsx (exporting <Feature><Role>Page) or modules/<Feature>/<Feature>Page.tsx (exporting <Feature>Page); the feature name can be singular.',
   'component-file':
     'A module component lives in components/<Name>/<Name>.tsx (helpers next to it in the same folder).',
   'http-client':
@@ -113,6 +113,21 @@ function imports(text: string): ImportStatement[] {
 
 const lineOf = (text: string, index: number) =>
   text.slice(0, index).split('\n').length
+
+/** Target filename for a misplaced `*Page` export inside `modules/<Feature>/`. */
+function targetPageFile(module: string, exportName: string): string {
+  const prefixes = [module, singular(module)].sort(
+    (a, b) => b.length - a.length,
+  )
+  for (const prefix of prefixes) {
+    if (exportName.startsWith(prefix)) {
+      const rest = exportName.slice(prefix.length)
+      if (rest === 'Page') return `${exportName}.tsx`
+      if (/^[A-Z]\w*Page$/.test(rest)) return `${rest}.tsx`
+    }
+  }
+  return `${exportName}.tsx`
+}
 
 /** `modules/Orders/...` → `Orders`. */
 const moduleOf = (file: string) => /^modules\/([^/]+)\//.exec(file)?.[1]
@@ -536,12 +551,18 @@ export function check(srcDir: string, only?: string[]): CheckResult {
         const exported = [
           ...stripped.matchAll(/^export\s+(?:function|const)\s+(\w+Page)\b/gm),
         ].map((m) => m[1])
+        const sing = singular(module)
+        const isFeaturePage = role === module || role === sing
         const allowed = [
-          `${module}${role}Page`,
-          `${singular(module)}${role}Page`,
+          ...new Set(
+            isFeaturePage
+              ? [`${module}Page`, `${sing}Page`]
+              : [`${module}${role}Page`, `${sing}${role}Page`],
+          ),
         ]
         if (!exported.some((name) => allowed.includes(name))) {
-          const expected = `${allowed[0]}${allowed[1] !== allowed[0] ? ` (or ${allowed[1]})` : ''}`
+          const expected =
+            allowed.length > 1 ? `${allowed[0]} (or ${allowed[1]})` : allowed[0]
           report(
             'page-name',
             1,
@@ -554,11 +575,12 @@ export function check(srcDir: string, only?: string[]): CheckResult {
         for (const match of stripped.matchAll(
           /^export\s+(?:function|const)\s+(\w+Page)\b/gm,
         )) {
+          const target = targetPageFile(module, match[1])
           report(
             'page-name',
             lineOf(stripped, match.index),
-            `${match[1]} is a page: put it in <Role>Page.tsx`,
-            `Move ${match[1]} into modules/${module}/<Role>Page.tsx.`,
+            `${match[1]} is a page: put it in ${target}`,
+            `Move ${match[1]} into modules/${module}/${target}.`,
             'offset-list',
           )
         }

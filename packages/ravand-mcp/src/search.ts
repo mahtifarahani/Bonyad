@@ -15,17 +15,61 @@ interface SearchEntry {
   nextTool: 'ravand_get_recipe' | 'ravand_get_api'
 }
 
+export interface SearchMatch extends SearchEntry {
+  nextArgs: Record<string, string>
+  reasons: string[]
+  weak?: boolean
+}
+
 const concepts = [
   {
-    aliases: 'permission|access|دسترسی|مجوز',
-    targets: ['guard', 'useCan', 'staticData', 'denied'],
+    aliases: 'permission|access|role|rbac|دسترسی|مجوز|نقش',
+    targets: ['guard', 'useCan', 'staticData', 'denied', 'AccessDeniedError'],
+  },
+  {
+    aliases:
+      'login|log in|signin|sign in|auth|authentication|logout|sign out|session|ورود|احراز هویت|خروج',
+    targets: ['setup', 'guard', 'useCan', 'denied', 'AccessDeniedError'],
+  },
+  {
+    aliases:
+      'upload|file upload|image upload|photo|attachment|dropzone|آپلود|بارگذاری|آپلود فایل|آپلود عکس|بارگذاری عکس|پیوست',
+    targets: ['field.FileDropzone', 'FileDropzoneField'],
+  },
+  {
+    aliases:
+      'language|locale|i18n|bilingual|rtl|ltr|direction|translation|language switch|language switcher|زبان|تغییر زبان|دوزبانه|راست چین|چپ چین',
+    targets: [
+      'RavandProvider',
+      'useRavandStrings',
+      'enRavandStrings',
+      'faRavandStrings',
+    ],
+  },
+  {
+    aliases: 'theme|dark mode|light mode|تم|حالت تاریک|حالت روشن',
+    targets: ['ThemeToggle', 'useTheme', 'RavandProvider'],
+  },
+  {
+    aliases: 'wizard|multi step|multistep|stepper|چند مرحله|چندمرحله|ویزارد',
+    targets: ['useAppForm', 'form'],
+  },
+  {
+    aliases:
+      'array field|field array|repeatable|line items|dynamic rows|فیلد آرایه|ردیف پویا|اقلام',
+    targets: ['form', 'useAppForm'],
+  },
+  {
+    aliases:
+      'mock|mock api|msw|fake backend|no backend|پشتیبان ساختگی|داده آزمایشی',
+    targets: ['mock-api'],
   },
   {
     aliases: 'toast|notification|اعلان|پیام',
     targets: ['createQueryClient', 'RavandMutationMeta'],
   },
   {
-    aliases: 'modal|dialog|confirmation|دیالوگ|تأیید|تایید',
+    aliases: 'modal|dialog|confirmation|confirm|دیالوگ|تأیید|تایید',
     targets: [
       'createModal',
       'showModal',
@@ -36,7 +80,7 @@ const concepts = [
   },
   {
     aliases:
-      'breadcrumb|menu|tab|bottom nav|bottom navigation|mobile nav|mobile menu|نوار پایین|ناوبری پایین|منوی موبایل|منوی پایین|منو|تب|مسیر راهنما',
+      'breadcrumb|menu|sidebar|tab|bottom nav|bottom navigation|mobile nav|mobile menu|نوار پایین|ناوبری پایین|منوی موبایل|منوی پایین|منو|تب|مسیر راهنما|سایدبار',
     targets: [
       'MainLayout',
       'useBreadcrumbs',
@@ -48,7 +92,8 @@ const concepts = [
     ],
   },
   {
-    aliases: 'filter|table|pagination|فیلتر|جدول|صفحه‌بندی',
+    aliases:
+      'filter|table|pagination|sort|search|فیلتر|جدول|صفحه‌بندی|مرتب‌سازی|جستجو',
     targets: [
       'tableSearch',
       'useTableSearch',
@@ -58,8 +103,65 @@ const concepts = [
     ],
   },
   {
-    aliases: 'form|field|فرم|فیلد',
-    targets: ['useAppForm', 'Form', 'FormActions', 'fields'],
+    aliases: 'form|field|validation|فرم|فیلد|اعتبارسنجی',
+    targets: ['useAppForm', 'Form', 'FormActions', 'fields', 'form'],
+  },
+  {
+    aliases:
+      'hotkey|shortcut|keyboard|command palette|میانبر|کلید میانبر|پالت دستور',
+    targets: [
+      'keyboard-shortcuts',
+      'CommandPalette',
+      'ravandHotkeys',
+      'HotkeyKbd',
+      'useShortcuts',
+    ],
+  },
+  {
+    aliases: 'bulk|delete|row action|حذف|عملیات گروهی',
+    targets: [
+      'bulk-and-row-actions',
+      'selectColumn',
+      'DataTableSelectionBar',
+      'ConfirmButton',
+      'showConfirm',
+    ],
+  },
+  {
+    aliases:
+      'date picker|date range|jalali|shamsi|انتخاب تاریخ|بازه تاریخ|تاریخ شمسی',
+    targets: [
+      'field.DatePicker',
+      'field.DateRangePicker',
+      'dateRange',
+      'DateCell',
+    ],
+  },
+  {
+    aliases: 'money|currency|price|تومان|ریال|مبلغ|قیمت',
+    targets: ['field.MoneyInput', 'MoneyCell'],
+  },
+  {
+    aliases: 'password|رمز عبور|کلمه عبور',
+    targets: ['field.PasswordInput'],
+  },
+  {
+    aliases: 'otp|verification code|کد تایید|کد تأیید|رمز یکبار مصرف',
+    targets: ['field.InputOTP'],
+  },
+  {
+    aliases: 'leave guard|unsaved|تغییرات ذخیره نشده',
+    targets: ['useLeaveGuard'],
+  },
+  {
+    aliases: 'error|backend error|خطا|خطای سرور',
+    targets: [
+      'defaultErrors',
+      'useErrors',
+      'ErrorPage',
+      'MainLayoutError',
+      'setup',
+    ],
   },
 ]
 
@@ -91,6 +193,8 @@ function tokens(normalized: string) {
     .filter(Boolean)
 }
 
+const wordCount = (value: string) => tokens(normalize(value)).length
+
 export function editDistance(a: string, b: string): number {
   let row = Array.from({ length: b.length + 1 }, (_, i) => i)
   for (let i = 0; i < a.length; i++) {
@@ -111,12 +215,17 @@ export function searchRavand(k: RavandKnowledge, query: string, limit = 8) {
   const stemmed = words.join(' ')
   const related = new Map<string, string>()
   for (const { aliases, targets } of concepts) {
+    // The longest alias is the most specific one: "array field" beats "field".
     const alias = aliases
       .split('|')
-      .find((value) =>
+      .filter((value) =>
         ` ${stemmed} `.includes(` ${tokens(normalize(value)).join(' ')} `),
       )
-    if (alias) for (const id of targets) related.set(id, alias)
+      .sort((a, b) => wordCount(b) - wordCount(a))[0]
+    if (!alias) continue
+    for (const id of targets)
+      if (wordCount(alias) > wordCount(related.get(id) ?? ''))
+        related.set(id, alias)
   }
 
   const entries: { entry: SearchEntry; details: string[] }[] = [
@@ -193,17 +302,21 @@ export function searchRavand(k: RavandKnowledge, query: string, limit = 8) {
       (entry.kind === 'field' ? related.get('fields') : undefined)
     const reasons: string[] = []
     let score = 0
+    let labelHits = 0
+    let exact = false
     if (
       labels.includes(phrase) ||
       labels.some((label) => tokens(label).join(' ') === stemmed)
     ) {
       reasons.push('Exact name or title')
       score += 100
+      exact = true
     }
     for (const word of words) {
       if (labelWords.includes(word)) {
         reasons.push(`Name or title contains “${word}”`)
         score += 12
+        labelHits++
       } else if (detailWords.has(word)) {
         reasons.push(`Details contain “${word}”`)
         score += 3
@@ -211,14 +324,15 @@ export function searchRavand(k: RavandKnowledge, query: string, limit = 8) {
     }
     if (alias) {
       reasons.push(`Related to “${alias}”`)
-      score += 20
+      score += 20 * wordCount(alias)
     }
-    if (!score) {
+    let weak = false
+    if (!exact && !alias && labelHits === 0) {
       const compact = phrase.replaceAll(' ', '')
       const maxDistance = compact.length >= 8 ? 2 : 1
-      if (
-        compact.length < 4 ||
-        ![
+      const fuzzy =
+        compact.length >= 4 &&
+        [
           ...labels.map((label) => label.replaceAll(' ', '')),
           ...labelWords,
         ].some(
@@ -226,12 +340,33 @@ export function searchRavand(k: RavandKnowledge, query: string, limit = 8) {
             Math.abs(label.length - compact.length) <= maxDistance &&
             editDistance(compact, label) <= maxDistance,
         )
-      )
-        return []
+      if (!fuzzy) return []
+      reasons.length = 0
       reasons.push('Similar spelling')
       score = 1
+      weak = true
+    } else if (
+      related.size > 0 &&
+      !alias &&
+      !exact &&
+      words.length >= 2 &&
+      labelHits < words.length
+    ) {
+      return []
     }
-    return [{ result: { ...entry, reasons }, score }]
+    const nextArgs: Record<string, string> =
+      entry.kind === 'recipe' ? { slug: entry.id } : { name: entry.id }
+    return [
+      {
+        result: {
+          ...entry,
+          nextArgs,
+          reasons,
+          ...(weak ? { weak: true } : {}),
+        } satisfies SearchMatch,
+        score,
+      },
+    ]
   })
 
   return scored
