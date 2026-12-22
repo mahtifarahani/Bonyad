@@ -35,6 +35,12 @@ const VERSION = (() => {
 /** How many items one batched call answers. */
 const MAX_BATCH = 10
 
+/**
+ * How large a compact answer of ui_get_component gets, in bytes: clients cut longer ones in the
+ * middle. Pages past it are named as left out.
+ */
+const MAX_BYTES = 19_000
+
 /** The first `MAX_BATCH` items, and the rest to name in the answer. */
 const splitBatch = (items: string[]) => ({
   batch: items.slice(0, MAX_BATCH),
@@ -42,7 +48,7 @@ const splitBatch = (items: string[]) => ({
 })
 
 const omittedNote = (tool: string, argument: string, omitted: string[]) =>
-  `## Left out\nOne call answers ${MAX_BATCH} items. Call ${tool} again with ${argument}: ${JSON.stringify(omitted)}`
+  `## Left out\nOne call answers ${MAX_BATCH} items${tool === 'ui_get_component' ? ` (compact: up to ${MAX_BYTES / 1000} kB)` : ''}. Call ${tool} again with ${argument}: ${JSON.stringify(omitted)}`
 
 function formatMissing({
   name,
@@ -60,28 +66,38 @@ function formatMissing({
   ].join(' ')
 }
 
-const SHADCN_EXAMPLE_HEADING = "## Example (shadcn's, with Bonyad imports)"
-
 function appendRavandHint(doc: string, component: UiComponent): string {
   if (!component.ravandField || doc.includes(component.ravandField)) return doc
   return `${doc.trimEnd()}\n\n- Ravand form field: \`${component.ravandField}\` (from \`@bonyad/ravand/form\`).\n`
 }
 
-function formatCompactDoc(doc: string, component: UiComponent): string {
-  let out = doc
-  const exampleIdx = out.indexOf(SHADCN_EXAMPLE_HEADING)
-  if (exampleIdx !== -1) {
-    const before = out.slice(0, exampleIdx).trimEnd()
-    if (component.compactExample) {
-      out = `${before}\n\n## Example\n\n\`\`\`tsx\n${component.compactExample.trimEnd()}\n\`\`\`\n`
-    } else {
-      const sectionHint = component.exampleNames?.length
-        ? ` Available examples: ${component.exampleNames.join(', ')}.`
-        : ''
-      out = `${before}\n\n## Example\n\nCall \`ui_get_component({ name: "${component.name}", detail: "examples" })\` for usage patterns.${sectionHint}\n`
-    }
-  }
-  return appendRavandHint(out, component)
+/** In a batch, a page with several examples keeps the first and names the call for the others. */
+function firstExampleOnly(doc: string, name: string): string {
+  const [head, first, ...rest] = doc.split(/^## Example$/m)
+  if (first === undefined || rest.length === 0) return doc
+  return `${head}## Example${first.trimEnd()}\n\n${rest.length} more: \`ui_get_component({ name: "${name}", detail: "examples" })\`.\n`
+}
+
+/** The Persian helpers at a glance: one sentence, the signature and the examples of each. */
+function compactPersianDoc(k: UiKnowledge): string {
+  const helpers = k.persian.map((fn) =>
+    [
+      `// ${(fn.description.split(/(?<=\.)\s+(?=[A-Z])/)[0] ?? '').replace(/\s+/g, ' ')}`,
+      fn.signature?.replace(/^export function /, ''),
+      ...fn.examples,
+    ]
+      .filter(Boolean)
+      .join('\n'),
+  )
+  return [
+    '# Persian helpers (`@bonyad/ui/lib/persian`)',
+    '',
+    'They always write Persian, so use them in a Persian UI; there, no Latin digit belongs inside Persian text (`formatNumber` for numbers, `toPersianDigits` for times, phones and codes). In an English UI use `Intl`. Longer notes: `detail: "full"`.',
+    '',
+    '```ts',
+    helpers.join('\n\n'),
+    '```',
+  ].join('\n')
 }
 
 function formatExamplesDoc(
@@ -287,7 +303,7 @@ export function createServer(): McpServer {
         lines.push(
           '## Helpers',
           '- persian: digits, money, Jalali dates (@bonyad/ui/lib/persian)',
-          '- theme: tokens and re-branding',
+          '- theme: dark mode, colour tokens and re-branding',
           '',
         )
       }
@@ -303,7 +319,7 @@ export function createServer(): McpServer {
     {
       title: 'Get @bonyad/ui component(s)',
       description:
-        'Import path, exports, variants, parts (data-slot), props for additions, and examples. Supports batching via names[] (10 per call; the rest is listed as left out) and compact (default), examples, or full detail modes. Also resolves "persian" (and Persian helper names like "formatMoney") and "theme".',
+        'Import path, exports, variants, parts (data-slot), props for additions, and examples. Supports batching via names[] (10 per call, up to 19 kB in compact mode; the rest is listed as left out) and compact (default), examples, or full detail modes. Also resolves "persian" (and Persian helper names like "formatMoney") and "theme".',
       inputSchema: {
         name: z
           .string()
@@ -322,7 +338,7 @@ export function createServer(): McpServer {
           .default('compact')
           .optional()
           .describe(
-            'compact (default): concise API + short example; examples: full usage patterns; full: compact + all examples',
+            'compact (default): concise API + short example; examples: full usage patterns; full: compact + all examples. For "persian" and "theme", full is the whole page and every token value',
           ),
         example: z
           .string()
@@ -342,6 +358,17 @@ export function createServer(): McpServer {
 
       const foundDocs: string[] = []
       const errors: string[] = []
+      const tooLong: string[] = []
+      let size = 0
+      const addCompact = (raw: string, page: string) => {
+        const bytes = Buffer.byteLength(page)
+        if (foundDocs.length > 0 && size + bytes > MAX_BYTES) {
+          tooLong.push(raw)
+          return
+        }
+        size += bytes
+        foundDocs.push(page)
+      }
 
       for (const raw of batch) {
         const resolved = resolveComponentOrHelper(k, raw)
@@ -361,7 +388,17 @@ export function createServer(): McpServer {
         }
 
         if (resolved.kind === 'helper' || resolved.kind === 'doc') {
-          foundDocs.push(resolved.doc.trimEnd())
+          const page =
+            resolved.name === 'persian' && detail === 'compact'
+              ? compactPersianDoc(k)
+              : resolved.doc.trimEnd()
+          // Two helpers of one page (`formatMoney`, `formatDate`) get it once.
+          if (foundDocs.includes(page)) continue
+          if (detail === 'compact') addCompact(raw, page)
+          else foundDocs.push(page)
+          const tokens = k.docs['theme-tokens.md']
+          if (resolved.name === 'theme' && detail !== 'compact' && tokens)
+            foundDocs.push(tokens.trimEnd())
           continue
         }
 
@@ -390,11 +427,14 @@ export function createServer(): McpServer {
           continue
         }
 
-        foundDocs.push(formatCompactDoc(baseDoc, component).trimEnd())
+        const doc =
+          batch.length > 1 ? firstExampleOnly(baseDoc, component.name) : baseDoc
+        addCompact(raw, appendRavandHint(doc, component).trimEnd())
       }
 
-      const leftOut = omitted.length
-        ? [omittedNote('ui_get_component', 'names', omitted)]
+      const remaining = [...tooLong, ...omitted]
+      const leftOut = remaining.length
+        ? [omittedNote('ui_get_component', 'names', remaining)]
         : []
       if (foundDocs.length === 0) {
         return fail([errors.join('\n'), ...leftOut].join('\n\n'))

@@ -1,6 +1,6 @@
 // `ui_doctor`: checks an app's @bonyad/ui setup on disk.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 
 import { knowledge } from './knowledge.js'
 import {
@@ -174,6 +174,15 @@ const providerFix = (p: Provider, dir: Dir) =>
     ? `Set <RavandProvider dir="${dir}">, or change <html dir> to match.`
     : `Set <DirectionProvider direction="${dir}">, or change <html dir> to match.`
 
+/** The first `import '@bonyad/ui/styles.css'` in a .ts/.tsx file, where it does not belong. */
+function scriptImport(sources: (readonly [string, string])[]) {
+  for (const [file, code] of sources) {
+    const found = /\bimport\s+['"]@bonyad\/ui\/styles\.css['"]/.exec(code)
+    if (found) return { file, line: lineAt(code, found.index) }
+  }
+  return undefined
+}
+
 export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
   const findings: Finding[] = []
   const add = (
@@ -244,6 +253,9 @@ export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
   const srcName = rel(srcRoot) || '.'
   add('ok', 'source', `checking ${srcName}/`)
 
+  const sources = walk(srcRoot, (name) => /\.[cm]?[jt]sx?$/.test(name))
+  const all = sources.map((file) => [file, stripComments(read(file))] as const)
+
   // stylesheet
   const css = walk(srcRoot, (name) => name.endsWith('.css')).map(
     (file) => [file, stripCssComments(read(file))] as const,
@@ -257,15 +269,34 @@ export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
       'css',
       `@bonyad/ui/styles.css imported in ${importing.map(([file]) => rel(file)).join(', ')}`,
     )
-  else
-    add(
-      'error',
-      'css',
-      `No \`@import "@bonyad/ui/styles.css";\` in ${srcName}/**/*.css.`,
-      {
-        fix: `Add \`@import "@bonyad/ui/styles.css";\` to the app stylesheet (e.g. ${srcName}/index.css).`,
-      },
-    )
+  else {
+    const inScript = scriptImport(all)
+    const sheet =
+      css.map(([file]) => file).find((file) => !file.endsWith('.module.css')) ??
+      join(srcRoot, 'index.css')
+    if (inScript) {
+      const from = toPosix(relative(dirname(inScript.file), sheet))
+      const specifier = from.startsWith('.') ? from : `./${from}`
+      add(
+        'error',
+        'css',
+        '@bonyad/ui/styles.css is imported in a script: import it in a .css file.',
+        {
+          file: rel(inScript.file),
+          line: inScript.line,
+          fix: `${css.some(([file]) => file === sheet) ? 'Start' : 'Create'} ${rel(sheet)} with \`@import "@bonyad/ui/styles.css";\`, and replace this line with \`import '${specifier}'\` (once).`,
+        },
+      )
+    } else
+      add(
+        'error',
+        'css',
+        `No \`@import "@bonyad/ui/styles.css";\` in ${srcName}/**/*.css.`,
+        {
+          fix: `Start ${rel(sheet)} with \`@import "@bonyad/ui/styles.css";\`, and import that file in the app's entry.`,
+        },
+      )
+  }
   // Ravand's classes are only generated through its own stylesheet; without it dialogs, for example,
   // have no height limit and nothing else reports it.
   if (
@@ -304,9 +335,6 @@ export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
         fix: 'Remove the @source line.',
       })
   }
-
-  const sources = walk(srcRoot, (name) => /\.[cm]?[jt]sx?$/.test(name))
-  const all = sources.map((file) => [file, stripComments(read(file))] as const)
 
   // html: index.html, or the <html> a root component renders (React Router's root.tsx,
   // Next.js's layout.tsx).

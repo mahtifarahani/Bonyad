@@ -5,6 +5,11 @@ Workflow (use these tools instead of reading node_modules):
 2. Call ui_get_component with names[] (up to 10) to fetch their compact APIs in one batch. Pass detail: "examples" (or example: "<section>") only when you need additional patterns.
 3. Run ui_doctor on the app directory after making edits.
 
+App setup (once; ui_doctor checks it):
+- A .css file (src/index.css) with the one line @import "@bonyad/ui/styles.css"; and import './index.css' in the entry (main.tsx). Don't import the package's stylesheet from a .ts/.tsx file, and don't import tailwindcss again.
+- <html lang="fa" dir="rtl"> or <html lang="en" dir="ltr">, and the same direction around the app: <DirectionProvider direction="rtl"> or <DirectionProvider direction="ltr"> from @bonyad/ui/direction.
+- Dark mode is the class "dark" on <html>.
+
 IMPORTANT — Base UI (NOT Radix):
 - Use the render prop (e.g. render={<Link to="/orders" />}), NEVER asChild.
 - Pass nativeButton={false} when rendering a non-button trigger element.

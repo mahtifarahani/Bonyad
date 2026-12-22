@@ -43,6 +43,16 @@ describe('@bonyad/ui-mcp', () => {
     expect(instructions).toContain('asChild')
     expect(instructions).toContain('render')
     expect(instructions).toContain('@bonyad/ravand-mcp')
+    // The app setup, for both directions.
+    for (const part of [
+      '@import "@bonyad/ui/styles.css";',
+      "import './index.css'",
+      '<html lang="fa" dir="rtl">',
+      '<html lang="en" dir="ltr">',
+      '<DirectionProvider direction="rtl">',
+      '<DirectionProvider direction="ltr">',
+    ])
+      expect(instructions).toContain(part)
   })
 
   it('lists components by kind, category and optional rules', async () => {
@@ -53,6 +63,8 @@ describe('@bonyad/ui-mcp', () => {
 
     const withRules = await call('ui_list_components', { includeRules: true })
     expect(withRules.text).toContain('## Rules')
+    expect(withRules.text).toContain('direction="rtl"')
+    expect(withRules.text).toContain('direction="ltr"')
 
     const additions = await call('ui_list_components', { kind: 'addition' })
     expect(additions.text).not.toContain('- button (shadcn)')
@@ -226,6 +238,82 @@ describe('@bonyad/ui-mcp', () => {
     expect(found.structuredContent?.results).toHaveLength(10)
     expect(found.structuredContent?.omitted).toEqual(['drawer', 'popover'])
     expect(found.text).toContain('needs: ["drawer","popover"]')
+  })
+
+  it('keeps a batch of ten well under 20 kB, with the parts, props and an example of each', async () => {
+    const common =
+      'button card badge dialog accordion tabs select checkbox textarea file-dropzone'
+    const bytes = (text: string) => Buffer.byteLength(text)
+    const got = await call('ui_get_component', { names: common.split(' ') })
+    expect(bytes(got.text)).toBeLessThan(16_000)
+    expect(got.text.match(/^## Example$/gm)).toHaveLength(10)
+    for (const part of [
+      'DialogFooter',
+      '`dialog-footer`',
+      '<TabsContent',
+      '<CardContent>',
+      'onValueChange?: (files: File[]) => void',
+      '`destructive`',
+    ])
+      expect(got.text).toContain(part)
+
+    for (const names of [
+      'button card badge dialog accordion tabs select file-dropzone theme persian',
+      'button date-picker number-input carousel dialog toggle-group sonner checkbox persian theme',
+    ])
+      expect(
+        bytes(
+          (await call('ui_get_component', { names: names.split(' ') })).text,
+        ),
+      ).toBeLessThan(19_000)
+  })
+
+  it('leaves out the pages that make a compact answer too long, and names them', async () => {
+    const { text } = await call('ui_get_component', {
+      names: [
+        ...'chart bottom-navigation navigation-menu field collapsible'.split(
+          ' ',
+        ),
+        'number-input',
+        'date-range-picker',
+        'persian',
+        'button',
+      ],
+    })
+    expect(Buffer.byteLength(text)).toBeLessThan(20_000)
+    expect(text).toContain('# Chart')
+    const left = JSON.parse(/names: (\[.*\])/.exec(text)![1]!) as string[]
+    expect(left.length).toBeGreaterThan(0)
+    const next = await call('ui_get_component', { names: left })
+    expect(next.text).not.toContain('## Left out')
+  })
+
+  it('gives a page once in a batch, and the long version on request', async () => {
+    const twice = await call('ui_get_component', {
+      names: ['formatMoney', 'formatDate'],
+    })
+    expect(twice.text.match(/^# Persian helpers/gm)).toHaveLength(1)
+    const full = await call('ui_get_component', {
+      name: 'persian',
+      detail: 'full',
+    })
+    expect(full.text).toContain('## formatRelative')
+
+    const theme = await call('ui_get_component', { name: 'theme' })
+    expect(theme.text).toContain("classList.toggle('dark'")
+    expect(theme.text).not.toContain('`--duration-press`')
+    const tokens = await call('ui_get_component', {
+      name: 'theme',
+      detail: 'full',
+    })
+    expect(tokens.text).toContain('`--duration-press`')
+
+    const alone = await call('ui_get_component', { name: 'date-picker' })
+    expect(alone.text).toContain('{ dayOfWeek: [5] }] }}')
+    const batch = await call('ui_get_component', {
+      names: ['date-picker', 'button'],
+    })
+    expect(batch.text).toContain('1 more: `ui_get_component(')
   })
 
   it('shows lines, stacked bars, the tooltip context and axis format for chart', async () => {
