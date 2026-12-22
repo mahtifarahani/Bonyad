@@ -149,7 +149,7 @@ function CardCustomSpacing() {
               </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-muted-foreground">موانع باز</span>
-                <span className="font-medium">2</span>
+                <span className="font-medium">۲</span>
               </div>
             </div>
           </CardContent>

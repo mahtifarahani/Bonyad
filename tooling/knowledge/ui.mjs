@@ -225,7 +225,7 @@ const RULES = [
   'Brand colours are only `primary` (electric blue) and `secondary` (a soft neutral surface, for quiet buttons and badges). There are no success/warning tokens: use Badge variants (`default`, `secondary`, `destructive`, `outline`).',
   '`@bonyad/ui` is built on Base UI, not Radix: there is no `asChild`. Compose with the `render` prop (`<DialogTrigger render={<Button variant="outline" />}>`, `<Button render={<Link to="/orders" />}>`), and add `nativeButton={false}` when `render` swaps a button for a non-button element (a link, `a`, `span`).',
   'Numbers, money and dates on screen: in a Persian UI use `@bonyad/ui/lib/persian` (`formatNumber`, `formatMoney`, `formatDate`), which always writes Persian; in an English UI use `Intl`. Values stay machine-friendly (number, ISO date).',
-  'Inputs that follow the direction: `DatePicker` / `DateRangePicker` (Jalali in RTL, Gregorian in LTR, ISO values), `NumberInput` / `MoneyInput` (Persian and Latin digits accepted), `PasswordInput`, `FileDropzone`.',
+  'Inputs that follow the direction: `DatePicker` / `DateRangePicker` (Jalali in RTL, Gregorian in LTR, ISO values), `PasswordInput`, `FileDropzone`. `NumberInput` / `MoneyInput` do not: people can type Persian or Latin digits, but the field shows Latin ones unless it has `locale="fa-IR"`, so set that in a Persian UI.',
   'The text in the examples is Persian sample copy: keep the markup and write the text in the language of the app.',
   'Never edit `src/components/ui/*` in the package: it is generated. To change a component for one app, copy it with the shadcn CLI and `@bonyad/ui/configs/components.json`.',
 ]
@@ -237,7 +237,7 @@ const RULES = [
 const HAND_WRITTEN = {
   direction: {
     description:
-      'Sets the direction, `rtl` or `ltr`, of every component inside it, and with it their default texts, digits and calendar. Wrap the app in it once.',
+      'Sets the direction, `rtl` or `ltr`, of every component inside it, and with it their default texts, calendar and digits (not those in `NumberInput` / `MoneyInput`: they have `locale`). Wrap the app in it once.',
     props: `type DirectionProviderProps = {
   /** The same value as <html dir>. */
   direction?: 'rtl' | 'ltr' // default 'ltr'
@@ -258,6 +258,67 @@ createRoot(document.getElementById('root')!).render(
 
 // A Persian app: <html lang="fa" dir="rtl"> and
 // <DirectionProvider direction="rtl">`,
+  },
+  command: {
+    props: `type CommandDialogProps = React.ComponentProps<typeof Dialog> & {
+  /** Read by screen readers, not shown (default «پالت دستورها», in LTR 'Command Palette'). */
+  title?: string
+  /** Read by screen readers, not shown. It has a default too. */
+  description?: string
+  showCloseButton?: boolean // default false
+  className?: string // goes to DialogContent
+}`,
+    notes: [
+      '`CommandDialog` is only the dialog: put a `Command` inside it, and give it a `title` that says what is searched.',
+    ],
+  },
+  sheet: {
+    props: `type SheetContentProps = SheetPrimitive.Popup.Props & {
+  /** Physical sides. Default: the inline end, 'left' in RTL and 'right' in LTR. */
+  side?: 'top' | 'right' | 'bottom' | 'left'
+  showCloseButton?: boolean // default true
+}`,
+    notes: [
+      "`side` has no `start` / `end`: leave it out for the inline end. For the inline start (a menu) use `side={useDirection() === 'rtl' ? 'right' : 'left'}`, from `@bonyad/ui/direction`.",
+    ],
+  },
+  'toggle-group': {
+    props: `type ToggleGroupProps = ToggleGroupPrimitive.Props & {
+  value?: string[] // always an array, also for one choice
+  defaultValue?: string[]
+  onValueChange?: (value: string[], details) => void
+  multiple?: boolean // default false: at most one is pressed
+  disabled?: boolean
+  variant?: 'default' | 'outline'
+  size?: 'default' | 'sm' | 'lg'
+  spacing?: number // default 2; 0 joins the items
+  orientation?: 'horizontal' | 'vertical' // default 'horizontal'
+}`,
+    notes: [
+      'The value is an array, also without `multiple`: `[]` or one item. Pressing the pressed item empties it, so ignore `[]` when one must stay chosen.',
+    ],
+    example: `import * as React from 'react'
+import { ToggleGroup, ToggleGroupItem } from '@bonyad/ui/toggle-group'
+
+function ViewSwitcher() {
+  const [view, setView] = React.useState('list')
+  return (
+    <ToggleGroup
+      aria-label="نمایش"
+      variant="outline"
+      value={[view]}
+      onValueChange={([next]) => next && setView(next)}
+    >
+      <ToggleGroupItem value="list">فهرست</ToggleGroupItem>
+      <ToggleGroupItem value="grid">شبکه</ToggleGroupItem>
+    </ToggleGroup>
+  )
+}`,
+  },
+  table: {
+    notes: [
+      'Cells and heads are `whitespace-nowrap`, and a table wider than its place scrolls sideways. A cell with a sentence needs `className="whitespace-normal"`, with a width such as `min-w-60`.',
+    ],
   },
 }
 
@@ -796,7 +857,7 @@ export function buildUiManifest(root) {
         exampleSections: parsed.exampleSections,
         exampleImports: parsed.exampleImports,
         exampleHelpers: parsed.exampleHelpers,
-        compactExample: parsed.compactExample,
+        compactExample: written?.example ?? parsed.compactExample,
       }),
     })
   }

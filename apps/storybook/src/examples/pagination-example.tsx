@@ -40,15 +40,15 @@ function PaginationBasic() {
             <PaginationPrevious href="#" />
           </PaginationItem>
           <PaginationItem>
-            <PaginationLink href="#">1</PaginationLink>
+            <PaginationLink href="#">۱</PaginationLink>
           </PaginationItem>
           <PaginationItem>
             <PaginationLink href="#" isActive>
-              2
+              ۲
             </PaginationLink>
           </PaginationItem>
           <PaginationItem>
-            <PaginationLink href="#">3</PaginationLink>
+            <PaginationLink href="#">۳</PaginationLink>
           </PaginationItem>
           <PaginationItem>
             <PaginationEllipsis />
@@ -68,21 +68,21 @@ function PaginationSimple() {
       <Pagination>
         <PaginationContent>
           <PaginationItem>
-            <PaginationLink href="#">1</PaginationLink>
+            <PaginationLink href="#">۱</PaginationLink>
           </PaginationItem>
           <PaginationItem>
             <PaginationLink href="#" isActive>
-              2
+              ۲
             </PaginationLink>
           </PaginationItem>
           <PaginationItem>
-            <PaginationLink href="#">3</PaginationLink>
+            <PaginationLink href="#">۳</PaginationLink>
           </PaginationItem>
           <PaginationItem>
-            <PaginationLink href="#">4</PaginationLink>
+            <PaginationLink href="#">۴</PaginationLink>
           </PaginationItem>
           <PaginationItem>
-            <PaginationLink href="#">5</PaginationLink>
+            <PaginationLink href="#">۵</PaginationLink>
           </PaginationItem>
         </PaginationContent>
       </Pagination>
@@ -96,16 +96,19 @@ function PaginationIconsOnly() {
       <div className="flex items-center justify-between gap-4">
         <Field orientation="horizontal" className="w-fit">
           <FieldLabel htmlFor="select-rows-per-page">ردیف در هر صفحه</FieldLabel>
-          <Select defaultValue="25">
+          <Select
+            defaultValue="25"
+            items={{ 10: "۱۰", 25: "۲۵", 50: "۵۰", 100: "۱۰۰" }}
+          >
             <SelectTrigger className="w-20" id="select-rows-per-page">
               <SelectValue />
             </SelectTrigger>
             <SelectContent align="start">
               <SelectGroup>
-                <SelectItem value="10">10</SelectItem>
-                <SelectItem value="25">25</SelectItem>
-                <SelectItem value="50">50</SelectItem>
-                <SelectItem value="100">100</SelectItem>
+                <SelectItem value="10">۱۰</SelectItem>
+                <SelectItem value="25">۲۵</SelectItem>
+                <SelectItem value="50">۵۰</SelectItem>
+                <SelectItem value="100">۱۰۰</SelectItem>
               </SelectGroup>
             </SelectContent>
           </Select>

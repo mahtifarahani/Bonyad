@@ -268,7 +268,7 @@ function AvatarGroupWithCount() {
           />
           <AvatarFallback>ER</AvatarFallback>
         </Avatar>
-        <AvatarGroupCount>+3</AvatarGroupCount>
+        <AvatarGroupCount>+۳</AvatarGroupCount>
       </AvatarGroup>
       <AvatarGroup>
         <Avatar>
@@ -289,7 +289,7 @@ function AvatarGroupWithCount() {
           />
           <AvatarFallback>ER</AvatarFallback>
         </Avatar>
-        <AvatarGroupCount>+3</AvatarGroupCount>
+        <AvatarGroupCount>+۳</AvatarGroupCount>
       </AvatarGroup>
       <AvatarGroup>
         <Avatar size="lg">
@@ -310,7 +310,7 @@ function AvatarGroupWithCount() {
           />
           <AvatarFallback>ER</AvatarFallback>
         </Avatar>
-        <AvatarGroupCount>+3</AvatarGroupCount>
+        <AvatarGroupCount>+۳</AvatarGroupCount>
       </AvatarGroup>
     </Example>
   )

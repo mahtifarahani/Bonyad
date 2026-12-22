@@ -24,10 +24,12 @@ type MoneyInputProps = Omit<
 /**
  * An amount of money: `NumberInput` behaviour (raqam: Persian digits, thousands
  * separators, `min` / `max` / `step`, `locale`) inside shadcn's `InputGroup`, with the unit as an addon at the
- * inline end. The value is a `number`, or `null` when empty.
+ * inline end. The value is a `number`, or `null` when empty. The digits shown are Latin, also in RTL,
+ * unless `locale="fa-IR"`.
  *
  * @example
- * <MoneyInput id="total" value={total} onValueChange={setTotal} />
+ * // In a Persian UI: ۱٬۲۵۰٬۰۰۰
+ * <MoneyInput id="total" locale="fa-IR" value={total} onValueChange={setTotal} />
  */
 function MoneyInput({
   unit = React.use(UiStringsContext).Toman,
