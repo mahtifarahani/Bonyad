@@ -40,6 +40,7 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react'
 import * as z from 'zod'
@@ -248,9 +249,7 @@ export function MiniPanel({
     ])
   }, [routes, start])
 
-  // One router for the panel's life. A hot update of the demo brings new route objects under the
-  // same rootRoute/panelRoute: swap the tree in place (as TanStack's own HMR does), since a second
-  // router over those shared routes renders nothing.
+  // One router for the panel's life; a hot update of the demo swaps its routes in place (below).
   const [router] = useState(() => {
     // A revision reload remounts the page at the demo's base URL; return to where the person was.
     const last = savedLocation(locationKey)
@@ -269,21 +268,21 @@ export function MiniPanel({
       defaultNotFoundComponent: RestoredNotFound,
     })
   })
+  // A hot update of files/routes.tsx brings new route objects under the same rootRoute, so the
+  // router cannot see that its tree changed: rebuild its routes, as TanStack's own HMR does.
+  const applied = useRef({ routes, auth })
   useEffect(() => {
-    if (router.routeTree === routeTree && router.options.context?.auth === auth)
+    if (applied.current.routes === routes && applied.current.auth === auth)
       return
-    router.update({
-      ...router.options,
-      routeTree,
-      context: { queryClient, auth },
-    })
+    applied.current = { routes, auth }
+    router.update({ ...router.options, context: { queryClient, auth } })
+    router.setRoutes(router.buildRouteTree())
     void router.invalidate()
-  }, [router, routeTree, auth, queryClient])
+  }, [router, routes, auth, queryClient])
 
   useEffect(() => {
     // The check sweeps these: every route that renders a page. A `$param` route is reached
-    // through a link its list renders. (The effect above has swapped in `routeTree`.)
-    if (router.routeTree !== routeTree) return
+    // through a link its list renders. (The effect above has swapped in `routes`.)
     const leaves = Object.values(router.routesById)
       .filter((route) => !route.children?.length && route.id !== '__root__')
       .map((route) => normalise(route.fullPath))
@@ -299,7 +298,7 @@ export function MiniPanel({
       } catch {}
     })
     return stop
-  }, [router, routeTree, locationKey])
+  }, [router, routes, locationKey])
 
   return (
     <div

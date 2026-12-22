@@ -20,6 +20,7 @@ const ids = [
   `e2e-revision-${randomUUID()}`,
   `e2e-revision-${randomUUID()}`,
   `e2e-revision-${randomUUID()}`,
+  `e2e-revision-${randomUUID()}`,
 ]
 const source = (withDetail = true, start = '/tickets') => `
 import { createRoute } from '@tanstack/react-router';
@@ -36,9 +37,11 @@ async function writeDemo(id: string, withDetail = true, start?: string) {
 }
 beforeAll(async () => {
   await Promise.all(
-    ids.map((id, i) =>
-      writeDemo(id, true, i === 2 ? '/tickets?status=open' : undefined),
-    ),
+    ids
+      .slice(0, 3)
+      .map((id, i) =>
+        writeDemo(id, true, i === 2 ? '/tickets?status=open' : undefined),
+      ),
   )
   cacheDir = await mkdtemp(join(tmpdir(), 'sketch-revision-e2e-'))
   server = await startPreviewServer(e2ePort(6031), { cacheDir })
@@ -177,6 +180,45 @@ test('the bare root redirects to a start that carries a query', async () => {
     await page
       .getByText('First page', { exact: true })
       .waitFor({ timeout: 30_000 })
+  } finally {
+    await page.close()
+  }
+})
+
+test('new pages in files/routes.tsx show up without a reload', async () => {
+  const id = ids[3]!
+  const routes = (...paths: string[]) => `
+import type { AnyRoute } from '@tanstack/react-router';
+import { createRoute } from '@tanstack/react-router';
+import { panelRoute } from '../../../preview/mini-panel';
+export const routes: AnyRoute[] = [${paths.map((path) => `createRoute({ getParentRoute: () => panelRoute, path: '/${path}', staticData: { title: '${path}', menu: {} }, component: () => <div>Page {'${path}'}</div> })`).join(', ')}];
+`
+  const file = join(DEMOS_DIR, id, 'files/routes.tsx')
+  await mkdir(join(DEMOS_DIR, id, 'files'), { recursive: true })
+  await writeFile(file, routes())
+  await writeFile(
+    join(DEMOS_DIR, id, 'example.tsx'),
+    `import { MiniPanel } from '../../preview/mini-panel';
+import { routes } from './files/routes';
+export default function PreviewScreen() { return <MiniPanel routes={routes} />; }
+`,
+  )
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  try {
+    await page.goto(`${server.origin}/demo/${id}`)
+    await page.locator('[data-sketch-panel-ready]').waitFor({ timeout: 30_000 })
+    await page.evaluate(() => Object.assign(window, { sameDocument: true }))
+    // The first page replaces the empty panel.
+    await writeFile(file, routes('alpha'))
+    await page.getByText('Page alpha').waitFor({ timeout: 15_000 })
+    // A later one joins the menu and opens.
+    await writeFile(file, routes('alpha', 'beta'))
+    await page
+      .getByRole('link', { name: 'beta' })
+      .first()
+      .click({ timeout: 15_000 })
+    await page.getByText('Page beta').waitFor({ timeout: 15_000 })
+    expect(await page.evaluate(() => 'sameDocument' in window)).toBe(true)
   } finally {
     await page.close()
   }
