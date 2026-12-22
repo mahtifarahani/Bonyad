@@ -32,7 +32,7 @@ src/modules/<Feature>/
   api.ts         the only file that calls the API; maps the list's search to API params
   schemas.ts     zod: the list's tableSearch, the form schema, form defaults
   constants.ts   labels and Badge variants
-  ListPage.tsx · CreatePage.tsx · EditPage.tsx · DetailPage.tsx
+  ListPage.tsx · CreatePage.tsx · EditPage.tsx · DetailPage.tsx · <Feature>Page.tsx
   components/<Name>/<Name>.tsx
 src/modules/Panel/  auth.ts (router context), errors.ts (the ErrorsAdapter)
 ```

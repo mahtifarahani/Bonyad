@@ -36,6 +36,41 @@ describe('Ravand concept search', () => {
       id: 'field.DatePicker',
       kind: 'field',
       nextTool: 'ravand_get_api',
+      nextArgs: { name: 'field.DatePicker' },
+    })
+  })
+
+  it('covers upload, login, language switch, and multi-step form without noise', () => {
+    expect(ids('آپلود عکس')).toContain('field.FileDropzone')
+    expect(ids('upload')).toContain('field.FileDropzone')
+    expect(ids('login')).toEqual(expect.arrayContaining(['setup', 'guard']))
+    expect(ids('ورود')).toEqual(expect.arrayContaining(['setup', 'guard']))
+
+    const lang = ids('language switch')
+    expect(lang).toEqual(
+      expect.arrayContaining(['RavandProvider', 'useRavandStrings']),
+    )
+    expect(lang).not.toContain('field.Switch')
+    expect(lang).not.toContain('SwitchField')
+    expect(ids('تغییر زبان')).toContain('RavandProvider')
+
+    const wizard = ids('wizard multi step')
+    expect(wizard).toEqual(expect.arrayContaining(['useAppForm', 'form']))
+    expect(wizard).not.toContain('HotkeyKbd')
+
+    expect(ids('array field')[0]).toBe('form')
+    expect(ids('mock api')[0]).toBe('mock-api')
+  })
+
+  it('returns no noise for non-Ravand UI concepts and flags fuzzy-only matches as weak', () => {
+    expect(ids('kanban board')).toEqual([])
+    expect(ids('chart')).toEqual([])
+    expect(ids('تقویم')).toEqual([])
+    expect(ids('calendar')).toEqual([])
+    expect(ids('drawer sheet')).toEqual([])
+    expect(searchRavand(k, 'guardd', 1)[0]).toMatchObject({
+      id: 'guard',
+      weak: true,
     })
   })
 

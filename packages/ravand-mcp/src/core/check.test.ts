@@ -96,6 +96,34 @@ describe('ravand check', () => {
     ])
   })
 
+  it('accepts <Feature>Page.tsx exporting <Feature>Page and names exact target files for misplaced pages', () => {
+    const dir = app({
+      'modules/Dashboard/DashboardPage.tsx':
+        'export function DashboardPage() {}\n',
+      'modules/Attendance/AttendancePage.tsx':
+        'export function AttendancePage() {}\n',
+      'modules/Grades/GradesPage.tsx': 'export function GradesPage() {}\n',
+      'modules/Grades/GradePage.tsx': 'export function GradePage() {}\n',
+      'modules/Reports/ReportsPage.tsx': 'export function WrongPage() {}\n',
+      'modules/Courses/SummaryTab.tsx':
+        'export function CoursesSummaryPage() {}\n',
+    })
+    const result = check(dir)
+    expect(result.problems).toMatchObject([
+      {
+        rule: 'page-name',
+        file: 'modules/Courses/SummaryTab.tsx',
+        message: 'CoursesSummaryPage is a page: put it in SummaryPage.tsx',
+        fix: 'Move CoursesSummaryPage into modules/Courses/SummaryPage.tsx.',
+      },
+      {
+        rule: 'page-name',
+        file: 'modules/Reports/ReportsPage.tsx',
+        message: 'ReportsPage.tsx should export ReportsPage (or ReportPage)',
+      },
+    ])
+  })
+
   it('keeps the HTTP client in api.ts, but lets anyone import its error class', () => {
     const dir = app({
       'modules/API/client.ts':
