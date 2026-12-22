@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { REGEXP_ONLY_DIGITS, REGEXP_ONLY_DIGITS_AND_CHARS } from "input-otp"
+import { REGEXP_ONLY_DIGITS, REGEXP_ONLY_DIGITS_AND_CHARS } from "@bonyad/ui/input-otp"
 
 import {
   Example,

@@ -188,6 +188,7 @@ const toUiImports = (source) =>
     .replaceAll('"@/components/ui/', '"@bonyad/ui/')
     .replaceAll('"@/hooks/', '"@bonyad/ui/hooks/')
     .replaceAll('"@/components/', '"./')
+    .replaceAll('from "input-otp"', 'from "@bonyad/ui/input-otp"')
 
 const outputs = new Map() // repo path -> content
 const addDir = (from, to, transform = (s) => s) => {

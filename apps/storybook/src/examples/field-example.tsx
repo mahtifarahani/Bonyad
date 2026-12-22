@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { REGEXP_ONLY_DIGITS } from "input-otp"
+import { REGEXP_ONLY_DIGITS } from "@bonyad/ui/input-otp"
 
 import {
   Example,
