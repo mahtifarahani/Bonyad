@@ -17,6 +17,8 @@ export interface UiLintOptions {
   isCopiedUi?: boolean
   /** Report `rtl` and `theme` as errors instead of warnings. */
   strictColours?: boolean
+  /** Warn about Latin digits written inside Persian text (`65 متری`). */
+  persianDigits?: boolean
 }
 
 /** Subpaths @bonyad/ui exports besides its components. */
@@ -248,6 +250,17 @@ export function logicalClass(className: string): string | undefined {
   return key && `${sign}${PHYSICAL_HINT[key]}${name.slice(key.length)}`
 }
 
+// A whole Latin number between Persian words, or opening a text that goes on in Persian: `65 متری`,
+// `حداقل 3 حرف`, `ساعت 13:30`. Codes, versions and Latin names beside a digit never match.
+const PERSIAN = '[\\u0621-\\u064A\\u067E\\u0686\\u0698\\u06A9\\u06AF\\u06CC]'
+const NUMBER = '\\d+(?:[.,:/]\\d+)*'
+const LATIN_NUMBER = new RegExp(
+  `(?:^\\s*|${PERSIAN}[\\u200c\\u0654]?\\s+)(${NUMBER})(?=\\s+${PERSIAN})|${PERSIAN}[\\u200c\\u0654]?\\s+(${NUMBER})(?=\\s*$)`,
+  'gu',
+)
+// `toPersianDigits('65 متری')` and `formatNumber(…)` arguments are being converted already.
+const CONVERTED = /\b(?:toPersianDigits|formatNumber|formatMoney)\(\s*$/
+
 const isCode = (file: string) => /\.[cm]?[jt]sx?$/.test(file)
 
 // Where class names live: `className=` / `class=` (and props, keys or variables named `…ClassName`,
@@ -318,6 +331,19 @@ function expressionEnd(
     j++
   }
   return j
+}
+
+/** The ranges of string literals (template literals: each static part) and of JSX text. */
+function visibleTexts(code: string): [number, number][] {
+  const ranges: [number, number][] = []
+  for (let i = 0; i < code.length;)
+    i = opensLiteral(code, i) ? literalEnd(code, i, ranges) : i + 1
+  const inLiteral = (index: number) =>
+    ranges.some(([from, to]) => index >= from && index < to)
+  const jsx = [...code.matchAll(/(?<=[>}])[^<>{}"'`]+(?=[<{])/g)]
+    .filter((m) => !inLiteral(m.index))
+    .map((m): [number, number] => [m.index, m.index + m[0].length])
+  return [...ranges, ...jsx]
 }
 
 /**
@@ -462,6 +488,20 @@ export function lintUiSource(
       `'${m[1]}': Bonyad's class helpers are cn and tv from tailwind-variants.`,
       "Import cn / tv from 'tailwind-variants'",
     )
+
+  for (const [from, to] of options.persianDigits ? visibleTexts(code) : []) {
+    if (CONVERTED.test(code.slice(Math.max(0, from - 40), from - 1))) continue
+    for (const m of code.slice(from, to).matchAll(LATIN_NUMBER)) {
+      const number = (m[1] ?? m[2])!
+      add(
+        'warn',
+        'digits',
+        from + m.index + m[0].lastIndexOf(number),
+        `Latin digits in Persian text: '${number}'.`,
+        "Write Persian digits, or format the value: formatNumber(…) for numbers, toPersianDigits(…) for times and codes, from '@bonyad/ui/lib/persian'.",
+      )
+    }
+  }
 
   // Only real class names: `ml-2` in copy, a label or a URL is not a class.
   for (const m of classText(code).matchAll(PHYSICAL_CLASS)) {

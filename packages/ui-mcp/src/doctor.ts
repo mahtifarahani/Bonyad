@@ -418,6 +418,7 @@ export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
     for (const issue of lintUiSource(rel(file), read(file), {
       validComponents: valid,
       isCopiedUi: isCopy(file),
+      persianDigits: true,
     }))
       findings.push(issue)
   }

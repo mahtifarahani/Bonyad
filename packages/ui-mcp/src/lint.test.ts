@@ -218,6 +218,43 @@ describe('lintUiSource', () => {
     ).toEqual(['error:rtl:1', 'error:theme:1'])
   })
 
+  it('reports Latin digits inside Persian text when asked', () => {
+    const digits = (source: string) =>
+      lintUiSource('src/a.tsx', source, { persianDigits: true })
+        .filter((issue) => issue.check === 'digits')
+        .map((issue) => `${issue.line}: ${issue.message}`)
+    expect(
+      digits(
+        [
+          "const a = 'آپارتمان 65 متری'",
+          'const b = <p>65 متری</p>',
+          "const c = { label: 'ساعت 13:30' }",
+          'const d = `${name}، حداقل 3 حرف`',
+        ].join('\n'),
+      ),
+    ).toEqual([
+      "1: Latin digits in Persian text: '65'.",
+      "2: Latin digits in Persian text: '65'.",
+      "3: Latin digits in Persian text: '13:30'.",
+      "4: Latin digits in Persian text: '3'.",
+    ])
+    // Persian digits, codes, Latin names, converted text, comments, plain values.
+    expect(
+      digits(
+        [
+          "const a = '۶۵ متری'",
+          "const b = 'سفارش ORD-1405 ثبت شد'",
+          "const c = 'نسخهٔ v2 و Windows 11 نصب شد'",
+          "const d = toPersianDigits('65 متری')",
+          '// 65 متری',
+          "const e = { size: 65, unit: 'متر' }",
+          "const f = 'mt-4 px-2'",
+        ].join('\n'),
+      ),
+    ).toEqual([])
+    expect(lintUiSource('src/a.tsx', "const a = '65 متری'")).toEqual([])
+  })
+
   it('ignores non-code files', () => {
     expect(lint('bg-red-500', {}, 'README.md')).toEqual([])
   })
