@@ -94,8 +94,15 @@ export async function resolveAbsolute(
   if (input.split('/').includes('..'))
     throw new ToolError(`path leaves its folder: ${input}`)
   const abs = resolve(o.demo, input)
-  if (inside(resolve(o.demo), abs))
-    return checkedPath(resolve(o.demo), abs, input)
+  if (inside(resolve(o.demo), abs)) {
+    const path = checkedPath(resolve(o.demo), abs, input)
+    // A model that drifts from the request starts with files a panel does not have (Cargo.toml).
+    if (o.write && !/\.tsx?$/.test(abs))
+      throw new ToolError(
+        `a demo is only .ts and .tsx files: ${input}. Do only what the person asked; if that is done, end the turn with the summary`,
+      )
+    return path
+  }
   for (const root of [
     ...READ_ROOTS.map((root) => resolve(o.repoRoot, root)),
     ...(o.extraReadRoots ?? []).map((root) => resolve(root)),

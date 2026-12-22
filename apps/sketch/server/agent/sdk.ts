@@ -15,7 +15,8 @@ import { query } from '@anthropic-ai/claude-agent-sdk'
 
 import { CLAUDE_DIR, STATE_DIR } from '../paths.ts'
 
-export const MAX_TURNS = 48
+// A panel of five or six screens takes 45 to 70 steps.
+export const MAX_TURNS = 80
 
 export function sdkEnv(
   env: SketchEnv,

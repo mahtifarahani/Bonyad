@@ -158,7 +158,7 @@ test.each([
   [
     'error_max_turns',
     'error',
-    'turn stopped after 48 steps, send a message to continue',
+    'turn stopped after 80 steps, send a message to continue',
   ],
   ['error_during_execution', 'error', 'failed'],
 ])('result %s maps stop reason', (subtype, stopReason, error) => {

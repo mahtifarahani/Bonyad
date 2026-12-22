@@ -114,15 +114,15 @@ test('policy allows read roots and default search paths', async () => {
 })
 test('policy caps Write and resulting Edit bytes, including replace_all and literal replacement', async () => {
   expect(
-    await hook('Write', { file_path: 'a', content: 'x'.repeat(262145) }),
+    await hook('Write', { file_path: 'b.ts', content: 'x'.repeat(262145) }),
   ).toEqual(deny('file too large: 262145 bytes (max 262144)'))
   expect(
-    await hook('Write', { file_path: 'a', content: 'x'.repeat(262144) }),
+    await hook('Write', { file_path: 'b.ts', content: 'x'.repeat(262144) }),
   ).toEqual({})
-  await writeFile(join(demo, 'a'), 'aa')
+  await writeFile(join(demo, 'b.ts'), 'aa')
   expect(
     await hook('Edit', {
-      file_path: 'a',
+      file_path: 'b.ts',
       old_string: 'a',
       new_string: 'x'.repeat(131073),
       replace_all: true,
@@ -130,7 +130,7 @@ test('policy caps Write and resulting Edit bytes, including replace_all and lite
   ).toEqual(deny('file too large: 262146 bytes (max 262144)'))
   expect(
     await hook('Edit', {
-      file_path: 'a',
+      file_path: 'b.ts',
       old_string: 'a',
       new_string: 'x'.repeat(262144),
     }),

@@ -181,3 +181,10 @@ test('policy hooks pass the chat prepared root to both read checks', async () =>
     )
   }
 })
+
+test('a demo takes only .ts and .tsx files', async () => {
+  const write = (path: string) => resolveAbsolute(path, { ...s, write: true })
+  expect(await write('files/routes.tsx')).toBe(join(s.demo, 'files/routes.tsx'))
+  for (const path of ['Cargo.toml', 'README.md', 'crates/api/src/main.rs'])
+    await expect(write(path)).rejects.toThrow('a demo is only .ts and .tsx')
+})

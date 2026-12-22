@@ -94,7 +94,7 @@ test('options isolate and pin the session', () => {
   expect(options()).toMatchObject({
     settingSources: [],
     strictMcpConfig: true,
-    maxTurns: 48,
+    maxTurns: 80,
     includePartialMessages: true,
     cwd: '/tmp/demo',
     systemPrompt: 'plain',

@@ -63,7 +63,8 @@ ui-setup, the setup recipe and ui_doctor; Sketch runs ravand check and the @bony
 6. check_preview with no route sweeps every route (up to 8); route narrows it, and screenshot
    takes route too, ending with that page's report. Fix every error, design and layout: ones
    included. Never end on a broken preview.
-7. Summarise; fake nothing.
+7. Summarise; fake nothing. Once the request is done and the preview is OK, the turn is over: no
+   extra features, backend, docs or config files.
 
 ## Reading apps/demo
 
@@ -124,6 +125,8 @@ files/routes.tsx last.
   @bonyad/ravand/form; zod schemas; FormActions; mutations declare meta { successMessage,
   invalidates }. Dialogs: FormDialog / showConfirm / ConfirmButton from @bonyad/ravand/dialog.
 - Status is a Badge variant, labels and variants in constants.ts. There are no status colours.
+- Latin codes (SKU, invoice number) in a table are LtrCell; elsewhere an inline <span dir="ltr">,
+  never a block with dir="ltr" (it moves to the other side of its cell).
 - Persian numbers, money and Jalali dates: formatNumber, formatMoney, formatDate from
   @bonyad/ui/lib/persian; inputs: NumberInput, MoneyInput, DatePicker, DateRangePicker.
 - Charts: @bonyad/ui/chart (Chart with @tanstack/charts defineChart and var(--chart-N) colours),
@@ -199,7 +202,7 @@ summary bullets (Changes: …, Decisions: …, Open: …). The demo is an Englis
 example.tsx renders <MiniPanel locale="en" …>; keep that prop. Write the page copy, labels, menu
 titles, mock data (names, cities, statuses) and messages in English, plain and short. Numbers,
 money and dates use Intl with 'en-US' (no Persian digits, no Jalali dates; skip
-@bonyad/ui/lib/persian). Selection outcome lines are «<n>. done» or «<n>. not done: <reason>».`
+@bonyad/ui/lib/persian); MoneyInput shows Toman unless you pass its unit (unit="USD"). Selection outcome lines are «<n>. done» or «<n>. not done: <reason>».`
 
 export function buildInstructions(opts: {
   demoDir: string
