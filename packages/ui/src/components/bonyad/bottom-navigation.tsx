@@ -65,9 +65,9 @@ const bottomNavigationBadgeVariants = tv({
   variants: {
     variant: {
       default:
-        'h-4 min-w-4 bg-primary px-1 text-[10px] leading-none text-primary-foreground',
+        'h-4 min-w-4 bg-primary px-1 text-[11px] leading-none text-primary-foreground',
       destructive:
-        'h-4 min-w-4 bg-destructive px-1 text-[10px] leading-none text-primary-foreground',
+        'h-4 min-w-4 bg-destructive px-1 text-[11px] leading-none text-primary-foreground',
       dot: '-top-0.5 -end-0.5 size-2 bg-primary p-0',
     },
   },
@@ -236,22 +236,18 @@ function BottomNavigationList({
         if (!indicator.hidden) indicator.hidden = true
         return
       }
-      const listRect = list.getBoundingClientRect()
-      const itemRect = active.getBoundingClientRect()
-      if (itemRect.width === 0 || itemRect.height === 0) {
+      // Layout offsets, not getBoundingClientRect(): that one includes transforms,
+      // and the surface is still scaled down by its entry animation when a
+      // `mobileOnly` bar appears after a desktop → mobile resize.
+      const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = active
+      if (offsetWidth === 0 || offsetHeight === 0) {
         if (!indicator.hidden) indicator.hidden = true
         return
       }
-      indicator.style.setProperty(
-        '--nav-indicator-x',
-        `${itemRect.left - listRect.left}px`,
-      )
-      indicator.style.setProperty(
-        '--nav-indicator-y',
-        `${itemRect.top - listRect.top}px`,
-      )
-      indicator.style.setProperty('--nav-indicator-w', `${itemRect.width}px`)
-      indicator.style.setProperty('--nav-indicator-h', `${itemRect.height}px`)
+      indicator.style.setProperty('--nav-indicator-x', `${offsetLeft}px`)
+      indicator.style.setProperty('--nav-indicator-y', `${offsetTop}px`)
+      indicator.style.setProperty('--nav-indicator-w', `${offsetWidth}px`)
+      indicator.style.setProperty('--nav-indicator-h', `${offsetHeight}px`)
       if (indicator.hidden) indicator.hidden = false
       if (!readyRef.current) {
         readyRef.current = true
