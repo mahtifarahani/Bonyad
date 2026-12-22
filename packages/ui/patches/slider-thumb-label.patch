@@ -1,0 +1,40 @@
+Why: Base UI's Slider.Root only spreads aria-label onto its outer group div,
+leaving each thumb's inner <input type="range"> unnamed (axe label violation),
+and shadcn's Slider wrapper did not expose Slider.Thumb's getAriaLabel so each
+thumb of a range slider can have its own accessible name. Forward aria-label,
+getAriaLabel, and index to each Slider.Thumb. Remove when shadcn's Slider does
+the same.
+
+--- a/packages/ui/src/components/ui/slider.tsx
++++ b/packages/ui/src/components/ui/slider.tsx
+@@ -7,8 +7,11 @@ function Slider({
+   value,
+   min = 0,
+   max = 100,
++  "aria-label": ariaLabel,
++  getAriaLabel,
+   ...props
+-}: SliderPrimitive.Root.Props) {
++}: SliderPrimitive.Root.Props &
++  Pick<SliderPrimitive.Thumb.Props, "getAriaLabel">) {
+   const _values = Array.isArray(value)
+     ? value
+     : Array.isArray(defaultValue)
+@@ -23,6 +26,7 @@ function Slider({
+       value={value}
+       min={min}
+       max={max}
++      aria-label={ariaLabel}
+       thumbAlignment="edge"
+       {...props}
+     >
+@@ -40,6 +44,9 @@ function Slider({
+           <SliderPrimitive.Thumb
+             data-slot="slider-thumb"
+             key={index}
++            index={index}
++            aria-label={ariaLabel}
++            getAriaLabel={getAriaLabel}
+             className="block size-4.5 shrink-0 rounded-full border-2 border-primary bg-white shadow-sm ring-ring/25 transition-[color,box-shadow] select-none hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
+           />
+         ))}

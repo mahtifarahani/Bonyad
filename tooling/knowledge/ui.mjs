@@ -553,6 +553,10 @@ function baseUiNotes(name, text, exports, example) {
     notes.push(
       `Without a visible \`${main}Label\`, give \`${main}\` an \`aria-label\`: a bar with no name fails accessibility checks.`,
     )
+  if (primitive.includes('slider'))
+    notes.push(
+      'Give `Slider` an accessible name: `aria-label` or `aria-labelledby` for a single name, or `getAriaLabel={(i) => (i === 0 ? "Minimum" : "Maximum")}` to name each thumb of a range slider.',
+    )
   return notes
 }
 
