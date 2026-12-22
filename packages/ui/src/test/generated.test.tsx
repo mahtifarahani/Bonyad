@@ -18,6 +18,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel'
+import { CommandDialog } from '@/components/ui/command'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { DirectionProvider } from '@/components/ui/direction'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
@@ -312,5 +313,18 @@ describe('carousel-direction patch', () => {
     expect(icon('اسلاید قبلی').getAttribute('class')).not.toContain(
       'rtl:rotate-180',
     )
+  })
+})
+
+describe('command-dialog-title.patch', () => {
+  it('has no hidden heading in the page while the dialog is closed, and a named dialog when open', () => {
+    const { rerender } = render(<CommandDialog title="Go to">x</CommandDialog>)
+    expect(document.querySelector('h2')).toBeNull()
+    rerender(
+      <CommandDialog open title="Go to">
+        x
+      </CommandDialog>,
+    )
+    expect(screen.getByRole('dialog', { name: 'Go to' })).toBeTruthy()
   })
 })
