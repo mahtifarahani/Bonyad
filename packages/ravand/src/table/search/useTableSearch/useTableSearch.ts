@@ -1,3 +1,4 @@
+import { useMatch, useRouter } from '@tanstack/react-router'
 import type {
   PaginationState,
   SortingState,
@@ -131,7 +132,16 @@ export function useTableSearch(
   const search = route.useSearch() as Record<string, unknown>
   const navigate = route.useNavigate() as Navigate
 
-  const update = (patch: Record<string, unknown>, resetPage: boolean) =>
+  const router = useRouter()
+  const routeId = useMatch({ strict: false, select: (match) => match.routeId })
+
+  const update = (patch: Record<string, unknown>, resetPage: boolean) => {
+    // A search box reports its text after a pause, or as it unmounts. When the user has already
+    // left for another page, writing the list's URL would bring them back.
+    const [matchedRoutes] = router.getMatchedRoutes(
+      router.latestLocation.pathname,
+    )
+    if (!matchedRoutes.some((matched) => matched.id === routeId)) return
     void navigate({
       search: (previous) =>
         clean(
@@ -144,6 +154,7 @@ export function useTableSearch(
         ),
       replace: true,
     })
+  }
 
   const pagination: PaginationState = {
     pageIndex: def.pagination === 'offset' ? Number(search.page ?? 1) - 1 : 0,

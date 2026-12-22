@@ -112,8 +112,13 @@ export function renderList<TRow extends RowData>({
       )
     },
   })
+  const detail = createRoute({
+    getParentRoute: () => root,
+    path: '/list/$id',
+    component: () => <p>صفحهٔ جزئیات</p>,
+  })
   const router = createRouter({
-    routeTree: root.addChildren([list]),
+    routeTree: root.addChildren([list, detail]),
     history: createMemoryHistory({ initialEntries: [url] }),
   })
   const queryClient = new QueryClient({

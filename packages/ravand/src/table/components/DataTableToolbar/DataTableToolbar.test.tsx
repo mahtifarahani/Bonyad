@@ -56,6 +56,21 @@ describe('DataTableToolbar', () => {
     expect(await screen.findByText('ORD-1009')).toBeTruthy()
   })
 
+  it('does not pull the user back to the list when they leave before the debounce', async () => {
+    const { router } = renderList({
+      search: listSearch,
+      columns,
+      fetch: fetchRows,
+    })
+    const box = await screen.findByRole('searchbox', { name: 'جستجو' })
+    fireEvent.change(box, { target: { value: 'ORD-100' } })
+    await router.navigate({ to: '/list/$id' as string, params: { id: '7' } })
+    expect(await screen.findByText('صفحهٔ جزئیات')).toBeTruthy()
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    expect(router.state.location.pathname).toBe('/list/7')
+    expect(screen.getByText('صفحهٔ جزئیات')).toBeTruthy()
+  })
+
   it('builds a Select for an enum filter, and clears every filter', async () => {
     const { search } = renderList({
       search: listSearch,
