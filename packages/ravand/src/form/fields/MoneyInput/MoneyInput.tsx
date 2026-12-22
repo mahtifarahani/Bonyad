@@ -15,6 +15,8 @@ export type MoneyInputProps = Bound<ComponentProps<typeof UiMoneyInput>> &
  *
  * @example
  * <form.AppField name="total">{(field) => <field.MoneyInput label="مبلغ" />}</form.AppField>
+ * // Another currency:
+ * <form.AppField name="price">{(field) => <field.MoneyInput label="Price" unit="USD" />}</form.AppField>
  */
 export function MoneyInput({
   label,

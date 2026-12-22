@@ -30,6 +30,10 @@ type MoneyInputProps = Omit<
  * @example
  * // In a Persian UI: ۱٬۲۵۰٬۰۰۰
  * <MoneyInput id="total" locale="fa-IR" value={total} onValueChange={setTotal} />
+ *
+ * @example
+ * // Another currency than Toman
+ * <MoneyInput id="price" unit="USD" value={price} onValueChange={setPrice} />
  */
 function MoneyInput({
   unit = React.use(UiStringsContext).Toman,
