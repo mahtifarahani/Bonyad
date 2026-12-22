@@ -23,11 +23,10 @@
     box-shadow: var(--shadow-overlay-lg);
   }
 
-  /* Frosted glass backdrop for floating popups. --popover stays opaque so
-     foreground contrast checks remain deterministic. */
+  /* Popovers use an opaque surface. A backdrop filter adds no visible depth
+     behind it and can soften text when the preview frame is scaled. */
   @supports (backdrop-filter: blur(1px)) {
     :where(
-      [data-slot='popover-content'],
       [data-slot='select-content'],
       [data-slot='dropdown-menu-content'],
       [data-slot='dropdown-menu-sub-content'],
