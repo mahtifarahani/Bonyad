@@ -106,7 +106,7 @@
       "demoPath": "/orders/1",
       "points": [
         "A tab with a permission is hidden from users without it, and guard() denies its URL.",
-        "PageLayout shows the breadcrumb trail from the routes’ titles."
+        "PageLayout shows the breadcrumb trail from each route's `head` meta `title` (from `loaderData`, e.g. `order.code`) falling back to `staticData.title`."
       ],
       "files": [
         "routes/(app)/orders/$id/__layout.tsx",

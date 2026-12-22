@@ -1,5 +1,5 @@
 import type { Hotkey } from '@tanstack/react-hotkeys'
-import { useRouter } from '@tanstack/react-router'
+import { useRouter, useRouterState } from '@tanstack/react-router'
 
 import type { RavandRouterContext, RouteIcon } from '../types'
 
@@ -22,6 +22,9 @@ export interface MenuItem {
  */
 export function useMenu(): MenuItem[] {
   const router = useRouter()
+  useRouterState({
+    select: (state) => state.matches.map((match) => match.updatedAt).join(','),
+  })
   const { auth } = router.options.context as RavandRouterContext
   return Object.values(router.routesById)
     .filter((route) => {

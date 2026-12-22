@@ -52,7 +52,11 @@ export type RouteIcon = ComponentType<{
 
 declare module '@tanstack/react-router' {
   interface StaticDataRouteOption {
-    /** The page title: menu label, breadcrumb, tab label and document title. */
+    /**
+     * The page title: menu label, breadcrumb, tab label and document title. For a record detail
+     * route, return `head: ({ loaderData }) => ({ meta: [{ title: loaderData.name }] })` on the
+     * route so `useBreadcrumbs()` shows the loaded name and falls back to `staticData.title`.
+     */
     title?: string
     /**
      * Text under the page title. `PageLayout` and `TabLayout` show it when they get no

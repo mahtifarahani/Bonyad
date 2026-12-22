@@ -272,8 +272,13 @@ const asString = (value: unknown) =>
     ? String(value)
     : value
 
-const asStringArray = (value: unknown) =>
-  Array.isArray(value) ? value.map(asString) : value
+const asStringArray = (value: unknown) => {
+  if (Array.isArray(value)) return value.map(asString)
+  if (typeof value === 'string' && value !== '') return [value]
+  if (typeof value === 'number' || typeof value === 'boolean')
+    return [String(value)]
+  return value
+}
 
 type SortValue<S extends string> = S | `-${S}`
 
@@ -326,13 +331,14 @@ export type TableSearchSchema<
  * export const ordersSearch = tableSearch({
  *   filters: {
  *     q: z.string().optional().meta({ label: 'جستجو' }),
- *     status: z.enum(ORDER_STATUSES).optional().meta({ label: 'وضعیت', options: ORDER_STATUS_LABELS }),
+ *     status: z.array(z.enum(ORDER_STATUSES)).optional().meta({ label: 'وضعیت', options: ORDER_STATUS_LABELS }),
  *     createdAt: dateRange().optional().meta({ label: 'تاریخ ثبت' }),
  *   },
  *   sort: ['createdAt', 'total'],
  *   defaultSort: '-createdAt',
  * })
- * // URL: /orders?q=…&status=paid&page=2&sort=-total
+ * // Single value: /orders?status=paid&page=2&sort=-total
+ * // Multiple values: /orders?status=["pending","paid"]&q=…
  */
 export function tableSearch<
   F extends z.ZodRawShape = Record<never, never>,
