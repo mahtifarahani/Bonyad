@@ -4,10 +4,26 @@ import * as React from "react"
 import { cn } from "tailwind-variants"
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
+  // Only a table wider than its container is a tab stop, so the keyboard can scroll it.
+  const containerRef = React.useRef<HTMLDivElement>(null)
+  const [scrolls, setScrolls] = React.useState(false)
+  React.useEffect(() => {
+    const container = containerRef.current
+    if (!container || typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(() =>
+      setScrolls(container.scrollWidth > container.clientWidth)
+    )
+    observer.observe(container)
+    observer.observe(container.firstElementChild!)
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <div
+      ref={containerRef}
       data-slot="table-container"
-      className="relative w-full overflow-x-auto"
+      tabIndex={scrolls ? 0 : undefined}
+      className="relative w-full overflow-x-auto outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
     >
       <table
         data-slot="table"

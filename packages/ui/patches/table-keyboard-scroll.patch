@@ -1,0 +1,35 @@
+Why: a table wider than its container scrolls sideways, but only with a pointer:
+axe reports scrollable-region-focusable. The container now becomes a tab stop
+while it really scrolls (arrow keys move it), and adds none when the table fits.
+Remove when shadcn's Table does the same.
+
+--- a/packages/ui/src/components/ui/table.tsx
++++ b/packages/ui/src/components/ui/table.tsx
+@@ -4,10 +4,26 @@
+ import { cn } from "tailwind-variants"
+ 
+ function Table({ className, ...props }: React.ComponentProps<"table">) {
++  // Only a table wider than its container is a tab stop, so the keyboard can scroll it.
++  const containerRef = React.useRef<HTMLDivElement>(null)
++  const [scrolls, setScrolls] = React.useState(false)
++  React.useEffect(() => {
++    const container = containerRef.current
++    if (!container || typeof ResizeObserver === "undefined") return
++    const observer = new ResizeObserver(() =>
++      setScrolls(container.scrollWidth > container.clientWidth)
++    )
++    observer.observe(container)
++    observer.observe(container.firstElementChild!)
++    return () => observer.disconnect()
++  }, [])
++
+   return (
+     <div
++      ref={containerRef}
+       data-slot="table-container"
+-      className="relative w-full overflow-x-auto"
++      tabIndex={scrolls ? 0 : undefined}
++      className="relative w-full overflow-x-auto outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+     >
+       <table
+         data-slot="table"
