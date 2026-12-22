@@ -1,6 +1,6 @@
 {
   "name": "@bonyad/ui-mcp",
-  "version": "0.14.1",
+  "version": "0.15.0",
   "description": "Zero-drift MCP server for @bonyad/ui — English/Persian component search, variants, examples, and ui_doctor linting for bilingual RTL/LTR React apps.",
   "keywords": [
     "ai",

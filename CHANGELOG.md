@@ -1,3 +1,11 @@
+## [0.15.0](https://github.com/mahtifarahani/Bonyad/compare/0.14.1...0.15.0) (2026-12-22)
+
+### Features
+
+* **ravand-mcp:** scaffold a panel that runs without extra setup ([39e66e3](https://github.com/mahtifarahani/Bonyad/commit/39e66e3b49c7d26ec912f2534f0acb42f0f7a85d))
+* **ravand:** fix what a real panel rebuild found ([7968c8b](https://github.com/mahtifarahani/Bonyad/commit/7968c8b1b722e60b385279283465df3707ea47e6))
+* **ui:** add status colours and a color prop apart from variant ([c2e8634](https://github.com/mahtifarahani/Bonyad/commit/c2e863441a41650d142eb0ac8092a0fd81f39d37))
+
 ## [0.14.1](https://github.com/mahtifarahani/Bonyad/compare/0.14.0...0.14.1) (2026-12-22)
 
 ### Bug Fixes

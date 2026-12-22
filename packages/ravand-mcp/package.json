@@ -1,6 +1,6 @@
 {
   "name": "@bonyad/ravand-mcp",
-  "version": "0.14.1",
+  "version": "0.15.0",
   "description": "CLI and MCP server for @bonyad/ravand — scaffold admin panel features (list, form, dialog, tabs), enforce clean architecture in CI with ravand check, and serve tested recipes to AI agents.",
   "keywords": [
     "admin-panel",
