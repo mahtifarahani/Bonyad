@@ -1,9 +1,10 @@
 Why: shadcn's base-vega controls are small and low-contrast (an 18px switch, a
 16px checkbox with an --input border, a 20px badge). Bonyad's controls are
 tactile: a 24×44 switch with a white elevated thumb on --control-track, 18px
-checkboxes and radios with a 3:1 --control-border-strong edge, a 2px-bordered
-slider thumb, an 8px progress track, 24px pill badges with soft tinted variants,
-and tabs whose list is a 40px inset capsule with a sliding Base UI indicator and
+checkboxes and radios with a 3:1 --control-border-strong edge, a 1.5px checkbox
+tick (Tabler's default is a 1.2px hairline at 14px), a 2px-bordered slider
+thumb, an 8px progress track, 24px pill badges with soft tinted variants, and
+tabs whose list is a 40px inset capsule with a sliding Base UI indicator and
 whose line variant glides a primary bar. Remove when the theme can express these
 through tokens alone.
 
@@ -37,6 +38,15 @@ through tokens alone.
          className
        )}
        {...props}
+@@ -18,7 +18,8 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
+         data-slot="checkbox-indicator"
+         className="grid place-content-center text-current transition-none [&>svg]:size-3.5"
+       >
+         <IconCheck
++          stroke={2.5}
+         />
+       </CheckboxPrimitive.Indicator>
+     </CheckboxPrimitive.Root>
 --- a/packages/ui/src/components/ui/radio-group.tsx
 +++ b/packages/ui/src/components/ui/radio-group.tsx
 @@ -17,7 +17,7 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
