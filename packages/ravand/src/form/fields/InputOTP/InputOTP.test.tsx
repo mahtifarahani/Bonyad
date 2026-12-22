@@ -19,6 +19,19 @@ describe('InputOTP', () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith('123'))
   })
 
+  it('normalizes Arabic digits and ignores non-digits', async () => {
+    const { submit, onSubmit } = renderField({
+      defaultValue: '',
+      field: (f) => <f.InputOTP label="کد تأیید" length={4} />,
+    })
+    const input = screen.getByRole<HTMLInputElement>('textbox', {
+      name: 'کد تأیید',
+    })
+    fireEvent.change(input, { target: { value: '١٢٤٥' } })
+    submit()
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith('1245'))
+  })
+
   it('shows the required asterisk and the error', async () => {
     const { submit } = renderField({
       defaultValue: '',

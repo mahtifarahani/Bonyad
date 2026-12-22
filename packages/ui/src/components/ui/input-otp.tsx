@@ -9,18 +9,76 @@ import {
 } from "input-otp"
 import { IconMinus } from "@tabler/icons-react"
 
+import { useDirection } from "@/components/ui/direction"
+import { toLatinDigits, toPersianDigits } from "@/lib/persian"
+
 function InputOTP({
   className,
   containerClassName,
   dir = "ltr",
+  value,
+  defaultValue,
+  onChange,
+  onChangeCapture,
+  onComplete,
+  pasteTransformer,
   ...props
 }: React.ComponentProps<typeof OTPInput> & {
   containerClassName?: string
 }) {
+  const handleChangeCapture = React.useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const raw = event.currentTarget.value
+      const normalized = toLatinDigits(raw)
+      if (normalized !== raw) {
+        const start = event.currentTarget.selectionStart
+        const end = event.currentTarget.selectionEnd
+        event.currentTarget.value = normalized
+        if (start !== null && end !== null) {
+          event.currentTarget.setSelectionRange(start, end)
+        }
+      }
+      onChangeCapture?.(event)
+    },
+    [onChangeCapture]
+  )
+
+  const handleChange = React.useCallback(
+    (next: string) => {
+      onChange?.(toLatinDigits(next))
+    },
+    [onChange]
+  )
+
+  const handleComplete = React.useCallback(
+    (...args: unknown[]) => {
+      if (!onComplete) return
+      const [first, ...rest] = args
+      onComplete(typeof first === "string" ? toLatinDigits(first) : first, ...rest)
+    },
+    [onComplete]
+  )
+
+  const handlePaste = React.useCallback(
+    (pasted: string) =>
+      toLatinDigits(pasteTransformer ? pasteTransformer(pasted) : pasted),
+    [pasteTransformer]
+  )
+
   return (
     <OTPInput
       data-slot="input-otp"
       dir={dir}
+      value={value !== undefined ? toLatinDigits(value) : undefined}
+      defaultValue={
+        typeof defaultValue === "string"
+          ? toLatinDigits(defaultValue)
+          : defaultValue
+      }
+      onChange={onChange ? handleChange : undefined}
+      onChangeCapture={handleChangeCapture}
+      onComplete={onComplete ? handleComplete : undefined}
+      pasteTransformer={handlePaste}
       containerClassName={cn(
         "cn-input-otp flex w-fit items-center [direction:ltr] has-disabled:opacity-50 rtl:justify-end",
         containerClassName
@@ -52,8 +110,11 @@ function InputOTPSlot({
 }: React.ComponentProps<"div"> & {
   index: number
 }) {
+  const direction = useDirection()
   const inputOTPContext = React.useContext(OTPInputContext)
   const { char, hasFakeCaret, isActive } = inputOTPContext?.slots[index] ?? {}
+  const displayChar =
+    char && direction === "rtl" ? toPersianDigits(char) : char
 
   return (
     <div
@@ -65,7 +126,7 @@ function InputOTPSlot({
       )}
       {...props}
     >
-      {char}
+      {displayChar}
       {hasFakeCaret && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="h-4 w-px animate-caret-blink bg-foreground duration-1000" />
