@@ -319,6 +319,17 @@ function ViewSwitcher() {
   )
 }`,
   },
+  card: {
+    notes: [
+      '`Card` has the vertical padding and the gap between its parts, and the parts have only the side padding. So no `p-*` / `py-*` on `CardContent`: it doubles the space. For a tighter card use `size="sm"`.',
+      'In a form, put `<form>` around `Card`. Inside it, the form hides the parts from the gap: then give it `className="flex flex-col gap-(--card-spacing)"`.',
+    ],
+  },
+  badge: {
+    notes: [
+      '`destructive` is a transparent tint. On a picture or a colour use `default` or `secondary`, or put a solid background behind it: `<span className="inline-flex rounded-full bg-card"><Badge variant="destructive">…</Badge></span>`.',
+    ],
+  },
   table: {
     notes: [
       'Cells and heads are `whitespace-nowrap`, and a table wider than its place scrolls sideways. A cell with a sentence needs `className="whitespace-normal"`, with a width such as `min-w-60`.',
