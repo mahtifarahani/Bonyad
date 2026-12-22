@@ -215,6 +215,18 @@ test('recipes stay lean, never serve demo vite.config, and render dependencies',
   )
 })
 
+test('page ideas are split by section, each with a summary and no code', () => {
+  assert.equal(ravand.pageIdeas[0].slug, 'start-here')
+  for (const idea of ravand.pageIdeas) {
+    assert.ok(
+      idea.summary && !idea.summary.startsWith('-'),
+      `${idea.slug} does not open with a summary`,
+    )
+    assert.ok(!idea.body.includes('```'), `${idea.slug} has code`)
+    assert.ok(idea.body.length <= 4 * 1024, `${idea.slug} is too long`)
+  }
+})
+
 test('llms.txt links every doc it renders', () => {
   for (const rendered of [renderUi(ui), renderRavand(ravand)]) {
     for (const path of Object.keys(rendered.docs)) {

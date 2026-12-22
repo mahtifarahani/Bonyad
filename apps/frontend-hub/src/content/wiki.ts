@@ -3,6 +3,7 @@ import accessibility from '../../../../docs/accessibility.md?raw'
 import aiGuidelines from '../../../../docs/ai-guidelines.md?raw'
 import architecture from '../../../../docs/architecture.md?raw'
 import componentGuidelines from '../../../../docs/component-guidelines.md?raw'
+import pageIdeas from '../../../../docs/page-ideas.md?raw'
 import ravandGuidelines from '../../../../docs/ravand-guidelines.md?raw'
 import storybookGuidelines from '../../../../docs/storybook-guidelines.md?raw'
 import stylingGuidelines from '../../../../docs/styling-guidelines.md?raw'
@@ -94,6 +95,15 @@ export const wikiArticles: WikiArticle[] = [
     group: 'Guidelines',
     path: 'docs/ravand-guidelines.md',
     content: ravandGuidelines,
+  },
+  {
+    slug: 'page-ideas',
+    title: 'Page ideas',
+    description:
+      'How real admin panels lay out dashboards, reports, lists, details and queues.',
+    group: 'Guidelines',
+    path: 'docs/page-ideas.md',
+    content: pageIdeas,
   },
   {
     slug: 'accessibility',

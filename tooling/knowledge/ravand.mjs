@@ -485,6 +485,29 @@ export function analyzeRecipeDependencies(
   return { dependenciesBySlug, missing, usedPlaceholders }
 }
 
+/**
+ * `docs/page-ideas.md` by section: `## Work queue` → `{ slug: 'work-queue', title, summary, body }`,
+ * where the summary is the section's first paragraph.
+ */
+export function pageIdeas(markdown) {
+  return markdown
+    .split(/^## /m)
+    .slice(1)
+    .map((section) => {
+      const [title, ...rest] = section.split('\n')
+      const body = rest.join('\n').trim()
+      return {
+        slug: title
+          .trim()
+          .toLowerCase()
+          .replaceAll(/[^a-z0-9]+/g, '-'),
+        title: title.trim(),
+        summary: body.split('\n\n')[0].replaceAll('\n', ' '),
+        body,
+      }
+    })
+}
+
 export function recipePlaceholders(root) {
   const data = JSON.parse(read(join(root, 'apps/demo/recipes.json')))
   return data.placeholders ?? {}
@@ -574,6 +597,7 @@ export function buildRavandManifest(root) {
     fields: ravandFields(root),
     staticData: staticData(srcDir),
     recipes: recipeList,
+    pageIdeas: pageIdeas(read(join(root, 'docs/page-ideas.md'))),
     guidelines: read(join(root, 'docs/ravand-guidelines.md')),
     readme: read(join(root, 'packages/ravand/README.md')),
   }

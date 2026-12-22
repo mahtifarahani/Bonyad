@@ -48,7 +48,8 @@ a public API.
   renders `packages/*/README.md` and `docs/*.md`, and the Ravand page shows the demo's files with
   `?raw`. When you change a README, a guideline or a recipe, the site follows by itself.
 - `docs/`: guidelines (`architecture`, `component-guidelines`, `styling-guidelines`,
-  `accessibility`, `testing`, `storybook-guidelines`, `ravand-guidelines`, `ai-guidelines`),
+  `accessibility`, `testing`, `storybook-guidelines`, `ravand-guidelines`, `page-ideas`,
+  `ai-guidelines`),
   `specs/`, `research/`.
 - `packages/ui-mcp`, `packages/ravand-mcp`: the MCP servers (and the `ravand` CLI, whose scaffold
   and check live in `packages/ravand-mcp/src/core`). They serve `data/knowledge.json`, built by

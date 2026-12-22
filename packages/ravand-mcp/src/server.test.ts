@@ -36,6 +36,7 @@ describe('@bonyad/ravand-mcp', () => {
       'ravand_check',
       'ravand_find',
       'ravand_get_api',
+      'ravand_get_page_ideas',
       'ravand_get_recipe',
       'ravand_list_recipes',
       'ravand_scaffold',
@@ -122,6 +123,19 @@ describe('@bonyad/ravand-mcp', () => {
     expect(unknown.isError).toBe(true)
     expect(unknown.text).toContain('Unknown recipe "nope"')
     expect(unknown.text).toContain('offset-list')
+  })
+
+  it('serves page ideas: where to start, then one kind of page', async () => {
+    const start = await call('ravand_get_page_ideas')
+    expect(start.text).toContain('Signs a page was copied')
+    expect(start.text).toContain('- `work-queue`: Work queue.')
+    const dashboard = await call('ravand_get_page_ideas', { page: 'dashboard' })
+    expect(dashboard.text).toContain('not templates')
+    expect(dashboard.text).toContain('Work first')
+    expect(dashboard.text).not.toContain('Matrix of permissions')
+    const unknown = await call('ravand_get_page_ideas', { page: 'zzz' })
+    expect(unknown.isError).toBe(true)
+    expect(unknown.text).toContain('dashboard')
   })
 
   it('answers API questions by export or module', async () => {

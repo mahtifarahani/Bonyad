@@ -125,14 +125,15 @@ Or if installed as a devDependency, run the pinned local binary via `"command": 
 
 ### Available MCP tools
 
-| Tool                  | What it returns                                                                                                       |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `ravand_find`         | Ranked recipes, API exports, form fields, and route metadata for an **English or Persian** query, plus next steps     |
-| `ravand_list_recipes` | All verified panel recipes with summaries and file counts (pass `includeRules: true` for architecture rules)          |
-| `ravand_get_recipe`   | Real, compiling demo files and implementation notes (filter by substring with `files: ["schemas.ts", "api.ts"]`)      |
-| `ravand_get_api`      | Signatures and `@example` blocks from TSDoc, module indexes, `fields` bindings, or route `staticData` (batch 1–10)    |
-| `ravand_scaffold`     | Generated feature files and integration steps for `list`, `form`, `dialog`, and/or `tabs` (`locale`, `routing`, etc.) |
-| `ravand_check`        | Runs the exact same structure check as `ravand check` on your app or selected paths under `src/`                      |
+| Tool                    | What it returns                                                                                                                     |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `ravand_find`           | Ranked recipes, API exports, form fields, and route metadata for an **English or Persian** query, plus next steps                   |
+| `ravand_list_recipes`   | All verified panel recipes with summaries and file counts (pass `includeRules: true` for architecture rules)                        |
+| `ravand_get_recipe`     | Real, compiling demo files and implementation notes (filter by substring with `files: ["schemas.ts", "api.ts"]`)                    |
+| `ravand_get_page_ideas` | Layout ideas from real admin panels for dashboards, reports, lists, details, queues and more: options to choose from, not templates |
+| `ravand_get_api`        | Signatures and `@example` blocks from TSDoc, module indexes, `fields` bindings, or route `staticData` (batch 1–10)                  |
+| `ravand_scaffold`       | Generated feature files and integration steps for `list`, `form`, `dialog`, and/or `tabs` (`locale`, `routing`, etc.)               |
+| `ravand_check`          | Runs the exact same structure check as `ravand check` on your app or selected paths under `src/`                                    |
 
 ### Typical agent workflow
 

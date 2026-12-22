@@ -4,7 +4,13 @@ import {
   type RavandKnowledge,
 } from './knowledge.js'
 
-export const SEARCH_KINDS = ['recipe', 'export', 'field', 'staticData'] as const
+export const SEARCH_KINDS = [
+  'recipe',
+  'export',
+  'field',
+  'staticData',
+  'pageIdea',
+] as const
 
 interface SearchEntry {
   kind: (typeof SEARCH_KINDS)[number]
@@ -12,7 +18,7 @@ interface SearchEntry {
   title: string
   module?: string
   summary: string
-  nextTool: 'ravand_get_recipe' | 'ravand_get_api'
+  nextTool: 'ravand_get_recipe' | 'ravand_get_api' | 'ravand_get_page_ideas'
 }
 
 export interface SearchMatch extends SearchEntry {
@@ -22,6 +28,54 @@ export interface SearchMatch extends SearchEntry {
 }
 
 const concepts = [
+  // Page ideas match only through these aliases (`page:<slug>`).
+  {
+    aliases:
+      'page idea|page design|design page|design|ui ux|ux|چیدمان|چیدمان صفحه|طراحی|طراحی صفحه',
+    targets: ['page:start-here'],
+  },
+  {
+    aliases:
+      'dashboard|overview|overview page|home page|kpi|monitoring|داشبورد|پیشخوان|صفحه اصلی|شاخص|مانیتورینگ',
+    targets: ['page:dashboard', 'page:states-and-numbers'],
+  },
+  {
+    aliases: 'report|analytics|statistics|گزارش|آمار|تحلیل',
+    targets: ['page:report', 'page:states-and-numbers'],
+  },
+  {
+    aliases: 'list page|saved view|صفحه لیست|نمای ذخیره شده',
+    targets: ['page:list', 'offset-list'],
+  },
+  {
+    aliases:
+      'detail page|details page|record page|profile page|activity timeline|صفحه جزئیات|جزئیات|پرونده',
+    targets: ['page:detail', 'tabs'],
+  },
+  {
+    aliases:
+      'work queue|queue|inbox|approval|review page|ticket|صف|صندوق|تیکت|تأیید درخواست|تایید درخواست|کارتابل',
+    targets: ['page:work-queue'],
+  },
+  {
+    aliases:
+      'board page|kanban page|schedule page|map page|صفحه کانبان|صفحه برنامه|صفحه نقشه',
+    targets: ['page:board-schedule-and-map'],
+  },
+  {
+    aliases: 'setting|settings page|preferences|تنظیمات|صفحه تنظیمات',
+    targets: ['page:settings', 'tabs', 'form'],
+  },
+  {
+    aliases:
+      'phone|phone layout|mobile layout|mobile page|responsive|نسخه موبایل|واکنش گرا',
+    targets: ['page:phone'],
+  },
+  {
+    aliases:
+      'empty state|loading state|skeleton|number format|حالت خالی|وضعیت خالی',
+    targets: ['page:states-and-numbers'],
+  },
   {
     aliases: 'permission|access|role|rbac|دسترسی|مجوز|نقش',
     targets: ['guard', 'useCan', 'staticData', 'denied', 'AccessDeniedError'],
@@ -272,6 +326,16 @@ export function searchRavand(k: RavandKnowledge, query: string, limit = 8) {
         ...(field.extraProps ?? []),
       ],
     })),
+    ...k.pageIdeas.map((idea) => ({
+      entry: {
+        kind: 'pageIdea' as const,
+        id: `page:${idea.slug}`,
+        title: `Page ideas: ${idea.title}`,
+        summary: idea.summary,
+        nextTool: 'ravand_get_page_ideas' as const,
+      },
+      details: [],
+    })),
     {
       entry: {
         kind: 'staticData',
@@ -300,6 +364,7 @@ export function searchRavand(k: RavandKnowledge, query: string, limit = 8) {
     const alias =
       related.get(entry.id) ??
       (entry.kind === 'field' ? related.get('fields') : undefined)
+    if (entry.kind === 'pageIdea' && !alias) return []
     const reasons: string[] = []
     let score = 0
     let labelHits = 0
@@ -355,7 +420,11 @@ export function searchRavand(k: RavandKnowledge, query: string, limit = 8) {
       return []
     }
     const nextArgs: Record<string, string> =
-      entry.kind === 'recipe' ? { slug: entry.id } : { name: entry.id }
+      entry.kind === 'recipe'
+        ? { slug: entry.id }
+        : entry.kind === 'pageIdea'
+          ? { page: entry.id.slice('page:'.length) }
+          : { name: entry.id }
     return [
       {
         result: {

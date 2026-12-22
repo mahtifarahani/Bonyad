@@ -24,5 +24,7 @@
 - Reference: `node_modules/@bonyad/ravand/dist/llms.txt`, `dist/docs/recipes/*.md` (real demo files),
   `dist/docs/fields.md` (every `field.<Name>`), `dist/docs/staticData.md` (route `staticData`),
   or the `@bonyad/ravand-mcp` server (`ravand_get_recipe`, `ravand_get_api`, `ravand_scaffold`, `ravand_check`).
+- Before a dashboard, report or other data-heavy page, read `dist/docs/page-ideas.md` (or
+  `ravand_get_page_ideas`): ideas to choose from, not templates.
 - Skills: `ravand-setup`, `ravand-list-page`, `ravand-form`, `ravand-routes`, `ravand-dialogs`,
   `ravand-hotkeys`.

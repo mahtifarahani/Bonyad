@@ -44,8 +44,8 @@ Anything that lists APIs comes from the manifest instead.
 ## MCP servers
 
 `@bonyad/ui-mcp` (`ui_list_components`, `ui_get_component`, `ui_find_component`, `ui_doctor`) and
-`@bonyad/ravand-mcp` (`ravand_list_recipes`, `ravand_get_recipe`, `ravand_get_api`,
-`ravand_scaffold`, `ravand_check`).
+`@bonyad/ravand-mcp` (`ravand_find`, `ravand_list_recipes`, `ravand_get_recipe`,
+`ravand_get_page_ideas`, `ravand_get_api`, `ravand_scaffold`, `ravand_check`).
 
 - Read-only, every tool annotated `readOnlyHint`; server `instructions` tell the agent when to call
   what (evals show agents ignore servers without them).
@@ -56,6 +56,9 @@ Anything that lists APIs comes from the manifest instead.
 - A need with no component (tree, kanban, time picker) is answered as such, with its nearest building
   blocks. They are listed in `packages/ui-mcp/src/concepts.ts`; when a component is added, remove its
   entry there.
+- `ravand_get_page_ideas` serves `docs/page-ideas.md` one `##` section at a time (the first section is
+  the starting point). Keep it ideas with reasons: no code, no fixed templates, or every panel ends up
+  looking the same. A new section needs aliases in `packages/ravand-mcp/src/search.ts`.
 - `ravand_scaffold` and `ravand_check` are the same code as the `ravand` CLI
   (`packages/ravand-mcp/src/core`).
 
@@ -82,4 +85,5 @@ release that changes the AI layer, and add a task when an agent keeps making a n
 | new Ravand export            | TSDoc + `@example` in its file; list it in the module's `index.ts`                   |
 | new or changed recipe        | edit `apps/demo/recipes.json` (files are read from the demo)                         |
 | new app-structure rule       | `ravand-guidelines.md` + a rule in `check.ts` with a test; the demo must still pass  |
+| new page idea                | edit `docs/page-ideas.md`                                                            |
 | new scaffold kind            | `scaffold.ts` + `scripts/scaffold-typecheck.mjs` covers it                           |

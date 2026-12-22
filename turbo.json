@@ -39,7 +39,8 @@
         "$TURBO_ROOT$/tooling/knowledge/**",
         "$TURBO_ROOT$/apps/demo/src/**",
         "$TURBO_ROOT$/apps/demo/recipes.json",
-        "$TURBO_ROOT$/docs/ravand-guidelines.md"
+        "$TURBO_ROOT$/docs/ravand-guidelines.md",
+        "$TURBO_ROOT$/docs/page-ideas.md"
       ]
     },
     "@bonyad/ui-mcp#build": {
@@ -77,7 +78,8 @@
         "$TURBO_ROOT$/packages/ravand/README.md",
         "$TURBO_ROOT$/apps/demo/src/**",
         "$TURBO_ROOT$/apps/demo/recipes.json",
-        "$TURBO_ROOT$/docs/ravand-guidelines.md"
+        "$TURBO_ROOT$/docs/ravand-guidelines.md",
+        "$TURBO_ROOT$/docs/page-ideas.md"
       ]
     },
     "@bonyad/ravand-mcp#test": {
@@ -91,7 +93,8 @@
         "$TURBO_ROOT$/packages/ravand/README.md",
         "$TURBO_ROOT$/apps/demo/src/**",
         "$TURBO_ROOT$/apps/demo/recipes.json",
-        "$TURBO_ROOT$/docs/ravand-guidelines.md"
+        "$TURBO_ROOT$/docs/ravand-guidelines.md",
+        "$TURBO_ROOT$/docs/page-ideas.md"
       ]
     }
   }

@@ -386,6 +386,15 @@ export function ravandStaticDataDoc(staticData) {
   ].join('\n')
 }
 
+/** Layout ideas for data-heavy pages, from `docs/page-ideas.md`. */
+export function ravandPageIdeasDoc(ideas) {
+  return `${[
+    '# Page ideas',
+    'Ideas from real admin panels, not templates: what the user asked for and what the data needs come first.',
+    ...ideas.map((idea) => `## ${idea.title}\n\n${idea.body}`),
+  ].join('\n\n')}\n`
+}
+
 export function renderRavand(manifest) {
   const docs = {}
   for (const module of manifest.modules)
@@ -396,6 +405,8 @@ export function renderRavand(manifest) {
     docs['fields.md'] = ravandFieldsDoc(manifest.fields)
   if (manifest.staticData)
     docs['staticData.md'] = ravandStaticDataDoc(manifest.staticData)
+  if (manifest.pageIdeas?.length)
+    docs['page-ideas.md'] = ravandPageIdeasDoc(manifest.pageIdeas)
   const index = [
     `# ${manifest.package}`,
     '',
@@ -422,6 +433,11 @@ export function renderRavand(manifest) {
     ...(docs['staticData.md']
       ? [
           '- [Route staticData](docs/staticData.md): `title`, `icon`, `permission`, `menu`, `tab`.',
+        ]
+      : []),
+    ...(docs['page-ideas.md']
+      ? [
+          '- [Page ideas](docs/page-ideas.md): layouts for dashboards, reports, lists, details, queues and boards, to choose from before writing a page.',
         ]
       : []),
     '',

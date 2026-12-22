@@ -73,6 +73,7 @@ export function createServer(k = knowledge()): McpServer {
   )
   const all = k.modules.flatMap((module) => module.exports)
   const fields = fieldBindings(k)
+  const [start, ...pages] = k.pageIdeas
   const recipeSlugs = k.recipes.map((recipe) => recipe.slug)
 
   function api(name: string, includeTypes: boolean | undefined) {
@@ -212,7 +213,7 @@ export function createServer(k = knowledge()): McpServer {
     {
       title: 'Find Ravand recipes and APIs',
       description:
-        'Search recipes, exports, form bindings and route metadata by concept in English or Persian.',
+        'Search recipes, exports, form bindings, route metadata and page ideas by concept in English or Persian.',
       inputSchema: {
         query: z.string().trim().min(1).max(256),
         limit: z.number().int().min(1).max(50).default(8),
@@ -225,7 +226,11 @@ export function createServer(k = knowledge()): McpServer {
             title: z.string(),
             module: z.string().optional(),
             summary: z.string(),
-            nextTool: z.enum(['ravand_get_recipe', 'ravand_get_api']),
+            nextTool: z.enum([
+              'ravand_get_recipe',
+              'ravand_get_api',
+              'ravand_get_page_ideas',
+            ]),
             nextArgs: z.record(z.string(), z.string()),
             reasons: z.array(z.string()),
             weak: z.boolean().optional(),
@@ -374,6 +379,50 @@ export function createServer(k = knowledge()): McpServer {
         ]
           .filter(Boolean)
           .join('\n\n'),
+      )
+    },
+  )
+
+  server.registerTool(
+    'ravand_get_page_ideas',
+    {
+      title: 'Get page layout ideas',
+      description:
+        'Layout ideas from real admin panels, for dashboards, reports, lists, details, work queues, boards, settings and phones. Without page: the questions to answer first, and the kinds of page. Ideas to choose from, not templates.',
+      inputSchema: {
+        page: z
+          .string()
+          .trim()
+          .min(1)
+          .optional()
+          .describe(`Kind of page: ${pages.map((p) => p.slug).join(', ')}`),
+      },
+      annotations: readOnly,
+    },
+    ({ page }) => {
+      if (!page)
+        return text(
+          [
+            `# ${start.title}`,
+            start.body,
+            '## Kinds of page',
+            pages
+              .map((p) => `- \`${p.slug}\`: ${p.title}. ${p.summary}`)
+              .join('\n'),
+            `Next: ravand_get_page_ideas(${JSON.stringify({ page: pages[0].slug })})`,
+          ].join('\n\n'),
+        )
+      const idea = k.pageIdeas.find((p) => p.slug === page.toLowerCase())
+      if (!idea)
+        return fail(
+          `Unknown page "${page}". Kinds of page: ${pages.map((p) => p.slug).join(', ')}.`,
+        )
+      return text(
+        [
+          `# ${idea.title}`,
+          "Ideas, not templates: choose or combine by who uses this page and what its data looks like, and vary the layout between pages. The user's own design comes first.",
+          idea.body,
+        ].join('\n\n'),
       )
     },
   )

@@ -39,6 +39,13 @@ export interface RavandRecipe {
   files: { path: string; code: string }[]
 }
 
+export interface RavandPageIdea {
+  slug: string
+  title: string
+  summary: string
+  body: string
+}
+
 export interface RavandKnowledge {
   package: string
   version: string
@@ -51,6 +58,8 @@ export interface RavandKnowledge {
     exports: RavandExport[]
   }[]
   recipes: RavandRecipe[]
+  /** The sections of `docs/page-ideas.md`; the first one is where to start. */
+  pageIdeas: RavandPageIdea[]
   fields?: RavandFieldBinding[]
   staticData?: { signature: string; description?: string; file?: string }
   guidelines: string

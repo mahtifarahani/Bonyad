@@ -74,6 +74,30 @@ describe('Ravand concept search', () => {
     })
   })
 
+  it('finds page ideas in both languages, and every section is reachable', () => {
+    expect(ids('dashboard')[0]).toBe('page:dashboard')
+    expect(ids('داشبورد مدیریتی')[0]).toBe('page:dashboard')
+    expect(ids('گزارش فروش')[0]).toBe('page:report')
+    expect(ids('کارتابل')).toEqual(['page:work-queue'])
+    expect(searchRavand(k, 'settings page', 1)[0]).toMatchObject({
+      nextTool: 'ravand_get_page_ideas',
+      nextArgs: { page: 'settings' },
+    })
+    const found = [
+      'page design',
+      'dashboard',
+      'report',
+      'list page',
+      'detail page',
+      'approval',
+      'board page',
+      'settings',
+      'mobile layout',
+      'empty state',
+    ].map((query) => ids(query).find((id) => id.startsWith('page:')))
+    expect(found).toEqual(k.pageIdeas.map((idea) => `page:${idea.slug}`))
+  })
+
   it('uses enhanced field and staticData metadata when supplied', () => {
     const enhanced = {
       ...k,
