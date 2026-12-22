@@ -30,9 +30,13 @@ export function toLatinDigits(value: string): string {
 /**
  * Converts Latin digits to Persian digits. Other characters are kept.
  *
+ * In a Persian UI no Latin digit belongs inside Persian text: a number goes through `formatNumber`,
+ * and a string with digits in it (a time, a phone number, a code) through `toPersianDigits`.
+ *
  * @example
  * toPersianDigits('ORD-1405') // 'ORD-۱۴۰۵'
  * toPersianDigits(42) // '۴۲'
+ * toPersianDigits('13:30') // '۱۳:۳۰'
  */
 export function toPersianDigits(value: string | number): string {
   return String(value).replace(
@@ -42,10 +46,12 @@ export function toPersianDigits(value: string | number): string {
 }
 
 /**
- * Formats a number with Persian digits and thousands separators.
+ * Formats a number with Persian digits and thousands separators. Use it for every number shown in
+ * a Persian UI, also inside a sentence or next to a unit.
  *
  * @example
  * formatNumber(1250000) // '۱٬۲۵۰٬۰۰۰'
+ * `${formatNumber(home.area)} متری` // '۶۵ متری', never '65 متری'
  * formatNumber(2.5, { maximumFractionDigits: 1 }) // '۲٫۵'
  */
 export function formatNumber(
@@ -78,10 +84,12 @@ const toDate = (value: Date | string | number): Date =>
 
 /**
  * Formats a date in the Jalali calendar with Persian digits. Plain `yyyy-MM-dd` strings are read as
- * local dates (no time-zone shift).
+ * local dates (no time-zone shift). For a time alone (`13:30`) pass `{ timeStyle: 'short' }`.
  *
  * @example
  * formatDate('2026-12-01') // '۱۰ آذر ۱۴۰۵'
+ * formatDate('2026-12-22', { dateStyle: 'full' }) // 'سه‌شنبه ۱ دی ۱۴۰۵'
+ * formatDate(order.createdAt, { timeStyle: 'short' }) // '۱۴:۳۰'
  * formatDate(order.createdAt, { dateStyle: 'short', timeStyle: 'short' }) // '۱۴۰۵/۹/۱۰، ۱۴:۳۰'
  */
 export function formatDate(
@@ -92,9 +100,39 @@ export function formatDate(
     year: 'numeric',
   },
 ): string {
-  return new Intl.DateTimeFormat('fa-IR-u-ca-persian', options).format(
-    toDate(value),
+  const parts = new Intl.DateTimeFormat(
+    'fa-IR-u-ca-persian',
+    options,
+  ).formatToParts(toDate(value))
+  return inPersianOrder(parts)
+    .map(({ type, value: text }) =>
+      type === 'literal' ? text.replace(',', '،') : text,
+    )
+    .join('')
+}
+
+const DATE_ORDER = ['weekday', 'day', 'month', 'year']
+
+/**
+ * CLDR's Persian-calendar patterns put a date with a month name back to front once it has a
+ * weekday or lacks a day («۱۴۰۵ دی ۱, سه‌شنبه», «۱۴۰۵ دی»). Persian reads weekday, day, month, year;
+ * the time, if any, stays after them. Numeric dates (`۱۴۰۵/۱۰/۱`) keep their order.
+ */
+function inPersianOrder(
+  parts: Intl.DateTimeFormatPart[],
+): Intl.DateTimeFormatPart[] {
+  const month = parts.find((part) => part.type === 'month')
+  if (!month || /[\d۰-۹]/.test(month.value)) return parts
+  const isDate = (part: Intl.DateTimeFormatPart) =>
+    DATE_ORDER.includes(part.type)
+  const start = parts.findIndex(isDate)
+  const end = parts.findLastIndex(isDate) + 1
+  const date = DATE_ORDER.flatMap(
+    (type) => parts.find((part) => part.type === type) ?? [],
+  ).flatMap((part, index) =>
+    index ? [{ type: 'literal' as const, value: ' ' }, part] : [part],
   )
+  return [...parts.slice(0, start), ...date, ...parts.slice(end)]
 }
 
 /**
