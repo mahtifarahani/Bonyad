@@ -2,12 +2,14 @@ node_modules
 .pnpm-store
 .turbo
 dist
+*.tsbuildinfo
 *.local
 *.log
 coverage
 junit.xml
 .DS_Store
 .idea
+.commandcode
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
