@@ -150,7 +150,8 @@ describe('direction-aware strings', () => {
         'utf8',
       ),
     )
-    expect(faUiStrings).toEqual(strings)
+    // The rest are the texts of Bonyad's patches and additions.
+    expect(faUiStrings).toMatchObject(strings)
     for (const [key, value] of Object.entries(enUiStrings))
       expect(value).toBe(key)
   })

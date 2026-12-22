@@ -193,8 +193,8 @@ Every field renders shadcn's `Field` markup (`FieldLabel`, control, `FieldDescri
 | `field.RadioGroup`      | `@bonyad/ui/radio-group`       | `string \| undefined`                 | `options`, `disabled`, `orientation`             |
 | `field.Switch`          | `@bonyad/ui/switch`            | `boolean`                             | All `Switch` props                               |
 | `field.Slider`          | `@bonyad/ui/slider`            | `number`                              | `min`, `max`, `step`, `disabled`, `format`       |
-| `field.DatePicker`      | `@bonyad/ui/date-picker`       | `string` (ISO `"yyyy-MM-dd"` or `''`) | Jalali calendar                                  |
-| `field.DateRangePicker` | `@bonyad/ui/date-range-picker` | `{ from, to? } \| undefined`          | Jalali range                                     |
+| `field.DatePicker`      | `@bonyad/ui/date-picker`       | `string` (ISO `"yyyy-MM-dd"` or `''`) | Jalali calendar (Gregorian in LTR)               |
+| `field.DateRangePicker` | `@bonyad/ui/date-range-picker` | `{ from, to? } \| undefined`          | Jalali range (Gregorian in LTR)                  |
 | `field.InputOTP`        | `@bonyad/ui/input-otp`         | `string` (Latin digits)               | `length`, `disabled`                             |
 | `field.FileDropzone`    | `@bonyad/ui/file-dropzone`     | `File[]`                              | `dropTitle`, `accept`, `multiple`                |
 

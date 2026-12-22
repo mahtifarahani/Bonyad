@@ -2,14 +2,18 @@ import * as React from 'react'
 import { IconCalendar } from '@tabler/icons-react'
 import { cn } from 'tailwind-variants'
 
-import { JalaliCalendar } from '@/components/bonyad/jalali-calendar'
+import {
+  PickerCalendar,
+  useFormatPickerDate,
+} from '@/components/bonyad/shared/picker-calendar'
 import { Button } from '@/components/ui/button'
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { formatDate, parseISODate, toISODate } from '@/lib/persian'
+import { parseISODate, toISODate } from '@/lib/persian'
+import { useUiStrings } from '@/lib/ui-strings'
 
 type DatePickerProps = Omit<
   React.ComponentProps<typeof Button>,
@@ -21,20 +25,21 @@ type DatePickerProps = Omit<
   defaultValue?: string | null
   /** Called with the new ISO date, or `null` when the selection is cleared. */
   onValueChange?: (value: string | null) => void
-  /** Text shown when no date is selected. */
+  /** Text shown when no date is selected (default «انتخاب تاریخ», in LTR `Pick a date`). */
   placeholder?: string
   /** Extra props for the calendar, e.g. `disabled={{ after: new Date() }}`. */
   calendarProps?: Omit<
-    React.ComponentProps<typeof JalaliCalendar>,
+    React.ComponentProps<typeof PickerCalendar>,
     'mode' | 'selected' | 'onSelect'
   >
 }
 
 /**
- * A Jalali date picker: shadcn's date-picker recipe (Popover + Button +
- * Calendar) with `JalaliCalendar`. The value is an ISO date string
- * (`yyyy-MM-dd`), ready for APIs and zod; the button shows it in Persian.
- * Other props go to the trigger `Button` (id, name, aria-invalid, onBlur, …).
+ * A date picker: shadcn's date-picker recipe (Popover + Button + Calendar). It
+ * follows `DirectionProvider`: the Jalali calendar with Persian digits in RTL,
+ * the Gregorian one in English (`Dec 1, 2026`) in LTR. The value is an ISO date
+ * string (`yyyy-MM-dd`) either way, ready for APIs and zod. Other props go to
+ * the trigger `Button` (id, name, aria-invalid, onBlur, …).
  *
  * @example
  * <Field>
@@ -46,12 +51,15 @@ function DatePicker({
   value,
   defaultValue = null,
   onValueChange,
-  placeholder = 'انتخاب تاریخ',
+  placeholder: placeholderProp,
   calendarProps,
   className,
   disabled,
   ...props
 }: DatePickerProps) {
+  const strings = useUiStrings()
+  const placeholder = placeholderProp ?? strings['Pick a date']
+  const formatDate = useFormatPickerDate()
   const [open, setOpen] = React.useState(false)
   const contentRef = React.useRef<HTMLDivElement>(null)
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue)
@@ -97,7 +105,7 @@ function DatePicker({
           ) ?? true
         }
       >
-        <JalaliCalendar
+        <PickerCalendar
           mode="single"
           selected={selected}
           defaultMonth={selected}
