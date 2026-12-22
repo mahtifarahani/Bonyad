@@ -79,7 +79,7 @@ export type OrderFormValues = Omit<
   'total' | 'items'
 > & {
   total: number | undefined
-  items: { name: string; qty: number | null }[]
+  items: { name: string; qty: number | undefined }[]
 }
 
 export const emptyOrderItem: OrderFormValues['items'][number] = {

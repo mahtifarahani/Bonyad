@@ -41,7 +41,7 @@ export type OrderFormValues = Omit<
   'total' | 'items'
 > & {
   total: number | undefined
-  items: { name: string; qty: number | null }[]
+  items: { name: string; qty: number | undefined }[]
 }
 
 export const emptyOrderItem: OrderFormValues['items'][number] = {
@@ -65,7 +65,7 @@ export const toOrderFormValues = ({
 }: Order): OrderFormValues => order
 ```
 
-Notice that `MoneyInput` stores `number | undefined` and `NumberInput` stores `number | null` when empty, so the form state allows empty numeric fields before validation while `orderFormSchema.parse(value)` produces strictly typed numbers on submit.
+Notice that `MoneyInput` and `NumberInput` store `number | undefined` (`undefined` when empty), so the form state allows empty numeric fields before validation while `orderFormSchema.parse(value)` produces strictly typed numbers on submit.
 
 ## Build a reusable form component
 
@@ -183,7 +183,7 @@ Every field renders shadcn's `Field` markup (`FieldLabel`, control, `FieldDescri
 | `field.Input`           | `@bonyad/ui/input`             | `string`                              | All `Input` props                                |
 | `field.Textarea`        | `@bonyad/ui/textarea`          | `string`                              | All `Textarea` props                             |
 | `field.PasswordInput`   | `@bonyad/ui/password-input`    | `string`                              | All `PasswordInput` props                        |
-| `field.NumberInput`     | `@bonyad/ui/number-input`      | `number \| null`                      | `grouping`, `decimal`, `min`, `max`, `step`      |
+| `field.NumberInput`     | `@bonyad/ui/number-input`      | `number \| undefined`                 | `grouping`, `decimal`, `min`, `max`, `step`      |
 | `field.MoneyInput`      | `@bonyad/ui/money-input`       | `number \| undefined`                 | `unit`, `min`, `max`, `step`                     |
 | `field.Select`          | `@bonyad/ui/select`            | `string \| undefined`                 | `options`, `placeholder`, `disabled`             |
 | `field.NativeSelect`    | `@bonyad/ui/native-select`     | `string \| undefined`                 | `options`, `placeholder`                         |

@@ -22,7 +22,7 @@ type ProductFormValues = Omit<
   'price' | 'stock'
 > & {
   price: number | undefined
-  stock: number | null
+  stock: number | undefined
 }
 
 export function ProductForm({
@@ -42,7 +42,7 @@ export function ProductForm({
     name: product?.name ?? '',
     nameEn: product?.nameEn ?? '',
     price: product?.price,
-    stock: product?.stock ?? null,
+    stock: product?.stock,
     category: product?.category ?? 'books',
     status: product?.status ?? 'draft',
     featured: product?.featured ?? false,

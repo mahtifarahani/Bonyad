@@ -9,13 +9,13 @@ export type NumberInputProps = Bound<ComponentProps<typeof UiNumberInput>> &
   FieldOptions
 
 /**
- * `NumberInput` (Persian digits accepted) as a form field → `number`, `null` when empty.
+ * `NumberInput` (Persian digits accepted) as a form field → `number`, `undefined` when empty.
  * `grouping`, `decimal` (needed for a fractional `step`), `min`, `max`, `step` and `locale` go to the
  * input. `min` / `max` only stop the arrow keys: put the rule in the schema too, which reports a
  * typed value outside it (`clamp` changes the value on blur instead).
  *
  * @example
- * // schema: say it in your words; the default message for an empty field mentions `null`
+ * // schema: say it in your words; the default message for an empty field mentions `undefined`
  * qty: z.number({ error: 'تعداد را وارد کنید' })
  * // form
  * <form.AppField name="qty">{(field) => <field.NumberInput label="تعداد" />}</form.AppField>
@@ -26,10 +26,10 @@ export function NumberInput({
   required,
   ...props
 }: NumberInputProps) {
-  const field = useFieldProps<number | null>({
+  const field = useFieldProps<number | undefined>({
     label,
     required,
-    emptyValue: null,
+    emptyValue: undefined,
   })
   return (
     <FieldFrame field={field} description={description}>
@@ -39,7 +39,7 @@ export function NumberInput({
         id={field.id}
         name={field.name}
         value={field.value ?? null}
-        onValueChange={field.onChange}
+        onValueChange={(value) => field.onChange(value ?? undefined)}
         onBlur={field.onBlur}
         aria-invalid={field.invalid || undefined}
       />

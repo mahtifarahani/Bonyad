@@ -5,8 +5,8 @@ import * as z from 'zod'
 import { renderField } from '../../../test/renderField'
 
 describe('NumberInput', () => {
-  it('reads and writes a number, from Persian digits too; empty is null', async () => {
-    const { submit, onSubmit } = renderField<number | null>({
+  it('reads and writes a number, from Persian digits too; empty is undefined', async () => {
+    const { submit, onSubmit } = renderField<number | undefined>({
       defaultValue: 2,
       field: (f) => <f.NumberInput label="تعداد" />,
     })
@@ -19,12 +19,12 @@ describe('NumberInput', () => {
     await waitFor(() => expect(onSubmit).toHaveBeenLastCalledWith(12))
     fireEvent.change(input, { target: { value: '' } })
     submit()
-    await waitFor(() => expect(onSubmit).toHaveBeenLastCalledWith(null))
+    await waitFor(() => expect(onSubmit).toHaveBeenLastCalledWith(undefined))
   })
 
   it('shows the required asterisk and the error', async () => {
-    const { submit } = renderField<number | null>({
-      defaultValue: null,
+    const { submit } = renderField<number | undefined>({
+      defaultValue: undefined,
       schema: z.number('تعداد را وارد کنید'),
       field: (f) => <f.NumberInput label="تعداد" />,
     })
@@ -34,7 +34,7 @@ describe('NumberInput', () => {
   })
 
   it('leaves a value past `max` as typed, so the schema reports it and nothing is submitted', async () => {
-    const { submit, onSubmit } = renderField<number | null | undefined>({
+    const { submit, onSubmit } = renderField<number | undefined>({
       defaultValue: 5,
       schema: z.number().max(10, 'حداکثر ۱۰'),
       field: (f) => <f.NumberInput label="مقدار" max={10} />,
