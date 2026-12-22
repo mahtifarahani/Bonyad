@@ -39,7 +39,7 @@ export const snapBodySchema = z.object({
     .string()
     .max(500)
     .refine((r) => r.startsWith('/') && !r.startsWith('//')),
-  width: z.number().int().min(800).max(1920),
+  width: z.number().int().min(360).max(1920),
   refId: z.string().max(128).optional(),
   ref: selectionRefObjectSchema.pick({
     file: true,

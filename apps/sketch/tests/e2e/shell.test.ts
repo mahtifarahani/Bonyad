@@ -7,6 +7,7 @@ import { afterAll, beforeAll, expect, test } from 'vitest'
 
 import { DEMOS_DIR, STATE_DIR } from '../../server/paths.ts'
 import { chatId, launchBrowser, startSketch } from './server.ts'
+import { previewOption } from './preview-options.ts'
 
 const created = new Set<string>()
 let server: Awaited<ReturnType<typeof startSketch>>
@@ -100,9 +101,10 @@ test('new session, BUILD, preview shows the coupons page', async () => {
   ).toBeLessThan(1440)
   const frame = page.frames().find((frame) => frame.url().includes('/demo/'))!
   expect(await frame.evaluate(() => window.innerWidth)).toBe(1440)
-  await page.getByRole('button', { name: 'اندازهٔ واقعی', exact: true }).click()
+  await (await previewOption(page, 'menuitemcheckbox', 'اندازهٔ واقعی')).click()
   expect(await frame.evaluate(() => window.innerWidth)).toBe(1440)
-  await page.getByRole('button', { name: 'جاگیری در قاب', exact: true }).click()
+  await (await previewOption(page, 'menuitemcheckbox', 'اندازهٔ واقعی')).click()
+  await page.keyboard.press('Escape')
   await mkdir(STATE_DIR, { recursive: true })
   await page.screenshot({ path: join(STATE_DIR, 'sketch-final-shell.png') })
 })
@@ -170,7 +172,7 @@ test('follow-up changes preview and restore returns turn one', async () => {
     .toBe(0)
 })
 test('preview can be checked again', async () => {
-  await page.getByRole('button', { name: 'بررسی دوباره' }).click()
+  await (await previewOption(page, 'menuitem', 'بررسی دوباره')).click()
   const healthy = page.getByText('پیش‌نمایش سالم است', { exact: true })
   await expect.poll(() => healthy.isVisible(), { timeout: 120000 }).toBe(true)
 })

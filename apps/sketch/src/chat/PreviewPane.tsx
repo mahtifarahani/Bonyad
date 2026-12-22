@@ -22,10 +22,19 @@ import { EASE, FADE, INSTANT, useTransitionFor } from '@/lib/motion'
 import { Spinner } from '@bonyad/ui/spinner'
 
 import { versionRoute } from './preview-route'
-import { PreviewToolbar } from './PreviewToolbar'
+import {
+  type DesktopWidth,
+  type Device,
+  PreviewToolbar,
+} from './PreviewToolbar'
 import { SelectionOverlays } from './SelectionOverlays'
 import { usePreviewSelection } from './use-preview-selection'
 import { tx } from '@/lib/i18n'
+
+const DEVICE_SIZE = {
+  tablet: { width: 820, height: 1180 },
+  mobile: { width: 390, height: 844 },
+}
 
 interface Frame {
   key: string
@@ -72,7 +81,8 @@ export function PreviewPane({
   onRestore?: (turn: number) => void
 }) {
   const viewport = useRef<HTMLDivElement>(null)
-  const [chosen, setPreset] = useState<'panel' | 1280 | 1440 | null>(null)
+  const [chosen, setChosen] = useState<DesktopWidth | null>(null)
+  const [device, setDevice] = useState<Device>('desktop')
   const [real, setReal] = useState(false)
   const [size, setSize] = useState({ width: 1440, height: 900 })
   useEffect(() => {
@@ -87,10 +97,25 @@ export function PreviewPane({
     observer.observe(element)
     return () => observer.disconnect()
   }, [visible])
-  const preset = chosen ?? (size.width < 700 ? 1280 : 1440)
-  const logicalWidth = preset === 'panel' ? size.width : preset
+  const desktopWidth = chosen ?? (size.width < 700 ? 1280 : 1440)
+  // The page sees a real phone or tablet width, so its own responsive layout applies.
+  const logicalWidth =
+    device !== 'desktop'
+      ? DEVICE_SIZE[device].width
+      : desktopWidth === 'panel'
+        ? size.width
+        : desktopWidth
+  const fit = Math.max(size.width / logicalWidth, 0.01)
   const scale =
-    preset === 'panel' || real ? 1 : Math.max(size.width / logicalWidth, 0.01)
+    device !== 'desktop'
+      ? Math.min(fit, 1)
+      : desktopWidth === 'panel' || real
+        ? 1
+        : fit
+  const height =
+    device === 'desktop'
+      ? size.height
+      : Math.min(size.height, DEVICE_SIZE[device].height * scale)
   const [checking, setChecking] = useState(false)
   const [status, setStatus] = useState<string[]>([])
   const [checkFailed, setCheckFailed] = useState(false)
@@ -271,7 +296,7 @@ export function PreviewPane({
     post,
     scale,
     logicalWidth,
-    height: size.height,
+    height,
     sender,
   })
   useEffect(() => {
@@ -336,7 +361,12 @@ export function PreviewPane({
     slot.busy ||
     !chatId ||
     shown?.mode === 'view'
-  const statusParts = [...status, tray.notice, slot.error].filter(Boolean)
+  const statusParts = [
+    checking ? tx('در حال بررسی…', 'Checking…') : '',
+    ...status,
+    tray.notice,
+    slot.error,
+  ].filter(Boolean)
   return (
     <section
       aria-label={tx('پیش‌نمایش', 'Preview')}
@@ -354,14 +384,19 @@ export function PreviewPane({
           compareDisabled={compareDisabled}
           flash={flash}
           real={real}
-          preset={preset}
+          device={device}
+          desktopWidth={desktopWidth}
           checking={checking}
           statusParts={statusParts}
           statusDanger={!!slot.error || (status.length > 0 && checkFailed)}
           onReload={() => setReload((n) => n + 1)}
           onToggleFlash={() => setFlash((value) => !value)}
           onCheck={() => void check()}
-          onPreset={setPreset}
+          onDevice={setDevice}
+          onDesktopWidth={(width) => {
+            setChosen(width)
+            setDevice('desktop')
+          }}
           onToggleReal={() => setReal((value) => !value)}
           onToggleSelecting={() => tray.setSelecting(!selecting)}
           onRestore={onRestore}
@@ -370,14 +405,17 @@ export function PreviewPane({
           ref={viewport}
           className="min-h-0 flex-1 p-3"
           style={{
-            overflowX: preset === 'panel' || real ? 'auto' : 'hidden',
+            overflowX:
+              device === 'desktop' && (desktopWidth === 'panel' || real)
+                ? 'auto'
+                : 'hidden',
             overflowY: 'hidden',
           }}
         >
           {visible ? (
             <div
-              className="relative overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border"
-              style={{ width: logicalWidth * scale, height: size.height }}
+              className="relative mx-auto overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border"
+              style={{ width: logicalWidth * scale, height }}
             >
               {[under, preview].map((frame) => {
                 if (!frame) return null
@@ -419,7 +457,7 @@ export function PreviewPane({
                     onLoad={() => setLoadedKey(frame.key)}
                     style={{
                       width: logicalWidth,
-                      height: size.height / scale,
+                      height: height / scale,
                       transform: `scale(${scale})`,
                       transformOrigin: 'top right',
                       position: 'absolute',

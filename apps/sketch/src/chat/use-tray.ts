@@ -395,7 +395,7 @@ export function useTray(
     }
   }
   const setWidth = useCallback((value: number) => {
-    width.current = Math.min(1920, Math.max(800, Math.round(value)))
+    width.current = Math.min(1920, Math.max(360, Math.round(value)))
   }, [])
   const focusItem: TrayHandle['focusItem'] = (n, o) =>
     setFocusReq((current) => ({

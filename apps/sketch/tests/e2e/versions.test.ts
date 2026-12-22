@@ -3,6 +3,7 @@ import type { Browser, Page } from 'playwright'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 
 import { launchBrowser, settle, startSketch } from './server.ts'
+import { previewOption, showPrevious } from './preview-options.ts'
 
 let server: Awaited<ReturnType<typeof startSketch>>
 let browser: Browser
@@ -83,10 +84,12 @@ test('versions are newest first and an old version is read-only until returning 
       .isDisabled(),
   ).toBe(true)
   expect(
-    await page
-      .getByRole('button', { name: 'قبل/بعد', exact: true })
-      .isDisabled(),
-  ).toBe(true)
+    await (
+      await previewOption(page, 'menuitemcheckbox', 'دیدن نسخهٔ قبل')
+    ).getAttribute('aria-disabled'),
+  ).toBe('true')
+  await page.keyboard.press('Escape')
+  await page.getByRole('menu').waitFor({ state: 'hidden' })
   await page
     .getByRole('button', { name: 'بازگشت به نسخهٔ فعلی', exact: true })
     .click()
@@ -188,9 +191,9 @@ test('compare remembers the chosen turn, current row returns live, and Escape ex
       (await page.getByTestId('preview-frame').getAttribute('src'))!,
     ).searchParams.get('version'),
   ).toBe('1')
-  await page.getByRole('button', { name: 'قبل/بعد', exact: true }).click()
+  await showPrevious(page)
   await page.getByTestId('version-banner').waitFor({ state: 'hidden' })
-  await page.getByRole('button', { name: 'قبل/بعد', exact: true }).click()
+  await showPrevious(page)
   await page
     .getByTestId('version-banner')
     .getByText('نوبت ۱', { exact: true })

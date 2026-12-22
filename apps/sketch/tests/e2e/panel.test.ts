@@ -3,6 +3,7 @@ import type { Browser, Page } from 'playwright'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 
 import { launchBrowser, settle, startSketch } from './server.ts'
+import { previewOption } from './preview-options.ts'
 
 let server: Awaited<ReturnType<typeof startSketch>>
 let browser: Browser
@@ -209,35 +210,41 @@ test('preview width menu switches the iframe to 1280 pixels', async () => {
       .locator('html')
       .evaluate(() => innerWidth)
   await expect.poll(frameWidth).toBe(1440)
-  await page.getByRole('button', { name: 'عرض پیش‌نمایش', exact: true }).click()
-  await page.getByRole('menuitemradio', { name: '۱۲۸۰', exact: true }).click()
+  await (await previewOption(page, 'menuitemradio', '۱۲۸۰')).click()
   await settle(page)
   await expect.poll(frameWidth).toBe(1280)
 })
 
 test('panel width disables real size and returning to 1440 restores it', async () => {
-  await page.getByRole('button', { name: 'عرض پیش‌نمایش', exact: true }).click()
-  await page
-    .getByRole('menuitemradio', { name: 'عرض پنل', exact: true })
-    .click()
+  const realSize = async () => {
+    const item = await previewOption(page, 'menuitemcheckbox', 'اندازهٔ واقعی')
+    const disabled = await item.getAttribute('aria-disabled')
+    await page.keyboard.press('Escape')
+    await item.waitFor({ state: 'hidden' })
+    return disabled === 'true' ? 'off' : 'on'
+  }
+  await (await previewOption(page, 'menuitemradio', 'هم‌عرض پنل')).click()
   await settle(page)
-  await expect
-    .poll(() =>
-      page
-        .getByRole('button', { name: 'اندازهٔ واقعی', exact: true })
-        .isDisabled(),
-    )
-    .toBe(true)
-  await page.getByRole('button', { name: 'عرض پیش‌نمایش', exact: true }).click()
-  await page.getByRole('menuitemradio', { name: '۱۴۴۰', exact: true }).click()
+  expect(await realSize()).toBe('off')
+  await (await previewOption(page, 'menuitemradio', '۱۴۴۰')).click()
   await settle(page)
-  await expect
-    .poll(() =>
-      page
-        .getByRole('button', { name: 'اندازهٔ واقعی', exact: true })
-        .isEnabled(),
-    )
-    .toBe(true)
+  expect(await realSize()).toBe('on')
+})
+
+test('the size buttons show the page as a phone and a tablet see it', async () => {
+  const frameWidth = () =>
+    page
+      .frameLocator('[data-testid="preview-frame"]')
+      .locator('html')
+      .evaluate(() => innerWidth)
+  const size = (name: string) =>
+    page.getByRole('button', { name, exact: true }).click()
+  await size('موبایل')
+  await expect.poll(frameWidth).toBe(390)
+  await size('تبلت')
+  await expect.poll(frameWidth).toBe(820)
+  await size('دسکتاپ')
+  await expect.poll(frameWidth).toBe(1440)
 })
 
 test('tabs preserve the iframe and route, and activity disables selection', async () => {
@@ -324,11 +331,8 @@ test('open in a new tab follows the current preview route', async () => {
         '*',
       )
     })
+  const link = await previewOption(page, 'menuitem', 'باز کردن در زبانهٔ تازه')
   await expect
-    .poll(() =>
-      page
-        .getByRole('link', { name: 'باز کردن در زبانهٔ تازه', exact: true })
-        .getAttribute('href'),
-    )
+    .poll(() => link.getAttribute('href'))
     .toMatch(new RegExp(`/demo/${id}/selection/second\\?range=week$`))
 })

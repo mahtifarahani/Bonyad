@@ -9,6 +9,7 @@ import { afterAll, beforeAll, expect, test } from 'vitest'
 import { APP_ROOT, demoDir, snapshotDir } from '../../server/paths.ts'
 import { readEvents, waitForTurnEnd } from './events.ts'
 import { launchBrowser, startSketch } from './server.ts'
+import { showPrevious } from './preview-options.ts'
 
 let server: Awaited<ReturnType<typeof startSketch>>
 let browser: Browser
@@ -290,9 +291,8 @@ test('before/after keeps the second tab and query, and a new turn removes the be
     .getByText('کدهای تخفیف', { exact: true })
     .first()
     .waitFor({ timeout: 30000 })
-  const toggle = page.getByRole('button', { name: 'قبل/بعد', exact: true })
-  await toggle.click()
-  await expect.poll(() => toggle.getAttribute('aria-pressed')).toBe('true')
+  await showPrevious(page)
+  await page.getByTestId('version-banner').waitFor()
   await expect
     .poll(() => page.getByTestId('preview-frame').getAttribute('src'))
     .toContain(`/${id}.before/selection/second?range=week`)
@@ -302,16 +302,16 @@ test('before/after keeps the second tab and query, and a new turn removes the be
     .waitFor({ timeout: 30000 })
   await page.getByText(/نسخهٔ قبل.*۵/).waitFor()
   expect((await stat(demoDir(`${id}.before`))).isDirectory()).toBe(true)
-  await toggle.click()
+  await showPrevious(page)
   await frame()
     .getByText('کدهای تخفیف', { exact: true })
     .first()
     .waitFor({ timeout: 30000 })
-  await toggle.click()
-  await expect.poll(() => toggle.getAttribute('aria-pressed')).toBe('true')
+  await showPrevious(page)
+  await page.getByTestId('version-banner').waitFor()
   expect((await post('messages', { text: 'SEL_ECHO' })).status).toBe(202)
   await ended(7)
-  await expect.poll(() => toggle.getAttribute('aria-pressed')).toBe('false')
+  await page.getByTestId('version-banner').waitFor({ state: 'hidden' })
   await expect
     .poll(() =>
       stat(demoDir(`${id}.before`))

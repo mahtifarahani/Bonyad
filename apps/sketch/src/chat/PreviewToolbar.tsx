@@ -2,25 +2,35 @@ import type { useBeforeSlot } from './use-before-slot'
 import type { ComponentProps } from 'react'
 
 import { formatNumber } from '@/lib/intl'
-import { Button, buttonVariants } from '@bonyad/ui/button'
+import { Button } from '@bonyad/ui/button'
 import { Dot } from '@/components/Dot/Dot'
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@bonyad/ui/dropdown-menu'
 import { Icon } from '@/components/Icon/Icon'
 import { Input } from '@bonyad/ui/input'
-import { Spinner } from '@bonyad/ui/spinner'
 import { ToggleGroup, ToggleGroupItem } from '@bonyad/ui/toggle-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@bonyad/ui/tooltip'
 
 import { displayRoute } from './preview-route'
 import { tx } from '@/lib/i18n'
 
-type Preset = 'panel' | 1280 | 1440
+export type Device = 'desktop' | 'tablet' | 'mobile'
+export type DesktopWidth = 'panel' | 1280 | 1440
+
+const DEVICES: { value: Device; label: string }[] = [
+  { value: 'desktop', label: tx('دسکتاپ', 'Desktop') },
+  { value: 'tablet', label: tx('تبلت', 'Tablet') },
+  { value: 'mobile', label: tx('موبایل', 'Mobile') },
+]
 
 export function PreviewToolbar({
   visible,
@@ -33,14 +43,16 @@ export function PreviewToolbar({
   compareDisabled,
   flash,
   real,
-  preset,
+  device,
+  desktopWidth,
   checking,
   statusParts,
   statusDanger,
   onReload,
   onToggleFlash,
   onCheck,
-  onPreset,
+  onDevice,
+  onDesktopWidth,
   onToggleReal,
   onToggleSelecting,
   onRestore,
@@ -58,14 +70,16 @@ export function PreviewToolbar({
   compareDisabled: boolean
   flash: boolean
   real: boolean
-  preset: Preset
+  device: Device
+  desktopWidth: DesktopWidth
   checking: boolean
   statusParts: string[]
   statusDanger: boolean
   onReload(): void
   onToggleFlash(): void
   onCheck(): void
-  onPreset(preset: Preset): void
+  onDevice(device: Device): void
+  onDesktopWidth(width: DesktopWidth): void
   onToggleReal(): void
   onToggleSelecting(): void
   onRestore?: (turn: number) => void
@@ -74,97 +88,59 @@ export function PreviewToolbar({
   return (
     <>
       <div
-        className="@container flex h-11 shrink-0 items-center gap-1 border-b border-border/70 bg-card/50 px-3"
+        className="flex h-11 shrink-0 items-center gap-2 border-b border-border/70 bg-card/50 px-3"
         data-testid="preview-toolbar"
       >
-        <div className="flex shrink-0 items-center gap-1">
-          <WebPreviewNavigationButton
-            tooltip={tx('بارگذاری دوباره', 'Reload')}
-            onClick={onReload}
-          >
-            <Icon name="reload" size={18} />
-          </WebPreviewNavigationButton>
-          <WebPreviewNavigationButton
-            tooltip={tx('نمایش تغییرها', 'Show changes')}
-            aria-pressed={flash}
-            onClick={onToggleFlash}
-            className={flash ? 'bg-accent' : ''}
-          >
-            <Icon name="flash" size={18} />
-          </WebPreviewNavigationButton>
-          <WebPreviewNavigationButton
-            tooltip={
-              checking
-                ? tx('در حال بررسی…', 'Checking…')
-                : tx('بررسی دوباره', 'Check again')
-            }
-            disabled={!visible || checking}
-            onClick={onCheck}
-          >
-            {checking ? (
-              <Spinner aria-hidden="true" />
-            ) : (
-              <Icon name="inspect" size={18} />
-            )}
-          </WebPreviewNavigationButton>
-        </div>
+        <IconButton
+          tooltip={tx('بارگذاری دوباره', 'Reload')}
+          onClick={onReload}
+        >
+          <Icon name="reload" size={18} />
+        </IconButton>
         {visible && (
           <Input
             aria-label={tx('مسیر صفحه', 'Page path')}
             dir="ltr"
             readOnly
             value={displayRoute(route)}
-            className="hidden h-7 flex-1 rounded-md border border-border/70 bg-background/80 text-xs text-muted-foreground @min-[560px]:block"
+            className="h-7 min-w-0 flex-1 rounded-md border border-border/70 bg-background/80 text-xs text-muted-foreground"
           />
         )}
-        <div className="ms-auto flex shrink-0 items-center gap-1">
-          {visible && (
-            <ToggleGroup
-              aria-label={tx('مقایسهٔ نسخه‌ها', 'Compare versions')}
-              value={[shown?.mode === 'compare' ? 'before' : 'live']}
-              onValueChange={(values) => {
-                if (values.includes('live') && shown?.mode === 'compare')
-                  void slot.hide()
-              }}
-              className="h-7"
-            >
-              <ToggleGroupItem
-                value="live"
-                disabled={shown?.mode === 'view' || slot.busy}
-                className="h-6 px-2 data-pressed:ring-0"
-              >
-                {tx('نسخهٔ فعلی', 'Current version')}
-              </ToggleGroupItem>
-              <ToggleGroupItem
-                value="before"
-                aria-label={tx('قبل/بعد', 'Before/after')}
-                onClick={() =>
-                  void (shown?.mode === 'compare'
-                    ? slot.hide()
-                    : slot.show('compare'))
-                }
-                disabled={compareDisabled}
-                className="h-6 px-2 data-pressed:ring-0"
-              >
-                {tx('قبل/بعد', 'Before/after')}
-              </ToggleGroupItem>
-            </ToggleGroup>
-          )}
+        <div className="ms-auto flex shrink-0 items-center gap-2">
+          <ToggleGroup
+            aria-label={tx('اندازهٔ صفحه', 'Screen size')}
+            value={[device]}
+            onValueChange={([next]) => next && onDevice(next as Device)}
+            spacing={0}
+            className="h-8 rounded-lg bg-muted p-0.5"
+          >
+            {DEVICES.map(({ value, label }) => (
+              <Tooltip key={value}>
+                <TooltipTrigger
+                  render={
+                    <ToggleGroupItem
+                      value={value}
+                      aria-label={label}
+                      className="size-7 min-w-7 rounded-md p-0 text-muted-foreground data-pressed:bg-background data-pressed:text-foreground data-pressed:shadow-xs"
+                    />
+                  }
+                >
+                  <Icon name={value} size={18} />
+                </TooltipTrigger>
+                <TooltipContent>{label}</TooltipContent>
+              </Tooltip>
+            ))}
+          </ToggleGroup>
           <Tooltip>
             <TooltipTrigger
               render={
                 <Button
-                  variant="ghost"
+                  variant={selecting ? 'default' : 'outline'}
                   size="sm"
                   aria-label={tx('انتخاب', 'Select')}
                   aria-pressed={selecting}
                   disabled={!canSelect}
                   onClick={onToggleSelecting}
-                  className={
-                    selecting
-                      ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground'
-                      : ''
-                  }
                 >
                   <Icon name="select" />
                   {tx('انتخاب', 'Select')}
@@ -187,84 +163,85 @@ export function PreviewToolbar({
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={tx('عرض پیش‌نمایش', 'Preview width')}
+                        aria-label={tx('گزینه‌های پیش‌نمایش', 'Preview options')}
                       >
-                        <Icon name="width" size={18} />
+                        <Icon name="more" size={18} />
                       </Button>
                     }
                   />
                 }
               />
               <TooltipContent>
-                {tx('عرض پیش‌نمایش', 'Preview width')}
+                {tx('گزینه‌های پیش‌نمایش', 'Preview options')}
               </TooltipContent>
             </Tooltip>
-            <DropdownMenuContent>
+            <DropdownMenuContent align="end" className="min-w-60">
+              <DropdownMenuItem
+                disabled={!visible}
+                render={
+                  <a href={url + route} target="_blank" rel="noreferrer">
+                    <Icon name="external" />
+                    {tx('باز کردن در زبانهٔ تازه', 'Open in a new tab')}
+                  </a>
+                }
+              />
+              <DropdownMenuItem
+                disabled={!visible || checking}
+                onClick={onCheck}
+              >
+                <Icon name="inspect" />
+                {tx('بررسی دوباره', 'Check again')}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuCheckboxItem
+                checked={shown?.mode === 'compare'}
+                disabled={compareDisabled}
+                closeOnClick
+                onCheckedChange={(on) =>
+                  void (on ? slot.show('compare') : slot.hide())
+                }
+              >
+                {tx('دیدن نسخهٔ قبل', 'Show the previous version')}
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem
+                checked={flash}
+                onCheckedChange={onToggleFlash}
+              >
+                {tx('نمایش تغییرها', 'Highlight changes')}
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem
+                checked={real}
+                disabled={device !== 'desktop' || desktopWidth === 'panel'}
+                onCheckedChange={onToggleReal}
+              >
+                {tx('اندازهٔ واقعی', 'Actual size')}
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuSeparator />
               <DropdownMenuRadioGroup
-                aria-label={tx('عرض پیش‌نمایش', 'Preview width')}
-                value={String(preset)}
+                value={String(desktopWidth)}
                 onValueChange={(value) =>
-                  onPreset(
+                  onDesktopWidth(
                     value === 'panel'
                       ? 'panel'
                       : (Number(value) as 1280 | 1440),
                   )
                 }
               >
-                <DropdownMenuRadioItem value="panel" closeOnClick>
-                  {tx('عرض پنل', 'Panel width')}
+                <DropdownMenuLabel>
+                  {tx('عرض دسکتاپ', 'Desktop width')}
+                </DropdownMenuLabel>
+                <DropdownMenuRadioItem value="1440" closeOnClick>
+                  {tx('۱۴۴۰', '1440')}
                 </DropdownMenuRadioItem>
                 <DropdownMenuRadioItem value="1280" closeOnClick>
                   {tx('۱۲۸۰', '1280')}
                 </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="1440" closeOnClick>
-                  {tx('۱۴۴۰', '1440')}
+                <DropdownMenuRadioItem value="panel" closeOnClick>
+                  {tx('هم‌عرض پنل', 'Fit the panel')}
                 </DropdownMenuRadioItem>
               </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
-          <WebPreviewNavigationButton
-            tooltip={
-              real
-                ? tx('جاگیری در قاب', 'Fit to frame')
-                : tx('اندازهٔ واقعی', 'Actual size')
-            }
-            aria-pressed={real}
-            disabled={preset === 'panel'}
-            onClick={onToggleReal}
-            className={real ? 'bg-accent' : ''}
-          >
-            <Icon name="real-size" size={18} />
-          </WebPreviewNavigationButton>
-          {visible && (
-            <>
-              <span aria-hidden className="mx-1 h-4 w-px bg-border" />
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <a
-                      className={buttonVariants({
-                        variant: 'ghost',
-                        size: 'icon-sm',
-                      })}
-                      aria-label={tx(
-                        'باز کردن در زبانهٔ تازه',
-                        'Open in a new tab',
-                      )}
-                      href={url + route}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <Icon name="external" size={18} />
-                    </a>
-                  }
-                />
-                <TooltipContent>
-                  {tx('باز کردن در زبانهٔ تازه', 'Open in a new tab')}
-                </TooltipContent>
-              </Tooltip>
-            </>
-          )}
         </div>
       </div>
       {statusParts.length > 0 && (
@@ -304,6 +281,16 @@ export function PreviewToolbar({
                   'For comparison only; selecting and editing are off.',
                 )}
               </span>
+              <div className="ms-auto">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={slot.busy}
+                  onClick={() => void slot.hide()}
+                >
+                  {tx('بازگشت به نسخهٔ فعلی', 'Back to the current version')}
+                </Button>
+              </div>
             </>
           ) : (
             <>
@@ -341,7 +328,7 @@ export function PreviewToolbar({
   )
 }
 
-function WebPreviewNavigationButton({
+function IconButton({
   tooltip,
   ...props
 }: ComponentProps<typeof Button> & { tooltip: string }) {
