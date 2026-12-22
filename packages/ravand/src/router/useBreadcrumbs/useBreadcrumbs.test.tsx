@@ -26,7 +26,11 @@ describe('useBreadcrumbs', () => {
       )
     }
 
-    const root = createRootRoute({ component: () => <Outlet /> })
+    // A root title names the app (document title); it must not become a crumb.
+    const root = createRootRoute({
+      head: () => ({ meta: [{ title: 'Clinic app' }] }),
+      component: () => <Outlet />,
+    })
     const patients = createRoute({
       getParentRoute: () => root,
       path: '/patients',
@@ -64,6 +68,7 @@ describe('useBreadcrumbs', () => {
     expect(screen.getByText('Patients (/patients)')).toBeTruthy()
     expect(screen.getByText('Edit (/patients/1/edit)')).toBeTruthy()
     expect(screen.queryByText(/Patient file/)).toBeNull()
+    expect(screen.queryByText(/Clinic app/)).toBeNull()
     first.unmount()
 
     // When head produces no title, staticData.title is used as fallback.
