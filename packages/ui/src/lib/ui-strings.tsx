@@ -29,7 +29,9 @@ export type UiStrings = {
   // Bonyad's patches and additions
   'Choose file': string
   Clear: string
+  Decrease: string
   'Drop a file here': string
+  Increase: string
   'Or choose one with the button below': string
   'Pick a date': string
   'Pick a date range': string
@@ -63,7 +65,9 @@ export const faUiStrings: UiStrings = {
   'Toggle Sidebar': 'باز و بسته کردن منوی کناری',
   'Choose file': 'انتخاب فایل',
   Clear: 'پاک کردن',
+  Decrease: 'کاهش',
   'Drop a file here': 'فایل را اینجا رها کنید',
+  Increase: 'افزایش',
   'Or choose one with the button below': 'یا با دکمهٔ زیر انتخاب کنید',
   'Pick a date': 'انتخاب تاریخ',
   'Pick a date range': 'انتخاب بازهٔ تاریخ',

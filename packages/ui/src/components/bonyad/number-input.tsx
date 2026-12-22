@@ -1,12 +1,6 @@
-import * as React from 'react'
-import {
-  useNumberField,
-  useNumberFieldState,
-  type UseNumberFieldStateOptions,
-} from 'raqam'
-// Lets people type Persian (۰–۹) and Arabic (٠–٩) digits in every locale.
-import 'raqam/locales/fa'
+import type * as React from 'react'
 
+import { useNumberFieldParts } from '@/components/bonyad/shared/use-number-field-parts'
 import { Input } from '@/components/ui/input'
 
 type NumberInputOptions = {
@@ -46,13 +40,6 @@ type NumberInputProps = Omit<
 > &
   NumberInputOptions
 
-type Handler = (...args: unknown[]) => void
-
-const setRef = <T,>(ref: React.Ref<T> | undefined, node: T) => {
-  if (typeof ref === 'function') ref(node)
-  else if (ref) ref.current = node
-}
-
 /**
  * The number-typing behaviour of `NumberInput`, built on raqam's `useNumberField`, for inputs that
  * render something else (as `MoneyInput` does with `InputGroupInput`). Pass the options and the
@@ -63,79 +50,8 @@ const setRef = <T,>(ref: React.Ref<T> | undefined, node: T) => {
  * const numberProps = useNumberInput({ grouping: true, value, onValueChange, id: 'total' })
  * return <InputGroupInput {...numberProps} />
  */
-function useNumberInput({
-  value,
-  defaultValue = null,
-  onValueChange,
-  grouping = false,
-  decimal = false,
-  min,
-  max,
-  clamp = true,
-  step,
-  locale = 'en-US',
-  ref,
-  ...props
-}: NumberInputOptions & InputProps) {
-  const options = {
-    value,
-    defaultValue,
-    onChange: onValueChange,
-    locale,
-    formatOptions: {
-      useGrouping: grouping,
-      maximumFractionDigits: decimal ? 20 : 0,
-    },
-    allowDecimal: decimal,
-    allowNegative: min !== undefined && min < 0,
-    minValue: min,
-    maxValue: max,
-    clampBehavior: clamp ? 'blur' : 'none',
-    step,
-    disabled: props.disabled,
-    readOnly: props.readOnly,
-    required: props.required,
-  } satisfies UseNumberFieldStateOptions
-
-  const state = useNumberFieldState(options)
-  const inputRef = React.useRef<HTMLInputElement>(null)
-  const { inputProps } = useNumberField(
-    {
-      ...options,
-      id: props.id,
-      'aria-label': props['aria-label'],
-      'aria-labelledby': props['aria-labelledby'],
-      'aria-describedby': props['aria-describedby'],
-    },
-    state,
-    inputRef,
-  )
-
-  const merged: Record<string, unknown> = {
-    ...inputProps,
-    inputMode: decimal ? 'decimal' : 'numeric',
-  }
-  for (const [key, prop] of Object.entries(props)) {
-    if (prop === undefined) continue
-    const own = merged[key]
-    merged[key] =
-      typeof own === 'function' && typeof prop === 'function'
-        ? (...args: unknown[]) => {
-            ;(own as Handler)(...args)
-            ;(prop as Handler)(...args)
-          }
-        : key === 'style'
-          ? { ...(own as object), ...(prop as object) }
-          : prop
-  }
-  merged.ref = React.useCallback(
-    (node: HTMLInputElement | null) => {
-      inputRef.current = node
-      setRef(ref, node)
-    },
-    [ref],
-  )
-  return merged as React.ComponentProps<'input'>
+function useNumberInput(props: NumberInputOptions & InputProps) {
+  return useNumberFieldParts(props).inputProps
 }
 
 /**

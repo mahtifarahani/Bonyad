@@ -362,6 +362,11 @@
       "types": "./dist/components/bonyad/number-input.d.ts",
       "import": "./dist/components/bonyad/number-input.js"
     },
+    "./number-stepper": {
+      "bonyad-source": "./src/components/bonyad/number-stepper.tsx",
+      "types": "./dist/components/bonyad/number-stepper.d.ts",
+      "import": "./dist/components/bonyad/number-stepper.js"
+    },
     "./password-input": {
       "bonyad-source": "./src/components/bonyad/password-input.tsx",
       "types": "./dist/components/bonyad/password-input.d.ts",
@@ -645,6 +650,10 @@
       "./number-input": {
         "types": "./dist/components/bonyad/number-input.d.ts",
         "import": "./dist/components/bonyad/number-input.js"
+      },
+      "./number-stepper": {
+        "types": "./dist/components/bonyad/number-stepper.d.ts",
+        "import": "./dist/components/bonyad/number-stepper.js"
       },
       "./password-input": {
         "types": "./dist/components/bonyad/password-input.d.ts",

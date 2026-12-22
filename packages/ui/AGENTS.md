@@ -16,7 +16,7 @@
 - Colours: `primary` (electric blue) and `secondary` (a soft neutral surface) only. No
   success/warning tokens: Badge variants `default` | `secondary` | `destructive` | `outline`. No hex
   values or arbitrary colours.
-- Persian & mobile additions: `DatePicker`/`DateRangePicker` (Jalali in RTL, Gregorian in LTR, ISO values), `NumberInput`/`MoneyInput`,
+- Persian & mobile additions: `DatePicker`/`DateRangePicker` (Jalali in RTL, Gregorian in LTR, ISO values), `NumberInput`/`NumberStepper`/`MoneyInput`,
   `PasswordInput`, `FileDropzone`, `BottomNavigation` (`@bonyad/ui/bottom-navigation`, mobile bar with
   `mobileOnly`, `floating`/`docked` variants, sliding active indicator, and Apple safe-area spacing);
   show numbers/money/dates with `@bonyad/ui/lib/persian`. No Latin digits inside Persian text:

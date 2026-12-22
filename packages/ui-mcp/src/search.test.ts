@@ -50,6 +50,8 @@ describe('ui_find_component search', () => {
     ['price in toman', 'money-input'],
     ['مبلغ سفارش', 'money-input'],
     ['quantity with persian digits', 'number-input'],
+    ['quantity stepper', 'number-stepper'],
+    ['plus minus counter', 'number-stepper'],
     ['searchable dropdown', 'combobox'],
     ['confirm before delete', 'alert-dialog'],
     ['toast notification after save', 'sonner'],
@@ -65,6 +67,10 @@ describe('ui_find_component search', () => {
     ['منوی پایین', 'bottom-navigation'],
   ])('%s → %s', (need, expected) => {
     expect(top(need)[0]).toBe(expected)
+  })
+
+  it('finds number-stepper for Persian quantity queries', () => {
+    expect(top('تعداد')).toContain('number-stepper')
   })
 
   it.each([

@@ -116,6 +116,17 @@ const SYNONYMS = {
     'عدد',
     'تعداد',
   ],
+  'number-stepper': [
+    'quantity stepper',
+    'plus minus counter',
+    'plus minus',
+    'counter',
+    'quantity',
+    'increment decrement',
+    'تعداد',
+    'شمارنده',
+    'کم و زیاد',
+  ],
   'money-input': [
     'price',
     'amount',
