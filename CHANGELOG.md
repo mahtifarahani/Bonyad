@@ -1,3 +1,17 @@
+## [0.13.0](https://github.com/mahtifarahani/Bonyad/compare/0.12.0...0.13.0) (2026-12-22)
+
+### Features
+
+* **sketch:** add phone and tablet sizes and tidy the preview toolbar ([4c2db9d](https://github.com/mahtifarahani/Bonyad/commit/4c2db9d91821d1cba30373c4a5cbdd0a99076419))
+
+### Bug Fixes
+
+* **sketch:** build the panel in the language the person names ([a0bc0d2](https://github.com/mahtifarahani/Bonyad/commit/a0bc0d23b3779d34db1b8dff20cfe8ce8cb21c7c))
+* **sketch:** continue a turn that ends before its plan is finished ([c8a1140](https://github.com/mahtifarahani/Bonyad/commit/c8a1140830451527152ee6c221f403084eb4567f))
+* **sketch:** let Select find a demo's elements again ([68749f7](https://github.com/mahtifarahani/Bonyad/commit/68749f7a80e4f06c4dd3be4647e227269ffc8468))
+* **sketch:** report table controls that do not fit their cell ([c696376](https://github.com/mahtifarahani/Bonyad/commit/c69637653a0eab437b0e9a75e8db61d1bce89315))
+* **sketch:** show new pages in the preview without a reload ([ac84a97](https://github.com/mahtifarahani/Bonyad/commit/ac84a97cf942a399d77fbf8dfe393ae7fcf0a9e8))
+
 ## [0.12.0](https://github.com/mahtifarahani/Bonyad/compare/0.11.0...0.12.0) (2026-12-22)
 
 ### Features
