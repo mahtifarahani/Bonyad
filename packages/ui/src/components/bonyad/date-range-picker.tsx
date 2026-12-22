@@ -22,7 +22,7 @@ type DateRangeValue = { from: string; to?: string }
 
 type DateRangePickerProps = Omit<
   React.ComponentProps<typeof Button>,
-  'value' | 'defaultValue' | 'onChange' | 'children'
+  'value' | 'defaultValue' | 'onChange'
 > & {
   /** Selected range, or `null` for none (controlled). */
   value?: DateRangeValue | null
@@ -42,6 +42,8 @@ type DateRangePickerProps = Omit<
   rangeSeparator?: string
   /** Formats each date shown on the trigger (default `۱۰ آذر ۱۴۰۵`, in LTR `Dec 1, 2026`). */
   formatDate?: (date: Date) => string
+  /** Replaces the trigger's content (the calendar icon and the range or placeholder). */
+  children?: React.ReactNode
   /**
    * Extra props for the calendar. `disabled` takes one react-day-picker matcher or an array of
    * them: `{ before: new Date() }` (no past days), `{ after: date }`, `{ dayOfWeek: [5] }`
@@ -89,6 +91,7 @@ function DateRangePicker({
   rangeSeparator,
   formatDate: formatDateProp,
   calendarProps,
+  children,
   className,
   disabled,
   ...props
@@ -141,8 +144,12 @@ function DateRangePicker({
           />
         }
       >
-        <IconCalendar data-icon="inline-start" />
-        {label ?? <span>{placeholder}</span>}
+        {children ?? (
+          <>
+            <IconCalendar data-icon="inline-start" />
+            {label ?? <span>{placeholder}</span>}
+          </>
+        )}
       </PopoverTrigger>
       <PopoverContent
         ref={contentRef}

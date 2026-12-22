@@ -44,6 +44,17 @@ describe('DateRangePicker', () => {
     expect(screen.queryByRole('button', { name: 'پاک کردن' })).toBeNull()
   })
 
+  it('lets children replace the trigger content', () => {
+    render(
+      <DateRangePicker aria-label="بازه">
+        <span>تاریخ ثبت</span>
+      </DateRangePicker>,
+    )
+    expect(screen.getByRole('button', { name: /بازه/ }).textContent).toBe(
+      'تاریخ ثبت',
+    )
+  })
+
   it('clears the range with the clearable button and closes', async () => {
     const onValueChange = vi.fn<(value: DateRangeValue | null) => void>()
     render(
