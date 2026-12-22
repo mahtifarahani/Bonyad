@@ -1,6 +1,8 @@
 import type * as ChatStateModule from '../../src/chat/chat-state.ts'
 import type { ChatEvent, ChatEventBody } from '../../shared/protocol.ts'
 
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
 
 import {
@@ -8,6 +10,10 @@ import {
   groupThreadEntries,
   initialChatState,
 } from '../../src/chat/chat-state.ts'
+// Imported here, not in a test: their Markdown and icon libraries take long to load, and on a busy
+// machine that load used up a test's 5 s.
+import { ThreadEntry } from '../../src/chat/ThreadEntry.tsx'
+import { TurnFiles } from '../../src/chat/Transcript.tsx'
 
 const event = (e: ChatEventBody, seq = 1): ChatEvent => ({ ...e, seq, at: 0 })
 test('text deltas of one turn join into one entry', () => {
@@ -674,9 +680,6 @@ test('turnFiles keeps successful file tools in first-seen order with the last ch
 })
 
 test('files row renders once for nonzero files and never for an empty turn', async () => {
-  const { renderToStaticMarkup } = await import('react-dom/server')
-  const { createElement } = await import('react')
-  const { TurnFiles } = await import('../../src/chat/Transcript.tsx')
   const render = (files: Parameters<typeof TurnFiles>[0]['files']) =>
     renderToStaticMarkup(
       createElement(TurnFiles, { files, onOpenPreview() {} }),
@@ -735,9 +738,6 @@ test('the post-tool answer stays normal prose and adjacent deltas keep its entry
 })
 
 test('turn actions label copy and restore and expose terminal status', async () => {
-  const { renderToStaticMarkup } = await import('react-dom/server')
-  const { createElement } = await import('react')
-  const { ThreadEntry } = await import('../../src/chat/ThreadEntry.tsx')
   const html = renderToStaticMarkup(
     createElement(ThreadEntry, {
       entry: {
@@ -933,8 +933,6 @@ test('traceStatus only exposes running tools and failed entries', async () => {
 })
 
 test('finished activity renders Persian summary numbers as plain text', async () => {
-  const { renderToStaticMarkup } = await import('react-dom/server')
-  const { createElement } = await import('react')
   const { ActivityGroup } = await import('../../src/chat/ActivityGroup.tsx')
   const html = renderToStaticMarkup(
     createElement(ActivityGroup, {
@@ -962,9 +960,6 @@ test('finished activity renders Persian summary numbers as plain text', async ()
 })
 
 test('user briefs render compact markdown and preserve attachment-only filename rows', async () => {
-  const { renderToStaticMarkup } = await import('react-dom/server')
-  const { createElement } = await import('react')
-  const { ThreadEntry } = await import('../../src/chat/ThreadEntry.tsx')
   const html = renderToStaticMarkup(
     createElement(ThreadEntry, {
       entry: {
@@ -1057,8 +1052,6 @@ test('partial outcomes retain completed items when another item is reported late
 })
 
 test('transcript renders a parent-owned chat projection without a router or side panel provider', async () => {
-  const { createElement } = await import('react')
-  const { renderToStaticMarkup } = await import('react-dom/server')
   const { Transcript } = await import('../../src/chat/Transcript')
   const html = renderToStaticMarkup(
     createElement(Transcript, {
