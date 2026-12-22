@@ -131,6 +131,10 @@ describe('@bonyad/ravand-mcp', () => {
       '# @bonyad/ravand/dialog',
     )
     expect((await call('ravand_get_api', { name: 'zzz' })).isError).toBe(true)
+    for (const name of ['cell.DateCell', 'cell.StatusCell', 'table.DataTable'])
+      expect((await call('ravand_get_api', { name })).text).toContain(
+        `### ${name.split('.')[1]} — import`,
+      )
   })
 
   it('returns ranked bilingual matches with follow-up tools', async () => {

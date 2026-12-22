@@ -76,7 +76,11 @@ export function createServer(k = knowledge()): McpServer {
   const recipeSlugs = k.recipes.map((recipe) => recipe.slug)
 
   function api(name: string, includeTypes: boolean | undefined) {
-    const requested = name.trim().replace(/^@bonyad\/ravand\//i, '')
+    // Agents ask for bound components the way code uses them: cell.DateCell, table.DataTable.
+    const requested = name
+      .trim()
+      .replace(/^@bonyad\/ravand\//i, '')
+      .replace(/^(?:cell|header|table|form)\.(?=[A-Z])/, '')
     const query = requested.toLowerCase()
     const module = k.modules.find((entry) => entry.name === requested)
     if (module) {
