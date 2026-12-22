@@ -22,7 +22,7 @@ export function PasswordInput({
   required,
   ...props
 }: PasswordInputProps) {
-  const field = useFieldProps<string>({ label, required })
+  const field = useFieldProps<string>({ label, required, emptyValue: '' })
   return (
     <FieldFrame field={field} description={description}>
       <UiPasswordInput

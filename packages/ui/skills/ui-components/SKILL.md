@@ -69,16 +69,16 @@ In a Ravand form, use `field.Input` etc. from `@bonyad/ravand/form` instead (the
 
 ## Persian additions
 
-| Need                      | Use                                                       | Value                        |
-| ------------------------- | --------------------------------------------------------- | ---------------------------- |
-| a date (Jalali)           | `DatePicker` from `@bonyad/ui/date-picker`                | ISO `"yyyy-MM-dd"` or `null` |
-| a date range              | `DateRangePicker` from `@bonyad/ui/date-range-picker`     | `{ from, to? }` or `null`    |
-| a calendar on the page    | `JalaliCalendar` from `@bonyad/ui/jalali-calendar`        | `Date` (DayPicker)           |
-| a number (Persian digits) | `NumberInput` from `@bonyad/ui/number-input`              | `number` or `null`           |
-| an amount of money        | `MoneyInput` from `@bonyad/ui/money-input` (unit «تومان») | `number` or `null`           |
-| a password                | `PasswordInput` from `@bonyad/ui/password-input`          | `string`                     |
-| files                     | `FileDropzone` from `@bonyad/ui/file-dropzone`            | `File[]`                     |
-| mobile bottom bar         | `BottomNavigation` from `@bonyad/ui/bottom-navigation`    | Composable (`render` prop)   |
+| Need                            | Use                                                       | Value                        |
+| ------------------------------- | --------------------------------------------------------- | ---------------------------- |
+| a date (Jalali; LTR: Gregorian) | `DatePicker` from `@bonyad/ui/date-picker`                | ISO `"yyyy-MM-dd"` or `null` |
+| a date range                    | `DateRangePicker` from `@bonyad/ui/date-range-picker`     | `{ from, to? }` or `null`    |
+| a calendar on the page          | `JalaliCalendar` from `@bonyad/ui/jalali-calendar`        | `Date` (DayPicker)           |
+| a number (Persian digits)       | `NumberInput` from `@bonyad/ui/number-input`              | `number` or `null`           |
+| an amount of money              | `MoneyInput` from `@bonyad/ui/money-input` (unit «تومان») | `number` or `null`           |
+| a password                      | `PasswordInput` from `@bonyad/ui/password-input`          | `string`                     |
+| files                           | `FileDropzone` from `@bonyad/ui/file-dropzone`            | `File[]`                     |
+| mobile bottom bar               | `BottomNavigation` from `@bonyad/ui/bottom-navigation`    | Composable (`render` prop)   |
 
 They take `value` / `onValueChange` (PasswordInput: `value` / `onChange`) and pass `id`,
 `aria-invalid` and `disabled` to the focusable element. `NumberInput` and `MoneyInput` are
@@ -86,7 +86,8 @@ They take `value` / `onValueChange` (PasswordInput: `value` / `onChange`) and pa
 `locale="fa-IR"` shows Persian digits (`۱٬۲۵۰٬۰۰۰`).
 
 Display values with `@bonyad/ui/lib/persian`: `formatNumber`, `formatMoney`, `formatDate`,
-`formatRelative`.
+`formatRelative`. In a Persian UI no Latin digit goes inside Persian text, also in labels and options:
+`${formatNumber(65)} متری`, `toPersianDigits('13:30')`.
 
 ## Status
 

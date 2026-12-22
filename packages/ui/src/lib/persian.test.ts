@@ -42,6 +42,32 @@ describe('dates', () => {
     expect(formatDate(new Date(2026, 2, 21))).toBe('۱ فروردین ۱۴۰۵')
   })
 
+  it('puts the weekday first and the year last, with and without a time', () => {
+    const at = new Date(2026, 11, 22, 13, 5)
+    const long = { day: 'numeric', month: 'long', year: 'numeric' } as const
+    const time = { hour: '2-digit', minute: '2-digit' } as const
+    expect(formatDate(at, { weekday: 'long', ...long })).toBe(
+      'سه‌شنبه ۱ دی ۱۴۰۵',
+    )
+    expect(formatDate(at, { dateStyle: 'full' })).toBe('سه‌شنبه ۱ دی ۱۴۰۵')
+    expect(formatDate(at, { weekday: 'long', ...long, ...time })).toBe(
+      'سه‌شنبه ۱ دی ۱۴۰۵ ساعت ۱۳:۰۵',
+    )
+    expect(formatDate(at, { dateStyle: 'full', timeStyle: 'short' })).toBe(
+      'سه‌شنبه ۱ دی ۱۴۰۵ ساعت ۱۳:۰۵',
+    )
+    expect(formatDate(at, { ...long, ...time })).toBe('۱ دی ۱۴۰۵ ساعت ۱۳:۰۵')
+    expect(formatDate(at, { month: 'long', year: 'numeric' })).toBe('دی ۱۴۰۵')
+    expect(
+      formatDate(at, { weekday: 'long', day: 'numeric', month: 'long' }),
+    ).toBe('سه‌شنبه ۱ دی')
+    // Numeric dates and times keep Intl's order, with a Persian comma.
+    expect(formatDate(at, { dateStyle: 'short', timeStyle: 'short' })).toBe(
+      '۱۴۰۵/۱۰/۱، ۱۳:۰۵',
+    )
+    expect(formatDate(at, { timeStyle: 'short' })).toBe('۱۳:۰۵')
+  })
+
   it('parses Jalali dates typed with any digits and separators', () => {
     expect(parseJalaliDate('۱۴۰۵/۰۹/۱۰')).toEqual(new Date(2026, 11, 1))
     expect(parseJalaliDate('1405-9-10')).toEqual(new Date(2026, 11, 1))

@@ -1,14 +1,15 @@
 /**
- * The few strings inside the raw shadcn components (screen-reader labels, the command palette and
- * mobile-sidebar titles), in Persian or English.
+ * The few strings inside the components (screen-reader labels, the command palette and
+ * mobile-sidebar titles, the Persian additions' default texts), in Persian or English.
  *
  * `DirectionProvider` from `@bonyad/ui/direction` picks them: Persian for `direction="rtl"`,
  * English for `direction="ltr"`. `UiStringsProvider` overrides both. Without any provider the
- * components speak Persian. The keys are shadcn's English text (`i18n/components.fa.json`).
+ * components speak Persian. The keys are the English text: shadcn's own (`i18n/components.fa.json`),
+ * then the texts Bonyad's patches and additions bring.
  */
 import * as React from 'react'
 
-/** The English text shadcn's components render, by key. */
+/** The English text the components render, by key. */
 export type UiStrings = {
   Close: string
   'Command Palette': string
@@ -25,6 +26,17 @@ export type UiStrings = {
   'Search for a command to run...': string
   Sidebar: string
   'Toggle Sidebar': string
+  // Bonyad's patches and additions
+  'Choose file': string
+  Clear: string
+  'Drop a file here': string
+  'Or choose one with the button below': string
+  'Pick a date': string
+  'Pick a date range': string
+  Remove: string
+  'Show options': string
+  'Show password': string
+  Toman: string
 }
 
 /**
@@ -49,6 +61,16 @@ export const faUiStrings: UiStrings = {
   'Search for a command to run...': 'دستوری برای اجرا جستجو کنید...',
   Sidebar: 'منوی کناری',
   'Toggle Sidebar': 'باز و بسته کردن منوی کناری',
+  'Choose file': 'انتخاب فایل',
+  Clear: 'پاک کردن',
+  'Drop a file here': 'فایل را اینجا رها کنید',
+  'Or choose one with the button below': 'یا با دکمهٔ زیر انتخاب کنید',
+  'Pick a date': 'انتخاب تاریخ',
+  'Pick a date range': 'انتخاب بازهٔ تاریخ',
+  Remove: 'حذف',
+  'Show options': 'نمایش گزینه‌ها',
+  'Show password': 'نمایش رمز عبور',
+  Toman: 'تومان',
 }
 
 /**
@@ -70,6 +92,9 @@ export const enUiStrings: UiStrings = Object.fromEntries(
  * <span className="sr-only">{strings.Close}</span>
  */
 export const UiStringsContext = React.createContext<UiStrings>(faUiStrings)
+
+// Set only by DirectionProvider: what the digits and the calendar follow, whatever the strings say.
+const UiLocaleContext = React.createContext<'fa' | 'en' | null>(null)
 
 // Set only by UiStringsProvider, so a DirectionProvider inside it keeps the override.
 const ExplicitUiStringsContext = React.createContext<UiStrings | null>(null)
@@ -111,11 +136,13 @@ export function DirectionUiStrings({
 }) {
   const explicit = React.use(ExplicitUiStringsContext)
   return (
-    <UiStringsContext
-      value={explicit ?? (direction === 'ltr' ? enUiStrings : faUiStrings)}
-    >
-      {children}
-    </UiStringsContext>
+    <UiLocaleContext value={direction === 'ltr' ? 'en' : 'fa'}>
+      <UiStringsContext
+        value={explicit ?? (direction === 'ltr' ? enUiStrings : faUiStrings)}
+      >
+        {children}
+      </UiStringsContext>
+    </UiLocaleContext>
   )
 }
 
@@ -128,4 +155,19 @@ export function DirectionUiStrings({
  */
 export function useUiStrings(): UiStrings {
   return React.use(UiStringsContext)
+}
+
+/**
+ * The digits and calendar the components use here: `'en'` (Latin digits, Gregorian dates) inside
+ * `DirectionProvider direction="ltr"`, `'fa'` (Persian digits, Jalali dates) otherwise. Without a
+ * `DirectionProvider` it follows the language of `UiStringsProvider`, Persian by default.
+ *
+ * @example
+ * const locale = useUiLocale()
+ * locale === 'fa' ? formatNumber(1250) : '1,250' // '۱٬۲۵۰' in RTL, '1,250' in LTR
+ */
+export function useUiLocale(): 'fa' | 'en' {
+  const locale = React.use(UiLocaleContext)
+  const strings = React.use(UiStringsContext)
+  return locale ?? (strings.Close === enUiStrings.Close ? 'en' : 'fa')
 }

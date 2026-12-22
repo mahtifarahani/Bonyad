@@ -47,6 +47,7 @@ export function Combobox({
   const field = useFieldProps<string | string[] | undefined>({
     label,
     required,
+    emptyValue: multiple ? [] : undefined,
   })
   const anchor = useComboboxAnchor()
   const invalid = field.invalid || undefined

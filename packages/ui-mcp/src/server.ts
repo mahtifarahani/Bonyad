@@ -32,6 +32,18 @@ const VERSION = (() => {
   }
 })()
 
+/** How many items one batched call answers. */
+const MAX_BATCH = 10
+
+/** The first `MAX_BATCH` items, and the rest to name in the answer. */
+const splitBatch = (items: string[]) => ({
+  batch: items.slice(0, MAX_BATCH),
+  omitted: items.slice(MAX_BATCH),
+})
+
+const omittedNote = (tool: string, argument: string, omitted: string[]) =>
+  `## Left out\nOne call answers ${MAX_BATCH} items. Call ${tool} again with ${argument}: ${JSON.stringify(omitted)}`
+
 const SHADCN_EXAMPLE_HEADING = "## Example (shadcn's, with Bonyad imports)"
 
 function appendRavandHint(doc: string, component: UiComponent): string {
@@ -162,6 +174,10 @@ const findOutputSchema = {
       matches: z.array(findMatchSchema),
     }),
   ),
+  omitted: z
+    .array(z.string())
+    .optional()
+    .describe('Needs past the first 10, not searched: send them again'),
 }
 
 const doctorFindingSchema = z.object({
@@ -255,7 +271,7 @@ export function createServer(): McpServer {
     {
       title: 'Get @bonyad/ui component(s)',
       description:
-        'Import path, exports, variants, parts (data-slot), props for additions, and examples. Supports batching via names[] (1-10) and compact (default), examples, or full detail modes. Also resolves "persian" (and Persian helper names like "formatMoney") and "theme".',
+        'Import path, exports, variants, parts (data-slot), props for additions, and examples. Supports batching via names[] (10 per call; the rest is listed as left out) and compact (default), examples, or full detail modes. Also resolves "persian" (and Persian helper names like "formatMoney") and "theme".',
       inputSchema: {
         name: z
           .string()
@@ -265,10 +281,10 @@ export function createServer(): McpServer {
           ),
         names: z
           .array(z.string())
-          .min(1)
-          .max(10)
           .optional()
-          .describe('Batch lookup of 1-10 component or helper names'),
+          .describe(
+            'Batch lookup of component or helper names; the first 10 are answered',
+          ),
         detail: z
           .enum(['compact', 'examples', 'full'])
           .default('compact')
@@ -290,14 +306,12 @@ export function createServer(): McpServer {
           'Provide "name" or "names" (1-10 component or helper names).',
         )
       }
-      if (requested.length > 10) {
-        return fail('Request at most 10 components per call.')
-      }
+      const { batch, omitted } = splitBatch(requested)
 
       const foundDocs: string[] = []
       const errors: string[] = []
 
-      for (const raw of requested) {
+      for (const raw of batch) {
         const resolved = resolveComponentOrHelper(k, raw)
         if (!resolved) {
           const suggestions = findTargets(k, raw, 3).map((m) => m.target.name)
@@ -340,17 +354,17 @@ export function createServer(): McpServer {
         foundDocs.push(formatCompactDoc(baseDoc, component).trimEnd())
       }
 
+      const leftOut = omitted.length
+        ? [omittedNote('ui_get_component', 'names', omitted)]
+        : []
       if (foundDocs.length === 0) {
-        return fail(errors.join('\n'))
+        return fail([errors.join('\n'), ...leftOut].join('\n\n'))
       }
 
-      const body = foundDocs.join('\n\n---\n\n')
-      if (errors.length > 0) {
-        return text(
-          `${body}\n\n---\n\n## Not found\n${errors.map((e) => `- ${e}`).join('\n')}`,
-        )
-      }
-      return text(body)
+      const notFound = errors.length
+        ? [`## Not found\n${errors.map((e) => `- ${e}`).join('\n')}`]
+        : []
+      return text([...foundDocs, ...notFound, ...leftOut].join('\n\n---\n\n'))
     },
   )
 
@@ -369,10 +383,10 @@ export function createServer(): McpServer {
           ),
         needs: z
           .array(z.string())
-          .min(1)
-          .max(10)
           .optional()
-          .describe('Batch search for 1-10 screen elements in one call'),
+          .describe(
+            'Batch search for screen elements; the first 10 are answered',
+          ),
         limit: z.number().int().min(1).max(10).optional(),
       },
       outputSchema: findOutputSchema,
@@ -383,12 +397,9 @@ export function createServer(): McpServer {
       if (queries.length === 0) {
         return fail('Provide "need" or "needs" (1-10 descriptions).')
       }
-      if (queries.length > 10) {
-        return fail('Provide at most 10 needs per call.')
-      }
-
+      const { batch, omitted } = splitBatch(queries)
       const max = limit ?? 5
-      const results = queries.map((query) => {
+      const results = batch.map((query) => {
         const matches = findTargets(k, query, max).map(
           ({ target, score, reasons }) => ({
             name: target.name,
@@ -423,8 +434,15 @@ export function createServer(): McpServer {
               .join('\n\n')
 
       return {
-        ...text(rendered),
-        structuredContent: { results },
+        ...text(
+          omitted.length
+            ? `${rendered}\n\n${omittedNote('ui_find_component', 'needs', omitted)}`
+            : rendered,
+        ),
+        structuredContent: {
+          results,
+          ...(omitted.length ? { omitted } : {}),
+        },
       }
     },
   )
@@ -434,7 +452,7 @@ export function createServer(): McpServer {
     {
       title: "Check an app's @bonyad/ui setup",
       description:
-        'Checks an app folder (its source in src/ or app/, or srcDir): dependency, stylesheet import (no extra tailwindcss), <html dir="rtl"|"ltr">, matching DirectionProvider/RavandProvider dir, valid @bonyad/ui/<name> subpaths, Base UI render vs asChild, Tabler icons, tailwind-variants, logical RTL classes, theme tokens (no hex/palette/status tokens), copied shadcn components.',
+        'Checks an app folder (its source in src/ or app/, or srcDir): dependency, stylesheet import (no extra tailwindcss), <html dir="rtl"|"ltr">, matching DirectionProvider/RavandProvider dir, valid @bonyad/ui/<name> subpaths, Base UI render vs asChild, Tabler icons, tailwind-variants, logical RTL classes, theme tokens (no hex/palette/status tokens), Latin digits inside Persian text, copied shadcn components.',
       inputSchema: {
         appDir: z
           .string()

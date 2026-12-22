@@ -34,7 +34,7 @@ export function AppShell({
 
 ### Customizing UI strings (`UiStringsProvider`)
 
-The `@bonyad/ui/lib/ui-strings` module exports the 15 strings rendered inside raw shadcn components (`Close`, `Command Palette`, `Displays the mobile sidebar.`, `Go to next page`, `Go to previous page`, `Loading`, `More`, `More pages`, `Next`, `Next slide`, `Previous`, `Previous slide`, `Search for a command to run...`, `Sidebar`, and `Toggle Sidebar`).
+The `@bonyad/ui/lib/ui-strings` module exports the strings rendered inside the components: shadcn's (`Close`, `Command Palette`, `Displays the mobile sidebar.`, `Go to next page`, `Go to previous page`, `Loading`, `More`, `More pages`, `Next`, `Next slide`, `Previous`, `Previous slide`, `Search for a command to run...`, `Sidebar`, and `Toggle Sidebar`) and those of Bonyad's additions (`Choose file`, `Clear`, `Drop a file here`, `Or choose one with the button below`, `Pick a date`, `Pick a date range`, `Remove`, `Show options`, `Show password`, and `Toman`).
 
 - Inside `<DirectionProvider direction="rtl">` (or without any provider): defaults to `faUiStrings`.
 - Inside `<DirectionProvider direction="ltr">`: defaults to `enUiStrings`.
@@ -124,10 +124,10 @@ export function DeliveryCalendar() {
 
 ### `DatePicker`
 
-Combines [`Popover`](/docs/ui/popover), [`Button`](/docs/ui/button), and `JalaliCalendar`. The trigger displays the formatted Jalali date (`۱۰ آذر ۱۴۰۵`), while `value` and `onValueChange` use timezone-safe ISO date strings (`"2026-12-01"`) or `null`.
+Combines [`Popover`](/docs/ui/popover), [`Button`](/docs/ui/button), and a calendar that follows `DirectionProvider`: `JalaliCalendar` with Persian digits (`۱۰ آذر ۱۴۰۵`) in RTL, the Gregorian [`Calendar`](/docs/ui/calendar) with Latin digits (`Dec 1, 2026`) in LTR. Either way `value` and `onValueChange` use timezone-safe ISO date strings (`"2026-12-01"`) or `null`.
 
-- `placeholder` defaults to `'انتخاب تاریخ'` (and also serves as the popover's `aria-label`).
-- `calendarProps` forwards any `JalaliCalendar` prop (such as `disabled={{ after: new Date() }}` or `captionLayout="dropdown"`).
+- `placeholder` defaults to `'انتخاب تاریخ'`, `'Pick a date'` in LTR (and also serves as the popover's `aria-label`).
+- `calendarProps` forwards any calendar prop (such as `disabled={{ after: new Date() }}` or `captionLayout="dropdown"`).
 - Opening the popover places focus directly on the selected day (or today) and closes automatically on selection.
 
 ```tsx
@@ -158,8 +158,8 @@ export function DeliveryDateField({ invalid }: { invalid?: boolean }) {
 
 The range counterpart to `DatePicker`. Shows two months side by side (`numberOfMonths = 2`) and reports `{ from: string; to?: string } | null` in ISO `"yyyy-MM-dd"` format.
 
-- `placeholder` defaults to `'انتخاب بازهٔ تاریخ'`.
-- `rangeSeparator` defaults to `' تا '` (pass `' – '` for English screens).
+- `placeholder` defaults to `'انتخاب بازهٔ تاریخ'`, `'Pick a date range'` in LTR.
+- `rangeSeparator` defaults to `' تا '`, `' – '` in LTR.
 - `numberOfMonths` and `calendarProps` let you customize layout and disabled dates.
 
 ```tsx
@@ -224,7 +224,7 @@ export function WeightField() {
 
 Wraps `useNumberInput` inside [`InputGroup`](/docs/ui/input-group) with `grouping` always enabled and a currency unit addon at the inline end.
 
-- `unit` defaults to `'تومان'` (pass `'ریال'`, `'USD'`, or any `React.ReactNode`).
+- `unit` defaults to `'تومان'`, `'Toman'` in LTR (pass `'ریال'`, `'USD'`, or any `React.ReactNode`).
 - Accepts `decimal` when fractional currency units are needed, plus the same `min`, `max`, `step` and `locale` as `NumberInput`.
 
 ```tsx
@@ -280,7 +280,7 @@ A drag-and-drop upload area and chosen-file list built from [`Empty`](/docs/ui/e
 
 - `value` / `defaultValue` / `onValueChange`: `File[]`
 - `accept`, `multiple` (defaults to `false`, replacing the previous file), `disabled`
-- Localizable copy props:
+- Copy props (these defaults are for RTL; in LTR they are English):
   - `title` (default `'فایل را اینجا رها کنید'`)
   - `description` (default `'یا با دکمهٔ زیر انتخاب کنید'`)
   - `buttonLabel` (default `'انتخاب فایل'`)
@@ -310,20 +310,7 @@ export function InvoiceUpload() {
 }
 ```
 
-For an English screen, override the copy props and `formatSize`:
-
-```tsx
-<FileDropzone
-  id="attachment"
-  title="Drop a file here"
-  description="Or choose one from your device"
-  buttonLabel="Choose file"
-  removeLabel={(file) => `Remove ${file.name}`}
-  formatSize={(bytes) => `${Math.max(1, Math.round(bytes / 1024))} KB`}
-  value={files}
-  onValueChange={setFiles}
-/>
-```
+In LTR the same texts and sizes are English (`Drop a file here`, `2 KB`).
 
 ## Persian formatting & parsing helpers
 

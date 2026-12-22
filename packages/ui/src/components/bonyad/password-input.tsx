@@ -8,7 +8,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from '@/components/ui/input-group'
-import { enUiStrings, useUiStrings } from '@/lib/ui-strings'
+import { useUiStrings } from '@/lib/ui-strings'
 
 type PasswordInputProps = Omit<
   React.ComponentProps<typeof InputGroupInput>,
@@ -36,10 +36,7 @@ function PasswordInput({
   ...props
 }: PasswordInputProps) {
   const [visible, setVisible] = React.useState(false)
-  const uiStrings = useUiStrings()
-  const resolvedToggleLabel =
-    toggleLabel ??
-    (uiStrings === enUiStrings ? 'Show password' : 'نمایش رمز عبور')
+  const strings = useUiStrings()
 
   return (
     <InputGroup data-slot="password-input" dir={dir} className={className}>
@@ -52,7 +49,7 @@ function PasswordInput({
       <InputGroupAddon align="inline-end">
         <InputGroupButton
           size="icon-xs"
-          aria-label={resolvedToggleLabel}
+          aria-label={toggleLabel ?? strings['Show password']}
           aria-pressed={visible}
           disabled={disabled}
           onClick={() => setVisible((v) => !v)}

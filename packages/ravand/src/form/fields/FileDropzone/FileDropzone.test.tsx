@@ -34,4 +34,13 @@ describe('FileDropzone', () => {
     submit()
     expect(await screen.findByText('فایل را انتخاب کنید')).toBeTruthy()
   })
+
+  it('is not required when the schema accepts an empty list', () => {
+    renderField<File[]>({
+      defaultValue: [],
+      schema: z.array(z.instanceof(File)),
+      field: (f) => <f.FileDropzone label="فاکتور" />,
+    })
+    expect(screen.queryByText('*')).toBeNull()
+  })
 })

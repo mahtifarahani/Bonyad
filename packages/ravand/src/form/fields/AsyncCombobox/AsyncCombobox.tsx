@@ -76,7 +76,11 @@ export function AsyncCombobox<TItem, TQueryKey extends QueryKey = QueryKey>({
   disabled,
 }: AsyncComboboxProps<TItem, TQueryKey>) {
   const t = useRavandStrings()
-  const field = useFieldProps<string | undefined>({ label, required })
+  const field = useFieldProps<string | undefined>({
+    label,
+    required,
+    emptyValue: undefined,
+  })
   const [search, setSearch] = useState(initialLabel)
   const text = useDebouncedValue(search, DEBOUNCE_MS)
   const options = useQuery({

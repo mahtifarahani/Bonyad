@@ -1,8 +1,8 @@
 export const INSTRUCTIONS = `@bonyad/ui is Bonyad's bilingual (RTL & LTR) HeroUI-inspired shadcn UI kit (Base UI, base-vega, Tabler icons) plus Persian additions.
 
 Workflow (use these tools instead of reading node_modules):
-1. Call ui_find_component with needs[] to find all screen elements in one batch (components + persian/theme helpers).
-2. Call ui_get_component with names[] to fetch their compact APIs in one batch. Pass detail: "examples" (or example: "<section>") only when you need additional patterns.
+1. Call ui_find_component with needs[] (up to 10) to find all screen elements in one batch (components + persian/theme helpers).
+2. Call ui_get_component with names[] (up to 10) to fetch their compact APIs in one batch. Pass detail: "examples" (or example: "<section>") only when you need additional patterns.
 3. Run ui_doctor on the app directory after making edits.
 
 IMPORTANT — Base UI (NOT Radix):
@@ -18,4 +18,6 @@ Core rules:
 - Icons: Tabler (@tabler/icons-react), never lucide-react.
 - Bilingual RTL/LTR: logical classes only (ms-/me-/ps-/pe-/start-/end-/text-start), never ml-/mr-/left-/right-/text-left.
 - Theme tokens only: no hex colours, Tailwind palette classes, or status tokens (use Badge variants).
-- Persian needs (dates, money, numbers, passwords, files): prefer the dedicated @bonyad/ui Persian additions and @bonyad/ui/lib/persian helpers.`
+- Persian needs (dates, money, numbers, passwords, files): prefer the dedicated @bonyad/ui Persian additions and @bonyad/ui/lib/persian helpers.
+- Dates, digits and default texts follow DirectionProvider: Jalali and Persian digits in RTL, Gregorian and Latin digits in LTR. Values never change (number, ISO date).
+- In a Persian UI no Latin digit goes inside Persian text: numbers through formatNumber (\`\${formatNumber(65)} متری\`), times and codes through toPersianDigits ('۱۳:۳۰'), also in labels, options and mock data shown as they are.`

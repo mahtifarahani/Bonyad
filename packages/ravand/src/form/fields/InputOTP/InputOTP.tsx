@@ -28,7 +28,7 @@ export function InputOTP({
   length,
   disabled,
 }: InputOTPProps) {
-  const field = useFieldProps<string>({ label, required })
+  const field = useFieldProps<string>({ label, required, emptyValue: '' })
   return (
     <FieldFrame field={field} description={description}>
       {/* The code reads left to right in either direction; the box sits at the inline start. */}

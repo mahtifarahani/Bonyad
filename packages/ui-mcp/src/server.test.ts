@@ -161,6 +161,44 @@ describe('@bonyad/ui-mcp', () => {
     expect(empty.isError).toBe(true)
   })
 
+  it('answers the first ten items of a longer batch and lists the rest', async () => {
+    const names = [
+      ...'button card dialog input select tabs table badge field sheet'.split(
+        ' ',
+      ),
+      'drawer',
+      'popover',
+    ]
+    const got = await call('ui_get_component', { names })
+    expect(got.isError).toBe(false)
+    expect(got.text).toContain('# Sheet')
+    expect(got.text).not.toContain('# Drawer')
+    expect(got.text).toContain('names: ["drawer","popover"]')
+
+    const found = await call('ui_find_component', { needs: names, limit: 1 })
+    expect(found.isError).toBe(false)
+    expect(found.structuredContent?.results).toHaveLength(10)
+    expect(found.structuredContent?.omitted).toEqual(['drawer', 'popover'])
+    expect(found.text).toContain('needs: ["drawer","popover"]')
+  })
+
+  it('shows lines, stacked bars, the tooltip context and axis format for chart', async () => {
+    const { text } = await call('ui_get_component', { name: 'chart' })
+    for (const part of [
+      "import { defineChart, lineY } from '@tanstack/charts'",
+      "color: 'branch'",
+      'ctx.primaryPoint?.datum',
+      'format: (value: number) =>',
+    ])
+      expect(text).toContain(part)
+  })
+
+  it('states the digits rule in the instructions and the persian page', async () => {
+    expect(client.getInstructions()).toContain('${formatNumber(65)} متری')
+    const { text } = await call('ui_get_component', { name: 'persian' })
+    expect(text).toContain('no Latin digit belongs inside Persian text')
+  })
+
   it('returns structuredContent from ui_doctor', async () => {
     const demo = resolve(
       dirname(fileURLToPath(import.meta.url)),

@@ -33,4 +33,13 @@ describe('MoneyInput', () => {
     submit()
     expect(await screen.findByText('مبلغ را وارد کنید')).toBeTruthy()
   })
+
+  it('shows the English unit in an LTR panel', () => {
+    renderField<number | undefined>({
+      dir: 'ltr',
+      defaultValue: 1000,
+      field: (f) => <f.MoneyInput label="Total" />,
+    })
+    expect(screen.getByText('Toman')).toBeTruthy()
+  })
 })

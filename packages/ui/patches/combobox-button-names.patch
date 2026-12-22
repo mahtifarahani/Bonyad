@@ -1,0 +1,48 @@
+Why: the icon-only buttons inside ComboboxInput (the chevron and the clear
+button) and on ComboboxChip had no accessible name (axe `button-name`). They now
+read one from UiStringsContext (src/lib/ui-strings.tsx): Persian in rtl, English
+in ltr. A chip's button also says the chip's text ("Remove Tehran") when that is
+a plain string. An `aria-label` prop on ComboboxClear still wins, and ComboboxTrigger on
+its own keeps its content as its name.
+Remove when shadcn's combobox names these buttons (then translate the text in
+i18n/components.fa.json).
+
+--- a/packages/ui/src/components/ui/combobox.tsx
++++ b/packages/ui/src/components/ui/combobox.tsx
+@@ -12,6 +12,7 @@ import {
+   InputGroupInput,
+ } from "@/components/ui/input-group"
+ import { IconChevronDown, IconX, IconCheck } from "@tabler/icons-react"
++import { UiStringsContext } from "@/lib/ui-strings"
+ 
+ const Combobox = ComboboxPrimitive.Root
+ 
+@@ -41,6 +42,7 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
+     <ComboboxPrimitive.Clear
+       data-slot="combobox-clear"
+       render={<InputGroupButton variant="ghost" size="icon-xs" />}
++      aria-label={React.use(UiStringsContext)["Clear"]}
+       className={cn(className)}
+       {...props}
+     >
+@@ -72,6 +74,7 @@ function ComboboxInput({
+             size="icon-xs"
+             variant="ghost"
+             render={<ComboboxTrigger />}
++            aria-label={React.use(UiStringsContext)["Show options"]}
+             data-slot="input-group-button"
+             className="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
+             disabled={disabled}
+@@ -250,6 +253,12 @@ function ComboboxChip({
+       {showRemove && (
+         <ComboboxPrimitive.ChipRemove
+           render={<Button variant="ghost" size="icon-xs" />}
++          aria-label={[
++            React.use(UiStringsContext)["Remove"],
++            typeof children === "string" && children,
++          ]
++            .filter(Boolean)
++            .join(" ")}
+           className="-ms-1 opacity-50 hover:opacity-100"
+           data-slot="combobox-chip-remove"
+         >

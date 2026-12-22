@@ -10,13 +10,14 @@ import {
   InputGroupInput,
   InputGroupText,
 } from '@/components/ui/input-group'
+import { UiStringsContext } from '@/lib/ui-strings'
 
 type MoneyInputProps = Omit<
   React.ComponentProps<typeof InputGroupInput>,
   'value' | 'defaultValue' | 'onChange' | 'type' | 'min' | 'max' | 'step'
 > &
   Omit<NumberInputOptions, 'grouping'> & {
-    /** The unit shown after the amount (default «تومان»). */
+    /** The unit shown after the amount (default «تومان», in LTR `Toman`). */
     unit?: React.ReactNode
   }
 
@@ -28,7 +29,11 @@ type MoneyInputProps = Omit<
  * @example
  * <MoneyInput id="total" value={total} onValueChange={setTotal} />
  */
-function MoneyInput({ unit = 'تومان', className, ...props }: MoneyInputProps) {
+function MoneyInput({
+  unit = React.use(UiStringsContext).Toman,
+  className,
+  ...props
+}: MoneyInputProps) {
   const numberProps = useNumberInput({ ...props, grouping: true })
 
   return (

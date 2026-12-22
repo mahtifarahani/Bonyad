@@ -55,7 +55,7 @@ export type OrdersSearch = z.infer<typeof ordersSearch>
 | `z.array(z.enum([...])).optional()` | Faceted multi-select popover                             | `status=["paid","pending"]`       |
 | `z.boolean().optional()`            | Yes/no select                                            | `active=true`                     |
 | `z.number().optional()`             | `NumberInput`                                            | `minTotal=500000`                 |
-| `dateRange().optional()`            | Jalali `DateRangePicker`                                 | `createdAt=2026-01-01~2026-01-31` |
+| `dateRange().optional()`            | `DateRangePicker` (Jalali; Gregorian in LTR)             | `createdAt=2026-01-01~2026-01-31` |
 
 `tableSearch` options:
 

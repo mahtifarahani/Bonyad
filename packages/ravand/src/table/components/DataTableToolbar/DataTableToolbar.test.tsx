@@ -109,6 +109,26 @@ describe('DataTableToolbar', () => {
     expect(screen.queryByRole('searchbox', { name: 'تاریخ ثبت' })).toBeNull()
   })
 
+  it('opens a Gregorian calendar for dateRange() in an LTR panel', async () => {
+    renderList({
+      search: tableSearch({
+        filters: { createdAt: dateRange().meta({ label: 'Created' }) },
+        sort: ['total'],
+        defaultSort: '-total',
+      }),
+      columns,
+      fetch: fetchRows,
+      url: '/list?createdAt=2026-12-01~2026-12-06',
+      dir: 'ltr',
+    })
+    const trigger = await screen.findByRole('button', { name: /^Created/ })
+    expect(trigger.textContent).toBe('Dec 1, 2026 – Dec 6, 2026')
+    fireEvent.click(trigger)
+    expect(
+      await screen.findByRole('grid', { name: 'December 2026' }),
+    ).toBeTruthy()
+  })
+
   it('shows active filters as chips; a chip removes only its own value', async () => {
     const { search } = renderList({
       search: richSearch,

@@ -21,7 +21,11 @@ export function NumberInput({
   required,
   ...props
 }: NumberInputProps) {
-  const field = useFieldProps<number | null>({ label, required })
+  const field = useFieldProps<number | null>({
+    label,
+    required,
+    emptyValue: null,
+  })
   return (
     <FieldFrame field={field} description={description}>
       <UiNumberInput

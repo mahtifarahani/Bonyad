@@ -5,11 +5,16 @@ import * as z from 'zod'
 import { useFieldContext } from '../../formContext'
 import { useFieldError } from '../useFieldError/useFieldError'
 
-export interface UseFieldPropsOptions {
+export interface UseFieldPropsOptions<TValue = unknown> {
   /** The field's label; returned with a required asterisk when the field is required. */
   label?: ReactNode
   /** Overrides the required flag derived from the form's zod schema. */
   required?: boolean
+  /**
+   * What the control reports when it is empty (`''`, `[]`, `null`…). A field is not required when
+   * the schema accepts this value. Without it `''`, `[]` and `false` are tried.
+   */
+  emptyValue?: TValue
 }
 
 /** What `useFieldProps` returns: everything a control needs to be a form field. */
@@ -35,8 +40,9 @@ export interface FieldProps<TValue> {
  * error, the required flag and the label (with its asterisk). Use it to build app fields with
  * shadcn's `Field` markup, then register them with `ravandForm.extendForm({ fieldComponents })`.
  *
- * A field is required when the form's zod schema (`validators.onChange`, else `onSubmit`) says
- * its value is neither optional nor nullable.
+ * A field is required when the form's zod schema (`validators.onChange`, else `onSubmit`) rejects
+ * an empty value: `z.string().min(1)`, `z.enum(…)` and `z.number()` are required; `z.string()`
+ * (accepts `''`), `z.array(…)` (accepts `[]`) and anything optional or nullable are not.
  *
  * @example
  * // modules/Panel/fields/MobileInput.tsx
@@ -62,17 +68,21 @@ export interface FieldProps<TValue> {
  * // modules/Panel/form.ts
  * export const { useAppForm } = ravandForm.extendForm({ fieldComponents: { MobileInput } })
  */
-export function useFieldProps<TValue>({
-  label,
-  required,
-}: UseFieldPropsOptions = {}): FieldProps<TValue> {
+export function useFieldProps<TValue>(
+  options: UseFieldPropsOptions<TValue> = {},
+): FieldProps<TValue> {
+  const { label, required } = options
   const field = useFieldContext<TValue>()
   const errorMessage = useFieldError()
   const id = useId()
   const validators = field.form.options.validators
   const isRequired =
     required ??
-    isRequiredBySchema(validators?.onChange ?? validators?.onSubmit, field.name)
+    isRequiredBySchema(
+      validators?.onChange ?? validators?.onSubmit,
+      field.name,
+      'emptyValue' in options ? [options.emptyValue] : EMPTY_VALUES,
+    )
   return {
     id,
     name: field.name,
@@ -98,21 +108,37 @@ export function useFieldProps<TValue>({
 
 const cache = new WeakMap<z.ZodType, Map<string, boolean>>()
 
-/** `true` when `path` in a zod schema accepts neither `undefined` nor `null`. */
-function isRequiredBySchema(schema: unknown, path: string): boolean {
+/** The empty form values of controls that don't name theirs. */
+const EMPTY_VALUES = ['', [], false]
+
+/** `true` when `path` in a zod schema accepts neither `undefined`, `null` nor an empty form value. */
+function isRequiredBySchema(
+  schema: unknown,
+  path: string,
+  emptyValues: unknown[],
+): boolean {
   if (!isZod(schema)) return false
   let byPath = cache.get(schema)
   if (!byPath) cache.set(schema, (byPath = new Map()))
-  let required = byPath.get(path)
+  const key = `${path} ${JSON.stringify(emptyValues)}`
+  let required = byPath.get(key)
   if (required === undefined) {
     const field = schemaAt(schema, path)
     required =
       field !== undefined &&
-      !field.safeParse(undefined).success &&
-      !field.safeParse(null).success
-    byPath.set(path, required)
+      ![undefined, null, ...emptyValues].some((value) => accepts(field, value))
+    byPath.set(key, required)
   }
   return required
+}
+
+function accepts(schema: z.ZodType, value: unknown): boolean {
+  try {
+    return schema.safeParse(value).success
+  } catch {
+    // An async refinement can't run here, and an app's own refinement may not expect this value.
+    return false
+  }
 }
 
 function isZod(value: unknown): value is z.ZodType {

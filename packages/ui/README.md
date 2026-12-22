@@ -103,7 +103,7 @@ createRoot(root).render(
 )
 ```
 
-`DirectionProvider` automatically switches internal accessibility labels (such as close buttons, pagination, and mobile sidebar labels) between Persian (`rtl`) and English (`ltr`). To customize them further, wrap with `UiStringsProvider` from `@bonyad/ui/lib/ui-strings`.
+`DirectionProvider` automatically switches internal accessibility labels (such as close buttons, pagination, and mobile sidebar labels) and default texts between Persian (`rtl`) and English (`ltr`). The date pickers and chart axes follow it too: Jalali dates and Persian digits in `rtl`, Gregorian dates and Latin digits in `ltr` (values stay ISO dates and numbers). To customize them further, wrap with `UiStringsProvider` from `@bonyad/ui/lib/ui-strings`.
 
 ---
 
@@ -128,8 +128,8 @@ Components shadcn/ui doesn't ship live right alongside the base primitives and f
 | Import                         | What it provides                                                                                                                                   | Value type                    |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
 | `@bonyad/ui/jalali-calendar`   | shadcn `Calendar` in the Jalali calendar (Persian month/weekday names, Persian digits, Saturday-first, RTL)                                        | `Date` (DayPicker)            |
-| `@bonyad/ui/date-picker`       | Popover + Button + `JalaliCalendar` returning timezone-safe ISO strings                                                                            | ISO `"yyyy-MM-dd"` \| `null`  |
-| `@bonyad/ui/date-range-picker` | Two-month Jalali date range selector                                                                                                               | `{ from, to? }` ISO \| `null` |
+| `@bonyad/ui/date-picker`       | Popover + Button + calendar (Jalali in RTL, Gregorian in LTR) returning timezone-safe ISO strings                                                  | ISO `"yyyy-MM-dd"` \| `null`  |
+| `@bonyad/ui/date-range-picker` | Two-month date range selector (Jalali in RTL, Gregorian in LTR)                                                                                    | `{ from, to? }` ISO \| `null` |
 | `@bonyad/ui/number-input`      | `Input` powered by [raqam](https://github.com/47vigen/raqam): accepts Persian, Arabic, and Latin digits, `grouping`, `decimal`, `min`/`max`/`step` | `number \| null`              |
 | `@bonyad/ui/money-input`       | Grouped `NumberInput` inside an `InputGroup` with currency addon (defaults to «تومان»)                                                             | `number \| null`              |
 | `@bonyad/ui/password-input`    | `InputGroup` with an accessible show/hide toggle (`aria-pressed`)                                                                                  | `string`                      |

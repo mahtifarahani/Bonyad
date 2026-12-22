@@ -1,8 +1,11 @@
-import { barY, defineChart } from '@tanstack/charts'
+import { barY, defineChart, lineY } from '@tanstack/charts'
 import { scaleBand } from '@tanstack/charts/scales/band'
 import { scaleLinear } from '@tanstack/charts/scales/linear'
+import { scaleUtc } from '@tanstack/charts/scales/time'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+
+import { DirectionProvider } from '@/components/ui/direction'
 
 import {
   Chart,
@@ -74,6 +77,54 @@ describe('Chart', () => {
     const legend = container.querySelector('[data-slot="chart-legend"]')
     expect(legend?.textContent).toContain('دسکتاپ')
     expect(legend?.textContent).toContain('موبایل')
+  })
+
+  it('shows the axes in Persian digits, and in Latin digits in LTR', () => {
+    const chart = (
+      <Chart
+        definition={sampleDefinition}
+        ariaLabel="chart"
+        width={400}
+        height={220}
+      />
+    )
+    const { container, unmount } = render(chart)
+    expect(container.querySelector('svg')?.textContent).toContain('۳۰۰')
+    expect(container.querySelector('svg')?.textContent).not.toMatch(/\d/)
+    unmount()
+    const ltr = render(
+      <DirectionProvider direction="ltr">{chart}</DirectionProvider>,
+    )
+    expect(ltr.container.querySelector('svg')?.textContent).toContain('300')
+  })
+
+  it('formats dates and responsive definitions too, and keeps a `format` of the app', () => {
+    const rows = [
+      { at: new Date('2026-12-01'), total: 10_000 },
+      { at: new Date('2026-12-09'), total: 30_000 },
+    ]
+    const { container } = render(
+      <Chart
+        definition={defineChart(() => ({
+          marks: [lineY(rows, { x: 'at', y: 'total' })],
+          scales: {
+            x: { scale: scaleUtc },
+            y: {
+              scale: scaleLinear,
+              axis: {
+                ticks: { format: (value: number) => `${value / 1000}k` },
+              },
+            },
+          },
+        }))}
+        ariaLabel="chart"
+        width={600}
+        height={220}
+      />,
+    )
+    const text = container.querySelector('svg')?.textContent
+    expect(text).toContain('۱۴۰۵/۹/۱۰')
+    expect(text).toContain('20k')
   })
 
   it('renders structured tooltip rows with ChartTooltipContent', () => {

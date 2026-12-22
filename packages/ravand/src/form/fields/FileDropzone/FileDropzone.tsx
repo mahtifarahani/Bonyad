@@ -38,7 +38,7 @@ export function FileDropzone({
   dropTitle,
   ...props
 }: FileDropzoneProps) {
-  const field = useFieldProps<File[]>({ label, required })
+  const field = useFieldProps<File[]>({ label, required, emptyValue: [] })
   return (
     <FieldFrame field={field} description={description}>
       <UiFileDropzone

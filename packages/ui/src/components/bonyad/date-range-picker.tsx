@@ -3,7 +3,10 @@ import { IconCalendar } from '@tabler/icons-react'
 import type { DateRange } from 'react-day-picker'
 import { cn } from 'tailwind-variants'
 
-import { JalaliCalendar } from '@/components/bonyad/jalali-calendar'
+import {
+  PickerCalendar,
+  useFormatPickerDate,
+} from '@/components/bonyad/shared/picker-calendar'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { Button } from '@/components/ui/button'
 import {
@@ -11,11 +14,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import {
-  formatDate as formatPersianDate,
-  parseISODate,
-  toISODate,
-} from '@/lib/persian'
+import { parseISODate, toISODate } from '@/lib/persian'
+import { useUiLocale, useUiStrings } from '@/lib/ui-strings'
 
 /** A date range as ISO dates (`yyyy-MM-dd`); `to` is missing until the second click. */
 type DateRangeValue = { from: string; to?: string }
@@ -30,21 +30,21 @@ type DateRangePickerProps = Omit<
   defaultValue?: DateRangeValue | null
   /** Called with the new range, or `null` when it is cleared. */
   onValueChange?: (value: DateRangeValue | null) => void
-  /** Text shown when no range is selected. */
+  /** Text shown when no range is selected (default «انتخاب بازهٔ تاریخ», in LTR `Pick a date range`). */
   placeholder?: string
   /** Months shown side by side (default: 1 on mobile, 2 from `md` up). */
   numberOfMonths?: number
   /** Show a clear button under the calendar while a range is selected. */
   clearable?: boolean
-  /** The clear button's text (default `'پاک کردن'`; e.g. `'Clear'` in English). */
+  /** The clear button's text (default «پاک کردن», in LTR `Clear`). */
   clearLabel?: string
-  /** Text between the two dates on the trigger (default `' تا '`; e.g. `' – '` in English). */
+  /** Text between the two dates on the trigger (default `' تا '`, in LTR `' – '`). */
   rangeSeparator?: string
-  /** Formats each date shown on the trigger (default: Persian Jalali `formatDate`). */
+  /** Formats each date shown on the trigger (default `۱۰ آذر ۱۴۰۵`, in LTR `Dec 1, 2026`). */
   formatDate?: (date: Date) => string
   /** Extra props for the calendar, e.g. `disabled={{ after: new Date() }}`. */
   calendarProps?: Omit<
-    React.ComponentProps<typeof JalaliCalendar>,
+    React.ComponentProps<typeof PickerCalendar>,
     'mode' | 'selected' | 'onSelect' | 'numberOfMonths'
   >
 }
@@ -71,10 +71,6 @@ const toRange = (value: DateRangeValue | null): DateRange | undefined =>
  * />
  *
  * @example
- * // An English app
- * <DateRangePicker aria-label="Date range" rangeSeparator=" – " value={range} onValueChange={setRange} />
- *
- * @example
  * // A filter that can be cleared
  * <DateRangePicker aria-label="تاریخ ثبت" clearable value={range} onValueChange={setRange} />
  */
@@ -82,17 +78,23 @@ function DateRangePicker({
   value,
   defaultValue = null,
   onValueChange,
-  placeholder = 'انتخاب بازهٔ تاریخ',
+  placeholder: placeholderProp,
   numberOfMonths,
   clearable = false,
-  clearLabel = 'پاک کردن',
-  rangeSeparator = ' تا ',
-  formatDate = formatPersianDate,
+  clearLabel,
+  rangeSeparator,
+  formatDate: formatDateProp,
   calendarProps,
   className,
   disabled,
   ...props
 }: DateRangePickerProps) {
+  const strings = useUiStrings()
+  const locale = useUiLocale()
+  const formatLocalDate = useFormatPickerDate()
+  const formatDate = formatDateProp ?? formatLocalDate
+  const placeholder = placeholderProp ?? strings['Pick a date range']
+  const separator = rangeSeparator ?? (locale === 'fa' ? ' تا ' : ' – ')
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue)
   const [open, setOpen] = React.useState(false)
   const isMobile = useIsMobile()
@@ -113,7 +115,7 @@ function DateRangePicker({
 
   const label = selected?.from
     ? selected.to
-      ? `${formatDate(selected.from)}${rangeSeparator}${formatDate(selected.to)}`
+      ? `${formatDate(selected.from)}${separator}${formatDate(selected.to)}`
       : formatDate(selected.from)
     : null
 
@@ -150,7 +152,7 @@ function DateRangePicker({
           ) ?? true
         }
       >
-        <JalaliCalendar
+        <PickerCalendar
           mode="range"
           selected={selected}
           defaultMonth={selected?.from}
@@ -169,7 +171,7 @@ function DateRangePicker({
                 setOpen(false)
               }}
             >
-              {clearLabel}
+              {clearLabel ?? strings.Clear}
             </Button>
           </div>
         )}
