@@ -146,6 +146,20 @@ export async function startFakeModel(port: number) {
               await readFile(join(SCAFFOLD_DIR, 'example.tsx'), 'utf8'),
             )
           reply = 'درست شد.'
+        } else if (text.includes('ended before the plan was finished')) {
+          if (!step) write('files/second.ts', 'export const second = 2\n')
+          reply = 'Finished.'
+        } else if (text.includes('UNFINISHED')) {
+          if (!step)
+            call('mcp__sketch__record_plan', {
+              plan: {
+                screens: ['list'],
+                reshape: [],
+                create: ['files/first.ts', 'files/second.ts'],
+              },
+            })
+          if (step === 1) write('files/first.ts', 'export const first = 1\n')
+          reply = 'Next, the second file.'
         } else if (text.includes('ICONS')) {
           if (!step)
             write(

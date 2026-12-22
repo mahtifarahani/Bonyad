@@ -43,6 +43,7 @@ import {
 } from '../paths.ts'
 import * as browser from '../preview/browser.ts'
 import { reportErrorLines } from '../preview/report.ts'
+import { planPointer } from '../tools/policy.ts'
 import { askGate } from '../tools/ask-user.ts'
 import { afterTurn, agreementSummary, applyManualEdit } from './agreement.ts'
 import { ChatRun } from './chat-run.ts'
@@ -781,7 +782,7 @@ export class Runner {
     const chat = this.chat(id)
     chat.phase = 'finalizing'
     const modelError = chat.modelError
-    let follow: PreviewReport | undefined
+    let follow: string | undefined
     try {
       if (modelError)
         result = {
@@ -824,7 +825,20 @@ export class Runner {
             checked = sweep.report
           else if (writes > 0 || chat.report?.ok === false)
             checked = await this.check(id, { sweep: true })
-          if (checked && !checked.ok && !auto) follow = checked
+          if (!auto) {
+            // Some models end a turn with «next, the list page» and no page: finish the plan.
+            const plan = await planPointer(id, this.toolDeps())
+            if (plan.startsWith('plan: next file'))
+              follow = `The turn ended before the plan was finished. ${plan}.\nWrite the remaining files and mount every page in files/routes.tsx, then call mcp__sketch__check_preview and summarise.`
+            else if (checked && !checked.ok)
+              follow = `The preview still has errors:\n${reportErrorLines(
+                checked,
+              )
+                .map((e) => '- ' + e)
+                .join(
+                  '\n',
+                )}\nFix them, then call mcp__sketch__check_preview again.`
+          }
         }
       } catch (error) {
         result = {
@@ -880,14 +894,7 @@ export class Runner {
     if (this.meta(id).queueHeld && this.meta(id).pendingMessages.length)
       store.append(id, { type: 'waiting', turn: turn + 1 })
     if (this.startQueued(id)) return
-    if (follow && !chat.cancelled)
-      this.start(
-        id,
-        `The preview still has errors:\n${reportErrorLines(follow)
-          .map((e) => '- ' + e)
-          .join('\n')}\nFix them, then call mcp__sketch__check_preview again.`,
-        true,
-      )
+    if (follow && !chat.cancelled) this.start(id, follow, true)
   }
   private async withLint<R extends PreviewReport>(
     id: string,

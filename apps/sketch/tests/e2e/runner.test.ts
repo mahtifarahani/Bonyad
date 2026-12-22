@@ -166,6 +166,18 @@ test('auto follow-up after a broken end_turn', async () => {
   ).toMatchObject({ previewOk: true })
   expect(metrics.get(id)!.userMessages).toBe(1)
 })
+test('a turn that ends before its plan is finished continues once', async () => {
+  const id = await create()
+  await runner.send(id, 'UNFINISHED')
+  await runner.idle(id)
+  const auto = store.events(id).filter((e) => e.type === 'user' && e.auto)
+  expect(auto).toEqual([
+    expect.objectContaining({
+      text: expect.stringContaining('files/second.ts (1 of 2 written)'),
+    }),
+  ])
+  expect(existsSync(join(demoDir(id), 'files/second.ts'))).toBe(true)
+})
 test('steer joins the running model turn without waiting', async () => {
   const id = await create()
   await ready(id)

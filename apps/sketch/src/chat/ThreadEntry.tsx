@@ -61,10 +61,17 @@ function AutoFixLine({ text }: { text: string }) {
     <div className="mb-4">
       <EventLine
         icon="wrench"
-        action={tx(
-          'اصلاح خودکار: پیش‌نمایش خطا داشت و برای رفع آن نوبت تازه‌ای شروع شد.',
-          'Auto-fix: the preview had an error, so a new turn started to fix it.',
-        )}
+        action={
+          text.startsWith('The turn ended before the plan')
+            ? tx(
+                'ادامهٔ خودکار: کار نیمه‌تمام مانده بود و برای کامل شدنش نوبت تازه‌ای شروع شد.',
+                'Continued: the work was left unfinished, so a new turn started to complete it.',
+              )
+            : tx(
+                'اصلاح خودکار: پیش‌نمایش خطا داشت و برای رفع آن نوبت تازه‌ای شروع شد.',
+                'Auto-fix: the preview had an error, so a new turn started to fix it.',
+              )
+        }
       >
         {text && (
           <Button
