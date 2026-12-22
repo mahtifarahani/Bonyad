@@ -1,3 +1,47 @@
+## [0.11.0](https://github.com/mahtifarahani/Bonyad/compare/0.10.0...0.11.0) (2026-12-22)
+
+### Features
+
+* **knowledge:** add automatic one-language note to recipes using demo i18n ([bec9e42](https://github.com/mahtifarahani/Bonyad/commit/bec9e42365dfb0784c78c81fd799594bc0f0e051))
+* **ravand-mcp:** add panel scaffold kind and slim recipe payloads ([dbb84d2](https://github.com/mahtifarahani/Bonyad/commit/dbb84d2e079869966c78d1d28065ce392f10c6a4))
+* **ravand:** auto-render sortable string column headers and enforce column-label ([c592d0d](https://github.com/mahtifarahani/Bonyad/commit/c592d0d5eb4c56a102c0ed4a7479b8878b45081d))
+* **ravand:** merge server-loaded filters, hidden keys and single-title columns ([0e844ae](https://github.com/mahtifarahani/Bonyad/commit/0e844aeccb0b142f6321296e3d1759a9a561a160))
+* **ravand:** pass generated filters to DataTableToolbar children and cross-reference cursors ([6a1f92c](https://github.com/mahtifarahani/Bonyad/commit/6a1f92cfd0edcba8a428e38c2b3aa44246699b87))
+* **ravand:** read dynamic record breadcrumb titles from route head meta ([ed50ef0](https://github.com/mahtifarahani/Bonyad/commit/ed50ef0531688ede5a92110f84b3959ca37099a6))
+* **ravand:** support dynamic filter options and hidden search keys ([65427f6](https://github.com/mahtifarahani/Bonyad/commit/65427f69c8ed213b0cfb3b01c67493bad20a59ce))
+* **ui-mcp:** report a Ravand app without Ravand's stylesheet ([ded955f](https://github.com/mahtifarahani/Bonyad/commit/ded955f1a074b6b1fc27dd0a799fbb8c5e96e44f))
+* **ui:** add numberToWords for amounts in Persian words ([34fcbc5](https://github.com/mahtifarahani/Bonyad/commit/34fcbc5353dc5d98f34dbaf114e99e5356c8f5e6))
+* **ui:** show Persian digits on chart axes and document lines, stacks and tooltips ([86fae59](https://github.com/mahtifarahani/Bonyad/commit/86fae5951417b7470b07e969c10beb5df8fb68ab))
+
+### Bug Fixes
+
+* **ravand-mcp:** improve agent search, tool ergonomics, page-name rule, and scaffold defaults ([9114162](https://github.com/mahtifarahani/Bonyad/commit/9114162483b9f22b0caec393dd8e5cdd4390e4c2))
+* **ravand-mcp:** make Ravand recipes self-contained with auto dependency links ([758453b](https://github.com/mahtifarahani/Bonyad/commit/758453b18a02a7b66097ba0d66d36c325f50571e))
+* **ravand-mcp:** merge agent guidance fixes and rank specific search aliases first ([a248c71](https://github.com/mahtifarahani/Bonyad/commit/a248c71ce0b2f632778235e40031bef073bb96ac))
+* **ravand-mcp:** resolve bound component names like cell.DateCell in ravand_get_api ([143db3e](https://github.com/mahtifarahani/Bonyad/commit/143db3e2f6188cb0b5f66c39266ab41fdfad6bcb))
+* **ravand-mcp:** send the sort the mock api reads and never reuse mock ids ([50d1336](https://github.com/mahtifarahani/Bonyad/commit/50d13368771d2f979590c8582baa350e9cb8ab1c))
+* **ravand-mcp:** teach plain column headers and accept both page names ([56eb629](https://github.com/mahtifarahani/Bonyad/commit/56eb629b35026b9d4f64e74af937db129a2018fb))
+* **ravand:** accept single plain values for multi-value tableSearch filters ([11aeea3](https://github.com/mahtifarahani/Bonyad/commit/11aeea38b3afc1b414b58ba0674c4c1d6127d549))
+* **ravand:** ask before leaving a form edited after its save ([f82bc34](https://github.com/mahtifarahani/Bonyad/commit/f82bc343b984b466631693ef3639d80b4fef95d9))
+* **ravand:** do not pull the user back to a list they have left ([bc41069](https://github.com/mahtifarahani/Bonyad/commit/bc41069d74742e7df249d36fa1cf01179fd0ade1))
+* **ravand:** keep app titles out of the breadcrumb ([da02ebd](https://github.com/mahtifarahani/Bonyad/commit/da02ebddbf8da8d8149093751abe0ce5ef823041))
+* **ravand:** keep mobile card titles roomy by wrapping wide row actions ([3e68abd](https://github.com/mahtifarahani/Bonyad/commit/3e68abda51fa633cf4e0f1c377c569332982854e))
+* **ravand:** log access denied errors in English ([c1de960](https://github.com/mahtifarahani/Bonyad/commit/c1de960fb0bf78b97faa9f0eaeac7083cc84005d))
+* **ravand:** mark a field required only when its schema rejects the empty value ([56aadb5](https://github.com/mahtifarahani/Bonyad/commit/56aadb570c380b4bf6dc25e26e49819c677569d0))
+* **ravand:** merge plain filter values, live permissions and record breadcrumbs ([b15bec4](https://github.com/mahtifarahani/Bonyad/commit/b15bec4ecb7bb872c3ec56040e7b5b712bfd6299))
+* **ravand:** re-render useCan and useMenu on router.invalidate() ([148cd1f](https://github.com/mahtifarahani/Bonyad/commit/148cd1ffa61f5584328c19397ed9404a4515f512))
+* **ravand:** report an empty field.NumberInput as undefined, like MoneyInput ([8f337b1](https://github.com/mahtifarahani/Bonyad/commit/8f337b185f97458b475dcaf78ae2a3be8e356ddf))
+* **ravand:** report an out of range number instead of changing it ([3d81c7e](https://github.com/mahtifarahani/Bonyad/commit/3d81c7ed11f8e69c57650e3e8327658bd41d2870))
+* **ravand:** show the last page when the list's page is past the end ([af751da](https://github.com/mahtifarahani/Bonyad/commit/af751da70e1325a79a7b1a6a7be819da4296998d))
+* **storybook:** keep the public folder in git so a fresh clone builds ([1b6f455](https://github.com/mahtifarahani/Bonyad/commit/1b6f455aabe6c929f1980fc2c09e9a088d0ed6c6))
+* **ui-mcp:** answer the first ten items of a long batch and warn about mixed digits ([39e786c](https://github.com/mahtifarahani/Bonyad/commit/39e786cc082293a02543fb0d1065898c3296b473))
+* **ui-mcp:** say when there is no such component and name its building blocks ([7660e6e](https://github.com/mahtifarahani/Bonyad/commit/7660e6e5951ba9364a305ad2082f75d804986730))
+* **ui:** follow the direction in the date pickers and the additions' texts ([7446d96](https://github.com/mahtifarahani/Bonyad/commit/7446d962d7bd56145ec3fcefb5501aab1a778e53))
+* **ui:** let the keyboard scroll a table wider than its container ([bd5b945](https://github.com/mahtifarahani/Bonyad/commit/bd5b945254d890ef5e627f89b5cb8c68bd6052da))
+* **ui:** merge direction-aware pickers, accessible combobox and chart fixes ([f436f72](https://github.com/mahtifarahani/Bonyad/commit/f436f727410029e8fb9c202a0ac8ecfdb235f4a9))
+* **ui:** name the combobox icon buttons ([03956ec](https://github.com/mahtifarahani/Bonyad/commit/03956ec504b138b378f09af61dc7516a7a99cfac))
+* **ui:** put the weekday first in formatDate ([97f8585](https://github.com/mahtifarahani/Bonyad/commit/97f8585614fb43b2ca82d0cda4633a0405679429))
+
 ## [0.10.0](https://github.com/mahtifarahani/Bonyad/compare/0.9.0...0.10.0) (2026-12-21)
 
 ### Features
