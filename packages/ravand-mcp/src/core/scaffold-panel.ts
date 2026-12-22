@@ -58,6 +58,7 @@ z.config(z.locales.${locale}())
 async function start() {
   if (import.meta.env.DEV) {
     const { worker } = await import('@/mocks/browser')
+    // msw 3 has no onUnhandledRequest option.
     await worker.start()
   }
 

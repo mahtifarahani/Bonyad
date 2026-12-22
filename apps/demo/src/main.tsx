@@ -13,6 +13,7 @@ applyLocaleSideEffects(getLocale())
 
 async function start() {
   const { worker } = await import('@/mocks/browser')
+  // msw 3 has no onUnhandledRequest option.
   await worker.start()
 
   const root = document.getElementById('root')

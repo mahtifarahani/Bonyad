@@ -71,6 +71,10 @@ export const ravandTableOptions = {
  *
  * @example
  * const col = createAppColumnHelper<Order>()
+ * const orderColumns = col.columns([
+ *   col.accessor('code', { header: 'کد', cell: ({ getValue }) => getValue() }),
+ *   col.accessor('total', { header: 'مبلغ', cell: ({ cell }) => <cell.MoneyCell /> }),
+ * ])
  * const table = useAppTable({
  *   ...useTableSearch(route, ordersSearch),
  *   columns: orderColumns,
