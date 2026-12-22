@@ -42,4 +42,22 @@ describe('MoneyInput', () => {
     })
     expect(screen.getByText('Toman')).toBeTruthy()
   })
+
+  it('leaves a value past `max` as typed, so the schema reports it and nothing is submitted', async () => {
+    const { submit, onSubmit } = renderField<number | null | undefined>({
+      defaultValue: 5,
+      schema: z.number().max(10, 'حداکثر ۱۰'),
+      field: (f) => <f.MoneyInput label="مقدار" max={10} />,
+    })
+    const input = screen.getByRole<HTMLInputElement>('spinbutton', {
+      name: 'مقدار',
+    })
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: '50' } })
+    fireEvent.blur(input)
+    submit()
+    expect(await screen.findByText('حداکثر ۱۰')).toBeTruthy()
+    expect(input.value).toBe('50')
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
 })

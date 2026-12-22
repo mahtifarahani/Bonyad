@@ -20,10 +20,12 @@ type NumberInputOptions = {
   grouping?: boolean
   /** Allow a fractional part (`2.5`). */
   decimal?: boolean
-  /** Smallest value: the field clamps to it on blur and ArrowDown stops there. */
+  /** Smallest value: the field clamps to it on blur (see `clamp`) and ArrowDown stops there. */
   min?: number
-  /** Largest value: the field clamps to it on blur and ArrowUp stops there. */
+  /** Largest value: the field clamps to it on blur (see `clamp`) and ArrowUp stops there. */
   max?: number
+  /** Change a typed value outside `min` / `max` to the nearest one on blur. Default `true`. */
+  clamp?: boolean
   /** What ArrowUp / ArrowDown add (Shift: ×10). Default `1`. */
   step?: number
   /**
@@ -69,6 +71,7 @@ function useNumberInput({
   decimal = false,
   min,
   max,
+  clamp = true,
   step,
   locale = 'en-US',
   ref,
@@ -87,6 +90,7 @@ function useNumberInput({
     allowNegative: min !== undefined && min < 0,
     minValue: min,
     maxValue: max,
+    clampBehavior: clamp ? 'blur' : 'none',
     step,
     disabled: props.disabled,
     readOnly: props.readOnly,

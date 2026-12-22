@@ -10,6 +10,8 @@ export type MoneyInputProps = Bound<ComponentProps<typeof UiMoneyInput>> &
 
 /**
  * `MoneyInput` (grouped, «تومان» unit, `Toman` in LTR) as a form field → `number`, `undefined` when empty.
+ * `min` / `max` only stop the arrow keys: put the rule in the schema too, which reports a typed
+ * amount outside it (`clamp` changes the amount on blur instead).
  *
  * @example
  * <form.AppField name="total">{(field) => <field.MoneyInput label="مبلغ" />}</form.AppField>
@@ -28,6 +30,7 @@ export function MoneyInput({
   return (
     <FieldFrame field={field} description={description}>
       <UiMoneyInput
+        clamp={false}
         {...props}
         id={field.id}
         name={field.name}

@@ -10,7 +10,9 @@ export type NumberInputProps = Bound<ComponentProps<typeof UiNumberInput>> &
 
 /**
  * `NumberInput` (Persian digits accepted) as a form field → `number`, `null` when empty.
- * `grouping`, `decimal`, `min`, `max`, `step` and `locale` go to the input.
+ * `grouping`, `decimal` (needed for a fractional `step`), `min`, `max`, `step` and `locale` go to the
+ * input. `min` / `max` only stop the arrow keys: put the rule in the schema too, which reports a
+ * typed value outside it (`clamp` changes the value on blur instead).
  *
  * @example
  * // schema: say it in your words; the default message for an empty field mentions `null`
@@ -32,6 +34,7 @@ export function NumberInput({
   return (
     <FieldFrame field={field} description={description}>
       <UiNumberInput
+        clamp={false}
         {...props}
         id={field.id}
         name={field.name}
