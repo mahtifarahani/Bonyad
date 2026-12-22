@@ -90,3 +90,66 @@ test('BottomNavigation: glides its sliding indicator to the newly selected tab i
   )
   expect(afterX).not.toBe(beforeX)
 })
+
+test('BottomNavigation: the indicator ignores a transform on its surface', async ({
+  page,
+}) => {
+  await openStory(page, 'bonyad-bottom-navigation--floating', 'light')
+  const indicator = page.locator('[data-slot="bottom-navigation-indicator"]')
+  await expect(indicator).toBeVisible()
+
+  // A `mobileOnly` bar is measured while its entry animation still scales it
+  // down; hold that state and measure again.
+  const widths = await indicator.evaluate((el: HTMLElement) => {
+    const list = el.parentElement!
+    const surface = list.parentElement!
+    surface.style.transition = 'none'
+    surface.style.transform = 'scale(0.9)'
+    el.style.removeProperty('--nav-indicator-w')
+    window.dispatchEvent(new Event('resize'))
+    const active = list.querySelector<HTMLElement>('[aria-current="page"]')!
+    return {
+      indicator: el.style.getPropertyValue('--nav-indicator-w'),
+      active: `${active.offsetWidth}px`,
+    }
+  })
+  expect(widths.indicator).toBe(widths.active)
+})
+
+test('Typography: the type scale follows lang, also in an English island', async ({
+  page,
+}) => {
+  await openStory(page, 'bonyad-date-picker--with-value', 'light')
+  const styles = await page.evaluate(() => {
+    const read = (lang: string) => {
+      const box = document.createElement('div')
+      box.lang = lang
+      // Classes the package already uses, so Tailwind has generated them.
+      box.innerHTML =
+        '<p class="text-xs">x</p><p class="text-sm">x</p><p class="text-sm leading-snug">x</p><p class="text-lg tracking-tight">x</p>'
+      document.body.append(box)
+      const [xs, sm, snug, tight] = [...box.children].map((el) =>
+        getComputedStyle(el),
+      )
+      return {
+        xs: `${xs.fontSize}/${xs.lineHeight}`,
+        sm: `${sm.fontSize}/${sm.lineHeight}`,
+        snug: snug.lineHeight,
+        tight: Number.parseFloat(tight.letterSpacing) || 0,
+      }
+    }
+    return { fa: read('fa'), en: read('en') }
+  })
+  expect(styles.fa).toEqual({
+    xs: '13px/20px',
+    sm: '14px/22px',
+    snug: '21px',
+    tight: 0,
+  })
+  expect(styles.en).toEqual({
+    xs: '12px/16px',
+    sm: '14px/20px',
+    snug: '19.25px',
+    tight: -0.45,
+  })
+})
