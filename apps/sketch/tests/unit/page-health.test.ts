@@ -79,6 +79,29 @@ test('the report counts tables, rows, columns, charts, forms and empty states', 
   }
 }, 15_000)
 
+test('controls that do not fit their table cell are reported', async () => {
+  const browser = await chromium.launch(browserLaunchOptions())
+  try {
+    const page = await browser.newPage()
+    const issues = async (width: string) => {
+      await page.setContent(`<main dir="rtl"><div data-slot="table-container"><table style="${width}">
+        <thead><tr><th>Name</th><th>Actions</th></tr></thead>
+        <tbody><tr><td>First</td><td><div style="display:flex;justify-content:flex-end">
+          <button style="width:40px;flex-shrink:0">a</button><button style="width:40px;flex-shrink:0">b</button>
+        </div></td></tr></tbody></table></div></main>`)
+      return (await page.evaluate(inspectPreviewContent)).frameIssues
+    }
+    expect(await issues('table-layout:fixed;width:120px')).toEqual([
+      expect.stringMatching(
+        /^Controls in column «Actions» do not fit their cell/,
+      ),
+    ])
+    expect(await issues('')).toEqual([])
+  } finally {
+    await browser.close()
+  }
+}, 15_000)
+
 const surfaces = {
   tables: 1,
   tablesWithRows: 0,

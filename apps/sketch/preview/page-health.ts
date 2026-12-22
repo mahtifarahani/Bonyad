@@ -119,6 +119,24 @@ export function inspectPreviewContent() {
           ]
         : []
     })
+    // A control outside its own cell lies over the next column (fixed column widths do this).
+    const spilled = new Set<string>()
+    for (const cell of cells) {
+      const box = cell.getBoundingClientRect()
+      for (const control of cell.querySelectorAll('a, button, input')) {
+        if (!visible(control)) continue
+        const rect = control.getBoundingClientRect()
+        const over = Math.max(box.left - rect.left, rect.right - box.right)
+        // Checkboxes keep a hidden input with a larger hit area; only real controls count.
+        if (over <= 2 || control.getAttribute('aria-hidden') === 'true')
+          continue
+        const header =
+          headers[(cell as HTMLTableCellElement).cellIndex]?.textContent?.trim()
+        spilled.add(
+          `Controls in column «${header ?? ''}» do not fit their cell: ${Math.ceil(over)}px over the next column. Remove table-fixed and fixed column widths (the table sizes columns by content), or show fewer controls.`,
+        )
+      }
+    }
     const paddings = cells
       .map((cell) => parseFloat(getComputedStyle(cell).paddingTop))
       .sort((a, b) => a - b)
@@ -147,7 +165,7 @@ export function inspectPreviewContent() {
       hasActions: actionsIndex >= 0,
       actionsSticky,
       opportunities,
-      truncatedHeaders,
+      truncatedHeaders: [...truncatedHeaders, ...spilled],
     }
   })
   const frameIssues: string[] = tables.flatMap(
