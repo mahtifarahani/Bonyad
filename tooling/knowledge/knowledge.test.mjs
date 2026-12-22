@@ -9,6 +9,7 @@ import {
   buildRavandManifest,
   RAVAND_RULES,
   recipePlaceholders,
+  SINGLE_LANGUAGE_NOTE,
 } from './ravand.mjs'
 import { renderRavand, renderUi } from './render.mjs'
 import {
@@ -172,6 +173,16 @@ test('recipes stay lean, never serve demo vite.config, and render dependencies',
   assert.match(
     ravandDocs.docs['recipes/denied.md'],
     /`@\/modules\/Reports\/Page`: your own page/,
+  )
+  for (const slug of ['offset-list', 'form', 'tabs', 'bulk-and-row-actions']) {
+    assert.ok(
+      ravandDocs.docs[`recipes/${slug}.md`].includes(SINGLE_LANGUAGE_NOTE),
+      `${slug} should include the automatic one-language note`,
+    )
+  }
+  assert.ok(
+    !ravandDocs.docs['recipes/mock-api.md'].includes(SINGLE_LANGUAGE_NOTE),
+    'mock-api does not import demo i18n and should not include the note',
   )
 
   for (const recipe of ravand.recipes) {

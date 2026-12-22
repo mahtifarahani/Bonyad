@@ -363,4 +363,33 @@ describe('ravand check', () => {
       "  fix: Use useAppForm from '@bonyad/ravand/form' with form.AppField and field.<Input>. (recipe: form)",
     )
   })
+
+  it('flags DataTableColumnHeader in a header function without meta.label', () => {
+    const dir = app({
+      'modules/Orders/components/OrdersTable/columns.tsx': [
+        `import { createAppColumnHelper } from '@bonyad/ravand/table'`,
+        `const col = createAppColumnHelper<{ code: string; total: number; createdAt: string }>()`,
+        `export const columns = col.columns([`,
+        `  col.accessor('code', {`,
+        `    header: 'کد',`,
+        `    cell: ({ cell }) => <cell.LtrCell />,`,
+        `  }),`,
+        `  col.accessor('total', {`,
+        `    header: ({ header }) => <header.DataTableColumnHeader title="مبلغ" />,`,
+        `    cell: ({ cell }) => <cell.MoneyCell />,`,
+        `  }),`,
+        `  col.accessor('createdAt', {`,
+        `    header: ({ header }) => <header.DataTableColumnHeader title="تاریخ" />,`,
+        `    cell: ({ cell }) => <cell.DateCell />,`,
+        `    meta: { label: 'تاریخ' },`,
+        `  }),`,
+        `])`,
+      ].join('\n'),
+    })
+    const result = check(dir)
+    expect(result.problems.map((p) => `${p.rule} ${p.file}:${p.line}`)).toEqual(
+      ['column-label modules/Orders/components/OrdersTable/columns.tsx:9'],
+    )
+    expect(result.problems[0].fix).toContain('plain string header')
+  })
 })

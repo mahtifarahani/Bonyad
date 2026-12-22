@@ -23,6 +23,8 @@ import type {
   DataTableCursors,
   DataTableLayout,
   DataTableProps,
+  DataTableToolbarProps,
+  UseTableSearchOptions,
 } from '../table'
 import { tableSearchMiddlewares, useAppTable, useTableSearch } from '../table'
 
@@ -50,6 +52,10 @@ interface RenderListOptions<TRow extends RowData> {
   renderCard?: DataTableProps['renderCard']
   /** Reading direction passed to `RavandProvider`. @default 'rtl' */
   dir?: 'rtl' | 'ltr'
+  /** Runtime options passed to `useTableSearch` (e.g. dynamic filter options). */
+  searchOptions?: UseTableSearchOptions
+  /** Passed as `children` to `DataTableToolbar`. */
+  toolbar?: DataTableToolbarProps['children']
 }
 
 /** A real list page (router, query, `useAppTable` + `useTableSearch`) over a fake API. */
@@ -62,6 +68,8 @@ export function renderList<TRow extends RowData>({
   layout,
   renderCard,
   dir = 'rtl',
+  searchOptions,
+  toolbar,
 }: RenderListOptions<TRow>) {
   const root = createRootRoute({
     component: () => (
@@ -83,14 +91,14 @@ export function renderList<TRow extends RowData>({
         placeholderData: keepPreviousData,
       })
       const table = useAppTable({
-        ...useTableSearch(list, search),
+        ...useTableSearch(list, search, searchOptions),
         columns,
         data: query.data?.items ?? [],
         rowCount: query.data?.total,
       })
       return (
         <table.AppTable>
-          <table.DataTableToolbar />
+          <table.DataTableToolbar>{toolbar}</table.DataTableToolbar>
           {bulk && (
             <table.DataTableSelectionBar>{bulk}</table.DataTableSelectionBar>
           )}

@@ -20,13 +20,22 @@ import { useHeaderContext } from '../../tableContexts'
 
 /**
  * A column title with a sort menu (shadcn data-table recipe): ascending, descending, hide. On a
- * list made with `tableSearch`, the menu appears only for fields in its `sort` list; otherwise
- * for every sortable column.
+ * list made with `tableSearch`, `DataTable` renders this automatically for any plain string
+ * `header` whose column id is in `tableSearch`'s `sort` list (so the title is written once and
+ * reused in mobile cards, the card sort menu and the Columns menu). Use `<header.DataTableColumnHeader />`
+ * directly only for custom JSX headers, and pair it with `meta: { label }`.
  *
  * @example
+ * // Recommended for plain titles (DataTable wraps it automatically when 'total' is in `sort`):
  * col.accessor('total', {
- *   header: ({ header }) => <header.DataTableColumnHeader title="مبلغ" />,
+ *   header: 'مبلغ',
  *   cell: ({ cell }) => <cell.MoneyCell />,
+ * })
+ * // Custom JSX header:
+ * col.accessor('total', {
+ *   header: ({ header }) => <header.DataTableColumnHeader title={<span>مبلغ</span>} />,
+ *   cell: ({ cell }) => <cell.MoneyCell />,
+ *   meta: { label: 'مبلغ' },
  * })
  */
 export function DataTableColumnHeader({ title }: { title: ReactNode }) {

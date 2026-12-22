@@ -41,12 +41,11 @@ export function getProductColumns(locale: Locale) {
       },
     ),
     col.accessor('price', {
-      header: ({ header }) => <header.DataTableColumnHeader title={t.price} />,
+      header: t.price,
       cell: ({ cell }) => <cell.MoneyCell />,
-      meta: { label: t.price },
     }),
     col.accessor('stock', {
-      header: ({ header }) => <header.DataTableColumnHeader title={t.stock} />,
+      header: t.stock,
       cell: ({ row, cell }) => (
         <div className="flex min-w-20 items-center gap-2">
           <cell.NumberCell />
@@ -58,12 +57,10 @@ export function getProductColumns(locale: Locale) {
           />
         </div>
       ),
-      meta: { label: t.stock },
     }),
     col.accessor('rating', {
-      header: ({ header }) => <header.DataTableColumnHeader title={t.rating} />,
+      header: t.rating,
       cell: ({ cell }) => <cell.NumberCell />,
-      meta: { label: t.rating },
     }),
     col.accessor('featured', {
       header: t.featured,
@@ -82,11 +79,8 @@ export function getProductColumns(locale: Locale) {
       ),
     }),
     col.accessor('updatedAt', {
-      header: ({ header }) => (
-        <header.DataTableColumnHeader title={t.updatedAt} />
-      ),
+      header: t.updatedAt,
       cell: ({ cell }) => <cell.DateCell />,
-      meta: { label: t.updatedAt },
     }),
     col.display({
       id: 'actions',

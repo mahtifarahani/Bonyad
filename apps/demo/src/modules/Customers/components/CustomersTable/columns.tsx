@@ -74,25 +74,16 @@ export function getCustomerColumns(locale: Locale) {
       meta: { label: t.active },
     }),
     col.accessor('ordersCount', {
-      header: ({ header }) => (
-        <header.DataTableColumnHeader title={t.ordersCount} />
-      ),
+      header: t.ordersCount,
       cell: ({ cell }) => <cell.NumberCell />,
-      meta: { label: t.ordersCount },
     }),
     col.accessor('totalSpent', {
-      header: ({ header }) => (
-        <header.DataTableColumnHeader title={t.totalSpent} />
-      ),
+      header: t.totalSpent,
       cell: ({ cell }) => <cell.MoneyCell />,
-      meta: { label: t.totalSpent },
     }),
     col.accessor('joinedAt', {
-      header: ({ header }) => (
-        <header.DataTableColumnHeader title={t.joinedAt} />
-      ),
+      header: t.joinedAt,
       cell: ({ cell }) => <cell.DateCell />,
-      meta: { label: t.joinedAt },
     }),
     col.display({
       id: 'actions',

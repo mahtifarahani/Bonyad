@@ -66,6 +66,8 @@ export const ravandTableOptions = {
  * TanStack Table v9's `createTableHook` with Ravand's features, defaults and components:
  * `table.DataTable`, `table.DataTableToolbar`, `table.DataTablePagination`,
  * `table.DataTableSelectionBar`, `header.DataTableColumnHeader` and `cell.MoneyCell`, … .
+ * For cursor pagination (`pagination: 'cursor'` in `tableSearch`), do not pass cursors to
+ * `useAppTable` — pass `cursors={{ next, prev }}` to `<table.DataTablePagination />` instead.
  *
  * @example
  * const col = createAppColumnHelper<Order>()
@@ -75,6 +77,7 @@ export const ravandTableOptions = {
  *   data: orders.data?.items ?? [],
  *   rowCount: orders.data?.total,
  * })
+ * // Cursor list: <table.DataTablePagination cursors={{ next: data?.nextCursor, prev: data?.prevCursor }} />
  */
 export const {
   useAppTable,

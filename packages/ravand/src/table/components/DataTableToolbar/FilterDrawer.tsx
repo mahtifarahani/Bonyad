@@ -39,7 +39,7 @@ export interface FilterDrawerProps {
   activeCount: number
   bind: FilterBinding
   /** Custom controls, from `DataTableToolbar`'s `children`. */
-  children?: (bind: FilterBinding) => ReactNode
+  children?: (bind: FilterBinding, filters: ReactNode) => ReactNode
   /** Rows matching the filters, for «نمایش ۱۲ نتیجه»; `undefined` when unknown (cursor lists). */
   totalCount?: number
 }
@@ -58,6 +58,9 @@ export function FilterDrawer({
   totalCount,
 }: FilterDrawerProps) {
   const t = useRavandStrings()
+  const generated = filters.map((filter) => (
+    <DrawerFilter key={filter.key} filter={filter} {...bind(filter.key)} />
+  ))
   return (
     <Drawer swipeDirection="down" showSwipeHandle>
       <DrawerTrigger
@@ -84,15 +87,7 @@ export function FilterDrawer({
         </DrawerHeader>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
           <FieldGroup className="gap-5">
-            {children
-              ? children(bind)
-              : filters.map((filter) => (
-                  <DrawerFilter
-                    key={filter.key}
-                    filter={filter}
-                    {...bind(filter.key)}
-                  />
-                ))}
+            {children ? children(bind, generated) : generated}
           </FieldGroup>
         </div>
         <DrawerFooter className="flex-row gap-2 border-t pt-4">
@@ -127,7 +122,7 @@ function DrawerFilter({ filter, value, onValueChange }: DrawerFilterProps) {
   if (filter.kind === 'select' || filter.kind === 'boolean') {
     const options = filterOptions(filter, t)
     const entries = Object.entries(options)
-    if (entries.length <= MAX_TOGGLE_OPTIONS) {
+    if (entries.length > 0 && entries.length <= MAX_TOGGLE_OPTIONS) {
       const current =
         value === undefined || value === null ? [] : [String(value)]
       return (

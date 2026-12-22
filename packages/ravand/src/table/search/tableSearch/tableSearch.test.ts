@@ -237,6 +237,49 @@ describe('tableSearch', () => {
     ).not.toContain('q')
   })
 
+  it('describes static string options, string arrays and hidden filters', () => {
+    const dynamic = tableSearch({
+      filters: {
+        region: z
+          .string()
+          .optional()
+          .meta({
+            label: 'منطقه',
+            options: { tehran: 'تهران', shiraz: 'شیراز' },
+          }),
+        assignees: z.array(z.string()).optional().meta({ label: 'مسئول' }),
+        view: z.enum(['all', 'mine']).optional().meta({ hidden: true }),
+      },
+    })
+    expect(getTableSearchDef(dynamic).filters).toEqual([
+      {
+        key: 'region',
+        kind: 'select',
+        label: 'منطقه',
+        placeholder: undefined,
+        options: { tehran: 'تهران', shiraz: 'شیراز' },
+      },
+      {
+        key: 'assignees',
+        kind: 'multiSelect',
+        label: 'مسئول',
+        placeholder: undefined,
+      },
+      {
+        key: 'view',
+        kind: 'select',
+        label: 'view',
+        placeholder: undefined,
+        options: { all: 'all', mine: 'mine' },
+        hidden: true,
+      },
+    ])
+    expect(dynamic.parse({ assignees: [12, 34], view: 'mine' })).toMatchObject({
+      assignees: ['12', '34'],
+      view: 'mine',
+    })
+  })
+
   it('still refuses a schema tableSearch() did not make', () => {
     expect(() => getTableSearchDef(z.object({ q: z.string() }))).toThrow(
       /tableSearch/,

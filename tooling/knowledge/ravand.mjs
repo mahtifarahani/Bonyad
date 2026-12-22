@@ -489,6 +489,14 @@ export function recipePlaceholders(root) {
   return data.placeholders ?? {}
 }
 
+const DEMO_I18N_FILES = new Set([
+  'src/modules/Panel/i18n.ts',
+  'src/modules/Orders/messages.ts',
+])
+
+export const SINGLE_LANGUAGE_NOTE =
+  "One-language panel (fa-only or en-only): drop the demo's i18n/messages (`routeTitle`, `use*Messages`, `*_BY_LOCALE`, `getLocale`) and use plain strings instead (e.g. `staticData: { title: 'Orders' }` and one `STATUS_LABELS` constant)."
+
 function recipes(root) {
   const demoRoot = join(root, 'apps/demo')
   const demoSrc = join(demoRoot, 'src')
@@ -514,7 +522,15 @@ function recipes(root) {
   )
   return loaded.map((recipe) => {
     const dependencies = dependenciesBySlug.get(recipe.slug)
-    return dependencies?.length ? { ...recipe, dependencies } : recipe
+    const usesDemoI18n = dependencies?.some((dep) =>
+      DEMO_I18N_FILES.has(dep.path),
+    )
+    const points = usesDemoI18n
+      ? [...recipe.points, SINGLE_LANGUAGE_NOTE]
+      : recipe.points
+    return dependencies?.length
+      ? { ...recipe, points, dependencies }
+      : { ...recipe, points }
   })
 }
 

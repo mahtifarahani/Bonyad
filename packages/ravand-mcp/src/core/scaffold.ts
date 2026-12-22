@@ -261,9 +261,8 @@ const col = createAppColumnHelper<${c.Item}>()
 
 export const ${c.item}Columns = col.columns([
   col.accessor('name', {
-    header: ({ header }) => <header.DataTableColumnHeader title="${label(c, 'نام', 'Name')}" />,
+    header: '${label(c, 'نام', 'Name')}',
     cell: ({ cell }) => <cell.TextCell />,
-    meta: { label: '${label(c, 'نام', 'Name')}' },
   }),
   col.accessor('status', {
     header: '${label(c, 'وضعیت', 'Status')}',
@@ -272,9 +271,8 @@ export const ${c.item}Columns = col.columns([
     ),
   }),
   col.accessor('createdAt', {
-    header: ({ header }) => <header.DataTableColumnHeader title="${label(c, 'تاریخ ثبت', 'Date created')}" />,
+    header: '${label(c, 'تاریخ ثبت', 'Date created')}',
     cell: ({ cell }) => <cell.DateCell />,
-    meta: { label: '${label(c, 'تاریخ ثبت', 'Date created')}' },
   }),
 ])
 `

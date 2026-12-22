@@ -47,6 +47,7 @@ export {
   type TableSearchController,
   type TableSearchRoute,
   useTableSearch,
+  type UseTableSearchOptions,
 } from './search/useTableSearch/useTableSearch'
 export {
   createAppColumnHelper,

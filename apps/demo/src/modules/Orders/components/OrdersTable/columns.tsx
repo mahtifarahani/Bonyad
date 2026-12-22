@@ -18,9 +18,8 @@ export const getOrderColumns = (locale: Locale) => {
   return col.columns([
     selectColumn<Order>(),
     col.accessor('code', {
-      header: ({ header }) => <header.DataTableColumnHeader title={t.code} />,
+      header: t.code,
       cell: ({ cell }) => <cell.LtrCell />,
-      meta: { label: t.code },
     }),
     col.accessor(
       (order) =>
@@ -43,16 +42,12 @@ export const getOrderColumns = (locale: Locale) => {
       meta: { card: 'badge' },
     }),
     col.accessor('total', {
-      header: ({ header }) => <header.DataTableColumnHeader title={t.total} />,
+      header: t.total,
       cell: ({ cell }) => <cell.MoneyCell />,
-      meta: { label: t.total },
     }),
     col.accessor('createdAt', {
-      header: ({ header }) => (
-        <header.DataTableColumnHeader title={t.createdAt} />
-      ),
+      header: t.createdAt,
       cell: ({ cell }) => <cell.DateCell />,
-      meta: { label: t.createdAt },
     }),
     col.display({
       id: 'actions',

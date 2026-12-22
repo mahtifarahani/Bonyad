@@ -21,11 +21,12 @@ export type FilterBinding = (key: string) => {
 
 export interface DataTableToolbarProps {
   /**
-   * Replaces the generated filters. Gets `bind(key)`, which returns `{ value, onValueChange }`
-   * for any input; «clear filters» and the column menu stay. On mobile they move into the
-   * filter drawer.
+   * **Replaces** the generated filters. Receives `bind(key)` (`{ value, onValueChange }` for any
+   * input) and `filters` (the generated controls, so you can render `{filters}` next to your own
+   * custom control instead of losing them). «Clear filters» and the column menu stay. On mobile
+   * they move into the filter drawer.
    */
-  children?: (bind: FilterBinding) => ReactNode
+  children?: (bind: FilterBinding, filters: ReactNode) => ReactNode
   /** Extra content at the inline end, before the column menu (e.g. an export button). */
   actions?: ReactNode
   /** Show the column-visibility menu. @default true */
@@ -34,18 +35,25 @@ export interface DataTableToolbarProps {
 
 /**
  * The filter bar above a list (shadcn data-table recipe), built from the list's `tableSearch`
- * schema: a debounced search box for text, `Select` for enums and booleans, a faceted
- * multi-select for enum arrays, `NumberInput` for numbers and a Jalali `DateRangePicker` for
- * `dateRange()`. Active filters show below as removable chips with «پاک کردن فیلترها» ("Clear
- * filters"). On mobile the search box stays in the bar and the other filters move into a bottom
- * drawer. Every change updates the URL and goes back to the first page. `/` jumps to the search
- * box (the first `type="search"` input in the bar, yours too).
+ * schema: a debounced search box for text, `Select` for enums, booleans and string filters with
+ * options, a faceted multi-select for arrays, `NumberInput` for numbers and a Jalali
+ * `DateRangePicker` for `dateRange()`. Active filters show below as removable chips with «پاک کردن
+ * فیلترها» ("Clear filters"). On mobile the search box stays in the bar and the other filters move
+ * into a bottom drawer. Every change updates the URL and goes back to the first page. `/` jumps to
+ * the search box (the first `type="search"` input in the bar, yours too).
+ * Passing `children` **replaces** the generated filters; render the second argument (`filters`) to
+ * keep them next to a custom control.
  *
  * @example
  * <table.DataTableToolbar />
- * // custom controls:
+ * // keep generated filters and add one custom control:
  * <table.DataTableToolbar>
- *   {(bind) => <Switch aria-label="فقط فعال‌ها" checked={!!bind('active').value} … />}
+ *   {(bind, filters) => (
+ *     <>
+ *       {filters}
+ *       <Switch aria-label="فقط فعال‌ها" checked={!!bind('active').value} … />
+ *     </>
+ *   )}
  * </table.DataTableToolbar>
  */
 export function DataTableToolbar({
@@ -75,7 +83,7 @@ export function DataTableToolbar({
     value: search?.search[key],
     onValueChange: (value) => search?.setFilter(key, value),
   })
-  const filters = search?.filters ?? []
+  const filters = (search?.filters ?? []).filter((filter) => !filter.hidden)
   const end = (
     <>
       {actions}
@@ -121,7 +129,7 @@ export function DataTableToolbar({
               {children}
             </FilterDrawer>
           ) : (
-            !search && children?.(bind)
+            !search && children?.(bind, null)
           )}
           <div className={cn('flex items-center gap-2', !primary && 'ms-auto')}>
             {end}
@@ -132,6 +140,10 @@ export function DataTableToolbar({
     )
   }
 
+  const generated = filters.map((filter) => (
+    <FilterControl key={filter.key} filter={filter} {...bind(filter.key)} />
+  ))
+
   return (
     <div
       ref={ref}
@@ -139,15 +151,7 @@ export function DataTableToolbar({
       className="flex flex-col gap-2.5"
     >
       <div className="flex flex-wrap items-center gap-2">
-        {children
-          ? children(bind)
-          : filters.map((filter) => (
-              <FilterControl
-                key={filter.key}
-                filter={filter}
-                {...bind(filter.key)}
-              />
-            ))}
+        {children ? children(bind, generated) : generated}
         <div className="ms-auto flex items-center gap-2">{end}</div>
       </div>
       {search && <FilterChips search={search} custom={!!children} />}

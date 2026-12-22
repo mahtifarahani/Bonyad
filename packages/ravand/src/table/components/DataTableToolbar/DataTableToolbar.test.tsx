@@ -315,4 +315,124 @@ describe('DataTableToolbar', () => {
       ).disabled,
     ).toBe(true)
   })
+
+  it('renders server-loaded options for string and string-array filters, keeps URL values while loading, and shows labels in chips and mobile drawer', async () => {
+    const serverSchema = tableSearch({
+      filters: {
+        assignee: z.string().optional().meta({ label: 'مسئول' }),
+        warehouses: z.array(z.string()).optional().meta({ label: 'انبار' }),
+        region: z
+          .string()
+          .optional()
+          .meta({ label: 'منطقه', options: { north: 'شمال', south: 'جنوب' } }),
+      },
+      sort: ['total'],
+      defaultSort: '-total',
+    })
+    const warehouseParam = encodeURIComponent(JSON.stringify(['w1']))
+
+    // While server options are still loading (`undefined`), URL values stay intact and render as raw ids.
+    const loading = renderList({
+      search: serverSchema,
+      columns,
+      fetch: fetchRows,
+      url: `/list?assignee=d1&warehouses=${warehouseParam}`,
+      searchOptions: {
+        options: { assignee: undefined, warehouses: undefined },
+      },
+    })
+    expect(
+      (await screen.findByRole('combobox', { name: 'مسئول' })).textContent,
+    ).toContain('مسئول: d1')
+    expect(
+      screen.getByRole('button', { name: 'حذف فیلتر مسئول: d1' }),
+    ).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: 'حذف فیلتر انبار: w1' }),
+    ).toBeTruthy()
+    expect(screen.getByRole('combobox', { name: 'منطقه' })).toBeTruthy()
+    expect(loading.search()).toEqual({ assignee: 'd1', warehouses: ['w1'] })
+    loading.unmount()
+
+    // Once options arrive, desktop select, chips and mobile drawer all show labels.
+    const assigneeLabels = { d1: 'دکتر سارا', d2: 'دکتر رضا' }
+    const warehouseLabels = { w1: 'انبار مرکزی', w2: 'انبار غرب' }
+    window.innerWidth = 375
+    renderList({
+      search: serverSchema,
+      columns,
+      fetch: fetchRows,
+      url: `/list?assignee=d1&warehouses=${warehouseParam}`,
+      searchOptions: {
+        options: { assignee: assigneeLabels, warehouses: warehouseLabels },
+      },
+    })
+    expect(
+      await screen.findByRole('button', { name: 'حذف فیلتر مسئول: دکتر سارا' }),
+    ).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: 'حذف فیلتر انبار: انبار مرکزی' }),
+    ).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'فیلترها، ۲ فعال' }))
+    const drawer = await screen.findByRole('dialog', { name: 'فیلترها' })
+    expect(
+      within(drawer).getByRole('button', { name: 'دکتر سارا' }),
+    ).toBeTruthy()
+    expect(
+      within(drawer).getByRole('checkbox', { name: 'انبار مرکزی' }),
+    ).toBeTruthy()
+  })
+
+  it('keeps hidden filters in the URL without drawing them or clearing them on clear filters', async () => {
+    const tabbedSchema = tableSearch({
+      filters: {
+        view: z.enum(['all', 'mine']).optional().meta({ hidden: true }),
+        status: z
+          .enum(['pending', 'paid'])
+          .optional()
+          .meta({ label: 'وضعیت', options: STATUS_LABELS }),
+      },
+      sort: ['total'],
+      defaultSort: '-total',
+    })
+    const { search } = renderList({
+      search: tabbedSchema,
+      columns,
+      fetch: fetchRows,
+      url: '/list?view=mine&status=paid',
+    })
+    expect(await screen.findByRole('combobox', { name: 'وضعیت' })).toBeTruthy()
+    expect(screen.queryByRole('combobox', { name: 'view' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /view/ })).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'پاک کردن فیلترها' }))
+    await waitFor(() => expect(search()).toEqual({ view: 'mine' }))
+    // With only the hidden key set, the active-filters bar is hidden.
+    expect(
+      screen.queryByRole('button', { name: 'پاک کردن فیلترها' }),
+    ).toBeNull()
+  })
+
+  it('passes generated filters as the second argument to children so custom controls can sit beside them', async () => {
+    const { search } = renderList({
+      search: listSearch,
+      columns,
+      fetch: fetchRows,
+      toolbar: (bind, filters) => (
+        <>
+          {filters}
+          <button
+            type="button"
+            onClick={() => bind('status').onValueChange('paid')}
+          >
+            فقط پرداخت‌شده
+          </button>
+        </>
+      ),
+    })
+    expect(await screen.findByRole('searchbox', { name: 'جستجو' })).toBeTruthy()
+    expect(screen.getByRole('combobox', { name: 'وضعیت' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'فقط پرداخت‌شده' }))
+    await waitFor(() => expect(search()).toEqual({ status: 'paid' }))
+  })
 })

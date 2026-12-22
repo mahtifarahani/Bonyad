@@ -29,6 +29,7 @@ export type RuleId =
   | 'mutation-toast'
   | 'escape-reason'
   | 'keyboard-listener'
+  | 'column-label'
 
 export const RULES: Record<RuleId, string> = {
   'package-subpath':
@@ -57,6 +58,8 @@ export const RULES: Record<RuleId, string> = {
   'escape-reason': '`// ravand-escape:` needs a reason.',
   'keyboard-listener':
     'Keyboard shortcuts use useHotkey from @tanstack/react-hotkeys, not keydown / keyup listeners.',
+  'column-label':
+    'Use a plain string header (DataTable renders DataTableColumnHeader automatically for fields in tableSearch.sort), or set meta: { label } when rendering DataTableColumnHeader in a header function.',
 }
 
 export interface Problem {
@@ -451,6 +454,60 @@ export function check(srcDir: string, only?: string[]): CheckResult {
           "Replace the listener with useHotkey('Mod+K', action, { meta: { name } }) from @tanstack/react-hotkeys (reuse ravandHotkeys from @bonyad/ravand/app); meta.name lists it in ? and CommandPalette.",
           'keyboard-shortcuts',
         )
+      }
+    }
+
+    // column-label: DataTableColumnHeader in a header function without meta.label hides the title in cards and menus.
+    if (file.endsWith('.tsx') && stripped.includes('DataTableColumnHeader')) {
+      for (const match of stripped.matchAll(/\bheader\s*:\s*\([^)]*\)\s*=>/g)) {
+        // Find the enclosing column options `{ ... }` literal.
+        let open = -1
+        let depth = 0
+        for (let i = match.index - 1; i >= 0; i--) {
+          const ch = stripped[i]
+          if (ch === '}') depth++
+          else if (ch === '{') {
+            if (depth === 0) {
+              open = i
+              break
+            }
+            depth--
+          }
+        }
+        if (open === -1) continue
+        let close = -1
+        depth = 0
+        for (let i = open; i < stripped.length; i++) {
+          const ch = stripped[i]
+          if (ch === '{') depth++
+          else if (ch === '}') {
+            depth--
+            if (depth === 0) {
+              close = i
+              break
+            }
+          }
+        }
+        if (close === -1) continue
+        const body = stripped.slice(open, close + 1)
+        const afterHeader = stripped.slice(match.index, close + 1)
+        // Only check if this `header:` property itself renders DataTableColumnHeader.
+        const nextProp = /\n\s*(?:cell|meta|enable\w+|size|id)\s*:/.exec(
+          afterHeader,
+        )
+        const headerExpr = nextProp
+          ? afterHeader.slice(0, nextProp.index)
+          : afterHeader
+        if (!headerExpr.includes('DataTableColumnHeader')) continue
+        if (!/\bmeta\s*:\s*\{[\s\S]*?\blabel\s*:/.test(body)) {
+          report(
+            'column-label',
+            lineOf(stripped, match.index),
+            'header renders DataTableColumnHeader without meta.label: cards, card sort and Columns menu will show the raw column id',
+            "Use a plain string header (e.g. header: 'Title') — DataTable renders DataTableColumnHeader automatically for fields in tableSearch.sort — or add meta: { label: 'Title' }.",
+            'offset-list',
+          )
+        }
       }
     }
 

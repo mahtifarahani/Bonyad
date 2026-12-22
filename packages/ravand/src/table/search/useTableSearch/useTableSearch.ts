@@ -9,9 +9,25 @@ import type {
 import type * as z from 'zod'
 
 import {
+  type FilterDef,
   getTableSearchDef,
   type TableSearchDef,
 } from '../tableSearch/tableSearch'
+
+/**
+ * Extra runtime options for `useTableSearch`.
+ *
+ * @example
+ * useTableSearch(route, ordersSearch, { options: { assignee: assigneeLabels } })
+ */
+export interface UseTableSearchOptions {
+  /**
+   * Filter options loaded at render time (e.g. from `useQuery`), keyed by filter key:
+   * `value → label`. Turns a `z.string()` filter into a select and populates `z.array(z.string())`
+   * multi-selects. Pass `undefined` while loading so URL values stay intact until options arrive.
+   */
+  options?: Record<string, Record<string, string> | undefined>
+}
 
 /** The part of a route (or `getRouteApi(…)`) `useTableSearch` uses. */
 export interface TableSearchRoute {
@@ -68,25 +84,50 @@ const sortingFrom = (sort: unknown): SortingState =>
     ? [{ id: sort.replace(/^-/, ''), desc: sort.startsWith('-') }]
     : []
 
+function applyDynamicOptions(
+  filters: FilterDef[],
+  dynamicOptions:
+    | Record<string, Record<string, string> | undefined>
+    | undefined,
+): FilterDef[] {
+  if (!dynamicOptions) return filters
+  return filters.map((filter) => {
+    if (!(filter.key in dynamicOptions)) return filter
+    const options = dynamicOptions[filter.key]
+    if (filter.kind === 'text')
+      return { ...filter, kind: 'select', options: options ?? {} }
+    if (filter.kind === 'select' || filter.kind === 'multiSelect')
+      return { ...filter, options: options ?? filter.options ?? {} }
+    return filter
+  })
+}
+
 /**
  * Wires a list's URL (made by `tableSearch`) to TanStack Table: controlled `pagination` and
  * `sorting` read from the URL, and change handlers that navigate. A filter or sort change goes
  * back to the first page, and list edits replace the history entry instead of adding one. Spread
  * the result into `useAppTable`; the filter bar and pagination read it from `meta.ravand`.
+ * Pass `{ options }` for select / multi-select filters whose choices load from the server.
  *
  * @example
  * const route = getRouteApi('/(app)/orders/')
  * const search = route.useSearch()
  * const orders = useQuery({ ...ordersQuery(search), placeholderData: keepPreviousData })
  * const table = useAppTable({
- *   ...useTableSearch(route, ordersSearch),
+ *   ...useTableSearch(route, ordersSearch, { options: { assignee: assigneeLabels } }),
  *   columns: orderColumns,
  *   data: orders.data?.items ?? [],
  *   rowCount: orders.data?.total,
  * })
  */
-export function useTableSearch(route: TableSearchRoute, schema: z.ZodType) {
+export function useTableSearch(
+  route: TableSearchRoute,
+  schema: z.ZodType,
+  options?: UseTableSearchOptions,
+) {
   const def = getTableSearchDef(schema)
+  const filters = applyDynamicOptions(def.filters, options?.options)
+  const visibleFilters = filters.filter((filter) => !filter.hidden)
   const search = route.useSearch() as Record<string, unknown>
   const navigate = route.useNavigate() as Navigate
 
@@ -112,15 +153,16 @@ export function useTableSearch(route: TableSearchRoute, schema: z.ZodType) {
 
   const controller: TableSearchController = {
     ...def,
+    filters,
     search,
     setFilter: (key, value) =>
       update({ [key]: isEmpty(value) ? undefined : value }, true),
     clearFilters: () =>
       update(
-        Object.fromEntries(def.filters.map(({ key }) => [key, undefined])),
+        Object.fromEntries(visibleFilters.map(({ key }) => [key, undefined])),
         true,
       ),
-    hasFilters: def.filters.some(({ key }) => !isEmpty(search[key])),
+    hasFilters: visibleFilters.some(({ key }) => !isEmpty(search[key])),
     setCursor: (cursor) => update({ cursor: cursor || undefined }, false),
     setPageSize: (size) => update({ pageSize: size }, true),
   }
