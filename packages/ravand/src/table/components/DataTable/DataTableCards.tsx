@@ -329,52 +329,61 @@ export function DataTableCards({
                 >
                   {hasCardHeader && (
                     <div
+                      data-slot="data-table-card-header"
                       className={cn(
-                        'flex items-start gap-3 p-4',
+                        'flex flex-wrap items-start gap-x-3 gap-y-2 p-4',
                         slots.fields.length > 0 && 'pb-3',
                       )}
                     >
-                      {slots.select && (
-                        <div className="shrink-0 pt-0.5">
-                          <AppCell cell={slots.select}>
-                            {(c) => <c.FlexRender />}
-                          </AppCell>
-                        </div>
-                      )}
-
-                      {(slots.title || slots.subtitle) && (
-                        <div className="min-w-0 flex-1">
-                          {slots.title && (
-                            <div className="line-clamp-2 text-[15px] leading-snug font-semibold break-words">
-                              <AppCell cell={slots.title}>
+                      {(slots.select || slots.title || slots.subtitle) && (
+                        <div className="flex min-w-[min(10rem,100%)] flex-1 items-start gap-3">
+                          {slots.select && (
+                            <div className="shrink-0 pt-0.5">
+                              <AppCell cell={slots.select}>
                                 {(c) => <c.FlexRender />}
                               </AppCell>
                             </div>
                           )}
-                          {slots.subtitle && (
-                            <div className="mt-0.5 truncate text-[13px] text-muted-foreground">
-                              <AppCell cell={slots.subtitle}>
-                                {(c) => <c.FlexRender />}
-                              </AppCell>
+
+                          {(slots.title || slots.subtitle) && (
+                            <div className="min-w-0 flex-1">
+                              {slots.title && (
+                                <div className="line-clamp-2 text-[15px] leading-snug font-semibold break-words">
+                                  <AppCell cell={slots.title}>
+                                    {(c) => <c.FlexRender />}
+                                  </AppCell>
+                                </div>
+                              )}
+                              {slots.subtitle && (
+                                <div className="mt-0.5 truncate text-[13px] text-muted-foreground">
+                                  <AppCell cell={slots.subtitle}>
+                                    {(c) => <c.FlexRender />}
+                                  </AppCell>
+                                </div>
+                              )}
                             </div>
                           )}
                         </div>
                       )}
 
-                      {(slots.badges.length > 0 || slots.actions) && (
+                      {slots.badges.length > 0 && (
                         <div className="ms-auto flex shrink-0 items-center gap-1.5">
                           {slots.badges.map((cell) => (
                             <AppCell key={cell.id} cell={cell}>
                               {(c) => <c.FlexRender />}
                             </AppCell>
                           ))}
-                          {slots.actions && (
-                            <div className="-my-1 -me-1.5">
-                              <AppCell cell={slots.actions}>
-                                {(c) => <c.FlexRender />}
-                              </AppCell>
-                            </div>
-                          )}
+                        </div>
+                      )}
+
+                      {slots.actions && (
+                        <div
+                          data-slot="data-table-card-actions"
+                          className="-my-1 -me-1.5 ms-auto flex max-w-full flex-wrap items-center justify-end gap-1"
+                        >
+                          <AppCell cell={slots.actions}>
+                            {(c) => <c.FlexRender />}
+                          </AppCell>
                         </div>
                       )}
                     </div>

@@ -388,4 +388,51 @@ describe('DataTable string sortable headers', () => {
     ).toBeTruthy()
     expect(screen.queryByRole('menuitemcheckbox', { name: 'total' })).toBeNull()
   })
+
+  it('gives card titles room to wrap wide labelled actions onto their own row in LTR and RTL', async () => {
+    const labelledColumns = col.columns([
+      col.accessor('code', {
+        header: 'Code',
+        cell: ({ cell }) => <cell.LtrCell />,
+        meta: { card: 'title' },
+      }),
+      col.accessor('status', {
+        header: 'Status',
+        cell: ({ cell }) => <cell.TextCell />,
+        meta: { card: 'badge' },
+      }),
+      col.display({
+        id: 'actions',
+        header: () => <span className="sr-only">Actions</span>,
+        enableHiding: false,
+        cell: () => (
+          <>
+            <button type="button">Inspect</button>
+            <button type="button">Refund</button>
+          </>
+        ),
+      }),
+    ])
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const view = renderList<Row>({
+        search: listSearch,
+        columns: labelledColumns,
+        fetch: () => ({ items: rows.slice(0, 1), total: 1 }),
+        layout: 'cards',
+        dir,
+      })
+      await screen.findByText('ORD-1000')
+      const header = document.querySelector(
+        '[data-slot="data-table-card-header"]',
+      )
+      const actions = document.querySelector(
+        '[data-slot="data-table-card-actions"]',
+      )
+      expect(header?.className).toContain('flex-wrap')
+      expect(actions?.className).toContain('ms-auto')
+      expect(screen.getByRole('button', { name: 'Inspect' })).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'Refund' })).toBeTruthy()
+      view.unmount()
+    }
+  })
 })
