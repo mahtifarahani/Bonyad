@@ -1,0 +1,36 @@
+Why: consumer apps under pnpm do not have the transitive `input-otp` package installed
+directly, so importing `REGEXP_ONLY_DIGITS`, `REGEXP_ONLY_CHARS` or
+`REGEXP_ONLY_DIGITS_AND_CHARS` from `input-otp` fails to resolve. Re-export them from
+`@bonyad/ui/input-otp`.
+Remove when shadcn's InputOTP re-exports the pattern constants.
+
+--- a/packages/ui/src/components/ui/input-otp.tsx
++++ b/packages/ui/src/components/ui/input-otp.tsx
+@@ -1,6 +1,12 @@
+ import * as React from "react"
+ import { cn } from "tailwind-variants"
+-import { OTPInput, OTPInputContext } from "input-otp"
++import {
++  OTPInput,
++  OTPInputContext,
++  REGEXP_ONLY_CHARS,
++  REGEXP_ONLY_DIGITS,
++  REGEXP_ONLY_DIGITS_AND_CHARS,
++} from "input-otp"
+ import { IconMinus } from "@tabler/icons-react"
+ 
+ function InputOTP({
+@@ -81,4 +87,12 @@ function InputOTPSeparator({ ...props }: React.ComponentProps<"div">) {
+   )
+ }
+ 
+-export { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator }
++export {
++  InputOTP,
++  InputOTPGroup,
++  InputOTPSlot,
++  InputOTPSeparator,
++  REGEXP_ONLY_DIGITS,
++  REGEXP_ONLY_CHARS,
++  REGEXP_ONLY_DIGITS_AND_CHARS,
++}

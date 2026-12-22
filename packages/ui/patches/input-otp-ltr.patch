@@ -1,0 +1,29 @@
+Why: in RTL pages, InputOTP slots ran right-to-left so a code like 123456 read 654321,
+and ArrowLeft/ArrowRight moved opposite to the visual order. Force LTR layout on the
+container (`[direction:ltr]`) and the underlying `<input>` (`dir="ltr"`) so slots,
+groups, separators, logical borders/radii and arrow keys all work left-to-right, while
+`w-fit` and `rtl:justify-end` keep the group aligned to the page's text side (also inside
+full-width `Field` stacks).
+Remove when shadcn's InputOTP sets LTR direction for RTL pages.
+
+--- a/packages/ui/src/components/ui/input-otp.tsx
++++ b/packages/ui/src/components/ui/input-otp.tsx
+@@ -12,15 +12,17 @@ import { IconMinus } from "@tabler/icons-react"
+ function InputOTP({
+   className,
+   containerClassName,
++  dir = "ltr",
+   ...props
+ }: React.ComponentProps<typeof OTPInput> & {
+   containerClassName?: string
+ }) {
+   return (
+     <OTPInput
+       data-slot="input-otp"
++      dir={dir}
+       containerClassName={cn(
+-        "cn-input-otp flex items-center has-disabled:opacity-50",
++        "cn-input-otp flex w-fit items-center [direction:ltr] has-disabled:opacity-50 rtl:justify-end",
+         containerClassName
+       )}
+       spellCheck={false}

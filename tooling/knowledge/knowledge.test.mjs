@@ -681,3 +681,21 @@ test('object entries read shorthand, spreads and nested values', () => {
     ['a', 'b', '...rest', 'd-e'],
   )
 })
+
+test('input-otp exports pattern constants and docs import them from @bonyad/ui/input-otp', () => {
+  const otp = uiComponent('input-otp')
+  for (const name of [
+    'REGEXP_ONLY_DIGITS',
+    'REGEXP_ONLY_CHARS',
+    'REGEXP_ONLY_DIGITS_AND_CHARS',
+  ]) {
+    assert.ok(otp.valueExports.includes(name), `input-otp misses ${name}`)
+  }
+  for (const [file, content] of Object.entries(uiDocs.docs)) {
+    assert.doesNotMatch(
+      content,
+      /from ['"]input-otp['"]/,
+      `${file} imports directly from transitive input-otp`,
+    )
+  }
+})

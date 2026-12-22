@@ -1,0 +1,18 @@
+Why: two Persian initials (e.g. `س ر`) or wide Latin initials (`AO`) at `text-xs` (12px)
+spill outside a 24x24px `Avatar size="sm"` because `AvatarFallback` has no overflow
+clipping and uses too large a font size. Clip on `AvatarFallback` (not on `Avatar` root,
+so `AvatarBadge` stays visible), keep initials on a single line, and use `text-[10px]`
+for `size="sm"`.
+Remove when shadcn's AvatarFallback fits two initials inside `size="sm"`.
+
+--- a/packages/ui/src/components/ui/avatar.tsx
++++ b/packages/ui/src/components/ui/avatar.tsx
+@@ -43,7 +43,7 @@ function AvatarFallback({
+     <AvatarPrimitive.Fallback
+       data-slot="avatar-fallback"
+       className={cn(
+-        "flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs",
++        "flex size-full items-center justify-center overflow-hidden rounded-full bg-muted text-sm leading-none whitespace-nowrap text-muted-foreground group-data-[size=sm]/avatar:text-[10px]",
+         className
+       )}
+       {...props}
