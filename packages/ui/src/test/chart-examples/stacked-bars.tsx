@@ -1,5 +1,5 @@
 // Stacked bars (one row per bar segment) with a Persian tooltip and a typed axis `format`.
-// Side by side instead: `layout: group()` from '@tanstack/charts' in `barY`.
+// Side by side: `layout: group()` from '@tanstack/charts' in `barY`. One series: no `color`.
 import { useMemo } from 'react'
 import { barY, defineChart } from '@tanstack/charts'
 import { scaleBand } from '@tanstack/charts/scales/band'

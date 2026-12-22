@@ -289,7 +289,7 @@ export const orderColumns = col.columns([
     ),
   }),
   col.accessor('total', {
-    header: ({ header }) => <header.DataTableColumnHeader title="مبلغ" />,
+    header: 'مبلغ', // sortable when `total` is in the schema's `sort`
     cell: ({ cell }) => <cell.MoneyCell />,
   }),
   col.display({

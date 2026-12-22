@@ -35,7 +35,7 @@ export type DataTableCardRole =
  *
  * @example
  * col.accessor('total', {
- *   header: ({ header }) => <header.DataTableColumnHeader title="مبلغ" />,
+ *   header: ({ header }) => <header.DataTableColumnHeader title={<Rial />} />, // not plain text: needs `label`
  *   cell: ({ cell }) => <cell.MoneyCell />,
  *   meta: { label: 'مبلغ', card: 'field' },
  * })

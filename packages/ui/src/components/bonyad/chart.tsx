@@ -87,10 +87,8 @@ type ChartContainerProps = React.ComponentProps<'div'> & {
 }
 
 /**
- * Themed wrapper for TanStack Charts (`@tanstack/charts`). Scopes Bonyad's
- * `--chart-1..5` palette and popover tooltip tokens onto `--ts-chart-*`, and
- * optionally emits `--color-<key>` variables from `config` for composed charts
- * and `ChartLegend`.
+ * Wraps a composed chart: Bonyad's palette and tooltip tokens, and `--color-<key>`
+ * variables from `config` for the marks and `ChartLegend`.
  *
  * @example
  * <ChartContainer config={chartConfig}>
@@ -246,85 +244,11 @@ type ChartProps<
  * The marks are `barY`, `lineY`, `areaY`… from `@tanstack/charts` (there is no
  * `line` or `bar`). `color: '<field>'` splits the data into series and colours
  * them; `fill` / `stroke` take a CSS colour, never a field name. The examples
- * below: bars, lines with a legend, stacked bars with a tooltip, axis `format`.
- *
- * @example
- * import { useMemo } from 'react'
- * import { barY, defineChart } from '@tanstack/charts'
- * import { scaleBand } from '@tanstack/charts/scales/band'
- * import { scaleLinear } from '@tanstack/charts/scales/linear'
- * import { tooltip } from '@tanstack/charts/tooltip'
- * import { Chart } from '@bonyad/ui/chart'
- *
- * const data = [
- *   { month: 'فروردین', sales: 186 },
- *   { month: 'اردیبهشت', sales: 305 },
- *   { month: 'خرداد', sales: 237 },
- * ]
- *
- * export function SalesChart() {
- *   const definition = useMemo(
- *     () =>
- *       defineChart({
- *         marks: [barY(data, { x: 'month', y: 'sales', radius: 4 })],
- *         scales: {
- *           x: { scale: () => scaleBand<string>().padding(0.25) },
- *           y: { scale: scaleLinear, nice: true, grid: true },
- *         },
- *         tooltip,
- *       }),
- *     [],
- *   )
- *   return <Chart definition={definition} ariaLabel="فروش ماهانه" height={240} />
- * }
- *
- * @example
- * // Lines, one per series: `lineY` with `color: '<field>'`, coloured from the config
- * import { useMemo } from 'react'
- * import { defineChart, lineY } from '@tanstack/charts'
- * import { scaleLinear } from '@tanstack/charts/scales/linear'
- * import { scalePoint } from '@tanstack/charts/scales/point'
- * import {
- *   Chart,
- *   type ChartConfig,
- *   ChartContainer,
- *   ChartLegend,
- * } from '@bonyad/ui/chart'
- *
- * type Visit = { month: string; channel: 'web' | 'app'; visits: number }
- *
- * const config = {
- *   web: { label: 'وب', color: 'var(--chart-1)' },
- *   app: { label: 'اپ', color: 'var(--chart-2)' },
- * } satisfies ChartConfig
- *
- * export function VisitsChart({ rows }: { rows: Visit[] }) {
- *   const definition = useMemo(
- *     () =>
- *       defineChart({
- *         marks: [lineY(rows, { x: 'month', y: 'visits', color: 'channel' })],
- *         scales: {
- *           x: { scale: () => scalePoint<string>().padding(0.2) },
- *           y: { scale: scaleLinear, nice: true, grid: true },
- *         },
- *         color: {
- *           domain: ['web', 'app'],
- *           range: ['var(--color-web)', 'var(--color-app)'],
- *         },
- *       }),
- *     [rows],
- *   )
- *   return (
- *     <ChartContainer config={config}>
- *       <Chart definition={definition} ariaLabel="بازدید ماهانه" height={240} />
- *       <ChartLegend />
- *     </ChartContainer>
- *   )
- * }
+ * below: stacked bars with a tooltip and an axis `format`, lines with a legend.
  *
  * @example
  * // Stacked bars (one row per bar segment) with a Persian tooltip and a typed axis `format`.
- * // Side by side instead: `layout: group()` from '@tanstack/charts' in `barY`.
+ * // Side by side: `layout: group()` from '@tanstack/charts' in `barY`. One series: no `color`.
  * import { useMemo } from 'react'
  * import { barY, defineChart } from '@tanstack/charts'
  * import { scaleBand } from '@tanstack/charts/scales/band'
@@ -384,6 +308,50 @@ type ChartProps<
  *         )
  *       }}
  *     />
+ *   )
+ * }
+ *
+ * @example
+ * // Lines, one per series: `lineY` with `color: '<field>'`, coloured from the config
+ * import { useMemo } from 'react'
+ * import { defineChart, lineY } from '@tanstack/charts'
+ * import { scaleLinear } from '@tanstack/charts/scales/linear'
+ * import { scalePoint } from '@tanstack/charts/scales/point'
+ * import {
+ *   Chart,
+ *   type ChartConfig,
+ *   ChartContainer,
+ *   ChartLegend,
+ * } from '@bonyad/ui/chart'
+ *
+ * type Visit = { month: string; channel: 'web' | 'app'; visits: number }
+ *
+ * const config = {
+ *   web: { label: 'وب', color: 'var(--chart-1)' },
+ *   app: { label: 'اپ', color: 'var(--chart-2)' },
+ * } satisfies ChartConfig
+ *
+ * export function VisitsChart({ rows }: { rows: Visit[] }) {
+ *   const definition = useMemo(
+ *     () =>
+ *       defineChart({
+ *         marks: [lineY(rows, { x: 'month', y: 'visits', color: 'channel' })],
+ *         scales: {
+ *           x: { scale: () => scalePoint<string>().padding(0.2) },
+ *           y: { scale: scaleLinear, nice: true, grid: true },
+ *         },
+ *         color: {
+ *           domain: ['web', 'app'],
+ *           range: ['var(--color-web)', 'var(--color-app)'],
+ *         },
+ *       }),
+ *     [rows],
+ *   )
+ *   return (
+ *     <ChartContainer config={config}>
+ *       <Chart definition={definition} ariaLabel="بازدید ماهانه" height={240} />
+ *       <ChartLegend />
+ *     </ChartContainer>
  *   )
  * }
  */
@@ -515,9 +483,7 @@ type ChartTooltipContentProps = React.ComponentProps<'div'> & {
 }
 
 /**
- * Structured tooltip body for `Chart`'s `renderTooltipBody` prop. Use it when
- * you want custom React markup (e.g. Persian formatting via `formatNumber`)
- * inside TanStack Charts' native tooltip shell.
+ * Tooltip body for `Chart`'s `renderTooltipBody`: your own labels and Persian formatting.
  */
 function ChartTooltipContent({
   title,

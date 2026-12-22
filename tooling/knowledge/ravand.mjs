@@ -31,7 +31,7 @@ export const RAVAND_RULES = [
   'Import from module subpaths only: `@bonyad/ravand/{app,router,table,form,layouts,dialog}`. Components come from `@bonyad/ui/<name>`.',
   'Route files are thin: `createFileRoute` with staticData, validateSearch, loader and `component: <Feature><Role>Page`. Logic lives in `src/modules/<Feature>/`.',
   'A module has `schemas.ts` (zod search/form schemas), `api.ts` (query options + mutations; the only file that calls the HTTP client), `constants.ts`, `<Role>Page.tsx` exporting `<Feature><Role>Page` (e.g. `ListPage.tsx` → `OrdersListPage`) and `components/<Name>/<Name>.tsx`.',
-  'Cross-module imports go through the `@/` alias (`@/modules/Panel/...`), never `../../`.',
+  'Cross-module imports go through the `@/` alias (`@/modules/Panel/...`), never `../../`; inside a module use relative paths.',
   'List state is the URL: declare it with `tableSearch(...)`, use it in `validateSearch` with `search: { middlewares: tableSearchMiddlewares(schema) }`, read it with `useTableSearch(route, schema)` (`getRouteApi(...)` + the same schema), spread it into `useAppTable`.',
   'Forms use `useAppForm` and `form.AppField` with `field.<Input>`; never wire `@bonyad/ui` inputs to TanStack Form by hand.',
   'Dialogs are opened from code: `createModal(Component)` + `showModal(Modal, props)`, `showConfirm({...})` or `ConfirmButton`; FormDialog for a form in a dialog.',
