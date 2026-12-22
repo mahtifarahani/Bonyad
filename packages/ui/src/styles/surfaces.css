@@ -72,20 +72,17 @@
   /* Subtle keycap elevation and optical centering (keycaps are Latin/symbol). */
   :where([data-slot='kbd']) {
     font-family: var(--ui-font-en);
+    --text-xs: 0.75rem;
+    --text-xs--line-height: 1;
     line-height: 1;
     --tw-shadow: 0 1px 0 0 var(--border), inset 0 1px 0 0 oklch(1 0 0 / 60%);
     box-shadow: var(--tw-shadow);
   }
 
-  /* YekanBakh's deep descender box sits text slightly high inside compact pills. */
-  :lang(fa) :where([data-slot='badge']) {
-    line-height: 1;
-    padding-top: 0.25rem;
-    padding-bottom: 0.125rem;
-  }
-
-  :lang(fa) :where([data-slot='bottom-navigation-label']) {
-    padding-top: 0.0625rem;
+  /* SVG text is laid out left to right, which puts a Persian unit on the wrong side of its
+     number ('۸۰ م'). Take each label's direction from its own letters instead. */
+  :where([data-slot='chart'] svg text) {
+    unicode-bidi: plaintext;
   }
 
   .dark :where([data-slot='kbd']) {

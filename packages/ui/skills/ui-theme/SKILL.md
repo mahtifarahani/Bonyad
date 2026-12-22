@@ -69,6 +69,13 @@ your font, then set the stack. Never override `--font-sans` or `--ui-font-sans`.
 }
 ```
 
+## Text size
+
+The scale follows `lang`: Persian gets a 13px `text-xs`, taller lines and no letter-spacing, English
+keeps Tailwind's. Write plain `text-sm`, `leading-snug`, `tracking-tight` for both languages. To
+change a size, set the token on `:root` (`--text-sm`, `--text-sm--line-height`). Use `tabular-nums`
+in number columns only, not on headline numbers.
+
 ## Use tokens, not colours
 
 | Want             | Class                                       |

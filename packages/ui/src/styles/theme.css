@@ -1,6 +1,6 @@
 /*
  * Bonyad's visual system. globals.css is shadcn's generated neutral base; this
- * file defines the bilingual font stacks, the WCAG AA OKLCH palette (light &
+ * file defines the bilingual font stacks and type scale, the WCAG AA OKLCH palette (light &
  * dark), the surface ladder, radii, layered shadows and motion tokens.
  *
  *   primary     Electric blue        oklch(0.545 0.22 258) · dark oklch(0.66 0.18 256)
@@ -84,7 +84,69 @@
   --ui-font-sans: var(--ui-font-en);
 }
 
+/* The type scale per language, on the same names Tailwind's utilities read
+   (text-sm, leading-snug, tracking-tight), so no component needs a Persian class.
+   Persian letters are smaller in the em than Inter's, reach further below the
+   baseline and join, so Persian gets a 13px floor for small text, taller lines on
+   whole pixels and no letter-spacing (it breaks or crushes the joins).
+   In the theme layer, so an app's own `:root { --text-sm: … }` wins. */
+@layer theme {
+  :root,
+  [lang='fa'],
+  [lang^='fa-'] {
+    --text-xs: 0.8125rem;
+    --text-xs--line-height: calc(1.25 / 0.8125);
+    --text-sm--line-height: calc(1.375 / 0.875);
+    --text-base--line-height: calc(1.625 / 1);
+    --text-lg--line-height: calc(1.875 / 1.125);
+    --text-xl--line-height: calc(2 / 1.25);
+    --text-2xl--line-height: calc(2.25 / 1.5);
+    --text-3xl--line-height: calc(2.75 / 1.875);
+    --text-4xl--line-height: calc(3.25 / 2.25);
+
+    --leading-tight: 1.4;
+    --leading-snug: 1.5;
+    --leading-normal: 1.625;
+    --leading-relaxed: 1.75;
+
+    --tracking-tighter: 0em;
+    --tracking-tight: 0em;
+    --tracking-wide: 0em;
+    --tracking-wider: 0em;
+    --tracking-widest: 0em;
+  }
+
+  /* Tailwind's defaults again, for English pages and English islands in Persian ones. */
+  [lang='en'],
+  [lang^='en-'] {
+    --text-xs: 0.75rem;
+    --text-xs--line-height: calc(1 / 0.75);
+    --text-sm--line-height: calc(1.25 / 0.875);
+    --text-base--line-height: calc(1.5 / 1);
+    --text-lg--line-height: calc(1.75 / 1.125);
+    --text-xl--line-height: calc(1.75 / 1.25);
+    --text-2xl--line-height: calc(2 / 1.5);
+    --text-3xl--line-height: calc(2.25 / 1.875);
+    --text-4xl--line-height: calc(2.5 / 2.25);
+
+    --leading-tight: 1.25;
+    --leading-snug: 1.375;
+    --leading-normal: 1.5;
+    --leading-relaxed: 1.625;
+
+    --tracking-tighter: -0.05em;
+    --tracking-tight: -0.025em;
+    --tracking-wide: 0.025em;
+    --tracking-wider: 0.05em;
+    --tracking-widest: 0.1em;
+  }
+}
+
 @layer base {
+  html:lang(fa) {
+    line-height: var(--leading-normal);
+  }
+
   [lang='en'],
   [lang^='en-'],
   [lang='fa'],

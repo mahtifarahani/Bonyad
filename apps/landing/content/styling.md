@@ -187,6 +187,8 @@ To swap the Persian or English font for your app, load your font file and overri
 
 Do **not** override `--font-sans` or `--ui-font-sans` directly: `--font-sans` is inlined by Tailwind's `@theme inline`, and `--ui-font-sans` is reassigned per `:lang(...)` rule.
 
+The type scale follows `lang` too. Persian gets a 13px `text-xs`, taller lines (`text-sm` is 14/22px instead of 14/20px) and no letter-spacing, because spacing breaks its joined letters; English keeps Tailwind's defaults. The same `text-sm`, `leading-snug` and `tracking-tight` classes work for both. To change a size, set its token on `:root`, for example `--text-sm`.
+
 ## Radii, shadows, and tactile motion
 
 `theme.css` maps semantic radius, shadow, and transition tokens directly into Tailwind utilities:

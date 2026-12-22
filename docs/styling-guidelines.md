@@ -32,6 +32,34 @@
 - **Numbers and dates on screen** are Persian: `formatNumber`, `formatMoney` and `formatDate`
   from `@bonyad/ui/lib/persian`. Values stay machine-friendly.
 
+## Typography
+
+`theme.css` sets the type scale per language, on the names Tailwind's utilities read, so write
+`text-sm` or `leading-snug` and never a Persian variant of it. English keeps Tailwind's scale.
+
+| Role in a panel                | Class                   | Persian | English |
+| ------------------------------ | ----------------------- | ------- | ------- |
+| page title                     | `text-2xl font-bold`    | 24 / 36 | 24 / 32 |
+| page title on a phone          | `text-xl font-bold`     | 20 / 32 | 20 / 28 |
+| headline number                | `text-2xl font-bold`    | 24 / 36 | 24 / 32 |
+| dialog title                   | `text-lg font-semibold` | 18 / 27 | 18 / 25 |
+| card title                     | `CardTitle` (15px)      | 15 / 23 | 15 / 21 |
+| body, fields, cells, menus     | `text-sm`               | 14 / 22 | 14 / 20 |
+| column heads, badges, captions | `text-xs`               | 13 / 20 | 12 / 16 |
+
+- **Small text:** Persian starts at 13px. Only a count or a tag inside a fixed-size control goes
+  down to 11px.
+- **No letter-spacing in Persian:** it breaks or crushes the joins. `tracking-*` is 0 there, so
+  `tracking-tight` on a title is safe in both languages; don't write `tracking-[…]`.
+- **Line height:** use the utility's own or `leading-*`. `leading-none` and `leading-[…]` are the
+  same in both languages, so they cut Persian descenders in text that wraps or truncates.
+- **`tabular-nums`** is for numbers that line up in a column or change in place (`MoneyCell`,
+  `NumberCell`, a slider's value). YekanBakh's tabular digits are wide: leave it off a headline
+  number, a badge and a number in a sentence.
+- **Percent** goes through `formatNumber(rate, { style: 'percent' })`, which writes `٪` in Persian.
+- **Vertical centring** is in YekanBakh's `@font-face` (`ascent-override`), not in components.
+  Never nudge Persian text with padding. An app's own font needs its own overrides if it sits high.
+
 ## Consumer setup
 
 ```css
