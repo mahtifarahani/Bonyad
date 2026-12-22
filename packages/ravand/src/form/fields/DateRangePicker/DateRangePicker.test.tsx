@@ -43,4 +43,15 @@ describe('DateRangePicker', () => {
     submit()
     expect(await screen.findByText('بازه را انتخاب کنید')).toBeTruthy()
   })
+
+  it('is Gregorian in an LTR panel', () => {
+    renderField({
+      dir: 'ltr',
+      defaultValue: { from: '2026-01-05', to: '2026-01-10' },
+      field: (f) => <f.DateRangePicker label="Period" />,
+    })
+    expect(screen.getByRole('button', { name: /Period/ }).textContent).toBe(
+      'Jan 5, 2026 – Jan 10, 2026',
+    )
+  })
 })

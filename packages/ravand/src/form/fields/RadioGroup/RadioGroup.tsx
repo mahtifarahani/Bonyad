@@ -37,7 +37,11 @@ export function RadioGroup({
   disabled,
   orientation = 'vertical',
 }: RadioGroupProps) {
-  const field = useFieldProps<string | undefined>({ label, required })
+  const field = useFieldProps<string | undefined>({
+    label,
+    required,
+    emptyValue: undefined,
+  })
   const invalid = field.invalid || undefined
   return (
     <FieldSet data-invalid={invalid}>

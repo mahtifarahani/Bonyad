@@ -24,4 +24,13 @@ describe('Slider', () => {
     )
     expect([15, 25]).toContain(onSubmit.mock.calls[0][0])
   })
+
+  it('shows Latin digits in an LTR panel', () => {
+    renderField({
+      dir: 'ltr',
+      defaultValue: 20,
+      field: (f) => <f.Slider label="Discount" />,
+    })
+    expect(screen.getByText('20')).toBeTruthy()
+  })
 })

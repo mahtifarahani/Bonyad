@@ -31,4 +31,21 @@ describe('DatePicker', () => {
     submit()
     expect(await screen.findByText('تاریخ را انتخاب کنید')).toBeTruthy()
   })
+
+  it('is Gregorian in an LTR panel, with the same ISO value', async () => {
+    const { submit, onSubmit } = renderField({
+      dir: 'ltr',
+      defaultValue: '2026-01-05',
+      field: (f) => <f.DatePicker label="Date" />,
+    })
+    const trigger = screen.getByRole('button', { name: /Date/ })
+    expect(trigger.textContent).toBe('Jan 5, 2026')
+    fireEvent.click(trigger)
+    fireEvent.click(
+      await screen.findByRole('button', { name: /January 10th, 2026/ }),
+    )
+    await waitFor(() => expect(trigger.textContent).toBe('Jan 10, 2026'))
+    submit()
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith('2026-01-10'))
+  })
 })

@@ -47,4 +47,22 @@ describe('Combobox', () => {
     submit()
     expect(await screen.findByText('شهر را انتخاب کنید')).toBeTruthy()
   })
+
+  it('is not required when several values may stay empty', () => {
+    renderField<string[]>({
+      defaultValue: [],
+      schema: z.array(z.string()),
+      field: (f) => <f.Combobox label="شهرها" options={cities} multiple />,
+    })
+    expect(screen.queryByText('*')).toBeNull()
+  })
+
+  it('names its open button', () => {
+    renderField<string | undefined>({
+      dir: 'ltr',
+      defaultValue: undefined,
+      field: (f) => <f.Combobox label="City" options={cities} />,
+    })
+    expect(screen.getByRole('button', { name: 'Show options' })).toBeTruthy()
+  })
 })

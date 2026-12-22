@@ -37,7 +37,11 @@ export function NativeSelect({
   ...props
 }: NativeSelectProps) {
   const t = useRavandStrings()
-  const field = useFieldProps<string | undefined>({ label, required })
+  const field = useFieldProps<string | undefined>({
+    label,
+    required,
+    emptyValue: undefined,
+  })
   return (
     <FieldFrame field={field} description={description}>
       <UiNativeSelect

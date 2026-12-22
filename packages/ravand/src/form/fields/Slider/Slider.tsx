@@ -1,4 +1,3 @@
-import { formatNumber } from '@bonyad/ui/lib/persian'
 import {
   Field,
   FieldDescription,
@@ -7,6 +6,7 @@ import {
 } from '@bonyad/ui/field'
 import { Slider as UiSlider } from '@bonyad/ui/slider'
 
+import { useRavandStrings } from '../../../app'
 import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import type { FieldOptions } from '../FieldFrame'
 
@@ -15,7 +15,7 @@ export interface SliderProps extends FieldOptions {
   max?: number
   step?: number
   disabled?: boolean
-  /** How the current value is shown next to the label. @default Persian digits */
+  /** How the current value is shown next to the label. @default Persian digits, Latin in LTR */
   format?: (value: number) => string
 }
 
@@ -35,8 +35,9 @@ export function Slider({
   max = 100,
   step = 1,
   disabled,
-  format = (value) => formatNumber(value),
+  format,
 }: SliderProps) {
+  const t = useRavandStrings()
   const field = useFieldProps<number>({ label, required })
   const value = field.value ?? min
   const labelId = `${field.id}-label`
@@ -50,7 +51,7 @@ export function Slider({
           htmlFor={field.id}
           className="text-sm text-muted-foreground tabular-nums"
         >
-          {format(value)}
+          {format ? format(value) : t.formatNumber(value)}
         </output>
       </div>
       <UiSlider

@@ -9,7 +9,8 @@ export type DatePickerProps = Bound<ComponentProps<typeof UiDatePicker>> &
   FieldOptions
 
 /**
- * The Jalali `DatePicker` as a form field → ISO date `"yyyy-MM-dd"`, `''` when empty.
+ * `DatePicker` as a form field → ISO date `"yyyy-MM-dd"`, `''` when empty. Jalali in a Persian
+ * panel, Gregorian in an LTR one; the value is the same.
  *
  * @example
  * <form.AppField name="deliveryDate">
@@ -22,7 +23,7 @@ export function DatePicker({
   required,
   ...props
 }: DatePickerProps) {
-  const field = useFieldProps<string>({ label, required })
+  const field = useFieldProps<string>({ label, required, emptyValue: '' })
   return (
     <FieldFrame field={field} description={description}>
       <UiDatePicker

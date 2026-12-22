@@ -9,7 +9,7 @@ export type MoneyInputProps = Bound<ComponentProps<typeof UiMoneyInput>> &
   FieldOptions
 
 /**
- * `MoneyInput` (grouped, «تومان» unit) as a form field → `number`, `undefined` when empty.
+ * `MoneyInput` (grouped, «تومان» unit, `Toman` in LTR) as a form field → `number`, `undefined` when empty.
  *
  * @example
  * <form.AppField name="total">{(field) => <field.MoneyInput label="مبلغ" />}</form.AppField>
@@ -20,7 +20,11 @@ export function MoneyInput({
   required,
   ...props
 }: MoneyInputProps) {
-  const field = useFieldProps<number | undefined>({ label, required })
+  const field = useFieldProps<number | undefined>({
+    label,
+    required,
+    emptyValue: undefined,
+  })
   return (
     <FieldFrame field={field} description={description}>
       <UiMoneyInput

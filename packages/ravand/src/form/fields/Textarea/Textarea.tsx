@@ -20,7 +20,7 @@ export function Textarea({
   required,
   ...props
 }: TextareaProps) {
-  const field = useFieldProps<string>({ label, required })
+  const field = useFieldProps<string>({ label, required, emptyValue: '' })
   return (
     <FieldFrame field={field} description={description}>
       <UiTextarea

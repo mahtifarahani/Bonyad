@@ -33,8 +33,10 @@ const schema = z.object({
   note: z.string().optional(),
   parent: z.string().nullable(),
   tag: z.string().default('x'),
-  address: z.object({ city: z.string() }).optional(),
-  items: z.array(z.object({ name: z.string(), qty: z.number().nullish() })),
+  address: z.object({ city: z.string().min(1) }).optional(),
+  items: z.array(
+    z.object({ name: z.string().min(1), qty: z.number().nullish() }),
+  ),
 })
 type Values = z.input<typeof schema>
 
@@ -100,6 +102,40 @@ describe('useFieldProps', () => {
     expect(screen.getByTestId('label-code').textContent).toBe('code*')
     expect(screen.getByTestId('label-note').textContent).toBe('note')
   })
+
+  it.each([
+    ['text that may stay empty', z.string(), '', false],
+    ['text with .min(1)', z.string().min(1), '', true],
+    ['an email', z.email(), '', true],
+    ['an email or nothing', z.email().or(z.literal('')), '', false],
+    ['an enum', z.enum(['a', 'b']), '', true],
+    ['a list that may stay empty', z.array(z.string()), [], false],
+    ['a list with .min(1)', z.array(z.string()).min(1), [], true],
+    ['a boolean', z.boolean(), false, false],
+    ['a box that must be ticked', z.literal(true), false, true],
+    ['a number', z.number(), 0, true],
+    ['a nullable number', z.number().nullable(), null, false],
+    ['an async rule', z.string().refine(() => Promise.resolve(true)), '', true],
+  ])(
+    '%s: required follows the empty value',
+    (_, valueSchema, start, wanted) => {
+      function Probe() {
+        return <output>{String(useFieldProps().required)}</output>
+      }
+      const { useAppForm: useProbeForm } = ravandForm.extendForm({
+        fieldComponents: { Probe },
+      })
+      function ProbeForm() {
+        const form = useProbeForm({
+          defaultValues: { value: start as unknown },
+          validators: { onSubmit: z.object({ value: valueSchema }) },
+        })
+        return <form.AppField name="value">{(f) => <f.Probe />}</form.AppField>
+      }
+      render(<ProbeForm />)
+      expect(screen.getByRole('status').textContent).toBe(String(wanted))
+    },
+  )
 
   it('lets the `required` option override the schema', () => {
     render(<AppForm onSubmit={() => {}} requiredNote />)

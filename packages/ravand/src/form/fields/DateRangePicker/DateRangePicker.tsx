@@ -14,8 +14,8 @@ export type DateRangePickerProps = Bound<
   FieldOptions
 
 /**
- * The Jalali `DateRangePicker` as a form field → `{ from, to? }` in ISO dates, `undefined` when
- * empty.
+ * `DateRangePicker` as a form field → `{ from, to? }` in ISO dates, `undefined` when empty. Jalali
+ * in a Persian panel, Gregorian in an LTR one.
  *
  * @example
  * <form.AppField name="period">{(field) => <field.DateRangePicker label="بازه" />}</form.AppField>
@@ -26,7 +26,11 @@ export function DateRangePicker({
   required,
   ...props
 }: DateRangePickerProps) {
-  const field = useFieldProps<DateRangeValue | undefined>({ label, required })
+  const field = useFieldProps<DateRangeValue | undefined>({
+    label,
+    required,
+    emptyValue: undefined,
+  })
   return (
     <FieldFrame field={field} description={description}>
       <UiDateRangePicker
