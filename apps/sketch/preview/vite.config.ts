@@ -80,6 +80,22 @@ export function previewConfig({
         },
       },
       {
+        // SKETCH_DEMOS_DIR can point outside the repository (Docker: /data/demos), where no
+        // node_modules folder is a parent: a demo's packages resolve as the preview's own.
+        name: 'sketch-demo-packages',
+        enforce: 'pre',
+        resolveId(source, importer, options) {
+          if (!importer || !/^(?:@[^/]+\/)?[a-z]/i.test(source)) return null
+          const file = importer.split('?')[0]!
+          if (!demoRoots().some((demos) => file.startsWith(demos + sep)))
+            return null
+          return this.resolve(source, join(APP_ROOT, 'preview/main.tsx'), {
+            ...options,
+            skipSelf: true,
+          })
+        },
+      },
+      {
         // preview.css names the demos folder with a placeholder; it moves with SKETCH_DEMOS_DIR.
         name: 'sketch-demos-source',
         enforce: 'pre',
