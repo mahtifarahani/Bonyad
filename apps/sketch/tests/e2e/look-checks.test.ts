@@ -7,11 +7,9 @@ import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 
 import { inspectPreviewContent } from '../../preview/page-health.ts'
-import { introducedErrors } from '../../server/lint/provenance.ts'
 import { DEMOS_DIR } from '../../server/paths.ts'
 import { checkPreview, closeBrowser } from '../../server/preview/browser.ts'
 import { startPreviewServer } from '../../server/preview/server.ts'
-import { kpiHealthFixture } from '../fixtures/kpi-health.ts'
 import { cleanupSession } from './cleanup.ts'
 import { e2ePort } from './ports.ts'
 import { launchBrowser } from './server.ts'
@@ -47,7 +45,7 @@ afterAll(async () => {
   if (cacheDir) await rm(cacheDir, { recursive: true, force: true })
 })
 
-test('the fail fixture reports each of the five checks', async () => {
+test('the fail fixture reports each of the four checks', async () => {
   const report = await check('fail')
   expect(report).toMatchObject({ timedOut: false })
   expect(report.buildErrors).toEqual([])
@@ -55,7 +53,6 @@ test('the fail fixture reports each of the five checks', async () => {
   // checkPreview currently puts frameIssues in runtimeErrors, not buildErrors.
   expect(report.runtimeErrors).toEqual(
     expect.arrayContaining([
-      expect.stringContaining('KPI cell must not show percentages'),
       expect.stringContaining('say it in the summary instead'),
       'Table cell shows a code «issue_triage_beacon»; show its Persian label.',
       'Table cell shows a code «voucher-review-v2»; show its Persian label.',
@@ -78,138 +75,17 @@ test('the pass fixture reports none of them', async () => {
   })
 })
 
-async function inspectKpis(shape: Parameters<typeof kpiHealthFixture>[0] = {}) {
-  await page.setContent(kpiHealthFixture(shape))
-  return (await page.evaluate(inspectPreviewContent)).frameIssues
-}
-
-const separate = 'KPI cell must not use a separate number card'
-const percentage = 'KPI cell must not show percentages'
-const icons = 'KPI cell must not show icons'
-const coloured = 'KPI cell must not show coloured numbers'
-
-test.each([
-  {
-    name: 'shared divided paper with neutral counts and a blue link',
-    shape: { shared: true },
-    issues: [],
-  },
-  {
-    name: 'sibling papers without shared paper',
-    shape: {},
-    issues: [separate, separate],
-  },
-  {
-    name: 'non-grid siblings',
-    shape: { grid: false },
-    issues: [separate, separate],
-  },
-  {
-    name: 'layout-only wrappers',
-    shape: { wrappers: true },
-    issues: [separate, separate],
-  },
-  {
-    name: 'shared paper with rounded, undivided cells',
-    shape: { shared: true, divided: false },
-    issues: [separate, separate],
-  },
-  {
-    name: 'icons and coloured prominent numbers',
-    shape: { shared: true, colour: true, icon: true },
-    issues: [icons, coloured, icons, coloured],
-  },
-  {
-    name: 'icons alone',
-    shape: { shared: true, icon: true },
-    issues: [icons, icons],
-  },
-  {
-    name: 'coloured prominent numbers alone',
-    shape: { shared: true, colour: true },
-    issues: [coloured, coloured],
-  },
-  { name: 'single count card', shape: { count: 1 }, issues: [] },
-  { name: 'hidden count cards', shape: { hidden: true }, issues: [] },
-  ...['%', '٪'].flatMap((percent) => [
-    {
-      name: `non-grid percentages ${percent}`,
-      shape: { grid: false, value: `25${percent}` },
-      issues: [percentage, separate, separate],
-    },
-    {
-      name: `single prominent percentage ${percent}`,
-      shape: { count: 1, value: `25${percent}` },
-      issues: [percentage],
-    },
-    {
-      name: `hidden percentages ${percent}`,
-      shape: { hidden: true, value: `25${percent}` },
-      issues: [],
-    },
-    {
-      name: `shared grid percentages ${percent}`,
-      shape: { shared: true, value: `25${percent}` },
-      issues: [percentage, percentage],
-    },
-    {
-      name: `shared grid nonprominent percentages ${percent}`,
-      shape: { shared: true, prominent: false, value: `25${percent}` },
-      issues: [percentage, percentage],
-    },
-    {
-      name: `nonprominent percentages without shared paper ${percent}`,
-      shape: { prominent: false, value: `25${percent}` },
-      issues: [],
-    },
-    {
-      name: `single nonprominent percentage ${percent}`,
-      shape: {
-        shared: true,
-        count: 1,
-        prominent: false,
-        value: `25${percent}`,
-      },
-      issues: [],
-    },
-  ]),
-  {
-    name: 'nonprominent count and unit cells',
-    shape: { shared: true, prominent: false },
-    issues: [],
-  },
-])('real DOM KPI health: $name', async ({ shape, issues }) => {
+test('a cut header text is an error; a select-all checkbox with a larger hit area is not', async () => {
+  const header = (content: string) =>
+    `<div data-mini-panel><main><div data-slot="table-container"><table style="table-layout:fixed;width:80px"><thead><tr><th style="width:40px;overflow:hidden;white-space:nowrap">${content}</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table></div></main></div>`
+  const issues = async (content: string) => {
+    await page.setContent(header(content))
+    return (await page.evaluate(inspectPreviewContent)).frameIssues
+  }
   expect(
-    (await inspectKpis(shape)).map((issue) => issue.split(': «')[0]),
-  ).toEqual(issues)
-})
-
-test('real DOM baseline KPI defects subtract, but new icons, labels and percentage cells survive', async () => {
-  const baseline = await inspectKpis()
-  expect(introducedErrors(await inspectKpis(), baseline)).toEqual([])
-  expect(introducedErrors(await inspectKpis({ icon: true }), baseline)).toEqual(
-    [
-      expect.stringContaining('must not show icons'),
-      expect.stringContaining('must not show icons'),
-    ],
-  )
-  expect(
-    introducedErrors(await inspectKpis({ label: 'New category' }), baseline),
-  ).toEqual([
-    expect.stringContaining('separate number card: «New category'),
-    expect.stringContaining('separate number card: «New category'),
-  ])
-  const percentages = await inspectKpis({ shared: true, value: '25%' })
-  expect(
-    introducedErrors(
-      await inspectKpis({ shared: true, value: '25%' }),
-      percentages,
-    ),
+    await issues('<span style="display:block;width:200px;height:16px"></span>'),
   ).toEqual([])
-  expect(
-    introducedErrors(
-      await inspectKpis({ shared: true, value: '25%', count: 3 }),
-      percentages,
-    ),
-  ).toEqual([expect.stringContaining('KPI cell must not show percentages')])
+  expect(await issues('A header that does not fit')).toEqual([
+    expect.stringContaining('is truncated'),
+  ])
 })

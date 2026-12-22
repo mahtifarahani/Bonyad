@@ -95,3 +95,23 @@ test('closest paths are deterministic and must meet the distance threshold', () 
     'closest existing path: abb.tsx',
   )
 })
+
+test('a file-route id from apps/demo names the id a demo route has', () => {
+  expect(
+    fixHint(
+      'Error: Invariant failed: Could not find an active match from "/(app)/orders/"',
+      files,
+    ),
+  ).toBe(
+    "a demo's route ids have no trailing slash: use getRouteApi('/(app)/orders')",
+  )
+})
+
+test('a package the frame cannot resolve is not the demo’s mistake', () => {
+  expect(
+    fixHint(
+      'Failed to resolve import "@bonyad/ravand/table" from "files/routes.tsx". Does the file exist?',
+      files,
+    ),
+  ).toContain('the preview itself is broken')
+})

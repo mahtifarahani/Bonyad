@@ -34,6 +34,10 @@ export function fixHint(error: string, demoFiles: readonly string[]): string {
       ? `${reference[1]} is used but not declared or imported in ${file}; define it or import it`
       : ''
   }
+  // apps/demo's file routes end in a slash ('/(app)/orders/'); a demo's code routes do not.
+  const match = error.match(/Could not find an active match from "([^"]+)\/"/)
+  if (match)
+    return `a demo's route ids have no trailing slash: use getRouteApi('${match[1]}')`
   const vite = error.match(
     /Failed to resolve import ["']([^"']+)["'] from ["']([^"']+)["']/,
   )
@@ -42,6 +46,9 @@ export function fixHint(error: string, demoFiles: readonly string[]): string {
   )
   const spec = vite?.[1] ?? provenance?.[2]
   const importer = vite?.[2] ?? provenance?.[1]
+  // The lint allows this import, so only the frame can fail to resolve it.
+  if (vite && /^@(?:bonyad|tanstack)\//.test(spec!))
+    return `if ${spec} is a documented import, the preview itself is broken, not your files: do not search for it, end the turn and tell the person`
   if (!spec?.startsWith('.') || !importer) return ''
   const file = importer
     .replace(/[?#].*$/, '')

@@ -109,9 +109,11 @@ export function inspectPreviewContent() {
       )
     )
       opportunities.push('wrap long text')
-    const truncatedHeaders = headers.filter(visible).flatMap((header) => {
-      const title = header
-      return title.scrollWidth > title.clientWidth
+    // A header without text holds a control (select all), whose larger hit area scrolls but cuts nothing.
+    const isCut = (header: Element) =>
+      !!header.textContent?.trim() && header.scrollWidth > header.clientWidth
+    const truncatedHeaders = headers.filter(visible).flatMap((title) => {
+      return isCut(title)
         ? [
             `Table header «${title.textContent?.trim()}» is truncated: scrollWidth ${title.scrollWidth}px > clientWidth ${title.clientWidth}px. A header may wrap at word boundaries to at most 2 lines and never inside a word; give the column a wider size if it needs 3 or more lines.`,
           ]
@@ -126,13 +128,10 @@ export function inspectPreviewContent() {
       )
     return {
       view: {
-        headers: headers.filter(visible).map((header) => {
-          const title = header
-          return {
-            text: title.textContent?.trim() ?? '',
-            cut: title.scrollWidth > title.clientWidth,
-          }
-        }),
+        headers: headers.filter(visible).map((title) => ({
+          text: title.textContent?.trim() ?? '',
+          cut: isCut(title),
+        })),
         rows: rows.length - emptyRows.length,
         horizontalScroll: container.scrollWidth > container.clientWidth,
       },
@@ -154,88 +153,6 @@ export function inspectPreviewContent() {
   const frameIssues: string[] = tables.flatMap(
     (table) => table.truncatedHeaders,
   )
-  const prominentNumber = (card: Element) =>
-    [...card.querySelectorAll('*')].find(
-      (element) =>
-        visible(element) &&
-        parseFloat(getComputedStyle(element).fontSize) >= 24 &&
-        /^[\d۰-۹٠-٩+−–—-]/.test(element.textContent?.trim() ?? ''),
-    )
-  // Stack-based cells also occur inside one Card, without a divided Grid.
-  for (const grid of [
-    ...(content?.querySelectorAll('.grid') ?? []),
-    ...(content?.querySelectorAll('.flex') ?? []),
-  ]) {
-    if (!visible(grid) || !grid.closest('[data-slot="card"]')) continue
-    const cells = [...grid.children].filter(
-      (cell) =>
-        cell.matches('[data-slot="card"]') ||
-        (cell.matches('.flex') && prominentNumber(cell)),
-    )
-    if (cells.length < 2) continue
-    for (const cell of cells)
-      if (visible(cell) && /[%٪]/.test(cell.textContent ?? ''))
-        frameIssues.push(
-          `KPI cell must not show percentages: «${cell.textContent?.trim()}». Use counts and units.`,
-        )
-  }
-  const paperSelector = '[data-slot="card"]'
-  const numberCards = [
-    ...(content?.querySelectorAll(paperSelector) ?? []),
-  ].flatMap((card) => {
-    if (!visible(card) || card.querySelector(`${paperSelector}, table, input`))
-      return []
-    const number = prominentNumber(card)
-    const label =
-      card.textContent?.replace(number?.textContent ?? '', '').trim() ?? ''
-    if (!number || !/\p{L}/u.test(label) || label.length > 180) return []
-    // Layout-only wrappers are not extra KPI surfaces.
-    let group = card.parentElement
-    while (
-      group &&
-      group !== content &&
-      group.children.length === 1 &&
-      !group.matches(paperSelector)
-    )
-      group = group.parentElement
-    return group ? [{ card, number, group }] : []
-  })
-  for (const { card, number, group } of numberCards) {
-    if (/[%٪]/.test(card.textContent ?? '')) {
-      const issue = `KPI cell must not show percentages: «${card.textContent?.trim()}». Use counts and units.`
-      if (!frameIssues.includes(issue)) frameIssues.push(issue)
-    }
-    const siblings = numberCards.filter(
-      (candidate) => candidate.group === group,
-    )
-    if (siblings.length < 2) continue
-    const sharedPaper = group.closest(paperSelector)
-    const divided =
-      (group.matches('.grid') || getComputedStyle(group).display === 'grid') &&
-      siblings.every(({ card }) => {
-        const style = getComputedStyle(card)
-        return (
-          parseFloat(style.borderRadius) === 0 &&
-          parseFloat(style.borderTopWidth) > 0
-        )
-      })
-    if (!sharedPaper || !divided)
-      frameIssues.push(
-        `KPI cell must not use a separate number card: «${card.textContent?.trim()}». Use one shared Paper with a divided grid.`,
-      )
-    if (card.querySelector('svg.tabler-icon'))
-      frameIssues.push(
-        `KPI cell must not show icons: «${card.textContent?.trim()}».`,
-      )
-    const rgb = getComputedStyle(number)
-      .color.match(/[\d.]+/g)
-      ?.slice(0, 3)
-      .map(Number)
-    if (rgb?.length === 3 && Math.max(...rgb) - Math.min(...rgb) > 16)
-      frameIssues.push(
-        `KPI cell must not show coloured numbers: «${card.textContent?.trim()}». Use neutral label, number and unit.`,
-      )
-  }
   for (const chip of content?.querySelectorAll('[data-slot="badge"]') ?? []) {
     const label = chip.textContent?.trim() ?? ''
     if (visible(chip) && /پوشش[\s‌]*ناقص|داده[\s‌]*ٔ?[\s‌]*تاریخی/u.test(label))

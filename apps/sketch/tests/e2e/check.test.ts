@@ -622,25 +622,24 @@ test('a button that breaks per letter is an error', async () => {
   expect(text).toContain('breaks inside the word')
 })
 
-const kpiGrid = (value: string) => `import { Card } from '@bonyad/ui/card';
-export default () => <Card className="p-0"><div className="grid grid-cols-2">{['Open','Closed'].map(title => <Card key={title} className="rounded-none p-4"><p className="text-sm">{title}</p><h4 className="text-4xl">${value}</h4></Card>)}</div></Card>;`
-
-test.each(['%', '٪'])(
-  'new KPI grid percentages (%s) fail, counts pass',
-  async (percent) => {
-    const name = `kpi-${percent === '%' ? 'latin' : 'persian'}`
-    sessions.push(name)
-    await demo(name, kpiGrid(`25${percent}`))
-    expect((await checkPreview(url(name))).runtimeErrors.join(' ')).toContain(
-      'KPI cell must not show percentages',
-    )
-    await demo(name, kpiGrid('25 orders'))
-    expect(await checkPreview(url(name))).toMatchObject({
-      ok: true,
-      runtimeErrors: [],
-    })
-  },
-)
+test('a demo without a start page opens on its first menu page', async () => {
+  const name = 'first-page'
+  sessions.push(name)
+  await demo(
+    name,
+    panelDemo(
+      'const List = () => <h1>Stock list</h1>; const Detail = () => <h1>Detail</h1>;',
+      [
+        ['/stock/$id', 'Detail', 'Detail', false],
+        ['/stock/list', 'List', 'List'],
+      ],
+      '/',
+    ),
+  )
+  const report = await checkPreview(url(name), { view: true })
+  expect(report).toMatchObject({ ok: true })
+  expect(JSON.stringify(report)).toContain('Stock list')
+})
 
 test('retries optimizer signals, keeps real errors after retry, and fails when retries run out', async () => {
   await server.close()

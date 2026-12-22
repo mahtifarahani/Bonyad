@@ -136,7 +136,7 @@ export const panelRoute = createRoute({
 export interface MiniPanelProps {
   /** The demo's routes, each created with `getParentRoute: () => panelRoute`. */
   routes: AnyRoute[]
-  /** Where `/` goes when no route claims it, e.g. '/orders'. */
+  /** Where `/` goes when no route claims it, e.g. '/orders'; by default the first menu page. */
   start?: string
   /** Permissions the demo user holds; leave it out to grant every permission. */
   granted?: string[]
@@ -184,9 +184,26 @@ function RestoredNotFound() {
 const normalise = (path: string) =>
   path.length > 1 ? path.replace(/\/+$/, '') : path
 
+/** The first page of the menu (else the first page), so a demo never opens on an empty screen. */
+function firstPage(routes: AnyRoute[]): string {
+  const pages = routes.flatMap((route) => {
+    const { path, staticData } = route.options as {
+      path?: string
+      staticData?: { menu?: { order?: number } }
+    }
+    if (!path || path.includes('$')) return []
+    const order = staticData?.menu ? (staticData.menu.order ?? 0) : Infinity
+    return [{ path: `/${path.replace(/^\//, '')}`, order }]
+  })
+  const [first] = pages.toSorted((a, b) =>
+    a.order === b.order ? 0 : a.order - b.order,
+  )
+  return first?.path ?? '/'
+}
+
 export function MiniPanel({
   routes,
-  start = '/',
+  start: startPath = '/',
   granted,
   locale = 'fa',
 }: MiniPanelProps) {
@@ -195,6 +212,7 @@ export function MiniPanel({
     document.documentElement.dir = locale === 'en' ? 'ltr' : 'rtl'
     z.config(locale === 'en' ? z.locales.en() : z.locales.fa())
   }, [locale])
+  const start = startPath === '/' ? firstPage(routes) : startPath
   const basepath = `/demo/${/^\/demo\/([^/]+)/.exec(location.pathname)?.[1] ?? ''}`
   const locationKey = keyOf(basepath)
   // Set once the router has rendered a page (or its error) inside MainLayout.

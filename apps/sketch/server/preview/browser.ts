@@ -562,7 +562,8 @@ async function loadPreview<T>(
           !text.startsWith('[vite]') &&
           !text.startsWith('Download the React DevTools')
         )
-          report.consoleErrors.push(text)
+          // React logs with a format string; Playwright returns it unfilled before the message.
+          report.consoleErrors.push(text.replace(/^(?:%[a-z]\s*)+/i, ''))
       })
       page.on('pageerror', (error) => report.runtimeErrors.push(error.message))
       await bounded(() =>
