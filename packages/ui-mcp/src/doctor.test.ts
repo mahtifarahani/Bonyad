@@ -64,6 +64,46 @@ describe('ui_doctor', () => {
     )
   })
 
+  it('says what to do when a script imports the stylesheet', () => {
+    const files = {
+      'package.json': JSON.stringify({
+        dependencies: { '@bonyad/ui': '^0.1.0', '@tabler/icons-react': '^3' },
+        devDependencies: { '@tailwindcss/vite': '^4' },
+      }),
+      'index.html': '<html lang="en" dir="ltr"><body></body></html>',
+      'src/app/main.tsx': `import { DirectionProvider } from '@bonyad/ui/direction'\nimport '@bonyad/ui/styles.css'\nexport const A = () => <DirectionProvider direction="ltr"><div /></DirectionProvider>\n`,
+    }
+    const css = (dir: string) =>
+      doctor(dir).filter((f) => f.level !== 'ok' && f.check === 'css')
+    expect(css(app(files))).toEqual([
+      {
+        level: 'error',
+        check: 'css',
+        message:
+          '@bonyad/ui/styles.css is imported in a script: import it in a .css file.',
+        file: 'src/app/main.tsx',
+        line: 2,
+        fix: 'Create src/index.css with `@import "@bonyad/ui/styles.css";`, and replace this line with `import \'../index.css\'` (once).',
+      },
+    ])
+    // With a stylesheet already there, the import belongs in it.
+    const [finding] = css(app({ ...files, 'src/app/app.css': 'body {}\n' }))
+    expect(finding!.fix).toContain('Start src/app/app.css with')
+    expect(finding!.fix).toContain("import './app.css'")
+    // No import anywhere, or only in a comment: the general message.
+    const [none] = css(
+      app({
+        ...files,
+        'src/app/main.tsx': files['src/app/main.tsx'].replace(
+          "import '@bonyad/ui/styles.css'",
+          "// import '@bonyad/ui/styles.css'",
+        ),
+      }),
+    )
+    expect(none!.message).toContain('in src/**/*.css')
+    expect(none!.file).toBeUndefined()
+  })
+
   it('accepts a correct RTL app', () => {
     const dir = app({
       'package.json': JSON.stringify({

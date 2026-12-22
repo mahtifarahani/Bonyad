@@ -77,7 +77,7 @@ All tools are read-only (`readOnlyHint: true`) and return both human-readable te
 | Tool                 | What it does                                                                                                                                                                                                          |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ui_find_component`  | Search for components and helpers (`persian`, `theme`) in **English or Persian** (`need` or batched `needs[]`, 1–10). Says when there is no such component and names its building blocks; a typo match is marked weak |
-| `ui_get_component`   | Returns exact import path, exports, `tv` variants, `data-slot` parts, props, and shadcn/Bonyad examples. Supports batching (`names[]`, 1–10), `detail` (`compact`, `examples`, `full`), `persian`, and `theme`        |
+| `ui_get_component`   | Returns exact import path, `tv` variants, `data-slot` parts, props, and shadcn/Bonyad examples. Supports batching (`names[]`, 1–10), `detail` (`compact`, `examples`, `full`), `persian`, and `theme`                 |
 | `ui_list_components` | Lists all 55 shadcn components, 7 Persian additions, and helper pages grouped by category; filterable by `kind` and `category`, with optional `includeRules`                                                          |
 | `ui_doctor`          | Audits an app directory for setup and convention issues (dependency, stylesheet, `dir`, providers, subpath imports, Tabler icons, logical RTL classes, theme colors). Input: `appDir`, optional `srcDir`, `files`     |
 

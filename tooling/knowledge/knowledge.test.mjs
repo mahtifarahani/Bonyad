@@ -19,7 +19,11 @@ import {
   parseJsdoc,
   tvConfigs,
 } from './source.mjs'
-import { buildUiManifest, parseShadcnExample } from './ui.mjs'
+import {
+  buildUiManifest,
+  cleanShadcnExample,
+  parseShadcnExample,
+} from './ui.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const ui = buildUiManifest(root)
@@ -441,6 +445,71 @@ test('shadcn example parser drops the Storybook wrappers', () => {
     /import \{ Button \} from '@bonyad\/ui\/button'/,
   )
   assert.match(parsed.compactExample, /const labels/)
+})
+
+test('shadcn examples carry nothing of the registry', () => {
+  assert.equal(
+    cleanShadcnExample(
+      `<p className="mb-4 style-lyra:mb-2 *:style-vega:[a:hover]:p-1 flex">`,
+    ),
+    '<p className="mb-4 flex">',
+  )
+  assert.equal(cleanShadcnExample(`<p className="style-lyra:mb-2">`), '<p>')
+  for (const c of ui.components.filter((entry) => entry.kind === 'shadcn')) {
+    const docs = `${uiDocs.docs[`${c.name}.md`]}\n${uiDocs.docs[`${c.name}.examples.md`] ?? ''}`
+    assert.doesNotMatch(docs, /\bstyle-[a-z]+:/, c.name)
+    assert.doesNotMatch(docs, /className="(?: |[^"]* "|")/, c.name)
+    assert.doesNotMatch(
+      docs,
+      /next\/(?:image|link)|<Image\b|unsplash|avatar\.vercel|github\.com/,
+      c.name,
+    )
+    for (const title of c.exampleNames ?? [])
+      assert.doesNotMatch(title, /asChild/, c.name)
+    // React is imported where it is used.
+    if (/\bReact\./.test(c.compactExample ?? ''))
+      assert.match(
+        c.compactExample,
+        /^import \* as React from 'react'/m,
+        c.name,
+      )
+  }
+  assert.ok(uiComponent('badge').exampleNames.includes('پیوند با render'))
+})
+
+test('an example is one element, or a fragment of several', () => {
+  const parse = (body) =>
+    parseShadcnExample(
+      `function A() {\n  return (\n    <Example title="A">\n${body}\n    </Example>\n  )\n}\n`,
+    ).compactExample
+  assert.equal(
+    parse('      <div>\n        <b />\n      </div>'),
+    'function A() {\n  return (\n    <div>\n      <b />\n    </div>\n  )\n}',
+  )
+  assert.equal(parse('      <b />').includes('<>'), false)
+  assert.ok(parse('      <b />\n      <b />').includes('<>'))
+  assert.ok(
+    parse('      <b>\n      </b>\n      <b>\n      </b>').includes('<>'),
+  )
+  assert.ok(parse('      {items}').includes('<>'))
+})
+
+test('direction, theme, progress and date-picker answer what builders asked', () => {
+  const { docs } = uiDocs
+  assert.match(docs['direction.md'], /direction\?: 'rtl' \| 'ltr'/)
+  assert.match(docs['direction.md'], /<DirectionProvider direction="ltr">/)
+  assert.match(docs['direction.md'], /<DirectionProvider direction="rtl">/)
+  assert.match(docs['theme.md'], /class `dark` on `<html>`/)
+  assert.match(docs['theme.md'], /:root:not\(\.dark\) \{/)
+  for (const token of Object.keys(ui.theme.light))
+    assert.ok(docs['theme-tokens.md'].includes(`\`--${token}\``), token)
+  assert.match(uiComponent('progress').compactExample, /<ProgressLabel>/)
+  for (const bar of docs['progress.examples.md'].match(/<Progress [^>]*\/>/g))
+    assert.match(bar, /aria-label=/)
+  assert.match(
+    docs['date-picker.md'],
+    /\{ before: new Date\(\) \}, \{ dayOfWeek: \[5\] \}/,
+  )
 })
 
 test('Base UI components carry notes about render and nativeButton', () => {

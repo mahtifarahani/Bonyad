@@ -42,7 +42,11 @@ type DateRangePickerProps = Omit<
   rangeSeparator?: string
   /** Formats each date shown on the trigger (default `۱۰ آذر ۱۴۰۵`, in LTR `Dec 1, 2026`). */
   formatDate?: (date: Date) => string
-  /** Extra props for the calendar, e.g. `disabled={{ after: new Date() }}`. */
+  /**
+   * Extra props for the calendar. `disabled` takes one react-day-picker matcher or an array of
+   * them: `{ before: new Date() }` (no past days), `{ after: date }`, `{ dayOfWeek: [5] }`
+   * (0 is Sunday, 5 Friday, 6 Saturday), a `Date`, or `(date) => boolean`.
+   */
   calendarProps?: Omit<
     React.ComponentProps<typeof PickerCalendar>,
     'mode' | 'selected' | 'onSelect' | 'numberOfMonths'

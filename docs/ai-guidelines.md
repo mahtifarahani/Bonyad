@@ -13,6 +13,11 @@ Agents get the same knowledge people do, from the same source. Nothing here is w
 
 From a manifest it renders `llms.txt` (index), `llms-full.txt` and `docs/*.md`.
 
+shadcn's examples are cleaned on the way (`cleanShadcnExample`: style-switcher classes, Next.js
+imports, remote photos, "asChild" titles). What a generated file can't say about itself is in
+`HAND_WRITTEN` (`tooling/knowledge/ui.mjs`), and `MAIN_EXAMPLE` picks the example a page shows. Keep
+pages short: agents read ten in one call, and a test holds such a batch under 16 kB.
+
 | Output                                         | Built by                         | Used by                       |
 | ---------------------------------------------- | -------------------------------- | ----------------------------- |
 | `packages/{ui,ravand}/dist/{llms.txt,docs/…}`  | the package's `build`            | agents reading `node_modules` |

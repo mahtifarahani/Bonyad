@@ -18,7 +18,8 @@ sources:
 # @bonyad/ui theme
 
 `@bonyad/ui/styles.css` = shadcn's generated neutral theme + `theme.css` (the only brand file).
-The tokens are listed in `node_modules/@bonyad/ui/dist/docs/theme.md`.
+The tokens are listed in `node_modules/@bonyad/ui/dist/docs/theme.md`, with every value in
+`theme-tokens.md`.
 
 - `--primary`: electric blue (HeroUI-inspired). `--secondary`: soft neutral surface (used through `variant="secondary"`).
 - Works identically in both RTL and LTR layouts using logical CSS utilities.
@@ -35,9 +36,12 @@ Override variables after the import; keep oklch and keep the foreground pairs re
 @import '@bonyad/ui/styles.css';
 
 :root {
-  --primary: oklch(0.55 0.2 150);
-  --primary-foreground: oklch(0.985 0 0);
   --radius: 0.5rem;
+}
+/* Light colours: a plain :root loses to theme.css's selector. */
+:root:not(.dark) {
+  --primary: oklch(0.5 0.15 150);
+  --primary-foreground: oklch(1 0 0);
 }
 .dark {
   --primary: oklch(0.7 0.17 150);

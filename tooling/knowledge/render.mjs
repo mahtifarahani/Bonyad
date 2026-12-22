@@ -23,9 +23,10 @@ const examplesPath = (component) => `${component.name}.examples.md`
 const hasExamplesDoc = (component) => Boolean(component.exampleNames?.length)
 
 /**
- * A component's page, compact: what to import, its API (exports, variants, parts, props), Base UI
- * notes, the Ravand field that wraps it, and one short example. The shadcn examples in full are in
- * `<name>.examples.md`.
+ * A component's page, compact, since an agent reads ten at once: what to import (every export is in
+ * those lines), notes, the Ravand field that wraps it, its API (variants, parts, props) and one
+ * example. The other shadcn examples are in `<name>.examples.md`; synonyms, stories and shadcn's
+ * link stay in the manifest, for search and the docs site.
  */
 export function uiComponentDoc(component) {
   const lines = [`# ${component.title}`, '']
@@ -33,37 +34,17 @@ export function uiComponentDoc(component) {
   const { value: valueImport, type: typeImport } = uiImportLines(component)
   if (valueImport) lines.push(`- Import: \`${valueImport}\``)
   if (typeImport) lines.push(`- Type import: \`${typeImport}\``)
-  lines.push(
-    `- Kind: ${component.kind === 'shadcn' ? 'raw shadcn/ui (base-vega, Base UI), generated: never edit it in the package' : 'Bonyad addition (Persian)'}`,
-  )
-  if (component.synonyms.length)
-    lines.push(`- Also called: ${component.synonyms.join(', ')}`)
   if (component.ravandField)
     lines.push(
-      `- In a Ravand form: \`${component.ravandField}\` inside \`form.AppField\` (\`@bonyad/ravand/form\`; see @bonyad/ravand's \`fields.md\`)`,
-    )
-  if (component.shadcnDocs)
-    lines.push(
-      `- shadcn docs: ${component.shadcnDocs} (swap \`@/components/ui/${component.name}\` for \`${component.importPath}\`)`,
-    )
-  if (component.story) lines.push(`- Storybook story: \`${component.story}\``)
-  if (component.stories?.length)
-    lines.push(
-      `- Storybook stories: ${component.stories.map((id) => `\`${id}\``).join(', ')}`,
+      `- In a Ravand form: \`${component.ravandField}\` (\`@bonyad/ravand/form\`; see @bonyad/ravand's \`fields.md\`)`,
     )
   if (hasExamplesDoc(component)) {
     const names = component.exampleNames
     lines.push(
-      `- All shadcn examples: \`${examplesPath(component)}\` (${names.length}: ${names.slice(0, 8).join(', ')}${names.length > 8 ? ', …' : ''})`,
+      `- More examples: \`${examplesPath(component)}\` (${names.length}: ${names.slice(0, 5).join(', ')}${names.length > 5 ? ', …' : ''})`,
     )
   }
-  lines.push(
-    '',
-    '## Exports',
-    '',
-    component.exports.map((name) => `\`${name}\``).join(', '),
-    '',
-  )
+  lines.push('')
   for (const config of component.variants) {
     const keys = Object.entries(config.variants)
     if (!keys.length) continue
@@ -85,19 +66,30 @@ export function uiComponentDoc(component) {
     )
   if (component.baseUiNotes?.length)
     lines.push(
-      '## Base UI',
+      '## Notes',
       '',
       ...component.baseUiNotes.map((note) => `- ${note}`),
       '',
     )
   if (component.props)
     lines.push('## Props', '', fence(component.props, 'ts'), '')
-  if (component.additionalExports?.length) {
+  const extras = component.additionalExports ?? []
+  const propsOf = (entry) =>
+    extras.find((other) => other.name === `${entry.name}Props`)
+  const shown = extras.filter(
+    (entry) =>
+      // A `tv` config is under Variants, and a part's props type goes with the part.
+      !component.variants.some((config) => config.name === entry.name) &&
+      !extras.some((other) => propsOf(other) === entry),
+  )
+  if (shown.length) {
     lines.push('## Other exports', '')
-    for (const entry of component.additionalExports) {
+    for (const entry of shown) {
       lines.push(`### ${entry.name}`, '')
       if (entry.description) lines.push(entry.description, '')
-      if (entry.signature) lines.push(fence(entry.signature, 'ts'), '')
+      // A component is its props; its signature only repeats them.
+      const signature = propsOf(entry)?.signature ?? entry.signature
+      if (signature) lines.push(fence(signature, 'ts'), '')
     }
   }
   if (component.kind === 'addition') {
@@ -109,14 +101,7 @@ export function uiComponentDoc(component) {
         '',
       )
   } else if (component.compactExample) {
-    lines.push(
-      '## Example',
-      '',
-      `From shadcn's examples, with Bonyad imports${hasExamplesDoc(component) ? ` (more in \`${examplesPath(component)}\`)` : ''}:`,
-      '',
-      fence(component.compactExample),
-      '',
-    )
+    lines.push('## Example', '', fence(component.compactExample), '')
   }
   return lines.join('\n').trimEnd() + '\n'
 }
@@ -126,7 +111,7 @@ export function uiComponentExamplesDoc(component) {
   const lines = [
     `# ${component.title}: examples`,
     '',
-    `shadcn's examples for \`${component.importPath}\`, with Bonyad imports. The Storybook wrappers (\`Example\`, \`ExampleWrapper\`) are gone: each section is a plain component.`,
+    `shadcn's examples for \`${component.importPath}\`, with Bonyad imports. The text is Persian sample copy, and images are placeholder paths: replace both.`,
     '',
   ]
   if (component.exampleImports?.length)
@@ -148,26 +133,96 @@ function persianDoc(manifest) {
   for (const fn of manifest.persian) {
     lines.push(`## ${fn.name}`, '')
     if (fn.description) lines.push(fn.description, '')
-    if (fn.signature) lines.push(fence(fn.signature, 'ts'), '')
-    for (const example of fn.examples) lines.push(fence(example, 'ts'), '')
+    const code = [fn.signature?.replace(/^export /, ''), ...fn.examples]
+    lines.push(fence(code.filter(Boolean).join('\n'), 'ts'), '')
   }
   return lines.join('\n').trimEnd() + '\n'
 }
 
-function themeDoc(manifest) {
-  const rows = Object.keys(manifest.theme.light).map(
+/** Tokens whose value a builder needs when re-branding; the others are listed by name. */
+const MAIN_TOKENS = [
+  'background',
+  'foreground',
+  'card',
+  'primary',
+  'primary-foreground',
+  'secondary',
+  'muted-foreground',
+  'destructive',
+  'border',
+  'radius',
+]
+
+const tokenTable = ({ light, dark }, tokens) => [
+  '| Token | Light | Dark |',
+  '| --- | --- | --- |',
+  ...tokens.map(
     (token) =>
-      `| \`--${token}\` | \`${manifest.theme.light[token]}\` | \`${manifest.theme.dark[token] ?? '—'}\` |`,
-  )
+      `| \`--${token}\` | \`${light[token]}\` | ${dark[token] ? `\`${dark[token]}\`` : 'same'} |`,
+  ),
+]
+
+function themeDoc({ theme }) {
+  const names = Object.keys(theme.light)
+  const isColour = (token) => theme.classes.includes(token)
+  // `card+` is `card` and `card-foreground`.
+  const pairs = names
+    .filter((token) => isColour(token) && !token.endsWith('-foreground'))
+    .map((token) =>
+      names.includes(`${token}-foreground`) ? `${token}+` : token,
+    )
+  const list = (tokens) => tokens.map((token) => `\`${token}\``).join(', ')
+  // Motion, shadows and the like come as families: `duration-*`.
+  const families = [
+    ...new Set(
+      names
+        .filter((token) => !isColour(token) && !MAIN_TOKENS.includes(token))
+        .map((token) =>
+          token.replace(/^(ui-font|ease|duration|shadow|control)-.*/, '$1-*'),
+        ),
+    ),
+  ]
   return [
     '# Theme',
     '',
     "HeroUI-inspired theme: `primary` is Bonyad's electric blue and `secondary` is a soft neutral surface, supporting both RTL and LTR. There are no status tokens: use Badge variants.",
-    'Re-brand an app by overriding these variables after `@import "@bonyad/ui/styles.css";`.',
     '',
-    '| Token | Light | Dark |',
-    '| --- | --- | --- |',
-    ...rows,
+    '## Dark mode',
+    '',
+    'The class `dark` on `<html>` switches every token to its dark value. Nothing sets it by itself, not even the system setting:',
+    '',
+    fence(
+      "document.documentElement.classList.toggle('dark', isDark)\n// To follow the system: isDark = matchMedia('(prefers-color-scheme: dark)').matches",
+      'ts',
+    ),
+    '',
+    '## Colour classes',
+    '',
+    `Use them as \`bg-…\`, \`text-…\`, \`border-…\`: ${list(pairs)}. Those with + have a text colour for them: \`bg-card text-card-foreground\`.`,
+    '',
+    '## Re-brand',
+    '',
+    'Override the variables after the import, in the same `.css` file, for light and dark:',
+    '',
+    fence(
+      '@import "@bonyad/ui/styles.css";\n\n:root:not(.dark) {\n  --primary: oklch(0.5 0.15 150);\n  --primary-hover: oklch(0.45 0.15 150);\n  --primary-foreground: oklch(1 0 0);\n}\n.dark {\n  --primary: oklch(0.7 0.17 150);\n  --primary-hover: oklch(0.75 0.16 150);\n  --primary-foreground: oklch(0.145 0 0);\n}',
+      'css',
+    ),
+    '',
+    ...tokenTable(theme, MAIN_TOKENS),
+    '',
+    `Other variables: ${list(families)}. Every name and value: \`theme-tokens.md\` (from the MCP server: \`detail: "full"\`).`,
+    '',
+  ].join('\n')
+}
+
+function themeTokensDoc({ theme }) {
+  return [
+    '# Theme tokens',
+    '',
+    'Every variable of `theme.css`. How to use and override them: `theme.md`.',
+    '',
+    ...tokenTable(theme, Object.keys(theme.light)),
     '',
   ].join('\n')
 }
@@ -181,6 +236,7 @@ export function renderUi(manifest) {
   }
   docs['persian.md'] = persianDoc(manifest)
   docs['theme.md'] = themeDoc(manifest)
+  docs['theme-tokens.md'] = themeTokensDoc(manifest)
 
   const rules = manifest.rules.map((rule) => `- ${rule}`).join('\n')
   const byCategory = Map.groupBy(
@@ -208,7 +264,8 @@ export function renderUi(manifest) {
     '## Helpers',
     '',
     '- [Persian helpers](docs/persian.md): digits, money, Jalali dates.',
-    '- [Theme](docs/theme.md): the tokens and how to re-brand.',
+    '- [Theme](docs/theme.md): dark mode, the colour tokens and how to re-brand.',
+    '- [Theme tokens](docs/theme-tokens.md): every token with its light and dark value.',
     '',
   ].join('\n')
   // The full shadcn examples stay in docs/*.examples.md; llms-full keeps the compact pages.
