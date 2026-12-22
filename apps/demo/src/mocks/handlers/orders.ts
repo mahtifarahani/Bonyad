@@ -86,11 +86,14 @@ const get = http.get('/api/orders/:id', ({ params, request }) => {
   return order ? HttpResponse.json(order) : notFound(request)
 })
 
+// Only goes up: `orders.length + 1` would repeat an id after a delete.
+let nextId = orders.length + 1
+
 const create = http.post('/api/orders', async ({ request }) => {
   const input = (await request.json()) as OrderInput
   if (codeTaken(input.code)) return codeTakenResponse(request)
 
-  const order = { ...input, id: String(orders.length + 1) }
+  const order = { ...input, id: String(nextId++) }
   orders.unshift(order)
   return HttpResponse.json(order, { status: 201 })
 })

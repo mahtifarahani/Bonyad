@@ -202,11 +202,15 @@ export const ${c.feature}Query = (search: ${c.Feature}Search) =>
     queryKey: ${c.feature}Keys.list(search),
     queryFn: ({ signal }) => {
       const created = parseDateRange(search.createdAt)
+      // '-createdAt' in the URL → 'createdAt.desc' for the API (what the mock-api recipe reads).
+      const [field, dir] = search.sort?.startsWith('-')
+        ? [search.sort.slice(1), 'desc']
+        : [search.sort, 'asc']
       return request<{ items: ${c.Item}[]; total: number }>(
         \`${c.endpoint}?\${toSearchParams({
           page: search.page,
           size: search.pageSize,
-          sort: search.sort,
+          sort: field && \`\${field}.\${dir}\`,
           q: search.q,
           status: search.status?.join(','),
           created_from: created?.from,
