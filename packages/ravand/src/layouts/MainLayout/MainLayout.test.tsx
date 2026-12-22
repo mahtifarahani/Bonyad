@@ -146,4 +146,53 @@ describe('MainLayout shortcuts', () => {
       ),
     ).not.toBeNull()
   })
+
+  it('marks only the deepest matching menu item, not its parent path', async () => {
+    const root = createRootRouteWithContext<RavandRouterContext>()({
+      component: () => (
+        <RavandProvider>
+          <Outlet />
+        </RavandProvider>
+      ),
+    })
+    const app = createRoute({
+      getParentRoute: () => root,
+      id: 'app',
+      component: () => <MainLayout bottomNavigation />,
+    })
+    const page = (path: string, title: string, order: number) =>
+      createRoute({
+        getParentRoute: () => app,
+        path,
+        staticData: { title, menu: { order } },
+        component: () => <PageLayout>{title}</PageLayout>,
+      })
+    const router = createRouter({
+      routeTree: root.addChildren([
+        app.addChildren([
+          page('leaves', 'مرخصی‌های من', 1),
+          page('leaves/requests', 'بررسی درخواست‌ها', 2),
+        ]),
+      ]),
+      history: createMemoryHistory({ initialEntries: ['/leaves/requests'] }),
+      context: {
+        queryClient: new QueryClient(),
+        auth: {
+          isAuthenticated: () => true,
+          can: () => true,
+          loginPath: '/login',
+        },
+      },
+    })
+    render(<RouterProvider router={router} />)
+
+    await screen.findByRole('heading', { name: 'بررسی درخواست‌ها' })
+    const active = document.querySelectorAll(
+      '[data-slot="sidebar-menu-button"][data-active], [data-slot="bottom-navigation-item"][data-active]',
+    )
+    expect([...active].map((item) => item.textContent)).toEqual([
+      'بررسی درخواست‌ها',
+      'بررسی درخواست‌ها',
+    ])
+  })
 })

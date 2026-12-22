@@ -25,11 +25,12 @@ import {
 } from '@bonyad/ui/sidebar'
 import { IconDots } from '@tabler/icons-react'
 import { useHotkey } from '@tanstack/react-hotkeys'
-import { Link, Outlet, useMatchRoute } from '@tanstack/react-router'
+import { Link, Outlet } from '@tanstack/react-router'
 import { cn } from 'tailwind-variants'
 
 import { ravandHotkeys, useRavandStrings } from '../../app'
 import { type MenuItem, useMenu, useRouteHotkeys } from '../../router'
+import { useActivePath } from './useActivePath'
 
 export interface MainLayoutBottomNavOptions {
   /** Visual style of the mobile bottom navigation bar (default `'floating'`). */
@@ -82,7 +83,7 @@ export function MainLayout({
   children,
 }: MainLayoutProps) {
   const menu = useMenu()
-  const matchRoute = useMatchRoute()
+  const activePath = useActivePath(menu)
   const t = useRavandStrings()
   const bottomNavOptions: MainLayoutBottomNavOptions | undefined =
     bottomNavigation === true
@@ -114,7 +115,7 @@ export function MainLayout({
                   <SidebarMenuItem key={to}>
                     <SidebarMenuButton
                       className="h-10 gap-2.5 rounded-lg px-3 text-sm [&_svg]:size-[18px]"
-                      isActive={!!matchRoute({ to, fuzzy: true })}
+                      isActive={to === activePath}
                       render={<Link to={to} />}
                     >
                       {Icon && <Icon />}
@@ -186,7 +187,7 @@ function MainLayoutMobileNav({
   menu: MenuItem[]
   options: MainLayoutBottomNavOptions
 }) {
-  const matchRoute = useMatchRoute()
+  const activePath = useActivePath(menu)
   const t = useRavandStrings()
   const { openMobile, setOpenMobile } = useSidebar()
 
@@ -207,8 +208,7 @@ function MainLayoutMobileNav({
   )
   const visiblePaths = new Set(visibleItems.map((item) => item.to))
   const hasActiveOverflow = menu.some(
-    (item) =>
-      !visiblePaths.has(item.to) && !!matchRoute({ to: item.to, fuzzy: true }),
+    (item) => !visiblePaths.has(item.to) && item.to === activePath,
   )
 
   return (
@@ -224,7 +224,7 @@ function MainLayoutMobileNav({
         {visibleItems.map(({ to, title, icon: Icon }) => (
           <BottomNavigationItem
             key={to}
-            isActive={!!matchRoute({ to, fuzzy: true })}
+            isActive={to === activePath}
             render={<Link to={to} />}
           >
             {Icon && (
