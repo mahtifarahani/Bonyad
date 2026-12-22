@@ -301,7 +301,7 @@ function MenuDrawer({
               className="flex min-h-20 min-w-0 flex-col items-center justify-center gap-2 rounded-2xl bg-muted/50 px-2 py-3 text-center text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-(--primary-hover)"
             >
               {Icon && <Icon className="size-6" />}
-              <span className="max-w-full truncate">{title}</span>
+              <span className="line-clamp-2 max-w-full">{title}</span>
             </MenuLink>
           ))}
         </nav>

@@ -46,7 +46,7 @@ const bottomNavigationSurfaceVariants = tv({
 })
 
 const bottomNavigationItemVariants = tv({
-  base: 'group/bottom-nav-item relative z-1 flex min-h-12 min-w-12 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-muted-foreground outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50',
+  base: 'group/bottom-nav-item relative z-1 flex min-h-12 min-w-12 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-muted-foreground outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50',
   variants: {
     variant: {
       default:
