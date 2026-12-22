@@ -4,7 +4,11 @@ import { dirname, join, resolve } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { buildRavandManifest, RAVAND_RULES } from './ravand.mjs'
+import {
+  analyzeRecipeDependencies,
+  buildRavandManifest,
+  RAVAND_RULES,
+} from './ravand.mjs'
 import { renderRavand, renderUi } from './render.mjs'
 import {
   exportEntries,
@@ -82,9 +86,93 @@ test('every ravand value export is documented, with a signature', () => {
 })
 
 test('recipes carry their demo files', () => {
-  assert.ok(ravand.recipes.length >= 7)
+  assert.ok(ravand.recipes.length >= 9)
   for (const recipe of ravand.recipes)
     for (const file of recipe.files) assert.ok(file.code.length > 0)
+})
+
+test('every recipe local import is provided by a recipe or is generated', () => {
+  const demoRoot = join(root, 'apps/demo')
+  const { missing } = analyzeRecipeDependencies(ravand.recipes, demoRoot)
+  assert.deepEqual(
+    missing,
+    [],
+    `Unprovided recipe imports:\n${missing.map((m) => `  ${m.recipe}: ${m.from} -> ${m.specifier} (${m.resolvedPath})`).join('\n')}`,
+  )
+
+  const synthetic = analyzeRecipeDependencies(
+    [
+      {
+        slug: 'broken',
+        files: [
+          {
+            path: 'src/modules/Broken/Page.tsx',
+            code: "import { x } from '@/modules/Nope/missing'\nimport { routeTree } from '@/routeTree.gen'\n",
+          },
+        ],
+      },
+    ],
+    demoRoot,
+  )
+  assert.equal(synthetic.missing.length, 1)
+  assert.equal(synthetic.missing[0].specifier, '@/modules/Nope/missing')
+  assert.deepEqual(synthetic.dependenciesBySlug.get('broken'), [
+    {
+      importPath: '@/routeTree.gen',
+      path: 'src/routeTree.gen.ts',
+      generated: true,
+    },
+  ])
+})
+
+test('setup and mock-api recipes are self-contained and render dependencies', () => {
+  const setup = ravand.recipes.find((r) => r.slug === 'setup')
+  assert.ok(setup)
+  const setupPaths = setup.files.map((f) => f.path)
+  for (const required of [
+    'vite.config.ts',
+    'src/styles/index.css',
+    'src/modules/Panel/components/PanelShell/PanelShell.tsx',
+    'src/modules/API/client.ts',
+    'src/modules/Panel/i18n.ts',
+  ])
+    assert.ok(setupPaths.includes(required), `setup misses ${required}`)
+  assert.ok(
+    setup.points.some((p) => /single-language/i.test(p)),
+    'setup should explain single-language panel minimum',
+  )
+  assert.ok(
+    setup.dependencies?.some(
+      (d) => d.importPath === '@/routeTree.gen' && d.generated,
+    ),
+    'setup should list routeTree.gen as generated',
+  )
+  assert.match(ravandDocs.docs['recipes/setup.md'], /```css\n@import/)
+  assert.match(ravandDocs.docs['recipes/setup.md'], /## Other files used/)
+  assert.match(
+    ravandDocs.docs['recipes/setup.md'],
+    /`@\/routeTree\.gen` is generated/,
+  )
+  assert.match(
+    ravandDocs.docs['recipes/offset-list.md'],
+    /`@\/modules\/API\/client` is in the \[`setup`\]\(setup\.md\) recipe/,
+  )
+
+  const mockApi = ravand.recipes.find((r) => r.slug === 'mock-api')
+  assert.ok(mockApi)
+  const mockPaths = mockApi.files.map((f) => f.path)
+  for (const required of [
+    'src/mocks/browser.ts',
+    'src/mocks/handlers/index.ts',
+    'src/mocks/handlers/orders.ts',
+    'src/mocks/handlers/logs.ts',
+    'src/mocks/db.ts',
+  ])
+    assert.ok(mockPaths.includes(required), `mock-api misses ${required}`)
+  assert.ok(
+    mockApi.points.some((p) => p.includes('pnpm exec msw init public')),
+    'mock-api should mention pnpm exec msw init public',
+  )
 })
 
 test('llms.txt links every doc it renders', () => {

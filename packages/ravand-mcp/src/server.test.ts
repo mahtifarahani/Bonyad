@@ -71,7 +71,30 @@ describe('@bonyad/ravand-mcp', () => {
     const recipe = await call('ravand_get_recipe', { slug: 'offset-list' })
     expect(recipe.text).toContain('src/modules/Orders/schemas.ts')
     expect(recipe.text).toContain('tableSearch(')
+    expect(recipe.text).toContain('## Other files used')
+    expect(recipe.text).toContain(
+      '`@/modules/API/client` is in the `setup` recipe',
+    )
     expect(recipe.text).not.toContain('## Rules')
+    const setup = await call('ravand_get_recipe', { slug: 'setup' })
+    expect(setup.text).toContain('## vite.config.ts')
+    expect(setup.text).toContain('## src/styles/index.css\n\n```css')
+    expect(setup.text).toContain(
+      '## src/modules/Panel/components/PanelShell/PanelShell.tsx',
+    )
+    expect(setup.text).toContain('## src/modules/API/client.ts')
+    expect(setup.text).toContain('## src/modules/Panel/i18n.ts')
+    expect(setup.text).toContain(
+      '`@/mocks/browser` is in the `mock-api` recipe',
+    )
+    expect(setup.text).toContain('`@/routeTree.gen` is generated')
+    const mockApi = await call('ravand_get_recipe', { slug: 'mock-api' })
+    expect(mockApi.text).toContain('pnpm exec msw init public')
+    expect(mockApi.text).toContain('## src/mocks/browser.ts')
+    expect(mockApi.text).toContain('## src/mocks/handlers/index.ts')
+    expect(mockApi.text).toContain('## src/mocks/handlers/orders.ts')
+    expect(mockApi.text).toContain('## src/mocks/handlers/logs.ts')
+    expect(mockApi.text).toContain('## src/mocks/db.ts')
     const filtered = await call('ravand_get_recipe', {
       slug: 'offset-list',
       files: ['schemas.ts', 'Orders/api'],

@@ -1,23 +1,33 @@
 {
-  "$comment": "The Ravand recipes: real demo files (paths relative to apps/demo/src), shown by the hub at /ravand and served by @bonyad/ravand-mcp.",
+  "$comment": "The Ravand recipes: real demo files (paths relative to apps/demo/src; ../ reaches the app root), shown by the hub at /ravand and served by @bonyad/ravand-mcp.",
   "recipes": [
     {
       "slug": "setup",
       "title": "Panel setup",
-      "summary": "The query client, the router with its context and default pages, and the protected layout.",
+      "summary": "Vite config, stylesheets, query client, router with context and default pages, protected shell, auth, errors, i18n and HTTP client.",
       "demoPath": "/orders",
       "points": [
-        "RavandProvider sits inside the router, so modals opened with showModal can use router hooks.",
+        "RavandProvider sits inside the router (in PanelShell.tsx), so modals opened with showModal can use router hooks.",
         "guard() once, on the protected layout; MainLayoutError keeps «access denied» inside the shell.",
-        "errors.ts is the only file that knows the backend error format."
+        "errors.ts is the only file that knows the backend error format; client.ts throws ApiError with status and field errors.",
+        "Single-language panel (fa only or en only): drop modules/Panel/i18n.ts, RoleSwitcher.tsx and the language button in PanelToolbar.tsx; set <html lang=\"fa\" dir=\"rtl\"> (or en/ltr), call z.config(z.locales.fa()) once in main.tsx, pass dir=\"rtl\" directly to RavandProvider, and use plain strings in staticData.title and errors.ts.",
+        "Standalone vite.config.ts: keep tanstackRouter({ target: 'react', autoCodeSplitting: true, routeToken: '__layout' }), react(), tailwindcss(), and resolve.alias['@'] -> src; drop the monorepo-only atAlias plugin and ravand-source/bonyad-source conditions."
       ],
       "files": [
+        "../vite.config.ts",
+        "styles/index.css",
         "main.tsx",
         "router.ts",
         "routes/__root.tsx",
         "routes/(app)/__layout.tsx",
+        "modules/Panel/components/PanelShell/PanelShell.tsx",
+        "modules/Panel/components/PanelBrand/PanelBrand.tsx",
+        "modules/Panel/components/PanelToolbar/PanelToolbar.tsx",
+        "modules/Panel/components/RoleSwitcher/RoleSwitcher.tsx",
         "modules/Panel/auth.ts",
-        "modules/Panel/errors.ts"
+        "modules/Panel/errors.ts",
+        "modules/Panel/i18n.ts",
+        "modules/API/client.ts"
       ]
     },
     {
@@ -31,10 +41,14 @@
         "Filter and sort changes go back to page 1 and replace the history entry."
       ],
       "files": [
+        "modules/Orders/types.ts",
+        "modules/Orders/constants.ts",
+        "modules/Orders/messages.ts",
         "modules/Orders/schemas.ts",
         "routes/(app)/orders/index.tsx",
         "modules/Orders/api.ts",
         "modules/Orders/components/OrdersTable/columns.tsx",
+        "modules/Orders/components/OrderStatusStrip/OrderStatusStrip.tsx",
         "modules/Orders/ListPage.tsx"
       ]
     },
@@ -97,6 +111,7 @@
       "files": [
         "routes/(app)/orders/$id/__layout.tsx",
         "modules/Orders/DetailPage.tsx",
+        "modules/Orders/components/OrderStatusAction/OrderStatusAction.tsx",
         "routes/(app)/orders/$id/items.tsx",
         "modules/Orders/components/OrderItemsTable/OrderItemsTable.tsx",
         "routes/(app)/orders/$id/edit.tsx",
@@ -108,8 +123,17 @@
       "title": "A route the user may not open",
       "summary": "The permission lives in staticData; the menu hides the route and guard() denies the URL.",
       "demoPath": "/reports",
-      "points": [],
-      "files": ["routes/(app)/reports/index.tsx"]
+      "points": [
+        "Only routes/(app)/reports/index.tsx is needed for the permission check; the Reports module files show the page rendered once access is granted."
+      ],
+      "files": [
+        "routes/(app)/reports/index.tsx",
+        "modules/Reports/types.ts",
+        "modules/Reports/messages.ts",
+        "modules/Reports/api.ts",
+        "modules/Reports/components/CategoryChart/CategoryChart.tsx",
+        "modules/Reports/Page.tsx"
+      ]
     },
     {
       "slug": "keyboard-shortcuts",
@@ -126,6 +150,25 @@
         "routes/(app)/orders/index.tsx",
         "modules/Orders/ListPage.tsx",
         "modules/Panel/components/CommandPalette/CommandPalette.tsx"
+      ]
+    },
+    {
+      "slug": "mock-api",
+      "title": "Mock API with MSW",
+      "summary": "In-browser mock backend with MSW: worker setup, handler registration, offset-list (filter/sort/page) and cursor handlers, and deterministic seed data.",
+      "demoPath": "/orders",
+      "points": [
+        "Run `pnpm exec msw init public` once to generate `public/mockServiceWorker.js`.",
+        "Start the worker in `main.tsx` before `createRoot` (gate on `import.meta.env.DEV` if you only mock locally).",
+        "`handlers/index.ts` auto-registers every `handlers/*.ts` file via `import.meta.glob`, so adding a new feature handler needs no barrel edit.",
+        "Return `{ message, errors: { field: message } }` with HTTP 422 for server field errors and 204 for deletes; `client.ts` and `errors.ts` (in `setup`) map them to toasts and form fields."
+      ],
+      "files": [
+        "mocks/browser.ts",
+        "mocks/handlers/index.ts",
+        "mocks/handlers/orders.ts",
+        "mocks/handlers/logs.ts",
+        "mocks/db.ts"
       ]
     }
   ]

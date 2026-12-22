@@ -21,12 +21,20 @@ export interface RavandFieldBinding {
   description?: string
 }
 
+export interface RavandRecipeDependency {
+  importPath: string
+  path: string
+  recipe?: string
+  generated?: boolean
+}
+
 export interface RavandRecipe {
   slug: string
   title: string
   summary: string
   demoPath?: string
   points: string[]
+  dependencies?: RavandRecipeDependency[]
   files: { path: string; code: string }[]
 }
 

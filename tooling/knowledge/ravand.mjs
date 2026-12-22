@@ -1,7 +1,7 @@
 // Builds the @bonyad/ravand knowledge manifest: every public export with its TSDoc and signature,
 // resolved through the module's index.ts, plus the recipes (real demo files).
-import { existsSync, readdirSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { existsSync, readdirSync, statSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
 
 import {
   findDeclaration,
@@ -301,20 +301,191 @@ function exportsOf(srcDir, moduleName, shapes) {
   return { header, exports }
 }
 
+/** Strips JS/TS comments while preserving string and template literals. */
+function stripComments(code) {
+  let out = ''
+  for (let i = 0; i < code.length; i++) {
+    const c = code[i]
+    const next = code[i + 1]
+    if (c === '/' && next === '/') {
+      const end = code.indexOf('\n', i + 2)
+      if (end === -1) break
+      out += '\n'
+      i = end
+      continue
+    }
+    if (c === '/' && next === '*') {
+      const end = code.indexOf('*/', i + 2)
+      if (end === -1) break
+      i = end + 1
+      continue
+    }
+    if (c === '"' || c === "'" || c === '`') {
+      let j = i + 1
+      while (j < code.length) {
+        if (code[j] === '\\') j += 2
+        else if (code[j] === c) break
+        else j++
+      }
+      out += code.slice(i, j + 1)
+      i = j
+      continue
+    }
+    out += c
+  }
+  return out
+}
+
+/** Local import specifiers (`@/...`, `./...`, `../...`) referenced by a TS/TSX file. */
+function localImportSpecifiers(code) {
+  const clean = stripComments(code)
+  const specs = new Set()
+  const pattern =
+    /\b(?:import|export)\s+(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"]|\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g
+  for (const match of clean.matchAll(pattern)) {
+    const spec = match[1] ?? match[2]
+    if (spec && (spec.startsWith('@/') || spec.startsWith('.'))) specs.add(spec)
+  }
+  return [...specs]
+}
+
+const isFile = (filePath) => existsSync(filePath) && statSync(filePath).isFile()
+
+const GENERATED_FILES = new Set(['src/routeTree.gen.ts'])
+
+function toImportPath(relPath) {
+  if (!relPath.startsWith('src/')) return relPath
+  const withoutSrc = relPath.slice(4)
+  if (withoutSrc.endsWith('.css')) return `@/${withoutSrc}`
+  return `@/${withoutSrc.replace(/\/index\.tsx?$/, '').replace(/\.tsx?$/, '')}`
+}
+
+/** Resolves a local specifier inside `demoRoot` to `{ path, importPath, generated? }`. */
+function resolveDemoImport(demoRoot, fromRelPath, spec) {
+  const demoSrc = join(demoRoot, 'src')
+  const fromAbs = join(demoRoot, fromRelPath)
+  const base = spec.startsWith('@/')
+    ? join(demoSrc, spec.slice(2))
+    : resolve(dirname(fromAbs), spec)
+  const candidates = [
+    base,
+    `${base}.ts`,
+    `${base}.tsx`,
+    `${base}.css`,
+    join(base, 'index.ts'),
+    join(base, 'index.tsx'),
+  ]
+  const found = candidates.find(isFile)
+  if (found) {
+    const relPath = relative(demoRoot, found).replaceAll('\\', '/')
+    return {
+      path: relPath,
+      importPath: toImportPath(relPath),
+      ...(GENERATED_FILES.has(relPath) ? { generated: true } : {}),
+    }
+  }
+  const guessed = relative(demoRoot, `${base}.ts`).replaceAll('\\', '/')
+  if (GENERATED_FILES.has(guessed)) {
+    return {
+      path: guessed,
+      importPath: toImportPath(guessed),
+      generated: true,
+    }
+  }
+  return {
+    path: relative(demoRoot, base).replaceAll('\\', '/'),
+    importPath: spec,
+  }
+}
+
+/**
+ * Computes every recipe's cross-recipe and generated file dependencies from its files' imports,
+ * and reports any local import that no recipe provides.
+ */
+export function analyzeRecipeDependencies(recipeList, demoRoot) {
+  const recipeOrder = new Map(recipeList.map((r, index) => [r.slug, index]))
+  const fileToRecipes = new Map()
+  for (const recipe of recipeList) {
+    for (const file of recipe.files) {
+      if (!fileToRecipes.has(file.path)) fileToRecipes.set(file.path, [])
+      fileToRecipes.get(file.path).push(recipe.slug)
+    }
+  }
+
+  const dependenciesBySlug = new Map()
+  const missing = []
+
+  for (const recipe of recipeList) {
+    const own = new Set(recipe.files.map((file) => file.path))
+    const seen = new Map()
+    for (const file of recipe.files) {
+      if (!/\.tsx?$/.test(file.path)) continue
+      for (const spec of localImportSpecifiers(file.code)) {
+        const resolved = resolveDemoImport(demoRoot, file.path, spec)
+        if (own.has(resolved.path) || seen.has(resolved.path)) continue
+        if (resolved.generated) {
+          seen.set(resolved.path, {
+            importPath: resolved.importPath,
+            path: resolved.path,
+            generated: true,
+          })
+          continue
+        }
+        const owners = fileToRecipes.get(resolved.path)
+        if (owners?.length) {
+          seen.set(resolved.path, {
+            importPath: resolved.importPath,
+            path: resolved.path,
+            recipe: owners[0],
+          })
+        } else {
+          seen.set(resolved.path, null)
+          missing.push({
+            recipe: recipe.slug,
+            from: file.path,
+            specifier: spec,
+            resolvedPath: resolved.path,
+          })
+        }
+      }
+    }
+    const deps = [...seen.values()].filter(Boolean).sort((a, b) => {
+      if (Boolean(a.generated) !== Boolean(b.generated))
+        return a.generated ? 1 : -1
+      const orderA = recipeOrder.get(a.recipe) ?? Infinity
+      const orderB = recipeOrder.get(b.recipe) ?? Infinity
+      if (orderA !== orderB) return orderA - orderB
+      return a.importPath.localeCompare(b.importPath)
+    })
+    dependenciesBySlug.set(recipe.slug, deps)
+  }
+
+  return { dependenciesBySlug, missing }
+}
+
 function recipes(root) {
-  const demoSrc = join(root, 'apps/demo/src')
-  const data = JSON.parse(read(join(root, 'apps/demo/recipes.json')))
-  return data.recipes.map((recipe) => ({
+  const demoRoot = join(root, 'apps/demo')
+  const demoSrc = join(demoRoot, 'src')
+  const data = JSON.parse(read(join(demoRoot, 'recipes.json')))
+  const loaded = data.recipes.map((recipe) => ({
     ...recipe,
     files: recipe.files.map((path) => {
-      const file = join(demoSrc, path)
+      const file = resolve(demoSrc, path)
       if (!existsSync(file))
         throw new Error(
           `recipes.json: ${recipe.slug} lists a missing file ${path}`,
         )
-      return { path: `src/${path}`, code: read(file) }
+      return {
+        path: relative(demoRoot, file).replaceAll('\\', '/'),
+        code: read(file),
+      }
     }),
   }))
+  const { dependenciesBySlug } = analyzeRecipeDependencies(loaded, demoRoot)
+  return loaded.map((recipe) => {
+    const dependencies = dependenciesBySlug.get(recipe.slug)
+    return dependencies?.length ? { ...recipe, dependencies } : recipe
+  })
 }
 
 export function buildRavandManifest(root) {

@@ -1,15 +1,11 @@
-import { customerHandlers } from './customers'
-import { dashboardHandlers } from './dashboard'
-import { logHandlers } from './logs'
-import { orderHandlers } from './orders'
-import { productHandlers } from './products'
-import { settingsHandlers } from './settings'
+import type { RequestHandler } from 'msw'
 
-export const handlers = [
-  ...dashboardHandlers,
-  ...orderHandlers,
-  ...customerHandlers,
-  ...productHandlers,
-  ...logHandlers,
-  ...settingsHandlers,
-]
+// Auto-register every handler file in this folder so adding a mock module needs no barrel edit.
+const modules = import.meta.glob<Record<string, RequestHandler[]>>(
+  ['./*.ts', '!./index.ts'],
+  { eager: true },
+)
+
+export const handlers: RequestHandler[] = Object.values(modules).flatMap(
+  (mod) => Object.values(mod).flat(),
+)
