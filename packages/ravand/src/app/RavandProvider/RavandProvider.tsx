@@ -52,6 +52,9 @@ const THEME_DEFAULTS: ThemeConfig = {
   defaultTheme: 'system',
   enableSystem: true,
   disableTransitionOnChange: true,
+  // next-themes renders an inline script for server-rendered pages. React never runs it in a
+  // client-rendered panel and logs an error; as a data block it stays quiet.
+  scriptProps: { type: 'application/json' },
 }
 
 /**

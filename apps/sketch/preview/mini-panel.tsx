@@ -92,17 +92,9 @@ const toolbar = (
   </div>
 )
 
-// next-themes renders an inline script that only a server-rendered page runs; in this client-only
-// frame React refuses it with a console error, which the check reports. As a data block it stays
-// inert and quiet.
-const theme = { scriptProps: { type: 'application/json' } }
-
 function PanelRoot() {
   return (
-    <RavandProvider
-      dir={use(PanelLocale) === 'en' ? 'ltr' : 'rtl'}
-      theme={theme}
-    >
+    <RavandProvider dir={use(PanelLocale) === 'en' ? 'ltr' : 'rtl'}>
       <Outlet />
     </RavandProvider>
   )

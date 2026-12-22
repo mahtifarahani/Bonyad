@@ -14,12 +14,7 @@ import './app.css'
 const loadMotionFeatures = () =>
   import('./lib/motion-features').then((result) => result.default)
 const queryClient = createQueryClient()
-// The script next-themes renders is for server-rendered pages; as a data block React leaves it
-// alone instead of logging an error.
-const THEME = {
-  storageKey: 'sketch.theme',
-  scriptProps: { type: 'application/json' },
-}
+const THEME = { storageKey: 'sketch.theme' }
 
 function Providers() {
   useInputModality()

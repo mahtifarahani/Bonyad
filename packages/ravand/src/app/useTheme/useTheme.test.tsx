@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { ThemeProvider } from 'next-themes'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { RavandProvider } from '../RavandProvider/RavandProvider'
 import { useTheme } from './useTheme'
@@ -50,6 +50,13 @@ describe('useTheme', () => {
     expect(screen.getByText('dark / dark')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'light' }))
     expect(localStorage.getItem('panel')).toBe('light')
+  })
+
+  it('renders without React’s script tag error', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    render(<RavandProvider>{null}</RavandProvider>)
+    expect(error).not.toHaveBeenCalled()
+    error.mockRestore()
   })
 
   it('has no theme with theme={false} and no app ThemeProvider', () => {

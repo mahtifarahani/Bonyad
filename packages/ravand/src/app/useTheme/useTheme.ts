@@ -6,8 +6,9 @@ import {
 
 /**
  * `RavandProvider`'s `theme` option: `next-themes`' `ThemeProvider` props. Ravand's defaults are
- * `attribute: 'class'` (Tailwind's `dark:`), `defaultTheme: 'system'`, `enableSystem` and
- * `disableTransitionOnChange`.
+ * `attribute: 'class'` (Tailwind's `dark:`), `defaultTheme: 'system'`, `enableSystem`,
+ * `disableTransitionOnChange`, and an inert `next-themes` script, which only a server-rendered
+ * page needs: there, pass `scriptProps: {}` to run it before the first paint.
  *
  * @example
  * <RavandProvider theme={{ defaultTheme: 'dark', storageKey: 'panel-theme' }}>…</RavandProvider>
