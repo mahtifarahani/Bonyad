@@ -7,7 +7,7 @@ import * as z from 'zod'
 import { doctor, formatFindings } from './doctor.js'
 import { INSTRUCTIONS } from './instructions.js'
 import { knowledge, type UiComponent, type UiKnowledge } from './knowledge.js'
-import { findTargets } from './search.js'
+import { findMissing, findTargets, type MissingComponent } from './search.js'
 
 const text = (value: string) => ({
   content: [{ type: 'text' as const, text: value }],
@@ -43,6 +43,22 @@ const splitBatch = (items: string[]) => ({
 
 const omittedNote = (tool: string, argument: string, omitted: string[]) =>
   `## Left out\nOne call answers ${MAX_BATCH} items. Call ${tool} again with ${argument}: ${JSON.stringify(omitted)}`
+
+function formatMissing({
+  name,
+  buildingBlocks,
+  note,
+}: Omit<MissingComponent, 'buildingBlocks'> & {
+  buildingBlocks: { name: string }[]
+}) {
+  return [
+    `There is no ${name} component in @bonyad/ui.`,
+    buildingBlocks.length
+      ? `Nearest building blocks: ${buildingBlocks.map((block) => block.name).join(', ')}.`
+      : 'Nothing in it comes close: use a library.',
+    ...(note ? [note] : []),
+  ].join(' ')
+}
 
 const SHADCN_EXAMPLE_HEADING = "## Example (shadcn's, with Bonyad imports)"
 
@@ -165,6 +181,10 @@ const findMatchSchema = z.object({
   description: z.string(),
   score: z.number(),
   reasons: z.array(z.string()),
+  weak: z
+    .boolean()
+    .optional()
+    .describe('Only the spelling is similar: probably a typo, not an answer'),
 })
 
 const findOutputSchema = {
@@ -172,6 +192,18 @@ const findOutputSchema = {
     z.object({
       need: z.string(),
       matches: z.array(findMatchSchema),
+      missing: z
+        .object({
+          name: z.string(),
+          buildingBlocks: z.array(
+            z.object({ name: z.string(), importPath: z.string() }),
+          ),
+          note: z.string().optional(),
+        })
+        .optional()
+        .describe(
+          'Set when @bonyad/ui has no such component, with what to build it from',
+        ),
     }),
   ),
   omitted: z
@@ -314,7 +346,14 @@ export function createServer(): McpServer {
       for (const raw of batch) {
         const resolved = resolveComponentOrHelper(k, raw)
         if (!resolved) {
-          const suggestions = findTargets(k, raw, 3).map((m) => m.target.name)
+          // `TreeView` is searched as "Tree View".
+          const words = raw.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+          const missing = findMissing(k, words)
+          if (missing) {
+            errors.push(`No component "${raw}". ${formatMissing(missing)}`)
+            continue
+          }
+          const suggestions = findTargets(k, words, 3).map((m) => m.target.name)
           errors.push(
             `No component "${raw}".${suggestions.length ? ` Did you mean: ${suggestions.join(', ')}?` : ''} Use ui_list_components.`,
           )
@@ -373,7 +412,7 @@ export function createServer(): McpServer {
     {
       title: 'Find @bonyad/ui component(s)',
       description:
-        'Find the best @bonyad/ui components and helpers ("persian", "theme") for one or more described needs (English or Persian, supports batching via needs[] and fuzzy/stemmed matching).',
+        'Find the best @bonyad/ui components and helpers ("persian", "theme") for one or more described needs (English or Persian, batched via needs[]). Says so when there is no such component, with the nearest building blocks.',
       inputSchema: {
         need: z
           .string()
@@ -401,37 +440,64 @@ export function createServer(): McpServer {
       const max = limit ?? 5
       const results = batch.map((query) => {
         const matches = findTargets(k, query, max).map(
-          ({ target, score, reasons }) => ({
+          ({ target, score, reasons, weak }) => ({
             name: target.name,
             kind: target.kind,
             importPath: target.importPath,
             description: target.description.split('\n')[0] ?? '',
             score,
             reasons,
+            ...(weak ? { weak } : {}),
           }),
         )
-        return { need: query, matches }
+        const missing = findMissing(k, query)
+        return {
+          need: query,
+          matches,
+          ...(missing
+            ? {
+                missing: {
+                  ...missing,
+                  buildingBlocks: missing.buildingBlocks.map(
+                    ({ name, importPath }) => ({ name, importPath }),
+                  ),
+                },
+              }
+            : {}),
+        }
       })
 
-      const formatList = (
-        query: string,
-        matches: (typeof results)[number]['matches'],
-      ) =>
-        matches.length
-          ? matches
-              .map(
-                (match, index) =>
-                  `${index + 1}. ${match.name} — import from '${match.importPath}' (${match.kind})\n   ${match.description}\n   matched: ${match.reasons.join('; ')}`,
-              )
-              .join('\n')
-          : `Nothing matched "${query}". Try other words, or ui_list_components.`
+      const formatResult = ({
+        need: query,
+        matches,
+        missing,
+      }: (typeof results)[number]) => {
+        const list = matches.map(
+          (match, index) =>
+            `${index + 1}. ${match.name} — import from '${match.importPath}' (${match.kind})\n   ${match.description}\n   matched: ${match.reasons.join('; ')}`,
+        )
+        if (missing) {
+          return [
+            formatMissing(missing),
+            ...missing.buildingBlocks.map(
+              (block) => `- ${block.name}: import from '${block.importPath}'`,
+            ),
+            ...(list.length ? ['Also named in this need:', ...list] : []),
+          ].join('\n')
+        }
+        if (!list.length)
+          return `No component matches "${query}". Try other words, or ui_list_components.`
+        if (matches.every((match) => match.weak))
+          list.unshift(
+            `No component is called "${query}". Weak match: only the spelling is similar.`,
+          )
+        return list.join('\n')
+      }
 
       const rendered =
         results.length === 1
-          ? formatList(results[0]!.need, results[0]!.matches)
-          : results
-              .map((r) => `## ${r.need}\n${formatList(r.need, r.matches)}`)
-              .join('\n\n')
+          ? formatResult(results[0]!)
+          : results.map((r) => `## ${r.need}\n${formatResult(r)}`).join('\n\n')
 
       return {
         ...text(

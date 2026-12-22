@@ -161,6 +161,52 @@ describe('@bonyad/ui-mcp', () => {
     expect(empty.isError).toBe(true)
   })
 
+  it('says when there is no such component and names the building blocks', async () => {
+    const tree = await call('ui_find_component', {
+      needs: ['tree view nested departments'],
+    })
+    expect(tree.text).toContain(
+      'There is no tree view component in @bonyad/ui. Nearest building blocks: collapsible, accordion.',
+    )
+    expect(tree.text).not.toContain('theme')
+    expect(tree.structuredContent?.results).toEqual([
+      {
+        need: 'tree view nested departments',
+        matches: [],
+        missing: {
+          name: 'tree view',
+          buildingBlocks: [
+            { name: 'collapsible', importPath: '@bonyad/ui/collapsible' },
+            { name: 'accordion', importPath: '@bonyad/ui/accordion' },
+          ],
+        },
+      },
+    ])
+
+    const typo = await call('ui_find_component', { need: 'datepickr' })
+    expect(typo.text).toContain('Weak match')
+    const nothing = await call('ui_find_component', { need: 'print invoice' })
+    expect(nothing.text).toContain('No component matches "print invoice"')
+
+    const got = await call('ui_get_component', { name: 'TreeView' })
+    expect(got.isError).toBe(true)
+    expect(got.text).toContain('collapsible, accordion')
+    expect(got.text).not.toContain('Did you mean')
+  })
+
+  it('shows a controlled month with marked days for jalali-calendar', async () => {
+    const { text } = await call('ui_get_component', { name: 'jalali-calendar' })
+    for (const part of [
+      'month={month}',
+      'onMonthChange={setMonth}',
+      'modifiers={',
+      'modifiersClassNames={',
+      'components={',
+      "from '@bonyad/ui/jalali-calendar'",
+    ])
+      expect(text).toContain(part)
+  })
+
   it('answers the first ten items of a longer batch and lists the rest', async () => {
     const names = [
       ...'button card dialog input select tabs table badge field sheet'.split(

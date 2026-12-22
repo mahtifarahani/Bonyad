@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
+import { CONCEPTS } from './concepts.js'
 import { knowledge } from './knowledge.js'
 import {
   findComponents,
+  findMissing,
   findTargets,
   levenshtein,
   normalize,
@@ -112,5 +114,98 @@ describe('ui_find_component search', () => {
     ['price in toman', 'money-input'],
   ])('target (components + helpers): %s → %s', (need, expected) => {
     expect(topTargets(need)[0]).toBe(expected)
+  })
+
+  it.each([
+    ['tree view nested departments', 'collapsible, accordion'],
+    ['درخت سازمانی', 'collapsible, accordion'],
+    ['org chart', 'collapsible, accordion'],
+    ['kanban board', 'card, badge, scroll-area'],
+    ['برد کانبان', 'card, badge, scroll-area'],
+    ['activity timeline of an order', 'item, separator, badge'],
+    ['multi step wizard', 'progress, tabs, button'],
+    ['مراحل ثبت سفارش', 'progress, tabs, button'],
+    ['rich text editor', 'textarea, toggle-group'],
+    ['ویرایشگر متن', 'textarea, toggle-group'],
+    ['tags input', 'combobox, input, badge'],
+    ['date and time picker', 'date-picker, input'],
+    ['انتخاب تاریخ و ساعت', 'date-picker, input'],
+    ['time picker', 'input, select'],
+    ['انتخاب ساعت', 'input, select'],
+    ['stat card', 'card, badge, chart'],
+    ['KPI tiles on dashboard', 'card, badge, chart'],
+    ['map', 'aspect-ratio'],
+    ['نقشه', 'aspect-ratio'],
+    ['heatmap', 'chart, table'],
+    ['copy button', 'button, input-group, sonner'],
+    ['دکمه کپی', 'button, input-group, sonner'],
+    ['IBAN input', 'input, input-group'],
+    ['شماره شبا', 'input, input-group'],
+    ['phone number input', 'input, input-group'],
+    ['card number input', 'input, input-group'],
+    ['notification bell', 'button, badge, popover'],
+    ['زنگوله اعلان', 'button, badge, popover'],
+    ['color picker', 'popover, input, toggle-group'],
+    ['chat messages', 'item, avatar, textarea'],
+    ['gantt chart', 'table, scroll-area'],
+    ['file manager', 'table, item, file-dropzone'],
+    ['drag and drop list', 'item, table'],
+    ['filter bar', 'input-group, select, date-range-picker'],
+    ['language switcher', 'dropdown-menu, select, direction'],
+    ['page header', 'breadcrumb, button'],
+    ['qr code', ''],
+  ])('no component: %s → build from %s', (need, blocks) => {
+    expect(topTargets(need)).toEqual([])
+    expect(
+      findMissing(k, need)
+        ?.buildingBlocks.map((block) => block.name)
+        .join(', '),
+    ).toBe(blocks)
+  })
+
+  it.each([
+    ['avatar upload', 'file-dropzone'],
+    ['آپلود عکس پروفایل', 'file-dropzone'],
+    ['search box', 'input-group'],
+    ['جستجو', 'input-group'],
+    ['multi select with chips', 'combobox'],
+    ['user menu', 'dropdown-menu'],
+    ['toggle dark mode', 'theme'],
+    ['تقویم ماهانه', 'jalali-calendar'],
+    ['side panel details', 'sheet'],
+    ['پنل کناری', 'sheet'],
+    ['حذف سفارش', 'alert-dialog'],
+    ['settings page', 'field'],
+    ['لیست سفارش‌ها', 'table'],
+    ['toast notification', 'sonner'],
+    ['date range picker', 'date-range-picker'],
+    ['drag and drop upload', 'file-dropzone'],
+  ])('admin need: %s → %s', (need, expected) => {
+    expect(findMissing(k, need)).toBeUndefined()
+    expect(topTargets(need)[0]).toBe(expected)
+  })
+
+  it('does not answer with words that only a description shares', () => {
+    for (const need of ['print invoice', 'countdown timer', 'order details'])
+      expect(topTargets(need)).toEqual([])
+  })
+
+  it('flags a similar spelling as weak, and only when nothing else matches', () => {
+    expect(findTargets(k, 'datepickr')[0]).toMatchObject({
+      target: { name: 'date-picker' },
+      weak: true,
+    })
+    expect(findTargets(k, 'button').some((match) => match.weak)).toBe(false)
+  })
+
+  it('still finds a component named next to a missing one', () => {
+    expect(topTargets('kanban board in a dialog')).toEqual(['dialog'])
+    expect(topTargets('map the status to a badge')).toEqual(['badge'])
+  })
+
+  it('names only components that exist in the concepts', () => {
+    const names = [...k.components.map((c) => c.name), 'theme']
+    for (const { targets } of CONCEPTS)
+      for (const target of targets) expect(names).toContain(target)
   })
 })
