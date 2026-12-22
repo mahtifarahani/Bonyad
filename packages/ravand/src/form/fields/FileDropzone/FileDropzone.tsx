@@ -15,11 +15,20 @@ export type FileDropzoneProps = Omit<
   }
 
 /**
- * `FileDropzone` as a form field → `File[]`. Validate size and type in the schema.
+ * `FileDropzone` as a form field → `File[]`. Takes `dropTitle` for the drop area's heading
+ * (where `@bonyad/ui/file-dropzone` uses `title`), because `label` is the form field's label.
+ * Validate size and type in the schema.
  *
  * @example
  * <form.AppField name="invoices">
- *   {(field) => <field.FileDropzone label="فاکتورها" accept="image/*,.pdf" multiple />}
+ *   {(field) => (
+ *     <field.FileDropzone
+ *       label="فاکتورها"
+ *       dropTitle="فایل‌ها را اینجا رها کنید"
+ *       accept="image/*,.pdf"
+ *       multiple
+ *     />
+ *   )}
  * </form.AppField>
  */
 export function FileDropzone({
