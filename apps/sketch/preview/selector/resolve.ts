@@ -126,17 +126,41 @@ export function findBySource(
   line: number,
   col: number,
   key?: string,
+  occurrence = 0,
 ): Resolved | null {
+  for (const fiber of sourceFibers(file, line, col, key)) {
+    if (occurrence-- === 0) return resolved(fiber)
+  }
+  return null
+}
+
+function* sourceFibers(
+  file: string,
+  line: number,
+  col: number,
+  key?: string,
+): Generator<Fiber> {
   for (const root of roots()) {
     for (const fiber of walk(root)) {
       const loc = fiber.memoizedProps && sourceMap().get(fiber.memoizedProps)
       if (loc?.file !== file || loc.line !== line || loc.col !== col) continue
       if (key !== undefined && nearestKey(fiber) !== key) continue
-      const match = resolved(fiber)
-      if (match) return match
+      if (loc.component !== 'MiniPanel') yield fiber
     }
   }
-  return null
+}
+
+export function sourceOccurrence({
+  fiber,
+  loc,
+  key,
+}: Resolved): number | undefined {
+  let index = 0
+  for (const candidate of sourceFibers(loc.file, loc.line, loc.col, key)) {
+    if (candidate === fiber || candidate === fiber.alternate)
+      return index || undefined
+    index++
+  }
 }
 
 // After an edit moves an element, its old line no longer matches: take the same component in
@@ -146,6 +170,7 @@ export function findMoved(
   line: number,
   component: string,
   key?: string,
+  occurrence?: number,
 ): Resolved | null {
   let best: Resolved | null = null
   let distance = 51
@@ -161,5 +186,7 @@ export function findMoved(
       }
     }
   }
-  return best
+  return best && occurrence !== undefined
+    ? findBySource(file, best.loc.line, best.loc.col, key, occurrence)
+    : best
 }

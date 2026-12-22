@@ -197,3 +197,31 @@ test('focusing an item flashes its outline in the preview', async () => {
     ).toBe(true),
   )
 })
+
+test('the note editor and marker follow the selected instance of a shared card', async () => {
+  const card = frame()
+    .locator('[data-slot=card]')
+    .filter({ hasText: 'کارت دوم' })
+    .last()
+  await card.scrollIntoViewIfNeeded()
+  const box = (await card.boundingBox())!
+  await page.mouse.click(box.x + box.width / 2, box.y + 6)
+  const bubble = page.getByTestId('select-bubble')
+  const field = bubble.locator('textarea')
+  await field.fill('ویرایش کارت دوم')
+  await expect
+    .poll(async () => {
+      const note = await bubble.boundingBox()
+      return note ? Math.abs(note.x + note.width - box.x - box.width) : Infinity
+    })
+    .toBeLessThan(10)
+  await page.keyboard.press('Enter')
+  await bubble.waitFor({ state: 'hidden' })
+  const pin = frame().locator('[data-sketch-marker="2"]')
+  await expect
+    .poll(async () => {
+      const marker = await pin.boundingBox()
+      return marker ? Math.abs(marker.x - box.x - box.width) : Infinity
+    })
+    .toBeLessThan(10)
+})

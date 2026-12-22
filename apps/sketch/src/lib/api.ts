@@ -47,7 +47,15 @@ type SnapBody = {
   width: number
   ref: Pick<
     SelectionRef,
-    'file' | 'line' | 'col' | 'component' | 'label' | 'text' | 'key' | 'path'
+    | 'file'
+    | 'line'
+    | 'col'
+    | 'component'
+    | 'label'
+    | 'text'
+    | 'key'
+    | 'occurrence'
+    | 'path'
   >
 }
 type TextEditBody = {

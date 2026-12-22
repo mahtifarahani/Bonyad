@@ -242,6 +242,7 @@ export function useTray(
           label: ref.label,
           text: ref.text,
           key: ref.key,
+          occurrence: ref.occurrence,
           path: ref.path,
         },
       })

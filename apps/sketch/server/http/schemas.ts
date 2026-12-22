@@ -20,6 +20,7 @@ const selectionRefObjectSchema = z.object({
   text: z.string().max(200).optional(),
   hint: z.string().max(200).optional(),
   key: z.string().max(100).optional(),
+  occurrence: position.optional(),
   path: z.array(z.number().int().min(0).max(500)).max(32).optional(),
   // 0: picked before the first turn ended, when no snapshot exists yet.
   snapshotTurn: z.number().int().nonnegative(),
@@ -49,6 +50,7 @@ export const snapBodySchema = z.object({
     label: true,
     text: true,
     key: true,
+    occurrence: true,
     path: true,
   }),
 })

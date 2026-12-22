@@ -19,6 +19,8 @@ const validRef = (ref: PickedRef) =>
     (typeof ref.hint === 'string' && ref.hint.length <= 200)) &&
   (ref.key === undefined ||
     (typeof ref.key === 'string' && ref.key.length <= 100)) &&
+  (ref.occurrence === undefined ||
+    (Number.isSafeInteger(ref.occurrence) && ref.occurrence > 0)) &&
   (ref.path === undefined ||
     (Array.isArray(ref.path) &&
       ref.path.length <= 32 &&

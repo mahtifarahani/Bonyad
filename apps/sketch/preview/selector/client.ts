@@ -9,7 +9,12 @@ import type {
 import type { Resolved } from './resolve.ts'
 import type { Rung } from './visual.ts'
 
-import { findBySource, findMoved, resolveNode } from './resolve.ts'
+import {
+  findBySource,
+  findMoved,
+  resolveNode,
+  sourceOccurrence,
+} from './resolve.ts'
 import { followPath, ladder, pathTo, pickVisual } from './visual.ts'
 
 const post = (message: FromPreview) => window.parent.postMessage(message, '*')
@@ -279,6 +284,10 @@ function build(
   }
   const path = withPath && resolved ? pathTo(resolved.hosts, node) : undefined
   if (path) ref.path = path
+  if (withPath && resolved) {
+    const occurrence = sourceOccurrence(resolved)
+    if (occurrence !== undefined) ref.occurrence = occurrence
+  }
   return { ref, owner }
 }
 
@@ -574,8 +583,8 @@ function drawHover() {
 
 function markerElements(ref: PickedRef): Element[] {
   const found =
-    findBySource(ref.file, ref.line, ref.col, ref.key) ??
-    findMoved(ref.file, ref.line, ref.component, ref.key)
+    findBySource(ref.file, ref.line, ref.col, ref.key, ref.occurrence) ??
+    findMoved(ref.file, ref.line, ref.component, ref.key, ref.occurrence)
   if (!found) return []
   const hosts = found.hosts
   const followed = followPath(hosts, ref.path)
@@ -1064,6 +1073,8 @@ function validRef(ref: unknown): ref is PickedRef {
     Number.isInteger(value.col) &&
     value.col >= 0 &&
     (value.key === undefined || typeof value.key === 'string') &&
+    (value.occurrence === undefined ||
+      (Number.isSafeInteger(value.occurrence) && value.occurrence > 0)) &&
     (value.path === undefined ||
       (Array.isArray(value.path) &&
         value.path.length <= 32 &&

@@ -10,6 +10,7 @@ export interface SelectionRef {
   text?: string // visible text of the text-owning node, <= 200 chars
   hint?: string // column header of a clicked body cell, label of a form field
   key?: string // nearest React key
+  occurrence?: number // zero-based instance at this JSX location and key, omitted for the first
   path?: number[] // [hostIndex, childIndex, ...] from the source fiber's hosts to the visual node
   snapshotTurn: number
 }

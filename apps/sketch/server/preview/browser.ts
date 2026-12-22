@@ -838,6 +838,7 @@ interface SnapRef {
   col: number
   component: string
   key?: string
+  occurrence?: number
   text?: string
   path?: number[]
 }
@@ -870,8 +871,10 @@ export async function snapSelection(
           /* @vite-ignore */ module
         )
         const match =
-          (r.file && findBySource(r.file, r.line, r.col, r.key)) ||
-          (r.file && findMoved(r.file, r.line, r.component, r.key)) ||
+          (r.file &&
+            findBySource(r.file, r.line, r.col, r.key, r.occurrence)) ||
+          (r.file &&
+            findMoved(r.file, r.line, r.component, r.key, r.occurrence)) ||
           null
         let node: Element | null = null
         if (match) {

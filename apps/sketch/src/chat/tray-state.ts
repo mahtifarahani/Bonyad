@@ -21,6 +21,7 @@ const sameLocation = (a: SelectionRef, b: SelectionRef) =>
   a.line === b.line &&
   a.col === b.col &&
   a.key === b.key &&
+  a.occurrence === b.occurrence &&
   a.text === b.text &&
   a.hint === b.hint
 const renumber = (items: TrayItem[]) =>

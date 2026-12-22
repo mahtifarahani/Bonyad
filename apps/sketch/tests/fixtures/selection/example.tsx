@@ -15,6 +15,14 @@ import { columns } from './files/columns'
 import { rows } from './files/mock-api'
 import { NoteModal } from './files/NoteModal'
 
+function SummaryCard({ title }: { title: string }) {
+  return (
+    <Card>
+      <CardContent>{title}</CardContent>
+    </Card>
+  )
+}
+
 function SelectionPage() {
   const [counter, setCounter] = useState(0)
   const [savedName, setSavedName] = useState('')
@@ -82,6 +90,10 @@ function SelectionPage() {
         <table.AppTable>
           <table.DataTable />
         </table.AppTable>
+        <div className="grid grid-cols-2 gap-4">
+          <SummaryCard title="کارت نخست" />
+          <SummaryCard title="کارت دوم" />
+        </div>
         {/* prettier-ignore */}
         <p data-test='wrapped-text'>
           این متن در دو خط
