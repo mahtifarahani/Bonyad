@@ -12,6 +12,7 @@ import { IconMinus } from "@tabler/icons-react"
 function InputOTP({
   className,
   containerClassName,
+  dir = "ltr",
   ...props
 }: React.ComponentProps<typeof OTPInput> & {
   containerClassName?: string
@@ -19,8 +20,9 @@ function InputOTP({
   return (
     <OTPInput
       data-slot="input-otp"
+      dir={dir}
       containerClassName={cn(
-        "cn-input-otp flex items-center has-disabled:opacity-50",
+        "cn-input-otp flex w-fit items-center [direction:ltr] has-disabled:opacity-50 rtl:justify-end",
         containerClassName
       )}
       spellCheck={false}
