@@ -1,3 +1,14 @@
+## [0.14.1](https://github.com/mahtifarahani/Bonyad/compare/0.14.0...0.14.1) (2026-12-22)
+
+### Bug Fixes
+
+* **ravand:** open a new page at its top and restore the scroll on Back ([cd2bcd0](https://github.com/mahtifarahani/Bonyad/commit/cd2bcd069826853b9ae7f68630fa103e87d11f39))
+* **ravand:** show long menu titles in full in the mobile menu ([b432e08](https://github.com/mahtifarahani/Bonyad/commit/b432e081661b58f8df9e4a973705664789726db6))
+* **ravand:** stop React's script tag error from next-themes in the console ([aed632b](https://github.com/mahtifarahani/Bonyad/commit/aed632bfc8ee20897e96715856d287b898a78359))
+* **sketch:** select the clicked instance of a shared component ([3e6de74](https://github.com/mahtifarahani/Bonyad/commit/3e6de74da61ac8a51af37273f784609019867f69))
+* **ui:** give CardAction only its own width beside the card title ([e218c52](https://github.com/mahtifarahani/Bonyad/commit/e218c52e76cb60856f42fb343fb99929cf0dd38e))
+* **ui:** make Command's search field and active option easier to see ([0c0abd9](https://github.com/mahtifarahani/Bonyad/commit/0c0abd97a750714fec9cf548c25b8e861accaca1))
+
 ## [0.14.0](https://github.com/mahtifarahani/Bonyad/compare/0.13.0...0.14.0) (2026-12-22)
 
 ### Features
