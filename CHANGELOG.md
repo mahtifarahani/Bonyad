@@ -1,3 +1,21 @@
+## [0.14.0](https://github.com/mahtifarahani/Bonyad/compare/0.13.0...0.14.0) (2026-12-22)
+
+### Features
+
+* **demo:** show order statuses as tabs on phones and percents in Persian ([af6015f](https://github.com/mahtifarahani/Bonyad/commit/af6015f2d66f5b4742b3d199fc18137655bc582f))
+* **landing:** open in the light theme ([4a3bcd6](https://github.com/mahtifarahani/Bonyad/commit/4a3bcd65b01df9281f4456d81fb96ab0736305c6))
+* **ravand-mcp:** serve page layout ideas ([b9596ed](https://github.com/mahtifarahani/Bonyad/commit/b9596edbab054496a43822857eac49985d8d9b27))
+* **ravand:** give every filter that opens something one look ([093547e](https://github.com/mahtifarahani/Bonyad/commit/093547e4ec8e1068ec76d8969ac36cc12ce5ca1c))
+* **ravand:** open the whole menu in a bottom drawer from "More" ([e1b2a94](https://github.com/mahtifarahani/Bonyad/commit/e1b2a949b5d3b9652f30ce50b6015eea8468d69d))
+* **ui:** let DateRangePicker take its own trigger content ([4ae2eeb](https://github.com/mahtifarahani/Bonyad/commit/4ae2eeba8de6002fb606e7cf01c1b6f8de9e90ab))
+* **ui:** set the type scale per language and centre YekanBakh ([9f8b0d5](https://github.com/mahtifarahani/Bonyad/commit/9f8b0d52dd313c43cc0154e08361b3f8b8df64ae))
+
+### Bug Fixes
+
+* **sketch:** point the start list's chevron forward and group the model list ([a888029](https://github.com/mahtifarahani/Bonyad/commit/a888029cee422971f97f96a2023c7ee56e352815))
+* **ui:** make the checkbox tick thicker ([f203225](https://github.com/mahtifarahani/Bonyad/commit/f2032252e00b2abb447be3a5515334245b3b30a5))
+* **ui:** measure the bottom navigation indicator without transforms ([2e04b52](https://github.com/mahtifarahani/Bonyad/commit/2e04b5235cece74f0ee03afef792b5b3d62344f1))
+
 ## [0.13.0](https://github.com/mahtifarahani/Bonyad/compare/0.12.0...0.13.0) (2026-12-22)
 
 ### Features

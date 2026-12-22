@@ -1,6 +1,6 @@
 {
   "name": "@bonyad/ravand",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Zero-lock-in admin panel layer on TanStack Router, Query, Table, and Form with @bonyad/ui (shadcn) — URL-driven tables, reusable page/dialog forms, route-driven navigation, and permissions.",
   "keywords": [
     "admin-panel",
