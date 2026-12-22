@@ -1,3 +1,5 @@
+import * as React from 'react'
+import { CalendarDayButton } from '@bonyad/ui/calendar'
 import { JalaliCalendar } from '@bonyad/ui/jalali-calendar'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
@@ -35,3 +37,42 @@ export const DisabledFuture: Story = {
 export const Dropdowns: Story = {
   args: { mode: 'single', captionLayout: 'dropdown' },
 }
+
+function BookingDay({
+  children,
+  ...props
+}: React.ComponentProps<typeof CalendarDayButton>) {
+  const { booked } = props.modifiers
+  const label = props['aria-label']
+  return (
+    <CalendarDayButton
+      {...props}
+      aria-label={booked ? `${label}، رزرو شده` : label}
+    >
+      {children}
+      {booked && <i className="size-1 rounded-full bg-current" />}
+    </CalendarDayButton>
+  )
+}
+
+function BookingsMonth() {
+  const [month, setMonth] = React.useState(STORY_TODAY)
+  const [day, setDay] = React.useState<Date>()
+  return (
+    <JalaliCalendar
+      mode="single"
+      today={STORY_TODAY}
+      selected={day}
+      onSelect={setDay}
+      month={month}
+      onMonthChange={setMonth}
+      modifiers={{ booked: [new Date(2026, 11, 5), new Date(2026, 11, 9)] }}
+      modifiersClassNames={{ booked: '[&_button]:font-bold' }}
+      components={{ DayButton: BookingDay }}
+      className="rounded-lg border [--cell-size:--spacing(12)]"
+    />
+  )
+}
+
+/** A controlled month with marked days, as a page of bookings shows it. */
+export const MarkedDays: Story = { render: () => <BookingsMonth /> }
