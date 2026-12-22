@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import { createPortal } from "react-dom"
 import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
@@ -10,13 +9,11 @@ import { IconCircleCheck, IconInfoCircle, IconAlertTriangle, IconAlertOctagon, I
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme()
   const direction = useDirection()
-  const [mounted, setMounted] = React.useState(false)
 
-  React.useEffect(() => {
-    setMounted(true)
-  }, [])
+  // Nothing to show on the server, and a portal needs the document.
+  if (typeof document === "undefined") return null
 
-  const toaster = (
+  return createPortal(
     <Sonner
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
@@ -52,10 +49,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }}
       dir={direction}
       {...props}
-    />
+    />,
+    document.body
   )
-
-  return mounted ? createPortal(toaster, document.body) : null
 }
 
 export { Toaster }

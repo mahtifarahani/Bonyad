@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer"
 import { cn } from "tailwind-variants"
+import { ignoreToastDismiss } from "@/components/bonyad/shared/toast-dismiss"
 
 type DrawerContextProps = {
   hasSnapPoints: boolean
@@ -23,23 +24,6 @@ function useDrawer() {
   return context
 }
 
-function isToastDismiss(eventDetails: { reason: string; event?: Event }) {
-  const target =
-    eventDetails.reason === "outside-press"
-      ? eventDetails.event?.target
-      : eventDetails.reason === "focus-out" &&
-          eventDetails.event instanceof FocusEvent
-        ? eventDetails.event.relatedTarget
-        : null
-  const el =
-    target instanceof Element
-      ? target
-      : target instanceof Node
-        ? target.parentElement
-        : null
-  return el?.closest("[data-sonner-toaster]") != null
-}
-
 function Drawer({
   modal = true,
   showSwipeHandle = false,
@@ -55,16 +39,6 @@ function Drawer({
     () => ({ hasSnapPoints, modal, showSwipeHandle, swipeDirection }),
     [hasSnapPoints, modal, showSwipeHandle, swipeDirection]
   )
-  const handleOpenChange: DrawerPrimitive.Root.Props["onOpenChange"] = (
-    open,
-    eventDetails
-  ) => {
-    if (!open && isToastDismiss(eventDetails)) {
-      eventDetails.cancel()
-      return
-    }
-    onOpenChange?.(open, eventDetails)
-  }
 
   return (
     <DrawerContext.Provider value={contextValue}>
@@ -73,7 +47,7 @@ function Drawer({
         modal={modal}
         snapPoints={snapPoints}
         swipeDirection={swipeDirection}
-        onOpenChange={handleOpenChange}
+        onOpenChange={ignoreToastDismiss(onOpenChange)}
         {...props}
       />
     </DrawerContext.Provider>

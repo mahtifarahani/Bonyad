@@ -1,4 +1,6 @@
-import { render } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import { useEffect } from 'react'
+import { toast } from 'sonner'
 import { describe, expect, it } from 'vitest'
 
 import { Toaster } from '@/components/ui/sonner'
@@ -14,5 +16,21 @@ describe('Toaster (patched)', () => {
     expect(
       document.body.querySelector(':scope > section[aria-label]'),
     ).not.toBeNull()
+  })
+
+  it('shows a toast that a page raises while it mounts', async () => {
+    const Page = () => {
+      useEffect(() => {
+        toast('ذخیره شد')
+      }, [])
+      return null
+    }
+    render(
+      <>
+        <Toaster />
+        <Page />
+      </>,
+    )
+    expect(await screen.findByText('ذخیره شد')).toBeTruthy()
   })
 })

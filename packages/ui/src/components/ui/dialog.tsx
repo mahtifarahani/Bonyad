@@ -4,40 +4,14 @@ import { cn } from "tailwind-variants"
 
 import { Button } from "@/components/ui/button"
 import { IconX } from "@tabler/icons-react"
+import { ignoreToastDismiss } from "@/components/bonyad/shared/toast-dismiss"
 import { UiStringsContext } from "@/lib/ui-strings"
 
-function isToastDismiss(eventDetails: { reason: string; event?: Event }) {
-  const target =
-    eventDetails.reason === "outside-press"
-      ? eventDetails.event?.target
-      : eventDetails.reason === "focus-out" &&
-          eventDetails.event instanceof FocusEvent
-        ? eventDetails.event.relatedTarget
-        : null
-  const el =
-    target instanceof Element
-      ? target
-      : target instanceof Node
-        ? target.parentElement
-        : null
-  return el?.closest("[data-sonner-toaster]") != null
-}
-
 function Dialog({ onOpenChange, ...props }: DialogPrimitive.Root.Props) {
-  const handleOpenChange: DialogPrimitive.Root.Props["onOpenChange"] = (
-    open,
-    eventDetails
-  ) => {
-    if (!open && isToastDismiss(eventDetails)) {
-      eventDetails.cancel()
-      return
-    }
-    onOpenChange?.(open, eventDetails)
-  }
   return (
     <DialogPrimitive.Root
       data-slot="dialog"
-      onOpenChange={handleOpenChange}
+      onOpenChange={ignoreToastDismiss(onOpenChange)}
       {...props}
     />
   )

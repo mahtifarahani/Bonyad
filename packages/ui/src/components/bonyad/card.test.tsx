@@ -17,6 +17,10 @@ describe('Card (patched)', () => {
     expect(card.className).toContain(
       'has-[>[data-slot=card-footer].border-t]:pb-0',
     )
+    // A form between the card and its parts counts too.
+    expect(card.className).toContain(
+      'has-[>form>[data-slot=card-footer].border-t]:pb-0',
+    )
     expect(footer.className).not.toContain('-mb-')
     expect(footer.className).toContain('[.border-t]:bg-muted/50')
   })

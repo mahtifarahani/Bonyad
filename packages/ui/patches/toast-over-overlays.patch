@@ -1,87 +1,64 @@
-Why: clicking a Sonner toast (or its action button) over an open Sheet, Dialog,
-or Drawer could dismiss the overlay — either because #root had a stacking
-context (e.g. isolation: isolate) putting the toast behind the overlay backdrop,
-or because non-modal / backdrop-less overlays treat clicks or focus-out into
-[data-sonner-toaster] as dismissal. Portal Toaster to document.body and cancel
-outside-press / focus-out dismissal in Dialog, Sheet, and Drawer when the target
-is inside [data-sonner-toaster]. Remove when shadcn/Base UI handles toast regions
-itself.
+Why: a click on a toast (its Undo button) over an open Sheet, Dialog or Drawer
+closed the overlay: Base UI counts it as a click outside, and a #root with its
+own stacking context kept the toast behind the backdrop. The Toaster renders in
+document.body, and the three overlays ignore a dismissal that comes from a toast
+(components/bonyad/shared/toast-dismiss.ts). Remove when shadcn or Base UI handles toasts itself.
 
-diff --git a/packages/ui/src/components/ui/dialog.tsx b/packages/ui/src/components/ui/dialog.tsx
-index f3ee73d..e5c8de4 100644
 --- a/packages/ui/src/components/ui/dialog.tsx
 +++ b/packages/ui/src/components/ui/dialog.tsx
-@@ -6,8 +6,41 @@ import { Button } from "@/components/ui/button"
+@@ -4,10 +4,17 @@
+ 
+ import { Button } from "@/components/ui/button"
  import { IconX } from "@tabler/icons-react"
++import { ignoreToastDismiss } from "@/components/bonyad/shared/toast-dismiss"
  import { UiStringsContext } from "@/lib/ui-strings"
  
 -function Dialog({ ...props }: DialogPrimitive.Root.Props) {
 -  return <DialogPrimitive.Root data-slot="dialog" {...props} />
-+function isToastDismiss(eventDetails: { reason: string; event?: Event }) {
-+  const target =
-+    eventDetails.reason === "outside-press"
-+      ? eventDetails.event?.target
-+      : eventDetails.reason === "focus-out" &&
-+          eventDetails.event instanceof FocusEvent
-+        ? eventDetails.event.relatedTarget
-+        : null
-+  const el =
-+    target instanceof Element
-+      ? target
-+      : target instanceof Node
-+        ? target.parentElement
-+        : null
-+  return el?.closest("[data-sonner-toaster]") != null
-+}
-+
 +function Dialog({ onOpenChange, ...props }: DialogPrimitive.Root.Props) {
-+  const handleOpenChange: DialogPrimitive.Root.Props["onOpenChange"] = (
-+    open,
-+    eventDetails
-+  ) => {
-+    if (!open && isToastDismiss(eventDetails)) {
-+      eventDetails.cancel()
-+      return
-+    }
-+    onOpenChange?.(open, eventDetails)
-+  }
 +  return (
 +    <DialogPrimitive.Root
 +      data-slot="dialog"
-+      onOpenChange={handleOpenChange}
++      onOpenChange={ignoreToastDismiss(onOpenChange)}
 +      {...props}
 +    />
 +  )
  }
  
  function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
-diff --git a/packages/ui/src/components/ui/drawer.tsx b/packages/ui/src/components/ui/drawer.tsx
-index 0a1aee1..46769f7 100644
---- a/packages/ui/src/components/ui/drawer.tsx
-+++ b/packages/ui/src/components/ui/drawer.tsx
-@@ -23,11 +23,29 @@ function useDrawer() {
-   return context
+--- a/packages/ui/src/components/ui/sheet.tsx
++++ b/packages/ui/src/components/ui/sheet.tsx
+@@ -7,10 +7,17 @@
+ import { Button } from "@/components/ui/button"
+ import { useDirection } from "@/components/ui/direction"
+ import { IconX } from "@tabler/icons-react"
++import { ignoreToastDismiss } from "@/components/bonyad/shared/toast-dismiss"
+ import { UiStringsContext } from "@/lib/ui-strings"
+ 
+-function Sheet({ ...props }: SheetPrimitive.Root.Props) {
+-  return <SheetPrimitive.Root data-slot="sheet" {...props} />
++function Sheet({ onOpenChange, ...props }: SheetPrimitive.Root.Props) {
++  return (
++    <SheetPrimitive.Root
++      data-slot="sheet"
++      onOpenChange={ignoreToastDismiss(onOpenChange)}
++      {...props}
++    />
++  )
  }
  
-+function isToastDismiss(eventDetails: { reason: string; event?: Event }) {
-+  const target =
-+    eventDetails.reason === "outside-press"
-+      ? eventDetails.event?.target
-+      : eventDetails.reason === "focus-out" &&
-+          eventDetails.event instanceof FocusEvent
-+        ? eventDetails.event.relatedTarget
-+        : null
-+  const el =
-+    target instanceof Element
-+      ? target
-+      : target instanceof Node
-+        ? target.parentElement
-+        : null
-+  return el?.closest("[data-sonner-toaster]") != null
-+}
-+
- function Drawer({
-   modal = true,
+ function SheetTrigger({ ...props }: SheetPrimitive.Trigger.Props) {
+--- a/packages/ui/src/components/ui/drawer.tsx
++++ b/packages/ui/src/components/ui/drawer.tsx
+@@ -3,6 +3,7 @@
+ import * as React from "react"
+ import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer"
+ import { cn } from "tailwind-variants"
++import { ignoreToastDismiss } from "@/components/bonyad/shared/toast-dismiss"
+ 
+ type DrawerContextProps = {
+   hasSnapPoints: boolean
+@@ -28,6 +29,7 @@
    showSwipeHandle = false,
    snapPoints,
    swipeDirection = "down",
@@ -89,112 +66,42 @@ index 0a1aee1..46769f7 100644
    ...props
  }: DrawerPrimitive.Root.Props & {
    showSwipeHandle?: boolean
-@@ -37,6 +55,16 @@ function Drawer({
-     () => ({ hasSnapPoints, modal, showSwipeHandle, swipeDirection }),
-     [hasSnapPoints, modal, showSwipeHandle, swipeDirection]
-   )
-+  const handleOpenChange: DrawerPrimitive.Root.Props["onOpenChange"] = (
-+    open,
-+    eventDetails
-+  ) => {
-+    if (!open && isToastDismiss(eventDetails)) {
-+      eventDetails.cancel()
-+      return
-+    }
-+    onOpenChange?.(open, eventDetails)
-+  }
- 
-   return (
-     <DrawerContext.Provider value={contextValue}>
-@@ -45,6 +73,7 @@ function Drawer({
+@@ -45,6 +47,7 @@
          modal={modal}
          snapPoints={snapPoints}
          swipeDirection={swipeDirection}
-+        onOpenChange={handleOpenChange}
++        onOpenChange={ignoreToastDismiss(onOpenChange)}
          {...props}
        />
      </DrawerContext.Provider>
-diff --git a/packages/ui/src/components/ui/sheet.tsx b/packages/ui/src/components/ui/sheet.tsx
-index 235d2ea..3653b65 100644
---- a/packages/ui/src/components/ui/sheet.tsx
-+++ b/packages/ui/src/components/ui/sheet.tsx
-@@ -9,8 +9,41 @@ import { useDirection } from "@/components/ui/direction"
- import { IconX } from "@tabler/icons-react"
- import { UiStringsContext } from "@/lib/ui-strings"
- 
--function Sheet({ ...props }: SheetPrimitive.Root.Props) {
--  return <SheetPrimitive.Root data-slot="sheet" {...props} />
-+function isToastDismiss(eventDetails: { reason: string; event?: Event }) {
-+  const target =
-+    eventDetails.reason === "outside-press"
-+      ? eventDetails.event?.target
-+      : eventDetails.reason === "focus-out" &&
-+          eventDetails.event instanceof FocusEvent
-+        ? eventDetails.event.relatedTarget
-+        : null
-+  const el =
-+    target instanceof Element
-+      ? target
-+      : target instanceof Node
-+        ? target.parentElement
-+        : null
-+  return el?.closest("[data-sonner-toaster]") != null
-+}
-+
-+function Sheet({ onOpenChange, ...props }: SheetPrimitive.Root.Props) {
-+  const handleOpenChange: SheetPrimitive.Root.Props["onOpenChange"] = (
-+    open,
-+    eventDetails
-+  ) => {
-+    if (!open && isToastDismiss(eventDetails)) {
-+      eventDetails.cancel()
-+      return
-+    }
-+    onOpenChange?.(open, eventDetails)
-+  }
-+  return (
-+    <SheetPrimitive.Root
-+      data-slot="sheet"
-+      onOpenChange={handleOpenChange}
-+      {...props}
-+    />
-+  )
- }
- 
- function SheetTrigger({ ...props }: SheetPrimitive.Trigger.Props) {
-diff --git a/packages/ui/src/components/ui/sonner.tsx b/packages/ui/src/components/ui/sonner.tsx
-index eab9395..bb9d95e 100644
 --- a/packages/ui/src/components/ui/sonner.tsx
 +++ b/packages/ui/src/components/ui/sonner.tsx
-@@ -1,5 +1,7 @@
+@@ -1,5 +1,6 @@
  "use client"
  
-+import * as React from "react"
 +import { createPortal } from "react-dom"
  import { useTheme } from "next-themes"
  import { Toaster as Sonner, type ToasterProps } from "sonner"
  import { useDirection } from "@/components/ui/direction"
-@@ -8,8 +10,13 @@ import { IconCircleCheck, IconInfoCircle, IconAlertTriangle, IconAlertOctagon, I
- const Toaster = ({ ...props }: ToasterProps) => {
+@@ -9,7 +10,10 @@
    const { theme = "system" } = useTheme()
    const direction = useDirection()
-+  const [mounted, setMounted] = React.useState(false)
  
 -  return (
-+  React.useEffect(() => {
-+    setMounted(true)
-+  }, [])
++  // Nothing to show on the server, and a portal needs the document.
++  if (typeof document === "undefined") return null
 +
-+  const toaster = (
++  return createPortal(
      <Sonner
        theme={theme as ToasterProps["theme"]}
        className="toaster group"
-@@ -47,6 +54,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
+@@ -45,7 +49,8 @@
+       }}
+       dir={direction}
        {...props}
-     />
+-    />
++    />,
++    document.body
    )
-+
-+  return mounted ? createPortal(toaster, document.body) : null
  }
  
- export { Toaster }
