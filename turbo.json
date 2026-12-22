@@ -27,6 +27,10 @@
         "$TURBO_ROOT$/apps/storybook/src/stories/bonyad/**"
       ]
     },
+    "@bonyad/ui#test": {
+      "dependsOn": ["build"],
+      "outputs": ["junit*.xml"]
+    },
     "@bonyad/ravand#build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**"],
