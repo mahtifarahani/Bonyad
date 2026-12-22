@@ -201,6 +201,9 @@ describe('@bonyad/ui-mcp', () => {
     const nothing = await call('ui_find_component', { need: 'print invoice' })
     expect(nothing.text).toContain('No component matches "print invoice"')
 
+    const cn = await call('ui_get_component', { name: 'cn' })
+    expect(cn.text).toContain("import { cn } from 'tailwind-variants'")
+
     const got = await call('ui_get_component', { name: 'TreeView' })
     expect(got.isError).toBe(true)
     expect(got.text).toContain('collapsible, accordion')

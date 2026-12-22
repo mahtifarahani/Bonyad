@@ -373,6 +373,12 @@ export function createServer(): McpServer {
       for (const raw of batch) {
         const resolved = resolveComponentOrHelper(k, raw)
         if (!resolved) {
+          if (/^(?:cn|tv)$/i.test(raw)) {
+            errors.push(
+              `"${raw}" is not a @bonyad/ui export: import { ${raw.toLowerCase()} } from 'tailwind-variants'.`,
+            )
+            continue
+          }
           // `TreeView` is searched as "Tree View".
           const words = raw.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
           const missing = findMissing(k, words)
