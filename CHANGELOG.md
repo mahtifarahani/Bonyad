@@ -1,3 +1,36 @@
+## [0.12.0](https://github.com/mahtifarahani/Bonyad/compare/0.11.0...0.12.0) (2026-12-22)
+
+### Features
+
+* **ui:** add NumberStepper quantity input component ([e9d746a](https://github.com/mahtifarahani/Bonyad/commit/e9d746aa19c50cef03e5c0ee4e6c25be9566390b))
+* **ui:** document a birth date in DatePicker ([6e85de9](https://github.com/mahtifarahani/Bonyad/commit/6e85de9ea8940d51cdf3b8bda2e6f4901b145f66))
+* **ui:** export InputOTP pattern constants and rewrite example imports ([0b9b078](https://github.com/mahtifarahani/Bonyad/commit/0b9b07802c69f8bbfdb55c982624830cc91eb0a4))
+
+### Bug Fixes
+
+* **ravand:** give aria-current to one menu item only ([8d46dc2](https://github.com/mahtifarahani/Bonyad/commit/8d46dc28e6ef61e3ea58c571f7d385ead06557b5))
+* **ravand:** mark only the deepest matching menu item ([0238f09](https://github.com/mahtifarahani/Bonyad/commit/0238f09e109c64f743c019c28d4b4c624dc1fc68))
+* **sketch:** keep a turn to what was asked and let it finish ([43930a6](https://github.com/mahtifarahani/Bonyad/commit/43930a664e721776c6d734b97f0b31a6225ef6b7))
+* **sketch:** resolve a demo's packages when the demos folder is outside the repository ([1615e9c](https://github.com/mahtifarahani/Bonyad/commit/1615e9c07c2a3bfca73154189744db54c074c8db))
+* **sketch:** stop preview checks from failing correct demos ([fdd4ddb](https://github.com/mahtifarahani/Bonyad/commit/fdd4ddb16f8fff0619c38abbf5b391d76cfe0fd3))
+* **ui-mcp:** say where cn and tv come from ([87a232d](https://github.com/mahtifarahani/Bonyad/commit/87a232da674b2b9f00b5c029c167895c26be2eab))
+* **ui-mcp:** state the app setup and keep batched answers under 20 kB ([e78d9a2](https://github.com/mahtifarahani/Bonyad/commit/e78d9a257d8ef79cde6d887e648c6fff585b2182))
+* **ui:** accept Persian and Arabic digits in InputOTP ([504943d](https://github.com/mahtifarahani/Bonyad/commit/504943d90b5ec78a4807591313276358b33028c3))
+* **ui:** document command, sheet, toggle-group, table and number digits ([949f0c7](https://github.com/mahtifarahani/Bonyad/commit/949f0c7c8544eae139db2b15301a642250c28b2a))
+* **ui:** fit initials inside small Avatar without clipping AvatarBadge ([02defe4](https://github.com/mahtifarahani/Bonyad/commit/02defe4ce2ac22cc15a66a299bf8449995d77233))
+* **ui:** forward aria-label and getAriaLabel to Slider thumbs ([2d9240c](https://github.com/mahtifarahani/Bonyad/commit/2d9240ce7c8238fd3722a1f2f2b5a8c4a6b35739))
+* **ui:** keep bordered CardFooter unclipped when Card has zero padding ([a718c89](https://github.com/mahtifarahani/Bonyad/commit/a718c89a189ac08435eaba832effcc97a04ca73b))
+* **ui:** keep CommandDialog's hidden title out of the closed page ([dbd2308](https://github.com/mahtifarahani/Bonyad/commit/dbd2308fdd000162fbb530c966710922165414f2))
+* **ui:** keep early toasts and a bordered footer in a form, share the toast guard ([2471ccd](https://github.com/mahtifarahani/Bonyad/commit/2471ccd5a0545b6dae44821e0bea4da135ad542c))
+* **ui:** keep InputOTP left-to-right in RTL ([9c4cc67](https://github.com/mahtifarahani/Bonyad/commit/9c4cc67d9f9679ed96b2ecb3e9e3de0e3371ce4c))
+* **ui:** keep Sheet, Dialog, and Drawer open when clicking a Sonner toast ([953cd0f](https://github.com/mahtifarahani/Bonyad/commit/953cd0f4b0b4a19b54ebc27e542df2e9906af87a))
+* **ui:** keep the link role of a Button or PaginationLink that renders a link ([fd77e57](https://github.com/mahtifarahani/Bonyad/commit/fd77e5716eab918bb6683bd173f6a824e0ebecfa))
+* **ui:** let the lint-staged config pass when only ignored files are staged ([c44b9ac](https://github.com/mahtifarahani/Bonyad/commit/c44b9ac219700520e2be1a79f2b6255570e49897))
+* **ui:** make the component docs shorter and answer setup, dark mode and dates ([a6a6000](https://github.com/mahtifarahani/Bonyad/commit/a6a600046fe218433700bddfe1ec961b4a7a9ca5))
+* **ui:** make the text of a destructive Alert dark enough to read ([afe1dbd](https://github.com/mahtifarahani/Bonyad/commit/afe1dbd9d634adc9b65dba79da1851d5490ab8f7))
+* **ui:** scroll overflowing horizontal tabs and allow wrapping ([4b536bf](https://github.com/mahtifarahani/Bonyad/commit/4b536bfcceb014da1562de119b7aaa56614f8762))
+* **ui:** show the focus of the calendar's month and year dropdowns ([f67edb9](https://github.com/mahtifarahani/Bonyad/commit/f67edb918bfc9de74d8d73d110a128ba72498afb))
+
 ## [0.11.0](https://github.com/mahtifarahani/Bonyad/compare/0.10.0...0.11.0) (2026-12-22)
 
 ### Features
