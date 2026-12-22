@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
@@ -41,13 +43,20 @@ test('the Ravand page shows the demo’s real files', async ({ page }) => {
   await expect(
     page.getByText('apps/demo/src/modules/Orders/ListPage.tsx').first(),
   ).toBeVisible()
-  await expect(page.locator('pre').first()).toContainText('RouterProvider')
+  await expect(
+    page.locator('pre[aria-label="apps/demo/src/main.tsx"]').first(),
+  ).toContainText('RouterProvider')
 })
 
 test('the brandbook reads the theme file', async ({ page }) => {
+  const theme = readFileSync(
+    new URL('../../../packages/ui/src/styles/theme.css', import.meta.url),
+    'utf8',
+  )
+  const primary = /--primary: ([^;]+);/.exec(theme)![1]
   await page.goto('/brandbook')
   await expect(
-    page.getByRole('button', { name: /^Light oklch\(0\.408/ }).first(),
+    page.getByRole('button', { name: `Light ${primary}` }).first(),
   ).toBeVisible()
 })
 
