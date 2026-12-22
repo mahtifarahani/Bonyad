@@ -1,3 +1,5 @@
+import { toPersianDigits } from '@bonyad/ui/lib/persian'
+
 export type OrderStatus = 'pending' | 'paid' | 'shipped' | 'cancelled'
 export type CustomerTier = 'vip' | 'regular' | 'new'
 export type ProductCategory = 'books' | 'audio' | 'accessories' | 'stationery'
@@ -194,7 +196,7 @@ export const customers: Customer[] = Array.from({ length: 48 }, (_, i) => {
   const slug = pair.en.toLowerCase().replace(/\s+/g, '.')
   return {
     id: String(i + 1),
-    name: `${pair.fa}${suffix}`,
+    name: `${pair.fa}${toPersianDigits(suffix)}`,
     nameEn: `${pair.en}${suffix}`,
     email: `${slug}${i + 1}@example.com`,
     phone: `+98 912 ${String(100 + ((i * 37) % 900))} ${String(1000 + ((i * 193) % 9000))}`,
@@ -331,7 +333,10 @@ export const products: Product[] = Array.from({ length: 36 }, (_, i) => {
   return {
     id: String(i + 1),
     sku: `SKU-${String(2001 + i)}`,
-    name: edition === 0 ? seed.name : `${seed.name} — نسخه ${edition + 1}`,
+    name:
+      edition === 0
+        ? seed.name
+        : `${seed.name} — نسخه ${toPersianDigits(edition + 1)}`,
     nameEn: edition === 0 ? seed.nameEn : `${seed.nameEn} v${edition + 1}`,
     category: seed.category,
     price: seed.price + edition * 75_000,

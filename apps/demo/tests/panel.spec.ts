@@ -180,6 +180,28 @@ test('a denied route shows «access denied» inside the panel', async ({
 test.describe('mobile card mode and filter drawer', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
+  test('status tabs stay on one row, filter the list and show the selected one', async ({
+    page,
+  }) => {
+    await page.goto('/orders?status=["cancelled"]')
+    const strip = page.getByRole('group', { name: 'خلاصهٔ سفارش‌ها' })
+    const tabs = strip.getByRole('button')
+    await expect(tabs).toHaveCount(5)
+    // The last tab starts off-screen: a deep link scrolls the row to it.
+    await expect(strip.getByRole('button', { pressed: true })).toBeInViewport({
+      ratio: 1,
+    })
+    const tops = await tabs.evaluateAll((all) =>
+      all.map((tab) => tab.getBoundingClientRect().top),
+    )
+    expect(new Set(tops).size).toBe(1)
+
+    await tabs.filter({ hasText: 'پرداخت‌شده' }).click()
+    await expect.poll(() => search(page).status).toBe('["paid"]')
+    await tabs.filter({ hasText: 'همه' }).click()
+    await expect.poll(() => search(page)).toEqual({})
+  })
+
   test('orders list renders cards, filters via drawer and chips, sorts and selects all', async ({
     page,
   }) => {

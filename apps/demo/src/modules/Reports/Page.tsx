@@ -157,27 +157,30 @@ export function ReportsPage() {
         {
           key: 'repeat',
           title: copy.summary.repeatCustomerRate,
-          value: `${t.formatNumber(reports.data.summary.repeatCustomerRate, {
+          value: t.formatNumber(reports.data.summary.repeatCustomerRate / 100, {
+            style: 'percent',
             maximumFractionDigits: 1,
-          })}%`,
+          }),
           icon: IconRepeat,
           tone: 'default' as const,
         },
         {
           key: 'margin',
           title: copy.summary.grossMarginPct,
-          value: `${t.formatNumber(reports.data.summary.grossMarginPct, {
+          value: t.formatNumber(reports.data.summary.grossMarginPct / 100, {
+            style: 'percent',
             maximumFractionDigits: 1,
-          })}%`,
+          }),
           icon: IconChartPie,
           tone: 'default' as const,
         },
         {
           key: 'cancelled',
           title: copy.summary.cancelledRate,
-          value: `${t.formatNumber(reports.data.summary.cancelledRate, {
+          value: t.formatNumber(reports.data.summary.cancelledRate / 100, {
+            style: 'percent',
             maximumFractionDigits: 1,
-          })}%`,
+          }),
           icon: IconBan,
           tone: 'destructive' as const,
         },
@@ -196,7 +199,6 @@ export function ReportsPage() {
       actions={
         <Button
           variant="outline"
-          size="sm"
           disabled={!reports.data}
           onClick={() => {
             if (reports.data) downloadReportsCsv(reports.data, copy)
@@ -247,7 +249,7 @@ export function ReportsPage() {
                     </span>
                   </CardHeader>
                   <CardContent>
-                    <div className="text-2xl font-bold tracking-tight tabular-nums">
+                    <div className="text-2xl font-bold tracking-tight">
                       {item.value}
                     </div>
                   </CardContent>
@@ -282,20 +284,20 @@ export function ReportsPage() {
                           <Badge variant={TIER_VARIANTS[item.tier]}>
                             {tierLabel}
                           </Badge>
-                          <span className="text-xs text-muted-foreground tabular-nums">
+                          <span className="text-xs text-muted-foreground">
                             {t.formatNumber(item.count)}{' '}
                             {copy.tierCard.customersUnit}
                           </span>
                         </div>
-                        <span className="text-xs font-medium text-muted-foreground tabular-nums">
-                          {t.formatNumber(sharePct)}%
+                        <span className="text-xs font-medium text-muted-foreground">
+                          {t.formatNumber(sharePct / 100, { style: 'percent' })}
                         </span>
                       </div>
                       <Progress
                         value={sharePct}
                         aria-label={copy.tierCard.progressLabel(tierLabel)}
                       />
-                      <span className="text-sm font-semibold tabular-nums">
+                      <span className="text-sm font-semibold">
                         {t.formatMoney(item.totalSpent)}
                       </span>
                     </div>

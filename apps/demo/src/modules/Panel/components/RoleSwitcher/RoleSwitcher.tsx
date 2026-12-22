@@ -94,7 +94,7 @@ export function RoleSwitcher() {
         </span>
         <Badge
           variant={ROLE_BADGE_VARIANT[role]}
-          className="hidden h-5 px-2 text-[10px] sm:inline-flex"
+          className="hidden h-5 px-2 text-[11px] sm:inline-flex"
         >
           {displayRole}
         </Badge>
@@ -149,7 +149,7 @@ export function RoleSwitcher() {
                       </span>
                       <Badge
                         variant={ROLE_BADGE_VARIANT[itemRole]}
-                        className="h-4.5 px-1.5 text-[10px]"
+                        className="h-5 px-1.5 text-[11px]"
                       >
                         {itemRole}
                       </Badge>

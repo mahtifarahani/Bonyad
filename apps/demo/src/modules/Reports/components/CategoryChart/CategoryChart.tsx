@@ -148,7 +148,10 @@ export function CategoryChart({ data, className }: CategoryChartProps) {
                     })),
                     {
                       label: copy.categoryChart.marginLabel,
-                      value: `${t.formatNumber(first.datum.marginPct)}%`,
+                      value: t.formatNumber(first.datum.marginPct / 100, {
+                        style: 'percent',
+                        maximumFractionDigits: 1,
+                      }),
                     },
                   ]}
                 />

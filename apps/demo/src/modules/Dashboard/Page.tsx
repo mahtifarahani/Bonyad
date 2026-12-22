@@ -99,7 +99,6 @@ export function DashboardPage() {
           <ToggleGroup
             value={[range]}
             variant="outline"
-            size="sm"
             spacing={0}
             aria-label={copy.rangeLabel}
             onValueChange={(values) => {
@@ -116,7 +115,7 @@ export function DashboardPage() {
             ))}
           </ToggleGroup>
           {can('orders.write') && (
-            <Button size="sm" onClick={() => void showModal(CreateOrderDialog)}>
+            <Button onClick={() => void showModal(CreateOrderDialog)}>
               <IconPlus data-icon="inline-start" aria-hidden="true" />
               {copy.quickOrder}
             </Button>

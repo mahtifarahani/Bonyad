@@ -45,7 +45,7 @@ export function OrdersListPage() {
     data: orders.data?.items ?? [],
     rowCount: orders.data?.total,
   })
-  // The status cards set the same `?status=` the filter bar does.
+  // The status strip sets the same `?status=` the filter bar does.
   const filterByStatus = (status?: OrderStatus) =>
     void navigate({
       search: (previous) => ({

@@ -23,7 +23,7 @@ export const dashboardMessages = {
       ariaLabel: 'نمودار روند درآمد در بازه انتخابی',
       seriesRevenue: 'درآمد',
       seriesOrders: 'سفارش‌ها',
-      millionSuffix: 'م',
+      millionSuffix: ' م',
     },
     statusChart: {
       title: 'توزیع وضعیت سفارش‌ها',
