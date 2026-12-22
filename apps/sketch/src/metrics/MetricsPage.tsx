@@ -20,6 +20,7 @@ import { Card, CardContent, CardHeader } from '@bonyad/ui/card'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -144,14 +145,16 @@ export default function MetricsPage() {
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">
-                        {tx('همهٔ مدل‌ها', 'All models')}
-                      </SelectItem>
-                      {models.map((m) => (
-                        <SelectItem key={m} value={m}>
-                          {modelLabel(m)}
+                      <SelectGroup>
+                        <SelectItem value="">
+                          {tx('همهٔ مدل‌ها', 'All models')}
                         </SelectItem>
-                      ))}
+                        {models.map((m) => (
+                          <SelectItem key={m} value={m}>
+                            {modelLabel(m)}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
                     </SelectContent>
                   </Select>
                 )}

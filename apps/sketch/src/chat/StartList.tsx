@@ -131,7 +131,7 @@ function StartRows({
                   </Badge>
                 )}
                 <Icon
-                  name="chevron-start"
+                  name="chevron-end"
                   size={16}
                   className="text-muted-foreground/50 transition-colors group-hover:text-foreground"
                 />
