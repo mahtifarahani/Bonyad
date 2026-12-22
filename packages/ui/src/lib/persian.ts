@@ -75,6 +75,49 @@ export function formatMoney(
   return `${formatNumber(value)} ${unit}`
 }
 
+const ONES =
+  ' یک دو سه چهار پنج شش هفت هشت نه ده یازده دوازده سیزده چهارده پانزده شانزده هفده هجده نوزده'.split(
+    ' ',
+  )
+const TENS = '  بیست سی چهل پنجاه شصت هفتاد هشتاد نود'.split(' ')
+const HUNDREDS = ' صد دویست سیصد چهارصد پانصد ششصد هفتصد هشتصد نهصد'.split(' ')
+const SCALES = ' هزار میلیون میلیارد تریلیون کوادریلیون'.split(' ')
+
+/** 0–999 as words, without zeros. */
+const groupWords = (group: number): string[] => {
+  const rest = group % 100
+  return [
+    HUNDREDS[Math.floor(group / 100)],
+    ...(rest < 20
+      ? [ONES[rest]]
+      : [TENS[Math.floor(rest / 10)], ONES[rest % 10]]),
+  ].filter(Boolean)
+}
+
+/**
+ * Writes a whole number in Persian words, e.g. under an amount the user typed. A fraction is dropped.
+ *
+ * @example
+ * numberToWords(1250000) // 'یک میلیون و دویست و پنجاه هزار'
+ * `${numberToWords(1250000)} تومان` // 'یک میلیون و دویست و پنجاه هزار تومان'
+ */
+export function numberToWords(value: number): string {
+  let rest = Math.trunc(Math.abs(value))
+  if (!Number.isSafeInteger(rest))
+    throw new RangeError(`numberToWords cannot write ${value}`)
+  if (rest === 0) return 'صفر'
+  const groups: string[] = []
+  for (let scale = 0; rest > 0; scale++, rest = Math.floor(rest / 1000)) {
+    const group = rest % 1000
+    if (!group) continue
+    // «هزار», not «یک هزار»; but «یک میلیون».
+    const words =
+      scale === 1 && group === 1 ? '' : groupWords(group).join(' و ')
+    groups.unshift(`${words} ${SCALES[scale]}`.trim())
+  }
+  return `${value < 0 ? 'منفی ' : ''}${groups.join(' و ')}`
+}
+
 const toDate = (value: Date | string | number): Date =>
   value instanceof Date
     ? value

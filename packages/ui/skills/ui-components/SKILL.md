@@ -86,7 +86,7 @@ They take `value` / `onValueChange` (PasswordInput: `value` / `onChange`) and pa
 `locale="fa-IR"` shows Persian digits (`۱٬۲۵۰٬۰۰۰`).
 
 Display values with `@bonyad/ui/lib/persian`: `formatNumber`, `formatMoney`, `formatDate`,
-`formatRelative`. In a Persian UI no Latin digit goes inside Persian text, also in labels and options:
+`formatRelative`, `numberToWords` (an amount in words). In a Persian UI no Latin digit goes inside Persian text, also in labels and options:
 `${formatNumber(65)} متری`, `toPersianDigits('13:30')`.
 
 ## Status

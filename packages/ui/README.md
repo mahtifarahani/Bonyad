@@ -166,6 +166,7 @@ Use the same formatting and parsing primitives in your application code:
 | ---------------------------------------- | --------------------------------------------------------------- |
 | `toLatinDigits`, `toPersianDigits`       | `toLatinDigits('۰۹۱۲')` → `'0912'`                              |
 | `formatNumber`, `formatMoney`            | `formatMoney(1250000)` → `'۱٬۲۵۰٬۰۰۰ تومان'`                    |
+| `numberToWords`                          | `numberToWords(1250)` → `'هزار و دویست و پنجاه'`                |
 | `formatDate`                             | `formatDate('2026-12-01')` → `'۱۰ آذر ۱۴۰۵'`                    |
 | `parseJalaliDate`                        | `parseJalaliDate('۱۴۰۵/۰۹/۱۰')` → `Date` (or `null` if invalid) |
 | `formatRelative`                         | `formatRelative(threeHoursAgo)` → `'۳ ساعت پیش'`                |

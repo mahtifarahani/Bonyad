@@ -6,6 +6,7 @@ import {
   formatNumber,
   formatRelative,
   isISODate,
+  numberToWords,
   parseISODate,
   parseJalaliDate,
   toISODate,
@@ -33,6 +34,30 @@ describe('numbers and money', () => {
   it('adds the unit, toman by default', () => {
     expect(formatMoney(1250000)).toBe('۱٬۲۵۰٬۰۰۰ تومان')
     expect(formatMoney(5000, { unit: 'ریال' })).toBe('۵٬۰۰۰ ریال')
+  })
+})
+
+describe('numberToWords', () => {
+  it.each([
+    [0, 'صفر'],
+    [7, 'هفت'],
+    [14, 'چهارده'],
+    [20, 'بیست'],
+    [121, 'صد و بیست و یک'],
+    [1000, 'هزار'],
+    [1005, 'هزار و پنج'],
+    [21000, 'بیست و یک هزار'],
+    [1250000, 'یک میلیون و دویست و پنجاه هزار'],
+    [3_000_000_010, 'سه میلیارد و ده'],
+    [-300, 'منفی سیصد'],
+    [2.9, 'دو'],
+  ])('writes %d as %s', (value, words) => {
+    expect(numberToWords(value)).toBe(words)
+  })
+
+  it('refuses what is not a safe whole number', () => {
+    expect(() => numberToWords(Number.NaN)).toThrow(RangeError)
+    expect(() => numberToWords(1e18)).toThrow(RangeError)
   })
 })
 
