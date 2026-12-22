@@ -23,6 +23,7 @@ import type {
   DataTableCursors,
   DataTableLayout,
   DataTableProps,
+  UseTableSearchOptions,
 } from '../table'
 import { tableSearchMiddlewares, useAppTable, useTableSearch } from '../table'
 
@@ -50,6 +51,8 @@ interface RenderListOptions<TRow extends RowData> {
   renderCard?: DataTableProps['renderCard']
   /** Reading direction passed to `RavandProvider`. @default 'rtl' */
   dir?: 'rtl' | 'ltr'
+  /** Runtime options passed to `useTableSearch` (e.g. dynamic filter options). */
+  searchOptions?: UseTableSearchOptions
 }
 
 /** A real list page (router, query, `useAppTable` + `useTableSearch`) over a fake API. */
@@ -62,6 +65,7 @@ export function renderList<TRow extends RowData>({
   layout,
   renderCard,
   dir = 'rtl',
+  searchOptions,
 }: RenderListOptions<TRow>) {
   const root = createRootRoute({
     component: () => (
@@ -83,7 +87,7 @@ export function renderList<TRow extends RowData>({
         placeholderData: keepPreviousData,
       })
       const table = useAppTable({
-        ...useTableSearch(list, search),
+        ...useTableSearch(list, search, searchOptions),
         columns,
         data: query.data?.items ?? [],
         rowCount: query.data?.total,

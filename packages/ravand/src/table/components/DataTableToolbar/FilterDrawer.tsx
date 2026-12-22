@@ -127,7 +127,7 @@ function DrawerFilter({ filter, value, onValueChange }: DrawerFilterProps) {
   if (filter.kind === 'select' || filter.kind === 'boolean') {
     const options = filterOptions(filter, t)
     const entries = Object.entries(options)
-    if (entries.length <= MAX_TOGGLE_OPTIONS) {
+    if (entries.length > 0 && entries.length <= MAX_TOGGLE_OPTIONS) {
       const current =
         value === undefined || value === null ? [] : [String(value)]
       return (

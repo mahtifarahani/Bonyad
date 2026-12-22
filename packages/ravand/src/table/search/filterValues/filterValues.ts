@@ -30,6 +30,7 @@ export function countActiveFilters(
 ): number {
   let count = 0
   for (const filter of filters) {
+    if (filter.hidden) continue
     if (hasValue(search[filter.key])) count += 1
   }
   return count
@@ -44,6 +45,7 @@ export function activeFilterChips(
   const chips: ActiveFilterChip[] = []
 
   for (const filter of filters) {
+    if (filter.hidden) continue
     const raw = search[filter.key]
     if (!hasValue(raw)) continue
 

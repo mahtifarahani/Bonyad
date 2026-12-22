@@ -44,9 +44,12 @@ export const ordersSearch = tableSearch({
 export type OrdersSearch = z.infer<typeof ordersSearch>
 ```
 
-Filter controls are generated from the schema: `z.string()` → text, `z.enum` → select,
-`z.array(z.enum)` → multi-select, `z.boolean()` → yes/no select, `z.number()` → number,
-`dateRange()` → Jalali range. A cursor list passes `pagination: 'cursor'`.
+Filter controls are generated from the schema: `z.string()` → text (or select when `.meta({ options })`
+is set or `{ options }` is passed to `useTableSearch`), `z.enum` → select,
+`z.array(z.enum)` / `z.array(z.string())` → multi-select, `z.boolean()` → yes/no select,
+`z.number()` → number, `dateRange()` → Jalali range. Mark URL keys controlled outside the toolbar
+(such as saved-view tabs) with `.meta({ hidden: true })` so the toolbar skips them and
+«Clear filters» keeps them. A cursor list passes `pagination: 'cursor'`.
 
 ## 2. The route
 
@@ -130,6 +133,7 @@ export function OrdersListPage() {
   const search = route.useSearch()
   const orders = useQuery({ ...ordersQuery(search), placeholderData: keepPreviousData })
   const table = useAppTable({
+    // Pass `{ options: { assignee: assigneeLabels } }` for server-loaded select/multi-select filters.
     ...useTableSearch(route, ordersSearch),
     columns: orderColumns,
     data: orders.data?.items ?? [],

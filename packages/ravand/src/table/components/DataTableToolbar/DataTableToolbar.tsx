@@ -75,7 +75,7 @@ export function DataTableToolbar({
     value: search?.search[key],
     onValueChange: (value) => search?.setFilter(key, value),
   })
-  const filters = search?.filters ?? []
+  const filters = (search?.filters ?? []).filter((filter) => !filter.hidden)
   const end = (
     <>
       {actions}

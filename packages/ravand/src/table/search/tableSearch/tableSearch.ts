@@ -13,9 +13,15 @@ import * as z from 'zod'
 export interface FilterMeta {
   /** The control's accessible label (and placeholder when none is given). */
   label?: string
-  /** Value → label, for enum filters. Values without a label show as themselves. */
+  /** Value → label, for enum, string or string-array filters. Values without a label show as themselves. */
   options?: Record<string, string>
   placeholder?: string
+  /**
+   * Keep the key in the URL contract (`validateSearch`, `setFilter`) without drawing a toolbar
+   * control or active chip, and leave it intact when «Clear filters» is clicked (e.g. saved-view
+   * tabs `view: z.enum(['all', 'mine'])`).
+   */
+  hidden?: boolean
 }
 
 declare module 'zod' {
@@ -39,6 +45,8 @@ export interface FilterDef {
   placeholder?: string
   /** For `select` / `multiSelect`: value → label, in order. */
   options?: Record<string, string>
+  /** True when `.meta({ hidden: true })` opts the key out of the toolbar, chips and clear-filters. */
+  hidden?: boolean
 }
 
 export type Pagination = 'offset' | 'cursor'
@@ -215,7 +223,12 @@ function enumOptions(
 function describeFilter(key: string, schema: z.ZodType): FilterDef {
   const meta = filterMeta(schema)
   const label = meta.label ?? key
-  const base = { key, label, placeholder: meta.placeholder }
+  const base = {
+    key,
+    label,
+    placeholder: meta.placeholder,
+    ...(meta.hidden && { hidden: true }),
+  }
   const inner = unwrap(schema)
   if (isDateRange(inner)) return { ...base, kind: 'dateRange' }
   if (inner instanceof z.ZodEnum) {
@@ -225,12 +238,25 @@ function describeFilter(key: string, schema: z.ZodType): FilterDef {
       options: enumOptions(inner, meta.options),
     }
   }
-  if (inner instanceof z.ZodArray && inner.element instanceof z.ZodEnum) {
-    return {
-      ...base,
-      kind: 'multiSelect',
-      options: enumOptions(inner.element, meta.options),
+  if (inner instanceof z.ZodArray) {
+    const element = unwrap(inner.element as z.ZodType)
+    if (element instanceof z.ZodEnum) {
+      return {
+        ...base,
+        kind: 'multiSelect',
+        options: enumOptions(element, meta.options),
+      }
     }
+    if (element instanceof z.ZodString) {
+      return {
+        ...base,
+        kind: 'multiSelect',
+        ...(meta.options && { options: meta.options }),
+      }
+    }
+  }
+  if (inner instanceof z.ZodString && meta.options) {
+    return { ...base, kind: 'select', options: meta.options }
   }
   if (inner instanceof z.ZodBoolean) return { ...base, kind: 'boolean' }
   if (inner instanceof z.ZodNumber) return { ...base, kind: 'number' }
@@ -245,6 +271,9 @@ const asString = (value: unknown) =>
   typeof value === 'number' || typeof value === 'boolean'
     ? String(value)
     : value
+
+const asStringArray = (value: unknown) =>
+  Array.isArray(value) ? value.map(asString) : value
 
 type SortValue<S extends string> = S | `-${S}`
 
@@ -325,7 +354,11 @@ export function tableSearch<
       const coerced =
         inner instanceof z.ZodString || inner instanceof z.ZodEnum
           ? z.preprocess(asString, schema as z.ZodType)
-          : (schema as z.ZodType)
+          : inner instanceof z.ZodArray &&
+              (unwrap(inner.element as z.ZodType) instanceof z.ZodString ||
+                unwrap(inner.element as z.ZodType) instanceof z.ZodEnum)
+            ? z.preprocess(asStringArray, schema as z.ZodType)
+            : (schema as z.ZodType)
       return [key, coerced.catch(undefined as never)]
     }),
   )
