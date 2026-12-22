@@ -62,9 +62,9 @@ function renderPage(
   render(<RouterProvider router={router} />)
 }
 
-const edit = async () =>
+const edit = async (value = 'سفارش') =>
   fireEvent.change(await screen.findByRole('textbox', { name: 'عنوان' }), {
-    target: { value: 'سفارش' },
+    target: { value },
   })
 
 describe('useLeaveGuard', () => {
@@ -95,6 +95,26 @@ describe('useLeaveGuard', () => {
     renderPage((navigateAway) => navigateAway())
     await edit()
     fireEvent.click(screen.getByRole('button', { name: 'ذخیره' }))
+    expect(await screen.findByText('صفحهٔ بعد')).toBeTruthy()
+    expect(screen.queryByText(QUESTION)).toBeNull()
+  })
+
+  it('is quiet after a save, and asks again once the saved form is edited', async () => {
+    renderPage(async () => {})
+    await edit()
+    const save = screen.getByRole('button', { name: 'ذخیره' })
+    fireEvent.click(save)
+    await waitFor(() => expect(save.getAttribute('aria-busy')).toBeNull())
+    await edit('سفارش دوم')
+
+    fireEvent.click(screen.getByRole('link', { name: 'بعدی' }))
+    expect(await screen.findByText(QUESTION)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'ماندن' }))
+    await waitFor(() => expect(screen.queryByText(QUESTION)).toBeNull())
+
+    fireEvent.click(save)
+    await waitFor(() => expect(save.getAttribute('aria-busy')).toBeNull())
+    fireEvent.click(screen.getByRole('link', { name: 'بعدی' }))
     expect(await screen.findByText('صفحهٔ بعد')).toBeTruthy()
     expect(screen.queryByText(QUESTION)).toBeNull()
   })

@@ -13,6 +13,9 @@ export type NumberInputProps = Bound<ComponentProps<typeof UiNumberInput>> &
  * `grouping`, `decimal`, `min`, `max`, `step` and `locale` go to the input.
  *
  * @example
+ * // schema: say it in your words; the default message for an empty field mentions `null`
+ * qty: z.number({ error: 'تعداد را وارد کنید' })
+ * // form
  * <form.AppField name="qty">{(field) => <field.NumberInput label="تعداد" />}</form.AppField>
  */
 export function NumberInput({
