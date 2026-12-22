@@ -7,6 +7,9 @@ import {
 import type { ChartTheme, ChartValue } from '@tanstack/charts'
 import { cn } from 'tailwind-variants'
 
+import { formatDate, formatNumber } from '@/lib/persian'
+import { useUiLocale } from '@/lib/ui-strings'
+
 const THEMES = { light: '', dark: '.dark' } as const
 
 const CHART_THEME_STYLE = {
@@ -160,6 +163,63 @@ ${colorConfig
   )
 }
 
+/** Tick labels in Persian digits: `۲۰٬۰۰۰`, `۱۴۰۵` (four digits stay together), a Jalali date, a time. */
+function formatPersianTick(value: ChartValue): string | undefined {
+  if (typeof value === 'number')
+    return formatNumber(value, {
+      useGrouping: 'min2',
+      maximumFractionDigits: 10,
+    })
+  if (value instanceof Date) {
+    // `new Date('2026-12-01')` and the ticks of `scaleUtc` are UTC midnights: that day.
+    if (value.getTime() % 86_400_000 === 0)
+      return formatDate(value, { dateStyle: 'short', timeZone: 'UTC' })
+    return value.getHours() || value.getMinutes()
+      ? formatDate(value, { timeStyle: 'short' })
+      : formatDate(value, { dateStyle: 'short' })
+  }
+  // Categories are the app's own text: TanStack Charts shows them as they are.
+  return undefined
+}
+
+type ScaleOptions = {
+  axis?: false | { ticks?: false | { format?: unknown } }
+} | null
+
+/** The definition with Persian digits on every axis that has no tick `format` of its own. */
+function withPersianAxes<TDefinition extends object>(
+  definition: TDefinition,
+): TDefinition {
+  if ('chart' in definition && typeof definition.chart === 'function') {
+    const build = definition.chart as (context: unknown) => object
+    return {
+      ...definition,
+      chart: (context: unknown) => withPersianAxes(build(context)),
+    }
+  }
+  const { scales } = definition as {
+    scales?: Record<string, ScaleOptions | undefined>
+  }
+  if (!scales) return definition
+  return {
+    ...definition,
+    scales: Object.fromEntries(
+      Object.entries(scales).map(([id, scale]) => {
+        const axis = scale?.axis
+        const ticks = axis === false ? false : axis?.ticks
+        if (!scale || ticks === false || ticks?.format) return [id, scale]
+        return [
+          id,
+          {
+            ...scale,
+            axis: { ...axis, ticks: { ...ticks, format: formatPersianTick } },
+          },
+        ]
+      }),
+    ),
+  }
+}
+
 type ChartProps<
   TDatum = unknown,
   TXValue extends ChartValue = ChartValue,
@@ -179,7 +239,14 @@ type ChartProps<
  * A themed TanStack Charts (`@tanstack/charts`) component for Bonyad. Renders
  * any `defineChart()` definition inside a container wired to Bonyad's light
  * and dark `--chart-1..5`, border, typography, and popover tooltip tokens.
- * Charts stay LTR by default so axes read left-to-right in Persian RTL panels.
+ * Charts stay LTR by default so axes read left-to-right in Persian RTL panels,
+ * where numbers and dates on the axes get Persian digits and Jalali dates by
+ * themselves (a tick `format` of your own wins).
+ *
+ * The marks are `barY`, `lineY`, `areaY`… from `@tanstack/charts` (there is no
+ * `line` or `bar`). `color: '<field>'` splits the data into series and colours
+ * them; `fill` / `stroke` take a CSS colour, never a field name. The examples
+ * below: bars, lines with a legend, stacked bars with a tooltip, axis `format`.
  *
  * @example
  * import { useMemo } from 'react'
@@ -210,6 +277,115 @@ type ChartProps<
  *   )
  *   return <Chart definition={definition} ariaLabel="فروش ماهانه" height={240} />
  * }
+ *
+ * @example
+ * // Lines, one per series: `lineY` with `color: '<field>'`, coloured from the config
+ * import { useMemo } from 'react'
+ * import { defineChart, lineY } from '@tanstack/charts'
+ * import { scaleLinear } from '@tanstack/charts/scales/linear'
+ * import { scalePoint } from '@tanstack/charts/scales/point'
+ * import {
+ *   Chart,
+ *   type ChartConfig,
+ *   ChartContainer,
+ *   ChartLegend,
+ * } from '@bonyad/ui/chart'
+ *
+ * type Visit = { month: string; channel: 'web' | 'app'; visits: number }
+ *
+ * const config = {
+ *   web: { label: 'وب', color: 'var(--chart-1)' },
+ *   app: { label: 'اپ', color: 'var(--chart-2)' },
+ * } satisfies ChartConfig
+ *
+ * export function VisitsChart({ rows }: { rows: Visit[] }) {
+ *   const definition = useMemo(
+ *     () =>
+ *       defineChart({
+ *         marks: [lineY(rows, { x: 'month', y: 'visits', color: 'channel' })],
+ *         scales: {
+ *           x: { scale: () => scalePoint<string>().padding(0.2) },
+ *           y: { scale: scaleLinear, nice: true, grid: true },
+ *         },
+ *         color: {
+ *           domain: ['web', 'app'],
+ *           range: ['var(--color-web)', 'var(--color-app)'],
+ *         },
+ *       }),
+ *     [rows],
+ *   )
+ *   return (
+ *     <ChartContainer config={config}>
+ *       <Chart definition={definition} ariaLabel="بازدید ماهانه" height={240} />
+ *       <ChartLegend />
+ *     </ChartContainer>
+ *   )
+ * }
+ *
+ * @example
+ * // Stacked bars (one row per bar segment) with a Persian tooltip and a typed axis `format`.
+ * // Side by side instead: `layout: group()` from '@tanstack/charts' in `barY`.
+ * import { useMemo } from 'react'
+ * import { barY, defineChart } from '@tanstack/charts'
+ * import { scaleBand } from '@tanstack/charts/scales/band'
+ * import { scaleLinear } from '@tanstack/charts/scales/linear'
+ * import { tooltip } from '@tanstack/charts/tooltip'
+ * import { Chart, ChartTooltipContent } from '@bonyad/ui/chart'
+ * import { formatMoney, formatNumber } from '@bonyad/ui/lib/persian'
+ *
+ * type Sale = { month: string; branch: string; total: number }
+ *
+ * export function SalesByBranch({ rows }: { rows: Sale[] }) {
+ *   const definition = useMemo(
+ *     () =>
+ *       defineChart({
+ *         marks: [barY(rows, { x: 'month', y: 'total', color: 'branch' })],
+ *         scales: {
+ *           x: { scale: () => scaleBand<string>().padding(0.25) },
+ *           y: {
+ *             scale: scaleLinear,
+ *             grid: true,
+ *             axis: {
+ *               ticks: {
+ *                 format: (value: number) => `${formatNumber(value / 1e6)} م`,
+ *               },
+ *             },
+ *           },
+ *         },
+ *         color: {
+ *           domain: ['تهران', 'شیراز'],
+ *           range: ['var(--chart-1)', 'var(--chart-2)'],
+ *         },
+ *         tooltip,
+ *       }),
+ *     [rows],
+ *   )
+ *   return (
+ *     <Chart
+ *       definition={definition}
+ *       ariaLabel="فروش هر شعبه"
+ *       height={240}
+ *       // The hovered row is `ctx.primaryPoint?.datum`; `ctx.points` are all rows in focus.
+ *       renderTooltipBody={(ctx) => {
+ *         const row = ctx.primaryPoint?.datum
+ *         if (!row) return null
+ *         return (
+ *           <ChartTooltipContent
+ *             dir="rtl"
+ *             title={row.month}
+ *             rows={[
+ *               {
+ *                 label: row.branch,
+ *                 value: formatMoney(row.total),
+ *                 color: ctx.primaryPoint?.color,
+ *               },
+ *             ]}
+ *           />
+ *         )
+ *       }}
+ *     />
+ *   )
+ * }
  */
 function Chart<
   TDatum,
@@ -222,9 +398,15 @@ function Chart<
   className,
   chartClassName,
   style,
+  definition: definitionProp,
   ...props
 }: ChartProps<TDatum, TXValue, TYValue>) {
   const existing = React.useContext(ChartContext)
+  const persian = useUiLocale() === 'fa'
+  const definition = React.useMemo(
+    () => (persian ? withPersianAxes(definitionProp) : definitionProp),
+    [persian, definitionProp],
+  )
 
   const surface = (
     <div dir={dir} className="w-full">
@@ -234,6 +416,7 @@ function Chart<
           existing && !config ? className : chartClassName,
         )}
         style={existing && !config ? style : undefined}
+        definition={definition}
         {...props}
       />
     </div>
