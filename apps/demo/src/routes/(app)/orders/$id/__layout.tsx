@@ -13,5 +13,8 @@ export const Route = createFileRoute('/(app)/orders/$id')({
   },
   loader: ({ context, params }) =>
     context.queryClient.ensureQueryData(orderQuery(params.id)),
+  head: ({ loaderData }) => ({
+    meta: loaderData ? [{ title: loaderData.code }] : undefined,
+  }),
   component: OrderDetailPage,
 })

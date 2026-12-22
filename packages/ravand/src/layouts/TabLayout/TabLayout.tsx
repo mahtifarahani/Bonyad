@@ -34,7 +34,9 @@ export interface TabLayoutProps {
  * - **Static title/description** (from `staticData`, no actions): pass `component: TabLayout`
  *   directly on the route.
  * - **Dynamic title, description, or actions** (from loaded data): render `<TabLayout>` inside
- *   a `DetailPage` wrapper component (see the `tabs` recipe).
+ *   a `DetailPage` wrapper component (see the `tabs` recipe). Return
+ *   `head: ({ loaderData }) => ({ meta: loaderData ? [{ title: loaderData.name }] : undefined })`
+ *   on the detail route so the breadcrumb also shows the loaded record name instead of `staticData.title`.
  *
  * @example
  * // Static title from staticData — use TabLayout directly on the route:

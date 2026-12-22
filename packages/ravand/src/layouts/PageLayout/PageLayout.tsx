@@ -23,9 +23,12 @@ export interface PageLayoutProps {
 }
 
 /**
- * Page chrome only: a shadcn `Breadcrumb` from the routes' `staticData.title` (when the page is
- * nested), the title, a description (or the route's `staticData.description`), actions, then the
- * content. It also sets the document title. Lists, forms and anything else go inside.
+ * Page chrome only: a shadcn `Breadcrumb` from the routes' `head` meta `title` (or
+ * `staticData.title`) when the page is nested, the title, a description (or the route's
+ * `staticData.description`), actions, then the content. It also sets the document title. To show a
+ * loaded record's name in the breadcrumb, set
+ * `head: ({ loaderData }) => ({ meta: loaderData ? [{ title: loaderData.name }] : undefined })`
+ * on the route. Lists, forms and anything else go inside.
  *
  * @example
  * <PageLayout actions={<CreateOrderButton />}>
