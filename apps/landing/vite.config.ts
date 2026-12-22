@@ -31,7 +31,7 @@ export default defineConfig({
             tag: 'script',
             injectTo: 'head-prepend',
             children: `try {
-          if (localStorage.getItem('bonyad-docs-theme') === 'light') document.documentElement.classList.remove('dark')
+          if (localStorage.getItem('bonyad-docs-theme') === 'dark') document.documentElement.classList.add('dark')
         } catch {}`,
           },
         ]

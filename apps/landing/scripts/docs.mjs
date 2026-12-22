@@ -159,7 +159,7 @@ for (const { title, url, body, group } of pages) {
   writeFileSync(
     dir + '/index.html',
     `<!doctype html>
-<html lang="en" class="dark" dir="ltr"><head>
+<html lang="en" dir="ltr"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/favicon.svg"><title>${escape(title)} · Bonyad Docs</title>
 <meta name="description" content="${escape(body.split('\n\n')[0].replaceAll('`', '').slice(0, 180))}">

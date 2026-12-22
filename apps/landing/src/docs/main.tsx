@@ -107,7 +107,7 @@ export function DocsShell() {
   }, [])
   return (
     <RootProvider
-      theme={{ defaultTheme: 'dark', storageKey: 'bonyad-docs-theme' }}
+      theme={{ defaultTheme: 'light', storageKey: 'bonyad-docs-theme' }}
       search={{ SearchDialog: Search }}
     >
       <DocsLayout
