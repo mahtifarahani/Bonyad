@@ -25,11 +25,12 @@ import {
 } from '@bonyad/ui/sidebar'
 import { IconDots } from '@tabler/icons-react'
 import { useHotkey } from '@tanstack/react-hotkeys'
-import { Link, Outlet } from '@tanstack/react-router'
+import { Outlet } from '@tanstack/react-router'
 import { cn } from 'tailwind-variants'
 
 import { ravandHotkeys, useRavandStrings } from '../../app'
 import { type MenuItem, useMenu, useRouteHotkeys } from '../../router'
+import { MenuLink } from './MenuLink'
 import { useActivePath } from './useActivePath'
 
 export interface MainLayoutBottomNavOptions {
@@ -116,7 +117,7 @@ export function MainLayout({
                     <SidebarMenuButton
                       className="h-10 gap-2.5 rounded-lg px-3 text-sm [&_svg]:size-[18px]"
                       isActive={to === activePath}
-                      render={<Link to={to} />}
+                      render={<MenuLink to={to} active={to === activePath} />}
                     >
                       {Icon && <Icon />}
                       <span>{title}</span>
@@ -225,7 +226,7 @@ function MainLayoutMobileNav({
           <BottomNavigationItem
             key={to}
             isActive={to === activePath}
-            render={<Link to={to} />}
+            render={<MenuLink to={to} active={to === activePath} />}
           >
             {Icon && (
               <BottomNavigationIcon>

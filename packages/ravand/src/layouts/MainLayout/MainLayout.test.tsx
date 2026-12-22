@@ -187,12 +187,13 @@ describe('MainLayout shortcuts', () => {
     render(<RouterProvider router={router} />)
 
     await screen.findByRole('heading', { name: 'بررسی درخواست‌ها' })
-    const active = document.querySelectorAll(
-      '[data-slot="sidebar-menu-button"][data-active], [data-slot="bottom-navigation-item"][data-active]',
-    )
-    expect([...active].map((item) => item.textContent)).toEqual([
-      'بررسی درخواست‌ها',
-      'بررسی درخواست‌ها',
-    ])
+    const slot = ':is([data-slot^="sidebar-menu"], [data-slot^="bottom-nav"])'
+    for (const state of ['[data-active]', '[aria-current="page"]']) {
+      const active = document.querySelectorAll(slot + state)
+      expect([...active].map((item) => item.textContent)).toEqual([
+        'بررسی درخواست‌ها',
+        'بررسی درخواست‌ها',
+      ])
+    }
   })
 })
