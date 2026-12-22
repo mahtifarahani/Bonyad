@@ -1,4 +1,4 @@
-import { type ReactNode, useRef } from 'react'
+import { type ReactNode, useEffect, useRef } from 'react'
 
 import { useIsMobile } from '@bonyad/ui/hooks/use-mobile'
 import { Skeleton } from '@bonyad/ui/skeleton'
@@ -126,6 +126,16 @@ export function DataTable({
       if (row?.getCanSelect()) row.toggleSelected()
     },
   })
+
+  // The page is past the end (its last rows were deleted, or the link is old) while the server
+  // still counts rows: show the last page that exists instead of an empty list.
+  const { pageIndex } = table.state.pagination
+  const lastPage =
+    rows.length === 0 && table.options.rowCount ? table.getPageCount() - 1 : -1
+  const pastEnd = lastPage >= 0 && pageIndex > lastPage
+  useEffect(() => {
+    if (pastEnd) table.setPageIndex(lastPage)
+  }, [pastEnd, lastPage, table])
 
   if (cards) {
     return (

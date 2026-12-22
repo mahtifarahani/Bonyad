@@ -85,6 +85,18 @@ describe('DataTable', () => {
     expect(search()).toEqual({})
   })
 
+  it('goes to the last page that exists when the page is past the end', async () => {
+    const { search } = renderList({
+      search: listSearch,
+      columns,
+      fetch: fetchRows,
+      url: '/list?page=9',
+    })
+    expect(await screen.findByText('صفحهٔ ۳ از ۳')).toBeTruthy()
+    expect(search()).toEqual({ page: 3 })
+    expect(bodyRows().length).toBeGreaterThan(0)
+  })
+
   it('says so when the list itself is empty', async () => {
     renderList({
       search: listSearch,

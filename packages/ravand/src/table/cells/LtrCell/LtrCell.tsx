@@ -14,7 +14,8 @@ import { EMPTY_CELL, isEmptyValue } from '../TextCell/TextCell'
 export type LtrCellProps = Omit<ComponentProps<'span'>, 'children' | 'dir'>
 
 /**
- * Left-to-right text inside the RTL table: codes, phone numbers, emails. «—» when empty. Props go
+ * Left-to-right text inside the RTL table: codes, phone numbers, emails. «—» when empty. The text
+ * stays as it is, Latin digits included, so it can be copied and searched. Props go
  * to the `<span>`, and `className` is merged with its own classes.
  *
  * @example
