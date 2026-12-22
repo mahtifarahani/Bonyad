@@ -74,7 +74,7 @@ function Calendar({
           defaultClassNames.dropdowns
         ),
         dropdown_root: cn(
-          "relative rounded-(--cell-radius)",
+          "relative rounded-(--cell-radius) has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50",
           defaultClassNames.dropdown_root
         ),
         dropdown: cn(
