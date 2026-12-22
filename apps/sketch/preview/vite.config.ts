@@ -79,6 +79,8 @@ export function previewConfig({
           })
         },
       },
+      // Before the packages resolver below, which would send a demo's JSX to React's own runtime.
+      jsxSourcePlugin(DEMOS_DIR),
       {
         // SKETCH_DEMOS_DIR can point outside the repository (Docker: /data/demos), where no
         // node_modules folder is a parent: a demo's packages resolve as the preview's own.
@@ -107,7 +109,6 @@ export function previewConfig({
           return code.replace('__SKETCH_DEMOS_DIR__', demos)
         },
       },
-      jsxSourcePlugin(DEMOS_DIR),
       react(),
       tailwindcss(),
       {

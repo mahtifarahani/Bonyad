@@ -9,11 +9,13 @@ const col = createAppColumnHelper<NoteRow>()
 export const columns = col.columns([
   col.accessor('name', {
     header: ({ header }) => <header.DataTableColumnHeader title="نام یادداشت" />,
+    meta: { label: 'نام یادداشت' },
   }),
   col.accessor('status', {
     header: 'وضعیت', cell: ({ cell }) => <Badge variant="secondary">{cell.getValue()}</Badge>,
   }),
   col.accessor('createdAt', {
     header: ({ header }) => <header.DataTableColumnHeader title="تاریخ ثبت" />,
+    meta: { label: 'تاریخ ثبت' },
   }),
 ])
