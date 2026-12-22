@@ -549,6 +549,10 @@ function baseUiNotes(name, text, exports, example) {
         : `Pass \`items\` (\`{ label, value }[]\` or a value → label record) on the root (${itemsLine ? `\`${itemsLine}\`` : `\`<${main} items={items}>\``}) so \`${main}Value\` shows the selected item's label instead of its raw value.`,
     )
   }
+  if (primitive.some((p) => /^(progress|meter)$/.test(p)))
+    notes.push(
+      `Without a visible \`${main}Label\`, give \`${main}\` an \`aria-label\`: a bar with no name fails accessibility checks.`,
+    )
   return notes
 }
 

@@ -39,6 +39,7 @@ export function OrdersListPage() {
   })
   const columns = useMemo(() => getOrderColumns(locale), [locale])
   const table = useAppTable({
+    // Filter options from the server: useTableSearch(route, schema, { options: { assignee: labels } })
     ...useTableSearch(route, ordersSearchByLocale[locale]),
     columns,
     data: orders.data?.items ?? [],

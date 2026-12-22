@@ -452,6 +452,11 @@ test('Base UI components carry notes about render and nativeButton', () => {
   assert.ok(
     uiComponent('select').baseUiNotes.some((note) => note.includes('items')),
   )
+  assert.ok(
+    uiComponent('progress').baseUiNotes.some((note) =>
+      note.includes('aria-label'),
+    ),
+  )
   assert.deepEqual(uiComponent('table').baseUiNotes, [])
 })
 
