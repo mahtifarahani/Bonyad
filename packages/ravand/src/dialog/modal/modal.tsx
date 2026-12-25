@@ -140,16 +140,17 @@ export function createModal<
  * showModal(EditOrderDialog, { orderId: order.id })
  *
  * @example
- * // The dialog calls modal.resolve(address), then modal.hide()
- * const address = await showModal<Address | undefined>(PickAddressDialog)
+ * // The dialog calls modal.resolve(address), then modal.hide(). Write the result's type on the
+ * // variable: `showModal<Address>(…)` would stop TypeScript from reading the dialog's props.
+ * const address: Address | undefined = await showModal(PickAddressDialog, { city })
  * if (address) form.setFieldValue('address', address)
  */
 export function showModal<T = unknown, P extends object = object>(
   modal: ModalComponent<P>,
   // Required when the modal has a required prop.
   ...[args]: object extends P ? [args?: P] : [args: P]
-): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
+): Promise<T | undefined> {
+  return new Promise<T | undefined>((resolve, reject) => {
     const call = { resolve, reject } as ModalCall
     // nice-modal's own promise still settles a modal made with its `create`.
     show(modal as FC, { ...args, [CALL]: call }).then(

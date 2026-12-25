@@ -8,7 +8,7 @@ description: >-
 metadata:
   type: core
   library: '@bonyad/ui'
-  library_version: '0.x'
+  library_version: '1.x'
 requires:
   - ui-setup
 sources:

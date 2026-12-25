@@ -8,7 +8,7 @@ description: >-
 metadata:
   type: core
   library: '@bonyad/ui'
-  library_version: '0.x'
+  library_version: '1.x'
 sources:
   - bonyad:packages/ui/README.md
   - bonyad:apps/demo/src/main.tsx

@@ -639,7 +639,7 @@ export const CreateOrderDialog = createModal(() => {
 showModal(CreateOrderDialog)
 ```
 
-`FormDialog` renders a `Dialog` on desktop and a `Drawer` on mobile, moving `<FormActions>` into the footer automatically, always after «انصراف» ("Cancel"), so the button order is the same on both. For custom modals, spread `modalDialogProps(useModal())` onto any shadcn `Dialog`, `AlertDialog`, `Sheet`, or `Drawer`. `await showModal(…)` gives the value passed to `modal.resolve(value)`, or `undefined` when the modal just closes.
+`FormDialog` renders a `Dialog` on desktop and a `Drawer` on mobile, moving `<FormActions>` into the footer automatically, always after «انصراف» ("Cancel"), so the button order is the same on both. For custom modals, spread `modalDialogProps(useModal())` onto any shadcn `Dialog`, `AlertDialog`, `Sheet`, or `Drawer`. `await showModal(…)` gives the value passed to `modal.resolve(value)`, or `undefined` when the modal just closes. Type it on the variable: `const reason: string | undefined = await showModal(CancelDialog, { order })`.
 
 ---
 

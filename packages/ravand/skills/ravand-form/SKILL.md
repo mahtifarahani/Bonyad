@@ -9,7 +9,7 @@ description: >-
 metadata:
   type: core
   library: '@bonyad/ravand'
-  library_version: '0.x'
+  library_version: '1.x'
 requires:
   - ravand-routes
   - '@bonyad/ui#ui-components'

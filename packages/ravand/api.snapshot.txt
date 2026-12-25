@@ -282,7 +282,7 @@ export declare function ModalHotkeysScope({ children }: {
     children: ReactNode;
 }): import("react").JSX.Element;
 export declare function createModal<P extends {}>(Component: ComponentType<P>): ModalComponent<P>;
-export declare function showModal<T = unknown, P extends object = object>(modal: ModalComponent<P>, ...[args]: object extends P ? [args?: P] : [args: P]): Promise<T>;
+export declare function showModal<T = unknown, P extends object = object>(modal: ModalComponent<P>, ...[args]: object extends P ? [args?: P] : [args: P]): Promise<T | undefined>;
 export declare function hideModal<P extends object>(modal: ModalComponent<P>): Promise<unknown>;
 export declare function useModal(): ModalHandler;
 export declare const ModalProvider: ComponentType<{

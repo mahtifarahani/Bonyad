@@ -8,7 +8,7 @@ description: >-
 metadata:
   type: core
   library: '@bonyad/ravand'
-  library_version: '0.x'
+  library_version: '1.x'
 requires:
   - ravand-form
 sources:
@@ -38,6 +38,11 @@ export const CreateOrderDialog = createModal(() => {
 `FormActions` inside the form moves into the dialog footer by itself; the dialog adds «انصراف».
 `showModal(Modal, props)` returns a promise: the value given to `modal.resolve(value)`, or `undefined`
 when the modal just closes (Escape, «انصراف», `modal.hide()`).
+Type the result on the variable, so the props stay checked (not `showModal<string>(…)`):
+
+```tsx
+const reason: string | undefined = await showModal(CancelOrderDialog, { order })
+```
 
 ## Confirm a destructive action
 

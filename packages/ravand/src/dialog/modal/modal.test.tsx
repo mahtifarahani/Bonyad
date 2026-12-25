@@ -81,6 +81,19 @@ describe('types', () => {
     }
     expect(calls).toBeTypeOf('function')
   })
+
+  it('types the result by the variable, always with undefined, next to the props', () => {
+    const Pick = createModal(({ id }: { id: string }) => id)
+    const calls = async () => {
+      const picked: string | undefined = await showModal(Pick, { id: '1' })
+      // @ts-expect-error -- a closed modal gives undefined
+      const sure: string = await showModal(Pick, { id: '1' })
+      // @ts-expect-error -- `id` is still required
+      const missing: string | undefined = await showModal(Pick)
+      return [picked, sure, missing]
+    }
+    expect(calls).toBeTypeOf('function')
+  })
 })
 
 describe('showModal', () => {
