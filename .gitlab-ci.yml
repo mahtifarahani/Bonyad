@@ -67,6 +67,7 @@ test:
   script:
     - pnpm test
     - pnpm build
+    - pnpm api:check
     # The AI layer: `ravand add` output compiles and passes `ravand check` inside a copy of the demo,
     # and the eval tasks stay valid (starting workspaces fail, reference solutions pass).
     - pnpm --filter @bonyad/ravand-mcp test:scaffold

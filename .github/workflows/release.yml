@@ -1,10 +1,13 @@
 name: Release and Publish
 
+# Every push and pull request runs `verify`, the browser suites and the fresh-install tests.
+# A push to main or development releases only when all of them pass.
 on:
   push:
     branches:
       - main
       - development
+  pull_request:
   workflow_dispatch:
 
 concurrency:
@@ -12,13 +15,13 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
-  id-token: write
+  contents: read
 
 jobs:
   verify:
+    # Not on semantic-release's own commits, so a release cannot start another one.
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      github.event_name != 'push' ||
       !startsWith(github.event.head_commit.message, 'chore(release):')
     runs-on: ubuntu-latest
     steps:
@@ -40,14 +43,20 @@ jobs:
       - name: Lint and format check
         run: pnpm lint
 
+      - name: Generated shadcn files are unedited
+        run: pnpm shadcn:check
+
       - name: Typecheck
         run: pnpm check-types
 
-      - name: Build packages
-        run: pnpm --filter './packages/*' build
+      - name: Build
+        run: pnpm build
 
-      - name: Test packages and knowledge
-        run: pnpm --filter './packages/*' --filter @bonyad/knowledge test
+      - name: Public API is unchanged, or its snapshot is updated
+        run: pnpm api:check
+
+      - name: Unit tests
+        run: pnpm test
 
       - name: Verify scaffold and evals
         run: |
@@ -55,12 +64,120 @@ jobs:
           pnpm --filter @bonyad/evals sanity
           pnpm --filter @bonyad/evals baseline
 
-  release:
+      - name: Keep the built sites for the browser tests
+        uses: actions/upload-artifact@v4
+        with:
+          name: sites
+          path: |
+            apps/storybook/storybook-static
+            apps/demo/dist
+            apps/frontend-hub/dist
+          retention-days: 1
+
+  browser:
     needs: verify
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      !startsWith(github.event.head_commit.message, 'chore(release):')
+    name: browser (${{ matrix.name }})
     runs-on: ubuntu-latest
+    # Must match @playwright/test in the apps. The visual baselines are recorded in this image.
+    container: mcr.microsoft.com/playwright:v1.55.0-noble
+    env:
+      # Firefox refuses to start when HOME is not owned by the container's user.
+      HOME: /root
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: axe on every story
+            run: pnpm --filter @bonyad/storybook test:a11y
+          - name: keyboard in three browsers
+            run: pnpm --filter @bonyad/storybook test:interactions
+          - name: screenshots
+            run: pnpm --filter @bonyad/storybook test:visual
+          - name: demo panel in Chromium
+            run: pnpm --filter @bonyad/demo test:e2e --project=chromium
+          - name: demo panel in Firefox
+            run: pnpm --filter @bonyad/demo test:e2e --project=firefox
+          - name: demo panel in WebKit
+            run: pnpm --filter @bonyad/demo test:e2e --project=webkit
+          - name: docs hub
+            run: pnpm --filter @bonyad/frontend-hub test:e2e
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Get the built sites
+        uses: actions/download-artifact@v4
+        with:
+          name: sites
+          path: apps
+
+      - name: Test
+        run: ${{ matrix.run }}
+
+      - name: Keep the report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-${{ strategy.job-index }}
+          path: |
+            apps/*/playwright-report
+            apps/*/test-results
+          retention-days: 7
+
+  # What a new user gets: the packed packages, installed with npm in an empty app.
+  smoke:
+    needs: verify
+    name: fresh install (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [ui, panel, next]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Install Chromium
+        run: pnpm --filter @bonyad/smoke exec playwright install --with-deps --only-shell chromium
+
+      - name: Build packages
+        run: pnpm --filter './packages/*' build
+
+      - name: Install, build and open the app
+        run: pnpm --filter @bonyad/smoke smoke ${{ matrix.app }}
+
+  release:
+    needs: [verify, browser, smoke]
+    if: >-
+      github.event_name != 'pull_request' &&
+      (github.ref_name == 'main' || github.ref_name == 'development')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
     steps:
       - name: Checkout full history
         uses: actions/checkout@v4

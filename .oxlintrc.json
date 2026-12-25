@@ -29,6 +29,13 @@
   ],
   "overrides": [
     {
+      "files": ["tooling/smoke/apps/**"],
+      "rules": {
+        "jsx-a11y/heading-has-content": "off",
+        "jsx-a11y/control-has-associated-label": "off"
+      }
+    },
+    {
       "files": [
         "apps/frontend-hub/src/content/**",
         "apps/frontend-hub/src/pages/BrandbookPage.tsx"

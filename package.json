@@ -19,7 +19,10 @@
     "prepare": "husky || true",
     "test:storybook": "pnpm --filter @bonyad/storybook build && pnpm --filter @bonyad/storybook test:a11y",
     "test:visual:baselines": "bash scripts/update-visual-baselines.sh",
-    "shadcn:check": "pnpm --filter @bonyad/ui shadcn:check"
+    "shadcn:check": "pnpm --filter @bonyad/ui shadcn:check",
+    "api:check": "node scripts/api-snapshot.mjs",
+    "api:update": "node scripts/api-snapshot.mjs --write",
+    "smoke": "pnpm --filter @bonyad/smoke smoke"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",

@@ -1,0 +1,13 @@
+{
+  "name": "@bonyad/smoke",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Installs the packed packages in empty Vite and Next.js apps, as a new user would, and checks that they type-check, build and run.",
+  "type": "module",
+  "scripts": {
+    "smoke": "node run.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.55.0"
+  }
+}
