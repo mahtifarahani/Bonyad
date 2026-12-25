@@ -33,7 +33,7 @@ describe('color (patched)', () => {
 
     const badge = screen.getByText('در راه')
     expect(badge.className).toContain('tone-info')
-    expect(badge.className).toContain('bg-tone/8')
+    expect(badge.className).toContain('bg-tone-soft/20')
     expect(badge.className).not.toContain('bg-secondary')
     expect(screen.getByRole('alert').className).toContain('tone-destructive')
   })

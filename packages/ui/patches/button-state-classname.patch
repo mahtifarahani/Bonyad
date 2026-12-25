@@ -35,7 +35,7 @@ Why: two reasons, both on button.tsx.
 +          "hover:bg-accent hover:text-foreground aria-expanded:bg-accent aria-expanded:text-foreground",
          destructive:
 -          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
-+          "border-destructive/15 bg-destructive/8 text-destructive hover:border-destructive/25 hover:bg-destructive/14 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:border-destructive/20 dark:bg-destructive/14 dark:hover:bg-destructive/22 dark:focus-visible:ring-destructive/40",
++          "border-destructive-soft/50 bg-destructive-soft/16 text-destructive hover:border-destructive-soft/80 hover:bg-destructive-soft/24 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:border-destructive-soft/30 dark:focus-visible:ring-destructive/40",
          link: "text-primary underline-offset-4 hover:underline",
        },
        size: {

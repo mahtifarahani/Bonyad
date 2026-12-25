@@ -114,7 +114,7 @@ through tokens alone.
 +          "border-border/60 bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
          destructive:
 -          "bg-destructive/10 text-destructive focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20",
-+          "border-destructive/15 bg-destructive/8 text-destructive focus-visible:ring-destructive/20 dark:border-destructive/20 dark:bg-destructive/14 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20",
++          "border-destructive-soft/50 bg-destructive-soft/20 text-destructive focus-visible:ring-destructive/20 dark:border-destructive-soft/30 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive-soft/24",
          outline:
 -          "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
 +          "border-border bg-card text-foreground [a]:hover:bg-accent",

@@ -15,7 +15,7 @@ const buttonVariants = tv({
         ghost:
           "hover:bg-accent hover:text-foreground aria-expanded:bg-accent aria-expanded:text-foreground",
         destructive:
-          "border-destructive/15 bg-destructive/8 text-destructive hover:border-destructive/25 hover:bg-destructive/14 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:border-destructive/20 dark:bg-destructive/14 dark:hover:bg-destructive/22 dark:focus-visible:ring-destructive/40",
+          "border-destructive-soft/50 bg-destructive-soft/16 text-destructive hover:border-destructive-soft/80 hover:bg-destructive-soft/24 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:border-destructive-soft/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
       },
       color: {
@@ -51,19 +51,19 @@ const buttonVariants = tv({
         variant: "secondary",
         color: ["primary", "success", "warning", "info", "destructive"],
         class:
-          "border-tone-text/15 bg-tone/8 text-tone-text hover:border-tone-text/25 hover:bg-tone/14 aria-expanded:bg-tone/14 aria-expanded:text-tone-text dark:border-tone-text/20 dark:bg-tone/14 dark:hover:bg-tone/22 focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
+          "border-tone-soft/50 bg-tone-soft/16 text-tone-text hover:border-tone-soft/80 hover:bg-tone-soft/24 aria-expanded:bg-tone-soft/24 aria-expanded:text-tone-text dark:border-tone-soft/30 focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
       },
       {
         variant: "outline",
         color: ["primary", "secondary", "success", "warning", "info", "destructive"],
         class:
-          "border-tone-text/30 text-tone-text hover:border-tone-text/50 hover:bg-tone/8 aria-expanded:bg-tone/8 aria-expanded:text-tone-text dark:hover:bg-tone/14 focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
+          "border-tone-text/30 text-tone-text hover:border-tone-text/50 hover:bg-tone-soft/16 aria-expanded:bg-tone-soft/16 aria-expanded:text-tone-text focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
       },
       {
         variant: "ghost",
         color: ["primary", "secondary", "success", "warning", "info", "destructive"],
         class:
-          "text-tone-text hover:bg-tone/8 hover:text-tone-text aria-expanded:bg-tone/8 aria-expanded:text-tone-text dark:hover:bg-tone/14 focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
+          "text-tone-text hover:bg-tone-soft/16 hover:text-tone-text aria-expanded:bg-tone-soft/16 aria-expanded:text-tone-text focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
       },
       {
         variant: "link",

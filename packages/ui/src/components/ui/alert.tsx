@@ -7,7 +7,7 @@ const alertVariants = tv({
       variant: {
         default: "bg-card text-card-foreground",
         destructive:
-          "border-destructive/25 bg-destructive/6 text-destructive *:data-[slot=alert-description]:text-destructive *:[svg]:text-current",
+          "border-destructive-soft/60 dark:border-destructive-soft/30 bg-destructive-soft/14 text-destructive *:data-[slot=alert-description]:text-destructive *:[svg]:text-current",
       },
       color: {
         primary: "tone-primary",
@@ -23,7 +23,7 @@ const alertVariants = tv({
         variant: "default",
         color: ["primary", "secondary", "success", "warning", "info", "destructive"],
         class:
-          "border-tone-text/25 bg-tone/6 text-tone-text *:data-[slot=alert-description]:text-tone-text",
+          "border-tone-soft/60 dark:border-tone-soft/30 bg-tone-soft/14 text-tone-text *:data-[slot=alert-description]:text-tone-text",
       },
     ],
     defaultVariants: {

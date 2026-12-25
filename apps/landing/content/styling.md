@@ -49,10 +49,10 @@ Bonyad uses a deliberate elevation ladder so surfaces separate cleanly in both l
 | `--muted-foreground`     | `text-muted-foreground`     | `oklch(0.5 0.012 260)`     | `oklch(0.71 0.01 260)`   | Secondary/helper copy (AA contrast)          |
 | `--accent`               | `bg-accent`                 | `oklch(0.955 0.006 260)`   | `oklch(0.25 0.01 260)`   | Hover and active item backgrounds            |
 | `--accent-foreground`    | `text-accent-foreground`    | `oklch(0.175 0.01 260)`    | `oklch(0.97 0.003 260)`  | Text on accent fills                         |
-| `--destructive`          | `text-destructive`          | `oklch(0.535 0.205 25)`    | `oklch(0.72 0.17 22)`    | Errors and destructive actions (AA contrast) |
-| `--success`              | `text-success`              | `oklch(0.5 0.125 155)`     | `oklch(0.74 0.16 155)`   | Done, approved                               |
-| `--warning`              | `text-warning`              | `oklch(0.51 0.115 65)`     | `oklch(0.8 0.15 78)`     | Needs attention                              |
-| `--info`                 | `text-info`                 | `oklch(0.5 0.095 225)`     | `oklch(0.75 0.12 225)`   | In progress, neutral news                    |
+| `--destructive`          | `text-destructive`          | `oklch(0.535 0.215 25)`    | `oklch(0.72 0.17 22)`    | Errors and destructive actions (AA contrast) |
+| `--success`              | `text-success`              | `oklch(0.5 0.136 150)`     | `oklch(0.77 0.18 152)`   | Done, approved                               |
+| `--warning`              | `text-warning`              | `oklch(0.53 0.133 53)`     | `oklch(0.82 0.155 75)`   | Needs attention                              |
+| `--info`                 | `text-info`                 | `oklch(0.51 0.112 238)`    | `oklch(0.77 0.125 235)`  | In progress, neutral news                    |
 | `--border`               | `border-border`             | `oklch(0.905 0.004 260)`   | `oklch(1 0 0 / 8%)`      | Hairline dividers and card rings             |
 | `--input`                | `border-input`              | `oklch(0.88 0.006 260)`    | `oklch(1 0 0 / 12%)`     | Input borders                                |
 | `--ring`                 | `ring-ring`                 | `var(--primary)`           | `var(--primary)`         | Focus rings                                  |
@@ -69,7 +69,7 @@ In addition to standard shadcn tokens, `theme.css` defines control and interacti
 
 ### Status colors
 
-`--success` (done, approved), `--warning` (needs attention), `--info` (in progress) and `--destructive` (error, delete) carry a meaning, never decoration. Each passes AA contrast in both themes. [`Button`](/docs/ui/button), [`Badge`](/docs/ui/badge) and [`Alert`](/docs/ui/alert) take them as `color`, separate from the shape in `variant` (`default` solid, `secondary` soft, `outline`, `ghost`, `link`), so the two combine. Map domain states to a `color`:
+`--success` (done, approved), `--warning` (needs attention), `--info` (in progress) and `--destructive` (error, delete) carry a meaning, never decoration. Each passes AA contrast in both themes. A brighter `-soft` shade of each (`bg-success-soft/16`) tints badges and alerts; use it with an opacity, never as text. [`Button`](/docs/ui/button), [`Badge`](/docs/ui/badge) and [`Alert`](/docs/ui/alert) take them as `color`, separate from the shape in `variant` (`default` solid, `secondary` soft, `outline`, `ghost`, `link`), so the two combine. Map domain states to a `color`:
 
 ```tsx
 import { Badge } from '@bonyad/ui/badge'
@@ -132,7 +132,7 @@ Notice that `theme.css` puts light-mode color tokens inside `:root:not(.dark)` r
 }
 ```
 
-`--success`, `--warning`, `--info` and `--destructive` are overridden the same way.
+`--success`, `--warning`, `--info` and `--destructive` are overridden the same way. In light mode, override the matching `-soft` shade too (`--success-soft`: the same hue, brighter).
 
 When re-branding, keep values in `oklch(...)` and verify WCAG AA contrast (at least `4.5:1` for text on `--primary` and for `--primary` links on `--background` and `--card`). See [Accessibility](/docs/accessibility) for the exact contrast targets.
 

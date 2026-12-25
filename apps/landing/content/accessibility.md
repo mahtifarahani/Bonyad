@@ -13,13 +13,13 @@ Bonyad's default OKLCH theme (`@bonyad/ui/styles.css`) corrects contrast shortfa
   - `--primary` on `--background`: `4.78:1`
   - `--secondary-foreground` on `--secondary`: `16.6:1`
   - `--muted-foreground` on `--muted`: `5.26:1` (`5.63:1` on `--background`)
-  - `--destructive` on its 6–8% tint: `5.0:1+`
+  - `--destructive` on its soft tint: `4.5:1+`
   - `--control-border-strong` (checkboxes, radios) on white: `3.64:1`
 - **Dark mode:**
   - `--primary-foreground` on `--primary`: `6.42:1`
   - `--primary` on `--card`: `6.13:1` (`5.75:1` on `--popover`)
   - `--muted-foreground` on `--popover`: `7.03:1`
-  - `--destructive` on its 14% tint: `6.0:1+`
+  - `--destructive` on its 20% tint: `4.9:1+`
 
 Floating popups keep `--popover` opaque beneath their frosted `backdrop-filter` so foreground text contrast remains deterministic regardless of what scrolls behind them. If you override theme tokens in your app, re-check these foreground/background pairs against AA thresholds.
 

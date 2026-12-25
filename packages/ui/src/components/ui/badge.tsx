@@ -10,7 +10,7 @@ const badgeVariants = tv({
         secondary:
           "border-border/60 bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
         destructive:
-          "border-destructive/15 bg-destructive/8 text-destructive focus-visible:ring-destructive/20 dark:border-destructive/20 dark:bg-destructive/14 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20",
+          "border-destructive-soft/50 bg-destructive-soft/20 text-destructive focus-visible:ring-destructive/20 dark:border-destructive-soft/30 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive-soft/24",
         outline:
           "border-border bg-card text-foreground [a]:hover:bg-accent",
         ghost:
@@ -37,19 +37,19 @@ const badgeVariants = tv({
         variant: "secondary",
         color: ["primary", "success", "warning", "info", "destructive"],
         class:
-          "border-tone-text/15 bg-tone/8 text-tone-text focus-visible:ring-tone-text/20 dark:border-tone-text/20 dark:bg-tone/14 [a]:hover:bg-tone/14",
+          "border-tone-soft/50 bg-tone-soft/20 text-tone-text focus-visible:ring-tone-text/20 dark:border-tone-soft/30 [a]:hover:bg-tone-soft/24",
       },
       {
         variant: "outline",
         color: ["primary", "secondary", "success", "warning", "info", "destructive"],
         class:
-          "border-tone-text/30 text-tone-text focus-visible:ring-tone-text/20 [a]:hover:bg-tone/8",
+          "border-tone-text/30 text-tone-text focus-visible:ring-tone-text/20 [a]:hover:bg-tone-soft/16",
       },
       {
         variant: "ghost",
         color: ["primary", "secondary", "success", "warning", "info", "destructive"],
         class:
-          "text-tone-text hover:bg-tone/8 hover:text-tone-text dark:hover:bg-tone/14",
+          "text-tone-text hover:bg-tone-soft/16 hover:text-tone-text",
       },
       {
         variant: "link",

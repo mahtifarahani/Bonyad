@@ -590,7 +590,7 @@ export function lintUiSource(
       'theme',
       m.index,
       `palette colour '${m[0]}'; brand colours live only in theme.css: use primary, secondary, muted, success, warning, info or destructive tokens.`,
-      'Replace with a theme token, e.g. bg-primary, text-muted-foreground, text-success (green), text-warning (amber), text-info (cyan), text-destructive (red).',
+      'Replace with a theme token, e.g. bg-primary, text-muted-foreground, text-success (green), text-warning (orange), text-info (sky blue), text-destructive (red).',
     )
   for (const m of code.matchAll(STATUS_TOKEN))
     add(

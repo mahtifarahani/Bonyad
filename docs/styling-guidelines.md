@@ -12,14 +12,17 @@
   - the radius;
   - two light-mode contrast fixes, `--muted-foreground` and `--destructive`, which make them
     pass WCAG AA.
-- `--success` (green: done, approved), `--warning` (amber: needs attention), `--info` (cyan: in
+- `--success` (green: done, approved), `--warning` (orange: needs attention), `--info` (sky blue: in
   progress, neutral news) and `--destructive` (red: error, delete) carry a meaning, never
   decoration. Never show a status by colour alone. What each is
   for lives in `COLOUR_USES` (`tooling/knowledge/ui.mjs`), which the MCP serves with the hex.
+- Each status colour has a brighter `-soft` shade (`--success-soft`) for tints and their borders,
+  because a tint of the dark text colour looks grey. Use it with an opacity (`bg-success-soft/16
+  text-success`), never as text. In dark mode it is the colour itself.
 - **Shape and colour are apart.** `variant` is shadcn's and means the shape; `color` (`primary`,
   `secondary`, `success`, `warning`, `info`, `destructive`) is Bonyad's, on `Button`, `Badge` and
   `Alert` (`patches/craft-tones.patch`). A colour is a `tone-*` utility of `theme.css` that sets
-  `--tone`, `--tone-foreground` and `--tone-text`; variants read only those, so a new colour or a
+  `--tone`, `--tone-foreground`, `--tone-soft` and `--tone-text`; variants read only those, so a new colour or a
   re-brand is a token change, never a component change.
 - Dark mode is the `.dark` class. Light-only fixes go under `:root:not(.dark)`, because
   `:root` and `.dark` have the same specificity.

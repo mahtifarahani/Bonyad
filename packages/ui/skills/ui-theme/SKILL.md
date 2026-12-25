@@ -54,7 +54,8 @@ Override variables after the import; keep oklch and keep the foreground pairs re
 }
 ```
 
-`--success`, `--warning`, `--info` and `--destructive` change the same way.
+`--success`, `--warning`, `--info` and `--destructive` change the same way. In light mode change the
+`-soft` shade with them (`--success-soft`: the same hue, brighter): badges and alerts are tinted with it.
 
 ## Change the font
 
