@@ -28,7 +28,8 @@
   "bin": {
     "bonyad-ravand-mcp": "./dist/index.js",
     "bonyad-ravand-mcp-http": "./dist/http.js",
-    "ravand": "./dist/cli.js"
+    "ravand": "./dist/cli.js",
+    "ravand-mcp": "./dist/index.js"
   },
   "files": [
     "dist",

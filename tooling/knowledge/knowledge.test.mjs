@@ -728,3 +728,12 @@ test('input-otp exports pattern constants and docs import them from @bonyad/ui/i
     )
   }
 })
+
+test('`pnpm dlx` and `npx` start each MCP server by its package name', () => {
+  // With several bins, both run only the one named like the package (without its scope).
+  for (const name of ['ui-mcp', 'ravand-mcp']) {
+    const file = join(root, 'packages', name, 'package.json')
+    const { bin } = JSON.parse(readFileSync(file, 'utf8'))
+    assert.equal(bin[name], './dist/index.js')
+  }
+})

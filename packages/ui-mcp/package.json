@@ -29,7 +29,8 @@
   "bin": {
     "bonyad-ui": "./dist/cli.js",
     "bonyad-ui-mcp": "./dist/index.js",
-    "bonyad-ui-mcp-http": "./dist/http.js"
+    "bonyad-ui-mcp-http": "./dist/http.js",
+    "ui-mcp": "./dist/index.js"
   },
   "files": [
     "dist",
