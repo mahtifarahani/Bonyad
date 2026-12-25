@@ -1,6 +1,6 @@
 {
   "name": "@bonyad/ui-mcp",
-  "version": "0.16.0",
+  "version": "1.0.0-alpha.1",
   "description": "MCP server that teaches your AI assistant @bonyad/ui: component search, APIs, examples and ui_doctor checks. A dev tool used beside @bonyad/ui; for panels add @bonyad/ravand-mcp too.",
   "keywords": [
     "ai",
