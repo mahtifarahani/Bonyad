@@ -1,3 +1,15 @@
+## [0.16.0](https://github.com/mahtifarahani/Bonyad/compare/0.15.0...0.16.0) (2026-12-25)
+
+### Features
+
+* **landing:** eight languages and a guide to the four packages ([967b989](https://github.com/mahtifarahani/Bonyad/commit/967b989f375a6b8c244eebf08020c24a4ed992d4))
+* support any language, set apart from the reading direction ([67b3a74](https://github.com/mahtifarahani/Bonyad/commit/67b3a74e05eadac95d2f646387adf2a4ac7e93dd))
+* **ui:** brighter status colours with a soft shade for tints ([238b6a3](https://github.com/mahtifarahani/Bonyad/commit/238b6a33b5a44b21c41b8695754ed542020aac65))
+
+### Bug Fixes
+
+* start the MCP servers with pnpm dlx and npx ([2454231](https://github.com/mahtifarahani/Bonyad/commit/2454231a5fab68869dc2e1f25d28abeab54c14a3))
+
 ## [0.15.0](https://github.com/mahtifarahani/Bonyad/compare/0.14.1...0.15.0) (2026-12-22)
 
 ### Features
