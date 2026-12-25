@@ -13,13 +13,31 @@ import {
 import {
   create,
   hide,
-  type NiceModalHandler,
-  type NiceModalHocProps,
   Provider,
   show,
   useModal as useNiceModal,
 } from '@ebay/nice-modal-react'
 import { HotkeysProvider } from '@tanstack/react-hotkeys'
+
+// The public types are Ravand's own: nice-modal's stay out of the declarations (they need the
+// global `JSX` namespace that React 19 removed), and the library can be replaced without a break.
+
+/** A component made with `createModal`; open it with `showModal`. */
+export type ModalComponent<P = object> = ComponentType<P>
+
+/** What `useModal()` gives inside a modal. */
+export interface ModalHandler {
+  /** Whether the modal is open (`false` while its closing animation runs). */
+  visible: boolean
+  /** Closes the modal. */
+  hide: () => Promise<unknown>
+  /** Unmounts it, once closed. `modalDialogProps` does this after the closing animation. */
+  remove: () => void
+  /** Settles `showModal`'s promise with a value. */
+  resolve: (value?: unknown) => void
+  /** Rejects `showModal`'s promise. */
+  reject: (reason?: unknown) => void
+}
 
 /**
  * A TanStack Hotkeys scope that owns the keyboard: the page's shortcuts don't fire while it is
@@ -103,14 +121,14 @@ function ModalCallProvider({
 export function createModal<
   // oxlint-disable-next-line typescript/no-empty-object-type -- nice-modal's own constraint
   P extends {},
->(Component: ComponentType<P>): FC<P & NiceModalHocProps> {
+>(Component: ComponentType<P>): ModalComponent<P> {
   return create(({ [CALL]: call, ...props }: P & { [CALL]?: ModalCall }) => (
     <ModalCallProvider call={call}>
       <ModalHotkeysScope>
         <Component {...(props as unknown as P)} />
       </ModalHotkeysScope>
     </ModalCallProvider>
-  )) as FC<P & NiceModalHocProps>
+  )) as unknown as ModalComponent<P>
 }
 
 /**
@@ -126,15 +144,20 @@ export function createModal<
  * const address = await showModal<Address | undefined>(PickAddressDialog)
  * if (address) form.setFieldValue('address', address)
  */
-export const showModal = ((
-  modal: Parameters<typeof show>[0],
-  args?: Record<string, unknown>,
-) =>
-  new Promise((resolve, reject) => {
-    const call: ModalCall = { resolve, reject }
+export function showModal<T = unknown, P extends object = object>(
+  modal: ModalComponent<P>,
+  // Required when the modal has a required prop.
+  ...[args]: object extends P ? [args?: P] : [args: P]
+): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const call = { resolve, reject } as ModalCall
     // nice-modal's own promise still settles a modal made with its `create`.
-    show(modal, { ...args, [CALL]: call }).then(resolve, reject)
-  })) as typeof show
+    show(modal as FC, { ...args, [CALL]: call }).then(
+      resolve as ModalCall['resolve'],
+      reject,
+    )
+  })
+}
 
 /**
  * Closes a modal made with `createModal`.
@@ -142,7 +165,11 @@ export const showModal = ((
  * @example
  * hideModal(CreateOrderDialog)
  */
-export const hideModal = hide
+export function hideModal<P extends object>(
+  modal: ModalComponent<P>,
+): Promise<unknown> {
+  return hide(modal as FC<P>)
+}
 
 /**
  * Inside a `createModal` component: the modal's `visible` state and `hide` / `remove` /
@@ -153,32 +180,33 @@ export const hideModal = hide
  * const modal = useModal()
  * <Dialog {...modalDialogProps(modal)}>…</Dialog>
  */
-export const useModal = ((modal?: string, args?: Record<string, unknown>) => {
-  const handler = useNiceModal(modal as string, args)
+export function useModal(): ModalHandler {
+  const handler = useNiceModal()
   const call = use(ModalCallContext)
-  return useMemo<NiceModalHandler>(() => {
-    // Another modal's handler, or one opened without `showModal`.
-    if (modal !== undefined || !call) return handler
-    return {
-      ...handler,
+  return useMemo<ModalHandler>(
+    () => ({
+      visible: handler.visible,
+      hide: handler.hide,
+      // `call` is missing in a modal opened without `showModal`.
       resolve: (value) => {
-        call.resolve(value)
+        call?.resolve(value)
         handler.resolve(value)
       },
       reject: (reason) => {
-        call.reject(reason)
+        call?.reject(reason)
         handler.reject(reason)
       },
       remove: () => {
-        call.resolve()
+        call?.resolve()
         handler.remove()
       },
-    }
-  }, [modal, handler, call])
-}) as typeof useNiceModal
+    }),
+    [handler, call],
+  )
+}
 
 /** Mounted once by `RavandProvider`. */
-export const ModalProvider = Provider
+export const ModalProvider: ComponentType<{ children?: ReactNode }> = Provider
 
 /**
  * Binds a shadcn `Dialog`, `AlertDialog`, `Sheet` or `Drawer` to a `createModal` modal: open
@@ -192,7 +220,7 @@ export const ModalProvider = Provider
  *   <DialogContent>…</DialogContent>
  * </Dialog>
  */
-export function modalDialogProps(modal: NiceModalHandler) {
+export function modalDialogProps(modal: ModalHandler) {
   return {
     open: modal.visible,
     onOpenChange: (open: boolean) => {

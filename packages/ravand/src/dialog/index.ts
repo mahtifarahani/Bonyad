@@ -9,7 +9,9 @@ export { FormActionsTarget } from './FormDialog/formActionsTarget'
 export {
   createModal,
   hideModal,
+  type ModalComponent,
   modalDialogProps,
+  type ModalHandler,
   ModalHotkeysScope,
   showModal,
   useModal,

@@ -66,6 +66,23 @@ const mount = () =>
     </StrictMode>,
   )
 
+describe('types', () => {
+  it('asks for the required props of a modal, and only for those', () => {
+    const Edit = createModal(({ id }: { id: string; note?: string }) => id)
+    // Never called: this only type-checks.
+    const calls = () => {
+      void showModal(PickDialog)
+      void showModal(PickDialog, { name: 'نشانی' })
+      void showModal(Edit, { id: '1' })
+      // @ts-expect-error -- `id` is required
+      void showModal(Edit)
+      // @ts-expect-error -- `id` is a string
+      void showModal(Edit, { id: 1 })
+    }
+    expect(calls).toBeTypeOf('function')
+  })
+})
+
 describe('showModal', () => {
   it('settles with the value the modal resolves', async () => {
     mount()
