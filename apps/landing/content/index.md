@@ -11,24 +11,24 @@ Bonyad gives teams across an organization a shared way to build admin panels. A 
 
 ## How the packages fit together
 
-| Package              | What it supplies                                                      | Start here                                                                                     |
-| -------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `@bonyad/ui`         | Base UI components, a shared theme, Persian inputs and date utilities | [Button](/docs/ui/button), [Date Picker](/docs/ui/date-picker), [theme tokens](/docs/ui/theme) |
-| `@bonyad/ravand`     | TanStack integration for routing, data, forms and dialogs             | [App](/docs/ravand/app), [Router](/docs/ravand/router), [Layouts](/docs/ravand/layouts)        |
-| `@bonyad/ui-mcp`     | Component lookup, examples and UI checks                              | [UI tools](/docs/agents)                                                                       |
-| `@bonyad/ravand-mcp` | Panel recipes, scaffolding and structure checks                       | [Ravand tools](/docs/agents)                                                                   |
+| Package              | What it supplies                                                                 | Start here                                                                                     |
+| -------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `@bonyad/ui`         | Base UI components, a shared theme, locale-aware inputs and formatting utilities | [Button](/docs/ui/button), [Date Picker](/docs/ui/date-picker), [theme tokens](/docs/ui/theme) |
+| `@bonyad/ravand`     | TanStack integration for routing, data, forms and dialogs                        | [App](/docs/ravand/app), [Router](/docs/ravand/router), [Layouts](/docs/ravand/layouts)        |
+| `@bonyad/ui-mcp`     | Component lookup, examples and UI checks                                         | [UI tools](/docs/agents)                                                                       |
+| `@bonyad/ravand-mcp` | Panel recipes, scaffolding and structure checks                                  | [Ravand tools](/docs/agents)                                                                   |
 
 ## Find a layer
 
-| Layer               | What to configure                                     | Reference                                                                                           |
-| ------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| App and Query       | Providers, error mapping, cache defaults              | [App API](/docs/ravand/app)                                                                         |
-| Router and Auth     | Route context, guards and typed permissions           | [Router API](/docs/ravand/router), [route metadata](/docs/ravand/staticData)                        |
-| Layouts and Tabs    | Navigation, breadcrumbs and detail tabs               | [Layouts API](/docs/ravand/layouts), [tabs recipe](/docs/recipes/tabs)                              |
-| Table and Filters   | Columns, sorting, URL state and paging                | [Table API](/docs/ravand/table), [cursor recipe](/docs/recipes/cursor-list)                         |
-| Form and Dialog     | Field bindings, validation and modal state            | [Form API](/docs/ravand/form), [fields](/docs/ravand/fields), [Dialog API](/docs/ravand/dialog)     |
-| UI and localization | Shared tokens, text direction and formatting          | [Styling](/docs/styling), [Persian helpers](/docs/ui/persian), [accessibility](/docs/accessibility) |
-| MCP, CLI and Sketch | Component lookup, feature scaffolding and prototyping | [Developer tools](/docs/agents)                                                                     |
+| Layer               | What to configure                                     | Reference                                                                                                |
+| ------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| App and Query       | Providers, error mapping, cache defaults              | [App API](/docs/ravand/app)                                                                              |
+| Router and Auth     | Route context, guards and typed permissions           | [Router API](/docs/ravand/router), [route metadata](/docs/ravand/staticData)                             |
+| Layouts and Tabs    | Navigation, breadcrumbs and detail tabs               | [Layouts API](/docs/ravand/layouts), [tabs recipe](/docs/recipes/tabs)                                   |
+| Table and Filters   | Columns, sorting, URL state and paging                | [Table API](/docs/ravand/table), [cursor recipe](/docs/recipes/cursor-list)                              |
+| Form and Dialog     | Field bindings, validation and modal state            | [Form API](/docs/ravand/form), [fields](/docs/ravand/fields), [Dialog API](/docs/ravand/dialog)          |
+| UI and localization | Shared tokens, text direction and formatting          | [Styling](/docs/styling), [Languages and direction](/docs/persian), [accessibility](/docs/accessibility) |
+| MCP, CLI and Sketch | Component lookup, feature scaffolding and prototyping | [Developer tools](/docs/agents)                                                                          |
 
 ## Follow an order through a panel
 

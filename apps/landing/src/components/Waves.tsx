@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react'
-import type { Locale } from '../content/copy'
+
+import { useI18n } from '../i18n/context'
 
 // A single fan of curves drawn in both directions. The paths converge behind
 // the demo, leaving the headline clear as the viewport narrows.
@@ -18,7 +19,8 @@ const lines = Array.from({ length: 64 }, (_, index) => {
   )
 })
 
-export function Waves({ locale }: { locale: Locale }) {
+export function Waves() {
+  const { copy } = useI18n()
   const [preference] = useState(() =>
     window.matchMedia('(prefers-reduced-motion: reduce)'),
   )
@@ -34,14 +36,7 @@ export function Waves({ locale }: { locale: Locale }) {
   }, [preference])
 
   const paused = motion !== 'running'
-  const label =
-    locale === 'fa'
-      ? paused
-        ? 'ادامهٔ حرکت موج‌ها'
-        : 'توقف حرکت موج‌ها'
-      : paused
-        ? 'Resume waves'
-        : 'Pause waves'
+  const label = paused ? copy.common.resumeWaves : copy.common.pauseWaves
 
   return (
     <>

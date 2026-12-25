@@ -19,6 +19,30 @@
 html:has(.intro) {
   scroll-padding-block-start: 5rem;
 }
+:lang(hi) {
+  --ui-font-sans:
+    'Inter Variable', 'Inter', 'Noto Sans Devanagari', 'Kohinoor Devanagari',
+    'Nirmala UI', ui-sans-serif, system-ui, sans-serif;
+  --leading-tight: 1.4;
+  --leading-snug: 1.5;
+  --leading-normal: 1.65;
+  --leading-relaxed: 1.75;
+  --tracking-tighter: 0em;
+  --tracking-tight: 0em;
+  --tracking-wide: 0em;
+  --tracking-wider: 0em;
+  --tracking-widest: 0em;
+}
+:lang(zh) {
+  --ui-font-sans:
+    'Inter Variable', 'Inter', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC',
+    ui-sans-serif, system-ui, sans-serif;
+  --leading-tight: 1.35;
+  --leading-snug: 1.45;
+  --leading-normal: 1.6;
+  --leading-relaxed: 1.75;
+}
+
 .kicker {
   display: flex;
   align-items: center;
@@ -28,8 +52,14 @@ html:has(.intro) {
   letter-spacing: 0.13em;
   color: var(--primary);
 }
-.kicker:lang(fa) {
+.kicker:lang(fa, ar) {
   font: 500 0.95rem var(--ui-font-sans);
+  text-transform: none;
+  letter-spacing: normal;
+}
+.kicker:lang(hi, zh) {
+  font: 500 0.85rem/1.6 var(--ui-font-sans);
+  text-transform: none;
   letter-spacing: normal;
 }
 .kicker::before {
@@ -56,12 +86,20 @@ html:has(.intro) {
   line-height: 1.12;
   text-wrap: balance;
 }
-.section-title:lang(en) {
+.section-title:lang(en, de, fr, es) {
   letter-spacing: -0.036em;
 }
-.section-title:lang(fa) {
+.section-title:lang(fa, ar) {
   line-height: 1.35;
   font-weight: 700;
+}
+.section-title:lang(hi) {
+  line-height: 1.35;
+  letter-spacing: normal;
+}
+.section-title:lang(zh) {
+  line-height: 1.25;
+  letter-spacing: normal;
 }
 .install-band {
   background: radial-gradient(
@@ -337,10 +375,22 @@ main :is(pre, .overflow-x-auto, [data-slot='table-container']) {
     margin-block-end: -0.11em;
   }
 }
-.headline:lang(fa) {
-  line-height: 1.18;
+.headline:lang(fa, ar) {
+  line-height: 1.22;
   letter-spacing: normal;
   font-weight: 750;
+}
+.headline:lang(hi) {
+  line-height: 1.32;
+  letter-spacing: normal;
+}
+.headline:lang(hi) span {
+  padding-block: 0.18em;
+  margin-block: -0.18em;
+}
+.headline:lang(zh) {
+  line-height: 1.2;
+  letter-spacing: normal;
 }
 .hero-actions a {
   min-block-size: 2.9rem;

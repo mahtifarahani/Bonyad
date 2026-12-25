@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Badge } from '@bonyad/ui/badge'
+import { useLocale } from '@bonyad/ui/locale'
 import {
   IconArrowUp,
   IconCheck,
@@ -17,8 +18,7 @@ import {
 } from '@tabler/icons-react'
 import { cn } from 'tailwind-variants'
 
-import type { Locale } from '../content/copy'
-import { sketchCopy } from '../content/sketch'
+import { useI18n } from '../i18n/context'
 import { SketchLogo } from './SketchLogo'
 
 const LOOP_MS = 15200
@@ -161,14 +161,10 @@ function timelineKey(s: TimelineState): string {
   ].join('|')
 }
 
-export function SketchDemo({
-  locale,
-  compact = false,
-}: {
-  locale: Locale
-  compact?: boolean
-}) {
-  const { demo } = sketchCopy[locale]
+export function SketchDemo({ compact = false }: { compact?: boolean }) {
+  const { copy } = useI18n()
+  const { formatNumber, formatDigits } = useLocale()
+  const { demo } = copy.sketchPage
   const rootRef = useRef<HTMLElement>(null)
   const [reducedMotion, setReducedMotion] = useState(() =>
     compact
@@ -622,7 +618,7 @@ export function SketchDemo({
                           {demo.panel.heading}
                         </span>
                         <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                          {(3).toLocaleString(locale)}
+                          {formatNumber(3)}
                         </span>
                       </div>
                     ) : (
@@ -682,7 +678,7 @@ export function SketchDemo({
                                 animated && 'sketch-enter',
                               )}
                             >
-                              {demo.pinBadge}
+                              {formatNumber(1)}
                             </span>
                           )}
 
@@ -765,7 +761,7 @@ export function SketchDemo({
                             {ready ? (
                               <>
                                 <span className="truncate font-mono text-muted-foreground">
-                                  {row.id}
+                                  {formatDigits(row.id)}
                                 </span>
                                 <span className="truncate font-medium text-foreground">
                                   {row.customer}

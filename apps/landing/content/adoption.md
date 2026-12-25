@@ -17,7 +17,7 @@ Start with one version of the packages in each app. Keep version changes in the 
 
 1. Record a working list URL, one valid edit and one denied route. Keep these as acceptance tests.
 2. Install [Bonyad UI](/docs/start). Import its stylesheet once at the app entry and check for conflicting resets. Scope brand overrides to your application stylesheet.
-3. Replace one field at a time. For a money input, store the number in form state and format it only at the boundary. Test with Latin and Persian digits. See [Persian inputs](/docs/persian).
+3. Replace one field at a time. For a money input, store the number in form state and format it only at the boundary. Test with Latin, Persian, and Arabic digits. See [Languages and direction](/docs/persian).
 4. If the app already uses TanStack, reuse its query client and router. Compare your providers with the [setup recipe](/docs/recipes/setup) before adding Ravand. Avoid creating another client inside a feature.
 5. Keep route files thin. Put requests and schemas in the feature module. Move shared editing into an order form that can render inside a page or a [dialog](/docs/ravand/dialog).
 6. Enforce permissions on the API. Route guards control navigation and cannot protect a backend endpoint.

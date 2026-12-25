@@ -1,15 +1,19 @@
 import { Link } from '@tanstack/react-router'
 import { buttonVariants } from '@bonyad/ui/button'
+import { useLocale } from '@bonyad/ui/locale'
 import { IconArrowRight, IconTerminal2 } from '@tabler/icons-react'
 
-import { copy, type Locale } from '../content/copy'
 import { sketchCommands } from '../content/sketch'
+import { useI18n } from '../i18n/context'
+import { BidiText } from './BidiText'
 import { CopyButton } from './CopyButton'
 import { SketchDemo } from './SketchDemo'
 import { SketchLogo } from './SketchLogo'
 
-export function SketchSection({ locale }: { locale: Locale }) {
-  const { sketch } = copy[locale]
+export function SketchSection() {
+  const { copy } = useI18n()
+  const { formatNumber } = useLocale()
+  const { sketch } = copy
 
   return (
     <section id="sketch" className="border-b bg-card/40">
@@ -28,9 +32,11 @@ export function SketchSection({ locale }: { locale: Locale }) {
             {sketch.steps.map((step, index) => (
               <li key={step} className="flex items-start gap-2.5">
                 <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/12 text-xs font-semibold text-primary">
-                  {(index + 1).toLocaleString(locale)}
+                  {formatNumber(index + 1)}
                 </span>
-                <span>{step}</span>
+                <span>
+                  <BidiText text={step} />
+                </span>
               </li>
             ))}
           </ol>
@@ -55,7 +61,7 @@ export function SketchSection({ locale }: { locale: Locale }) {
         </div>
 
         <div className="min-w-0 space-y-4">
-          <SketchDemo locale={locale} compact />
+          <SketchDemo compact />
 
           <div className="min-w-0 rounded-xl border bg-card p-4 shadow-md">
             <div className="flex items-center justify-between gap-3">
@@ -71,7 +77,6 @@ export function SketchSection({ locale }: { locale: Locale }) {
                   localhost:6010
                 </span>
                 <CopyButton
-                  locale={locale}
                   label={sketch.copyLabel}
                   getText={() => sketchCommands}
                 />

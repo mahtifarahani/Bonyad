@@ -190,12 +190,7 @@ const counts = {
   servers: Object.keys(JSON.parse(config).mcpServers).length,
 }
 const examples = {}
-for (const file of [
-  'OrderForm.tsx',
-  'DeliveryDate.tsx',
-  'DesignExample.tsx',
-  '.mcp.json',
-]) {
+for (const file of ['OrderForm.tsx', 'DesignExample.tsx', '.mcp.json']) {
   const json = file === '.mcp.json'
   const source = json
     ? config

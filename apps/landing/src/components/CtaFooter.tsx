@@ -2,9 +2,16 @@ import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { buttonVariants } from '@bonyad/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@bonyad/ui/tabs'
-import { IconArrowRight, IconPackage, IconTerminal2 } from '@tabler/icons-react'
+import {
+  IconArrowRight,
+  IconPackage,
+  IconSparkles,
+  IconTerminal2,
+} from '@tabler/icons-react'
 
-import { copy, GITHUB_URL, NPM_UI_URL, type Locale } from '../content/copy'
+import { GITHUB_URL, NPM_UI_URL, PANEL_PACKAGES } from '../content/copy'
+import { useI18n } from '../i18n/context'
+import { BidiText } from './BidiText'
 import { BonyadLogo } from './BonyadLogo'
 import { CopyButton } from './CopyButton'
 
@@ -14,11 +21,12 @@ const commands = {
   bun: 'bun add',
 } as const
 
-export function CtaFooter({ locale }: { locale: Locale }) {
-  const { cta, nav, footer, brand } = copy[locale]
+export function CtaFooter() {
+  const { copy } = useI18n()
+  const { cta, nav, footer, brand } = copy
   const [pm, setPm] = useState<keyof typeof commands>('pnpm')
-  const install =
-    commands[pm] + ' @bonyad/ui @bonyad/ravand @tabler/icons-react'
+  const install = `${commands[pm]} ${PANEL_PACKAGES}`
+
   return (
     <>
       <section id="quickstart" className="install-band">
@@ -26,7 +34,7 @@ export function CtaFooter({ locale }: { locale: Locale }) {
           <div>
             <h2 className="section-title">{cta.title}</h2>
             <p className="mt-4 max-w-md text-base leading-relaxed text-pretty text-muted-foreground">
-              {cta.subtitle}
+              <BidiText text={cta.subtitle} />
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link to="/docs/panel" className={buttonVariants()}>
@@ -57,12 +65,7 @@ export function CtaFooter({ locale }: { locale: Locale }) {
                 value={pm}
                 onValueChange={(value) => setPm(value as keyof typeof commands)}
               >
-                <TabsList
-                  className="h-9 p-1"
-                  aria-label={
-                    locale === 'fa' ? 'مدیریت بسته' : 'Package manager'
-                  }
-                >
+                <TabsList className="h-9 p-1" aria-label={cta.packageManager}>
                   {Object.keys(commands).map((name) => (
                     <TabsTrigger
                       key={name}
@@ -77,21 +80,37 @@ export function CtaFooter({ locale }: { locale: Locale }) {
             </div>
             <div
               dir="ltr"
-              className="my-4 flex items-center justify-between gap-2 rounded-md border bg-background px-3 py-2 text-sm"
+              className="my-4 flex items-start justify-between gap-2 rounded-md border bg-background px-3 py-2.5 text-sm"
             >
               <code className="min-w-0 text-xs leading-6 wrap-anywhere">
                 {install}
               </code>
               <CopyButton
                 key={pm}
-                locale={locale}
-                label={
-                  locale === 'fa' ? 'کپی دستور نصب' : 'Copy install command'
-                }
+                label={cta.copyInstall}
                 getText={() => install}
               />
             </div>
-            <p className="text-xs text-muted-foreground">{cta.footnote}</p>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+              <span className="inline-flex items-start gap-1.5">
+                <IconSparkles
+                  className="mt-0.5 size-3.5 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+                <span>
+                  <BidiText text={cta.mcpHint} />
+                </span>
+              </span>
+              <a
+                href="#packages"
+                className="shrink-0 font-medium text-primary hover:underline"
+              >
+                {cta.mcpLink}
+              </a>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              <BidiText text={cta.footnote} />
+            </p>
           </div>
         </div>
       </section>
@@ -105,7 +124,9 @@ export function CtaFooter({ locale }: { locale: Locale }) {
             {brand}
           </a>
           <div className="flex flex-wrap items-center gap-5 text-sm text-muted-foreground">
-            <span>{footer.builtWith}</span>
+            <span>
+              <BidiText text={footer.builtWith} />
+            </span>
             <a
               className="hover:text-foreground"
               href={GITHUB_URL + '/blob/main/LICENSE'}

@@ -178,25 +178,25 @@ How the pieces behave together:
 
 Every field renders shadcn's `Field` markup (`FieldLabel`, control, `FieldDescription`, `FieldError`), accepts `label`, `description` and `required`, and forwards remaining props to its `@bonyad/ui` component:
 
-| Field                   | `@bonyad/ui` component         | Stored value                          | Notable extra props                              |
-| ----------------------- | ------------------------------ | ------------------------------------- | ------------------------------------------------ |
-| `field.Input`           | `@bonyad/ui/input`             | `string`                              | All `Input` props                                |
-| `field.Textarea`        | `@bonyad/ui/textarea`          | `string`                              | All `Textarea` props                             |
-| `field.PasswordInput`   | `@bonyad/ui/password-input`    | `string`                              | All `PasswordInput` props                        |
-| `field.NumberInput`     | `@bonyad/ui/number-input`      | `number \| undefined`                 | `grouping`, `decimal`, `min`, `max`, `step`      |
-| `field.MoneyInput`      | `@bonyad/ui/money-input`       | `number \| undefined`                 | `unit`, `min`, `max`, `step`                     |
-| `field.Select`          | `@bonyad/ui/select`            | `string \| undefined`                 | `options`, `placeholder`, `disabled`             |
-| `field.NativeSelect`    | `@bonyad/ui/native-select`     | `string \| undefined`                 | `options`, `placeholder`                         |
-| `field.Combobox`        | `@bonyad/ui/combobox`          | `string \| string[] \| undefined`     | `options`, `multiple`, `placeholder`, `disabled` |
-| `field.AsyncCombobox`   | `@bonyad/ui/combobox`          | `string \| undefined`                 | `query`, `getLabel`, `getValue`, `initialLabel`  |
-| `field.Checkbox`        | `@bonyad/ui/checkbox`          | `boolean`                             | Pass `required` for consent boxes                |
-| `field.RadioGroup`      | `@bonyad/ui/radio-group`       | `string \| undefined`                 | `options`, `disabled`, `orientation`             |
-| `field.Switch`          | `@bonyad/ui/switch`            | `boolean`                             | All `Switch` props                               |
-| `field.Slider`          | `@bonyad/ui/slider`            | `number`                              | `min`, `max`, `step`, `disabled`, `format`       |
-| `field.DatePicker`      | `@bonyad/ui/date-picker`       | `string` (ISO `"yyyy-MM-dd"` or `''`) | Jalali calendar (Gregorian in LTR)               |
-| `field.DateRangePicker` | `@bonyad/ui/date-range-picker` | `{ from, to? } \| undefined`          | Jalali range (Gregorian in LTR)                  |
-| `field.InputOTP`        | `@bonyad/ui/input-otp`         | `string` (Latin digits)               | `length`, `disabled`                             |
-| `field.FileDropzone`    | `@bonyad/ui/file-dropzone`     | `File[]`                              | `dropTitle`, `accept`, `multiple`                |
+| Field                   | `@bonyad/ui` component         | Stored value                          | Notable extra props                                      |
+| ----------------------- | ------------------------------ | ------------------------------------- | -------------------------------------------------------- |
+| `field.Input`           | `@bonyad/ui/input`             | `string`                              | All `Input` props                                        |
+| `field.Textarea`        | `@bonyad/ui/textarea`          | `string`                              | All `Textarea` props                                     |
+| `field.PasswordInput`   | `@bonyad/ui/password-input`    | `string`                              | All `PasswordInput` props                                |
+| `field.NumberInput`     | `@bonyad/ui/number-input`      | `number \| undefined`                 | `grouping`, `decimal`, `min`, `max`, `step`              |
+| `field.MoneyInput`      | `@bonyad/ui/money-input`       | `number \| undefined`                 | `unit`, `min`, `max`, `step`                             |
+| `field.Select`          | `@bonyad/ui/select`            | `string \| undefined`                 | `options`, `placeholder`, `disabled`                     |
+| `field.NativeSelect`    | `@bonyad/ui/native-select`     | `string \| undefined`                 | `options`, `placeholder`                                 |
+| `field.Combobox`        | `@bonyad/ui/combobox`          | `string \| string[] \| undefined`     | `options`, `multiple`, `placeholder`, `disabled`         |
+| `field.AsyncCombobox`   | `@bonyad/ui/combobox`          | `string \| undefined`                 | `query`, `getLabel`, `getValue`, `initialLabel`          |
+| `field.Checkbox`        | `@bonyad/ui/checkbox`          | `boolean`                             | Pass `required` for consent boxes                        |
+| `field.RadioGroup`      | `@bonyad/ui/radio-group`       | `string \| undefined`                 | `options`, `disabled`, `orientation`                     |
+| `field.Switch`          | `@bonyad/ui/switch`            | `boolean`                             | All `Switch` props                                       |
+| `field.Slider`          | `@bonyad/ui/slider`            | `number`                              | `min`, `max`, `step`, `disabled`, `format`               |
+| `field.DatePicker`      | `@bonyad/ui/date-picker`       | `string` (ISO `"yyyy-MM-dd"` or `''`) | Locale calendar (Jalali in `fa-IR`, Gregorian otherwise) |
+| `field.DateRangePicker` | `@bonyad/ui/date-range-picker` | `{ from, to? } \| undefined`          | Locale range (Jalali in `fa-IR`, Gregorian otherwise)    |
+| `field.InputOTP`        | `@bonyad/ui/input-otp`         | `string` (Latin digits)               | `length`, `disabled`                                     |
+| `field.FileDropzone`    | `@bonyad/ui/file-dropzone`     | `File[]`                              | `dropTitle`, `accept`, `multiple`                        |
 
 For `Select`, `NativeSelect`, `Combobox` and `RadioGroup`, `options` is a `Record<string, string>` mapping values to labels.
 
@@ -305,7 +305,7 @@ Build project-specific fields with `useFieldProps()` and `@bonyad/ui/field`, the
 import { useFieldProps } from '@bonyad/ravand/form'
 import { Field, FieldError, FieldLabel } from '@bonyad/ui/field'
 import { Input } from '@bonyad/ui/input'
-import { toLatinDigits } from '@bonyad/ui/lib/persian'
+import { toLatinDigits } from '@bonyad/ui/lib/locale'
 
 export function MobileInput({ label }: { label: string }) {
   const field = useFieldProps<string>({ label })

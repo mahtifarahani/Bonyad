@@ -2,7 +2,7 @@
   "name": "@bonyad/landing",
   "version": "0.0.0",
   "private": true,
-  "description": "Bonyad marketing landing page: bilingual RTL & LTR showcase of @bonyad/ui, @bonyad/ravand, Sketch, and MCP tooling.",
+  "description": "Bonyad marketing landing page: showcase of @bonyad/ui, @bonyad/ravand, Sketch, and MCP tooling for apps in any language, RTL or LTR.",
   "type": "module",
   "scripts": {
     "dev": "node scripts/docs.mjs && vite",

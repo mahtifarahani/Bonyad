@@ -1,6 +1,6 @@
 # Build an admin panel with Ravand
 
-`@bonyad/ravand` connects TanStack Router, TanStack Query, TanStack Table and TanStack Form to `@bonyad/ui`. It pre-fills TanStack's own factories and adds panel chrome, authentication guards, URL-backed lists, form fields and imperative dialogs without hiding TanStack APIs.
+`@bonyad/ravand` completes `@bonyad/ui` for building admin panels. It connects TanStack Router, TanStack Query, TanStack Table and TanStack Form to `@bonyad/ui`—pre-filling TanStack's own factories and adding panel chrome, authentication guards, URL-backed lists, form fields and imperative dialogs without hiding TanStack APIs. **`@bonyad/ui` is required** alongside `@bonyad/ravand`.
 
 Import each feature from its dedicated module subpath—there is no root export:
 
@@ -15,11 +15,20 @@ Import each feature from its dedicated module subpath—there is no root export:
 
 ## Install and configure
 
-If you have not configured `@bonyad/ui` yet, start with [Build your first screen](/docs/start). Then add Ravand and the TanStack peer dependencies:
+If you have not configured `@bonyad/ui` yet, start with [Build your first screen](/docs/start). Then add `@bonyad/ravand` (with `@bonyad/ui` and the TanStack peer dependencies) plus `@bonyad/ravand-mcp` for the `ravand` CLI (`ravand add`, `ravand check`):
 
 ```bash
-pnpm add @bonyad/ravand @bonyad/ui @tabler/icons-react @tanstack/react-router @tanstack/react-query @tanstack/react-table @tanstack/react-form sonner zod
-pnpm add -D @tanstack/router-plugin tailwindcss @tailwindcss/vite
+pnpm add @bonyad/ui @bonyad/ravand @tabler/icons-react \
+  @tanstack/react-router @tanstack/react-query @tanstack/react-table @tanstack/react-form \
+  @tanstack/react-hotkeys sonner zod
+pnpm add -D @bonyad/ravand-mcp @tanstack/router-plugin tailwindcss @tailwindcss/vite
+```
+
+If you write code with an AI assistant (Claude Code, Cursor, Codex, ...), add **both** MCP servers to its config—a panel uses both `@bonyad/ui` and `@bonyad/ravand`, and `@bonyad/ravand-mcp` does not contain the UI components (see [Agents, MCP servers, CLI and Sketch](/docs/agents) for `.mcp.json`):
+
+```bash
+claude mcp add bonyad-ui -- pnpm dlx @bonyad/ui-mcp
+claude mcp add bonyad-ravand -- pnpm dlx @bonyad/ravand-mcp
 ```
 
 Import both stylesheets once in your app's CSS entry (for example `src/styles/index.css`). `@bonyad/ui/styles.css` already includes Tailwind, so do not add `@import "tailwindcss"` again.
@@ -196,14 +205,15 @@ import { errors } from '@/modules/Panel/errors'
 
 export const Route = createRootRouteWithContext<RavandRouterContext>()({
   component: () => (
-    <RavandProvider errors={errors}>
+    // Defaults to English (en-US, LTR). Pass locale="fa-IR" for Persian (RTL).
+    <RavandProvider locale="fa-IR" errors={errors}>
       <Outlet />
     </RavandProvider>
   ),
 })
 ```
 
-`RavandProvider` mounts `DirectionProvider`, `TooltipProvider`, `ErrorsContext`, `ModalProvider` and Sonner's `Toaster` in one place—do not mount them again separately. It defaults to `dir="rtl"`. For an English left-to-right panel, set `<html lang="en" dir="ltr">` and pass `<RavandProvider dir="ltr" errors={errors}>`.
+`RavandProvider` mounts `DirectionProvider`, `LocaleProvider`, `TooltipProvider`, `ThemeProvider`, `HotkeysProvider`, `ErrorsContext`, `ModalProvider`, and Sonner's `Toaster` in one place—do not mount them again separately. It defaults to `locale="en-US"` and `dir={localeDirection(locale)}` (`"ltr"`). For a Persian RTL panel, set `<html lang="fa" dir="rtl">` and pass `locale="fa-IR"`. For any other language (such as German), pass `locale="de-DE"`, `currency="EUR"`, `strings` (Ravand's texts), and `uiStrings` (`@bonyad/ui`'s texts); missing keys fall back to English. See [Languages and direction](/docs/persian).
 
 ## Protected layout and guards
 

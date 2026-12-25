@@ -8,7 +8,10 @@ import {
   RouterProvider,
   Link,
 } from '@tanstack/react-router'
+
 import { loadArticle } from './docs/article'
+import { I18nProvider } from './i18n/context'
+import { detectInitialLanguage, loadCopy } from './i18n/languages'
 import './styles.css'
 
 const root = createRootRoute()
@@ -59,10 +62,18 @@ const router = createRouter({
   ),
 })
 
-void router.load().then(() => {
+const initialCode = detectInitialLanguage()
+
+void Promise.all([
+  router.load(),
+  // A language that fails to load must not leave the page blank: English shows instead.
+  loadCopy(initialCode).catch(() => undefined),
+]).then(() => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <RouterProvider router={router} />
+      <I18nProvider initialCode={initialCode}>
+        <RouterProvider router={router} />
+      </I18nProvider>
     </StrictMode>,
   )
 })

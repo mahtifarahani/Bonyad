@@ -1,17 +1,20 @@
 import { useState } from 'react'
 import { Button } from '@bonyad/ui/button'
+import { useLocale } from '@bonyad/ui/locale'
 import { IconMinus, IconPlus } from '@tabler/icons-react'
 
-export function DesignExample({ locale }: { locale: 'fa' | 'en' }) {
+import type { LandingCopy } from '../i18n/types'
+
+type DesignLabels = LandingCopy['playground']['design']
+
+export function DesignExample({ labels }: { labels: DesignLabels }) {
+  const { formatNumber } = useLocale()
   const [size, setSize] = useState<'sm' | 'default' | 'lg'>('default')
   const [quantity, setQuantity] = useState(1)
-  const fa = locale === 'fa'
 
   return (
     <div className="space-y-6">
-      <h3 className="text-lg font-semibold">
-        {fa ? 'دکمه‌های مشترک پنل' : 'One button across the panel'}
-      </h3>
+      <h3 className="text-lg font-semibold">{labels.title}</h3>
       <div
         dir="ltr"
         className="grid grid-cols-2 gap-2 font-mono text-xs @xs:grid-cols-4"
@@ -36,7 +39,7 @@ export function DesignExample({ locale }: { locale: 'fa' | 'en' }) {
       <div className="flex flex-wrap items-center gap-2 border-y py-5">
         <Button size={size} onClick={() => setQuantity(quantity + 1)}>
           <IconPlus data-icon="inline-start" />
-          {fa ? 'افزودن' : 'Add'}
+          {labels.add}
         </Button>
         <Button
           variant="outline"
@@ -45,14 +48,14 @@ export function DesignExample({ locale }: { locale: 'fa' | 'en' }) {
           onClick={() => setQuantity(quantity - 1)}
         >
           <IconMinus data-icon="inline-start" />
-          {fa ? 'کاهش' : 'Remove'}
+          {labels.remove}
         </Button>
         <output className="ms-auto text-sm">
-          {fa ? 'تعداد' : 'Qty'} {quantity.toLocaleString(locale)}
+          {labels.qty} {formatNumber(quantity)}
         </output>
       </div>
       <div className="flex flex-wrap items-center gap-1">
-        <span className="me-auto text-sm">{fa ? 'اندازه' : 'Size'}</span>
+        <span className="me-auto text-sm">{labels.size}</span>
         {(['sm', 'default', 'lg'] as const).map((option) => (
           <Button
             key={option}

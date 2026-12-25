@@ -1,18 +1,22 @@
 import { useState } from 'react'
 import { Badge } from '@bonyad/ui/badge'
 import { Button } from '@bonyad/ui/button'
+import { DatePicker } from '@bonyad/ui/date-picker'
 import { Field, FieldLabel } from '@bonyad/ui/field'
 import { Input } from '@bonyad/ui/input'
+import { useLocale } from '@bonyad/ui/locale'
 import { MoneyInput } from '@bonyad/ui/money-input'
 import { Switch } from '@bonyad/ui/switch'
 import { IconShoppingBag } from '@tabler/icons-react'
 
-import { DeliveryDate } from './DeliveryDate'
+import type { LandingCopy } from '../i18n/types'
 
-export function OrderForm({ locale }: { locale: 'fa' | 'en' }) {
-  const fa = locale === 'fa'
+type OrderFormLabels = LandingCopy['playground']['orderForm']
+
+export function OrderForm({ labels }: { labels: OrderFormLabels }) {
+  const { locale } = useLocale()
   const [name, setName] = useState<string>()
-  const [amount, setAmount] = useState<number | null>(2450000)
+  const [amount, setAmount] = useState<number | null>(125000)
   const [date, setDate] = useState<string | null>('2026-12-21')
   const [express, setExpress] = useState(true)
   const [saved, setSaved] = useState(false)
@@ -26,29 +30,25 @@ export function OrderForm({ locale }: { locale: 'fa' | 'en' }) {
       }}
     >
       <div className="flex items-center gap-3">
-        <span className="hidden size-10 shrink-0 place-items-center @xs:grid rounded-md bg-primary/12 text-primary">
+        <span className="hidden size-10 shrink-0 place-items-center rounded-md bg-primary/12 text-primary @xs:grid">
           <IconShoppingBag size={22} />
         </span>
-        <h3 className="text-base font-semibold @xs:text-lg">
-          {fa ? 'سفارش جدید' : 'New order'}
-        </h3>
+        <h3 className="text-base font-semibold @xs:text-lg">{labels.title}</h3>
         <Badge
           render={<output />}
           className="ms-auto"
           variant={saved ? 'default' : 'secondary'}
         >
-          {saved ? (fa ? 'ثبت شد' : 'Saved') : fa ? 'پیش‌نویس' : 'Draft'}
+          {saved ? labels.saved : labels.draft}
         </Badge>
       </div>
       <Field>
-        <FieldLabel htmlFor="customer">
-          {fa ? 'نام مشتری' : 'Customer'}
-        </FieldLabel>
+        <FieldLabel htmlFor="customer">{labels.customerLabel}</FieldLabel>
         <Input
           id="customer"
           required
           dir="auto"
-          value={name ?? (fa ? 'سارا محمدی' : 'Sara Mohammadi')}
+          value={name ?? labels.customerDefault}
           onChange={(event) => {
             setName(event.target.value)
             setSaved(false)
@@ -57,16 +57,12 @@ export function OrderForm({ locale }: { locale: 'fa' | 'en' }) {
       </Field>
       <div className="grid gap-4 @sm:grid-cols-2">
         <Field>
-          <FieldLabel htmlFor="total">
-            {fa ? 'مبلغ کل' : 'Order total'}
-          </FieldLabel>
+          <FieldLabel htmlFor="total">{labels.totalLabel}</FieldLabel>
           <MoneyInput
             id="total"
             key={locale}
             required
             min={1}
-            locale={fa ? 'fa-IR' : 'en-US'}
-            unit={fa ? 'تومان' : 'IRT'}
             value={amount}
             onValueChange={(value) => {
               setAmount(value)
@@ -75,12 +71,10 @@ export function OrderForm({ locale }: { locale: 'fa' | 'en' }) {
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor="delivery">
-            {fa ? 'تاریخ تحویل' : 'Delivery date'}
-          </FieldLabel>
-          <DeliveryDate
+          <FieldLabel htmlFor="delivery">{labels.deliveryLabel}</FieldLabel>
+          <DatePicker
             id="delivery"
-            locale={locale}
+            className="w-full"
             value={date}
             onValueChange={(value) => {
               setDate(value)
@@ -90,9 +84,7 @@ export function OrderForm({ locale }: { locale: 'fa' | 'en' }) {
         </Field>
       </div>
       <div className="flex items-center justify-between gap-3">
-        <FieldLabel htmlFor="express">
-          {fa ? 'ارسال فوری' : 'Express shipping'}
-        </FieldLabel>
+        <FieldLabel htmlFor="express">{labels.expressLabel}</FieldLabel>
         <Switch
           id="express"
           checked={express}
@@ -107,7 +99,7 @@ export function OrderForm({ locale }: { locale: 'fa' | 'en' }) {
           ISO: {date ?? 'null'}
         </code>
         <Button type="submit" size="sm">
-          {fa ? 'ثبت سفارش' : 'Create order'}
+          {labels.submit}
         </Button>
       </div>
     </form>

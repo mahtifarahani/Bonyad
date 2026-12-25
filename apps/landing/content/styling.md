@@ -1,6 +1,6 @@
 # Styling & Theming
 
-`@bonyad/ui` styles components with Tailwind CSS v4, OKLCH CSS custom properties, and [tailwind-variants](https://www.tailwind-variants.org). Everything ships through a single stylesheet import (`@bonyad/ui/styles.css`) that provides a HeroUI-inspired light and dark palette, a layered surface ladder, bilingual font stacks, tactile press physics, and WCAG AA contrast out of the box.
+`@bonyad/ui` styles components with Tailwind CSS v4, OKLCH CSS custom properties, and [tailwind-variants](https://www.tailwind-variants.org). Everything ships through a single stylesheet import (`@bonyad/ui/styles.css`) that provides a HeroUI-inspired light and dark palette, a layered surface ladder, script-aware font stacks, tactile press physics, and WCAG AA contrast out of the box.
 
 ## How `@bonyad/ui/styles.css` is structured
 
@@ -15,7 +15,7 @@ Inside the package, that entry composes:
 
 1. **`globals.css`** — Imports `tailwindcss`, `tw-animate-css`, and `shadcn/tailwind.css`, declares `@custom-variant dark (&:is(.dark *));`, and maps semantic CSS variables into Tailwind's `@theme inline` tokens.
 2. **`fonts.css`** — Registers the bundled `YekanBakh` variable font (`YekanBakh-VF.woff2`, weights `100 900`, `font-display: swap`).
-3. **`theme.css`** — The single brand file: defines the light (`:root:not(.dark)`) and dark (`.dark`) OKLCH color palettes, surface ladder, radii, shadows, motion easing, and per-language font stacks (`--ui-font-fa`, `--ui-font-en`).
+3. **`theme.css`** — The single brand file: defines the light (`:root:not(.dark)`) and dark (`.dark`) OKLCH color palettes, surface ladder, radii, shadows, motion easing, and script-aware font stacks (`--ui-font-fa`, `--ui-font-en`).
 4. **`surfaces.css`** — Zero-specificity (`:where(...)`) component polish inside `@layer components`: tactile active scaling, subtle sheen on solid primary buttons, elevated modal shadows, frosted glass popups, springy switch/slider thumbs, and `prefers-reduced-motion` fallbacks.
 5. **`cursor.css`** — Restores `cursor: pointer` on enabled interactive elements (`button`, `[role="button"]`, tabs, menu items, checkboxes, radios, switches, comboboxes, `label[for]`, `summary`, `select`), overriding Tailwind v4's `cursor: default` reset on buttons.
 6. **`@source '../'`** — Instructs Tailwind CSS v4 to scan `@bonyad/ui`'s compiled component classes automatically.
@@ -169,19 +169,19 @@ export function ThemeToggle() {
 }
 ```
 
-## Typography & bilingual fonts
+## Typography & script-aware fonts
 
-Bonyad manages two separate font stacks on `:root`:
+Bonyad manages two built-in font stacks on `:root`:
 
 - `--ui-font-fa`: `'YekanBakh', ui-sans-serif, system-ui, ...` (YekanBakh is bundled inside `@bonyad/ui` and downloads only when used)
 - `--ui-font-en`: `'Inter Variable', 'Inter', ui-sans-serif, system-ui, ..., 'YekanBakh', sans-serif` (load Inter yourself if you want it instead of the system UI font)
 
-The active stack (`--ui-font-sans`) switches automatically based on the element's **`lang` attribute** (`:lang(fa)` vs `:lang(en)`), **not** its `dir` attribute. That design choice is intentional:
+The active stack (`--ui-font-sans`) switches automatically based on the element's **`lang` attribute** by script (`:lang(fa, ar, ur, ckb, ps, sd, ug)` gets `--ui-font-fa`; every other `[lang]` gets `--ui-font-en`), **not** its `dir` attribute. That design choice is intentional:
 
-- A `<span lang="en">API Key</span>` island inside a Persian page automatically renders in `--ui-font-en`.
-- A `<Input dir="ltr" />` phone number or OTP field inside a `<html lang="fa">` page keeps the Persian font instead of jarring font fallback.
+- A `<span lang="en">API Key</span>` island inside a Persian or Arabic page automatically renders in `--ui-font-en`.
+- An `<Input dir="ltr" />` phone number or OTP field inside a `<html lang="fa">` page keeps the Arabic-script font instead of jarring font fallback.
 
-To swap the Persian or English font for your app, load your font file and override `--ui-font-fa` or `--ui-font-en` on `:root`:
+To swap one of those two stacks for your app, load your font file and override `--ui-font-fa` or `--ui-font-en` on `:root`. For a third script (such as Japanese), target `:lang(...)` directly:
 
 ```css
 @import '@bonyad/ui/styles.css';
@@ -196,11 +196,15 @@ To swap the Persian or English font for your app, load your font file and overri
 :root {
   --ui-font-fa: 'Vazirmatn', ui-sans-serif, system-ui, sans-serif;
 }
+
+:lang(ja) {
+  --ui-font-sans: 'Noto Sans JP', ui-sans-serif, system-ui, sans-serif;
+}
 ```
 
-Do **not** override `--font-sans` or `--ui-font-sans` directly: `--font-sans` is inlined by Tailwind's `@theme inline`, and `--ui-font-sans` is reassigned per `:lang(...)` rule.
+Do **not** override `--font-sans` or `--ui-font-sans` on `:root` directly: `--font-sans` is inlined by Tailwind's `@theme inline`, and `--ui-font-sans` is reassigned per `:lang(...)` rule.
 
-The type scale follows `lang` too. Persian gets a 13px `text-xs`, taller lines (`text-sm` is 14/22px instead of 14/20px) and no letter-spacing, because spacing breaks its joined letters; English keeps Tailwind's defaults. The same `text-sm`, `leading-snug` and `tracking-tight` classes work for both. To change a size, set its token on `:root`, for example `--text-sm`.
+The type scale follows `lang` by script too. Arabic-script languages (`fa`, `ar`, `ur`, `ckb`, `ps`, `sd`, `ug`) get a 13px `text-xs`, taller lines (`text-sm` is 14/22px instead of 14/20px) and no letter-spacing, because spacing breaks joined letters; every other language keeps Tailwind's defaults. The same `text-sm`, `leading-snug` and `tracking-tight` classes work across all languages. To change a size, set its token on `:root`, for example `--text-sm`.
 
 ## Radii, shadows, and tactile motion
 
@@ -249,7 +253,7 @@ export function StatCard({ emphasis, className, ...props }: StatCardProps) {
 
 [`Button`](/docs/ui/button) and [`Toggle`](/docs/ui/toggle) also support Base UI's functional `className={(state) => ...}` signature—Bonyad resolves the function before passing the result into `tv`.
 
-## Bilingual layout with logical utilities
+## RTL and LTR layout with logical utilities
 
 Never use physical left/right utilities in layout or component code. Tailwind CSS v4 includes logical utilities that flip automatically between `dir="rtl"` and `dir="ltr"`:
 
@@ -282,6 +286,6 @@ Never use physical left/right utilities in layout or component code. Tailwind CS
 
 ## Next steps
 
-- Deep-dive into Persian inputs, Jalali calendars, and formatting utilities in [Persian & Bilingual Support](/docs/persian).
+- Deep-dive into `LocaleProvider`, locale-aware inputs, and Persian helpers in [Languages and direction](/docs/persian).
 - See how the theme meets WCAG 2.2 AA contrast and motion standards in [Accessibility](/docs/accessibility).
 - Explore styled primitives like [Button](/docs/ui/button), [Card](/docs/ui/card), and [Badge](/docs/ui/badge).

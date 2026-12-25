@@ -29,7 +29,7 @@ Floating popups keep `--popover` opaque beneath their frosted `backdrop-filter` 
 
 ### Localized screen-reader labels
 
-Wrapping your app in [`DirectionProvider`](/docs/ui/direction) automatically localizes built-in accessible labels—including dialog close buttons (`Close` / `بستن`), loading spinners (`Loading` / `در حال بارگذاری`), pagination links, carousel controls, and mobile sidebar triggers—based on `direction`. Always set `<html lang="fa">` or `<html lang="en">` to match your content so screen readers select the correct voice and pronunciation rules. To supply custom translations, use `UiStringsProvider` from `@bonyad/ui/lib/ui-strings` (see [Persian & Bilingual Support](/docs/persian)).
+Wrapping your app in `LocaleProvider` from `@bonyad/ui/locale` (or `RavandProvider` in a panel) localizes built-in accessible labels—including dialog close buttons (`Close` / `بستن`), loading spinners (`Loading` / `در حال بارگذاری`), pagination links, carousel controls, and mobile sidebar triggers—from the active `locale` (not from `dir`). English and Persian strings ship built in; for another language or custom wording, pass `strings` to `LocaleProvider` (or `uiStrings` to `RavandProvider`). Always set `<html lang>` (for example `en`, `fa`, `de`, `ar`) to match your content so screen readers select the correct voice and pronunciation rules (see [Languages and direction](/docs/persian)).
 
 ### RTL keyboard navigation
 
@@ -211,7 +211,7 @@ test('orders page has no axe violations in light and dark mode', async ({
 
 ## Next steps
 
-- Review the initial `DirectionProvider` and `<html lang dir>` setup in [Getting Started](/docs/start).
+- Review the initial `DirectionProvider`, `LocaleProvider`, and `<html lang dir>` setup in [Getting Started](/docs/start).
 - Check the full OKLCH color tokens and reduced-motion styles in [Styling & Theming](/docs/styling).
-- Learn about localized UI strings and RTL inputs in [Persian & Bilingual Support](/docs/persian).
+- Learn about `LocaleProvider`, localized UI strings, and locale-aware inputs in [Languages and direction](/docs/persian).
 - See accessible form and overlay primitives like [Field](/docs/ui/field), [Dialog](/docs/ui/dialog), and [Popover](/docs/ui/popover).

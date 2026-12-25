@@ -48,14 +48,14 @@ export type OrdersSearch = z.infer<typeof ordersSearch>
 
 `table.DataTableToolbar` reads each filter's Zod type and `.meta({ label, options, placeholder })` to generate the matching control:
 
-| Schema                              | Toolbar control                                          | URL value                         |
-| ----------------------------------- | -------------------------------------------------------- | --------------------------------- |
-| `z.string().optional()`             | Debounced text search input                              | `q=ORD-1001`                      |
-| `z.enum([...]).optional()`          | Single-select dropdown (`options` maps values to labels) | `status=paid`                     |
-| `z.array(z.enum([...])).optional()` | Faceted multi-select popover                             | `status=["paid","pending"]`       |
-| `z.boolean().optional()`            | Yes/no select                                            | `active=true`                     |
-| `z.number().optional()`             | `NumberInput`                                            | `minTotal=500000`                 |
-| `dateRange().optional()`            | `DateRangePicker` (Jalali; Gregorian in LTR)             | `createdAt=2026-01-01~2026-01-31` |
+| Schema                              | Toolbar control                                                             | URL value                         |
+| ----------------------------------- | --------------------------------------------------------------------------- | --------------------------------- |
+| `z.string().optional()`             | Debounced text search input                                                 | `q=ORD-1001`                      |
+| `z.enum([...]).optional()`          | Single-select dropdown (`options` maps values to labels)                    | `status=paid`                     |
+| `z.array(z.enum([...])).optional()` | Faceted multi-select popover                                                | `status=["paid","pending"]`       |
+| `z.boolean().optional()`            | Yes/no select                                                               | `active=true`                     |
+| `z.number().optional()`             | `NumberInput`                                                               | `minTotal=500000`                 |
+| `dateRange().optional()`            | `DateRangePicker` (locale calendar: Jalali in `fa-IR`, Gregorian otherwise) | `createdAt=2026-01-01~2026-01-31` |
 
 `tableSearch` options:
 
@@ -190,15 +190,15 @@ Column details:
 
 Built-in cell components (all render `—` for `null`, `undefined` or `''`):
 
-| Cell               | Renders                                               | Extra props                                                                    |
-| ------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `cell.TextCell`    | Plain string                                          | —                                                                              |
-| `cell.LtrCell`     | Left-to-right text inside RTL (codes, emails, phones) | —                                                                              |
-| `cell.NumberCell`  | Persian digits with grouping (`tabular-nums`)         | `options?: Intl.NumberFormatOptions`                                           |
-| `cell.MoneyCell`   | Formatted money (`۱٬۲۵۰٬۰۰۰ تومان`)                   | `unit?: string`                                                                |
-| `cell.DateCell`    | Jalali date (`۱۰ آذر ۱۴۰۵`)                           | `withTime?: boolean`                                                           |
-| `cell.StatusCell`  | `@bonyad/ui/badge` with mapped label and variant      | `labels`, `variants?` (`default` \| `secondary` \| `destructive` \| `outline`) |
-| `cell.BooleanCell` | Check/X icon with screen-reader text                  | `yes?`, `no?`                                                                  |
+| Cell               | Renders                                                                      | Extra props                                                                    |
+| ------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `cell.TextCell`    | Plain string                                                                 | —                                                                              |
+| `cell.LtrCell`     | Left-to-right text inside RTL (codes, emails, phones)                        | —                                                                              |
+| `cell.NumberCell`  | Locale digits with grouping (`tabular-nums`)                                 | `options?: Intl.NumberFormatOptions`                                           |
+| `cell.MoneyCell`   | Formatted money for `locale` and `currency` (`$1,250.00`, `۱٬۲۵۰٬۰۰۰ تومان`) | `unit?: string`                                                                |
+| `cell.DateCell`    | Locale date (`Dec 1, 2026`, `۱۰ آذر ۱۴۰۵`)                                   | `withTime?: boolean`                                                           |
+| `cell.StatusCell`  | `@bonyad/ui/badge` with mapped label and variant                             | `labels`, `variants?` (`default` \| `secondary` \| `destructive` \| `outline`) |
+| `cell.BooleanCell` | Check/X icon with screen-reader text                                         | `yes?`, `no?`                                                                  |
 
 ## Render the list page
 

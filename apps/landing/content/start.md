@@ -1,8 +1,15 @@
 # Get started
 
-Build an order form with shared fields, validation, a Jalali date picker and a language switch. Once it works, reuse the same controls in a [Ravand admin panel](/docs/panel).
+Build an order form with shared fields, validation, a locale-aware date picker, and a language switch. Once it works, add `@bonyad/ravand` to build a full [Ravand admin panel](/docs/panel).
 
-Already have a React app? [Install the packages](#2-install-bonyad-ui-and-tailwind-css-v4) and keep your current project. If your team already uses Bonyad, jump to the [form example](#6-build-your-first-bilingual-form) or [join an existing rollout](/docs/adoption).
+Already have a React app? [Install the packages](#2-install-bonyad-ui-and-tailwind-css-v4) and keep your current project. If your team already uses Bonyad, jump to the [form example](#6-build-your-first-form) or [join an existing rollout](/docs/adoption).
+
+## Which packages do you need?
+
+Two packages go into your app, and two are dev tools for whoever writes the code (all four share one version number):
+
+- **Building a site or app:** start with `@bonyad/ui`. If you code with an AI assistant (Claude Code, Cursor, Codex, ...), add `@bonyad/ui-mcp` to its MCP config too—your app runs without it, and installing an MCP package does nothing until it is configured.
+- **Building an admin panel:** add `@bonyad/ravand` on top of `@bonyad/ui` (which completes `@bonyad/ui` with routes, tables, forms, layouts, and dialogs) plus `@bonyad/ravand-mcp` (CLI and MCP server). A panel uses both packages, so configure **both** `@bonyad/ui-mcp` and `@bonyad/ravand-mcp` for an AI assistant (`@bonyad/ravand-mcp` does not contain the UI components). See [Build an admin panel](/docs/panel) and [Agents, MCP servers, CLI and Sketch](/docs/agents).
 
 ## Prerequisites
 
@@ -29,6 +36,13 @@ Install `@bonyad/ui`, its icon library (`@tabler/icons-react`), `tailwind-varian
 ```bash
 pnpm add @bonyad/ui @tabler/icons-react tailwind-variants
 pnpm add -D tailwindcss @tailwindcss/vite
+```
+
+If you write code with an AI assistant, add `@bonyad/ui-mcp` to its MCP config too:
+
+```bash
+# Claude Code (for Cursor, Codex, etc. see /docs/agents)
+claude mcp add bonyad-ui -- pnpm dlx @bonyad/ui-mcp
 ```
 
 ## 3. Enable the Tailwind Vite plugin
@@ -66,15 +80,15 @@ Make sure `src/main.tsx` imports `./index.css`.
 
 Do **not** add `@import "tailwindcss";` or an `@source` directive for `@bonyad/ui`—doing so duplicates Tailwind's output and breaks cascade order.
 
-## 5. Set document direction and root providers
+## 5. Set document language, direction, and root providers
 
-Bonyad supports both RTL (such as Persian) and LTR (such as English). Keep the `dir` attribute on `<html>` in `index.html` aligned with `DirectionProvider` in React.
+Bonyad works in any language, RTL or LTR. Reading direction (`<html dir>` and `DirectionProvider`) and language (`<html lang>` and `LocaleProvider`) are set separately. Without providers, components default to English (`en-US`), left to right.
 
 Update `index.html`:
 
 ```html
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -87,14 +101,15 @@ Update `index.html`:
 </html>
 ```
 
-For an English-first app, use `<html lang="en" dir="ltr">` instead.
+For a Persian RTL app, use `<html lang="fa" dir="rtl">` instead.
 
-Next, wrap your app in [`DirectionProvider`](/docs/ui/direction), [`TooltipProvider`](/docs/ui/tooltip), and [`Toaster`](/docs/ui/sonner) in `src/main.tsx`:
+Next, wrap your app in [`DirectionProvider`](/docs/ui/direction), `LocaleProvider`, [`TooltipProvider`](/docs/ui/tooltip), and [`Toaster`](/docs/ui/sonner) in `src/main.tsx`:
 
 ```tsx
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { DirectionProvider } from '@bonyad/ui/direction'
+import { LocaleProvider } from '@bonyad/ui/locale'
 import { Toaster } from '@bonyad/ui/sonner'
 import { TooltipProvider } from '@bonyad/ui/tooltip'
 
@@ -103,30 +118,32 @@ import App from './App'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {/* Match <html dir>: use "rtl" for Persian/Arabic or "ltr" for English */}
-    <DirectionProvider direction="rtl">
-      <TooltipProvider>
-        <App />
-        <Toaster />
-      </TooltipProvider>
+    {/* Keep DirectionProvider aligned with <html dir> and LocaleProvider with <html lang> */}
+    <DirectionProvider direction="ltr">
+      <LocaleProvider locale="en-US" currency="USD">
+        <TooltipProvider>
+          <App />
+          <Toaster />
+        </TooltipProvider>
+      </LocaleProvider>
     </DirectionProvider>
   </StrictMode>,
 )
 ```
 
-`DirectionProvider` configures Base UI's reading direction, switches built-in component labels (such as `Close` / `بستن` and `Loading` / `در حال بارگذاری`), and keeps direction-aware components—like [`Calendar`](/docs/ui/calendar), [`Carousel`](/docs/ui/carousel), [`Sidebar`](/docs/ui/sidebar), [`Sheet`](/docs/ui/sheet), and [`Toaster`](/docs/ui/sonner)—in sync.
+`DirectionProvider` configures Base UI's reading direction and keeps direction-aware components—like [`Calendar`](/docs/ui/calendar), [`Carousel`](/docs/ui/carousel), [`Sidebar`](/docs/ui/sidebar), [`Sheet`](/docs/ui/sheet), and [`Toaster`](/docs/ui/sonner)—in sync. `LocaleProvider` sets built-in component labels, digits, calendar, and currency independently (see [Languages and direction](/docs/persian) for Persian, German, and other languages).
 
-> If you are building an admin panel with `@bonyad/ravand`, `RavandProvider` renders `DirectionProvider`, `TooltipProvider`, and `Toaster` for you. See [Build an admin panel](/docs/panel).
+> If you are building an admin panel with `@bonyad/ravand`, `RavandProvider` renders `DirectionProvider`, `LocaleProvider`, `TooltipProvider`, and `Toaster` for you. See [Build an admin panel](/docs/panel).
 
-## 6. Build your first bilingual form
+## 6. Build your first form
 
 Replace `src/App.tsx` with the example below. It demonstrates:
 
-- Dynamic RTL/LTR and light/dark switching synchronized with `<html>` and `DirectionProvider`
+- Dynamic language, RTL/LTR (via `localeDirection`), and light/dark switching synchronized with `<html>`, `DirectionProvider`, and `LocaleProvider`
 - Accessible form fields with [`Field`](/docs/ui/field), `FieldLabel`, `FieldDescription`, and `FieldError`
 - An LTR email field inside an RTL page (`dir="ltr"`)
-- Persian-friendly [`MoneyInput`](/docs/ui/money-input) (accepts Persian, Arabic, and Latin digits, outputs a `number | null`)
-- Jalali [`DatePicker`](/docs/ui/date-picker) (displays Persian dates, outputs an ISO `"yyyy-MM-dd"` string)
+- Locale-aware [`MoneyInput`](/docs/ui/money-input) (accepts Persian, Arabic, and Latin digits, outputs a `number | null`)
+- Locale-aware [`DatePicker`](/docs/ui/date-picker) (Gregorian in `en-US`, Jalali in `fa-IR`, always outputs an ISO `"yyyy-MM-dd"` string)
 - Logical Tailwind utilities (`ms-auto`, `text-start`) and semantic theme tokens
 
 ```tsx
@@ -151,11 +168,12 @@ import {
   FieldLabel,
 } from '@bonyad/ui/field'
 import { Input } from '@bonyad/ui/input'
-import { formatDate, formatMoney } from '@bonyad/ui/lib/persian'
+import { localeDirection } from '@bonyad/ui/lib/locale'
+import { LocaleProvider, useLocale } from '@bonyad/ui/locale'
 import { MoneyInput } from '@bonyad/ui/money-input'
 import { IconCheck, IconLanguage, IconMoon, IconSun } from '@tabler/icons-react'
 
-type Locale = 'fa' | 'en'
+type Locale = 'fa-IR' | 'en-US'
 
 type OrderSubmission = {
   customer: string
@@ -165,17 +183,15 @@ type OrderSubmission = {
 }
 
 const COPY = {
-  fa: {
+  'fa-IR': {
     title: 'ثبت سفارش جدید',
-    description: 'فرم دوزبانه با تاریخ جلالی و ورودی مبلغ فارسی.',
+    description: 'فرم با تقویم جلالی و ورودی مبلغ هماهنگ با زبان.',
     customer: 'نام مشتری',
     customerPlaceholder: 'مثلاً سارا رضایی',
     email: 'ایمیل',
     emailHint: 'فیلد ایمیل در حالت راست‌به‌چپ نیز چپ‌به‌راست تایپ می‌شود.',
     amount: 'مبلغ سفارش',
-    unit: 'تومان',
     deliveryDate: 'تاریخ تحویل',
-    deliveryPlaceholder: 'انتخاب تاریخ',
     submit: 'ثبت سفارش',
     reset: 'پاک کردن',
     switchLang: 'English (LTR)',
@@ -187,19 +203,16 @@ const COPY = {
       deliveryDate: 'تاریخ تحویل را انتخاب کنید.',
     },
   },
-  en: {
+  'en-US': {
     title: 'Create New Order',
-    description:
-      'A bilingual form with Jalali date picking and grouped currency input.',
+    description: 'Locale-aware date picking and grouped currency input.',
     customer: 'Customer name',
     customerPlaceholder: 'e.g. Sara Rezaei',
     email: 'Email',
     emailHint:
       'Technical fields stay LTR even when the page is switched to RTL.',
     amount: 'Order amount',
-    unit: 'Toman',
     deliveryDate: 'Delivery date',
-    deliveryPlaceholder: 'Pick a date',
     submit: 'Create order',
     reset: 'Reset',
     switchLang: 'فارسی (RTL)',
@@ -213,8 +226,34 @@ const COPY = {
   },
 } as const
 
+function SavedOrderCard({
+  order,
+  savedLabel,
+}: {
+  order: OrderSubmission
+  savedLabel: string
+}) {
+  const { formatMoney, formatDate } = useLocale()
+  return (
+    <Card size="sm">
+      <CardContent className="flex flex-col gap-2 text-start">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-medium">{order.customer}</span>
+          <Badge variant="secondary">{savedLabel}</Badge>
+        </div>
+        <p className="text-muted-foreground" dir="ltr">
+          {order.email}
+        </p>
+        <p className="text-muted-foreground">
+          {formatMoney(order.amount)} — {formatDate(order.deliveryDate)}
+        </p>
+      </CardContent>
+    </Card>
+  )
+}
+
 export default function App() {
-  const [locale, setLocale] = useState<Locale>('fa')
+  const [locale, setLocale] = useState<Locale>('fa-IR')
   const [dark, setDark] = useState(false)
 
   const [customer, setCustomer] = useState('')
@@ -224,7 +263,7 @@ export default function App() {
   const [submitted, setSubmitted] = useState(false)
   const [savedOrder, setSavedOrder] = useState<OrderSubmission | null>(null)
 
-  const dir = locale === 'fa' ? 'rtl' : 'ltr'
+  const dir = localeDirection(locale)
   const t = COPY[locale]
 
   useEffect(() => {
@@ -282,128 +321,120 @@ export default function App() {
 
   return (
     <DirectionProvider direction={dir}>
-      <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center gap-6 px-4 py-12">
-        <div className="flex items-center justify-between gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setLocale((l) => (l === 'fa' ? 'en' : 'fa'))}
-          >
-            <IconLanguage data-icon="inline-start" />
-            {t.switchLang}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon-sm"
-            aria-label={locale === 'fa' ? 'حالت تیره' : 'Dark mode'}
-            aria-pressed={dark}
-            onClick={() => setDark((d) => !d)}
-          >
-            {dark ? <IconSun /> : <IconMoon />}
-          </Button>
-        </div>
+      <LocaleProvider
+        locale={locale}
+        currency={locale === 'en-US' ? 'USD' : undefined}
+      >
+        <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center gap-6 px-4 py-12">
+          <div className="flex items-center justify-between gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                setLocale((l) => (l === 'fa-IR' ? 'en-US' : 'fa-IR'))
+              }
+            >
+              <IconLanguage data-icon="inline-start" />
+              {t.switchLang}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              aria-label={locale === 'fa-IR' ? 'حالت تیره' : 'Dark mode'}
+              aria-pressed={dark}
+              onClick={() => setDark((d) => !d)}
+            >
+              {dark ? <IconSun /> : <IconMoon />}
+            </Button>
+          </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{t.title}</CardTitle>
-            <CardDescription>{t.description}</CardDescription>
-          </CardHeader>
+          <Card>
+            <CardHeader>
+              <CardTitle>{t.title}</CardTitle>
+              <CardDescription>{t.description}</CardDescription>
+            </CardHeader>
 
-          <form onSubmit={handleSubmit} noValidate>
-            <CardContent>
-              <FieldGroup>
-                <Field data-invalid={Boolean(errors.customer) || undefined}>
-                  <FieldLabel htmlFor="customer">{t.customer}</FieldLabel>
-                  <Input
-                    id="customer"
-                    value={customer}
-                    onChange={(e) => setCustomer(e.target.value)}
-                    placeholder={t.customerPlaceholder}
-                    aria-invalid={Boolean(errors.customer) || undefined}
-                  />
-                  {errors.customer && (
-                    <FieldError>{errors.customer}</FieldError>
-                  )}
-                </Field>
+            <form onSubmit={handleSubmit} noValidate>
+              <CardContent>
+                <FieldGroup>
+                  <Field data-invalid={Boolean(errors.customer) || undefined}>
+                    <FieldLabel htmlFor="customer">{t.customer}</FieldLabel>
+                    <Input
+                      id="customer"
+                      value={customer}
+                      onChange={(e) => setCustomer(e.target.value)}
+                      placeholder={t.customerPlaceholder}
+                      aria-invalid={Boolean(errors.customer) || undefined}
+                    />
+                    {errors.customer && (
+                      <FieldError>{errors.customer}</FieldError>
+                    )}
+                  </Field>
 
-                <Field data-invalid={Boolean(errors.email) || undefined}>
-                  <FieldLabel htmlFor="email">{t.email}</FieldLabel>
-                  <Input
-                    id="email"
-                    type="email"
-                    dir="ltr"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="sara@example.com"
-                    aria-invalid={Boolean(errors.email) || undefined}
-                  />
-                  <FieldDescription>{t.emailHint}</FieldDescription>
-                  {errors.email && <FieldError>{errors.email}</FieldError>}
-                </Field>
+                  <Field data-invalid={Boolean(errors.email) || undefined}>
+                    <FieldLabel htmlFor="email">{t.email}</FieldLabel>
+                    <Input
+                      id="email"
+                      type="email"
+                      dir="ltr"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="sara@example.com"
+                      aria-invalid={Boolean(errors.email) || undefined}
+                    />
+                    <FieldDescription>{t.emailHint}</FieldDescription>
+                    {errors.email && <FieldError>{errors.email}</FieldError>}
+                  </Field>
 
-                <Field data-invalid={Boolean(errors.amount) || undefined}>
-                  <FieldLabel htmlFor="amount">{t.amount}</FieldLabel>
-                  <MoneyInput
-                    id="amount"
-                    unit={t.unit}
-                    value={amount}
-                    onValueChange={setAmount}
-                    aria-invalid={Boolean(errors.amount) || undefined}
-                  />
-                  {errors.amount && <FieldError>{errors.amount}</FieldError>}
-                </Field>
+                  <Field data-invalid={Boolean(errors.amount) || undefined}>
+                    <FieldLabel htmlFor="amount">{t.amount}</FieldLabel>
+                    <MoneyInput
+                      id="amount"
+                      value={amount}
+                      onValueChange={setAmount}
+                      aria-invalid={Boolean(errors.amount) || undefined}
+                    />
+                    {errors.amount && <FieldError>{errors.amount}</FieldError>}
+                  </Field>
 
-                <Field data-invalid={Boolean(errors.deliveryDate) || undefined}>
-                  <FieldLabel htmlFor="delivery-date">
-                    {t.deliveryDate}
-                  </FieldLabel>
-                  <DatePicker
-                    id="delivery-date"
-                    placeholder={t.deliveryPlaceholder}
-                    value={deliveryDate}
-                    onValueChange={setDeliveryDate}
-                    aria-invalid={Boolean(errors.deliveryDate) || undefined}
-                  />
-                  {errors.deliveryDate && (
-                    <FieldError>{errors.deliveryDate}</FieldError>
-                  )}
-                </Field>
-              </FieldGroup>
-            </CardContent>
+                  <Field
+                    data-invalid={Boolean(errors.deliveryDate) || undefined}
+                  >
+                    <FieldLabel htmlFor="delivery-date">
+                      {t.deliveryDate}
+                    </FieldLabel>
+                    <DatePicker
+                      id="delivery-date"
+                      value={deliveryDate}
+                      onValueChange={setDeliveryDate}
+                      aria-invalid={Boolean(errors.deliveryDate) || undefined}
+                    />
+                    {errors.deliveryDate && (
+                      <FieldError>{errors.deliveryDate}</FieldError>
+                    )}
+                  </Field>
+                </FieldGroup>
+              </CardContent>
 
-            <CardFooter className="mt-6 justify-end gap-2 border-t">
-              <Button type="button" variant="secondary" onClick={handleReset}>
-                {t.reset}
-              </Button>
-              <Button type="submit">
-                <IconCheck data-icon="inline-start" />
-                {t.submit}
-              </Button>
-            </CardFooter>
-          </form>
-        </Card>
-
-        {savedOrder && (
-          <Card size="sm">
-            <CardContent className="flex flex-col gap-2 text-start">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-medium">{savedOrder.customer}</span>
-                <Badge variant="secondary">{t.saved}</Badge>
-              </div>
-              <p className="text-muted-foreground" dir="ltr">
-                {savedOrder.email}
-              </p>
-              <p className="text-muted-foreground">
-                {locale === 'fa'
-                  ? `${formatMoney(savedOrder.amount)} — ${formatDate(savedOrder.deliveryDate)}`
-                  : `${savedOrder.amount.toLocaleString('en-US')} ${t.unit} — ${savedOrder.deliveryDate}`}
-              </p>
-            </CardContent>
+              <CardFooter className="mt-6 justify-end gap-2 border-t">
+                <Button type="button" variant="secondary" onClick={handleReset}>
+                  {t.reset}
+                </Button>
+                <Button type="submit">
+                  <IconCheck data-icon="inline-start" />
+                  {t.submit}
+                </Button>
+              </CardFooter>
+            </form>
           </Card>
-        )}
-      </main>
+
+          {savedOrder && (
+            <SavedOrderCard order={savedOrder} savedLabel={t.saved} />
+          )}
+        </main>
+      </LocaleProvider>
     </DirectionProvider>
   )
 }
@@ -487,7 +518,7 @@ Then edit your local copy while importing all other components from `@bonyad/ui/
 
 - **Importing from `@bonyad/ui` directly:** `@bonyad/ui` has no root entry. Always import `@bonyad/ui/<name>` (for example, `@bonyad/ui/button`).
 - **Importing `tailwindcss` twice:** `@bonyad/ui/styles.css` already contains `@import "tailwindcss"`. Removing any duplicate `@import "tailwindcss"` prevents broken utility ordering and theme overrides.
-- **Mismatched `dir` and `DirectionProvider`:** `DirectionProvider`'s `direction` prop defaults to `"ltr"`. If `<html dir="rtl">` is set without `<DirectionProvider direction="rtl">`, menus, sheets, sidebars, calendars, and built-in UI strings will disagree with the page direction.
+- **Mismatched `dir` and `DirectionProvider`, or missing `LocaleProvider`:** `DirectionProvider`'s `direction` prop defaults to `"ltr"`, and it controls layout and arrow keys only. If `<html dir="rtl">` is set without `<DirectionProvider direction="rtl">`, menus, sheets, sidebars, and calendars will open on the wrong side. To switch built-in strings, digits, currency, and calendar to Persian or another language, mount `LocaleProvider` alongside it.
 - **Using `asChild`:** Base UI ignores or errors on `asChild`. Use `render={<... />}` instead.
 - **Using `lucide-react`, `cva`, `clsx`, or `tailwind-merge`:** Standardize on `@tabler/icons-react` and `cn` / `tv` from `tailwind-variants`.
 - **Using raw hex or palette colors (`text-emerald-600`):** Represent status with a [`Badge`](/docs/ui/badge) `color` (`success`, `warning`, `info`, `destructive`), and use semantic tokens like `bg-card` and `text-muted-foreground`.
@@ -495,7 +526,7 @@ Then edit your local copy while importing all other components from `@bonyad/ui/
 ## Next steps
 
 - Learn how tokens, fonts, dark mode, and logical utilities work in [Styling & Theming](/docs/styling).
-- Explore Jalali dates, Persian number/money inputs, and formatting helpers in [Persian & Bilingual Support](/docs/persian).
+- Explore language setup, locale-aware date/number/money inputs, and Persian helpers in [Languages and direction](/docs/persian).
 - Review WCAG 2.2 AA practices and keyboard patterns in [Accessibility](/docs/accessibility).
 - Building a full data-driven admin interface? Check out [Build an admin panel](/docs/panel).
 - Browse component references starting with [Button](/docs/ui/button), [Field](/docs/ui/field), and [Date Picker](/docs/ui/date-picker).

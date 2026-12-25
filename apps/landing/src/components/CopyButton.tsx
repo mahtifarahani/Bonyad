@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@bonyad/ui/button'
 import { IconCheck, IconCopy, IconExclamationCircle } from '@tabler/icons-react'
-import type { Locale } from '../content/copy'
+
+import { useI18n } from '../i18n/context'
 
 export function CopyButton({
-  locale,
   label,
   getText,
 }: {
-  locale: Locale
   label: string
   getText: () => string
 }) {
+  const { copy } = useI18n()
   const [feedback, setFeedback] = useState<'copied' | 'error'>()
+
   useEffect(() => {
     if (!feedback) return
     const timer = window.setTimeout(() => setFeedback(undefined), 2000)
@@ -20,16 +21,10 @@ export function CopyButton({
   }, [feedback])
 
   const message =
-    feedback === 'copied'
-      ? locale === 'fa'
-        ? 'کپی شد'
-        : 'Copied'
-      : locale === 'fa'
-        ? 'متن را دستی کپی کنید'
-        : 'Select and copy manually'
+    feedback === 'copied' ? copy.common.copied : copy.common.copyManual
 
   return (
-    <span className="relative inline-flex">
+    <span className="relative inline-flex shrink-0">
       <Button
         type="button"
         variant="ghost"

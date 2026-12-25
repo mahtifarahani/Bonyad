@@ -7,50 +7,40 @@ import {
   IconFolder,
   IconTerminal2,
 } from '@tabler/icons-react'
-import { type Locale } from '../content/copy'
+
+import { useI18n } from '../i18n/context'
+import { BidiText } from './BidiText'
 import { CopyButton } from './CopyButton'
 
 const modules = ['Customers', 'Orders'] as const
 
-export function AgentSection({ locale }: { locale: Locale }) {
-  const fa = locale === 'fa'
+export function AgentSection() {
+  const { language, copy } = useI18n()
+  const t = copy.agents
   const [feature, setFeature] = useState<(typeof modules)[number]>('Customers')
-  const command = `pnpm ravand add list form dialog tabs ${feature}${fa ? '' : ' --locale en'}`
+  const command =
+    language.code === 'en'
+      ? `pnpm ravand add list form dialog tabs ${feature}`
+      : `pnpm ravand add list form dialog tabs ${feature} --locale ${language.locale}`
   const name = feature.slice(0, -1)
+
   return (
     <section id="agents" className="border-b bg-card/40">
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-2 lg:gap-14">
         <div>
-          <p className="kicker mb-4">
-            {fa ? 'ایجنت‌ها و ابزار خط فرمان' : 'AI agents & CLI'}
-          </p>
-          <h2 className="section-title">
-            {fa
-              ? 'یک استاندارد برای تیم و ایجنت‌ها'
-              : 'Your team and AI agents follow the same rules'}
-          </h2>
+          <p className="kicker mb-4">{t.kicker}</p>
+          <h2 className="section-title">{t.title}</h2>
           <div className="mt-5 space-y-4 text-base leading-relaxed text-muted-foreground">
+            <p>{t.p1}</p>
             <p>
-              {fa
-                ? 'تیم شما بخش سفارش‌ها را ساخته و حالا ساخت بخش مشتری‌ها را به ایجنت می‌سپارد. ایجنت از طریق MCP همان کامپوننت‌ها و نمونه‌کدهای پنل را پیدا می‌کند.'
-                : 'Your team built Orders. Now an agent needs to build Customers. Through MCP, it can find the same components, read their props, and follow working examples from the demo panel.'}
+              <BidiText text={t.p2BeforeRavand} />
+              <code dir="ltr">ravand check</code>
+              {t.p2Between}
+              <code dir="ltr">ui_doctor</code>
+              {t.p2AfterUi}
             </p>
-            <p>
-              {fa ? (
-                <>
-                  «روند» با یک دستور برای هر بخش ۱۸ فایل با ساختاری یکسان
-                  می‌سازد. قبل از ادغام، <bdi>ravand check</bdi> محل فایل‌ها و
-                  فراخوانی‌های API را بررسی می‌کند و <bdi>ui_doctor</bdi> کپی‌های
-                  محلی کامپوننت‌های مشترک را پیدا می‌کند.
-                </>
-              ) : (
-                <>
-                  One CLI command generates 18 files for either feature. Before
-                  merge, run <code>ravand check</code> to flag misplaced files
-                  and API calls. Use <code>ui_doctor</code> to catch local
-                  copies of shared components.
-                </>
-              )}
+            <p className="text-sm">
+              <BidiText text={t.mcpPointer} />
             </p>
           </div>
           <div className="mt-7 flex flex-wrap gap-x-6 gap-y-4 text-sm font-medium">
@@ -58,24 +48,21 @@ export function AgentSection({ locale }: { locale: Locale }) {
               to="/docs/agents"
               className="inline-flex items-center gap-2 text-primary hover:underline"
             >
-              {fa ? 'اتصال ایجنت به بنیاد' : 'Connect your agent'}
+              {t.connect}
               <IconArrowRight size={16} className="rtl:rotate-180" />
             </Link>
             <Link
-              to="/docs/agents"
-              hash="sketch"
+              to="/sketch"
               className="inline-flex items-center gap-2 hover:underline"
             >
-              {fa ? 'ساخت نمونه با اسکچ' : 'Prototype with Sketch'}
+              {t.prototype}
               <IconArrowRight size={16} className="rtl:rotate-180" />
             </Link>
           </div>
         </div>
         <div className="min-w-0 rounded-xl border bg-card shadow-md">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
-            <h3 className="text-sm font-medium">
-              {fa ? 'ساختار ماژول' : 'Module structure'}
-            </h3>
+            <h3 className="text-sm font-medium">{t.moduleStructure}</h3>
             <div dir="ltr" className="flex gap-1">
               {modules.map((item) => (
                 <Button
@@ -100,8 +87,7 @@ export function AgentSection({ locale }: { locale: Locale }) {
             </code>
             <CopyButton
               key={feature}
-              locale={locale}
-              label={fa ? 'کپی دستور ساخت' : 'Copy scaffold command'}
+              label={t.copyScaffold}
               getText={() => command}
             />
           </div>
@@ -130,9 +116,7 @@ export function AgentSection({ locale }: { locale: Locale }) {
             </ul>
           </div>
           <p className="border-t px-5 py-4 text-sm leading-relaxed text-muted-foreground">
-            {fa
-              ? 'بخشی از خروجی دستور را می‌بینید. نوع داده‌ها، اتصال به API و مجوزها را با پروژه هماهنگ کنید.'
-              : 'Selected files from the generated module. Connect your API, data types, and permissions to finish setup.'}
+            <BidiText text={t.footnote} />
           </p>
         </div>
       </div>

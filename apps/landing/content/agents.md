@@ -4,12 +4,25 @@ Bonyad ships its documentation, recipes, scaffolding and lint checks directly to
 
 ## Connect the MCP servers
 
-Bonyad provides two read-only [Model Context Protocol](https://modelcontextprotocol.io) servers:
+Bonyad provides two read-only [Model Context Protocol](https://modelcontextprotocol.io) servers—each one covers its own package, and neither is imported by your app:
 
-- **`@bonyad/ui-mcp`**: searches `@bonyad/ui` components in English or Persian, returns examples and helper docs (`persian`, `theme`), and audits an app's UI setup.
-- **`@bonyad/ravand-mcp`**: searches Ravand recipes and APIs, returns real demo files and TSDoc signatures, scaffolds new features, and checks panel structure rules.
+- **`@bonyad/ui-mcp`**: teaches an AI assistant `@bonyad/ui` (English or Persian component search, examples, `locale`/`persian`/`theme` helper docs) and checks its work (`ui_doctor` / `bonyad-ui doctor`).
+- **`@bonyad/ravand-mcp`**: teaches an AI assistant `@bonyad/ravand` with tested recipes and TSDoc signatures, and also ships the `ravand` CLI (`ravand add`, `ravand check`), useful with or without AI.
 
-Add both servers to your editor or agent configuration (for example `.mcp.json` for Claude Code):
+Installing an MCP package does nothing by itself until you add it to your assistant's MCP config. Your app runs without any MCP server, and an MCP server never replaces `@bonyad/ui` or `@bonyad/ravand`.
+
+- **A site or app** (`@bonyad/ui`): configure `@bonyad/ui-mcp`.
+- **An admin panel** (`@bonyad/ui` + `@bonyad/ravand`): configure **both** `@bonyad/ui-mcp` and `@bonyad/ravand-mcp` (`@bonyad/ravand-mcp` does not contain the UI components).
+
+For Claude Code:
+
+```bash
+claude mcp add bonyad-ui -- pnpm dlx @bonyad/ui-mcp
+# For a Ravand admin panel, add bonyad-ravand too:
+claude mcp add bonyad-ravand -- pnpm dlx @bonyad/ravand-mcp
+```
+
+For Cursor, Windsurf, Codex, or `.mcp.json` (both servers):
 
 ```json
 {
@@ -41,24 +54,24 @@ POST bodies are capped at 1 MiB (413 for oversized payloads, 400 for invalid JSO
 
 ## `@bonyad/ui-mcp` tools
 
-| Tool                 | What it does                                                                                                                                                                                                                                                | Key arguments                                                                       |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `ui_list_components` | Lists components by category (raw shadcn vs Persian addition) plus `persian` and `theme` helpers                                                                                                                                                            | `kind` (`shadcn` \| `addition`), `category`, `includeRules`                         |
-| `ui_find_component`  | Finds matching components and helpers for English or Persian descriptions (with normalization, stemming and fuzzy matching)                                                                                                                                 | `need` or `needs[]` (1–10), `limit`                                                 |
-| `ui_get_component`   | Returns import path, exports, `tv` variants, `data-slot` parts, props and examples; also resolves `persian`, helper names (like `formatMoney`) and `theme`                                                                                                  | `name` or `names[]` (1–10), `detail` (`compact` \| `examples` \| `full`), `example` |
-| `ui_doctor`          | Audits an app folder for dependency, stylesheet, `<html dir>`, `DirectionProvider`/`RavandProvider` alignment, subpath imports, Base UI `render` vs `asChild`, Tabler icons, `tailwind-variants`, logical RTL classes, theme tokens and copied shadcn files | `appDir` (absolute path), optional `files[]`                                        |
+| Tool                 | What it does                                                                                                                                                                                                                                                                                   | Key arguments                                                                       |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `ui_list_components` | Lists components by category (raw shadcn vs Bonyad addition) plus `locale`, `persian` and `theme` helpers                                                                                                                                                                                      | `kind` (`shadcn` \| `addition`), `category`, `includeRules`                         |
+| `ui_find_component`  | Finds matching components and helpers for English or Persian descriptions (with normalization, stemming and fuzzy matching)                                                                                                                                                                    | `need` or `needs[]` (1–10), `limit`                                                 |
+| `ui_get_component`   | Returns import path, exports, `tv` variants, `data-slot` parts, props and examples; also resolves `locale`, `persian`, helper names (like `formatMoney`) and `theme`                                                                                                                           | `name` or `names[]` (1–10), `detail` (`compact` \| `examples` \| `full`), `example` |
+| `ui_doctor`          | Audits an app folder for dependency, stylesheet, `<html dir>` and `<html lang>`, `DirectionProvider`/`LocaleProvider`/`RavandProvider` alignment, subpath imports, Base UI `render` vs `asChild`, Tabler icons, `tailwind-variants`, logical RTL classes, theme tokens and copied shadcn files | `appDir` (absolute path), optional `files[]`                                        |
 
 ## `@bonyad/ravand-mcp` tools
 
-| Tool                    | What it does                                                                                                                                 | Key arguments                                                                                                                                            |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ravand_find`           | Ranked search across recipes, exports, form bindings and route `staticData` in English or Persian, with next-tool hints                      | `query`, `limit` (default `8`)                                                                                                                           |
-| `ravand_list_recipes`   | Lists all working demo recipes with file counts                                                                                              | `includeRules`                                                                                                                                           |
-| `ravand_get_recipe`     | Returns the real demo files and notes for a recipe (`setup`, `offset-list`, `bulk-and-row-actions`, `cursor-list`, `form`, `tabs`, `denied`) | `slug`, optional `files[]` path substring filter                                                                                                         |
-| `ravand_get_page_ideas` | Returns layout ideas from real admin panels (dashboard, report, list, detail, work queue, board, settings, phone): options, not templates    | `page` (omit it for the starting questions and the kinds of page)                                                                                        |
-| `ravand_get_api`        | Returns TSDoc signatures and examples for exports, a compact module index (`table`, `form`, …), `fields` / `field.<Name>`, or `staticData`   | `name` or `names[]` (1–10), `includeTypes`                                                                                                               |
-| `ravand_scaffold`       | Generates feature module files and follow-up integration notes without writing to disk                                                       | `feature`, `kinds[]` (`list`, `form`, `dialog`, `tabs`), `title`, `itemTitle`, `layout`, `client`, `locale` (`fa` \| `en`), `routing` (`file` \| `code`) |
-| `ravand_check`          | Runs the Ravand structure rules on an app or selected paths under `src/`                                                                     | `appDir` (absolute path), optional `files[]`                                                                                                             |
+| Tool                    | What it does                                                                                                                                 | Key arguments                                                                                                                                                                                       |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ravand_find`           | Ranked search across recipes, exports, form bindings and route `staticData` in English or Persian, with next-tool hints                      | `query`, `limit` (default `8`)                                                                                                                                                                      |
+| `ravand_list_recipes`   | Lists all working demo recipes with file counts                                                                                              | `includeRules`                                                                                                                                                                                      |
+| `ravand_get_recipe`     | Returns the real demo files and notes for a recipe (`setup`, `offset-list`, `bulk-and-row-actions`, `cursor-list`, `form`, `tabs`, `denied`) | `slug`, optional `files[]` path substring filter                                                                                                                                                    |
+| `ravand_get_page_ideas` | Returns layout ideas from real admin panels (dashboard, report, list, detail, work queue, board, settings, phone): options, not templates    | `page` (omit it for the starting questions and the kinds of page)                                                                                                                                   |
+| `ravand_get_api`        | Returns TSDoc signatures and examples for exports, a compact module index (`table`, `form`, …), `fields` / `field.<Name>`, or `staticData`   | `name` or `names[]` (1–10), `includeTypes`                                                                                                                                                          |
+| `ravand_scaffold`       | Generates feature module files and follow-up integration notes without writing to disk                                                       | `feature`, `kinds[]` (`list`, `form`, `dialog`, `tabs`), `title`, `itemTitle`, `layout`, `client`, `locale` (any BCP 47 tag, e.g. `fa-IR`, `en-US`, `de-DE`, `ar-EG`), `routing` (`file` \| `code`) |
+| `ravand_check`          | Runs the Ravand structure rules on an app or selected paths under `src/`                                                                     | `appDir` (absolute path), optional `files[]`                                                                                                                                                        |
 
 Every tool in both servers is read-only (`readOnlyHint: true`), and both servers ship built-in `instructions` so agents know when to call each tool.
 
@@ -72,8 +85,8 @@ pnpm add -D @bonyad/ravand-mcp
 # Scaffold a Persian feature with file-based routes
 pnpm ravand add list form tabs Customers --title "مشتری‌ها" --item-title "مشتری"
 
-# Preview English output with code-based routes without writing files
-pnpm ravand add list Customers --locale en --routing code --dry-run
+# Preview output for another locale with code-based routes without writing files
+pnpm ravand add list Customers --locale de-DE --routing code --dry-run
 
 # Run structure checks (exits 1 if any rule fails)
 pnpm ravand check
@@ -84,17 +97,17 @@ pnpm ravand check --json
 
 `ravand add <list|form|dialog|tabs>... <Feature>` writes under `src/` by default, refuses to overwrite existing files unless `--force` is passed, and prints the remaining integration steps (registering permissions, replacing placeholder types and adapting `api.ts`):
 
-| Flag                     | Default                | Purpose                                                                           |
-| ------------------------ | ---------------------- | --------------------------------------------------------------------------------- |
-| `--title <text>`         | Feature name           | List, menu and section title                                                      |
-| `--item-title <text>`    | Singular feature name  | Singular entity title for create/edit/detail views                                |
-| `--layout <id>`          | `(app)`                | Protected layout route folder or parent route ID                                  |
-| `--client <import>`      | `@/modules/API/client` | HTTP client module exporting `request` and `toSearchParams`                       |
-| `--locale <fa\|en>`      | `fa`                   | Language for generated labels and messages                                        |
-| `--routing <file\|code>` | `file`                 | File routes under `src/routes/`, or a `routes.snippet.tsx` for code-based routing |
-| `--dir <path>`           | `src`                  | Target source directory                                                           |
-| `--dry-run`              | `false`                | Print generated files without writing                                             |
-| `--force`                | `false`                | Overwrite existing files                                                          |
+| Flag                     | Default                                                              | Purpose                                                                                                                                                            |
+| ------------------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--title <text>`         | Feature name                                                         | List, menu and section title                                                                                                                                       |
+| `--item-title <text>`    | Singular feature name                                                | Singular entity title for create/edit/detail views                                                                                                                 |
+| `--layout <id>`          | `(app)`                                                              | Protected layout route folder or parent route ID                                                                                                                   |
+| `--client <import>`      | `@/modules/API/client`                                               | HTTP client module exporting `request` and `toSearchParams`                                                                                                        |
+| `--locale <bcp47>`       | `en-US` (or `fa-IR` if `--title`/`--item-title` has Persian letters) | BCP 47 locale (`fa-IR`, `en-US`, `de-DE`, `ar-EG`; `fa`/`en` short forms work). `fa*` writes Persian labels; every other locale writes English labels to translate |
+| `--routing <file\|code>` | `file`                                                               | File routes under `src/routes/`, or a `routes.snippet.tsx` for code-based routing                                                                                  |
+| `--dir <path>`           | `src`                                                                | Target source directory                                                                                                                                            |
+| `--dry-run`              | `false`                                                              | Print generated files without writing                                                                                                                              |
+| `--force`                | `false`                                                              | Overwrite existing files                                                                                                                                           |
 
 When using `--routing code` with `tabs`, set `trailingSlash: 'preserve'` in `createRouter` so index-tab links type-check cleanly.
 

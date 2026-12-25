@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react'
-import type { Locale } from '../content/copy'
+import { useI18n } from '../i18n/context'
 import { logoPath } from './BonyadLogo'
 
 const layers = [
@@ -38,17 +38,11 @@ const layerY = (index: number) => 442 - index * 54
 
 // Each square projects onto the same isometric plane. The vertical offsets
 // separate the layers without changing the perspective of their contents.
-export function Foundation({ locale }: { locale: Locale }) {
+export function Foundation() {
+  const { copy } = useI18n()
   const [paused, setPaused] = useState(false)
   const [active, setActive] = useState<number>()
-  const label =
-    locale === 'fa'
-      ? paused
-        ? 'ادامه حرکت'
-        : 'توقف حرکت'
-      : paused
-        ? 'Play animation'
-        : 'Pause animation'
+  const label = paused ? copy.common.playAnimation : copy.common.pauseAnimation
   return (
     <div
       className="assembly"
