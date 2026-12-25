@@ -17,6 +17,7 @@ apps/
 tooling/
   knowledge/                    builds knowledge.json, llms.txt and docs/*.md from the packages' source
   evals/                        frozen agent tasks and their grader
+  smoke/                        installs the packed packages in empty Vite and Next.js apps
 docs/                           guidelines (this folder), specs/, research/
 ```
 
@@ -64,9 +65,10 @@ themselves (the demo) resolve it by importer; see `apps/demo/vite.config.ts`. St
 ## Releases
 
 Conventional Commits drive semantic-release. Pushes to `development` release `x.y.z-alpha.n`; pushes
-to `main` release `x.y.z`. The release job bumps every package in `packages/*` that isn't private;
-the publish job (on the tag) builds and publishes them all to npm, then creates the release. See
-`release.config.shared.cjs` and `.gitlab-ci.yml`.
+to `main` release `x.y.z`. The release job bumps every package in `packages/*` that isn't private,
+publishes them all to npm and creates the GitHub release. It starts only after the checks, the
+browser tests and the fresh-install tests pass. See `release.config.shared.cjs` and
+`.github/workflows/release.yml`; what counts as a breaking change is in `versioning.md`.
 
 The first release: semantic-release starts at `1.0.0` when the history has no tag, so tag the first
 commit `0.0.0`. The first `feat:` on `main` then releases `0.1.0` of `@bonyad/ui`,

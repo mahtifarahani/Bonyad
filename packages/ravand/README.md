@@ -139,7 +139,7 @@ Import only the layer you need — dependencies point one way (`form → dialog 
 
 ## Install
 
-`@bonyad/ravand` requires `@bonyad/ui` and the TanStack peer dependencies:
+`@bonyad/ravand` requires **React 19.2+**, `@bonyad/ui` and the TanStack peer dependencies. It is for client-rendered apps on TanStack Router (Vite). Supported browsers and what a version number promises: [Versioning](https://github.com/mahtifarahani/Bonyad/blob/main/docs/versioning.md).
 
 ```bash
 pnpm add @bonyad/ui @bonyad/ravand @tabler/icons-react \

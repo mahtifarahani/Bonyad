@@ -72,12 +72,12 @@ Even top coding models make predictable mistakes when building UI with `@bonyad/
 
 When paired with `@bonyad/ravand-mcp` in [Sketch](https://github.com/mahtifarahani/Bonyad/tree/main/apps/sketch), `@bonyad/ui-mcp` lets even **free / Flash-tier models** (`deepseek-v4.1-flash:free`, `deepseek-v4-flash:free`, `deepseek-v4.1-flash-1017-fast`) build accessible RTL Persian admin UI without hallucinating components or breaking layout:
 
-| Metric (6 recorded Sketch panel builds on Flash / free models) | Measured result                                                                                                    |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Working RTL Persian admin panels with green live preview       | **6 / 6 (100%)** (8–12 files, 245–523 lines per feature)                                                           |
-| Typical build time from a Persian prompt                       | **1.6 – 4.4 min** (fastest first green preview in **35 seconds**; follow-up edits in **29–82 seconds**)            |
-| Lint & UI errors caught and self-healed automatically          | **20 / 20 (100%)** — invalid Tabler icon names, disallowed imports, and UI copy issues fixed autonomously          |
-| Grounded catalog searchable in English & Persian               | **62 components** (55 shadcn/ui + 7 Bonyad additions), theme tokens, and `locale` / `persian` formatting utilities |
+| Metric (6 recorded Sketch panel builds on Flash / free models) | Measured result                                                                                                     |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Working RTL Persian admin panels with green live preview       | **6 / 6 (100%)** (8–12 files, 245–523 lines per feature)                                                            |
+| Typical build time from a Persian prompt                       | **1.6 – 4.4 min** (fastest first green preview in **35 seconds**; follow-up edits in **29–82 seconds**)             |
+| Lint & UI errors caught and self-healed automatically          | **20 / 20 (100%)** — invalid Tabler icon names, disallowed imports, and UI copy issues fixed autonomously           |
+| Grounded catalog searchable in English & Persian               | **64 components** (54 shadcn/ui + 10 Bonyad additions), theme tokens, and `locale` / `persian` formatting utilities |
 
 ---
 
@@ -128,7 +128,7 @@ All tools are read-only (`readOnlyHint: true`) and return both human-readable te
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ui_find_component`  | Search for components and helpers (`persian`, `theme`) in **English or Persian** (`need` or batched `needs[]`, 1–10). Says when there is no such component and names its building blocks; a typo match is marked weak |
 | `ui_get_component`   | Returns exact import path, `tv` variants, `data-slot` parts, props, and shadcn/Bonyad examples. Supports batching (`names[]`, 1–10), `detail` (`compact`, `examples`, `full`), `persian`, and `theme`                 |
-| `ui_list_components` | Lists all 55 shadcn components, Bonyad additions, and helper pages grouped by category; filterable by `kind` and `category`, with optional `includeRules`                                                             |
+| `ui_list_components` | Lists all 54 shadcn components, Bonyad additions, and helper pages grouped by category; filterable by `kind` and `category`, with optional `includeRules`                                                             |
 | `ui_doctor`          | Audits an app directory for setup and convention issues (dependency, stylesheet, `dir`, providers, subpath imports, Tabler icons, logical RTL classes, theme colors). Input: `appDir`, optional `srcDir`, `files`     |
 
 ### Typical agent workflow

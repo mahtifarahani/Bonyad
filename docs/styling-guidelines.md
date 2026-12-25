@@ -2,7 +2,8 @@
 
 ## Theme
 
-- `src/styles/globals.css` is shadcn's generated neutral theme. Don't edit it.
+- `src/styles/globals.css` is shadcn's generated neutral theme, and `src/styles/shadcn.css` a copy of
+  its `shadcn/tailwind.css`. Don't edit them.
 - `src/styles/theme.css` is the only brand file (HeroUI-inspired palette):
   - `--primary`: electric blue;
   - `--secondary`: soft neutral surface. Only `Button` and `Badge` use it, as
