@@ -27,6 +27,7 @@ for (const { story, direction, field, year, month, day, shown, iso } of [
 ] as const)
   test(`DatePicker: a birth date through the dropdowns (${direction})`, async ({
     page,
+    browserName,
   }) => {
     await openStory(page, `bonyad-date-picker--${story}`, 'light', direction)
     const trigger = page.getByRole('button', { name: field })
@@ -38,14 +39,19 @@ for (const { story, direction, field, year, month, day, shown, iso } of [
     const years = page.locator('select:focus')
     // The select is invisible: its wrapper shows the focus.
     await expect(years.locator('..')).not.toHaveCSS('box-shadow', 'none')
-    // Real key events: Playwright inserts Persian digits as text, which a select ignores.
-    const keyboard = await page.context().newCDPSession(page)
-    for (const key of year)
-      await keyboard.send('Input.dispatchKeyEvent', {
-        type: 'keyDown',
-        key,
-        text: key,
-      })
+    if (browserName === 'chromium') {
+      // Real key events: Playwright inserts Persian digits as text, which a select ignores.
+      const keyboard = await page.context().newCDPSession(page)
+      for (const key of year)
+        await keyboard.send('Input.dispatchKeyEvent', {
+          type: 'keyDown',
+          key,
+          text: key,
+        })
+    } else {
+      // Only Chromium can send them; the other browsers pick the year from the list.
+      await years.selectOption({ label: year })
+    }
     await expect(years.locator('option:checked')).toHaveText(year)
 
     const months = page.getByRole('combobox', { name: month.name })

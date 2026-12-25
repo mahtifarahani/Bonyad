@@ -1,13 +1,16 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const PORT = Number(process.env.STORYBOOK_PORT ?? 6006)
+// Not 6006: `pnpm storybook` may be running there, with other content than the build under test.
+const PORT = Number(process.env.STORYBOOK_PORT ?? 6106)
+const viewport = { width: 1024, height: 768 }
 const BASE_URL = `http://127.0.0.1:${PORT}`
 
 /**
- * Both projects run against the static Storybook build (`pnpm build` first).
- *   a11y    axe on every story, light and dark; runs anywhere.
- *   visual  screenshots compared with Linux baselines; run in the Playwright
- *           image (CI), update with `pnpm test:visual:update` in that image.
+ * Every project runs against the static Storybook build (`pnpm build` first).
+ *   a11y          axe on every story, light and dark; runs anywhere.
+ *   visual        screenshots compared with Linux baselines; run in the Playwright
+ *                 image (CI), update with `pnpm test:visual:update` in that image.
+ *   interactions  keyboard behaviour, in Chromium, Firefox and WebKit (Safari's engine).
  */
 export default defineConfig({
   testDir: './tests',
@@ -34,17 +37,27 @@ export default defineConfig({
     baseURL: BASE_URL,
     locale: 'fa-IR',
     ...devices['Desktop Chrome'],
-    viewport: { width: 1024, height: 768 },
+    viewport,
   },
   projects: [
     { name: 'a11y', testMatch: /a11y\.spec\.ts/ },
     { name: 'visual', testMatch: /visual\.spec\.ts/ },
     { name: 'interactions', testMatch: /interactions\.spec\.ts$/ },
+    {
+      name: 'interactions-firefox',
+      testMatch: /interactions\.spec\.ts$/,
+      use: { ...devices['Desktop Firefox'], viewport },
+    },
+    {
+      name: 'interactions-webkit',
+      testMatch: /interactions\.spec\.ts$/,
+      use: { ...devices['Desktop Safari'], viewport, deviceScaleFactor: 1 },
+    },
   ],
   webServer: {
     command: `npx http-server storybook-static -p ${PORT} -a 127.0.0.1 --silent`,
     url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 })

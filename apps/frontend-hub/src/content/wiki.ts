@@ -8,6 +8,7 @@ import ravandGuidelines from '../../../../docs/ravand-guidelines.md?raw'
 import storybookGuidelines from '../../../../docs/storybook-guidelines.md?raw'
 import stylingGuidelines from '../../../../docs/styling-guidelines.md?raw'
 import testing from '../../../../docs/testing.md?raw'
+import versioning from '../../../../docs/versioning.md?raw'
 import evalsReadme from '../../../../tooling/evals/README.md?raw'
 import ravandMcpReadme from '../../../../packages/ravand-mcp/README.md?raw'
 import ravandReadme from '../../../../packages/ravand/README.md?raw'
@@ -68,6 +69,15 @@ export const wikiArticles: WikiArticle[] = [
     group: 'Guidelines',
     path: 'docs/architecture.md',
     content: architecture,
+  },
+  {
+    slug: 'versioning',
+    title: 'Versioning and support',
+    description:
+      'What a version number promises, supported browsers and frameworks, channels.',
+    group: 'Guidelines',
+    path: 'docs/versioning.md',
+    content: versioning,
   },
   {
     slug: 'component-guidelines',

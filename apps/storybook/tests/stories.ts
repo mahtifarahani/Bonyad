@@ -21,6 +21,10 @@ export const themes = ['light', 'dark'] as const
 
 export const directions = ['rtl', 'ltr'] as const
 
+/** shadcn's examples load photos and avatars from the web; the tests must not depend on it. */
+const PLACEHOLDER =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="100%" height="100%" fill="#8a94a6"/></svg>'
+
 export async function openStory(
   page: Page,
   id: string,
@@ -28,6 +32,13 @@ export async function openStory(
   direction: (typeof directions)[number] = 'rtl',
   locale: string = direction === 'ltr' ? 'en-US' : 'fa-IR',
 ) {
+  await page.route(
+    (url) => url.protocol === 'https:',
+    (route) =>
+      route.request().resourceType() === 'image'
+        ? route.fulfill({ contentType: 'image/svg+xml', body: PLACEHOLDER })
+        : route.abort(),
+  )
   await page.goto(
     `/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};direction:${direction};locale:${locale};a11y.manual:!true`,
   )

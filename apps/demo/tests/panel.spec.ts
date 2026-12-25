@@ -19,6 +19,12 @@ async function expectNoAxeViolations(page: Page) {
   ).toEqual([])
 }
 
+/** TanStack Hotkeys' `Mod` in this browser: Playwright's Safari says it is a Mac on every system. */
+const mod = (page: Page) =>
+  page.evaluate(() =>
+    /mac/i.test(navigator.platform + navigator.userAgent) ? 'Meta' : 'Control',
+  )
+
 test.describe('orders list (offset)', () => {
   test('loads a page, sorts, searches, filters and pages through the URL', async ({
     page,
@@ -250,6 +256,8 @@ test.describe('mobile card mode and filter drawer', () => {
     await page.getByRole('combobox', { name: 'مرتب‌سازی' }).click()
     await page.getByRole('option', { name: 'مبلغ، صعودی' }).click()
     await expect.poll(() => search(page)).toEqual({ sort: 'total' })
+    // The rows of the search above stay until the new ones arrive.
+    await expect(cards).toHaveCount(10)
 
     // Select-all selects every card on the page and shows the floating selection bar.
     await page
@@ -452,7 +460,7 @@ test.describe('keyboard shortcuts', () => {
     await page.keyboard.press('Escape')
     await expect(help).toBeHidden()
 
-    await page.keyboard.press('ControlOrMeta+k')
+    await page.keyboard.press(`${await mod(page)}+k`)
     const palette = page.getByRole('dialog')
     await expect(palette).toBeVisible()
     await palette
@@ -472,7 +480,7 @@ test.describe('keyboard shortcuts', () => {
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
     await dialog.getByRole('textbox').first().focus()
-    await page.keyboard.press('ControlOrMeta+s')
+    await page.keyboard.press(`${await mod(page)}+s`)
     await expect(
       dialog.locator('[data-slot="field-error"]').first(),
     ).toBeVisible()

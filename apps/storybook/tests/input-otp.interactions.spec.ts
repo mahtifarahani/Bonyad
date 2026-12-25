@@ -19,9 +19,7 @@ async function rect(locator: Locator) {
 for (const direction of ['rtl', 'ltr'] as const) {
   test(`InputOTP (${direction}): Persian & Arabic typing, paste, replace while full, LTR order, borders, alignment & keyboard`, async ({
     page,
-    context,
   }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await openStory(
       page,
       'bonyad-inputotp--controlled-digits',
@@ -120,6 +118,8 @@ for (const direction of ['rtl', 'ltr'] as const) {
     // 5. ArrowLeft / ArrowRight / Backspace match visual LTR order.
     await input.focus()
     await expect(slots.nth(5)).toHaveAttribute('data-active', 'true')
+    // input-otp settles the selection for 50 ms after focus; no person presses a key sooner.
+    await page.waitForTimeout(100)
     await page.keyboard.press('ArrowLeft')
     await expect(slots.nth(4)).toHaveAttribute('data-active', 'true')
     await page.keyboard.press('ArrowRight')
@@ -138,7 +138,18 @@ for (const direction of ['rtl', 'ltr'] as const) {
     // Fill to 6, then select all and paste Persian digits via real clipboard.
     await page.keyboard.type('۸۷۶۵۴')
     await expect(page.getByTestId('otp-value')).toHaveText('987654')
-    await page.evaluate(() => navigator.clipboard.writeText('۶۵۴۳۲۱'))
+    // Copied by hand from a field: only Chromium lets a test write to the clipboard.
+    await page.evaluate(() => {
+      const source = document.createElement('textarea')
+      source.value = '۶۵۴۳۲۱'
+      document.body.append(source)
+      source.select()
+    })
+    await page.keyboard.press(`${modKey}+c`)
+    await page.evaluate(() =>
+      document.querySelector('body > textarea')?.remove(),
+    )
+    await input.focus()
     await page.keyboard.press(`${modKey}+a`)
     await page.keyboard.press(`${modKey}+v`)
     await expect(page.getByTestId('otp-value')).toHaveText('654321')

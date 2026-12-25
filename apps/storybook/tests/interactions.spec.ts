@@ -128,13 +128,16 @@ test('Typography: the type scale follows lang, also in an English island', async
       box.innerHTML =
         '<p class="text-xs">x</p><p class="text-sm">x</p><p class="text-sm leading-snug">x</p><p class="text-lg tracking-tight">x</p>'
       document.body.append(box)
+      // WebKit computes 20.000002px.
+      const px = (value: string) =>
+        `${Math.round(Number.parseFloat(value) * 100) / 100}px`
       const [xs, sm, snug, tight] = [...box.children].map((el) =>
         getComputedStyle(el),
       )
       return {
-        xs: `${xs.fontSize}/${xs.lineHeight}`,
-        sm: `${sm.fontSize}/${sm.lineHeight}`,
-        snug: snug.lineHeight,
+        xs: `${xs.fontSize}/${px(xs.lineHeight)}`,
+        sm: `${sm.fontSize}/${px(sm.lineHeight)}`,
+        snug: px(snug.lineHeight),
         tight: Number.parseFloat(tight.letterSpacing) || 0,
       }
     }
