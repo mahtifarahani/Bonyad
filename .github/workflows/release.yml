@@ -140,6 +140,10 @@ jobs:
     needs: verify
     name: fresh install (${{ matrix.app }})
     runs-on: ubuntu-latest
+    # The same image as the browser job: this Playwright can't install a browser on ubuntu-latest.
+    container: mcr.microsoft.com/playwright:v1.55.0-noble
+    env:
+      HOME: /root
     strategy:
       fail-fast: false
       matrix:
@@ -155,13 +159,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
-
-      - name: Install Chromium
-        run: pnpm --filter @bonyad/smoke exec playwright install --with-deps --only-shell chromium
 
       - name: Build packages
         run: pnpm --filter './packages/*' build
