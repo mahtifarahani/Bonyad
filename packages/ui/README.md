@@ -101,6 +101,8 @@ pnpm add @bonyad/ui @tabler/icons-react tailwind-variants
 pnpm add -D tailwindcss @tailwindcss/vite
 ```
 
+Install the library behind a component when you import from it yourself: `@tanstack/charts` (marks and scales for `@bonyad/ui/chart`), `sonner` (`toast`), `date-fns` or `react-day-picker`.
+
 If you use an AI assistant, add `@bonyad/ui-mcp` to its MCP config (`claude mcp add bonyad-ui -- pnpm dlx @bonyad/ui-mcp`).
 
 ## 2-minute setup

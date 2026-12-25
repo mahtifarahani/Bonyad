@@ -386,6 +386,25 @@ export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
   const sources = walk(srcRoot, (name) => /\.[cm]?[jt]sx?$/.test(name))
   const all = sources.map((file) => [file, stripComments(read(file))] as const)
 
+  // Libraries behind a component that its examples import: @bonyad/ui's own copy is out of reach
+  // with pnpm, and with npm only there by luck.
+  for (const name of [
+    '@tanstack/charts',
+    'sonner',
+    'date-fns',
+    'react-day-picker',
+  ]) {
+    if (deps[name]) continue
+    const used = all.find(([, code]) =>
+      new RegExp(`\\bfrom\\s*['"]${name}(?:/[^'"]*)?['"]`).test(code),
+    )
+    if (used)
+      add('warn', 'package', `${name} is imported but is not a dependency.`, {
+        file: rel(used[0]),
+        fix: `\`pnpm add ${name}\``,
+      })
+  }
+
   // stylesheet
   const css = walk(srcRoot, (name) => name.endsWith('.css')).map(
     (file) => [file, stripCssComments(read(file))] as const,

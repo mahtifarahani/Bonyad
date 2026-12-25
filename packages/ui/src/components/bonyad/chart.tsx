@@ -253,6 +253,9 @@ type ChartProps<
  * and dates on the axes follow `LocaleProvider` (Persian digits and Jalali dates
  * in `fa-IR`); a tick `format` of your own wins.
  *
+ * The marks and scales come from `@tanstack/charts`, so install it in the app too:
+ * `pnpm add @tanstack/charts`.
+ *
  * The marks are `barY`, `lineY`, `areaY`… from `@tanstack/charts` (there is no
  * `line` or `bar`). `color: '<field>'` splits the data into series and colours
  * them; `fill` / `stroke` take a CSS colour, never a field name. The examples

@@ -117,6 +117,32 @@ describe('ui_doctor', () => {
     expect(doctor(dir).filter((f) => f.level !== 'ok')).toEqual([])
   })
 
+  it('asks for the library behind a component when the app imports it', () => {
+    const files = (extra: object) =>
+      app({
+        'package.json': JSON.stringify({
+          dependencies: {
+            '@bonyad/ui': '^0.1.0',
+            '@tabler/icons-react': '^3',
+            ...extra,
+          },
+          devDependencies: { '@tailwindcss/vite': '^4' },
+        }),
+        'index.html': '<html lang="en" dir="ltr"><body></body></html>',
+        'src/index.css': `@import '@bonyad/ui/styles.css';\n`,
+        'src/chart.ts': `import { scaleBand } from '@tanstack/charts/scales/band'\nimport { toast } from 'sonner'\nexport const s = [scaleBand, toast]\n`,
+      })
+    const found = (dir: string) =>
+      doctor(dir)
+        .filter((f) => f.message.includes('imported but'))
+        .map((f) => [f.file, f.fix])
+    expect(found(files({}))).toEqual([
+      ['src/chart.ts', '`pnpm add @tanstack/charts`'],
+      ['src/chart.ts', '`pnpm add sonner`'],
+    ])
+    expect(found(files({ '@tanstack/charts': '^1', sonner: '^2' }))).toEqual([])
+  })
+
   it("requires Ravand's stylesheet when Ravand is installed", () => {
     const files = (css: string) => ({
       'package.json': JSON.stringify({
