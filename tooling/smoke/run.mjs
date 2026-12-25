@@ -314,6 +314,13 @@ try {
       } catch (error) {
         failed = true
         console.error(`✗ ${name}\n${error.message}`)
+        // Shown on the run's summary page, which needs no sign-in to read.
+        if (process.env.GITHUB_ACTIONS) {
+          const text = `${name}: ${error.message.slice(-4000)}`
+          console.log(
+            `::error::${text.replaceAll('%', '%25').replaceAll('\r', '').replaceAll('\n', '%0A')}`,
+          )
+        }
       }
     }),
   )
