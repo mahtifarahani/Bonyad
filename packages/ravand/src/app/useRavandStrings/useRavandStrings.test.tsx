@@ -1,5 +1,5 @@
-import { DirectionProvider } from '@bonyad/ui/direction'
 import { formatDate, formatMoney, formatNumber } from '@bonyad/ui/lib/persian'
+import { LocaleProvider } from '@bonyad/ui/locale'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
@@ -17,27 +17,27 @@ function Probe() {
 }
 
 describe('useRavandStrings', () => {
-  it('is Persian with no provider', () => {
+  it('is English with no provider', () => {
     render(<Probe />)
-    expect(screen.getByText('صفحهٔ ۲ از ۷')).toBeTruthy()
+    expect(screen.getByText('Page 2 of 7')).toBeTruthy()
   })
 
-  it("follows RavandProvider's dir", () => {
+  it("follows RavandProvider's locale, whatever its dir", () => {
     render(
-      <RavandProvider dir="ltr" theme={false}>
+      <RavandProvider locale="fa-IR" dir="ltr" theme={false}>
         <Probe />
       </RavandProvider>,
     )
-    expect(screen.getByText('Page 2 of 7')).toBeTruthy()
+    expect(screen.getByText('صفحهٔ ۲ از ۷')).toBeTruthy()
   })
 
-  it("follows ui's DirectionProvider outside a RavandProvider", () => {
+  it("follows ui's LocaleProvider outside a RavandProvider", () => {
     render(
-      <DirectionProvider direction="ltr">
+      <LocaleProvider locale="fa-IR">
         <Probe />
-      </DirectionProvider>,
+      </LocaleProvider>,
     )
-    expect(screen.getByText('Page 2 of 7')).toBeTruthy()
+    expect(screen.getByText('صفحهٔ ۲ از ۷')).toBeTruthy()
   })
 
   it('reads a RavandStringsContext set by the app', () => {

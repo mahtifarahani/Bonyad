@@ -125,7 +125,7 @@ test.each([
 ])('rejects Persian locale formatting: %s', (expression) => {
   expect(lint(`const text = ${expression}`)).toEqual([
     expect.stringContaining(
-      "use formatNumber, formatMoney or formatDate from '@bonyad/ui/lib/persian'",
+      'use formatNumber, formatMoney or formatDate from useRavandStrings() or useLocale()',
     ),
   ])
 })

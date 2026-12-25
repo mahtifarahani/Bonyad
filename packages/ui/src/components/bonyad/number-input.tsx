@@ -23,9 +23,9 @@ type NumberInputOptions = {
   /** What ArrowUp / ArrowDown add (Shift: ×10). Default `1`. */
   step?: number
   /**
-   * The digits and separators shown, whatever the direction: `en-US` (default, also in RTL) shows
-   * `1,250,000`; in a Persian UI pass `fa-IR` for `۱٬۲۵۰٬۰۰۰`. Typing accepts Persian, Arabic and
-   * Latin digits either way.
+   * The digits and separators shown. Default: `LocaleProvider`'s locale (`1,250,000` in `en-US`,
+   * `1.250.000` in `de-DE`, `۱٬۲۵۰٬۰۰۰` in `fa-IR`). Typing accepts Latin, Persian and Arabic digits
+   * in every locale.
    */
   locale?: string
 }
@@ -58,12 +58,11 @@ function useNumberInput(props: NumberInputOptions & InputProps) {
 /**
  * A text input for numbers (raqam's `spinbutton`) that accepts Persian, Arabic and Latin digits
  * and reports a `number` (or `null` when empty). Optional thousands grouping, decimals, `min` /
- * `max` / `step` (arrow keys) and a display `locale`. Other props go to `Input` (id, name,
- * aria-invalid, onBlur, …). The digits shown are Latin, also in RTL, unless `locale="fa-IR"`.
+ * `max` / `step` (arrow keys). The digits shown follow `LocaleProvider`, or a `locale` of the
+ * input's own. Other props go to `Input` (id, name, aria-invalid, onBlur, …).
  *
  * @example
- * // In a Persian UI: ۲٫۵
- * <NumberInput id="weight" locale="fa-IR" decimal value={weight} onValueChange={setWeight} />
+ * <NumberInput id="weight" decimal value={weight} onValueChange={setWeight} />
  */
 function NumberInput(props: NumberInputProps) {
   return <Input data-slot="number-input" {...useNumberInput(props)} />

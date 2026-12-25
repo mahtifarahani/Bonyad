@@ -323,7 +323,28 @@ describe('@bonyad/ravand-mcp', () => {
     expect(panel.isError).toBe(false)
     expect(panel.text).toContain('--- vite.config.ts\n')
     expect(panel.text).toContain('--- src/styles/index.css\n```css\n')
+    expect(panel.text).toContain(
+      '<RavandProvider locale="en-US" errors={errors}>',
+    )
     expect(panel.text).toContain('pnpm exec msw init public --save')
+
+    const arPanel = await call('ravand_scaffold', {
+      kinds: ['panel'],
+      locale: 'ar-EG',
+    })
+    expect(arPanel.isError).toBe(false)
+    expect(arPanel.text).toContain('<html lang="ar-EG" dir="rtl">')
+    expect(arPanel.text).toContain(
+      '<RavandProvider locale="ar-EG" errors={errors}>',
+    )
+    expect(arPanel.text).toContain('uiStrings')
+
+    const badLocale = await call('ravand_scaffold', {
+      kinds: ['panel'],
+      locale: '123',
+    })
+    expect(badLocale.isError).toBe(true)
+    expect(badLocale.text).toContain('Invalid locale')
     const inferredEn = await call('ravand_scaffold', {
       feature: 'Vehicles',
       kinds: ['list'],

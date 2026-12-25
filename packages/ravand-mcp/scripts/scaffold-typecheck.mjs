@@ -101,8 +101,8 @@ try {
   console.log(formatCheck(result))
   if (result.problems.length) process.exitCode = 1
 
-  // Also prove a fresh `panel` starter + a full feature compiles and passes `ravand check` in fa and en.
-  for (const locale of ['fa', 'en']) {
+  // Also prove a fresh `panel` starter + a full feature compiles and passes `ravand check` across locales.
+  for (const locale of ['fa', 'en', 'de-DE', 'ar-EG']) {
     const panelDir = mkdtempSync(join(tmpdir(), `ravand-panel-${locale}-`))
     try {
       symlinkSync(join(demo, 'node_modules'), join(panelDir, 'node_modules'))

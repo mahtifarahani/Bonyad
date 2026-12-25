@@ -3,9 +3,11 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
 import { afterAll, describe, expect, it } from 'vitest'
+import * as z from 'zod'
 
 import { check } from './check.js'
 import { featureNames, singular } from './names.js'
+import { ZOD_LOCALES } from './scaffold-panel.js'
 import { scaffold, type ScaffoldOptions } from './scaffold.js'
 
 const dirs: string[] = []
@@ -104,23 +106,23 @@ describe('scaffold', () => {
     expect(result.notes[0]).toContain("'customers.read' and 'customers.write'")
   })
 
-  it('uses English labels and messages while preserving default Persian', () => {
+  it('writes English labels and messages by default', () => {
     const options = {
       feature: 'Customers',
       kinds: ['list', 'form', 'dialog', 'tabs'],
     } as const
-    const fa = scaffold({ ...options, kinds: [...options.kinds] })
+    const byDefault = scaffold({ ...options, kinds: [...options.kinds] })
     const en = scaffold({
       ...options,
       kinds: [...options.kinds],
       locale: 'en',
       itemTitle: "Owner's record",
     })
-    expect(fa).toEqual(
+    expect(byDefault).toEqual(
       scaffold({
         ...options,
         kinds: [...options.kinds],
-        locale: 'fa',
+        locale: 'en',
         routing: 'file',
       }),
     )
@@ -292,8 +294,69 @@ describe('scaffold', () => {
     ).toThrow(/apiPrefix/)
   })
 
-  it('scaffolds a minimal standalone panel in fa and en without a feature name', () => {
-    for (const locale of ['fa', 'en'] as const) {
+  it('scaffolds a minimal standalone panel for fa, en and any BCP 47 locale', () => {
+    for (const [locale, expected] of [
+      [
+        'fa',
+        {
+          provider: 'fa-IR',
+          lang: 'fa',
+          dir: 'rtl',
+          zod: 'fa',
+          note: false,
+        },
+      ],
+      [
+        'en',
+        {
+          provider: 'en-US',
+          lang: 'en',
+          dir: 'ltr',
+          zod: 'en',
+          note: false,
+        },
+      ],
+      [
+        'de-DE',
+        {
+          provider: 'de-DE',
+          lang: 'de-DE',
+          dir: 'ltr',
+          zod: 'de',
+          note: true,
+        },
+      ],
+      [
+        'ar-EG',
+        {
+          provider: 'ar-EG',
+          lang: 'ar-EG',
+          dir: 'rtl',
+          zod: 'ar',
+          note: true,
+        },
+      ],
+      [
+        'pt-BR',
+        {
+          provider: 'pt-BR',
+          lang: 'pt-BR',
+          dir: 'ltr',
+          zod: 'ptBR',
+          note: true,
+        },
+      ],
+      [
+        'sr-RS',
+        {
+          provider: 'sr-RS',
+          lang: 'sr-RS',
+          dir: 'ltr',
+          zod: 'en',
+          note: true,
+        },
+      ],
+    ] as const) {
       const { result, problems } = scaffoldAndCheck({
         kinds: ['panel'],
         locale,
@@ -320,17 +383,59 @@ describe('scaffold', () => {
         ]),
       )
       expect(fileCode(result, 'vite.config.ts')).not.toContain('ravand-source')
-      expect(fileCode(result, 'main.tsx')).toContain(`z.locales.${locale}()`)
-      expect(fileCode(result, '__root.tsx')).toContain(
-        `dir="${locale === 'en' ? 'ltr' : 'rtl'}"`,
+      expect(fileCode(result, 'main.tsx')).toContain(
+        `z.locales.${expected.zod}()`,
       )
-      expect(result.notes.join('\n')).toContain(
-        'pnpm exec msw init public --save',
+      const root = fileCode(result, '__root.tsx')
+      expect(root).toContain(
+        `<RavandProvider locale="${expected.provider}" errors={errors}>`,
       )
+      expect(root).not.toContain(' dir=')
+      expect(fileCode(result, 'index.html')).toContain(
+        `<html lang="${expected.lang}" dir="${expected.dir}">`,
+      )
+      const notes = result.notes.join('\n')
+      expect(notes).toContain('pnpm exec msw init public --save')
+      expect(notes.includes('uiStrings')).toBe(expected.note)
+      expect(notes.includes('`strings`')).toBe(expected.note)
     }
     expect(() =>
       scaffold({ feature: 'Orders', kinds: ['panel', 'list'] }),
     ).toThrow(/on its own/)
+    expect(() => scaffold({ kinds: ['panel'], locale: '123' })).toThrow(
+      /Invalid locale/,
+    )
+    expect(() => scaffold({ kinds: ['panel'], locale: 'en_US' })).toThrow(
+      /Invalid locale/,
+    )
+  })
+
+  it('accepts any BCP 47 locale on features: fa* writes Persian, others English', () => {
+    const faIr = scaffold({
+      feature: 'Customers',
+      kinds: ['list', 'tabs'],
+      locale: 'fa-IR',
+    })
+    expect(fileCode(faIr, '/schemas.ts')).toContain("label: 'جستجو'")
+    expect(fileCode(faIr, '/CustomerSummary.tsx')).toContain(
+      "from '@bonyad/ui/locale'",
+    )
+
+    const de = scaffold({
+      feature: 'Customers',
+      kinds: ['list', 'form'],
+      locale: 'de-DE',
+    })
+    expect(fileCode(de, '/schemas.ts')).toContain("label: 'Search'")
+    expect(de.notes.join('\n')).toContain('translate')
+
+    expect(() =>
+      scaffold({ feature: 'Customers', kinds: ['list'], locale: '123' }),
+    ).toThrow(/Invalid locale/)
+  })
+
+  it('matches zod exported locales', () => {
+    expect([...ZOD_LOCALES].sort()).toEqual(Object.keys(z.locales).sort())
   })
 
   it('rejects unknown kinds', () => {

@@ -9,12 +9,12 @@ import { useAppTable } from '../table'
 export function renderTable<TRow extends RowData>({
   columns,
   data,
-  dir,
+  locale = 'fa-IR',
 }: {
   // oxlint-disable-next-line typescript/no-explicit-any -- any column helper output
   columns: any[]
   data: TRow[]
-  dir?: 'rtl' | 'ltr'
+  locale?: string
 }) {
   function Table() {
     const table = useAppTable({ columns, data })
@@ -26,7 +26,7 @@ export function renderTable<TRow extends RowData>({
     )
   }
   return render(
-    <RavandProvider dir={dir} theme={false}>
+    <RavandProvider locale={locale} theme={false}>
       <Table />
     </RavandProvider>,
   )

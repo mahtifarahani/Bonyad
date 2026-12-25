@@ -2,17 +2,15 @@ import * as React from 'react'
 import { IconCalendar } from '@tabler/icons-react'
 import { cn } from 'tailwind-variants'
 
-import {
-  PickerCalendar,
-  useFormatPickerDate,
-} from '@/components/bonyad/shared/picker-calendar'
+import { useLocale } from '@/components/bonyad/locale'
+import { PickerCalendar } from '@/components/bonyad/shared/picker-calendar'
 import { Button } from '@/components/ui/button'
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { parseISODate, toISODate } from '@/lib/persian'
+import { parseISODate, toISODate } from '@/lib/locale'
 import { useUiStrings } from '@/lib/ui-strings'
 
 type DatePickerProps = Omit<
@@ -25,7 +23,7 @@ type DatePickerProps = Omit<
   defaultValue?: string | null
   /** Called with the new ISO date, or `null` when the selection is cleared. */
   onValueChange?: (value: string | null) => void
-  /** Text shown when no date is selected (default «انتخاب تاریخ», in LTR `Pick a date`). */
+  /** Text shown when no date is selected (default `Pick a date`, in the language of `LocaleProvider`). */
   placeholder?: string
   /**
    * Extra props for the calendar. `disabled` takes one react-day-picker matcher or an array of
@@ -40,11 +38,12 @@ type DatePickerProps = Omit<
 }
 
 /**
- * A date picker: shadcn's date-picker recipe (Popover + Button + Calendar). It
- * follows `DirectionProvider`: the Jalali calendar with Persian digits in RTL,
- * the Gregorian one in English (`Dec 1, 2026`) in LTR. The value is an ISO date
- * string (`yyyy-MM-dd`) either way, ready for APIs and zod. Other props go to
- * the trigger `Button` (id, name, aria-invalid, onBlur, …).
+ * A date picker: shadcn's date-picker recipe (Popover + Button + Calendar). The
+ * calendar, month names, digits and first weekday follow `LocaleProvider`:
+ * Jalali in `fa-IR` (`۱۰ آذر ۱۴۰۵`), Gregorian in `en-US` (`Dec 1, 2026`) or
+ * `de-DE` (`1. Dez. 2026`). The value is an ISO date string (`yyyy-MM-dd`) in
+ * every language, ready for APIs and zod. Other props go to the trigger
+ * `Button` (id, name, aria-invalid, onBlur, …).
  *
  * @example
  * <Field>
@@ -87,7 +86,7 @@ function DatePicker({
 }: DatePickerProps) {
   const strings = useUiStrings()
   const placeholder = placeholderProp ?? strings['Pick a date']
-  const formatDate = useFormatPickerDate()
+  const { formatDate } = useLocale()
   const [open, setOpen] = React.useState(false)
   const contentRef = React.useRef<HTMLDivElement>(null)
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue)

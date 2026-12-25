@@ -4,13 +4,14 @@ import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { DirectionProvider } from '@/components/ui/direction'
+import { renderPersian } from '@/test/persian'
 
 import { NumberStepper } from './number-stepper'
 
 describe('NumberStepper', () => {
   it('increments and decrements with translated buttons and stops at min and max', async () => {
     const onValueChange = vi.fn<(value: number | null) => void>()
-    render(
+    renderPersian(
       <NumberStepper
         aria-label="تعداد"
         defaultValue={1}
@@ -76,7 +77,7 @@ describe('NumberStepper', () => {
       )
     }
 
-    render(<Controlled />)
+    renderPersian(<Controlled />)
     const input = screen.getByRole('spinbutton', { name: 'تعداد' })
     expect(input.id).toBe('qty')
     expect(input.getAttribute('aria-invalid')).toBe('true')
@@ -90,7 +91,9 @@ describe('NumberStepper', () => {
   })
 
   it('disables both buttons and the input when disabled', () => {
-    render(<NumberStepper aria-label="تعداد" defaultValue={2} disabled />)
+    renderPersian(
+      <NumberStepper aria-label="تعداد" defaultValue={2} disabled />,
+    )
     expect(screen.getByRole('spinbutton')).toHaveProperty('disabled', true)
     expect(screen.getByRole('button', { name: 'کاهش' })).toHaveProperty(
       'disabled',

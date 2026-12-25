@@ -15,7 +15,7 @@ export interface SliderProps extends FieldOptions {
   max?: number
   step?: number
   disabled?: boolean
-  /** How the current value is shown next to the label. @default Persian digits, Latin in LTR */
+  /** How the current value is shown next to the label. @default the number in the panel's digits */
   format?: (value: number) => string
 }
 

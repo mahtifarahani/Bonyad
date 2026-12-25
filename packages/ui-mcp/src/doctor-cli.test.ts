@@ -37,7 +37,7 @@ const clean = {
   'package.json': pkg,
   'index.html': '<html lang="fa" dir="rtl"><body></body></html>',
   'src/index.css': `@import '@bonyad/ui/styles.css';\n`,
-  'src/main.tsx': `import { DirectionProvider } from '@bonyad/ui/direction'\nexport const A = () => <DirectionProvider direction="rtl">x</DirectionProvider>\n`,
+  'src/main.tsx': `import { DirectionProvider } from '@bonyad/ui/direction'\nimport { LocaleProvider } from '@bonyad/ui/locale'\nexport const A = () => <DirectionProvider direction="rtl"><LocaleProvider locale="fa-IR">x</LocaleProvider></DirectionProvider>\n`,
 }
 
 function run(args: string[], cwd = process.cwd()) {
@@ -126,7 +126,7 @@ describe('bonyad-ui', () => {
     const dir = app({
       'package.json': pkg,
       'app/app.css': `@import '@bonyad/ui/styles.css';\n`,
-      'app/root.tsx': `export default () => <html lang="fa" dir="rtl"><body><DirectionProvider direction="rtl">x</DirectionProvider></body></html>\n`,
+      'app/root.tsx': `export default () => <html lang="fa" dir="rtl"><body><DirectionProvider direction="rtl"><LocaleProvider locale="fa-IR">x</LocaleProvider></DirectionProvider></body></html>\n`,
       'app/Bad.tsx': `import { Plus } from 'lucide-react'\n`,
       'client/package.json': pkg,
     })

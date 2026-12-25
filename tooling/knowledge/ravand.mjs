@@ -15,7 +15,7 @@ import {
 } from './source.mjs'
 
 const MODULE_SUMMARIES = {
-  app: 'One-time panel setup: RavandProvider (RTL, tooltips, modals, toasts, error adapter) and createQueryClient.',
+  app: 'One-time panel setup: RavandProvider (locale, direction, currency, strings, theme, tooltips, modals, toasts, hotkeys, error adapter), createRavandStrings and createQueryClient.',
   router:
     'Typed route staticData (title, icon, menu, permission), guard(), useCan, useMenu, useBreadcrumbs and the default pages.',
   table:
@@ -519,7 +519,7 @@ const DEMO_I18N_FILES = new Set([
 ])
 
 export const SINGLE_LANGUAGE_NOTE =
-  "One-language panel (fa-only or en-only): drop the demo's i18n/messages (`routeTitle`, `use*Messages`, `*_BY_LOCALE`, `getLocale`) and use plain strings instead (e.g. `staticData: { title: 'Orders' }` and one `STATUS_LABELS` constant)."
+  "One-language panel: drop the demo's i18n/messages (`routeTitle`, `use*Messages`, `*_BY_LOCALE`, `getLocale`) and use plain strings instead (e.g. `staticData: { title: 'Orders' }` and one `STATUS_LABELS` constant)."
 
 function recipes(root) {
   const demoRoot = join(root, 'apps/demo')

@@ -26,7 +26,7 @@ describe('useCan', () => {
 
     const root = createRootRouteWithContext<RavandRouterContext>()({
       component: () => (
-        <RavandProvider>
+        <RavandProvider locale="fa-IR">
           <Outlet />
         </RavandProvider>
       ),

@@ -7,7 +7,6 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { DirectionProvider } from '@/components/ui/direction'
 import * as sidebar from '@/components/ui/sidebar'
 import {
   Sidebar,
@@ -35,6 +34,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar'
+import { Persian } from '@/test/persian'
 
 // The exports the Sidebar docs (dist/docs/sidebar.md) list.
 const documented = [
@@ -110,7 +110,7 @@ describe('Sidebar exports', () => {
 
   it('renders every part, SidebarSeparator included', () => {
     render(
-      <DirectionProvider direction="rtl">
+      <Persian>
         <SidebarProvider>
           <Sidebar collapsible="icon">
             <SidebarHeader>
@@ -149,7 +149,7 @@ describe('Sidebar exports', () => {
             <SidebarTrigger />
           </SidebarInset>
         </SidebarProvider>
-      </DirectionProvider>,
+      </Persian>,
     )
     const separator = document.querySelector('[data-slot=sidebar-separator]')
     expect(separator).not.toBeNull()

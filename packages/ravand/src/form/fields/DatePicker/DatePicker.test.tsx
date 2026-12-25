@@ -34,7 +34,7 @@ describe('DatePicker', () => {
 
   it('is Gregorian in an LTR panel, with the same ISO value', async () => {
     const { submit, onSubmit } = renderField({
-      dir: 'ltr',
+      locale: 'en-US',
       defaultValue: '2026-01-05',
       field: (f) => <f.DatePicker label="Date" />,
     })

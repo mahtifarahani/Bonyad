@@ -2,6 +2,9 @@ import { type ReactNode, useMemo } from 'react'
 
 import { DirectionProvider } from '@bonyad/ui/direction'
 import { useIsMobile } from '@bonyad/ui/hooks/use-mobile'
+import { localeDirection } from '@bonyad/ui/lib/locale'
+import type { UiStrings } from '@bonyad/ui/lib/ui-strings'
+import { LocaleProvider } from '@bonyad/ui/locale'
 import { Toaster } from '@bonyad/ui/sonner'
 import { TooltipProvider } from '@bonyad/ui/tooltip'
 import {
@@ -14,8 +17,7 @@ import { ModalProvider } from '../../dialog/modal/modal'
 import { type ErrorsAdapter, ErrorsContext } from '../errors'
 import { KeyboardShortcuts } from '../KeyboardShortcuts/KeyboardShortcuts'
 import {
-  enRavandStrings,
-  faRavandStrings,
+  createRavandStrings,
   type RavandStrings,
   RavandStringsContext,
 } from '../strings'
@@ -25,14 +27,27 @@ export interface RavandProviderProps {
   /** The app's errors adapter. Defaults to the error's own message and no field errors. */
   errors?: ErrorsAdapter
   /**
-   * The panel's reading direction and language (default `'rtl'`: Persian, Persian digits,
-   * Jalali dates). `'ltr'` gives Base UI left-to-right behaviour, English strings in Ravand and
-   * the ui components (Latin digits, Gregorian dates), and toasts on the bottom right (on a phone
-   * they are at the top in both, clear of a drawer's buttons and the bottom navigation).
+   * The panel's language, as a BCP 47 locale (default `'en-US'`): the texts of Ravand and the ui
+   * components, digits and calendar. `'fa-IR'` is Persian with Persian digits and Jalali dates;
+   * `'fa-IR-u-ca-gregory-nu-latn'` asks for other ones. Set the same `<html lang>`.
+   */
+  locale?: string
+  /**
+   * The reading direction, apart from the language: any `locale` works in either. Defaults to the
+   * one the language is written in. It sets Base UI's behaviour and the toasts' side (bottom left
+   * in RTL, bottom right in LTR; at the top on a phone, clear of a drawer's buttons and the bottom
+   * navigation). Set the same `<html dir>`.
    */
   dir?: 'rtl' | 'ltr'
-  /** Overrides some of Ravand's strings (or its number and date formatting) for this panel. */
+  /** The ISO 4217 currency of money cells and inputs: `'EUR'`. In Persian the default is toman. */
+  currency?: string
+  /**
+   * Ravand's texts (or its number and date formatting) in the panel's language. Persian and English
+   * come with Ravand: pass these for another language, or to change a few. A missing one is English.
+   */
   strings?: Partial<RavandStrings>
+  /** The ui components' own texts (`Close`, `Pick a date`, …) in the panel's language, likewise. */
+  uiStrings?: Partial<UiStrings>
   /**
    * Light / dark mode with `next-themes` (`class` on `<html>`, following the system by default),
    * shared with sonner's toasts. Pass options to change it, or `false` when the app mounts its
@@ -60,11 +75,11 @@ const THEME_DEFAULTS: ThemeConfig = {
 }
 
 /**
- * Mounts what every Ravand panel needs once: the reading direction for Base UI (right to left by
- * default, `dir="ltr"` for an English panel), Ravand's strings for that language, light / dark
- * mode (`next-themes`), the tooltip provider, the modal provider (`showModal`), sonner's
- * `Toaster`, the errors adapter, and keyboard shortcuts: TanStack Hotkeys' `HotkeysProvider`
- * (use `useHotkey` anywhere) and the shortcuts dialog, which `?` opens.
+ * Mounts what every Ravand panel needs once: the language (`locale`: texts, digits, calendar), the
+ * reading direction (`dir`, by default the one the language is written in), light / dark mode
+ * (`next-themes`), the tooltip provider, the modal provider (`showModal`), sonner's `Toaster`, the
+ * errors adapter, and keyboard shortcuts: TanStack Hotkeys' `HotkeysProvider` (use `useHotkey`
+ * anywhere) and the shortcuts dialog, which `?` opens.
  *
  * Render it inside the router (in the root route's component), so modals opened with
  * `showModal` can use `Link`, `useNavigate` and route hooks.
@@ -80,8 +95,20 @@ const THEME_DEFAULTS: ThemeConfig = {
  * })
  *
  * @example
- * // An English, left-to-right panel (also set <html dir="ltr" lang="en">)
- * <RavandProvider dir="ltr" errors={errors}>
+ * // A Persian, right-to-left panel (also set <html lang="fa" dir="rtl">)
+ * <RavandProvider locale="fa-IR" errors={errors}>
+ *   <Outlet />
+ * </RavandProvider>
+ *
+ * @example
+ * // Any other language: your texts, the rest from the locale
+ * <RavandProvider
+ *   locale="de-DE"
+ *   currency="EUR"
+ *   strings={{ save: 'Speichern', cancel: 'Abbrechen' }}
+ *   uiStrings={{ Close: 'Schließen' }}
+ *   errors={errors}
+ * >
  *   <Outlet />
  * </RavandProvider>
  *
@@ -105,18 +132,21 @@ const THEME_DEFAULTS: ThemeConfig = {
  */
 export function RavandProvider({
   errors,
-  dir = 'rtl',
+  locale = 'en-US',
+  dir = localeDirection(locale),
+  currency,
   strings,
+  uiStrings,
   theme,
   hotkeys,
   children,
 }: RavandProviderProps) {
   const value = useMemo(
     () => ({
-      ...(dir === 'ltr' ? enRavandStrings : faRavandStrings),
+      ...createRavandStrings(locale, { currency }),
       ...strings,
     }),
-    [dir, strings],
+    [locale, currency, strings],
   )
   const adapter = useMemo<ErrorsAdapter>(
     () =>
@@ -134,26 +164,28 @@ export function RavandProvider({
   const panel = (
     <HotkeysProvider {...hotkeys}>
       <DirectionProvider direction={dir}>
-        <RavandStringsContext value={value}>
-          <TooltipProvider delay={250}>
-            <ErrorsContext value={adapter}>
-              <ModalProvider>
-                {children}
-                <KeyboardShortcuts />
-                <Toaster
-                  dir={dir}
-                  position={
-                    isMobile
-                      ? 'top-center'
-                      : dir === 'rtl'
-                        ? 'bottom-left'
-                        : 'bottom-right'
-                  }
-                />
-              </ModalProvider>
-            </ErrorsContext>
-          </TooltipProvider>
-        </RavandStringsContext>
+        <LocaleProvider locale={locale} currency={currency} strings={uiStrings}>
+          <RavandStringsContext value={value}>
+            <TooltipProvider delay={250}>
+              <ErrorsContext value={adapter}>
+                <ModalProvider>
+                  {children}
+                  <KeyboardShortcuts />
+                  <Toaster
+                    dir={dir}
+                    position={
+                      isMobile
+                        ? 'top-center'
+                        : dir === 'rtl'
+                          ? 'bottom-left'
+                          : 'bottom-right'
+                    }
+                  />
+                </ModalProvider>
+              </ErrorsContext>
+            </TooltipProvider>
+          </RavandStringsContext>
+        </LocaleProvider>
       </DirectionProvider>
     </HotkeysProvider>
   )

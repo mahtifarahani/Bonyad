@@ -3,12 +3,13 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import { DirectionProvider } from '@/components/ui/direction'
+import { Persian, renderPersian } from '@/test/persian'
 
 import { PasswordInput } from './password-input'
 
 describe('PasswordInput', () => {
   it('toggles visibility from the keyboard', async () => {
-    render(<PasswordInput aria-label="رمز عبور" defaultValue="secret" />)
+    renderPersian(<PasswordInput aria-label="رمز عبور" defaultValue="secret" />)
     const input = screen.getByLabelText('رمز عبور')
     const toggle = screen.getByRole('button', { name: 'نمایش رمز عبور' })
     expect(input).toHaveProperty('type', 'password')
@@ -25,9 +26,9 @@ describe('PasswordInput', () => {
 
   it('keeps the group dir="ltr" in RTL pages so the toggle sits on the right', () => {
     const { container } = render(
-      <DirectionProvider direction="rtl">
+      <Persian>
         <PasswordInput aria-label="رمز عبور" defaultValue="secret" />
-      </DirectionProvider>,
+      </Persian>,
     )
     const group = container.querySelector('[data-slot="password-input"]')
     expect(group?.getAttribute('dir')).toBe('ltr')

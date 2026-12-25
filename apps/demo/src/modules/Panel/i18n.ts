@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
+import { localeDirection } from '@bonyad/ui/lib/locale'
 import * as z from 'zod'
 
 export type Locale = 'fa' | 'en'
@@ -22,7 +23,7 @@ let currentLocale: Locale = readInitialLocale()
 const listeners = new Set<() => void>()
 
 export function applyLocaleSideEffects(locale: Locale) {
-  const dir: Direction = locale === 'fa' ? 'rtl' : 'ltr'
+  const dir: Direction = localeDirection(locale)
   if (typeof document !== 'undefined') {
     document.documentElement.lang = locale
     document.documentElement.dir = dir
@@ -38,7 +39,7 @@ export function getLocale(): Locale {
 }
 
 export function getDirection(locale: Locale = currentLocale): Direction {
-  return locale === 'fa' ? 'rtl' : 'ltr'
+  return localeDirection(locale)
 }
 
 export function setDemoLocale(next: Locale) {
@@ -66,7 +67,7 @@ function subscribe(listener: () => void) {
 
 export function useDemoLocale() {
   const locale = useSyncExternalStore<Locale>(subscribe, getLocale, () => 'fa')
-  const dir: Direction = locale === 'fa' ? 'rtl' : 'ltr'
+  const dir: Direction = localeDirection(locale)
   return {
     locale,
     dir,

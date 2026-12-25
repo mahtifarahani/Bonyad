@@ -3,7 +3,6 @@ import { render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
 
-import { DirectionProvider } from '@/components/ui/direction'
 import {
   Progress,
   ProgressIndicator,
@@ -11,13 +10,10 @@ import {
   ProgressTrack,
   ProgressValue,
 } from '@/components/ui/progress'
+import { Persian } from '@/test/persian'
 
 const inDirection = (direction: 'ltr' | 'rtl' | undefined, node: ReactNode) =>
-  direction ? (
-    <DirectionProvider direction={direction}>{node}</DirectionProvider>
-  ) : (
-    node
-  )
+  direction === 'rtl' ? <Persian>{node}</Persian> : node
 const slots = (name: string) => document.querySelectorAll(`[data-slot=${name}]`)
 // The slotted children of the root, in order (Base UI adds an unslotted node).
 const order = () =>
@@ -84,7 +80,7 @@ describe('ProgressValue digits', () => {
       ),
     )
 
-  it('reads Persian digits and ٪ in RTL, value and aria-valuetext', () => {
+  it('reads Persian digits and ٪ in Persian, value and aria-valuetext', () => {
     progress('rtl')
     expect(value()).toBe('۵۰٪')
     expect(screen.getByRole('progressbar').getAttribute('aria-valuetext')).toBe(
@@ -97,24 +93,24 @@ describe('ProgressValue digits', () => {
     expect(value()).toBe('50%')
   })
 
-  it('formats a custom format in Persian in RTL', () => {
+  it('formats a custom format in Persian', () => {
     render(
-      <DirectionProvider direction="rtl">
+      <Persian>
         <Progress value={1250} max={2000} format={{ style: 'decimal' }}>
           <ProgressValue />
         </Progress>
-      </DirectionProvider>,
+      </Persian>,
     )
     expect(value()).toBe('۱٬۲۵۰')
   })
 
-  it('an explicit locale wins over the direction', () => {
+  it('an explicit locale wins over the one of the app', () => {
     render(
-      <DirectionProvider direction="rtl">
+      <Persian>
         <Progress value={50} locale="en-US">
           <ProgressValue />
         </Progress>
-      </DirectionProvider>,
+      </Persian>,
     )
     expect(value()).toBe('50%')
   })

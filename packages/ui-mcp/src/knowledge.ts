@@ -35,17 +35,20 @@ export interface UiComponent {
   }[]
 }
 
+export interface UiHelperExport {
+  name: string
+  signature?: string
+  description: string
+  examples: string[]
+}
+
 export interface UiKnowledge {
   package: string
   version: string
   rules: string[]
   components: UiComponent[]
-  persian: {
-    name: string
-    signature?: string
-    description: string
-    examples: string[]
-  }[]
+  locale?: UiHelperExport[]
+  persian: UiHelperExport[]
   docs: Record<string, string>
 }
 

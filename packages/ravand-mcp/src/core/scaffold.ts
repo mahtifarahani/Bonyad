@@ -1,6 +1,10 @@
 // `ravand add <kinds> <Feature>`: a feature's files, following the demo's recipes.
 import { featureNames, type FeatureNames, singular } from './names.js'
-import { scaffoldPanel } from './scaffold-panel.js'
+import {
+  parseLocale,
+  type ParsedLocale,
+  scaffoldPanel,
+} from './scaffold-panel.js'
 
 export const SCAFFOLD_KINDS = [
   'panel',
@@ -29,8 +33,12 @@ export interface ScaffoldOptions {
    * @default '/api'
    */
   apiPrefix?: string
-  /** Labels and messages locale. When omitted, inferred from `title`/`itemTitle` (no Persian letters → `'en'`, otherwise `'fa'`). */
-  locale?: 'fa' | 'en'
+  /**
+   * BCP 47 locale tag (e.g. `'fa-IR'`, `'en-US'`, `'de-DE'`, `'ar-EG'`; `'fa'` and `'en'` also work).
+   * `fa*` writes Persian labels, every other language writes English labels. When omitted, `'en'`;
+   * a feature with Persian letters in `title`/`itemTitle` is `'fa'`.
+   */
+  locale?: string
   routing?: 'file' | 'code'
 }
 
@@ -58,7 +66,7 @@ interface Context extends FeatureNames {
   /** `/api/customers`: the resource path `api.ts` requests. */
   endpoint: string
   kinds: Set<ScaffoldKind>
-  locale: NonNullable<ScaffoldOptions['locale']>
+  locale: 'fa' | 'en'
 }
 
 const has = (c: Context, kind: ScaffoldKind) => c.kinds.has(kind)
@@ -482,7 +490,7 @@ function summary(c: Context) {
   const C = constName(c)
   return `import { Badge } from '@bonyad/ui/badge'
 import { Card, CardContent } from '@bonyad/ui/card'
-import { formatDate } from '@bonyad/ui/lib/persian'
+import { useLocale } from '@bonyad/ui/locale'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 
@@ -493,6 +501,7 @@ const route = getRouteApi('${routeId(c, '/$id/')}')
 
 /** The summary tab. */
 export function ${c.Item}Summary() {
+  const { formatDate } = useLocale()
   const { id } = route.useParams()
   const { data: ${c.item} } = useSuspenseQuery(${c.item}Query(id))
   return (
@@ -712,11 +721,13 @@ function apiPrefix(prefix: string) {
 
 function inferLocale(
   options: Pick<ScaffoldOptions, 'locale' | 'title' | 'itemTitle'>,
-): 'fa' | 'en' {
-  if (options.locale) return options.locale
+): { copy: 'fa' | 'en'; parsed?: ParsedLocale } {
+  if (options.locale !== undefined) {
+    const parsed = parseLocale(options.locale)
+    return { copy: parsed.copy, parsed }
+  }
   const given = [options.title, options.itemTitle].filter(Boolean).join(' ')
-  if (!given) return 'fa'
-  return /\p{Script=Arabic}/u.test(given) ? 'fa' : 'en'
+  return { copy: /\p{Script=Arabic}/u.test(given) ? 'fa' : 'en' }
 }
 
 export function scaffold(options: ScaffoldOptions): ScaffoldResult {
@@ -734,6 +745,7 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
   if (!options.feature)
     throw new Error('Pass a PascalCase feature name (e.g. "Customers")')
   const names = featureNames(options.feature)
+  const { copy, parsed } = inferLocale(options)
   const c: Context = {
     ...names,
     title: options.title ?? names.Feature,
@@ -743,7 +755,7 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
     client: options.client ?? '@/modules/API/client',
     endpoint: `${apiPrefix(options.apiPrefix ?? '/api')}/${names.path}`,
     kinds,
-    locale: inferLocale(options),
+    locale: copy,
   }
   const m = `modules/${c.Feature}`
   const r = `routes/${c.layout}/${c.path}`
@@ -820,6 +832,10 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
   if (has(c, 'list'))
     notes.push(
       `Pick the menu icon in ${routing === 'code' ? snippet : `${r}/index.tsx`} (Tabler) and its menu order.`,
+    )
+  if (parsed && parsed.language !== 'fa' && parsed.language !== 'en')
+    notes.push(
+      `Generated labels for "${parsed.providerLocale}" are in English: translate them in ${m}/constants.ts, ${m}/schemas.ts, ${m}/api.ts, and the generated components/routes.`,
     )
   return { files, notes }
 }

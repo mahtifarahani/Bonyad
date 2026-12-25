@@ -4,9 +4,10 @@ import {
   useNumberFieldState,
   type UseNumberFieldStateOptions,
 } from 'raqam'
-// Lets people type Persian (۰–۹) and Arabic (٠–٩) digits in every locale.
-import 'raqam/locales/fa'
+// Lets people type Persian, Arabic, Devanagari, Bengali and Thai digits in every locale.
+import 'raqam/locales'
 
+import { useLocale } from '@/components/bonyad/locale'
 import type { NumberInputOptions } from '@/components/bonyad/number-input'
 
 type InputProps = Omit<
@@ -31,7 +32,7 @@ export function useNumberFieldParts({
   max,
   clamp = true,
   step,
-  locale = 'en-US',
+  locale: localeProp,
   incrementLabel,
   decrementLabel,
   ref,
@@ -41,6 +42,8 @@ export function useNumberFieldParts({
     incrementLabel?: string
     decrementLabel?: string
   }) {
+  const { locale: uiLocale } = useLocale()
+  const locale = localeProp ?? uiLocale
   const options = {
     value,
     defaultValue,

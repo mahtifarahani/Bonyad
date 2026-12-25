@@ -7,8 +7,8 @@ import {
 import type { ChartTheme, ChartValue } from '@tanstack/charts'
 import { cn } from 'tailwind-variants'
 
-import { formatDate, formatNumber } from '@/lib/persian'
-import { useUiLocale } from '@/lib/ui-strings'
+import { useLocale } from '@/components/bonyad/locale'
+import type { Formatters } from '@/lib/locale'
 
 const THEMES = { light: '', dark: '.dark' } as const
 
@@ -161,8 +161,11 @@ ${colorConfig
   )
 }
 
-/** Tick labels in Persian digits: `۲۰٬۰۰۰`, `۱۴۰۵` (four digits stay together), a Jalali date, a time. */
-function formatPersianTick(value: ChartValue): string | undefined {
+/** Tick labels as the locale writes them: `۲۰٬۰۰۰`, `۱۴۰۵` (four digits stay together), a date, a time. */
+function formatTick(
+  { formatNumber, formatDate }: Formatters,
+  value: ChartValue,
+): string | undefined {
   if (typeof value === 'number')
     return formatNumber(value, {
       useGrouping: 'min2',
@@ -184,15 +187,16 @@ type ScaleOptions = {
   axis?: false | { ticks?: false | { format?: unknown } }
 } | null
 
-/** The definition with Persian digits on every axis that has no tick `format` of its own. */
-function withPersianAxes<TDefinition extends object>(
+/** The definition with the locale's tick labels on every axis that has no `format` of its own. */
+function withLocaleAxes<TDefinition extends object>(
   definition: TDefinition,
+  formatters: Formatters,
 ): TDefinition {
   if ('chart' in definition && typeof definition.chart === 'function') {
     const build = definition.chart as (context: unknown) => object
     return {
       ...definition,
-      chart: (context: unknown) => withPersianAxes(build(context)),
+      chart: (context: unknown) => withLocaleAxes(build(context), formatters),
     }
   }
   const { scales } = definition as {
@@ -210,7 +214,13 @@ function withPersianAxes<TDefinition extends object>(
           id,
           {
             ...scale,
-            axis: { ...axis, ticks: { ...ticks, format: formatPersianTick } },
+            axis: {
+              ...axis,
+              ticks: {
+                ...ticks,
+                format: (value: ChartValue) => formatTick(formatters, value),
+              },
+            },
           },
         ]
       }),
@@ -237,9 +247,9 @@ type ChartProps<
  * A themed TanStack Charts (`@tanstack/charts`) component for Bonyad. Renders
  * any `defineChart()` definition inside a container wired to Bonyad's light
  * and dark `--chart-1..5`, border, typography, and popover tooltip tokens.
- * Charts stay LTR by default so axes read left-to-right in Persian RTL panels,
- * where numbers and dates on the axes get Persian digits and Jalali dates by
- * themselves (a tick `format` of your own wins).
+ * Charts stay LTR by default so axes read left to right in every app. Numbers
+ * and dates on the axes follow `LocaleProvider` (Persian digits and Jalali dates
+ * in `fa-IR`); a tick `format` of your own wins.
  *
  * The marks are `barY`, `lineY`, `areaY`… from `@tanstack/charts` (there is no
  * `line` or `bar`). `color: '<field>'` splits the data into series and colours
@@ -370,10 +380,14 @@ function Chart<
   ...props
 }: ChartProps<TDatum, TXValue, TYValue>) {
   const existing = React.useContext(ChartContext)
-  const persian = useUiLocale() === 'fa'
+  const locale = useLocale()
+  // TanStack Charts already writes its ticks in English.
   const definition = React.useMemo(
-    () => (persian ? withPersianAxes(definitionProp) : definitionProp),
-    [persian, definitionProp],
+    () =>
+      /^en\b/.test(locale.locale)
+        ? definitionProp
+        : withLocaleAxes(definitionProp, locale),
+    [locale, definitionProp],
   )
 
   const surface = (

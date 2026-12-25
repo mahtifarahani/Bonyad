@@ -9,8 +9,8 @@ import {
 } from "input-otp"
 import { IconMinus } from "@tabler/icons-react"
 
-import { useDirection } from "@/components/ui/direction"
-import { toLatinDigits, toPersianDigits } from "@/lib/persian"
+import { useLocale } from "@/components/bonyad/locale"
+import { toLatinDigits } from "@/lib/locale"
 
 function InputOTP({
   className,
@@ -110,11 +110,11 @@ function InputOTPSlot({
 }: React.ComponentProps<"div"> & {
   index: number
 }) {
-  const direction = useDirection()
+  const { formatDigits } = useLocale()
   const inputOTPContext = React.useContext(OTPInputContext)
   const { char, hasFakeCaret, isActive } = inputOTPContext?.slots[index] ?? {}
-  const displayChar =
-    char && direction === "rtl" ? toPersianDigits(char) : char
+  // The value stays Latin; the box shows the app's own digits.
+  const displayChar = char ? formatDigits(char) : char
 
   return (
     <div

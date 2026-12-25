@@ -1,5 +1,6 @@
 import { DatePicker } from '@bonyad/ui/date-picker'
 import { DirectionProvider } from '@bonyad/ui/direction'
+import { LocaleProvider } from '@bonyad/ui/locale'
 import {
   DateRangePicker,
   type DateRangeValue,
@@ -131,35 +132,39 @@ export const BirthDate: Story = {
 export const BirthDateLeftToRight: Story = {
   render: () => (
     <DirectionProvider direction="ltr">
-      <div dir="ltr" lang="en">
-        <BirthDatePicker id="birth-date-ltr" label="Birth date" />
-      </div>
+      <LocaleProvider locale="en-US">
+        <div dir="ltr" lang="en-US">
+          <BirthDatePicker id="birth-date-ltr" label="Birth date" />
+        </div>
+      </LocaleProvider>
     </DirectionProvider>
   ),
 }
 
-/** `DirectionProvider direction="ltr"`: Gregorian dates, Latin digits, English texts; ISO values. */
+/** `LocaleProvider locale="en-US"` with LTR: Gregorian dates, Latin digits, English texts; ISO values. */
 export const LeftToRight: Story = {
   render: (args) => (
     <DirectionProvider direction="ltr">
-      <div dir="ltr" lang="en" className="flex flex-col gap-4">
-        <Field>
-          <FieldLabel htmlFor="ltr-date">Delivery date</FieldLabel>
-          <DatePicker id="ltr-date" defaultValue="2026-12-03" {...args} />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="ltr-empty">Return date</FieldLabel>
-          <DatePicker id="ltr-empty" {...args} />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="ltr-range">Report period</FieldLabel>
-          <DateRangePicker
-            id="ltr-range"
-            defaultValue={{ from: '2026-12-01', to: '2026-12-10' }}
-            calendarProps={{ today: STORY_TODAY }}
-          />
-        </Field>
-      </div>
+      <LocaleProvider locale="en-US">
+        <div dir="ltr" lang="en-US" className="flex flex-col gap-4">
+          <Field>
+            <FieldLabel htmlFor="ltr-date">Delivery date</FieldLabel>
+            <DatePicker id="ltr-date" defaultValue="2026-12-03" {...args} />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="ltr-empty">Return date</FieldLabel>
+            <DatePicker id="ltr-empty" {...args} />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="ltr-range">Report period</FieldLabel>
+            <DateRangePicker
+              id="ltr-range"
+              defaultValue={{ from: '2026-12-01', to: '2026-12-10' }}
+              calendarProps={{ today: STORY_TODAY }}
+            />
+          </Field>
+        </div>
+      </LocaleProvider>
     </DirectionProvider>
   ),
 }

@@ -64,6 +64,7 @@ test('every locked shadcn component is described in shadcn-components.json', () 
 
 test('additions carry an example and a story', () => {
   for (const component of ui.components.filter((c) => c.kind === 'addition')) {
+    assert.equal(component.category, 'Bonyad additions')
     assert.ok(component.examples.length, `${component.name} has no @example`)
     assert.ok(component.stories.length, `${component.name} has no story`)
   }
@@ -295,6 +296,7 @@ test('no signature or props leak implementation code', () => {
     for (const entry of c.additionalExports ?? [])
       check(`${c.name}.${entry.name}`, entry.signature)
   }
+  for (const fn of ui.locale) check(`locale.${fn.name}`, fn.signature)
   for (const fn of ui.persian) check(`persian.${fn.name}`, fn.signature)
   for (const module of ravand.modules)
     for (const entry of module.exports)
@@ -572,15 +574,68 @@ test('command, sheet, toggle-group and table say what their code hides', () => {
   assert.match(source('table'), /whitespace-nowrap/)
 })
 
-test('the examples show Persian digits, and the number inputs say when they do', () => {
+test('locale component, lib/locale and lib/persian docs are complete', () => {
+  const locale = uiComponent('locale')
+  assert.ok(locale, 'locale component missing')
+  assert.equal(locale.category, 'Bonyad additions')
+  assert.ok(locale.valueExports.includes('LocaleProvider'))
+  assert.ok(locale.valueExports.includes('useLocale'))
+  assert.match(uiDocs.docs['locale.md'], /LocaleProvider/)
+  assert.match(uiDocs.docs['locale.md'], /### useLocale/)
+  assert.match(uiDocs.docs['locale.md'], /formatMoney/)
+
+  for (const name of [
+    'createFormatters',
+    'localeDirection',
+    'resolveLocale',
+    'moneyUnit',
+    'toLatinDigits',
+    'isISODate',
+    'toISODate',
+    'parseISODate',
+  ]) {
+    const entry = ui.locale.find((fn) => fn.name === name)
+    assert.ok(entry?.signature, `lib/locale missing signature for ${name}`)
+    assert.ok(entry?.description, `lib/locale missing description for ${name}`)
+    assert.ok(entry?.examples.length, `lib/locale missing @example for ${name}`)
+    assert.match(uiDocs.docs['lib-locale.md'], new RegExp(`^## ${name}$`, 'm'))
+  }
+  // lib/persian re-exports ISO helpers and toLatinDigits from lib/locale with full docs.
+  for (const name of [
+    'isISODate',
+    'parseISODate',
+    'toISODate',
+    'toLatinDigits',
+    'toPersianDigits',
+    'formatNumber',
+    'formatMoney',
+    'numberToWords',
+    'formatDate',
+    'parseJalaliDate',
+    'formatRelative',
+  ]) {
+    const entry = ui.persian.find((fn) => fn.name === name)
+    assert.ok(entry?.signature, `lib/persian missing signature for ${name}`)
+    assert.ok(entry?.description, `lib/persian missing description for ${name}`)
+    assert.ok(
+      entry?.examples.length,
+      `lib/persian missing @example for ${name}`,
+    )
+    assert.match(uiDocs.docs['persian.md'], new RegExp(`^## ${name}$`, 'm'))
+  }
+  assert.match(uiDocs.docs['direction.md'], /LocaleProvider/)
+  assert.match(ui.rules.join('\n'), /LocaleProvider/)
+  assert.doesNotMatch(uiDocs['llms.txt'], /bilingual/i)
+  assert.doesNotMatch(uiDocs['llms.txt'], /Persian additions/)
+})
+
+test('the examples show Persian digits and rules describe LocaleProvider', () => {
   for (const c of ui.components)
     for (const code of Object.values(c.exampleSections ?? {}))
       // Text between tags, but not dialling codes (+44).
       for (const [, text] of code.matchAll(/>\s*([$\d][\d.,]*K?)\s*</g))
         assert.fail(`${c.name}: "${text}" in Latin digits`)
-  for (const name of ['number-input', 'money-input'])
-    assert.match(uiComponent(name).compactExample, /locale="fa-IR"/)
-  assert.match(ui.rules.join('\n'), /`NumberInput` \/ `MoneyInput` do not/)
+  assert.match(ui.rules.join('\n'), /Components follow `LocaleProvider`/)
 })
 
 test('Base UI components carry notes about render and nativeButton', () => {

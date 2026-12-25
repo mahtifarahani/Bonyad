@@ -15,19 +15,19 @@
 
 ## Layers
 
-| Layer          | Files                                                           | Catches                                                          |
-| -------------- | --------------------------------------------------------------- | ---------------------------------------------------------------- |
-| ui behaviour   | `packages/ui/src/components/bonyad/*.test.tsx`, `lib/*.test.ts` | value contracts, Persian digits, keyboard, Jalali dates          |
-| Generated code | `packages/ui/src/test/generated.test.tsx`                       | the codemod left no cva/`cn`; each patch still works             |
-| Ravand         | `packages/ravand/src/**/<Name>.test.tsx`                        | fields in a real form, tables in a real router, layouts, dialogs |
-| a11y           | Storybook a11y project, demo e2e                                | see `accessibility.md`                                           |
-| Visual         | `apps/storybook/tests/visual.spec.ts`                           | any pixel change in any story, light and dark                    |
-| End to end     | `apps/demo/tests/panel.spec.ts`                                 | every Ravand recipe against a mock API                           |
+| Layer          | Files                                                           | Catches                                                                        |
+| -------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| ui behaviour   | `packages/ui/src/components/bonyad/*.test.tsx`, `lib/*.test.ts` | value contracts, locale & Persian digits, keyboard, Jalali and Gregorian dates |
+| Generated code | `packages/ui/src/test/generated.test.tsx`                       | the codemod left no cva/`cn`; each patch still works                           |
+| Ravand         | `packages/ravand/src/**/<Name>.test.tsx`                        | fields in a real form, tables in a real router, layouts, dialogs               |
+| a11y           | Storybook a11y project, demo e2e                                | see `accessibility.md`                                                         |
+| Visual         | `apps/storybook/tests/visual.spec.ts`                           | any pixel change in any story, light and dark                                  |
+| End to end     | `apps/demo/tests/panel.spec.ts`                                 | every Ravand recipe against a mock API                                         |
 
 ## Helpers
 
-- `packages/ravand/src/test/renderField.tsx` renders one field in a real form. `submit()` clicks
-  «ذخیره»; `onSubmit` receives the value.
+- `packages/ravand/src/test/renderField.tsx` renders one field in a real form (`locale` defaults
+  to `'fa-IR'`). `submit()` clicks «ذخیره» (or `Save`); `onSubmit` receives the value.
 - `packages/ravand/src/test/renderList.tsx` renders a list page with a memory router, a query and
   `useAppTable` over a fake API. `search()` reads the URL.
 - `packages/ravand/src/test/renderApp.tsx` renders a small panel: a guard, a menu, tabs and a

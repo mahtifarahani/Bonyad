@@ -39,7 +39,7 @@ describe('BooleanCell', () => {
         }),
       ]),
       data,
-      dir: 'ltr',
+      locale: 'en-US',
     })
     expect(texts()).toEqual(['Yes', 'No'])
   })
@@ -53,7 +53,7 @@ describe('BooleanCell', () => {
         }),
       ]),
       data,
-      dir: 'ltr',
+      locale: 'en-US',
     })
     expect(texts()).toEqual(['On', 'Off'])
   })

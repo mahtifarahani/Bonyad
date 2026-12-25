@@ -47,7 +47,7 @@ const title = () =>
 
 describe('FormDialog', () => {
   it('opens with showModal, shows the title, and closes on «انصراف»', async () => {
-    render(<RavandProvider>{null}</RavandProvider>)
+    render(<RavandProvider locale="fa-IR">{null}</RavandProvider>)
     open()
     expect(
       await screen.findByRole('dialog', { name: 'سفارش جدید' }),
@@ -58,7 +58,7 @@ describe('FormDialog', () => {
 
   it('submits from the footer, closes on success, and reopens with a fresh form', async () => {
     save.mockClear()
-    render(<RavandProvider>{null}</RavandProvider>)
+    render(<RavandProvider locale="fa-IR">{null}</RavandProvider>)
     open()
     await screen.findByRole('dialog')
     fireEvent.change(title(), { target: { value: 'میز' } })
@@ -72,7 +72,7 @@ describe('FormDialog', () => {
   })
 
   it('puts «انصراف» first, then the form actions, on desktop', async () => {
-    render(<RavandProvider>{null}</RavandProvider>)
+    render(<RavandProvider locale="fa-IR">{null}</RavandProvider>)
     open()
     const dialog = await screen.findByRole('dialog')
     const footer = dialog.querySelector('[data-slot="dialog-footer"]')
@@ -87,7 +87,7 @@ describe('FormDialog', () => {
 
     it('uses a drawer with the same footer order, the actions stacked on top', async () => {
       window.innerWidth = 500
-      render(<RavandProvider>{null}</RavandProvider>)
+      render(<RavandProvider locale="fa-IR">{null}</RavandProvider>)
       open()
       const drawer = await screen.findByRole('dialog', { name: 'سفارش جدید' })
       const footer = drawer.querySelector('[data-slot="drawer-footer"]')

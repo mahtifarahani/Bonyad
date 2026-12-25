@@ -9,7 +9,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from '@/components/ui/input-group'
-import { useUiLocale, useUiStrings } from '@/lib/ui-strings'
+import { useUiStrings } from '@/lib/ui-strings'
 
 type NumberStepperProps = Omit<
   React.ComponentProps<typeof InputGroupInput>,
@@ -28,26 +28,19 @@ type NumberStepperProps = Omit<
 
 /**
  * A quantity stepper (minus button, number input, plus button) built with raqam inside shadcn's
- * `InputGroup`. Digits follow the reading direction by default (Persian in RTL, Latin in LTR) and
- * typing accepts Persian, Arabic, and Latin digits either way. The buttons stop at `min` / `max`
+ * `InputGroup`. Digits follow `LocaleProvider`, or a `locale` of the input's own, and
+ * typing accepts Persian, Arabic, and Latin digits in every locale. The buttons stop at `min` / `max`
  * and keep the input as the single `spinbutton`. Other props go to the input (`id`, `name`,
  * `aria-invalid`, `disabled`, …).
  *
  * @example
  * <NumberStepper id="qty" min={1} max={10} value={qty} onValueChange={setQty} />
  */
-function NumberStepper({
-  className,
-  locale,
-  style,
-  ...props
-}: NumberStepperProps) {
+function NumberStepper({ className, style, ...props }: NumberStepperProps) {
   const strings = useUiStrings()
-  const uiLocale = useUiLocale()
   const { inputProps, incrementButtonProps, decrementButtonProps } =
     useNumberFieldParts({
       ...props,
-      locale: locale ?? (uiLocale === 'fa' ? 'fa-IR' : 'en-US'),
       style: { textAlign: 'center', ...style },
       incrementLabel: strings.Increase,
       decrementLabel: strings.Decrease,

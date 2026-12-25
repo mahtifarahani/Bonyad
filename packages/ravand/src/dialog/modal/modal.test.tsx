@@ -62,7 +62,7 @@ function open(modal: typeof PickDialog, args?: { name: string }) {
 const mount = () =>
   render(
     <StrictMode>
-      <RavandProvider>{null}</RavandProvider>
+      <RavandProvider locale="fa-IR">{null}</RavandProvider>
     </StrictMode>,
   )
 

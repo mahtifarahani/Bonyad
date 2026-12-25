@@ -48,7 +48,7 @@ describe('FormActions', () => {
 
   it('moves into the FormDialog footer and still submits the form', async () => {
     save.mockClear()
-    render(<RavandProvider>{null}</RavandProvider>)
+    render(<RavandProvider locale="fa-IR">{null}</RavandProvider>)
     act(() => {
       void showModal(NoteDialog)
     })

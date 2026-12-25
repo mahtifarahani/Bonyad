@@ -309,12 +309,13 @@ test.describe('bilingual demo, dashboard, CRM, products, settings & roles', () =
     ).toBeVisible()
     await expectNoAxeViolations(page)
 
-    // Navigate to Orders in English and verify translated headers, filters and tabs
+    // Navigate to Orders in English and verify translated headers, filters, currency unit and tabs
     await page.getByRole('link', { name: 'Orders', exact: true }).click()
     await expect(page).toHaveURL(/\/orders$/)
     await expect(page.getByRole('heading', { name: 'Orders' })).toBeVisible()
     await expect(page.getByRole('searchbox', { name: 'Search' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Status' })).toBeVisible()
+    await expect(bodyRows(page).first()).toContainText('Toman')
     await expectNoAxeViolations(page)
 
     // Switch back to Persian (RTL)

@@ -59,8 +59,7 @@ Override variables after the import; keep oklch and keep the foreground pairs re
 
 ## Change the font
 
-One stack per language on `:root`: `--ui-font-fa` (YekanBakh) and `--ui-font-en` (Inter). Load
-your font, then set the stack. Never override `--font-sans` or `--ui-font-sans`.
+Fonts follow `lang` by script: `--ui-font-fa` (YekanBakh) for Arabic-script languages (`fa`, `ar`, `ur`, `ckb`, `ps`, `sd`, `ug`) and `--ui-font-en` (Inter / system) for every other language. Load your font, then override `--ui-font-fa` or `--ui-font-en` on `:root`. For another script (such as Japanese), target `:lang(...)` directly:
 
 ```css
 @import '@bonyad/ui/styles.css';
@@ -75,14 +74,15 @@ your font, then set the stack. Never override `--font-sans` or `--ui-font-sans`.
 :root {
   --ui-font-fa: 'Vazirmatn', ui-sans-serif, system-ui, sans-serif;
 }
+
+:lang(ja) {
+  --ui-font-sans: 'Noto Sans JP', ui-sans-serif, system-ui, sans-serif;
+}
 ```
 
 ## Text size
 
-The scale follows `lang`: Persian gets a 13px `text-xs`, taller lines and no letter-spacing, English
-keeps Tailwind's. Write plain `text-sm`, `leading-snug`, `tracking-tight` for both languages. To
-change a size, set the token on `:root` (`--text-sm`, `--text-sm--line-height`). Use `tabular-nums`
-in number columns only, not on headline numbers.
+The scale follows `lang` by script: Arabic-script languages (`fa`, `ar`, `ur`, `ckb`, `ps`, `sd`, `ug`) get a 13px `text-xs`, taller lines and no letter-spacing; every other language keeps Tailwind's defaults. Write plain `text-sm`, `leading-snug`, `tracking-tight` for all languages. To change a size, set the token on `:root` (`--text-sm`, `--text-sm--line-height`). Use `tabular-nums` in number columns only, not on headline numbers.
 
 ## Use tokens, not colours
 

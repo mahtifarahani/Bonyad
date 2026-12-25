@@ -9,6 +9,41 @@
 
 ---
 
+## Which packages do you need?
+
+`@bonyad/ravand` completes `@bonyad/ui` for building admin panels; **`@bonyad/ui` is required** alongside it. Two packages go into the app, and two are dev tools for whoever writes the code. All four share one version number; keep them on the same one.
+
+| Package                                                                  | What it is                                                                                                                                | Where                                             | When                                            |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------- |
+| [`@bonyad/ui`](https://www.npmjs.com/package/@bonyad/ui)                 | The components (shadcn on Base UI), theme, languages                                                                                      | App dependency                                    | Always: start here                              |
+| **`@bonyad/ravand`**                                                     | Completes `@bonyad/ui` for admin panels: routes, tables, forms, layouts, dialogs on TanStack                                              | App dependency, on top of `@bonyad/ui` (required) | When you build a panel                          |
+| [`@bonyad/ui-mcp`](https://www.npmjs.com/package/@bonyad/ui-mcp)         | Teaches an AI assistant `@bonyad/ui`, and checks its work (`ui_doctor` / `bonyad-ui doctor`)                                              | Assistant's MCP config, never imported by the app | With `@bonyad/ui`, when you use an AI assistant |
+| [`@bonyad/ravand-mcp`](https://www.npmjs.com/package/@bonyad/ravand-mcp) | Teaches an AI assistant `@bonyad/ravand` with tested recipes; also the `ravand` CLI (`ravand add`, `ravand check`), useful without AI too | MCP config; dev dependency for the CLI            | With `@bonyad/ravand`                           |
+
+Two paths:
+
+1. **A site or app:** `@bonyad/ui` + `@bonyad/ui-mcp`
+2. **An admin panel:** `@bonyad/ui` + `@bonyad/ravand` + `@bonyad/ui-mcp` + `@bonyad/ravand-mcp`
+
+For an admin panel:
+
+```bash
+pnpm add @bonyad/ui @bonyad/ravand @tabler/icons-react \
+  @tanstack/react-router @tanstack/react-query @tanstack/react-table @tanstack/react-form \
+  @tanstack/react-hotkeys sonner zod
+pnpm add -D @bonyad/ravand-mcp @tanstack/router-plugin tailwindcss @tailwindcss/vite
+```
+
+If you write code with an AI assistant (Claude Code, Cursor, Codex, …), add **both** MCP servers to its config — `@bonyad/ravand-mcp` does not contain the UI components, your app runs without them, and installing an MCP package does nothing until it is configured:
+
+```bash
+# Claude Code (for Cursor, Codex, etc. add both servers to .mcp.json — see @bonyad/ravand-mcp)
+claude mcp add bonyad-ui -- pnpm dlx @bonyad/ui-mcp
+claude mcp add bonyad-ravand -- pnpm dlx @bonyad/ravand-mcp
+```
+
+---
+
 ## Why install `@bonyad/ravand`?
 
 Every team starts an admin panel thinking _"it's just a few tables and forms."_ Six months later:
@@ -91,26 +126,29 @@ Because Ravand exposes TanStack's own APIs in a strict, predictable module struc
 
 Import only the layer you need — dependencies point one way (`form → dialog → app`, `layouts → router → app`, `table → app`), with no root barrel:
 
-| Subpath                  | What it provides                                                                                                                                                                                                                                                            |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@bonyad/ravand/app`     | `RavandProvider` (RTL/LTR + Persian/English strings, light/dark theme, tooltips, modals, sonner toasts, TanStack Hotkeys + the `?` shortcuts dialog), `ThemeToggle`, `useRavandStrings`, `createQueryClient`, `ErrorsAdapter`, `ravandHotkeys`, `HotkeyKbd`, `useShortcuts` |
-| `@bonyad/ravand/router`  | Typed route `staticData` (`title`, `icon`, `permission`, `menu`, `tab`, `hotkey`), `guard()`, `useCan`, `useMenu`, `useRouteHotkeys`, default pending / error / not-found pages                                                                                             |
-| `@bonyad/ravand/table`   | `useAppTable`, `tableSearch` / `useTableSearch` (URL filters, sort, offset & cursor paging), shadcn `DataTable*` parts, Persian cells, `selectColumn`                                                                                                                       |
-| `@bonyad/ravand/form`    | `useAppForm` with 17 bound `@bonyad/ui` fields (`field.Input`, `field.DatePicker`, …), each also exported (`InputField`, …) for lighter hooks, `Form`, `FormActions`, `useLeaveGuard`                                                                                       |
-| `@bonyad/ravand/layouts` | `MainLayout` (sidebar from route metadata), `MainLayoutError` (keeps sidebar on 403), `PageLayout` (breadcrumbs + title + actions), `TabLayout`, `CommandPalette` (`Mod+K`)                                                                                                 |
-| `@bonyad/ravand/dialog`  | Imperative modals (`createModal`, `showModal`, `useModal`), `showConfirm`, `ConfirmButton`, responsive `FormDialog`, `ModalHotkeysScope`                                                                                                                                    |
+| Subpath                  | What it provides                                                                                                                                                                                                                                                                                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@bonyad/ravand/app`     | `RavandProvider` (any language via `locale`, independent `dir`, `currency`, `strings`/`uiStrings`, light/dark theme, tooltips, modals, sonner toasts, TanStack Hotkeys + the `?` shortcuts dialog), `ThemeToggle`, `useRavandStrings`, `createRavandStrings`, `createQueryClient`, `ErrorsAdapter`, `ravandHotkeys`, `HotkeyKbd`, `useShortcuts` |
+| `@bonyad/ravand/router`  | Typed route `staticData` (`title`, `icon`, `permission`, `menu`, `tab`, `hotkey`), `guard()`, `useCan`, `useMenu`, `useRouteHotkeys`, default pending / error / not-found pages                                                                                                                                                                  |
+| `@bonyad/ravand/table`   | `useAppTable`, `tableSearch` / `useTableSearch` (URL filters, sort, offset & cursor paging), shadcn `DataTable*` parts, locale-aware cells, `selectColumn`                                                                                                                                                                                       |
+| `@bonyad/ravand/form`    | `useAppForm` with 17 bound `@bonyad/ui` fields (`field.Input`, `field.DatePicker`, …), each also exported (`InputField`, …) for lighter hooks, `Form`, `FormActions`, `useLeaveGuard`                                                                                                                                                            |
+| `@bonyad/ravand/layouts` | `MainLayout` (sidebar from route metadata), `MainLayoutError` (keeps sidebar on 403), `PageLayout` (breadcrumbs + title + actions), `TabLayout`, `CommandPalette` (`Mod+K`)                                                                                                                                                                      |
+| `@bonyad/ravand/dialog`  | Imperative modals (`createModal`, `showModal`, `useModal`), `showConfirm`, `ConfirmButton`, responsive `FormDialog`, `ModalHotkeysScope`                                                                                                                                                                                                         |
 
 ---
 
 ## Install
 
+`@bonyad/ravand` requires `@bonyad/ui` and the TanStack peer dependencies:
+
 ```bash
-pnpm add @bonyad/ravand @bonyad/ui @tabler/icons-react \
+pnpm add @bonyad/ui @bonyad/ravand @tabler/icons-react \
   @tanstack/react-router @tanstack/react-query @tanstack/react-table @tanstack/react-form \
   @tanstack/react-hotkeys sonner zod
+pnpm add -D @bonyad/ravand-mcp @tanstack/router-plugin tailwindcss @tailwindcss/vite
 ```
 
-> Recommended: add `@bonyad/ravand-mcp` as a devDependency for feature scaffolding (`ravand add`), CI structure checks (`ravand check`), and AI coding recipes.
+`@bonyad/ravand-mcp` as a devDependency gives you the `ravand` CLI (`ravand add`, `ravand check`), useful with or without AI. With an AI assistant, add both `@bonyad/ui-mcp` and `@bonyad/ravand-mcp` to its MCP config (see [Which packages do you need?](#which-packages-do-you-need)).
 
 ## Setup
 
@@ -154,30 +192,15 @@ import { Outlet, createRootRouteWithContext } from '@tanstack/react-router'
 
 export const Route = createRootRouteWithContext<RavandRouterContext>()({
   component: () => (
-    <RavandProvider errors={errors}>
+    // Defaults to English (en-US), LTR. Pass locale="fa-IR" for a Persian RTL panel.
+    <RavandProvider locale="fa-IR" errors={errors}>
       <Outlet />
     </RavandProvider>
   ),
 })
 ```
 
-### 3. Language, direction and theme
-
-`RavandProvider` is Persian and right-to-left by default: Persian digits, Jalali dates and
-Persian labels everywhere Ravand renders text (tables, pagers, filters, dialogs, error pages).
-`dir="ltr"` makes the whole panel English, with Latin digits and Gregorian dates. Override single
-strings (or the number and date formatting) with `strings`, and read them in your own components
-with `useRavandStrings()`:
-
-```tsx
-<RavandProvider
-  dir="ltr"
-  errors={errors}
-  strings={{ emptyList: 'No orders yet' }}
->
-  <Outlet />
-</RavandProvider>
-```
+### 3. Theme
 
 Light and dark mode come built in (`next-themes`: a `class` on `<html>`, following the system by
 default), shared with sonner's toasts. Drop `ThemeToggle` into the header, read or set the theme
@@ -195,6 +218,162 @@ import { ThemeToggle } from '@bonyad/ravand/app'
 `guard()` on the protected layout redirects signed-out users to `auth.loginPath?redirect=…`. The
 `redirect` value is always relative to the app (`/orders?page=2`), even when the router has a
 `basepath`: the login page can `navigate({ to: search.redirect })` as is.
+
+---
+
+## Languages and direction
+
+Language (`locale`) and reading direction (`dir`) are separate. `RavandProvider` mounts both
+`DirectionProvider` and `LocaleProvider`, defaulting to English (`locale="en-US"`, `dir="ltr"`).
+When you omit `dir`, it defaults to the direction the locale is written in (`localeDirection(locale)`),
+and you can always override `dir` independently. Always match `<html lang>` and `<html dir>`.
+
+### Persian (RTL)
+
+Set `<html lang="fa" dir="rtl">` and pass `locale="fa-IR"`. Built-in Persian texts, Persian digits,
+Jalali dates, toman as the default money unit, and `dir="rtl"` activate together:
+
+```tsx
+import { RavandProvider } from '@bonyad/ravand/app'
+import { Outlet } from '@tanstack/react-router'
+
+export function PersianPanel() {
+  return (
+    <RavandProvider locale="fa-IR" errors={errors}>
+      <Outlet />
+    </RavandProvider>
+  )
+}
+```
+
+### English (LTR)
+
+`<RavandProvider>` alone is English (`en-US`, LTR). Set `<html lang="en" dir="ltr">` and add
+`currency` when formatting money cells or inputs:
+
+```tsx
+import { RavandProvider } from '@bonyad/ravand/app'
+import { Outlet } from '@tanstack/react-router'
+
+export function EnglishPanel() {
+  return (
+    <RavandProvider
+      currency="USD"
+      errors={errors}
+      strings={{ emptyList: 'No orders yet' }}
+    >
+      <Outlet />
+    </RavandProvider>
+  )
+}
+```
+
+### Any other language
+
+Numbers, separators, month names, first weekday, and currency symbols come from `Intl` for any
+BCP 47 locale. Pass `strings` for Ravand's texts and `uiStrings` for `@bonyad/ui`'s built-in texts
+(any missing key falls back to English), and read them in your own components with `useRavandStrings()`:
+
+```tsx
+import { RavandProvider } from '@bonyad/ravand/app'
+import { Outlet } from '@tanstack/react-router'
+
+export function GermanPanel() {
+  return (
+    <RavandProvider
+      locale="de-DE"
+      currency="EUR"
+      strings={{
+        save: 'Speichern',
+        cancel: 'Abbrechen',
+        emptyList: 'Keine Einträge',
+      }}
+      uiStrings={{ Close: 'Schließen', 'Pick a date': 'Datum wählen' }}
+      errors={errors}
+    >
+      <Outlet />
+    </RavandProvider>
+  )
+}
+```
+
+### Switching language at run time
+
+Use `localeDirection(locale)` from `@bonyad/ui/lib/locale` to sync `<html>` with the active locale:
+
+```tsx
+import { useEffect, useState } from 'react'
+import { RavandProvider, type RavandStrings } from '@bonyad/ravand/app'
+import { localeDirection } from '@bonyad/ui/lib/locale'
+import type { UiStrings } from '@bonyad/ui/lib/ui-strings'
+import { Outlet } from '@tanstack/react-router'
+
+const RAVAND_STRINGS: Record<string, Partial<RavandStrings>> = {
+  'de-DE': { save: 'Speichern', cancel: 'Abbrechen' },
+}
+const UI_STRINGS: Record<string, Partial<UiStrings>> = {
+  'de-DE': { Close: 'Schließen', 'Pick a date': 'Datum wählen' },
+}
+
+export function SwitchablePanel() {
+  const [locale, setLocale] = useState('en-US')
+  const dir = localeDirection(locale)
+
+  useEffect(() => {
+    document.documentElement.lang = locale
+    document.documentElement.dir = dir
+  }, [locale, dir])
+
+  return (
+    <RavandProvider
+      locale={locale}
+      dir={dir}
+      currency={locale === 'de-DE' ? 'EUR' : undefined}
+      strings={RAVAND_STRINGS[locale]}
+      uiStrings={UI_STRINGS[locale]}
+      errors={errors}
+    >
+      <button type="button" onClick={() => setLocale('fa-IR')}>
+        فارسی
+      </button>
+      <Outlet />
+    </RavandProvider>
+  )
+}
+```
+
+### Choosing digits or calendar in the locale tag
+
+BCP 47 Unicode extensions pick digits (`nu`) or calendar (`ca`) without changing the language:
+
+```tsx
+// Persian texts with Gregorian dates and Latin digits
+<RavandProvider locale="fa-IR-u-ca-gregory-nu-latn" errors={errors}>
+  <Outlet />
+</RavandProvider>
+```
+
+### Font for another script
+
+`@bonyad/ui/styles.css` uses `--ui-font-fa` (YekanBakh) for Arabic-script languages (`fa`, `ar`,
+`ur`, `ckb`, `ps`, `sd`, `ug`) and `--ui-font-en` (Inter / system) for every other language. Add
+another script in your stylesheet with `:lang(...)`:
+
+```css
+@import '@bonyad/ui/styles.css';
+@import '@bonyad/ravand/styles.css';
+
+:lang(ja) {
+  --ui-font-sans: 'Noto Sans JP', ui-sans-serif, system-ui, sans-serif;
+}
+```
+
+### Limits
+
+- Only English and Persian texts ship with `@bonyad/ravand` and `@bonyad/ui`. Other languages pass
+  their own `strings` and `uiStrings` (omitted keys fall back to English).
+- Date pickers and filter ranges render Jalali (`persian`) or Gregorian-month calendar grids; other
+  calendars (such as Hijri or Hebrew) fall back to Gregorian so grids and formatted dates match.
 
 ---
 
@@ -311,7 +490,7 @@ export const orderColumns = col.columns([
 | `table.DataTablePagination`                                                                    | Offset pagination («صفحهٔ ۲ از ۷») or cursor pagination (`cursors={{ next, prev }}`) + page size selector                                                                                                                                            |
 | `table.DataTableSelectionBar`                                                                  | Appears when rows are selected via `selectColumn()`, rendering your bulk actions                                                                                                                                                                    |
 | `header.DataTableColumnHeader`                                                                 | Sort menu enabled only for fields listed in `sort`                                                                                                                                                                                                  |
-| `cell.TextCell`, `NumberCell`, `MoneyCell`, `DateCell`, `StatusCell`, `BooleanCell`, `LtrCell` | Persian formatting (English with `dir="ltr"`) and «—» for empty values; `<cell.LtrCell className="font-mono" />` takes span props                                                                                                                   |
+| `cell.TextCell`, `NumberCell`, `MoneyCell`, `DateCell`, `StatusCell`, `BooleanCell`, `LtrCell` | Formatted for the active `locale` and `currency` (with «—» for empty values); `<cell.LtrCell className="font-mono" />` takes span props                                                                                                             |
 
 `dateRange()` is recognised however it is wrapped (`dateRange().meta({ … })`, `.optional()`
 before or after `.meta()`), invalid or impossible dates in the URL (`2026-02-30~`, a range whose
@@ -370,25 +549,25 @@ return (
 
 ### Built-in form fields
 
-| Field             | Renders (`@bonyad/ui`)       | Value type                                           |
-| ----------------- | ---------------------------- | ---------------------------------------------------- |
-| `Input`           | `Input`                      | `string`                                             |
-| `Textarea`        | `Textarea`                   | `string`                                             |
-| `PasswordInput`   | `PasswordInput`              | `string`                                             |
-| `NumberInput`     | `NumberInput`                | `number \| undefined`                                |
-| `MoneyInput`      | `MoneyInput`                 | `number \| undefined`                                |
-| `Select`          | `Select`                     | `string \| undefined`                                |
-| `NativeSelect`    | `NativeSelect`               | `string \| undefined`                                |
-| `Combobox`        | `Combobox`                   | `string \| undefined`, or `string[]` with `multiple` |
-| `AsyncCombobox`   | `Combobox` + TanStack Query  | Selected id (`string \| undefined`)                  |
-| `Checkbox`        | `Checkbox`                   | `boolean`                                            |
-| `RadioGroup`      | `RadioGroup` in a `FieldSet` | `string \| undefined`                                |
-| `Switch`          | `Switch`                     | `boolean`                                            |
-| `Slider`          | `Slider`                     | `number`                                             |
-| `DatePicker`      | `DatePicker` (Jalali)        | ISO `"yyyy-MM-dd"` (`''` when empty)                 |
-| `DateRangePicker` | `DateRangePicker`            | `{ from, to? }` ISO \| `undefined`                   |
-| `InputOTP`        | `InputOTP`                   | `string` (Latin digits)                              |
-| `FileDropzone`    | `FileDropzone`               | `File[]`                                             |
+| Field             | Renders (`@bonyad/ui`)         | Value type                                           |
+| ----------------- | ------------------------------ | ---------------------------------------------------- |
+| `Input`           | `Input`                        | `string`                                             |
+| `Textarea`        | `Textarea`                     | `string`                                             |
+| `PasswordInput`   | `PasswordInput`                | `string`                                             |
+| `NumberInput`     | `NumberInput`                  | `number \| undefined`                                |
+| `MoneyInput`      | `MoneyInput`                   | `number \| undefined`                                |
+| `Select`          | `Select`                       | `string \| undefined`                                |
+| `NativeSelect`    | `NativeSelect`                 | `string \| undefined`                                |
+| `Combobox`        | `Combobox`                     | `string \| undefined`, or `string[]` with `multiple` |
+| `AsyncCombobox`   | `Combobox` + TanStack Query    | Selected id (`string \| undefined`)                  |
+| `Checkbox`        | `Checkbox`                     | `boolean`                                            |
+| `RadioGroup`      | `RadioGroup` in a `FieldSet`   | `string \| undefined`                                |
+| `Switch`          | `Switch`                       | `boolean`                                            |
+| `Slider`          | `Slider`                       | `number`                                             |
+| `DatePicker`      | `DatePicker` (locale calendar) | ISO `"yyyy-MM-dd"` (`''` when empty)                 |
+| `DateRangePicker` | `DateRangePicker`              | `{ from, to? }` ISO \| `undefined`                   |
+| `InputOTP`        | `InputOTP`                     | `string` (Latin digits)                              |
+| `FileDropzone`    | `FileDropzone`                 | `File[]`                                             |
 
 **Options:** `Select`, `NativeSelect`, `Combobox` and `RadioGroup` take a value → label record, or a list of `{ value, label, disabled }`. Use the list for numeric ids (JavaScript sorts such keys of a record) and for one disabled option.
 
@@ -399,7 +578,7 @@ return (
 ### A lighter form hook
 
 `useAppForm` registers all 17 fields, so a panel that uses it bundles every one of them, the
-Jalali date pickers and the `raqam` number inputs included. Importing anything else from
+date pickers and the `raqam` number inputs included. Importing anything else from
 `@bonyad/ravand/form` (`Form`, `FormActions`, `fieldContext`, …) pulls in no field. When a panel
 uses only a few fields, register just those with TanStack's own `createFormHook`; each field is
 exported as `<Name>Field`, and keeps its name on `field`:
@@ -507,14 +686,3 @@ You don't need a big-bang rewrite to adopt Ravand:
 - Adopt one feature at a time alongside existing routes (see the [Adoption Guide](https://bonyad-landing.vercel.app/docs/adoption)).
 - Write raw TanStack Router / Query / Table / Form or raw `@bonyad/ui` code whenever a screen needs custom behavior.
 - Extend table or form registries with `ravandTableOptions` and `ravandForm.extendForm`.
-
----
-
-## The Bonyad ecosystem
-
-| Package                                                                  | Role                                                                         |
-| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| [`@bonyad/ui`](https://www.npmjs.com/package/@bonyad/ui)                 | shadcn/ui on Base UI, theme, RTL/LTR, and Persian primitives                 |
-| **`@bonyad/ravand`**                                                     | You are here — TanStack admin panel layer on `@bonyad/ui`                    |
-| [`@bonyad/ui-mcp`](https://www.npmjs.com/package/@bonyad/ui-mcp)         | MCP server for bilingual component lookup, examples, and `ui_doctor` linting |
-| [`@bonyad/ravand-mcp`](https://www.npmjs.com/package/@bonyad/ravand-mcp) | MCP server + `ravand` CLI for scaffolding features and structure checks      |

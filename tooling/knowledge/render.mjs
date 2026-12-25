@@ -90,6 +90,8 @@ export function uiComponentDoc(component) {
       // A component is its props; its signature only repeats them.
       const signature = propsOf(entry)?.signature ?? entry.signature
       if (signature) lines.push(fence(signature, 'ts'), '')
+      for (const example of entry.examples ?? [])
+        lines.push(fence(example.replace(/^```\w*\n?|```$/g, '')), '')
     }
   }
   if (component.kind === 'addition') {
@@ -128,8 +130,29 @@ export function uiComponentExamplesDoc(component) {
   return lines.join('\n').trimEnd() + '\n'
 }
 
+function localeLibDoc(manifest) {
+  const lines = [
+    '# Locale helpers (`@bonyad/ui/lib/locale`)',
+    '',
+    'Formatting and direction helpers for any BCP 47 locale, outside React (charts, servers, tests). Inside React components use `useLocale()` from `@bonyad/ui/locale`.',
+    '',
+  ]
+  for (const fn of manifest.locale ?? []) {
+    lines.push(`## ${fn.name}`, '')
+    if (fn.description) lines.push(fn.description, '')
+    const code = [fn.signature?.replace(/^export /, ''), ...fn.examples]
+    lines.push(fence(code.filter(Boolean).join('\n'), 'ts'), '')
+  }
+  return lines.join('\n').trimEnd() + '\n'
+}
+
 function persianDoc(manifest) {
-  const lines = ['# Persian helpers (`@bonyad/ui/lib/persian`)', '']
+  const lines = [
+    '# Persian helpers (`@bonyad/ui/lib/persian`)',
+    '',
+    'Always `fa-IR` (Persian digits, Jalali calendar, toman), plus Persian-only helpers (`numberToWords`, `parseJalaliDate`). Re-exports `toLatinDigits` and ISO date helpers from `@bonyad/ui/lib/locale`. For any other language or multi-language apps use `useLocale()` from `@bonyad/ui/locale` or `createFormatters` from `@bonyad/ui/lib/locale`.',
+    '',
+  ]
   for (const fn of manifest.persian) {
     lines.push(`## ${fn.name}`, '')
     if (fn.description) lines.push(fn.description, '')
@@ -267,6 +290,7 @@ export function renderUi(manifest) {
     if (hasExamplesDoc(component))
       docs[examplesPath(component)] = uiComponentExamplesDoc(component)
   }
+  docs['lib-locale.md'] = localeLibDoc(manifest)
   docs['persian.md'] = persianDoc(manifest)
   docs['theme.md'] = themeDoc(manifest)
   docs['theme-tokens.md'] = themeTokensDoc(manifest)
@@ -279,7 +303,7 @@ export function renderUi(manifest) {
   const index = [
     `# ${manifest.package}`,
     '',
-    `> Bonyad's bilingual (RTL & LTR) HeroUI-inspired shadcn/ui kit (Base UI, base-vega style, Tabler icons, YekanBakh) plus Persian additions. One import path per component.`,
+    `> Bonyad's HeroUI-inspired shadcn/ui kit for any language, RTL or LTR (Base UI, base-vega style, Tabler icons, YekanBakh for Arabic-script languages) plus Bonyad additions. One import path per component.`,
     '',
     '## Rules',
     '',
@@ -296,7 +320,8 @@ export function renderUi(manifest) {
     ]),
     '## Helpers',
     '',
-    '- [Persian helpers](docs/persian.md): digits, money, Jalali dates.',
+    '- [Locale helpers](docs/lib-locale.md): formatting for any BCP 47 locale (`createFormatters`, `localeDirection`, `resolveLocale`, `moneyUnit`, `toLatinDigits`, ISO dates).',
+    '- [Persian helpers](docs/persian.md): Persian-only helpers (`fa-IR` digits, money, Jalali dates, `numberToWords`, `parseJalaliDate`).',
     '- [Theme](docs/theme.md): dark mode, the colour tokens and how to re-brand.',
     '- [Theme tokens](docs/theme-tokens.md): every token with its light and dark value.',
     '',
@@ -305,6 +330,7 @@ export function renderUi(manifest) {
   const full = [
     index,
     ...manifest.components.map((component) => docs[`${component.name}.md`]),
+    docs['lib-locale.md'],
     docs['persian.md'],
     docs['theme.md'],
   ].join('\n---\n\n')

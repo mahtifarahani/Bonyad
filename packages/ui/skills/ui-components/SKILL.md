@@ -2,9 +2,9 @@
 name: ui-components
 description: >-
   Choose and use @bonyad/ui components: shadcn/ui composition with Bonyad import paths, variants
-  through tailwind-variants, Tabler icons, Field for labelled inputs, and the Persian additions
-  (DatePicker, DateRangePicker, NumberInput, NumberStepper, MoneyInput, PasswordInput, FileDropzone, JalaliCalendar).
-  Use when building any screen with @bonyad/ui.
+  through tailwind-variants, Tabler icons, Field for labelled inputs, and Bonyad's additions
+  (LocaleProvider, DatePicker, DateRangePicker, NumberInput, NumberStepper, MoneyInput, PasswordInput,
+  FileDropzone, JalaliCalendar, BottomNavigation). Use when building any screen with @bonyad/ui.
 metadata:
   type: core
   library: '@bonyad/ui'
@@ -67,28 +67,31 @@ An icon-only button needs an accessible name: `<Button size="icon" aria-label="�
 
 In a Ravand form, use `field.Input` etc. from `@bonyad/ravand/form` instead (they render the Field).
 
-## Persian additions
+## Bonyad additions
 
-| Need                            | Use                                                       | Value                        |
-| ------------------------------- | --------------------------------------------------------- | ---------------------------- |
-| a date (Jalali; LTR: Gregorian) | `DatePicker` from `@bonyad/ui/date-picker`                | ISO `"yyyy-MM-dd"` or `null` |
-| a date range                    | `DateRangePicker` from `@bonyad/ui/date-range-picker`     | `{ from, to? }` or `null`    |
-| a calendar on the page          | `JalaliCalendar` from `@bonyad/ui/jalali-calendar`        | `Date` (DayPicker)           |
-| a number (Persian digits)       | `NumberInput` from `@bonyad/ui/number-input`              | `number` or `null`           |
-| a quantity (`-` / value / `+`)  | `NumberStepper` from `@bonyad/ui/number-stepper`          | `number` or `null`           |
-| an amount of money              | `MoneyInput` from `@bonyad/ui/money-input` (unit «تومان») | `number` or `null`           |
-| a password                      | `PasswordInput` from `@bonyad/ui/password-input`          | `string`                     |
-| files                           | `FileDropzone` from `@bonyad/ui/file-dropzone`            | `File[]`                     |
-| mobile bottom bar               | `BottomNavigation` from `@bonyad/ui/bottom-navigation`    | Composable (`render` prop)   |
+| Need                           | Use                                                                           | Value                        |
+| ------------------------------ | ----------------------------------------------------------------------------- | ---------------------------- |
+| app language, digits, currency | `LocaleProvider` / `useLocale` from `@bonyad/ui/locale`                       | Provider / hook              |
+| a date (locale-aware calendar) | `DatePicker` from `@bonyad/ui/date-picker`                                    | ISO `"yyyy-MM-dd"` or `null` |
+| a date range                   | `DateRangePicker` from `@bonyad/ui/date-range-picker`                         | `{ from, to? }` or `null`    |
+| a Jalali calendar on the page  | `JalaliCalendar` from `@bonyad/ui/jalali-calendar`                            | `Date` (DayPicker)           |
+| a number (locale digits)       | `NumberInput` from `@bonyad/ui/number-input`                                  | `number` or `null`           |
+| a quantity (`-` / value / `+`) | `NumberStepper` from `@bonyad/ui/number-stepper`                              | `number` or `null`           |
+| an amount of money             | `MoneyInput` from `@bonyad/ui/money-input` (currency symbol, «تومان» in `fa`) | `number` or `null`           |
+| a password                     | `PasswordInput` from `@bonyad/ui/password-input`                              | `string`                     |
+| files                          | `FileDropzone` from `@bonyad/ui/file-dropzone`                                | `File[]`                     |
+| mobile bottom bar              | `BottomNavigation` from `@bonyad/ui/bottom-navigation`                        | Composable (`render` prop)   |
 
 They take `value` / `onValueChange` (PasswordInput: `value` / `onChange`) and pass `id`,
-`aria-invalid` and `disabled` to the focusable element. `NumberInput` and `MoneyInput` are
-`spinbutton`s (raqam): `min`, `max` and `step` work with the arrow keys and clamp on blur, and
-`locale="fa-IR"` shows Persian digits (`۱٬۲۵۰٬۰۰۰`).
+`aria-invalid` and `disabled` to the focusable element. `NumberInput`, `NumberStepper`, and
+`MoneyInput` are `spinbutton`s (raqam): `min`, `max` and `step` work with the arrow keys and clamp
+on blur, and digits follow `LocaleProvider` automatically (no need to pass `locale` on each input).
 
-Display values with `@bonyad/ui/lib/persian`: `formatNumber`, `formatMoney`, `formatDate`,
-`formatRelative`, `numberToWords` (an amount in words). In a Persian UI no Latin digit goes inside Persian text, also in labels and options:
-`${formatNumber(65)} متری`, `toPersianDigits('13:30')`.
+Format values with `useLocale()` (`formatNumber`, `formatMoney`, `formatDate`, `formatRelative`,
+`formatDigits`) or `createFormatters` from `@bonyad/ui/lib/locale`. For Persian-only helpers
+(`numberToWords`, `parseJalaliDate`), use `@bonyad/ui/lib/persian`. In a Persian UI no Latin digit
+goes inside Persian text, also in labels and options: `${formatNumber(65)} متری`,
+`formatDigits('13:30')`.
 
 ## Status
 

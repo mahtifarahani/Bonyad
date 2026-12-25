@@ -50,8 +50,8 @@ interface RenderListOptions<TRow extends RowData> {
   layout?: DataTableLayout
   /** Passed to `DataTable` for custom card content. */
   renderCard?: DataTableProps['renderCard']
-  /** Reading direction passed to `RavandProvider`. @default 'rtl' */
-  dir?: 'rtl' | 'ltr'
+  /** The panel's language, passed to `RavandProvider`. @default 'fa-IR' */
+  locale?: string
   /** Runtime options passed to `useTableSearch` (e.g. dynamic filter options). */
   searchOptions?: UseTableSearchOptions
   /** Passed as `children` to `DataTableToolbar`. */
@@ -67,13 +67,13 @@ export function renderList<TRow extends RowData>({
   bulk,
   layout,
   renderCard,
-  dir = 'rtl',
+  locale = 'fa-IR',
   searchOptions,
   toolbar,
 }: RenderListOptions<TRow>) {
   const root = createRootRoute({
     component: () => (
-      <RavandProvider dir={dir}>
+      <RavandProvider locale={locale}>
         <Outlet />
       </RavandProvider>
     ),

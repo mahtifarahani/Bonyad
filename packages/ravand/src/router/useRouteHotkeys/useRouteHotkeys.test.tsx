@@ -23,7 +23,7 @@ function Shell() {
 function renderRoutes(url: string) {
   const root = createRootRouteWithContext<RavandRouterContext>()({
     component: () => (
-      <RavandProvider>
+      <RavandProvider locale="fa-IR">
         <Shell />
       </RavandProvider>
     ),

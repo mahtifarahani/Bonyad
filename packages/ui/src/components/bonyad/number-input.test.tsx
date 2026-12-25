@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { renderPersian } from '@/test/persian'
+
 import { MoneyInput } from './money-input'
 import { NumberInput } from './number-input'
 
@@ -131,12 +133,14 @@ describe('NumberInput', () => {
 describe('MoneyInput', () => {
   it('groups by default and shows the unit', async () => {
     const onValueChange = vi.fn<(value: number | null) => void>()
-    render(<MoneyInput aria-label="مبلغ" onValueChange={onValueChange} />)
+    renderPersian(
+      <MoneyInput aria-label="مبلغ" onValueChange={onValueChange} />,
+    )
     await userEvent.type(
       screen.getByRole('spinbutton', { name: 'مبلغ' }),
       '۲۵۰۰۰',
     )
-    expect(screen.getByRole('spinbutton')).toHaveProperty('value', '25,000')
+    expect(screen.getByRole('spinbutton')).toHaveProperty('value', '۲۵٬۰۰۰')
     expect(onValueChange).toHaveBeenLastCalledWith(25000)
     expect(screen.getByText('تومان')).toBeTruthy()
   })

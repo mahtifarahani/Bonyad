@@ -3,8 +3,8 @@ import { useCellContext } from '../../tableContexts'
 import { EMPTY_CELL, isEmptyValue } from '../TextCell/TextCell'
 
 /**
- * An amount of money with Persian digits and the unit (`۱٬۲۵۰٬۰۰۰ تومان`; `1,250,000 Toman` in an
- * LTR panel), «—» when empty.
+ * An amount of money in the panel's currency and digits (`$1,250.00`; `۱٬۲۵۰٬۰۰۰ تومان` in Persian),
+ * or with a `unit` of its own. «—» when empty.
  *
  * @example
  * col.accessor('total', { header: 'مبلغ', cell: ({ cell }) => <cell.MoneyCell /> })

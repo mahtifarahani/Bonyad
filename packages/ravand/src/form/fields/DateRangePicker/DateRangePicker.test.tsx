@@ -46,7 +46,7 @@ describe('DateRangePicker', () => {
 
   it('is Gregorian in an LTR panel', () => {
     renderField({
-      dir: 'ltr',
+      locale: 'en-US',
       defaultValue: { from: '2026-01-05', to: '2026-01-10' },
       field: (f) => <f.DateRangePicker label="Period" />,
     })

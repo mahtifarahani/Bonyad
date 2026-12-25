@@ -20,15 +20,15 @@ import { ErrorPage, NotFoundPage } from '../router'
 export function renderPage({
   component,
   url = '/page',
-  dir,
+  locale = 'fa-IR',
 }: {
   component: () => ReactNode
   url?: string
-  dir?: 'rtl' | 'ltr'
+  locale?: string
 }) {
   const root = createRootRoute({
     component: () => (
-      <RavandProvider dir={dir} theme={false}>
+      <RavandProvider locale={locale} theme={false}>
         <Outlet />
       </RavandProvider>
     ),

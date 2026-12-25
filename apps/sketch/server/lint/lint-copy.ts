@@ -86,7 +86,7 @@ export function lintCopy(
         )
           emit(
             node,
-            "toLocaleString('fa-IR') is not the house formatter; use formatNumber, formatMoney or formatDate from '@bonyad/ui/lib/persian'.",
+            "toLocaleString('fa-IR') is not the house formatter; use formatNumber, formatMoney or formatDate from useRavandStrings() or useLocale().",
           )
         if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
           if (tag(node) === 'Alert')

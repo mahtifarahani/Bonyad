@@ -69,7 +69,12 @@ export function OrderForm({ order, onSuccess, onCancel }: OrderFormProps) {
           )}
         </form.AppField>
         <form.AppField name="total">
-          {(field) => <field.MoneyInput label={t.fields.total} />}
+          {(field) => (
+            <field.MoneyInput
+              label={t.fields.total}
+              unit={locale === 'en' ? 'Toman' : undefined}
+            />
+          )}
         </form.AppField>
         <form.AppField name="createdAt">
           {(field) => <field.DatePicker label={t.fields.createdAt} />}

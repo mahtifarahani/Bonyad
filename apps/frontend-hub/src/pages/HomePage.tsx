@@ -28,7 +28,7 @@ const packages = [
   {
     name: '@bonyad/ui',
     summary:
-      'shadcn/ui on Base UI, unchanged apart from tailwind-variants, with a HeroUI-inspired theme, YekanBakh and Persian additions (Jalali date pickers, money input, …). Bilingual RTL & LTR.',
+      'shadcn/ui on Base UI, unchanged apart from tailwind-variants, with a HeroUI-inspired theme, YekanBakh, and locale-aware inputs (date pickers, number and money inputs). Works in any language, RTL or LTR, with language and direction set separately.',
     install:
       'pnpm add @bonyad/ui @tabler/icons-react\n# src/index.css\n@import "@bonyad/ui/styles.css";',
     docs: 'ui',
@@ -44,7 +44,7 @@ const packages = [
   {
     name: '@bonyad/ui-mcp',
     summary:
-      'An MCP server for agents: find a component for a need (English or Persian), get its import, variants and example, and check an app’s setup.',
+      'An MCP server for agents: find a component for a need, get its import, variants and example, and check an app’s setup.',
     install:
       '// .mcp.json\n{ "mcpServers": { "bonyad-ui": { "command": "pnpm", "args": ["dlx", "@bonyad/ui-mcp"] } } }',
     docs: 'ui-mcp',
@@ -63,7 +63,7 @@ const places = [
   {
     to: '/components',
     title: 'Components',
-    text: 'Every ui component, raw or Persian, with live examples.',
+    text: 'Every ui component, shadcn and Bonyad additions, with live examples.',
     icon: IconComponents,
   },
   {
@@ -99,9 +99,11 @@ export function HomePage() {
         <BonyadLogo brand className="size-16 shrink-0 sm:size-24" />
         <PageHeader title="Bonyad">
           An open-source HeroUI-inspired UI &amp; TanStack admin panel
-          foundation for RTL &amp; LTR apps. The UI is shadcn, so what every
-          engineer and every AI agent already knows about shadcn and TanStack is
-          correct here, plus what Persian panels need.
+          foundation for any language, RTL or LTR, with language and direction
+          set separately. The UI is shadcn, so what every engineer and every AI
+          agent already knows about shadcn and TanStack is correct here. English
+          and Persian texts are built in, with extra care for Persian (Jalali
+          calendar, numbers in words, YekanBakh).
         </PageHeader>
       </div>
 
@@ -151,7 +153,7 @@ export function HomePage() {
                   />
                 </CardTitle>
                 <CardDescription>
-                  Every component and state, right to left, light and dark, with
+                  Every component and state, RTL and LTR, light and dark, with
                   axe, keyboard and visual tests.
                 </CardDescription>
               </CardHeader>

@@ -9,6 +9,7 @@ import {
   exportListNames,
   findDeclaration,
   pascal,
+  reExports,
   read,
   resolveImport,
   tvConfigs,
@@ -169,7 +170,40 @@ const SYNONYMS = {
     'pie',
     'نمودار',
   ],
-  direction: ['rtl', 'ltr', 'right to left'],
+  direction: [
+    'rtl',
+    'ltr',
+    'right to left',
+    'left to right',
+    'reading direction',
+    'راست‌چین',
+    'چپ‌چین',
+    'جهت',
+  ],
+  locale: [
+    'locale provider',
+    'use locale',
+    'language',
+    'i18n',
+    'internationalization',
+    'localization',
+    'translation',
+    'translate',
+    'strings',
+    'ui strings',
+    'currency',
+    'format number',
+    'format money',
+    'format date',
+    'format relative',
+    'format digits',
+    'زبان',
+    'محلی‌سازی',
+    'ترجمه',
+    'متن کامپوننت',
+    'ارز',
+    'واحد پول',
+  ],
   'aspect-ratio': [
     'ratio',
     '16:9',
@@ -235,12 +269,12 @@ const RULES = [
   'A shadcn example works after one change: `@/components/ui/<name>` → `@bonyad/ui/<name>`. `cn` and `tv` come from `tailwind-variants` (never cva, clsx or `@/lib/utils`).',
   'Icons are Tabler: `import { IconPlus } from "@tabler/icons-react"`, with `data-icon="inline-start"` / `"inline-end"` inside buttons.',
   'The app has one `.css` file with `@import "@bonyad/ui/styles.css";`, and its entry imports that file (`import "./index.css"`). It includes Tailwind and scans the package; do not import tailwindcss again.',
-  'Direction is set twice, with the same value: `<html lang="fa" dir="rtl">` and `<DirectionProvider direction="rtl">` for a Persian app, `<html lang="en" dir="ltr">` and `<DirectionProvider direction="ltr">` for an English one (in a Ravand app, `<RavandProvider dir="…">` is the provider).',
+  'Language and direction are set separately: `<html lang="…" dir="rtl|ltr">`, `<DirectionProvider direction="rtl|ltr">` (layout and arrow keys), and `<LocaleProvider locale="fa-IR">` (texts, digits, calendar, currency; default `en-US`, LTR; other languages pass `strings`). In a Ravand app, `<RavandProvider locale="…">` mounts both and picks `dir` from the locale.',
   'Use logical classes (`ms-`, `ps-`, `start-`, `end-`, `text-start`), never `ml-` / `left-` / `text-left`.',
   'Brand colours are only `primary` (electric blue) and `secondary` (a soft neutral surface, for quiet buttons and badges). `success`, `warning`, `info` and `destructive` are for meaning, never decoration: `Button`, `Badge` and `Alert` take them as `color`, apart from the shape in `variant`: `<Badge variant="secondary" color="success">`, `<Button variant="outline" color="warning">`. Always with a text or an icon too. What each is for, with its hex: the `theme` page.',
   '`@bonyad/ui` is built on Base UI, not Radix: there is no `asChild`. Compose with the `render` prop (`<DialogTrigger render={<Button variant="outline" />}>`, `<Button render={<Link to="/orders" />}>`), and add `nativeButton={false}` when `render` swaps a button for a non-button element (a link, `a`, `span`).',
-  'Numbers, money and dates on screen: in a Persian UI use `@bonyad/ui/lib/persian` (`formatNumber`, `formatMoney`, `formatDate`), which always writes Persian; in an English UI use `Intl`. Values stay machine-friendly (number, ISO date).',
-  'Inputs that follow the direction: `DatePicker` / `DateRangePicker` (Jalali in RTL, Gregorian in LTR, ISO values), `PasswordInput`, `FileDropzone`. `NumberInput` / `MoneyInput` do not: people can type Persian or Latin digits, but the field shows Latin ones unless it has `locale="fa-IR"`, so set that in a Persian UI.',
+  'Numbers, money and dates on screen: use `useLocale()` from `@bonyad/ui/locale` (or `createFormatters` from `@bonyad/ui/lib/locale` outside React). In a Persian-only UI `@bonyad/ui/lib/persian` also has `fa-IR` formatters and Persian-only helpers (`numberToWords`, `parseJalaliDate`). Values stay machine-friendly (number, ISO date).',
+  'Components follow `LocaleProvider` for texts, digits, calendar and currency (`DatePicker`, `DateRangePicker`, `NumberInput`, `MoneyInput`, `NumberStepper`, `PasswordInput`, `FileDropzone`, `InputOTP`, `Progress`). `DirectionProvider` only controls layout and arrow keys. Default money unit is toman only in Persian; else `currency` or `unit`.',
   'The text in the examples is Persian sample copy: keep the markup and write the text in the language of the app.',
   'Never edit `src/components/ui/*` in the package: it is generated. To change a component for one app, copy it with the shadcn CLI and `@bonyad/ui/configs/components.json`.',
 ]
@@ -252,7 +286,7 @@ const RULES = [
 const HAND_WRITTEN = {
   direction: {
     description:
-      'Sets the direction, `rtl` or `ltr`, of every component inside it, and with it their default texts, calendar and digits (not those in `NumberInput` / `MoneyInput`: they have `locale`). Wrap the app in it once.',
+      'Sets the reading direction, `rtl` or `ltr`, for Base UI layout and arrow keys. It does not change texts, digits, calendar or currency: those belong to `LocaleProvider` (`@bonyad/ui/locale`). Wrap the app in it once.',
     props: `type DirectionProviderProps = {
   /** The same value as <html dir>. */
   direction?: 'rtl' | 'ltr' // default 'ltr'
@@ -261,6 +295,7 @@ const HAND_WRITTEN = {
     notes: [
       '`useDirection()` returns the current direction, `rtl` or `ltr`.',
       'The prop is `direction`, not `dir`. It does not set `dir` in the document: write that on `<html>` too, with the same value.',
+      'Direction is separate from language: pair it with `<LocaleProvider locale="…">` from `@bonyad/ui/locale` (or use `localeDirection(locale)` from `@bonyad/ui/lib/locale` when switching languages).',
     ],
     example: `// src/main.tsx, with <html lang="en" dir="ltr"> in index.html
 import { DirectionProvider } from '@bonyad/ui/direction'
@@ -272,11 +307,15 @@ createRoot(document.getElementById('root')!).render(
 )
 
 // A Persian app: <html lang="fa" dir="rtl"> and
-// <DirectionProvider direction="rtl">`,
+// <DirectionProvider direction="rtl">
+//   <LocaleProvider locale="fa-IR">
+//     <App />
+//   </LocaleProvider>
+// </DirectionProvider>`,
   },
   command: {
     props: `type CommandDialogProps = React.ComponentProps<typeof Dialog> & {
-  /** Read by screen readers, not shown (default «پالت دستورها», in LTR 'Command Palette'). */
+  /** Read by screen readers, not shown (default 'Command Palette', or «پالت دستورها» in fa-IR; follows LocaleProvider). */
   title?: string
   /** Read by screen readers, not shown. It has a default too. */
   description?: string
@@ -423,9 +462,12 @@ function typeDeclaration(root, file, text, name) {
     : undefined
 }
 
-/** Main export of an addition (`date-picker.tsx` → `DatePicker`) with its TSDoc and props type. */
+/** Main export of an addition (`date-picker.tsx` → `DatePicker`, `locale.tsx` → `LocaleProvider`) with its TSDoc and props type. */
 function additionDetails(root, file, text, name, entries) {
-  const main = pascal(name)
+  const guessed = pascal(name)
+  const main = findDeclaration(text, guessed)
+    ? guessed
+    : (entries.find((e) => !e.isType && /^[A-Z]/.test(e.name))?.name ?? guessed)
   const component = findDeclaration(text, main)
   const props = findDeclaration(text, `${main}Props`)
   // The props type, followed by the option types it is built from, so `onValueChange` & co. show.
@@ -440,12 +482,32 @@ function additionDetails(root, file, text, name, entries) {
     .filter((entry) => entry.name !== main && entry.name !== `${main}Props`)
     .map((entry) => {
       const declaration = findDeclaration(text, entry.name)
+      let signature = declaration?.source
+      if (signature && !entry.isType) {
+        const seen = new Set([entry.name])
+        const queue = referencedTypes(signature, entry.name)
+        while (queue.length) {
+          const used = queue.shift()
+          if (seen.has(used)) continue
+          seen.add(used)
+          const referenced = typeDeclaration(root, file, text, used)
+          if (referenced) {
+            signature += `\n\n${referenced.source}`
+            // Also resolve types the referenced declaration builds on (e.g. LocaleContextValue → Formatters).
+            for (const nested of referencedTypes(referenced.source, used))
+              queue.push(nested)
+            for (const match of referenced.source.matchAll(/\b(Formatters)\b/g))
+              queue.push(match[1])
+          }
+        }
+      }
       return {
         name: entry.name,
         kind: declaration?.kind ?? (entry.isType ? 'type' : 'value'),
         isType: entry.isType,
-        signature: declaration?.source,
+        signature,
         description: declaration?.jsdoc?.description ?? '',
+        examples: declaration?.jsdoc?.examples ?? [],
       }
     })
     // Types already shown under the props are not repeated.
@@ -797,10 +859,33 @@ function ravandFieldLinks(root) {
   return links
 }
 
-function persianLib(root) {
-  const text = read(join(root, 'packages/ui/src/lib/persian.ts'))
+function resolveUiModule(root, fromFile, specifier) {
+  if (specifier.startsWith('@/'))
+    return resolveImport(
+      join(root, 'packages/ui/src/x.ts'),
+      `./${specifier.slice(2)}`,
+    )
+  if (specifier.startsWith('.')) return resolveImport(fromFile, specifier)
+  return undefined
+}
+
+function libExports(root, relPath) {
+  const file = join(root, 'packages/ui/src', relPath)
+  const text = read(file)
+  const reExportMap = new Map()
+  for (const statement of reExports(text)) {
+    const target = resolveUiModule(root, file, statement.from)
+    if (!target) continue
+    const targetText = read(target)
+    for (const { local, exported } of statement.names)
+      reExportMap.set(exported, { local, targetText })
+  }
   return exportListNames(text).map((name) => {
-    const declaration = findDeclaration(text, name)
+    let declaration = findDeclaration(text, name)
+    if (!declaration && reExportMap.has(name)) {
+      const { local, targetText } = reExportMap.get(name)
+      declaration = findDeclaration(targetText, local)
+    }
     return {
       name,
       signature: declaration?.source,
@@ -955,7 +1040,7 @@ export function buildUiManifest(root) {
       name,
       kind: 'addition',
       title: pascal(name).replace(/([a-z])([A-Z])/g, '$1 $2'),
-      category: 'Persian additions',
+      category: 'Bonyad additions',
       description: details.description,
       importPath: `${pkg.name}/${name}`,
       exports,
@@ -990,7 +1075,8 @@ export function buildUiManifest(root) {
     },
     rules: RULES,
     components,
-    persian: persianLib(root),
+    locale: libExports(root, 'lib/locale.ts'),
+    persian: libExports(root, 'lib/persian.ts'),
     theme: themeTokens(root),
     readme: read(join(root, 'packages/ui/README.md')),
   }

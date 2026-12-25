@@ -17,8 +17,9 @@ fails otherwise).
 1. Run the shadcn CLI pinned in `shadcn.lock.json` (style `base-vega`, `rtl`, Tabler icons) in a
    throwaway project.
 2. Apply one codemod: `cva` → `tv`, and the `cn` package → `cn` from `tailwind-variants`.
-3. Translate English text to Persian with `i18n/components.fa.json` (components) and
-   `i18n/examples.fa.json` (Storybook examples). Component and variant names stay English.
+3. Wire built-in component strings to `UiStringsContext` (`src/lib/ui-strings.tsx`, with English
+   and Persian built in; `i18n/components.fa.json` is the shadcn Persian dictionary) and translate
+   Storybook examples with `i18n/examples.fa.json`. Component and variant names stay English.
 4. Apply `patches/*.patch`.
 5. Write the files, plus Storybook's examples and stories.
 
@@ -39,14 +40,20 @@ fails otherwise).
   `node scripts/i18n.mjs ../../apps/storybook/src/examples/*.tsx` and add Persian for the new
   keys in `i18n/examples.fa.json`. A sync warns about keys no file uses any more.
 
-## Writing a Persian addition
+## Writing a Bonyad addition
 
 Make it look and behave like the raw components:
 
 - **File and markup:** one file in `src/components/bonyad/<name>.tsx`; function components;
   `data-slot` on the root; `cn()` and `tv()` from `tailwind-variants`; logical classes only
   (`ms-`, `ps-`, `start-`).
-- **Building blocks:** use only `@/components/ui/*`, Base UI and `@/lib/persian`.
+- **Building blocks:** use only `@/components/ui/*`, Base UI, `@/components/bonyad/locale`
+  (`useLocale`), `@/lib/locale`, `@/lib/ui-strings`, and (only for Persian-specific components)
+  `@/lib/persian`.
+- **Language and direction stay separate:** never choose text, digits, currency, or calendar from
+  reading direction (`useDirection`). Read formatting from `useLocale()` and strings from
+  `useUiStrings()`. Any new built-in string goes into `UiStrings` (`src/lib/ui-strings.tsx`) in
+  both English and Persian.
 - **Values:**
   - `value` / `defaultValue` / `onValueChange` with a machine-friendly value: `number | null`,
     an ISO date `"yyyy-MM-dd"`, or `File[]`;

@@ -99,7 +99,7 @@ describe('MainLayout shortcuts', () => {
     }
     const root = createRootRouteWithContext<RavandRouterContext>()({
       component: () => (
-        <RavandProvider>
+        <RavandProvider locale="fa-IR">
           <Outlet />
         </RavandProvider>
       ),
@@ -157,7 +157,7 @@ describe('MainLayout shortcuts', () => {
   it('marks only the deepest matching menu item, not its parent path', async () => {
     const root = createRootRouteWithContext<RavandRouterContext>()({
       component: () => (
-        <RavandProvider>
+        <RavandProvider locale="fa-IR">
           <Outlet />
         </RavandProvider>
       ),
@@ -213,7 +213,7 @@ describe('MainLayout shortcuts', () => {
 
     const root = createRootRouteWithContext<RavandRouterContext>()({
       component: () => (
-        <RavandProvider>
+        <RavandProvider locale="fa-IR">
           <Outlet />
         </RavandProvider>
       ),

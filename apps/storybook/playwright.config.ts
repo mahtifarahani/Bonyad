@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const PORT = 6006
+const PORT = Number(process.env.STORYBOOK_PORT ?? 6006)
 const BASE_URL = `http://127.0.0.1:${PORT}`
 
 /**

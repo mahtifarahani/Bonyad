@@ -3,10 +3,8 @@ import { IconCalendar } from '@tabler/icons-react'
 import type { DateRange } from 'react-day-picker'
 import { cn } from 'tailwind-variants'
 
-import {
-  PickerCalendar,
-  useFormatPickerDate,
-} from '@/components/bonyad/shared/picker-calendar'
+import { useLocale } from '@/components/bonyad/locale'
+import { PickerCalendar } from '@/components/bonyad/shared/picker-calendar'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { Button } from '@/components/ui/button'
 import {
@@ -14,8 +12,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { parseISODate, toISODate } from '@/lib/persian'
-import { useUiLocale, useUiStrings } from '@/lib/ui-strings'
+import { parseISODate, toISODate } from '@/lib/locale'
+import { useUiStrings } from '@/lib/ui-strings'
 
 /** A date range as ISO dates (`yyyy-MM-dd`); `to` is missing until the second click. */
 type DateRangeValue = { from: string; to?: string }
@@ -30,17 +28,17 @@ type DateRangePickerProps = Omit<
   defaultValue?: DateRangeValue | null
   /** Called with the new range, or `null` when it is cleared. */
   onValueChange?: (value: DateRangeValue | null) => void
-  /** Text shown when no range is selected (default «انتخاب بازهٔ تاریخ», in LTR `Pick a date range`). */
+  /** Text shown when no range is selected (default `Pick a date range`, in the language of `LocaleProvider`). */
   placeholder?: string
   /** Months shown side by side (default: 1 on mobile, 2 from `md` up). */
   numberOfMonths?: number
   /** Show a clear button under the calendar while a range is selected. */
   clearable?: boolean
-  /** The clear button's text (default «پاک کردن», in LTR `Clear`). */
+  /** The clear button's text (default `Clear`, in the language of `LocaleProvider`). */
   clearLabel?: string
-  /** Text between the two dates on the trigger (default `' تا '`, in LTR `' – '`). */
+  /** Text between the two dates on the trigger (default `' – '`, in Persian `' تا '`). */
   rangeSeparator?: string
-  /** Formats each date shown on the trigger (default `۱۰ آذر ۱۴۰۵`, in LTR `Dec 1, 2026`). */
+  /** Formats each date shown on the trigger (default `Dec 1, 2026`, as `LocaleProvider`'s locale writes it). */
   formatDate?: (date: Date) => string
   /** Replaces the trigger's content (the calendar icon and the range or placeholder). */
   children?: React.ReactNode
@@ -66,8 +64,9 @@ const toRange = (value: DateRangeValue | null): DateRange | undefined =>
     : undefined
 
 /**
- * A Jalali date-range picker: shadcn's range date-picker recipe with
- * `JalaliCalendar`. The value is `{ from, to }` in ISO dates (`yyyy-MM-dd`).
+ * A date-range picker: shadcn's range date-picker recipe. Like `DatePicker`, it
+ * follows `LocaleProvider` (Jalali in `fa-IR`, Gregorian in `en-US`). The value is
+ * `{ from, to }` in ISO dates (`yyyy-MM-dd`).
  * It shows two months side by side, one on mobile. `clearable` adds a clear
  * button under the calendar. Other props go to the trigger `Button`.
  *
@@ -99,11 +98,10 @@ function DateRangePicker({
   ...props
 }: DateRangePickerProps) {
   const strings = useUiStrings()
-  const locale = useUiLocale()
-  const formatLocalDate = useFormatPickerDate()
-  const formatDate = formatDateProp ?? formatLocalDate
+  const { locale, formatDate: formatLocalDate } = useLocale()
+  const formatDate = formatDateProp ?? ((date) => formatLocalDate(date))
   const placeholder = placeholderProp ?? strings['Pick a date range']
-  const separator = rangeSeparator ?? (locale === 'fa' ? ' تا ' : ' – ')
+  const separator = rangeSeparator ?? (/^fa\b/.test(locale) ? ' تا ' : ' – ')
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue)
   const [open, setOpen] = React.useState(false)
   const isMobile = useIsMobile()

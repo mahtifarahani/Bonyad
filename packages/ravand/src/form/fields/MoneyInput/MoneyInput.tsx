@@ -9,7 +9,7 @@ export type MoneyInputProps = Bound<ComponentProps<typeof UiMoneyInput>> &
   FieldOptions
 
 /**
- * `MoneyInput` (grouped, «تومان» unit, `Toman` in LTR) as a form field → `number`, `undefined` when empty.
+ * `MoneyInput` (grouped, with the panel's currency; «تومان» in Persian) as a form field → `number`, `undefined` when empty.
  * `min` / `max` only stop the arrow keys: put the rule in the schema too, which reports a typed
  * amount outside it (the field sets
  * `clamp={false}`; pass `clamp` to change the amount on blur instead).

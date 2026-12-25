@@ -4,11 +4,11 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { DirectionProvider } from '@/components/ui/direction'
-import { enUiStrings, UiStringsProvider } from '@/lib/ui-strings'
 
 import { DatePicker } from './date-picker'
 import { DateRangePicker } from './date-range-picker'
 import { FileDropzone } from './file-dropzone'
+import { LocaleProvider } from './locale'
 import { MoneyInput } from './money-input'
 import { PasswordInput } from './password-input'
 
@@ -17,7 +17,7 @@ const ltr = (node: ReactNode) =>
 
 const PERSIAN = /[\u0600-\u06FF]/
 
-describe('the additions in an LTR app', () => {
+describe('the additions in English, the default language', () => {
   it('DatePicker shows the Gregorian calendar and keeps an ISO value', async () => {
     const onValueChange = vi.fn<(value: string | null) => void>()
     ltr(
@@ -77,21 +77,18 @@ describe('the additions in an LTR app', () => {
     )
     expect(container.innerHTML).not.toMatch(PERSIAN)
     expect(container.textContent).toContain('Pick a date')
-    expect(container.textContent).toContain('Toman')
-    expect(container.textContent).toContain('2 KB')
+    expect(container.textContent).toContain('2 kB')
     expect(container.textContent).toContain('1.5 MB')
     expect(screen.getByRole('button', { name: 'Remove a.png' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Show password' })).toBeTruthy()
   })
 
-  it('an LTR region with its own strings is still Gregorian', () => {
+  it('strings alone keep the language around them', () => {
     render(
-      <UiStringsProvider value={{ ...enUiStrings, 'Pick a date': 'Datum' }}>
-        <DirectionProvider direction="ltr">
-          <DatePicker />
-          <DatePicker defaultValue="2026-12-01" />
-        </DirectionProvider>
-      </UiStringsProvider>,
+      <LocaleProvider strings={{ 'Pick a date': 'Datum' }}>
+        <DatePicker />
+        <DatePicker defaultValue="2026-12-01" />
+      </LocaleProvider>,
     )
     expect(screen.getByText('Datum')).toBeTruthy()
     expect(screen.getByText('Dec 1, 2026')).toBeTruthy()

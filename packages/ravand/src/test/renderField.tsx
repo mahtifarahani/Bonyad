@@ -16,8 +16,8 @@ interface RenderFieldOptions<TValue> {
   schema?: z.ZodType
   /** The field, e.g. `(f) => <f.Input label="نام" />`. */
   field: (components: typeof ravandFieldComponents) => ReactNode
-  /** Reading direction passed to `RavandProvider`. @default 'rtl' */
-  dir?: 'rtl' | 'ltr'
+  /** The panel's language, passed to `RavandProvider`. @default 'fa-IR' */
+  locale?: string
 }
 
 /** Renders one Ravand field in a real form. `submit()` clicks «ذخیره»; `onSubmit` gets the value. */
@@ -25,7 +25,7 @@ export function renderField<TValue>({
   defaultValue,
   schema = z.unknown(),
   field,
-  dir = 'rtl',
+  locale = 'fa-IR',
 }: RenderFieldOptions<TValue>) {
   const onSubmit = vi.fn<(value: TValue) => void>()
   function Harness() {
@@ -47,7 +47,7 @@ export function renderField<TValue>({
   })
   const view = render(
     <QueryClientProvider client={queryClient}>
-      <RavandProvider dir={dir}>
+      <RavandProvider locale={locale}>
         <Harness />
       </RavandProvider>
     </QueryClientProvider>,
@@ -57,7 +57,9 @@ export function renderField<TValue>({
     onSubmit,
     submit: () =>
       fireEvent.click(
-        screen.getByRole('button', { name: dir === 'rtl' ? 'ذخیره' : 'Save' }),
+        screen.getByRole('button', {
+          name: locale === 'fa-IR' ? 'ذخیره' : 'Save',
+        }),
       ),
   }
 }

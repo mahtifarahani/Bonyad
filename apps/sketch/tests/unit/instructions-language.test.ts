@@ -19,3 +19,12 @@ test('a Persian chat may still ask for an English panel', () => {
   expect(text).toContain('Otherwise the panel is Persian')
   expect(text).toContain('add\nlocale="en" to it')
 })
+
+test('instructions explain how to build a panel in another language', () => {
+  const text = build('en')
+  expect(text).toContain('locale="de-DE"')
+  expect(text).toContain('strings=')
+  expect(text).toContain('uiStrings=')
+  expect(text).toContain('useRavandStrings()')
+  expect(text).toContain('useLocale()')
+})

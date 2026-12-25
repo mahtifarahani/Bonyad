@@ -152,7 +152,7 @@ describe('useFieldProps', () => {
     fireEvent.change(input('code'), { target: { value: 'abc' } })
     fireEvent.change(input('items[0].name'), { target: { value: 'میز' } })
     fireEvent.change(input('address.city'), { target: { value: 'تهران' } })
-    fireEvent.click(screen.getByRole('button', { name: 'ذخیره' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() =>
       expect(onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({

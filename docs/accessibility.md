@@ -1,6 +1,6 @@
 # Accessibility
 
-The goal is WCAG 2.2 AA, in RTL, with a keyboard.
+The goal is WCAG 2.2 AA, in RTL and LTR, with a keyboard.
 
 ## What checks it
 
@@ -25,4 +25,4 @@ Stories for Bonyad's own components may not have baseline entries.
 - **Every popup has a name.** A `PopoverContent` or dialog without a title needs an `aria-label`.
 - **A spinner inside a button** is `aria-hidden`, and the button carries `aria-busy`.
 - **A toggle** keeps one label and reports its state with `aria-pressed`.
-- **Selection checkboxes** have labels («انتخاب ردیف», «انتخاب همهٔ ردیف‌های این صفحه»).
+- **Selection checkboxes** have localized labels (`Select row` / «انتخاب ردیف», `Select all rows on this page` / «انتخاب همهٔ ردیف‌های این صفحه»).

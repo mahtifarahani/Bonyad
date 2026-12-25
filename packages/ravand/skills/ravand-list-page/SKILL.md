@@ -47,7 +47,7 @@ export type OrdersSearch = z.infer<typeof ordersSearch>
 Filter controls are generated from the schema: `z.string()` → text (or select when `.meta({ options })`
 is set or `{ options }` is passed to `useTableSearch`), `z.enum` → select,
 `z.array(z.enum)` / `z.array(z.string())` → multi-select, `z.boolean()` → yes/no select,
-`z.number()` → number, `dateRange()` → Jalali range. Mark URL keys controlled outside the toolbar
+`z.number()` → number, `dateRange()` → locale-aware date range. Mark URL keys controlled outside the toolbar
 (such as saved-view tabs) with `.meta({ hidden: true })` so the toolbar skips them and
 «Clear filters» keeps them. A cursor list passes `pagination: 'cursor'`.
 

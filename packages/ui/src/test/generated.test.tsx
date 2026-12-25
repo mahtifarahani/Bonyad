@@ -24,7 +24,8 @@ import { DirectionProvider } from '@/components/ui/direction'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { Sidebar, SidebarProvider, SidebarRail } from '@/components/ui/sidebar'
 import { Toggle } from '@/components/ui/toggle'
-import { enUiStrings, faUiStrings, UiStringsProvider } from '@/lib/ui-strings'
+import { enUiStrings, faUiStrings } from '@/lib/ui-strings'
+import { Persian } from '@/test/persian'
 
 const uiDir = join(import.meta.dirname, '../components/ui')
 
@@ -143,7 +144,7 @@ const openDialog = (
   </Dialog>
 )
 
-describe('direction-aware strings', () => {
+describe('the strings in the components', () => {
   it("match i18n/components.fa.json, with shadcn's English as the keys", () => {
     const { strings } = JSON.parse(
       readFileSync(
@@ -166,22 +167,17 @@ describe('direction-aware strings', () => {
     expect(hardcoded).toEqual([])
   })
 
-  it.each([
-    [undefined, 'بستن'],
-    ['rtl' as const, 'بستن'],
-    ['ltr' as const, 'Close'],
-  ])('Dialog close label under direction %s is %s', (direction, label) => {
-    render(inDirection(direction, openDialog))
-    expect(screen.getByRole('button', { name: label })).toBeTruthy()
-  })
+  it.each([undefined, 'rtl' as const, 'ltr' as const])(
+    'are English in direction %s without a LocaleProvider',
+    (direction) => {
+      render(inDirection(direction, openDialog))
+      expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy()
+    },
+  )
 
-  it("UiStringsProvider overrides the direction's strings", () => {
-    render(
-      <UiStringsProvider value={{ ...enUiStrings, Close: 'Dismiss' }}>
-        {inDirection('rtl', openDialog)}
-      </UiStringsProvider>,
-    )
-    expect(screen.getByRole('button', { name: 'Dismiss' })).toBeTruthy()
+  it('follow LocaleProvider', () => {
+    render(<Persian>{openDialog}</Persian>)
+    expect(screen.getByRole('button', { name: 'بستن' })).toBeTruthy()
   })
 })
 
@@ -238,7 +234,7 @@ describe('sidebar-rtl patch', () => {
   it('keeps the rail physical: no mirrored translate or cursor', () => {
     sidebar('rtl')
     const rail = screen.getByRole('button', {
-      name: 'باز و بسته کردن منوی کناری',
+      name: 'Toggle Sidebar',
     })
     expect(rail.className).toContain('-translate-x-1/2')
     expect(rail.className).toContain('after:left-1/2')
@@ -288,8 +284,10 @@ describe('carousel-direction patch', () => {
 
   it('mirrors the chevrons in a horizontal RTL carousel', () => {
     carousel('horizontal')
-    expect(icon('اسلاید قبلی').getAttribute('class')).toContain('rtl:rotate-180')
-    expect(icon('اسلاید بعدی').getAttribute('class')).toContain('rtl:rotate-180')
+    expect(icon('Previous slide').getAttribute('class')).toContain(
+      'rtl:rotate-180',
+    )
+    expect(icon('Next slide').getAttribute('class')).toContain('rtl:rotate-180')
   })
 
   it('tells Embla the reading direction', () => {
@@ -310,7 +308,7 @@ describe('carousel-direction patch', () => {
 
   it('does not mirror the chevrons in a vertical carousel', () => {
     carousel('vertical')
-    expect(icon('اسلاید قبلی').getAttribute('class')).not.toContain(
+    expect(icon('Previous slide').getAttribute('class')).not.toContain(
       'rtl:rotate-180',
     )
   })

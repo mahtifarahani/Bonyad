@@ -3,9 +3,9 @@ Why: two fixes to shadcn's Progress.
    <ProgressTrack> (placed between the label and the value, or restyled)
    rendered a second track. A ProgressTrack among the direct children now
    replaces the default one; without one, nothing changes.
-2. The value was formatted in the browser's locale (50%) even in RTL. Under an
-   RTL DirectionProvider the root's `locale` now defaults to fa-IR, so
-   ProgressValue and aria-valuetext read ۵۰٪, as Bonyad's Persian helpers do.
+2. The value was formatted in the browser's locale. The root's `locale` now
+   defaults to LocaleProvider's, so ProgressValue and aria-valuetext read ۵۰٪ in
+   fa-IR and 50 % in de-DE.
    An explicit `locale` still wins, and a ProgressValue children function still
    renders what it returns.
 Remove when shadcn's Progress does both.
@@ -19,7 +19,7 @@ Remove when shadcn's Progress does both.
  import { Progress as ProgressPrimitive } from "@base-ui/react/progress"
  import { cn } from "tailwind-variants"
  
-+import { useDirection } from "@/components/ui/direction"
++import { useLocale } from "@/components/bonyad/locale"
 +
  function Progress({
    className,
@@ -28,8 +28,8 @@ Remove when shadcn's Progress does both.
 +  locale,
    ...props
  }: ProgressPrimitive.Root.Props) {
-+  // RTL reads Persian: the value (and aria-valuetext) is formatted as ۵۰٪.
-+  const direction = useDirection()
++  // The value (and aria-valuetext) is formatted in the app's language.
++  const { locale: appLocale } = useLocale()
 +  // A ProgressTrack among the children replaces the default one.
 +  const hasTrack = React.Children.toArray(children).some(
 +    (child) => React.isValidElement(child) && child.type === ProgressTrack
@@ -38,7 +38,7 @@ Remove when shadcn's Progress does both.
    return (
      <ProgressPrimitive.Root
        value={value}
-+      locale={locale ?? (direction === "rtl" ? "fa-IR" : undefined)}
++      locale={locale ?? appLocale}
        data-slot="progress"
        className={cn("flex flex-wrap gap-3", className)}
        {...props}

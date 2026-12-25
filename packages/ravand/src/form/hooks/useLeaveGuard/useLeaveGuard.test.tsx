@@ -22,7 +22,7 @@ function renderPage(
 ) {
   const root = createRootRoute({
     component: () => (
-      <RavandProvider>
+      <RavandProvider locale="fa-IR">
         <Outlet />
       </RavandProvider>
     ),

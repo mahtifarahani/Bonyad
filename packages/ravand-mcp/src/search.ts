@@ -92,9 +92,10 @@ const concepts = [
   },
   {
     aliases:
-      'language|locale|i18n|bilingual|rtl|ltr|direction|translation|language switch|language switcher|زبان|تغییر زبان|دوزبانه|راست چین|چپ چین',
+      'language|locale|i18n|internationalization|localization|bilingual|multilingual|rtl|ltr|direction|translation|translate|strings|ui strings|language switch|language switcher|locale provider|use locale|زبان|تغییر زبان|دوزبانه|چندزبانه|ترجمه|محلی‌سازی|راست چین|چپ چین|جهت',
     targets: [
       'RavandProvider',
+      'createRavandStrings',
       'useRavandStrings',
       'enRavandStrings',
       'faRavandStrings',
@@ -192,8 +193,8 @@ const concepts = [
     ],
   },
   {
-    aliases: 'money|currency|price|تومان|ریال|مبلغ|قیمت',
-    targets: ['field.MoneyInput', 'MoneyCell'],
+    aliases: 'money|currency|price|ارز|واحد پول|تومان|ریال|مبلغ|قیمت',
+    targets: ['field.MoneyInput', 'MoneyCell', 'RavandProvider'],
   },
   {
     aliases: 'password|رمز عبور|کلمه عبور',

@@ -9,6 +9,7 @@ import {
   BottomNavigationList,
 } from '@bonyad/ui/bottom-navigation'
 import { DirectionProvider } from '@bonyad/ui/direction'
+import { LocaleProvider } from '@bonyad/ui/locale'
 import {
   IconChartBar,
   IconHome,
@@ -233,42 +234,44 @@ export const EnglishLtr: Story = {
     )
     return (
       <DirectionProvider direction="ltr">
-        <div dir="ltr" lang="en">
-          <PhoneFrame activeLabel={active}>
-            <BottomNavigation variant="floating" position="static">
-              <BottomNavigationList>
-                <BottomNavigationItem
-                  isActive={active === 'home'}
-                  onClick={() => setActive('home')}
-                >
-                  <BottomNavigationIcon>
-                    <IconHome />
-                  </BottomNavigationIcon>
-                  <BottomNavigationLabel>Home</BottomNavigationLabel>
-                </BottomNavigationItem>
-                <BottomNavigationItem
-                  isActive={active === 'orders'}
-                  onClick={() => setActive('orders')}
-                >
-                  <BottomNavigationIcon>
-                    <IconPackage />
-                    <BottomNavigationBadge>4</BottomNavigationBadge>
-                  </BottomNavigationIcon>
-                  <BottomNavigationLabel>Orders</BottomNavigationLabel>
-                </BottomNavigationItem>
-                <BottomNavigationItem
-                  isActive={active === 'customers'}
-                  onClick={() => setActive('customers')}
-                >
-                  <BottomNavigationIcon>
-                    <IconUsers />
-                  </BottomNavigationIcon>
-                  <BottomNavigationLabel>Customers</BottomNavigationLabel>
-                </BottomNavigationItem>
-              </BottomNavigationList>
-            </BottomNavigation>
-          </PhoneFrame>
-        </div>
+        <LocaleProvider locale="en-US">
+          <div dir="ltr" lang="en-US">
+            <PhoneFrame activeLabel={active}>
+              <BottomNavigation variant="floating" position="static">
+                <BottomNavigationList>
+                  <BottomNavigationItem
+                    isActive={active === 'home'}
+                    onClick={() => setActive('home')}
+                  >
+                    <BottomNavigationIcon>
+                      <IconHome />
+                    </BottomNavigationIcon>
+                    <BottomNavigationLabel>Home</BottomNavigationLabel>
+                  </BottomNavigationItem>
+                  <BottomNavigationItem
+                    isActive={active === 'orders'}
+                    onClick={() => setActive('orders')}
+                  >
+                    <BottomNavigationIcon>
+                      <IconPackage />
+                      <BottomNavigationBadge>4</BottomNavigationBadge>
+                    </BottomNavigationIcon>
+                    <BottomNavigationLabel>Orders</BottomNavigationLabel>
+                  </BottomNavigationItem>
+                  <BottomNavigationItem
+                    isActive={active === 'customers'}
+                    onClick={() => setActive('customers')}
+                  >
+                    <BottomNavigationIcon>
+                      <IconUsers />
+                    </BottomNavigationIcon>
+                    <BottomNavigationLabel>Customers</BottomNavigationLabel>
+                  </BottomNavigationItem>
+                </BottomNavigationList>
+              </BottomNavigation>
+            </PhoneFrame>
+          </div>
+        </LocaleProvider>
       </DirectionProvider>
     )
   },

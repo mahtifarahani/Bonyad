@@ -78,6 +78,28 @@ function firstExampleOnly(doc: string, name: string): string {
   return `${head}## Example${first.trimEnd()}\n\n${rest.length} more: \`ui_get_component({ name: "${name}", detail: "examples" })\`.\n`
 }
 
+/** The locale helpers at a glance: one sentence, the signature and the examples of each. */
+function compactLocaleLibDoc(k: UiKnowledge): string {
+  const helpers = (k.locale ?? []).map((fn) =>
+    [
+      `// ${(fn.description.split(/(?<=\.)\s+(?=[A-Z])/)[0] ?? '').replace(/\s+/g, ' ')}`,
+      fn.signature?.replace(/^export /, ''),
+      ...fn.examples,
+    ]
+      .filter(Boolean)
+      .join('\n'),
+  )
+  return [
+    '# Locale helpers (`@bonyad/ui/lib/locale`)',
+    '',
+    'Formatting and direction helpers for any BCP 47 locale, outside React. In a component use `useLocale()` from `@bonyad/ui/locale`. Longer notes: `detail: "full"`.',
+    '',
+    '```ts',
+    helpers.join('\n\n'),
+    '```',
+  ].join('\n')
+}
+
 /** The Persian helpers at a glance: one sentence, the signature and the examples of each. */
 function compactPersianDoc(k: UiKnowledge): string {
   const helpers = k.persian.map((fn) =>
@@ -92,7 +114,7 @@ function compactPersianDoc(k: UiKnowledge): string {
   return [
     '# Persian helpers (`@bonyad/ui/lib/persian`)',
     '',
-    'They always write Persian, so use them in a Persian UI; there, no Latin digit belongs inside Persian text (`formatNumber` for numbers, `toPersianDigits` for times, phones and codes). In an English UI use `Intl`. Longer notes: `detail: "full"`.',
+    'Always `fa-IR` (Persian digits, Jalali dates, toman, plus `numberToWords` and `parseJalaliDate`). In a Persian UI, no Latin digit belongs inside Persian text (`formatNumber` for numbers, `toPersianDigits` for times, phones and codes). Outside Persian or in multi-language apps use `useLocale()` (`@bonyad/ui/locale`) or `@bonyad/ui/lib/locale`. Longer notes: `detail: "full"`.',
     '',
     '```ts',
     helpers.join('\n\n'),
@@ -144,7 +166,7 @@ function formatNamedExample(
 }
 
 type ResolvedTarget =
-  | { kind: 'helper'; name: 'persian' | 'theme'; doc: string }
+  | { kind: 'helper'; name: 'lib-locale' | 'persian' | 'theme'; doc: string }
   | { kind: 'component'; component: UiComponent }
   | { kind: 'doc'; name: string; doc: string }
 
@@ -160,6 +182,15 @@ function resolveComponentOrHelper(
     .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
     .toLowerCase()
 
+  if (
+    wanted === 'lib/locale' ||
+    wanted === 'lib-locale' ||
+    wanted === 'locale-helpers' ||
+    k.locale?.some((fn) => fn.name.toLowerCase() === lower)
+  ) {
+    const doc = k.docs['lib-locale.md']
+    if (doc) return { kind: 'helper', name: 'lib-locale', doc }
+  }
   if (
     wanted === 'persian' ||
     wanted === 'lib/persian' ||
@@ -258,12 +289,12 @@ export function createServer(): McpServer {
     {
       title: 'List @bonyad/ui components',
       description:
-        'List @bonyad/ui components by category (name, kind, one-line purpose), plus helper pages ("persian", "theme"). Filter by kind or category; pass includeRules: true to also list all rules.',
+        'List @bonyad/ui components by category (name, kind, one-line purpose), plus helper pages ("lib-locale", "persian", "theme"). Filter by kind or category; pass includeRules: true to also list all rules.',
       inputSchema: {
         kind: z
           .enum(['shadcn', 'addition'])
           .optional()
-          .describe('Only raw shadcn components or only Persian additions'),
+          .describe('Only raw shadcn components or only Bonyad additions'),
         category: (categories.length
           ? z.enum(categories as [string, ...string[]])
           : z.string()
@@ -302,7 +333,8 @@ export function createServer(): McpServer {
       if (!category) {
         lines.push(
           '## Helpers',
-          '- persian: digits, money, Jalali dates (@bonyad/ui/lib/persian)',
+          '- lib-locale: createFormatters, localeDirection, moneyUnit, ISO dates (@bonyad/ui/lib/locale)',
+          '- persian: Persian-only helpers (fa-IR digits, money, Jalali dates, numberToWords) (@bonyad/ui/lib/persian)',
           '- theme: dark mode, colour tokens and re-branding',
           '',
         )
@@ -319,13 +351,13 @@ export function createServer(): McpServer {
     {
       title: 'Get @bonyad/ui component(s)',
       description:
-        'Import path, exports, variants, parts (data-slot), props for additions, and examples. Supports batching via names[] (10 per call, up to 19 kB in compact mode; the rest is listed as left out) and compact (default), examples, or full detail modes. Also resolves "persian" (and Persian helper names like "formatMoney") and "theme".',
+        'Import path, exports, variants, parts (data-slot), props for additions, and examples. Supports batching via names[] (10 per call, up to 19 kB in compact mode; the rest is listed as left out) and compact (default), examples, or full detail modes. Also resolves "locale", "lib-locale" (and helpers like "createFormatters", "localeDirection"), "persian" (and helpers like "formatMoney") and "theme".',
       inputSchema: {
         name: z
           .string()
           .optional()
           .describe(
-            'Single component or helper name, e.g. "button", "date-picker", "DatePicker", "formatMoney", "persian", "theme"',
+            'Single component or helper name, e.g. "button", "date-picker", "LocaleProvider", "createFormatters", "formatMoney", "persian", "theme"',
           ),
         names: z
           .array(z.string())
@@ -338,7 +370,7 @@ export function createServer(): McpServer {
           .default('compact')
           .optional()
           .describe(
-            'compact (default): concise API + short example; examples: full usage patterns; full: compact + all examples. For "persian" and "theme", full is the whole page and every token value',
+            'compact (default): concise API + short example; examples: full usage patterns; full: compact + all examples. For "lib-locale", "persian" and "theme", full is the whole page and every token value',
           ),
         example: z
           .string()
@@ -397,7 +429,9 @@ export function createServer(): McpServer {
           const page =
             resolved.name === 'persian' && detail === 'compact'
               ? compactPersianDoc(k)
-              : resolved.doc.trimEnd()
+              : resolved.name === 'lib-locale' && detail === 'compact'
+                ? compactLocaleLibDoc(k)
+                : resolved.doc.trimEnd()
           // Two helpers of one page (`formatMoney`, `formatDate`) get it once.
           if (foundDocs.includes(page)) continue
           if (detail === 'compact') addCompact(raw, page)
@@ -458,7 +492,7 @@ export function createServer(): McpServer {
     {
       title: 'Find @bonyad/ui component(s)',
       description:
-        'Find the best @bonyad/ui components and helpers ("persian", "theme") for one or more described needs (English or Persian, batched via needs[]). Says so when there is no such component, with the nearest building blocks.',
+        'Find the best @bonyad/ui components and helpers ("lib-locale", "persian", "theme") for one or more described needs (English or Persian, batched via needs[]). Says so when there is no such component, with the nearest building blocks.',
       inputSchema: {
         need: z
           .string()
@@ -564,7 +598,7 @@ export function createServer(): McpServer {
     {
       title: "Check an app's @bonyad/ui setup",
       description:
-        'Checks an app folder (its source in src/ or app/, or srcDir): dependency, stylesheet import (no extra tailwindcss), <html dir="rtl"|"ltr">, matching DirectionProvider/RavandProvider dir, valid @bonyad/ui/<name> subpaths, Base UI render vs asChild, Tabler icons, tailwind-variants, logical RTL classes, theme tokens (no hex or palette colours), Latin digits inside Persian text, copied shadcn components.',
+        'Checks an app folder (its source in src/ or app/, or srcDir): dependency, stylesheet import (no extra tailwindcss), <html lang dir>, matching DirectionProvider/LocaleProvider/RavandProvider direction and locale (plus missing strings warning for non-fa/en locales), valid @bonyad/ui/<name> subpaths, Base UI render vs asChild, Tabler icons, tailwind-variants, logical RTL/LTR classes, theme tokens (no hex or palette colours), Latin digits inside Persian text, copied shadcn components.',
       inputSchema: {
         appDir: z
           .string()

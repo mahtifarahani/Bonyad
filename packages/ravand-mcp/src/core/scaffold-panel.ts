@@ -1,12 +1,77 @@
-// `ravand add panel [--locale fa|en]`: minimal single-language starter panel.
+// `ravand add panel [--locale <bcp47>]`: minimal single-language starter panel.
 import type {
   ScaffoldFile,
   ScaffoldOptions,
   ScaffoldResult,
 } from './scaffold.js'
 
-const t = (locale: 'fa' | 'en', fa: string, en: string) =>
-  locale === 'en' ? en : fa
+const RTL_SCRIPTS = new Set(
+  'Adlm Arab Hebr Mand Nkoo Rohg Samr Syrc Thaa'.split(' '),
+)
+
+/** Exported keys of `zod`'s `z.locales` (kept zero-dep in core; verified against `zod` in tests). */
+export const ZOD_LOCALES: ReadonlySet<string> = new Set(
+  'ar az be bg bn ca ckb cs da de el en eo es fa fi fr frCA gu he hi hr hu hy id is it ja ka kh km kn ko lt mk ms ne nl nn no ota pl ps pt ptBR ro ru sk sl sv ta tg th tk tr ua uk ur uz vi yo zhCN zhTW'.split(
+    ' ',
+  ),
+)
+
+export interface ParsedLocale {
+  /** Tag for `<RavandProvider locale="…">` ('fa' → 'fa-IR', 'en' → 'en-US'). */
+  providerLocale: string
+  /** Tag for `<html lang="…">` ('fa' for 'fa', 'en' for 'en', else baseName e.g. 'de-DE', 'ar-EG'). */
+  htmlLang: string
+  /** Primary language subtag, lowercase (e.g. 'fa', 'en', 'de', 'ar'). */
+  language: string
+  /** Writing direction derived from the locale's maximized script. */
+  dir: 'rtl' | 'ltr'
+  /** Starter copy language: Persian for `fa*`, English for every other language. */
+  copy: 'fa' | 'en'
+  /** Key of `z.locales` that zod exports for this locale, falling back to `'en'`. */
+  zodLocale: string
+}
+
+/** Validates a BCP 47 locale tag with `Intl.Locale` and resolves direction, copy and zod locale. */
+export function parseLocale(raw: string): ParsedLocale {
+  const trimmed = raw.trim()
+  let parsed: Intl.Locale
+  try {
+    if (!trimmed) throw new RangeError('empty')
+    parsed = new Intl.Locale(trimmed)
+  } catch {
+    throw new Error(
+      `Invalid locale "${raw}": pass a BCP 47 tag such as fa-IR, en-US, de-DE or ar-EG (short forms fa and en also work).`,
+    )
+  }
+  const maximized = parsed.maximize()
+  const language = parsed.language.toLowerCase()
+  const dir: 'rtl' | 'ltr' =
+    maximized.script && RTL_SCRIPTS.has(maximized.script) ? 'rtl' : 'ltr'
+  const canonical = parsed.toString()
+  const short = canonical.toLowerCase()
+  const providerLocale =
+    short === 'fa' ? 'fa-IR' : short === 'en' ? 'en-US' : canonical
+  const htmlLang =
+    short === 'fa' ? 'fa' : short === 'en' ? 'en' : parsed.baseName
+  const zodCandidates = [
+    parsed.region ? `${language}${parsed.region}` : undefined,
+    maximized.region ? `${language}${maximized.region}` : undefined,
+    language,
+  ]
+  const zodLocale =
+    zodCandidates.find((key) => key && ZOD_LOCALES.has(key)) ?? 'en'
+  return {
+    providerLocale,
+    htmlLang,
+    language,
+    dir,
+    copy: language === 'fa' ? 'fa' : 'en',
+    zodLocale,
+  }
+}
+
+const t = (copy: 'fa' | 'en', fa: string, en: string) =>
+  copy === 'en' ? en : fa
 
 function viteConfig() {
   return `import { resolve } from 'node:path'
@@ -42,7 +107,7 @@ function styles() {
 `
 }
 
-function mainTsx(locale: 'fa' | 'en') {
+function mainTsx(zodLocale: string) {
   return `import { StrictMode } from 'react'
 
 import { QueryClientProvider } from '@tanstack/react-query'
@@ -53,7 +118,7 @@ import * as z from 'zod'
 import { queryClient, router } from '@/router'
 import '@/styles/index.css'
 
-z.config(z.locales.${locale}())
+z.config(z.locales.${zodLocale}())
 
 async function start() {
   if (import.meta.env.DEV) {
@@ -109,7 +174,7 @@ declare module '@tanstack/react-router' {
 `
 }
 
-function rootRoute(dir: 'rtl' | 'ltr') {
+function rootRoute(providerLocale: string) {
   return `import { RavandProvider } from '@bonyad/ravand/app'
 import type { RavandRouterContext } from '@bonyad/ravand/router'
 import { createRootRouteWithContext, Outlet } from '@tanstack/react-router'
@@ -119,7 +184,7 @@ import { errors } from '@/modules/Panel/errors'
 // RavandProvider sits inside the router, so imperatively opened modals can use router hooks.
 export const Route = createRootRouteWithContext<RavandRouterContext>()({
   component: () => (
-    <RavandProvider dir="${dir}" errors={errors}>
+    <RavandProvider locale="${providerLocale}" errors={errors}>
       <Outlet />
     </RavandProvider>
   ),
@@ -317,16 +382,16 @@ export const handlers = Object.values(modules)
 `
 }
 
-function indexHtml(locale: 'fa' | 'en', dir: 'rtl' | 'ltr') {
+function indexHtml(htmlLang: string, dir: 'rtl' | 'ltr', copy: 'fa' | 'en') {
   return `<!doctype html>
-<html lang="${locale}" dir="${dir}">
+<html lang="${htmlLang}" dir="${dir}">
   <head>
     <meta charset="UTF-8" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <title>${t(locale, 'پنل مدیریت', 'Admin panel')}</title>
+    <title>${t(copy, 'پنل مدیریت', 'Admin panel')}</title>
   </head>
   <body>
     <div id="root"></div>
@@ -353,42 +418,47 @@ function tsconfig() {
 export function scaffoldPanel(
   options: Pick<ScaffoldOptions, 'layout' | 'locale'>,
 ): ScaffoldResult {
-  const locale = options.locale ?? 'fa'
-  const dir = locale === 'en' ? 'ltr' : 'rtl'
+  const parsed = parseLocale(options.locale ?? 'en')
   const layout = options.layout ?? '(app)'
 
   const files: ScaffoldFile[] = [
     {
       path: '../index.html',
-      code: indexHtml(locale, dir),
+      code: indexHtml(parsed.htmlLang, parsed.dir, parsed.copy),
       keepExisting: true,
     },
     { path: '../tsconfig.json', code: tsconfig(), keepExisting: true },
     { path: '../vite.config.ts', code: viteConfig() },
     { path: 'styles/index.css', code: styles() },
-    { path: 'main.tsx', code: mainTsx(locale) },
+    { path: 'main.tsx', code: mainTsx(parsed.zodLocale) },
     { path: 'router.ts', code: routerTs() },
-    { path: 'routes/__root.tsx', code: rootRoute(dir) },
+    { path: 'routes/__root.tsx', code: rootRoute(parsed.providerLocale) },
     { path: 'routes/index.tsx', code: indexRoute() },
     { path: `routes/${layout}/__layout.tsx`, code: appLayoutRoute(layout) },
     {
       path: `routes/${layout}/dashboard/index.tsx`,
-      code: dashboardRoute(layout, locale),
+      code: dashboardRoute(layout, parsed.copy),
     },
-    { path: 'modules/Dashboard/Page.tsx', code: dashboardPage(locale) },
+    { path: 'modules/Dashboard/Page.tsx', code: dashboardPage(parsed.copy) },
     { path: 'modules/Panel/auth.ts', code: authTs() },
-    { path: 'modules/Panel/errors.ts', code: errorsTs(locale) },
-    { path: 'modules/API/client.ts', code: clientTs(locale) },
+    { path: 'modules/Panel/errors.ts', code: errorsTs(parsed.copy) },
+    { path: 'modules/API/client.ts', code: clientTs(parsed.copy) },
     { path: 'mocks/browser.ts', code: mocksBrowser() },
     { path: 'mocks/handlers/index.ts', code: mocksHandlersIndex() },
   ]
 
   const notes = [
     'Run `pnpm exec msw init public --save` once to generate `public/mockServiceWorker.js` (or remove the MSW block in `src/main.tsx` if you already have a backend). The mocks run only in `vite dev`: for a demo build without a backend (`vite build` + `vite preview`), drop the `import.meta.env.DEV` condition.',
-    `If \`index.html\` or \`tsconfig.json\` was there already, it is kept: set \`<html lang="${locale}" dir="${dir}">\` and \`<div id="root">\` in the first, and the \`@/*\` path and \`"types": ["node", "vite/client"]\` in the second.`,
+    `If \`index.html\` or \`tsconfig.json\` was there already, it is kept: set \`<html lang="${parsed.htmlLang}" dir="${parsed.dir}">\` and \`<div id="root">\` in the first, and the \`@/*\` path and \`"types": ["node", "vite/client"]\` in the second.`,
     'Install required packages if missing: `@bonyad/ui`, `@bonyad/ravand`, `@tanstack/react-query`, `@tanstack/react-router`, `@tanstack/react-table`, `@tanstack/react-form`, `@tanstack/react-hotkeys`, `@tabler/icons-react`, `sonner`, `tailwind-variants`, `zod`; devDependencies: `@tanstack/router-plugin`, `@tailwindcss/vite`, `@vitejs/plugin-react`, `tailwindcss`, `typescript`, `vite`, `msw`, `@types/node`, `@types/react`, `@types/react-dom`.',
     'Run the dev server (or `tsr generate`) to generate `src/routeTree.gen.ts`, then `ravand check`.',
   ]
+
+  if (parsed.language !== 'fa' && parsed.language !== 'en') {
+    notes.unshift(
+      `Built-in texts are Persian and English only, so "${parsed.providerLocale}" starts with English texts (digits, dates and direction follow the locale). Translate Ravand and UI component texts by passing \`strings\` and \`uiStrings\` (and optionally \`currency\`) to \`<RavandProvider>\` in \`src/routes/__root.tsx\`, and translate the generated labels in \`index.html\`, \`src/routes/${layout}/dashboard/index.tsx\`, \`src/modules/Dashboard/Page.tsx\`, \`src/modules/Panel/errors.ts\`, and \`src/modules/API/client.ts\`.`,
+    )
+  }
 
   return { files, notes }
 }

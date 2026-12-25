@@ -5,7 +5,7 @@ under the `@bonyad` scope with one shared version. Everything in `apps/` is priv
 
 ```
 packages/
-  ui/          @bonyad/ui         shadcn/ui on Base UI (generated), Persian additions, theme, fonts
+  ui/          @bonyad/ui         shadcn/ui on Base UI (generated), Bonyad additions, theme, fonts
   ravand/      @bonyad/ravand     TanStack Router / Query / Table / Form for panels, on @bonyad/ui
   ui-mcp/      @bonyad/ui-mcp     MCP server: find/look up ui components, check an app's setup
   ravand-mcp/  @bonyad/ravand-mcp MCP server + `ravand` CLI: recipes, API, scaffold, structure check

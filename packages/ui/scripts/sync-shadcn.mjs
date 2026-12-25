@@ -11,7 +11,7 @@
 //   apps/storybook/src/stories/ui/*  (one AllStates story per example)
 // On top of the CLI output, one codemod swaps cva and the `cn` package for
 // tailwind-variants (`tv`, `cn`). The components' English text then reads
-// direction-aware strings (src/lib/ui-strings.tsx, keys from
+// the strings of the app's language (src/lib/ui-strings.tsx, keys from
 // i18n/components.fa.json); the Storybook examples become Persian
 // (i18n/components.fa.json + i18n/examples.fa.json) and their arrows mirror in
 // RTL. Patches in packages/ui/patches/*.patch are applied last.
@@ -211,8 +211,7 @@ const toPersian = (source, map) => {
   return result.source
 }
 // In the components, each text with a key reads the strings of the nearest
-// DirectionProvider / UiStringsProvider instead (src/lib/ui-strings.tsx): Persian
-// in RTL, English in LTR. React.use() reads a context anywhere in a component,
+// LocaleProvider instead (src/lib/ui-strings.tsx), English without one. React.use() reads a context anywhere in a component,
 // so it works in JSX text, attributes and default parameters alike.
 //   <span>Close</span>          ->  <span>{React.use(UiStringsContext)["Close"]}</span>
 //   aria-label="Loading"         ->  aria-label={React.use(UiStringsContext)["Loading"]}

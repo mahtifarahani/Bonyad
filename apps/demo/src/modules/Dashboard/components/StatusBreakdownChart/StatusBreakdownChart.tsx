@@ -140,13 +140,10 @@ export function StatusBreakdownChart({
                           <span>{t.formatNumber(datum.count)}</span>
                           <span className="text-muted-foreground">
                             (
-                            {new Intl.NumberFormat(
-                              locale === 'fa' ? 'fa-IR' : 'en-US',
-                              {
-                                style: 'percent',
-                                maximumFractionDigits: 1,
-                              },
-                            ).format(datum.fraction)}
+                            {t.formatNumber(datum.fraction, {
+                              style: 'percent',
+                              maximumFractionDigits: 1,
+                            })}
                             )
                           </span>
                         </span>

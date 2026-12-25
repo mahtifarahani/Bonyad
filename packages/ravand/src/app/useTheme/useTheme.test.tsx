@@ -29,7 +29,7 @@ afterEach(() => {
 describe('useTheme', () => {
   it("is RavandProvider's theme: system by default, set as a class on <html>", () => {
     render(
-      <RavandProvider>
+      <RavandProvider locale="fa-IR">
         <Probe />
       </RavandProvider>,
     )
@@ -43,7 +43,10 @@ describe('useTheme', () => {
 
   it("takes RavandProvider's theme options", () => {
     render(
-      <RavandProvider theme={{ defaultTheme: 'dark', storageKey: 'panel' }}>
+      <RavandProvider
+        locale="fa-IR"
+        theme={{ defaultTheme: 'dark', storageKey: 'panel' }}
+      >
         <Probe />
       </RavandProvider>,
     )
@@ -54,14 +57,14 @@ describe('useTheme', () => {
 
   it('renders without React’s script tag error', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
-    render(<RavandProvider>{null}</RavandProvider>)
+    render(<RavandProvider locale="fa-IR">{null}</RavandProvider>)
     expect(error).not.toHaveBeenCalled()
     error.mockRestore()
   })
 
   it('has no theme with theme={false} and no app ThemeProvider', () => {
     render(
-      <RavandProvider theme={false}>
+      <RavandProvider locale="fa-IR" theme={false}>
         <Probe />
       </RavandProvider>,
     )
@@ -71,7 +74,7 @@ describe('useTheme', () => {
   it("uses the app's own ThemeProvider with theme={false}", () => {
     render(
       <ThemeProvider attribute="class" defaultTheme="light">
-        <RavandProvider theme={false}>
+        <RavandProvider locale="fa-IR" theme={false}>
           <Probe />
         </RavandProvider>
       </ThemeProvider>,

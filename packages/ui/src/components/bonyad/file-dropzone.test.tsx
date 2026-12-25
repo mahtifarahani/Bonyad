@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { renderPersian } from '@/test/persian'
 
 import { FileDropzone } from './file-dropzone'
 
@@ -10,7 +11,7 @@ const file = (name: string, size = 2048) =>
 describe('FileDropzone', () => {
   it('adds picked files and lists them with their size', async () => {
     const onValueChange = vi.fn<(files: File[]) => void>()
-    const { container } = render(
+    const { container } = renderPersian(
       <FileDropzone multiple onValueChange={onValueChange} />,
     )
     const input = container.querySelector(
@@ -27,7 +28,7 @@ describe('FileDropzone', () => {
 
   it('replaces the file when not multiple, and accepts drops', () => {
     const onValueChange = vi.fn<(files: File[]) => void>()
-    render(
+    renderPersian(
       <FileDropzone
         defaultValue={[file('old.png')]}
         onValueChange={onValueChange}
@@ -47,7 +48,7 @@ describe('FileDropzone', () => {
 
   it('removes a file with its labelled button', async () => {
     const onValueChange = vi.fn<(files: File[]) => void>()
-    render(
+    renderPersian(
       <FileDropzone
         multiple
         defaultValue={[file('a.png'), file('b.png')]}
@@ -61,7 +62,7 @@ describe('FileDropzone', () => {
   })
 
   it('opens the picker from the keyboard-reachable button', async () => {
-    const { container } = render(<FileDropzone id="invoice" />)
+    const { container } = renderPersian(<FileDropzone id="invoice" />)
     const input = container.querySelector(
       'input[type=file]',
     ) as HTMLInputElement

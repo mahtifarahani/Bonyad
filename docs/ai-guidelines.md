@@ -6,10 +6,10 @@ Agents get the same knowledge people do, from the same source. Nothing here is w
 
 `tooling/knowledge` reads the packages and writes one manifest per package:
 
-| Package          | Read from                                                                                                                                                                                                                                                           |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@bonyad/ui`     | `src/components/{ui,bonyad}` (exports, `tv` variants, `data-slot` parts), `shadcn.lock.json`, shadcn's descriptions (`tooling/knowledge/shadcn-components.json`), the generated Storybook examples, the additions' TSDoc and stories, `lib/persian.ts`, `theme.css` |
-| `@bonyad/ravand` | every module's `index.ts`, followed to each export's declaration (signature + TSDoc + `@example`), `apps/demo/recipes.json` and the demo files it lists, `docs/ravand-guidelines.md`                                                                                |
+| Package          | Read from                                                                                                                                                                                                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@bonyad/ui`     | `src/components/{ui,bonyad}` (exports, `tv` variants, `data-slot` parts), `shadcn.lock.json`, shadcn's descriptions (`tooling/knowledge/shadcn-components.json`), the generated Storybook examples, the additions' TSDoc and stories, `lib/locale.ts`, `lib/persian.ts`, `theme.css` |
+| `@bonyad/ravand` | every module's `index.ts`, followed to each export's declaration (signature + TSDoc + `@example`), `apps/demo/recipes.json` and the demo files it lists, `docs/ravand-guidelines.md`                                                                                                 |
 
 From a manifest it renders `llms.txt` (index), `llms-full.txt` and `docs/*.md`.
 

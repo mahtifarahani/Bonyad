@@ -1,6 +1,6 @@
 /*
  * Bonyad's visual system. globals.css is shadcn's generated neutral base; this
- * file defines the bilingual font stacks and type scale, the WCAG AA OKLCH palette (light &
+ * file defines the font stacks and type scale per script, the WCAG AA OKLCH palette (light &
  * dark), the surface ladder, radii, layered shadows and motion tokens.
  *
  *   primary     Electric blue        oklch(0.488 0.217 262) · dark oklch(0.66 0.18 256)
@@ -112,14 +112,15 @@
 }
 
 :root {
-  /* The font tokens an app overrides on :root: one stack per language. */
+  /* The font tokens an app overrides on :root: --ui-font-fa for languages in the Arabic script
+     (Persian, Arabic, Urdu, …), --ui-font-en for every other one. */
   --ui-font-fa:
     'YekanBakh', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     'Segoe UI', sans-serif;
   --ui-font-en:
     'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system,
     BlinkMacSystemFont, 'Segoe UI', 'YekanBakh', sans-serif;
-  --ui-font-sans: var(--ui-font-fa);
+  --ui-font-sans: var(--ui-font-en);
 
   --radius: 0.875rem;
   --field-radius: var(--radius-md);
@@ -144,34 +145,32 @@
   --ui-press-scale: 0.97;
 }
 
-/* Switch font family by language rather than direction so LTR islands
-   (phone numbers, OTPs) inside Persian pages keep the Persian font. These rules
-   only pick a stack; the stacks themselves live on :root, so an app's
-   `:root { --ui-font-fa: … }` reaches every element. */
-:lang(fa) {
-  --ui-font-sans: var(--ui-font-fa);
-}
-
-:lang(en) {
+/* The font follows the language, never the direction, so LTR islands (phone numbers, OTPs) inside
+   Persian pages keep the Persian font. These rules only pick a stack; the stacks themselves live
+   on :root, so an app's `:root { --ui-font-fa: … }` reaches every element. A script neither stack
+   covers takes its own: `:lang(ja) { --ui-font-sans: 'Noto Sans JP', sans-serif }`. */
+[lang] {
   --ui-font-sans: var(--ui-font-en);
 }
 
+:lang(fa, ar, ur, ckb, ps, sd, ug) {
+  --ui-font-sans: var(--ui-font-fa);
+}
+
 /* YekanBakh's tabular digits are up to twice as wide as its normal ones, so `tabular-nums` tears a
-   Persian number into separate digits. This is the variable Tailwind's own utility sets. */
-.tabular-nums:lang(fa) {
+   number into separate digits. This is the variable Tailwind's own utility sets. */
+.tabular-nums:lang(fa, ar, ur, ckb, ps, sd, ug) {
   --tw-numeric-spacing: proportional-nums;
 }
 
-/* The type scale per language, on the same names Tailwind's utilities read
-   (text-sm, leading-snug, tracking-tight), so no component needs a Persian class.
-   Persian letters are smaller in the em than Inter's, reach further below the
-   baseline and join, so Persian gets a 13px floor for small text, taller lines on
+/* The type scale per script, on the same names Tailwind's utilities read
+   (text-sm, leading-snug, tracking-tight), so no component needs a class for a language.
+   Arabic-script letters are smaller in the em than Inter's, reach further below the
+   baseline and join, so they get a 13px floor for small text, taller lines on
    whole pixels and no letter-spacing (it breaks or crushes the joins).
    In the theme layer, so an app's own `:root { --text-sm: … }` wins. */
 @layer theme {
-  :root,
-  [lang='fa'],
-  [lang^='fa-'] {
+  [lang]:lang(fa, ar, ur, ckb, ps, sd, ug) {
     --text-xs: 0.8125rem;
     --text-xs--line-height: calc(1.25 / 0.8125);
     --text-sm--line-height: calc(1.375 / 0.875);
@@ -194,9 +193,8 @@
     --tracking-widest: 0em;
   }
 
-  /* Tailwind's defaults again, for English pages and English islands in Persian ones. */
-  [lang='en'],
-  [lang^='en-'] {
+  /* Tailwind's defaults again, for an island in another script inside such a page. */
+  [lang] {
     --text-xs: 0.75rem;
     --text-xs--line-height: calc(1 / 0.75);
     --text-sm--line-height: calc(1.25 / 0.875);
@@ -221,14 +219,11 @@
 }
 
 @layer base {
-  html:lang(fa) {
+  html:lang(fa, ar, ur, ckb, ps, sd, ug) {
     line-height: var(--leading-normal);
   }
 
-  [lang='en'],
-  [lang^='en-'],
-  [lang='fa'],
-  [lang^='fa-'] {
+  [lang] {
     font-family: var(--ui-font-sans);
   }
 }

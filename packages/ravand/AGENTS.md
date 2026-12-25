@@ -15,6 +15,10 @@
 - Lists: `tableSearch` (schemas.ts) → `validateSearch` + `tableSearchMiddlewares` (route) →
   `useTableSearch(route, schema)` spread into `useAppTable` (page). Forms: `useAppForm` + `form.AppField` + `field.<Input>`.
   Dialogs: `createModal` + `showModal`, `showConfirm`, `ConfirmButton`, `FormDialog`.
+- Language and direction: `RavandProvider` defaults to English (`locale="en-US"`, `dir="ltr"`). Pass
+  `locale="fa-IR"` for a Persian RTL panel; pass `locale`, `currency`, `strings`, and `uiStrings`
+  for any other language (`dir` defaults to `localeDirection(locale)` and can be set independently).
+  Keep `<html lang>` and `<html dir>` in sync.
 - Permissions live in route `staticData.permission`; `guard()` runs once on the protected layout.
 - Keyboard: TanStack's `useHotkey` (never a raw `keydown` listener), with `meta: { name }` so it
   shows in `?` and `CommandPalette`; reuse `ravandHotkeys` (`create` for "new"); route shortcuts are
@@ -23,7 +27,8 @@
 - Check: `pnpm ravand check` (from `@bonyad/ravand-mcp`). Scaffold: `pnpm ravand add list|form|dialog|tabs <Feature>`.
 - Reference: `node_modules/@bonyad/ravand/dist/llms.txt`, `dist/docs/recipes/*.md` (real demo files),
   `dist/docs/fields.md` (every `field.<Name>`), `dist/docs/staticData.md` (route `staticData`),
-  or the `@bonyad/ravand-mcp` server (`ravand_get_recipe`, `ravand_get_api`, `ravand_scaffold`, `ravand_check`).
+  or both MCP servers: `@bonyad/ravand-mcp` (`ravand_get_recipe`, `ravand_get_api`, `ravand_scaffold`,
+  `ravand_check`) beside `@bonyad/ui-mcp` for UI components.
 - Before a dashboard, report or other data-heavy page, read `dist/docs/page-ideas.md` (or
   `ravand_get_page_ideas`): ideas to choose from, not templates.
 - Skills: `ravand-setup`, `ravand-list-page`, `ravand-form`, `ravand-routes`, `ravand-dialogs`,

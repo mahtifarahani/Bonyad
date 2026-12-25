@@ -13,6 +13,10 @@
   - `ravandTableOptions` and `ravandForm.extendForm` let an app add its own pieces.
 - **Ravand never re-implements a shadcn component.** If something is missing, it belongs in
   `@bonyad/ui`.
+- **Language and direction stay separate.** `RavandProvider` defaults to `locale="en-US"` and
+  `dir="ltr"` (or `localeDirection(locale)` when `dir` is omitted). Never choose text, digits,
+  currency, or calendar from `dir`. Any new built-in text goes into `RavandStrings`
+  (`src/app/strings.ts`) in both English and Persian.
 - **A helper enters Ravand when three pages repeat it.**
 
 ## Files

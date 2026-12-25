@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { DirectionProvider } from '@/components/ui/direction'
+import { Persian } from '@/test/persian'
 
 import {
   BottomNavigation,
@@ -18,7 +19,7 @@ import {
 describe('BottomNavigation', () => {
   it('renders a localized navigation landmark in RTL and LTR', () => {
     const { rerender } = render(
-      <DirectionProvider direction="rtl">
+      <Persian>
         <BottomNavigation>
           <BottomNavigationList>
             <BottomNavigationItem isActive>
@@ -29,7 +30,7 @@ describe('BottomNavigation', () => {
             </BottomNavigationItem>
           </BottomNavigationList>
         </BottomNavigation>
-      </DirectionProvider>,
+      </Persian>,
     )
     expect(
       screen.getByRole('navigation', { name: 'ناوبری پایین' }),

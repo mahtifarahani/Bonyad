@@ -43,15 +43,17 @@ describe('@bonyad/ui-mcp', () => {
     expect(instructions).toContain('asChild')
     expect(instructions).toContain('render')
     expect(instructions).toContain('@bonyad/ravand-mcp')
-    expect(instructions).toContain('give them locale="fa-IR"')
-    // The app setup, for both directions.
+    expect(instructions).toContain('LocaleProvider')
+    expect(instructions).toContain('useLocale()')
+    expect(instructions).not.toContain('bilingual')
+    // The app setup: stylesheet, direction and locale apart.
     for (const part of [
       '@import "@bonyad/ui/styles.css";',
       "import './index.css'",
       '<html lang="fa" dir="rtl">',
-      '<html lang="en" dir="ltr">',
       '<DirectionProvider direction="rtl">',
-      '<DirectionProvider direction="ltr">',
+      '<LocaleProvider locale="fa-IR">',
+      '<RavandProvider locale="…">',
     ])
       expect(instructions).toContain(part)
     // The hex written in the instructions is the theme's.
@@ -79,8 +81,11 @@ describe('@bonyad/ui-mcp', () => {
 
     const withRules = await call('ui_list_components', { includeRules: true })
     expect(withRules.text).toContain('## Rules')
-    expect(withRules.text).toContain('direction="rtl"')
-    expect(withRules.text).toContain('direction="ltr"')
+    expect(withRules.text).toContain('LocaleProvider')
+    expect(withRules.text).toContain('DirectionProvider')
+    expect(withRules.text).toContain('## Bonyad additions')
+    expect(withRules.text).toContain('- locale (addition)')
+    expect(withRules.text).toContain('- lib-locale:')
 
     const additions = await call('ui_list_components', { kind: 'addition' })
     expect(additions.text).not.toContain('- button (shadcn)')
@@ -120,6 +125,18 @@ describe('@bonyad/ui-mcp', () => {
     expect(
       (await call('ui_get_component', { name: 'CardHeader' })).text,
     ).toContain('# Card')
+    expect(
+      (await call('ui_get_component', { name: 'LocaleProvider' })).text,
+    ).toContain('# Locale')
+    expect(
+      (await call('ui_get_component', { name: 'useLocale' })).text,
+    ).toContain('### useLocale')
+    expect(
+      (await call('ui_get_component', { name: 'createFormatters' })).text,
+    ).toContain('# Locale helpers')
+    expect(
+      (await call('ui_get_component', { name: 'lib/locale' })).text,
+    ).toContain('localeDirection')
     expect(
       (await call('ui_get_component', { name: 'persian' })).text,
     ).toContain('formatMoney')

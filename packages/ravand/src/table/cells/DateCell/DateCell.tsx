@@ -3,8 +3,8 @@ import { useCellContext } from '../../tableContexts'
 import { EMPTY_CELL, isEmptyValue } from '../TextCell/TextCell'
 
 /**
- * A date (ISO string, `Date` or timestamp) in the Jalali calendar: `۱۰ آذر ۱۴۰۵`, or with
- * `withTime` `۱۴۰۵/۹/۱۰، ۱۴:۳۰`; Gregorian with Latin digits in an LTR panel (`Dec 1, 2026`).
+ * A date (ISO string, `Date` or timestamp) in the panel's language and calendar: `Dec 1, 2026` in
+ * `en-US`, `۱۰ آذر ۱۴۰۵` in `fa-IR`, or with `withTime` `۱۴۰۵/۹/۱۰، ۱۴:۳۰`.
  * «—» when empty.
  *
  * @example

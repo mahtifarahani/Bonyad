@@ -505,10 +505,10 @@ export function createServer(k = knowledge()): McpServer {
             'Prefix of the paths api.ts requests: "" when the client base URL already ends in /api, or e.g. "/v1"',
           ),
         locale: z
-          .enum(['fa', 'en'])
+          .string()
           .optional()
           .describe(
-            'Labels and messages locale. When omitted, inferred from title/itemTitle (no Persian letters -> "en", otherwise "fa").',
+            'BCP 47 locale tag (e.g. "fa-IR", "en-US", "de-DE", "ar-EG"; "fa" and "en" also work). For panel: sets <RavandProvider locale>, <html lang dir> and zod locale (Persian copy for fa*, English for others). For features: fa* writes Persian labels, others English (when omitted: "en", or "fa" when title/itemTitle has Persian letters).',
           ),
         routing: z.enum(['file', 'code']).default('file'),
       },

@@ -5,8 +5,8 @@ and Arabic-Indic (٠–٩) digits typed on a Persian keyboard or pasted from an 
 `onChangeCapture`, `pasteTransformer`, `value`, `defaultValue`, `onChange` and
 `onComplete` so the underlying `<input>` and all callbacks always hold Latin digits while
 non-digit patterns (e.g. `REGEXP_ONLY_DIGITS_AND_CHARS`, `REGEXP_ONLY_CHARS`) keep their
-exact behaviour. Render Persian digits in `InputOTPSlot` when inside an RTL
-`DirectionProvider` (no new prop).
+exact behaviour. `InputOTPSlot` renders the digits of `LocaleProvider`'s locale (no new
+prop).
 Remove when shadcn's InputOTP normalizes locale digits.
 
 --- a/packages/ui/src/components/ui/input-otp.tsx
@@ -15,8 +15,8 @@ Remove when shadcn's InputOTP normalizes locale digits.
  } from "input-otp"
  import { IconMinus } from "@tabler/icons-react"
  
-+import { useDirection } from "@/components/ui/direction"
-+import { toLatinDigits, toPersianDigits } from "@/lib/persian"
++import { useLocale } from "@/components/bonyad/locale"
++import { toLatinDigits } from "@/lib/locale"
 +
  function InputOTP({
    className,
@@ -92,11 +92,11 @@ Remove when shadcn's InputOTP normalizes locale digits.
  }: React.ComponentProps<"div"> & {
    index: number
  }) {
-+  const direction = useDirection()
++  const { formatDigits } = useLocale()
    const inputOTPContext = React.useContext(OTPInputContext)
    const { char, hasFakeCaret, isActive } = inputOTPContext?.slots[index] ?? {}
-+  const displayChar =
-+    char && direction === "rtl" ? toPersianDigits(char) : char
++  // The value stays Latin; the box shows the app's own digits.
++  const displayChar = char ? formatDigits(char) : char
  
    return (
      <div

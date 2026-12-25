@@ -1,6 +1,7 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { renderPersian } from '@/test/persian'
 
 import { DatePicker } from './date-picker'
 import { DateRangePicker, type DateRangeValue } from './date-range-picker'
@@ -8,7 +9,7 @@ import { JalaliCalendar } from './jalali-calendar'
 
 describe('JalaliCalendar', () => {
   it('shows the Jalali month, Persian digits and a Saturday-first week, right to left', () => {
-    const { container } = render(
+    const { container } = renderPersian(
       <JalaliCalendar mode="single" defaultMonth={new Date(2026, 11, 1)} />,
     )
     expect(screen.getByRole('grid', { name: 'آذر ۱۴۰۵' })).toBeTruthy()
@@ -27,7 +28,7 @@ describe('JalaliCalendar', () => {
 describe('DatePicker', () => {
   it('opens from the keyboard on the selected day and reports the choice as an ISO date', async () => {
     const onValueChange = vi.fn<(value: string | null) => void>()
-    render(
+    renderPersian(
       <DatePicker
         aria-label="تاریخ تحویل"
         defaultValue="2026-12-01"
@@ -55,7 +56,7 @@ describe('DatePicker', () => {
 
   it('takes an array of matchers for the days that cannot be picked', async () => {
     // As in the TSDoc: no past days (today stays), no Fridays.
-    render(
+    renderPersian(
       <DatePicker
         aria-label="روز رزرو"
         defaultValue="2026-12-01"
@@ -76,7 +77,7 @@ describe('DatePicker', () => {
 
   it('reaches a birth date through Jalali month and year dropdowns', async () => {
     const onValueChange = vi.fn<(value: string | null) => void>()
-    render(
+    renderPersian(
       <DatePicker
         aria-label="تاریخ تولد"
         onValueChange={onValueChange}
@@ -109,7 +110,7 @@ describe('DatePicker', () => {
   })
 
   it('shows the placeholder when empty', () => {
-    render(<DatePicker aria-label="تاریخ" />)
+    renderPersian(<DatePicker aria-label="تاریخ" />)
     expect(screen.getByRole('button', { name: 'تاریخ' }).textContent).toContain(
       'انتخاب تاریخ',
     )
@@ -119,7 +120,7 @@ describe('DatePicker', () => {
 describe('DateRangePicker', () => {
   it('reports { from, to } as ISO dates', async () => {
     const onValueChange = vi.fn<(value: DateRangeValue | null) => void>()
-    render(
+    renderPersian(
       <DateRangePicker
         aria-label="بازه"
         defaultValue={{ from: '2026-12-01' }}

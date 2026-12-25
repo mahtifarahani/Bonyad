@@ -68,10 +68,10 @@ ui-setup, the setup recipe and ui_doctor; Sketch runs ravand check and the @bony
 
 ## Reading apps/demo
 
-The reference panel is bilingual and a demo is Persian only. When copying a recipe or a demo file,
+The reference panel switches between Persian and English, and a demo is single-language. When copying a recipe or a demo file,
 drop its language layer: messages.ts and its use<Feature>Messages / use<Feature>Copy hooks, locale
 arguments, *ByLocale schemas and columns, pick(), and anything from modules/Panel (i18n, auth,
-RoleSwitcher, the toolbar). Write the Persian text inline, one schema, one columns list. The
+RoleSwitcher, the toolbar). Write the panel's copy inline, one schema, one columns list. The
 frame already has the header (command palette, theme toggle), the ? shortcuts dialog, the mobile
 bottom bar and auth: never build them.
 
@@ -129,8 +129,8 @@ files/routes.tsx last.
   (failed, delete); never as decoration.
 - Latin codes (SKU, invoice number) in a table are LtrCell; elsewhere an inline <span dir="ltr">,
   never a block with dir="ltr" (it moves to the other side of its cell).
-- Persian numbers, money and Jalali dates: formatNumber, formatMoney, formatDate from
-  @bonyad/ui/lib/persian; inputs: NumberInput, MoneyInput, DatePicker, DateRangePicker.
+- Numbers, money and dates: formatNumber, formatMoney, formatDate from useRavandStrings() (or
+  useLocale() from @bonyad/ui/locale); inputs: NumberInput, MoneyInput, DatePicker, DateRangePicker.
 - Charts: @bonyad/ui/chart (Chart with @tanstack/charts defineChart and var(--chart-N) colours),
   each in a Card; KPI figures in Card size="sm" with formatNumber / formatMoney.
 - Tailwind: logical classes only (ms-, me-, ps-, pe-, start-, end-, text-start), theme tokens
@@ -141,7 +141,7 @@ files/routes.tsx last.
 - No banner, chip, caption, intro, subtitle or footnote the request lacks, and no sample-data, coverage, unit or timezone text.
 - No internal system names in the UI: status codes, snake_case or kebab-case codes.
 - Plain, formal Persian in the module's words.
-- Jalali dates through formatDate, the editing user muted on a second line.
+- Dates through formatDate (useRavandStrings() / useLocale()), the editing user muted on a second line.
 - Errors stay under the field; failed requests never show raw codes.
 - Hide controls a user may not use; disable state-forbidden ones with a tooltip.
 - Right-aligned except charts and JSON. Dense: no blank cells or empty cards; a faded zero state.
@@ -206,20 +206,27 @@ bullets (Changes: …, Decisions: …, Open: …). Selection outcome lines are �
 const panelLanguage = (chat: 'fa' | 'en') => `## The panel's language
 
 Settle this before the first write. If the person names the language or direction of the panel
-("the UI is in Persian", "RTL", «پنل انگلیسی باشد»), build that, whatever language they write in.
-Otherwise the panel is ${chat === 'en' ? 'English, like this chat' : 'Persian, like this chat'}. Never mix the two in one panel, and never change
-the language you talk to the person in because of it.
+("the UI is in Persian", "RTL", «پنل انگلیسی باشد», "in German"), build that, whatever language they write in.
+Otherwise the panel is ${chat === 'en' ? 'English, like this chat' : 'Persian, like this chat'}. Never mix languages in one panel,
+and never change the language you talk to the person in because of it.
 
-- Persian panel: example.tsx renders <MiniPanel> without a locale prop. Every Persian content rule
-  above applies: Persian copy, labels, menu titles, validation messages and mock data, Persian
-  digits, Jalali dates, toman, right to left.
-- English panel: example.tsx renders <MiniPanel locale="en" …>. Write the copy, labels, menu
-  titles, mock data (names, cities, statuses) and messages in English, plain and short, left to
-  right. Numbers, money and dates use Intl with 'en-US' (no Persian digits, no Jalali dates; skip
-  @bonyad/ui/lib/persian); MoneyInput shows Toman unless you pass its unit (unit="USD").
+- Persian panel: example.tsx renders <MiniPanel> without a locale prop (defaults to 'fa-IR', RTL).
+  Write Persian copy, labels, menu titles, validation messages and mock data; Persian digits,
+  Jalali dates and toman come from the locale.
+- English panel: example.tsx renders <MiniPanel locale="en" …> (resolves to 'en-US', LTR). Write
+  the copy, labels, menu titles, mock data (names, cities, statuses) and messages in English, plain
+  and short. Pass currency="USD" on MiniPanel (or unit="USD" on MoneyInput) for money.
+- Another language (e.g. German, Arabic, French): example.tsx renders <MiniPanel locale="de-DE"
+  currency="EUR" strings={{ … }} uiStrings={{ … }} …>. Direction follows the locale automatically
+  (pass dir="rtl" or dir="ltr" only if you need a different direction). Write all copy, labels,
+  menu titles, mock data and validation messages in that language, and pass translated Ravand
+  strings and uiStrings for built-in controls.
+- In every language, format numbers, money and dates through useRavandStrings() (from
+  @bonyad/ravand/app) or useLocale() (from @bonyad/ui/locale; createFormatters(locale) outside
+  React) so digits, separators, calendars and currencies follow the panel's locale.
 
 example.tsx now has the prop for ${chat === 'en' ? 'an English' : 'a Persian'} panel. When the panel is ${chat === 'en' ? 'Persian, remove' : 'English, add'}
-locale="en" ${chat === 'en' ? 'from' : 'to'} it in your first write. In a later turn, keep the language the panel already has
+locale="en" ${chat === 'en' ? 'from' : 'to'} it in your first write (or set the requested BCP 47 locale). In a later turn, keep the language the panel already has
 unless the person asks to change it.`
 
 export function buildInstructions(opts: {

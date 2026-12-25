@@ -291,17 +291,48 @@ function componentToEntry(component: UiComponent): SearchableEntry {
 
 function helperEntries(
   persian: UiKnowledge['persian'] = [],
+  locale: UiKnowledge['locale'] = [],
 ): SearchableEntry[] {
   const persianExports = persian.map((fn) => fn.name)
   const persianExtraTokens = persian.flatMap((fn) => tokens(fn.description))
+  const localeExports = locale.map((fn) => fn.name)
+  const localeExtraTokens = locale.flatMap((fn) => tokens(fn.description))
   return [
+    {
+      target: {
+        name: 'lib-locale',
+        kind: 'helper',
+        importPath: '@bonyad/ui/lib/locale',
+        description:
+          'Formatting and direction helpers for any BCP 47 locale (createFormatters, localeDirection, resolveLocale, moneyUnit, toLatinDigits, ISO dates)',
+      },
+      title: 'Locale helpers',
+      synonyms: [
+        'locale helpers',
+        'lib locale',
+        'create formatters',
+        'locale direction',
+        'resolve locale',
+        'money unit',
+        'formatters',
+        'intl',
+        'currency',
+        'iso date',
+        'to latin digits',
+        'ارز',
+        'واحد پول',
+        'جهت زبان',
+      ],
+      exports: localeExports,
+      extraTokens: localeExtraTokens,
+    },
     {
       target: {
         name: 'persian',
         kind: 'helper',
         importPath: '@bonyad/ui/lib/persian',
         description:
-          'Persian digits, numbers, money and Jalali date formatting helpers',
+          'Persian-only helpers: fa-IR digits, numbers, money, Jalali dates and numbers in words',
       },
       title: 'Persian helpers',
       synonyms: [
@@ -455,13 +486,13 @@ export function findComponents(
 }
 
 export function findTargets(
-  k: Pick<UiKnowledge, 'components' | 'persian'>,
+  k: Pick<UiKnowledge, 'components' | 'persian' | 'locale'>,
   need: string,
   limit = 5,
 ): TargetMatch[] {
   const entries = [
     ...k.components.map(componentToEntry),
-    ...helperEntries(k.persian),
+    ...helperEntries(k.persian, k.locale),
   ]
   return searchEntries(entries, need, limit).map(
     ({ target, score, reasons, weak }) => ({

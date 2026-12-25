@@ -48,11 +48,25 @@ describe('Ravand concept search', () => {
 
     const lang = ids('language switch')
     expect(lang).toEqual(
-      expect.arrayContaining(['RavandProvider', 'useRavandStrings']),
+      expect.arrayContaining([
+        'RavandProvider',
+        'createRavandStrings',
+        'useRavandStrings',
+      ]),
     )
     expect(lang).not.toContain('field.Switch')
     expect(lang).not.toContain('SwitchField')
     expect(ids('تغییر زبان')).toContain('RavandProvider')
+    expect(ids('translation')).toContain('createRavandStrings')
+    expect(ids('ترجمه')).toContain('createRavandStrings')
+    expect(ids('currency')).toEqual(
+      expect.arrayContaining([
+        'field.MoneyInput',
+        'MoneyCell',
+        'RavandProvider',
+      ]),
+    )
+    expect(ids('ارز')).toContain('RavandProvider')
 
     const wizard = ids('wizard multi step')
     expect(wizard).toEqual(expect.arrayContaining(['useAppForm', 'form']))

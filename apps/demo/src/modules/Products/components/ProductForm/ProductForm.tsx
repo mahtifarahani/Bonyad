@@ -85,24 +85,11 @@ export function ProductForm({
         </form.AppField>
         <form.AppField name="price">
           {(field) => (
-            <field.MoneyInput
-              label={t.price}
-              locale={locale}
-              unit={t.toman}
-              min={0}
-              required
-            />
+            <field.MoneyInput label={t.price} unit={t.toman} min={0} required />
           )}
         </form.AppField>
         <form.AppField name="stock">
-          {(field) => (
-            <field.NumberInput
-              label={t.stock}
-              locale={locale}
-              min={0}
-              required
-            />
-          )}
+          {(field) => <field.NumberInput label={t.stock} min={0} required />}
         </form.AppField>
         <form.AppField name="status">
           {(field) => (

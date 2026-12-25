@@ -1,4 +1,4 @@
-import { RavandProvider } from '@bonyad/ravand/app'
+import { enRavandStrings, RavandProvider } from '@bonyad/ravand/app'
 import { MainLayout, MainLayoutError } from '@bonyad/ravand/layouts'
 import { type ErrorComponentProps, Outlet } from '@tanstack/react-router'
 
@@ -8,11 +8,22 @@ import { useDemoLocale } from '../../i18n'
 import { PanelBrand } from '../PanelBrand/PanelBrand'
 import { PanelToolbar } from '../PanelToolbar/PanelToolbar'
 
-/** Root route component: keeps Ravand's direction, strings and errors synced with the active locale. */
+// Amounts in this demo are stored in toman; in Persian that is the default unit, in English pass it.
+const enTomanStrings = {
+  formatMoney: (value: number, unit = 'Toman') =>
+    enRavandStrings.formatMoney(value, unit),
+}
+
+/** Root route component: keeps Ravand's locale, direction, strings and errors synced with the active locale. */
 export function PanelRoot() {
-  const { dir } = useDemoLocale()
+  const { locale, dir } = useDemoLocale()
   return (
-    <RavandProvider dir={dir} errors={errors}>
+    <RavandProvider
+      locale={locale === 'fa' ? 'fa-IR' : 'en-US'}
+      dir={dir}
+      strings={locale === 'en' ? enTomanStrings : undefined}
+      errors={errors}
+    >
       <Outlet />
     </RavandProvider>
   )

@@ -1,13 +1,16 @@
 {
   "name": "@bonyad/ravand",
   "version": "0.15.0",
-  "description": "Zero-lock-in admin panel layer on TanStack Router, Query, Table, and Form with @bonyad/ui (shadcn) — URL-driven tables, reusable page/dialog forms, route-driven navigation, and permissions.",
+  "description": "Completes @bonyad/ui for building admin panels: routes, URL-driven tables, forms, layouts and dialogs on TanStack. Requires @bonyad/ui; with an AI assistant, add @bonyad/ravand-mcp and @bonyad/ui-mcp.",
   "keywords": [
     "admin-panel",
-    "bilingual",
     "bonyad",
     "dashboard",
+    "i18n",
+    "internationalization",
+    "localization",
     "ltr",
+    "multilingual",
     "persian",
     "ravand",
     "react",

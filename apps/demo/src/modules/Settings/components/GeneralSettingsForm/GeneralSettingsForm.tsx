@@ -101,11 +101,7 @@ export function GeneralSettingsForm({
             min={0}
             max={25}
             disabled={readOnly}
-            format={(value) =>
-              new Intl.NumberFormat(locale, { style: 'percent' }).format(
-                value / 100,
-              )
-            }
+            format={(value) => formatNumber(value / 100, { style: 'percent' })}
           />
         )}
       </form.AppField>

@@ -2,6 +2,7 @@ import * as React from 'react'
 import { IconFile, IconUpload, IconX } from '@tabler/icons-react'
 import { cn } from 'tailwind-variants'
 
+import { useLocale } from '@/components/bonyad/locale'
 import { Button } from '@/components/ui/button'
 import {
   Empty,
@@ -20,8 +21,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from '@/components/ui/item'
-import { formatNumber } from '@/lib/persian'
-import { UiStringsContext, useUiLocale, useUiStrings } from '@/lib/ui-strings'
+import { UiStringsContext, useUiStrings } from '@/lib/ui-strings'
 
 type FileDropzoneProps = Omit<
   React.ComponentProps<'div'>,
@@ -42,25 +42,15 @@ type FileDropzoneProps = Omit<
   id?: string
   name?: string
   'aria-invalid'?: boolean
-  /** The texts are Persian by default, English in LTR. */
+  /** The texts default to the language of `LocaleProvider`. */
   title?: React.ReactNode
   description?: React.ReactNode
   buttonLabel?: React.ReactNode
-  /** Accessible label of each remove button; gets the file name (default «حذف a.pdf», in LTR `Remove a.pdf`). */
+  /** Accessible label of each remove button; gets the file name (default `Remove a.pdf`). */
   removeLabel?: (file: File) => string
-  /** Size shown under each file name (default «۱۲ کیلوبایت», in LTR `12 KB`). */
+  /** Size shown under each file name (default `12 kB`, «۱۲ کیلوبایت» in Persian). */
   formatSize?: (bytes: number) => string
 }
-
-const formatPersianSize = (bytes: number) =>
-  bytes < 1024 * 1024
-    ? `${formatNumber(Math.max(1, Math.round(bytes / 1024)))} کیلوبایت`
-    : `${formatNumber(bytes / 1024 / 1024, { maximumFractionDigits: 1 })} مگابایت`
-
-const formatEnglishSize = (bytes: number) =>
-  bytes < 1024 * 1024
-    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
-    : `${Math.round((bytes / 1024 / 1024) * 10) / 10} MB`
 
 /**
  * A drop area for files plus the list of chosen files, built from shadcn's
@@ -95,9 +85,21 @@ function FileDropzone({
   ...props
 }: FileDropzoneProps) {
   const strings = useUiStrings()
-  const locale = useUiLocale()
+  const { locale, formatNumber } = useLocale()
   const sizeText =
-    formatSize ?? (locale === 'fa' ? formatPersianSize : formatEnglishSize)
+    formatSize ??
+    ((bytes: number) => {
+      const megabytes = bytes >= 1024 * 1024
+      return formatNumber(
+        megabytes ? bytes / 1024 / 1024 : Math.max(1, Math.round(bytes / 1024)),
+        {
+          style: 'unit',
+          unit: megabytes ? 'megabyte' : 'kilobyte',
+          unitDisplay: /^fa\b/.test(locale) ? 'long' : 'short',
+          maximumFractionDigits: 1,
+        },
+      )
+    })
   const inputRef = React.useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = React.useState(false)
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue)

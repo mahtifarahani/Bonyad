@@ -1,3 +1,5 @@
+import { DatePicker } from '@bonyad/ui/date-picker'
+import { useDirection } from '@bonyad/ui/direction'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import * as z from 'zod'
@@ -104,13 +106,13 @@ const fetchOrders = (search: Record<string, unknown>) => {
   }
 }
 
-describe('RavandProvider dir="ltr"', () => {
+describe('RavandProvider locale="en-US"', () => {
   it('renders a whole list in English with Latin digits and Gregorian dates', async () => {
     renderList({
       search: ordersSearch,
       columns,
       fetch: fetchOrders,
-      dir: 'ltr',
+      locale: 'en-US',
     })
     expect(await screen.findByText('ORD-1000')).toBeTruthy()
 
@@ -161,7 +163,7 @@ describe('RavandProvider dir="ltr"', () => {
       search: ordersSearch,
       columns,
       fetch: () => ({ items: [], total: 0 }),
-      dir: 'ltr',
+      locale: 'en-US',
       url: '/list?q=zzz',
     })
     expect(await screen.findByText('No results')).toBeTruthy()
@@ -181,7 +183,7 @@ describe('RavandProvider dir="ltr"', () => {
       fetch: () => {
         throw new Error('Server is down')
       },
-      dir: 'ltr',
+      locale: 'en-US',
     })
     expect(await screen.findByText("Couldn't load the list")).toBeTruthy()
     expect(screen.getByText('Server is down')).toBeTruthy()
@@ -189,7 +191,7 @@ describe('RavandProvider dir="ltr"', () => {
   })
 
   it('names the menu, tabs and the access-denied page in English', async () => {
-    renderApp('/reports', ['orders.read'], { dir: 'ltr' })
+    renderApp('/reports', ['orders.read'], { locale: 'en-US' })
     expect(
       await screen.findByRole('heading', { name: 'Access denied' }),
     ).toBeTruthy()
@@ -197,7 +199,7 @@ describe('RavandProvider dir="ltr"', () => {
   })
 
   it('names the tab list in English', async () => {
-    renderApp('/orders/7', ['orders.read'], { dir: 'ltr' })
+    renderApp('/orders/7', ['orders.read'], { locale: 'en-US' })
     expect(
       await screen.findByRole('tablist', { name: 'Page sections' }),
     ).toBeTruthy()
@@ -231,7 +233,7 @@ describe('RavandProvider dialogs and forms in LTR', () => {
         <NoteForm />
       </FormDialog>
     ))
-    render(<RavandProvider dir="ltr">{null}</RavandProvider>)
+    render(<RavandProvider locale="en-US">{null}</RavandProvider>)
     act(() => {
       void showModal(NoteDialog)
     })
@@ -244,7 +246,7 @@ describe('RavandProvider dialogs and forms in LTR', () => {
 
   it('labels ConfirmButton and showConfirm in English', async () => {
     render(
-      <RavandProvider dir="ltr">
+      <RavandProvider locale="en-US">
         <ConfirmButton title="Delete order?" onConfirm={() => {}}>
           Delete
         </ConfirmButton>
@@ -268,6 +270,74 @@ describe('RavandProvider dialogs and forms in LTR', () => {
   })
 })
 
+describe('RavandProvider language and direction', () => {
+  function Probe() {
+    const t = useRavandStrings()
+    return (
+      <p data-direction={useDirection()}>
+        {t.save} | {t.cancel} | {t.formatMoney(1250)} |{' '}
+        {t.formatDate('2026-12-01')}
+      </p>
+    )
+  }
+  const probe = () => {
+    const p = document.querySelector('p')!
+    return [p.dataset.direction, p.textContent?.replace(/\s/g, ' ')]
+  }
+
+  it('is English, left to right, by default', () => {
+    render(
+      <RavandProvider>
+        <Probe />
+      </RavandProvider>,
+    )
+    expect(probe()).toEqual(['ltr', 'Save | Cancel | 1,250 | Dec 1, 2026'])
+  })
+
+  it('takes any language: its texts, English for the rest, Intl for the values', () => {
+    render(
+      <RavandProvider
+        locale="de-DE"
+        currency="EUR"
+        strings={{ save: 'Speichern' }}
+      >
+        <Probe />
+      </RavandProvider>,
+    )
+    expect(probe()).toEqual([
+      'ltr',
+      'Speichern | Cancel | 1.250,00 € | 1. Dez. 2026',
+    ])
+  })
+
+  it('writes Arabic right to left, and any language in the direction asked for', () => {
+    const { rerender } = render(
+      <RavandProvider locale="ar-EG">
+        <Probe />
+      </RavandProvider>,
+    )
+    expect(probe()[0]).toBe('rtl')
+    rerender(
+      <RavandProvider locale="fa-IR" dir="ltr">
+        <Probe />
+      </RavandProvider>,
+    )
+    expect(probe()).toEqual([
+      'ltr',
+      'ذخیره | انصراف | ۱٬۲۵۰ تومان | ۱۰ آذر ۱۴۰۵',
+    ])
+  })
+
+  it('hands the ui components their own texts', async () => {
+    render(
+      <RavandProvider locale="de-DE" uiStrings={{ 'Pick a date': 'Datum' }}>
+        <DatePicker />
+      </RavandProvider>,
+    )
+    expect(screen.getByText('Datum')).toBeTruthy()
+  })
+})
+
 describe('RavandProvider strings', () => {
   function Probe() {
     const t = useRavandStrings()
@@ -279,9 +349,9 @@ describe('RavandProvider strings', () => {
     )
   }
 
-  it('is Persian by default, with the Persian fallback error message', () => {
+  it('is Persian for locale="fa-IR", with the Persian fallback error message', () => {
     render(
-      <RavandProvider>
+      <RavandProvider locale="fa-IR">
         <Probe />
       </RavandProvider>,
     )
@@ -292,9 +362,9 @@ describe('RavandProvider strings', () => {
     ).toBeTruthy()
   })
 
-  it('is English for dir="ltr", fallback error message included', () => {
+  it('is English for locale="en-US", fallback error message included', () => {
     render(
-      <RavandProvider dir="ltr">
+      <RavandProvider locale="en-US">
         <Probe />
       </RavandProvider>,
     )
@@ -308,7 +378,7 @@ describe('RavandProvider strings', () => {
   it('lets `strings` override single keys, and keeps the app errors adapter', () => {
     render(
       <RavandProvider
-        dir="ltr"
+        locale="en-US"
         strings={{ clearFilters: 'Reset', formatNumber: (n) => `#${n}` }}
         errors={{ toMessage: () => 'Custom', toFieldErrors: () => null }}
       >

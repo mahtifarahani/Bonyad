@@ -3,9 +3,47 @@
 [![npm version](https://img.shields.io/npm/v/@bonyad/ui-mcp?color=0065E8)](https://www.npmjs.com/package/@bonyad/ui-mcp)
 [![license](https://img.shields.io/npm/l/@bonyad/ui-mcp)](https://github.com/mahtifarahani/Bonyad)
 
-**Give your AI coding assistant exact, zero-drift knowledge of `@bonyad/ui` — plus an automated `ui_doctor` linter for bilingual RTL/LTR apps.**
+**Give your AI coding assistant exact, zero-drift knowledge of `@bonyad/ui` — plus an automated `ui_doctor` linter for RTL and LTR apps in any language.**
 
 [Website](https://bonyad-landing.vercel.app) · [AI & Agents Guide](https://bonyad-landing.vercel.app/docs/agents) · [@bonyad/ui](https://www.npmjs.com/package/@bonyad/ui) · [GitHub](https://github.com/mahtifarahani/Bonyad)
+
+---
+
+## Which packages do you need?
+
+`@bonyad/ui-mcp` is a dev tool for your AI coding assistant (plus the `bonyad-ui doctor` CLI) used beside `@bonyad/ui`. It does not replace `@bonyad/ui`, is never imported by your app, and does nothing until you add it to your assistant's MCP config. Two packages go into the app, and two are dev tools for whoever writes the code. All four share one version number; keep them on the same one.
+
+| Package                                                                  | What it is                                                                                                                                | Where                                             | When                                            |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------- |
+| [`@bonyad/ui`](https://www.npmjs.com/package/@bonyad/ui)                 | The components (shadcn on Base UI), theme, languages                                                                                      | App dependency                                    | Always: start here                              |
+| [`@bonyad/ravand`](https://www.npmjs.com/package/@bonyad/ravand)         | Completes `@bonyad/ui` for admin panels: routes, tables, forms, layouts, dialogs on TanStack                                              | App dependency, on top of `@bonyad/ui` (required) | When you build a panel                          |
+| **`@bonyad/ui-mcp`**                                                     | Teaches an AI assistant `@bonyad/ui`, and checks its work (`ui_doctor` / `bonyad-ui doctor`)                                              | Assistant's MCP config, never imported by the app | With `@bonyad/ui`, when you use an AI assistant |
+| [`@bonyad/ravand-mcp`](https://www.npmjs.com/package/@bonyad/ravand-mcp) | Teaches an AI assistant `@bonyad/ravand` with tested recipes; also the `ravand` CLI (`ravand add`, `ravand check`), useful without AI too | MCP config; dev dependency for the CLI            | With `@bonyad/ravand`                           |
+
+Two paths:
+
+1. **A site or app:** `@bonyad/ui` + `@bonyad/ui-mcp`
+2. **An admin panel:** `@bonyad/ui` + `@bonyad/ravand` + `@bonyad/ui-mcp` + `@bonyad/ravand-mcp`
+
+For a site or app:
+
+```bash
+pnpm add @bonyad/ui @tabler/icons-react tailwind-variants
+pnpm add -D tailwindcss @tailwindcss/vite
+```
+
+Add `@bonyad/ui-mcp` to your AI assistant's MCP config (your app runs without it, and installing it alone does nothing until it is configured):
+
+```bash
+# Claude Code
+claude mcp add bonyad-ui -- pnpm dlx @bonyad/ui-mcp
+```
+
+Building an admin panel with [`@bonyad/ravand`](https://www.npmjs.com/package/@bonyad/ravand)? Add **both** servers — each MCP server covers one package, and `@bonyad/ravand-mcp` does not contain the UI components:
+
+```bash
+claude mcp add bonyad-ravand -- pnpm dlx @bonyad/ravand-mcp
+```
 
 ---
 
@@ -16,7 +54,7 @@ Even top coding models make predictable mistakes when building UI with `@bonyad/
 - Reaching for Radix's `asChild` instead of Base UI's `render` prop.
 - Importing from `@/components/ui/button`, a root barrel `@bonyad/ui`, or `lucide-react` instead of `@bonyad/ui/<name>` and `@tabler/icons-react`.
 - Writing physical CSS classes (`ml-4`, `left-2`, `text-left`) that break RTL layouts instead of logical classes (`ms-4`, `start-2`, `text-start`).
-- Hand-rolling a date or currency input when `@bonyad/ui/date-picker` (Jalali) and `@bonyad/ui/money-input` (raqam) already exist.
+- Hand-rolling a date or currency input when `@bonyad/ui/date-picker` and `@bonyad/ui/money-input` (raqam) already exist.
 - Adding `cva`, `clsx`, or arbitrary hex colors instead of `tailwind-variants` (`tv`, `cn`) and theme tokens.
 
 `@bonyad/ui-mcp` eliminates those errors by giving Claude Code, Cursor, Windsurf, Codex, and any [Model Context Protocol (MCP)](https://modelcontextprotocol.io) client direct, read-only access to the real component catalog, variants, examples, and an automated codebase checker.
@@ -25,29 +63,37 @@ Even top coding models make predictable mistakes when building UI with `@bonyad/
 
 - **Zero drift, works completely offline:** The server ships a compiled `knowledge.json` snapshot built straight from `@bonyad/ui`'s source code, shadcn examples, theme tokens, and TSDoc — no Bonyad repo checkout or network access required.
 - **Search in English or Persian:** Ask for `"انتخاب تاریخ"`, `"مبلغ تومان"`, or `"searchable multi-select"` and get ranked components, helpers, exact import paths, and usage examples.
-- **Automated review before you commit (`ui_doctor`):** Audits your app's setup, stylesheet imports, `dir="rtl"`/`"ltr"`, `DirectionProvider`, icon library, logical RTL classes, and color tokens in one tool call.
+- **Automated review before you commit (`ui_doctor`):** Audits your app's setup, stylesheet imports, `dir="rtl"`/`"ltr"`, `DirectionProvider` / `LocaleProvider`, icon library, logical RTL classes, and color tokens in one tool call.
 - **Runs locally or hosted for your whole team:** Launch on demand with `pnpm dlx` over stdio, or deploy the stateless Streamable HTTP binary once for your engineering org.
 
 ---
 
 ## Proven with free & low-cost AI models
 
-When paired with `@bonyad/ravand-mcp` in [Sketch](https://github.com/mahtifarahani/Bonyad/tree/main/apps/sketch), `@bonyad/ui-mcp` lets even **free / Flash-tier models** (`deepseek-v4.1-flash:free`, `deepseek-v4-flash:free`, `deepseek-v4.1-flash-1017-fast`) build accessible bilingual Persian admin UI without hallucinating components or breaking RTL:
+When paired with `@bonyad/ravand-mcp` in [Sketch](https://github.com/mahtifarahani/Bonyad/tree/main/apps/sketch), `@bonyad/ui-mcp` lets even **free / Flash-tier models** (`deepseek-v4.1-flash:free`, `deepseek-v4-flash:free`, `deepseek-v4.1-flash-1017-fast`) build accessible RTL Persian admin UI without hallucinating components or breaking layout:
 
-| Metric (6 recorded Sketch panel builds on Flash / free models) | Measured result                                                                                           |
-| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Working RTL Persian admin panels with green live preview       | **6 / 6 (100%)** (8–12 files, 245–523 lines per feature)                                                  |
-| Typical build time from a Persian prompt                       | **1.6 – 4.4 min** (fastest first green preview in **35 seconds**; follow-up edits in **29–82 seconds**)   |
-| Lint & UI errors caught and self-healed automatically          | **20 / 20 (100%)** — invalid Tabler icon names, disallowed imports, and UI copy issues fixed autonomously |
-| Grounded catalog searchable in English & Persian               | **62 components** (55 shadcn/ui + 7 Persian additions), theme tokens, and `persian` formatting utilities  |
+| Metric (6 recorded Sketch panel builds on Flash / free models) | Measured result                                                                                                    |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Working RTL Persian admin panels with green live preview       | **6 / 6 (100%)** (8–12 files, 245–523 lines per feature)                                                           |
+| Typical build time from a Persian prompt                       | **1.6 – 4.4 min** (fastest first green preview in **35 seconds**; follow-up edits in **29–82 seconds**)            |
+| Lint & UI errors caught and self-healed automatically          | **20 / 20 (100%)** — invalid Tabler icon names, disallowed imports, and UI copy issues fixed autonomously          |
+| Grounded catalog searchable in English & Persian               | **62 components** (55 shadcn/ui + 7 Bonyad additions), theme tokens, and `locale` / `persian` formatting utilities |
 
 ---
 
 ## Quick setup
 
-### Add to your MCP client (Claude Code, Cursor, etc.)
+### Add to your MCP client (Claude Code, Cursor, Codex, etc.)
 
-Add to `.mcp.json` (or your editor's MCP configuration):
+Installing `@bonyad/ui-mcp` does nothing by itself until it is registered in your assistant's MCP config. For Claude Code:
+
+```bash
+claude mcp add bonyad-ui -- pnpm dlx @bonyad/ui-mcp
+# For a Ravand admin panel, add bonyad-ravand too:
+claude mcp add bonyad-ravand -- pnpm dlx @bonyad/ravand-mcp
+```
+
+For Cursor, Windsurf, Codex, or `.mcp.json` (include `bonyad-ravand` as well when building a Ravand panel):
 
 ```json
 {
@@ -55,12 +101,16 @@ Add to `.mcp.json` (or your editor's MCP configuration):
     "bonyad-ui": {
       "command": "pnpm",
       "args": ["dlx", "@bonyad/ui-mcp"]
+    },
+    "bonyad-ravand": {
+      "command": "pnpm",
+      "args": ["dlx", "@bonyad/ravand-mcp"]
     }
   }
 }
 ```
 
-Or install it locally in your project to pin it to the exact version of `@bonyad/ui`:
+Or install it locally as a devDependency to pin it to the exact version of `@bonyad/ui` (and run `bonyad-ui doctor` from your repo):
 
 ```bash
 pnpm add -D @bonyad/ui-mcp
@@ -78,7 +128,7 @@ All tools are read-only (`readOnlyHint: true`) and return both human-readable te
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ui_find_component`  | Search for components and helpers (`persian`, `theme`) in **English or Persian** (`need` or batched `needs[]`, 1–10). Says when there is no such component and names its building blocks; a typo match is marked weak |
 | `ui_get_component`   | Returns exact import path, `tv` variants, `data-slot` parts, props, and shadcn/Bonyad examples. Supports batching (`names[]`, 1–10), `detail` (`compact`, `examples`, `full`), `persian`, and `theme`                 |
-| `ui_list_components` | Lists all 55 shadcn components, 7 Persian additions, and helper pages grouped by category; filterable by `kind` and `category`, with optional `includeRules`                                                          |
+| `ui_list_components` | Lists all 55 shadcn components, Bonyad additions, and helper pages grouped by category; filterable by `kind` and `category`, with optional `includeRules`                                                             |
 | `ui_doctor`          | Audits an app directory for setup and convention issues (dependency, stylesheet, `dir`, providers, subpath imports, Tabler icons, logical RTL classes, theme colors). Input: `appDir`, optional `srcDir`, `files`     |
 
 ### Typical agent workflow
@@ -146,14 +196,3 @@ PORT=3939 MCP_PATH=/mcp npx bonyad-ui-mcp-http
 - `@bonyad/ui-mcp/doctor` — run project setup and UI convention checks programmatically: `doctor(appDir, { srcDir, files })`
 - `@bonyad/ui-mcp/lint` — lint source snippets for Bonyad UI rules (icons, classes, tokens)
 - `@bonyad/ui-mcp/search` — search the bundled `@bonyad/ui` knowledge index
-
----
-
-## The Bonyad ecosystem
-
-| Package                                                                  | Role                                                                     |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| [`@bonyad/ui`](https://www.npmjs.com/package/@bonyad/ui)                 | shadcn/ui on Base UI, theme, RTL/LTR, and Persian primitives             |
-| [`@bonyad/ravand`](https://www.npmjs.com/package/@bonyad/ravand)         | Admin panel architecture on TanStack Router, Query, Table, and Form      |
-| **`@bonyad/ui-mcp`**                                                     | You are here — MCP server for bilingual component lookup and `ui_doctor` |
-| [`@bonyad/ravand-mcp`](https://www.npmjs.com/package/@bonyad/ravand-mcp) | MCP server + `ravand` CLI for scaffolding features and structure checks  |

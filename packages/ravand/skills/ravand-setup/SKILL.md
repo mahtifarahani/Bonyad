@@ -1,10 +1,10 @@
 ---
 name: ravand-setup
 description: >-
-  Start a Ravand admin panel: packages, the two stylesheets, zod's Persian locale, createQueryClient
-  with the app's ErrorsAdapter, the router context (queryClient, auth), default pages, RavandProvider
-  in the root route, and guard() + MainLayout on the protected layout. Use when creating a panel or
-  wiring auth, permissions or error handling.
+  Start a Ravand admin panel: packages, the two stylesheets, zod locale, createQueryClient with the
+  app's ErrorsAdapter, the router context (queryClient, auth), default pages, RavandProvider in the
+  root route (locale, dir, currency, strings, uiStrings), and guard() + MainLayout on the protected
+  layout. Use when creating a panel or wiring auth, permissions, language, or error handling.
 metadata:
   type: core
   library: '@bonyad/ravand'
@@ -28,9 +28,13 @@ The full files are the `setup` recipe: `node_modules/@bonyad/ravand/dist/docs/re
 (or `ravand_get_recipe({ slug: "setup" })`).
 
 ```bash
-pnpm add @bonyad/ravand @bonyad/ui @tabler/icons-react @tanstack/react-router @tanstack/react-query @tanstack/react-table @tanstack/react-form zod
-pnpm add -D @tanstack/router-plugin tailwindcss @tailwindcss/vite
+pnpm add @bonyad/ui @bonyad/ravand @tabler/icons-react \
+  @tanstack/react-router @tanstack/react-query @tanstack/react-table @tanstack/react-form \
+  @tanstack/react-hotkeys sonner zod
+pnpm add -D @bonyad/ravand-mcp @tanstack/router-plugin tailwindcss @tailwindcss/vite
 ```
+
+With an AI assistant, configure **both** `@bonyad/ui-mcp` and `@bonyad/ravand-mcp` (`claude mcp add bonyad-ui -- pnpm dlx @bonyad/ui-mcp` and `claude mcp add bonyad-ravand -- pnpm dlx @bonyad/ravand-mcp`).
 
 ```css
 /* src/styles/index.css */
@@ -68,7 +72,8 @@ createRoot(root).render(
 // src/routes/__root.tsx — RavandProvider inside the router, so modals can use router hooks
 export const Route = createRootRouteWithContext<RavandRouterContext>()({
   component: () => (
-    <RavandProvider errors={errors}>
+    // Defaults to English (en-US, LTR). Use locale="fa-IR" for Persian (RTL).
+    <RavandProvider locale="fa-IR" errors={errors}>
       <Outlet />
     </RavandProvider>
   ),
@@ -103,9 +108,14 @@ export const errors = {
 
 ## Rules
 
-- `RavandProvider` replaces DirectionProvider/TooltipProvider/Toaster and next-themes'
+- `RavandProvider` replaces DirectionProvider/LocaleProvider/TooltipProvider/Toaster and next-themes'
   ThemeProvider; don't add them again (`theme={false}` if the app keeps its own). `ThemeToggle`
   from `@bonyad/ravand/app` switches light / dark.
-- `dir="ltr"` makes the panel English (Latin digits, Gregorian dates); `strings` overrides texts.
+- Language and direction are separate: `RavandProvider` defaults to `locale="en-US"` (`dir="ltr"`).
+  Pass `locale="fa-IR"` for Persian (`dir` defaults to `localeDirection(locale)`). For another
+  language pass `locale`, `currency` (e.g. `"EUR"`), `strings` (Ravand texts) and `uiStrings`
+  (`@bonyad/ui` texts; missing keys fall back to English). Keep `<html lang>` and `<html dir>` in
+  sync (use `localeDirection(locale)` when switching at run time); override digits/calendar in the
+  tag (`fa-IR-u-ca-gregory-nu-latn`). Date pickers render Jalali or Gregorian-month grids.
 - New permission → add it to the `Permission` union.
 - Don't check permissions in pages; `guard()` reads `staticData.permission` of every matched route.

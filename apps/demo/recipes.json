@@ -1,10 +1,10 @@
 {
   "$comment": "The Ravand recipes: real demo files (paths relative to apps/demo/src), shown by the hub at /ravand and served by @bonyad/ravand-mcp. `placeholders` lists demo-only files intentionally omitted from recipes with a one-line description.",
   "placeholders": {
-    "modules/Panel/i18n.ts": "demo bilingual locale store; drop for a single-language panel (pass dir directly to RavandProvider and use plain strings in titles)",
+    "modules/Panel/i18n.ts": "demo locale store; drop for a single-language panel (pass locale directly to RavandProvider, dir defaults to its direction, and use plain strings in titles)",
     "modules/Panel/components/PanelBrand/PanelBrand.tsx": "your own sidebar brand element (optional `brand` prop on MainLayout)",
     "modules/Panel/components/PanelToolbar/PanelToolbar.tsx": "your own header toolbar (optional `toolbar` prop on MainLayout, e.g. ThemeToggle or CommandPalette)",
-    "modules/Orders/messages.ts": "demo bilingual copy dictionary; replace with plain strings in a single-language panel",
+    "modules/Orders/messages.ts": "demo copy dictionary; replace with plain strings in a single-language panel",
     "modules/Orders/components/OrderStatusStrip/OrderStatusStrip.tsx": "optional status-count summary strip above the table; omit if your list does not need one",
     "modules/Reports/Page.tsx": "your own page component (rendered only when the user has the route's permission)"
   },
@@ -15,7 +15,7 @@
       "summary": "The stylesheets, query client, router with context and default pages, protected shell, auth, errors and HTTP client.",
       "demoPath": "/orders",
       "points": [
-        "Starting from an empty app? Call `ravand_scaffold` with `kinds: [\"panel\"]` (or run `ravand add panel --locale fa|en`) to generate a minimal standalone starter (including index.html, tsconfig.json, vite.config.ts, styles, auth, errors, client and MSW).",
+        "Starting from an empty app? Call `ravand_scaffold` with `kinds: [\"panel\"]` (or run `ravand add panel --locale <bcp47>`, e.g. `fa-IR`, `en-US` or `de-DE`) to generate a minimal standalone starter (including index.html, tsconfig.json, vite.config.ts, styles, auth, errors, client and MSW).",
         "RavandProvider sits inside the router (in PanelShell.tsx), so modals opened with showModal can use router hooks.",
         "guard() once, on the protected layout; MainLayoutError keeps «access denied» inside the shell.",
         "errors.ts is the only file that knows the backend error format; client.ts throws ApiError with status and field errors."

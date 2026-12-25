@@ -174,7 +174,7 @@ describe('DataTableToolbar', () => {
       columns,
       fetch: fetchRows,
       url: '/list?createdAt=2026-12-01~2026-12-06',
-      dir: 'ltr',
+      locale: 'en-US',
     })
     const trigger = await screen.findByRole('button', { name: /^Created/ })
     // The label stays next to the value, like every other filter.

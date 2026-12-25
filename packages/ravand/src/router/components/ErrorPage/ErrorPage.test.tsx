@@ -29,7 +29,7 @@ describe('ErrorPage', () => {
   })
 
   it('speaks English in an LTR panel', async () => {
-    renderPage({ component: Denied, dir: 'ltr' })
+    renderPage({ component: Denied, locale: 'en-US' })
     expect(
       await screen.findByRole('heading', { name: 'Access denied' }),
     ).toBeTruthy()
@@ -37,7 +37,7 @@ describe('ErrorPage', () => {
   })
 
   it('has an English retry button in an LTR panel', async () => {
-    renderPage({ component: Broken, dir: 'ltr' })
+    renderPage({ component: Broken, locale: 'en-US' })
     expect(
       await screen.findByRole('heading', { name: 'Something went wrong' }),
     ).toBeTruthy()

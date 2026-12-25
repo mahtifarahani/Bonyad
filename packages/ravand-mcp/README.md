@@ -9,6 +9,41 @@
 
 ---
 
+## Which packages do you need?
+
+`@bonyad/ravand-mcp` is the `ravand` CLI (`ravand add`, `ravand check`, useful with or without AI) and MCP server for panels built with `@bonyad/ui` and `@bonyad/ravand`. The MCP server does not replace `@bonyad/ravand`, is never imported by your app, and does nothing until you add it to your assistant's MCP config. Two packages go into the app, and two are dev tools for whoever writes the code. All four share one version number; keep them on the same one.
+
+| Package                                                          | What it is                                                                                                                                | Where                                             | When                                            |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------- |
+| [`@bonyad/ui`](https://www.npmjs.com/package/@bonyad/ui)         | The components (shadcn on Base UI), theme, languages                                                                                      | App dependency                                    | Always: start here                              |
+| [`@bonyad/ravand`](https://www.npmjs.com/package/@bonyad/ravand) | Completes `@bonyad/ui` for admin panels: routes, tables, forms, layouts, dialogs on TanStack                                              | App dependency, on top of `@bonyad/ui` (required) | When you build a panel                          |
+| [`@bonyad/ui-mcp`](https://www.npmjs.com/package/@bonyad/ui-mcp) | Teaches an AI assistant `@bonyad/ui`, and checks its work (`ui_doctor` / `bonyad-ui doctor`)                                              | Assistant's MCP config, never imported by the app | With `@bonyad/ui`, when you use an AI assistant |
+| **`@bonyad/ravand-mcp`**                                         | Teaches an AI assistant `@bonyad/ravand` with tested recipes; also the `ravand` CLI (`ravand add`, `ravand check`), useful without AI too | MCP config; dev dependency for the CLI            | With `@bonyad/ravand`                           |
+
+Two paths:
+
+1. **A site or app:** `@bonyad/ui` + `@bonyad/ui-mcp`
+2. **An admin panel:** `@bonyad/ui` + `@bonyad/ravand` + `@bonyad/ui-mcp` + `@bonyad/ravand-mcp`
+
+For an admin panel:
+
+```bash
+pnpm add @bonyad/ui @bonyad/ravand @tabler/icons-react \
+  @tanstack/react-router @tanstack/react-query @tanstack/react-table @tanstack/react-form \
+  @tanstack/react-hotkeys sonner zod
+pnpm add -D @bonyad/ravand-mcp @tanstack/router-plugin tailwindcss @tailwindcss/vite
+```
+
+A panel uses both `@bonyad/ui` and `@bonyad/ravand`, and `@bonyad/ravand-mcp` does not contain the UI components — so if you write code with an AI assistant (Claude Code, Cursor, Codex, …), add **both** servers to its MCP config:
+
+```bash
+# Claude Code (for Cursor, Codex, etc. add both servers to .mcp.json below)
+claude mcp add bonyad-ui -- pnpm dlx @bonyad/ui-mcp
+claude mcp add bonyad-ravand -- pnpm dlx @bonyad/ravand-mcp
+```
+
+---
+
 ## Why install `@bonyad/ravand-mcp`?
 
 Architecture rules written only in a wiki stop matching the codebase within weeks. When multiple developers — or AI coding assistants — add screens to an admin panel without tooling:
@@ -20,7 +55,7 @@ Architecture rules written only in a wiki stop matching the codebase within week
 
 `@bonyad/ravand-mcp` turns `@bonyad/ravand`'s panel structure into **executable tooling for both humans and AI**:
 
-1. **`ravand add` (CLI & MCP):** Generates complete, idiomatic, type-safe feature modules (`list`, `form`, `dialog`, `tabs`) in Persian or English, for file-based or code-based TanStack Router.
+1. **`ravand add` (CLI & MCP):** Generates complete, idiomatic, type-safe feature modules (`list`, `form`, `dialog`, `tabs`) for any BCP 47 locale (`fa*` writes Persian labels; every other locale writes English labels ready to translate), for file-based or code-based TanStack Router.
 2. **`ravand check` (CLI & MCP):** Static structure checker you can run locally and in CI to keep routes thin, API calls isolated, and imports clean — with explicit, auditable escape hatches (`// ravand-escape: <reason>`).
 3. **Zero-drift MCP server:** Feeds your AI coding assistant real, tested, compiling files straight from Bonyad's reference panel (`apps/demo`) and live TSDoc API references — never stale hand-written docs.
 
@@ -61,15 +96,15 @@ pnpm add -D @bonyad/ravand-mcp
 # Generate a Persian feature with a URL-driven list, form, and tabs
 pnpm ravand add list form tabs Customers --title "مشتری‌ها" --item-title "مشتری"
 
-# Preview English output for code-based routing without writing files
-pnpm ravand add list Customers --locale en --routing code --dry-run
+# Preview output for another locale with code-based routing without writing files
+pnpm ravand add list Customers --locale de-DE --routing code --dry-run
 ```
 
 `ravand add`:
 
 - Writes thin route files and a clean `src/modules/<Feature>/` folder (`--dir` to change root, `--force` to overwrite).
 - Supports any combination of `list`, `form`, `dialog`, and `tabs`.
-- Supports `--locale fa|en` (inferred from `--title`/`--item-title` when omitted), `--routing file|code`, `--layout <routeId>` (default `(app)`), and `--client <importPath>` (default `@/modules/API/client`).
+- Supports `--locale <bcp47>` (`fa-IR`, `en-US`, `de-DE`, `ar-EG`; `fa` and `en` work as short forms; `fa*` writes Persian labels, every other language English labels to translate; when omitted, defaults to English or Persian if `--title`/`--item-title` has Persian letters), `--routing file|code`, `--layout <routeId>` (default `(app)`), and `--client <importPath>` (default `@/modules/API/client`).
 - `--api-prefix <prefix>` sets the path prefix `api.ts` passes to `request()` (default `/api`, giving `/api/customers`). Pass `--api-prefix ""` when your client's base URL already ends in `/api` (`/customers`), or e.g. `--api-prefix /v1` (`/v1/customers`). The MCP tool takes it as `apiPrefix`.
 - Accepts a singular feature name too: `ravand add list form tabs Customer` writes `CustomerCreatePage`, `CustomerDetailPage` and `CustomerEditPage`, which pass `ravand check`.
 - `ravand add --help` lists every option.
@@ -108,11 +143,24 @@ Add `pnpm ravand check` alongside `tsc` and your linter in CI so structural rule
 
 ## Quick start: MCP server for AI coding assistants
 
-Add to `.mcp.json` (Claude Code, Cursor, Windsurf, Codex, or any MCP client):
+Installing `@bonyad/ravand-mcp` gives you the `ravand` CLI, while the MCP server does nothing until it is added to your assistant's MCP config. A panel uses both `@bonyad/ui` and `@bonyad/ravand`, so add **both** servers (`@bonyad/ravand-mcp` does not contain the UI components).
+
+For Claude Code:
+
+```bash
+claude mcp add bonyad-ui -- pnpm dlx @bonyad/ui-mcp
+claude mcp add bonyad-ravand -- pnpm dlx @bonyad/ravand-mcp
+```
+
+For Cursor, Windsurf, Codex, or `.mcp.json`:
 
 ```json
 {
   "mcpServers": {
+    "bonyad-ui": {
+      "command": "pnpm",
+      "args": ["dlx", "@bonyad/ui-mcp"]
+    },
     "bonyad-ravand": {
       "command": "pnpm",
       "args": ["dlx", "@bonyad/ravand-mcp"]
@@ -121,7 +169,7 @@ Add to `.mcp.json` (Claude Code, Cursor, Windsurf, Codex, or any MCP client):
 }
 ```
 
-Or if installed as a devDependency, run the pinned local binary via `"command": "pnpm", "args": ["exec", "bonyad-ravand-mcp"]`.
+Or if installed as a devDependency, run the pinned local binaries via `"command": "pnpm", "args": ["exec", "bonyad-ravand-mcp"]` (and `"bonyad-ui-mcp"` when `@bonyad/ui-mcp` is installed locally).
 
 ### Available MCP tools
 
@@ -158,14 +206,3 @@ PORT=3940 npx bonyad-ravand-mcp-http
 - **Security:** Put TLS and authentication in front of it for non-local deployments.
 
 For custom tooling or editor integrations, the core scaffold and checker functions are also exported from `@bonyad/ravand-mcp/core`.
-
----
-
-## The Bonyad ecosystem
-
-| Package                                                          | Role                                                                         |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| [`@bonyad/ui`](https://www.npmjs.com/package/@bonyad/ui)         | shadcn/ui on Base UI, theme, RTL/LTR, and Persian primitives                 |
-| [`@bonyad/ravand`](https://www.npmjs.com/package/@bonyad/ravand) | Admin panel architecture on TanStack Router, Query, Table, and Form          |
-| [`@bonyad/ui-mcp`](https://www.npmjs.com/package/@bonyad/ui-mcp) | MCP server for bilingual component lookup, examples, and `ui_doctor` linting |
-| **`@bonyad/ravand-mcp`**                                         | You are here — MCP server + `ravand` CLI for scaffolding and structure check |

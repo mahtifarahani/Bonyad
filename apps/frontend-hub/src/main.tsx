@@ -14,7 +14,7 @@ if (!root) throw new Error('Root element #root not found')
 
 createRoot(root).render(
   <StrictMode>
-    {/* The hub is an English, left-to-right site; examples inside it switch to RTL. */}
+    {/* The hub is an English, left-to-right site; examples inside it set their own direction and locale. */}
     <DirectionProvider direction="ltr">
       <TooltipProvider>
         <RouterProvider router={router} />

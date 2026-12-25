@@ -68,7 +68,7 @@ function OrderForm({
 const renderForm = (hook: typeof useAppForm | typeof lite.useAppForm) => {
   const onSubmit = vi.fn<(value: Values) => void>()
   const view = render(
-    <RavandProvider theme={false}>
+    <RavandProvider locale="fa-IR" theme={false}>
       <OrderForm hook={hook} onSubmit={onSubmit} />
     </RavandProvider>,
   )

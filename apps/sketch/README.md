@@ -16,9 +16,9 @@ In Bonyad, Sketch is its own private app, built on the packages rather than insi
   renders `<MiniPanel routes={routes} />`, and `files/` is the app's `src/` (`@/` points to it):
   `routes.tsx`, `modules/<Feature>/…`, `mock-api.ts`.
 - **The agent builds what `apps/demo` shows** (`server/agent/instructions.ts`): lists, forms, form
-  dialogs, detail tabs, dashboards and settings pages, the «new» key, light and dark. `apps/demo` is
-  bilingual and a demo is Persian only, so the agent drops the demo's language layer when it
-  copies a file.
+  dialogs, detail tabs, dashboards and settings pages, the «new» key, light and dark. `apps/demo`
+  switches between Persian and English while a generated demo uses one language, so the agent drops
+  the demo's language switcher when it copies a file.
 - **The agent reads Bonyad's docs.** Each session gets the `bonyad-ui` and `bonyad-ravand` MCP servers
   (recipes, API, components) and may read `apps/demo/src`, `packages/ui/src`, `packages/ravand/src`
   and `docs/`.

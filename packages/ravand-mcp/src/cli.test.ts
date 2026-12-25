@@ -267,6 +267,26 @@ describe('ravand add', () => {
     expect(stderr).toContain('--api-prefix expects a path')
   })
 
+  it('scaffolds a starter panel for any BCP 47 locale and rejects invalid ones', async () => {
+    const dir = app({})
+    const added = await ravand(['add', 'panel', '--locale', 'de-DE'], dir)
+    expect(added.code).toBe(0)
+    expect(readFileSync(join(dir, 'index.html'), 'utf8')).toContain(
+      '<html lang="de-DE" dir="ltr">',
+    )
+    expect(readFileSync(join(dir, 'src/routes/__root.tsx'), 'utf8')).toContain(
+      '<RavandProvider locale="de-DE" errors={errors}>',
+    )
+    expect(readFileSync(join(dir, 'src/main.tsx'), 'utf8')).toContain(
+      'z.locales.de()',
+    )
+    expect(added.stdout).toContain('uiStrings')
+
+    const bad = await ravand(['add', 'panel', '--locale', '123', '--dry-run'])
+    expect(bad.code).toBe(2)
+    expect(bad.stderr).toContain('Invalid locale')
+  })
+
   it('infers English locale from an English --title when --locale is omitted', async () => {
     const { code, stdout } = await ravand([
       'add',

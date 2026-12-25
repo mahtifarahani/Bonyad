@@ -141,9 +141,9 @@ export function BrandbookPage() {
       <PageHeader title="Brandbook">
         Bonyad uses a HeroUI v3-inspired visual system built on WCAG AA OKLCH
         tokens: electric blue primary, soft neutral secondary, layered surfaces,
-        multi-stop elevation shadows, soft radii and bilingual typography. The
-        values below are read from <code>packages/ui/src/styles/theme.css</code>
-        .
+        multi-stop elevation shadows, soft radii and script-aware typography.
+        The values below are read from{' '}
+        <code>packages/ui/src/styles/theme.css</code>.
       </PageHeader>
 
       <section aria-labelledby="colors" className="flex flex-col gap-4">
@@ -310,20 +310,21 @@ export function BrandbookPage() {
 
       <section aria-labelledby="type" className="flex flex-col gap-4">
         <h2 id="type" className="text-xl font-semibold">
-          Bilingual typography
+          Typography by script
         </h2>
         <p className="text-sm text-muted-foreground">
-          Font family switches by <code>:lang()</code> instead of{' '}
-          <code>dir</code> so LTR islands (phone numbers, OTPs) inside Persian
-          pages keep YekanBakh.
+          Font family and type scale switch by <code>:lang()</code> instead of{' '}
+          <code>dir</code> so LTR islands (phone numbers, OTPs) inside RTL pages
+          keep their script&apos;s font.
         </p>
 
         <div className="flex flex-col gap-2">
-          <h3 className="font-medium">Persian: YekanBakh</h3>
+          <h3 className="font-medium">Arabic script: YekanBakh</h3>
           <p className="text-sm text-muted-foreground">
             One variable font (weights 100–900), shipped inside @bonyad/ui and
-            loaded by its stylesheet. Numbers on screen use Persian digits
-            through <code>formatNumber</code> / <code>formatDate</code>.
+            applied to Arabic-script languages (
+            <code>:lang(fa, ar, ur, ckb, ps, sd, ug)</code>). Numbers and dates
+            follow <code>LocaleProvider</code> through <code>useLocale()</code>.
           </p>
           <div
             className="flex flex-col gap-3 rounded-xl border bg-card p-6"
@@ -344,10 +345,11 @@ export function BrandbookPage() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <h3 className="font-medium">English: Inter Variable / Inter</h3>
+          <h3 className="font-medium">Other scripts: Inter Variable / Inter</h3>
           <p className="text-sm text-muted-foreground">
-            Used on <code>:lang(en)</code> pages with YekanBakh as fallback for
-            inline Persian glyphs.
+            Used by default on Latin and other languages, with YekanBakh as
+            fallback for inline Arabic-script glyphs. Another script can set its
+            own stack with <code>:lang(ja) {'{ --ui-font-sans: … }'}</code>.
           </p>
           <div
             className="flex flex-col gap-3 rounded-xl border bg-card p-6"

@@ -13,7 +13,7 @@ describe('NumberInput', () => {
     const input = screen.getByRole<HTMLInputElement>('spinbutton', {
       name: 'تعداد',
     })
-    expect(input.value).toBe('2')
+    expect(input.value).toBe('۲')
     fireEvent.change(input, { target: { value: '۱۲' } })
     submit()
     await waitFor(() => expect(onSubmit).toHaveBeenLastCalledWith(12))
@@ -47,7 +47,7 @@ describe('NumberInput', () => {
     fireEvent.blur(input)
     submit()
     expect(await screen.findByText('حداکثر ۱۰')).toBeTruthy()
-    expect(input.value).toBe('50')
+    expect(input.value).toBe('۵۰')
     expect(onSubmit).not.toHaveBeenCalled()
   })
 })

@@ -28,7 +28,7 @@ describe('DateCell', () => {
     renderTable({
       columns,
       data: [{ id: '1', value: '2026-12-01' }],
-      dir: 'ltr',
+      locale: 'en-US',
     })
     expect(cellText()).toBe('Dec 1, 2026')
   })
@@ -47,7 +47,7 @@ describe('DateCell', () => {
         }),
       ]),
       data: [{ id: '1', value: '2026-12-01T14:30:00' }],
-      dir: 'ltr',
+      locale: 'en-US',
     })
     // ICU may put a narrow no-break space before "PM".
     expect(cellText()?.replace(/\s/g, ' ')).toBe('12/1/26, 2:30 PM')

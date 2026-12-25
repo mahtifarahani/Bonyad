@@ -25,7 +25,7 @@ describe('NumberCell', () => {
   })
 
   it('formats in English with Latin digits in an LTR panel', () => {
-    renderTable({ columns, data: [{ id: '1', value: 1250 }], dir: 'ltr' })
+    renderTable({ columns, data: [{ id: '1', value: 1250 }], locale: 'en-US' })
     expect(cellText()).toBe('1,250')
   })
 

@@ -23,7 +23,7 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from '@bonyad/ui/chart'
-import { formatNumber } from '@bonyad/ui/lib/persian'
+import { useLocale } from '@bonyad/ui/locale'
 
 const meta = {
   title: 'Bonyad/Chart',
@@ -79,6 +79,7 @@ const browserConfig = {
 } satisfies ChartConfig
 
 function BarChartCard() {
+  const { formatNumber } = useLocale()
   const definition = useMemo(
     () =>
       defineChart({
@@ -117,7 +118,7 @@ function BarChartCard() {
         focus: 'group-x',
         tooltip,
       }),
-    [],
+    [formatNumber],
   )
 
   return (
@@ -161,6 +162,7 @@ function BarChartCard() {
 }
 
 function AreaChartCard() {
+  const { formatNumber } = useLocale()
   const definition = useMemo(
     () =>
       defineChart({
@@ -199,7 +201,7 @@ function AreaChartCard() {
         focus: 'nearest-x',
         tooltip,
       }),
-    [],
+    [formatNumber],
   )
 
   return (
@@ -239,6 +241,7 @@ function AreaChartCard() {
 }
 
 function LineChartCard() {
+  const { formatNumber } = useLocale()
   const definition = useMemo(
     () =>
       defineChart({
@@ -277,7 +280,7 @@ function LineChartCard() {
         focus: 'group-x',
         tooltip,
       }),
-    [],
+    [formatNumber],
   )
 
   return (
@@ -301,6 +304,7 @@ function LineChartCard() {
 }
 
 function DonutChartCard() {
+  const { formatNumber } = useLocale()
   const total = useMemo(
     () => browserData.reduce((sum, item) => sum + item.visitors, 0),
     [],
@@ -349,7 +353,7 @@ function DonutChartCard() {
       },
       tooltip,
     })
-  }, [total])
+  }, [total, formatNumber])
 
   return (
     <Card className="w-full">

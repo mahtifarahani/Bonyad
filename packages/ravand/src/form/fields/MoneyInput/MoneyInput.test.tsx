@@ -13,7 +13,7 @@ describe('MoneyInput', () => {
     const input = screen.getByRole<HTMLInputElement>('spinbutton', {
       name: 'مبلغ',
     })
-    expect(input.value).toBe('1,000')
+    expect(input.value).toBe('۱٬۰۰۰')
     expect(screen.getByText('تومان')).toBeTruthy()
     fireEvent.change(input, { target: { value: '25000' } })
     submit()
@@ -34,13 +34,14 @@ describe('MoneyInput', () => {
     expect(await screen.findByText('مبلغ را وارد کنید')).toBeTruthy()
   })
 
-  it('shows the English unit in an LTR panel', () => {
+  it("shows the panel's digits, and a unit of its own", () => {
     renderField<number | undefined>({
-      dir: 'ltr',
+      locale: 'en-US',
       defaultValue: 1000,
-      field: (f) => <f.MoneyInput label="Total" />,
+      field: (f) => <f.MoneyInput label="Total" unit="USD" />,
     })
-    expect(screen.getByText('Toman')).toBeTruthy()
+    expect(screen.getByRole<HTMLInputElement>('spinbutton').value).toBe('1,000')
+    expect(screen.getByText('USD')).toBeTruthy()
   })
 
   it('leaves a value past `max` as typed, so the schema reports it and nothing is submitted', async () => {
@@ -57,7 +58,7 @@ describe('MoneyInput', () => {
     fireEvent.blur(input)
     submit()
     expect(await screen.findByText('حداکثر ۱۰')).toBeTruthy()
-    expect(input.value).toBe('50')
+    expect(input.value).toBe('۵۰')
     expect(onSubmit).not.toHaveBeenCalled()
   })
 })

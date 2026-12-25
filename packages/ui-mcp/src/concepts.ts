@@ -207,7 +207,7 @@ export const CONCEPTS: Concept[] = [
     missing: 'language switcher',
     aliases:
       'language switch|language switcher|language select|language menu|locale switcher|تغییر زبان|انتخاب زبان',
-    targets: ['dropdown-menu', 'select', 'direction'],
+    targets: ['dropdown-menu', 'select', 'locale', 'direction'],
   },
   {
     missing: 'page header',

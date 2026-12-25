@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest'
+
+import {
+  createFormatters,
+  localeDirection,
+  resolveLocale,
+  toLatinDigits,
+} from './locale'
+
+describe('localeDirection', () => {
+  it.each([
+    ['fa', 'rtl'],
+    ['ar-EG', 'rtl'],
+    ['he', 'rtl'],
+    ['pa-PK', 'rtl'],
+    ['az-Arab', 'rtl'],
+    ['en-US', 'ltr'],
+    ['pa-IN', 'ltr'],
+    ['ja', 'ltr'],
+  ])('%s is %s', (locale, direction) => {
+    expect(localeDirection(locale)).toBe(direction)
+  })
+})
+
+describe('resolveLocale', () => {
+  it('keeps calendars a picker can show, and turns the rest Gregorian', () => {
+    expect(resolveLocale('fa-IR').calendar).toBe('persian')
+    expect(resolveLocale('th-TH').calendar).toBe('buddhist')
+    expect(resolveLocale('ar-SA-u-ca-islamic-umalqura').calendar).toBe(
+      'gregory',
+    )
+  })
+})
+
+describe('createFormatters', () => {
+  it('writes in the language of the locale', () => {
+    const de = createFormatters('de-DE', { currency: 'EUR' })
+    expect(de.formatNumber(1250000)).toBe('1.250.000')
+    expect(de.formatMoney(1250).replace(/\s/g, ' ')).toBe('1.250,00 €')
+    expect(de.formatMoney(1250, { unit: 'Punkte' })).toBe('1.250 Punkte')
+    expect(de.formatDate('2026-12-01')).toBe('1. Dez. 2026')
+    expect(de.formatRelative(0, 3 * 60 * 60 * 1000)).toBe('vor 3 Stunden')
+  })
+
+  it('has no unit without a currency, but toman in Persian', () => {
+    expect(createFormatters('en-US').formatMoney(1250)).toBe('1,250')
+    expect(createFormatters('fa-IR').formatMoney(1250)).toBe('۱٬۲۵۰ تومان')
+  })
+
+  it('writes the digits of the tag', () => {
+    expect(createFormatters('ar-EG').formatDigits('13:30')).toBe('١٣:٣٠')
+    expect(createFormatters('fa-IR-u-nu-latn').formatDate('2026-12-01')).toBe(
+      '10 آذر 1405',
+    )
+  })
+})
+
+describe('toLatinDigits', () => {
+  it('reads every script people type digits in', () => {
+    expect(toLatinDigits('۱۲ ٣٤ ५६ ৭৮ ๙ ０')).toBe('12 34 56 78 9 0')
+  })
+})

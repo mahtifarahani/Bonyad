@@ -12,7 +12,7 @@ afterEach(() => {
 describe('ThemeToggle', () => {
   it('switches between light and dark, with a Persian name by default', () => {
     render(
-      <RavandProvider theme={{ defaultTheme: 'light' }}>
+      <RavandProvider locale="fa-IR" theme={{ defaultTheme: 'light' }}>
         <ThemeToggle />
       </RavandProvider>,
     )
@@ -24,7 +24,7 @@ describe('ThemeToggle', () => {
 
   it('has an English name in an LTR panel and passes props to the Button', () => {
     render(
-      <RavandProvider dir="ltr" theme={{ defaultTheme: 'dark' }}>
+      <RavandProvider locale="en-US" theme={{ defaultTheme: 'dark' }}>
         <ThemeToggle variant="outline" className="ms-auto" />
       </RavandProvider>,
     )

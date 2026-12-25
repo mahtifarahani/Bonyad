@@ -33,13 +33,13 @@ test('hard-coded and palette colours, status tokens and physical classes are fla
   ])
   expect(lint('const a = <div className="ml-2 pr-4 text-left" />;')).toEqual([
     expect.stringContaining(
-      "physical class 'ml-2'; RTL first: use the logical one (ms-…)",
+      "physical class 'ml-2'; RTL and LTR: use the logical one (ms-…)",
     ),
     expect.stringContaining(
-      "physical class 'pr-4'; RTL first: use the logical one (pe-…)",
+      "physical class 'pr-4'; RTL and LTR: use the logical one (pe-…)",
     ),
     expect.stringContaining(
-      "physical class 'text-left'; RTL first: use the logical one (text-start-…)",
+      "physical class 'text-left'; RTL and LTR: use the logical one (text-start-…)",
     ),
   ])
   expect(

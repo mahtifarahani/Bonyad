@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // `ravand`: the same scaffold and check the MCP server runs, for people.
 //
-//   ravand add <list|form|dialog|tabs>... <Feature> [--title «…»] [--item-title «…»] [--layout <id>] [--client <import>] [--api-prefix <prefix>] [--locale fa|en] [--routing file|code] [--dir src] [--dry-run] [--force]
+//   ravand add <list|form|dialog|tabs>... <Feature> [--title «…»] [--item-title «…»] [--layout <id>] [--client <import>] [--api-prefix <prefix>] [--locale <bcp47>] [--routing file|code] [--dir src] [--dry-run] [--force]
 //   ravand check [paths...] [--json]
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -16,7 +16,7 @@ import {
 import { resolveCheckTargets } from './core/targets.js'
 
 const ADD_USAGE = `Usage:
-  ravand add panel [--locale fa|en] [--layout <id>] [--dir src] [--dry-run] [--force]
+  ravand add panel [--locale <bcp47>] [--layout <id>] [--dir src] [--dry-run] [--force]
   ravand add <list|form|dialog|tabs>... <Feature> [options]
 
 Writes a starter panel (panel) or a feature module (src/modules/<Feature>/) and its routes.
@@ -28,7 +28,8 @@ Options:
   --client <import>     Module exporting request and toSearchParams (default: @/modules/API/client)
   --api-prefix <p>      Prefix of the paths api.ts requests (default: /api). Pass "" when the
                         client's base URL already ends in /api, or e.g. /v1
-  --locale fa|en        Labels and messages (default: inferred from --title/--item-title; fa when omitted)
+  --locale <bcp47>      BCP 47 locale, e.g. fa-IR, en-US, de-DE, ar-EG (fa/en short forms work;
+                        default: en, or fa when --title/--item-title is Persian)
   --routing file|code   File-based routes or a code-based route snippet (default: file)
   --dir <src>           The app's source folder (default: src)
   --dry-run             Print the files instead of writing them
@@ -46,7 +47,7 @@ Options:
   -h, --help            Show this help`
 
 const USAGE = `Usage:
-  ravand add <${SCAFFOLD_KINDS.join('|')}>... <Feature> [--title <t>] [--item-title <t>] [--layout <id>] [--client <import>] [--api-prefix <prefix>] [--locale fa|en] [--routing file|code] [--dir src] [--dry-run] [--force]
+  ravand add <${SCAFFOLD_KINDS.join('|')}>... <Feature> [--title <t>] [--item-title <t>] [--layout <id>] [--client <import>] [--api-prefix <prefix>] [--locale <bcp47>] [--routing file|code] [--dir src] [--dry-run] [--force]
   ravand check [paths...] [--json]
 
 Run ravand <command> --help for details.`
@@ -105,8 +106,10 @@ function add(args: string[]): number {
     return 2
   }
   const { locale, routing } = named
-  if (locale !== undefined && locale !== 'fa' && locale !== 'en') {
-    console.error('--locale expects fa or en')
+  if (locale === true) {
+    console.error(
+      '--locale expects a BCP 47 tag such as fa-IR, en-US, de-DE or ar-EG',
+    )
     return 2
   }
   if (routing !== undefined && routing !== 'file' && routing !== 'code') {

@@ -19,6 +19,7 @@ export {
   type RavandProviderProps,
 } from './RavandProvider/RavandProvider'
 export {
+  createRavandStrings,
   enRavandStrings,
   faRavandStrings,
   type RavandDateValue,

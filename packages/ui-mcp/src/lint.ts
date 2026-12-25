@@ -11,7 +11,7 @@ export interface UiLintIssue {
 }
 
 export interface UiLintOptions {
-  /** Valid `@bonyad/ui/<subpath>` names (e.g. `button`, `lib/persian`). Omit to skip the subpath check. */
+  /** Valid `@bonyad/ui/<subpath>` names (e.g. `button`, `lib/locale`, `lib/persian`). Omit to skip the subpath check. */
   validComponents?: ReadonlySet<string>
   /** A copied shadcn file (`components/ui/`): class helpers, physical classes and colours are its own. */
   isCopiedUi?: boolean
@@ -25,6 +25,7 @@ export interface UiLintOptions {
 export const UI_EXTRA_SUBPATHS: readonly string[] = [
   'styles.css',
   'theme.css',
+  'lib/locale',
   'lib/persian',
   'lib/ui-strings',
   'hooks/use-mobile',
@@ -258,8 +259,9 @@ const LATIN_NUMBER = new RegExp(
   `(?:^\\s*|${PERSIAN}[\\u200c\\u0654]?\\s+)(${NUMBER})(?=\\s+${PERSIAN})|${PERSIAN}[\\u200c\\u0654]?\\s+(${NUMBER})(?=\\s*$)`,
   'gu',
 )
-// `toPersianDigits('65 متری')` and `formatNumber(…)` arguments are being converted already.
-const CONVERTED = /\b(?:toPersianDigits|formatNumber|formatMoney)\(\s*$/
+// `toPersianDigits('65 متری')`, `formatDigits(…)` and `formatNumber(…)` arguments are being converted already.
+const CONVERTED =
+  /\b(?:toPersianDigits|formatDigits|formatNumber|formatMoney)\(\s*$/
 
 /** Where each `<CardTitle>` is that takes a muted colour from an element around it. */
 function mutedCardTitles(code: string): number[] {
@@ -544,7 +546,7 @@ export function lintUiSource(
         'digits',
         from + m.index + m[0].lastIndexOf(number),
         `Latin digits in Persian text: '${number}'.`,
-        "Write Persian digits, or format the value: formatNumber(…) for numbers, toPersianDigits(…) for times and codes, from '@bonyad/ui/lib/persian'.",
+        "Write Persian digits, or format the value: formatNumber(…) for numbers, formatDigits(…) / toPersianDigits(…) for times and codes, from useLocale() or '@bonyad/ui/lib/persian'.",
       )
     }
   }
@@ -566,7 +568,7 @@ export function lintUiSource(
       style,
       'rtl',
       m.index,
-      `physical class '${m[0]}'; RTL first: use the logical one${hint ? ` (${hint}-…)` : ''}.`,
+      `physical class '${m[0]}'; RTL and LTR: use the logical one${hint ? ` (${hint}-…)` : ''}.`,
       hint
         ? `Use ${logicalClass(m[0])} (logical classes: ms-, me-, ps-, pe-, start-, end-, text-start, text-end).`
         : 'Use logical classes: ms-, me-, ps-, pe-, start-, end-, text-start, text-end.',

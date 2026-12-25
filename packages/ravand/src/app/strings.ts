@@ -1,25 +1,23 @@
 import { createContext } from 'react'
 
 import {
-  formatDate as formatPersianDate,
-  formatMoney as formatPersianMoney,
-  formatNumber as formatPersianNumber,
-  isISODate,
-  parseISODate,
-  toPersianDigits,
-} from '@bonyad/ui/lib/persian'
+  createFormatters,
+  type DateValue,
+  type Formatters,
+  resolveLocale,
+} from '@bonyad/ui/lib/locale'
 
 /** A date Ravand can format: an ISO date (`yyyy-MM-dd`, read as local), a `Date` or a timestamp. */
-export type RavandDateValue = Date | string | number
+export type RavandDateValue = DateValue
 
 /**
  * Every text Ravand renders itself (labels, screen-reader names, empty states, page titles) and
- * how it writes numbers, money and dates. `RavandProvider` picks Persian (`dir="rtl"`, the
- * default: Persian digits, Jalali dates) or English (`dir="ltr"`: Latin digits, Gregorian dates);
- * its `strings` prop overrides single keys.
+ * how it writes numbers, money and dates. `RavandProvider` picks them from its `locale`: Persian
+ * and English texts come with Ravand, another language passes its own in `strings` (a missing one is
+ * English), and numbers and dates are always the locale's. The reading direction changes none of it.
  *
  * @example
- * <RavandProvider dir="ltr" strings={{ emptyList: 'No orders yet' }}>
+ * <RavandProvider locale="en-US" strings={{ emptyList: 'No orders yet' }}>
  *   <Outlet />
  * </RavandProvider>
  */
@@ -27,7 +25,7 @@ export interface RavandStrings {
   // Numbers and dates
   /** A number with the locale's digits and separators: `۱٬۲۵۰` / `1,250`. */
   formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string
-  /** An amount with its unit: `۱٬۲۵۰٬۰۰۰ تومان` / `1,250,000 Toman`. */
+  /** An amount with its unit or the panel's currency: `۱٬۲۵۰٬۰۰۰ تومان` / `$1,250,000.00`. */
   formatMoney: (value: number, unit?: string) => string
   /** A date: Jalali `۱۰ آذر ۱۴۰۵` / Gregorian `Dec 1, 2026`. */
   formatDate: (
@@ -166,24 +164,14 @@ export interface RavandStrings {
   openRow: string
 }
 
-const toDate = (value: RavandDateValue): Date =>
-  value instanceof Date
-    ? value
-    : typeof value === 'string' && isISODate(value)
-      ? parseISODate(value)
-      : new Date(value)
+const format = ({ formatNumber, formatMoney, formatDate }: Formatters) => ({
+  formatNumber,
+  formatMoney: (value: number, unit?: string) => formatMoney(value, { unit }),
+  formatDate,
+})
 
-/**
- * Ravand's Persian strings: the default, and what `dir="rtl"` uses.
- *
- * @example
- * faRavandStrings.clearFilters // 'پاک کردن فیلترها'
- * faRavandStrings.pageOf(2, 7) // 'صفحهٔ ۲ از ۷'
- */
-export const faRavandStrings: RavandStrings = {
-  formatNumber: formatPersianNumber,
-  formatMoney: (value, unit) => formatPersianMoney(value, { unit }),
-  formatDate: formatPersianDate,
+const persian = (formatters: Formatters): RavandStrings => ({
+  ...format(formatters),
 
   cancel: 'انصراف',
   confirm: 'تأیید',
@@ -224,7 +212,7 @@ export const faRavandStrings: RavandStrings = {
   filterAll: (label) => `${label}: همه`,
   filters: 'فیلترها',
   filtersWithCount: (count) =>
-    count ? `فیلترها، ${toPersianDigits(count)} فعال` : 'فیلترها',
+    count ? `فیلترها، ${formatters.formatDigits(count)} فعال` : 'فیلترها',
   activeFilters: 'فیلترهای فعال',
   filterValue: (label, value) => `${label}: ${value}`,
   removeFilter: (label, value) => `حذف فیلتر ${label}: ${value}`,
@@ -232,7 +220,7 @@ export const faRavandStrings: RavandStrings = {
   showResults: (count) =>
     count === undefined
       ? 'نمایش نتایج'
-      : `نمایش ${toPersianDigits(count)} نتیجه`,
+      : `نمایش ${formatters.formatDigits(count)} نتیجه`,
   dateRangeSeparator: ' تا ',
   dateRangeLabel: (from, to) => (to ? `${from} تا ${to}` : `از ${from}`),
   selectAll: 'انتخاب همه',
@@ -242,11 +230,11 @@ export const faRavandStrings: RavandStrings = {
   selectAllRows: 'انتخاب همهٔ ردیف‌های این صفحه',
   selectRow: 'انتخاب ردیف',
   bulkActions: 'عملیات گروهی',
-  rowsSelected: (count) => `${toPersianDigits(count)} ردیف انتخاب شده`,
+  rowsSelected: (count) => `${formatters.formatDigits(count)} ردیف انتخاب شده`,
   clearSelection: 'لغو انتخاب',
   rowsPerPage: 'ردیف در صفحه',
   pageOf: (page, pageCount) =>
-    `صفحهٔ ${toPersianDigits(page)} از ${toPersianDigits(pageCount)}`,
+    `صفحهٔ ${formatters.formatDigits(page)} از ${formatters.formatDigits(pageCount)}`,
   firstPage: 'صفحهٔ اول',
   previousPage: 'صفحهٔ قبل',
   nextPage: 'صفحهٔ بعد',
@@ -283,28 +271,10 @@ export const faRavandStrings: RavandStrings = {
   previousRow: 'ردیف قبل',
   toggleRow: 'انتخاب ردیف',
   openRow: 'باز کردن ردیف',
-}
+})
 
-const formatEnglishNumber = (
-  value: number,
-  options?: Intl.NumberFormatOptions,
-) => new Intl.NumberFormat('en-US', options).format(value)
-
-/**
- * Ravand's English strings: what `dir="ltr"` uses (Latin digits, Gregorian dates).
- *
- * @example
- * enRavandStrings.clearFilters // 'Clear filters'
- * enRavandStrings.pageOf(2, 7) // 'Page 2 of 7'
- */
-export const enRavandStrings: RavandStrings = {
-  formatNumber: formatEnglishNumber,
-  formatMoney: (value, unit = 'Toman') =>
-    `${formatEnglishNumber(value)} ${unit}`,
-  formatDate: (
-    value,
-    options = { day: 'numeric', month: 'short', year: 'numeric' },
-  ) => new Intl.DateTimeFormat('en-US', options).format(toDate(value)),
+const english = (formatters: Formatters): RavandStrings => ({
+  ...format(formatters),
 
   cancel: 'Cancel',
   confirm: 'Confirm',
@@ -345,7 +315,7 @@ export const enRavandStrings: RavandStrings = {
   filterAll: (label) => `${label}: All`,
   filters: 'Filters',
   filtersWithCount: (count) =>
-    count ? `Filters, ${formatEnglishNumber(count)} active` : 'Filters',
+    count ? `Filters, ${formatters.formatNumber(count)} active` : 'Filters',
   activeFilters: 'Active filters',
   filterValue: (label, value) => `${label}: ${value}`,
   removeFilter: (label, value) => `Remove filter ${label}: ${value}`,
@@ -353,7 +323,7 @@ export const enRavandStrings: RavandStrings = {
   showResults: (count) =>
     count === undefined
       ? 'Show results'
-      : `Show ${formatEnglishNumber(count)} ${count === 1 ? 'result' : 'results'}`,
+      : `Show ${formatters.formatNumber(count)} ${count === 1 ? 'result' : 'results'}`,
   dateRangeSeparator: ' – ',
   dateRangeLabel: (from, to) => (to ? `${from} – ${to}` : `From ${from}`),
   selectAll: 'Select all',
@@ -364,11 +334,11 @@ export const enRavandStrings: RavandStrings = {
   selectRow: 'Select row',
   bulkActions: 'Bulk actions',
   rowsSelected: (count) =>
-    `${formatEnglishNumber(count)} ${count === 1 ? 'row' : 'rows'} selected`,
+    `${formatters.formatNumber(count)} ${count === 1 ? 'row' : 'rows'} selected`,
   clearSelection: 'Clear selection',
   rowsPerPage: 'Rows per page',
   pageOf: (page, pageCount) =>
-    `Page ${formatEnglishNumber(page)} of ${formatEnglishNumber(pageCount)}`,
+    `Page ${formatters.formatNumber(page)} of ${formatters.formatNumber(pageCount)}`,
   firstPage: 'Go to first page',
   previousPage: 'Go to previous page',
   nextPage: 'Go to next page',
@@ -405,11 +375,50 @@ export const enRavandStrings: RavandStrings = {
   previousRow: 'Previous row',
   toggleRow: 'Select the row',
   openRow: 'Open the row',
+})
+
+/**
+ * Ravand's strings for a locale: Persian texts for Persian, English ones for every other language,
+ * with the locale's numbers, dates and currency. Spread it to write your own language.
+ *
+ * @example
+ * const de = {
+ *   ...createRavandStrings('de-DE', { currency: 'EUR' }),
+ *   save: 'Speichern',
+ * }
+ * de.formatMoney(1250) // '1.250,00 €'
+ */
+export function createRavandStrings(
+  locale: string,
+  options?: { currency?: string },
+): RavandStrings {
+  const formatters = createFormatters(locale, options)
+  return resolveLocale(locale).language === 'fa'
+    ? persian(formatters)
+    : english(formatters)
 }
 
 /**
+ * Ravand's Persian strings: what `locale="fa-IR"` uses.
+ *
+ * @example
+ * faRavandStrings.clearFilters // 'پاک کردن فیلترها'
+ * faRavandStrings.pageOf(2, 7) // 'صفحهٔ ۲ از ۷'
+ */
+export const faRavandStrings: RavandStrings = createRavandStrings('fa-IR')
+
+/**
+ * Ravand's English strings: the default, and the fallback for a language without its own.
+ *
+ * @example
+ * enRavandStrings.clearFilters // 'Clear filters'
+ * enRavandStrings.pageOf(2, 7) // 'Page 2 of 7'
+ */
+export const enRavandStrings: RavandStrings = createRavandStrings('en-US')
+
+/**
  * The strings `RavandProvider` sets (`null` outside one: `useRavandStrings` then follows ui's
- * direction strings, Persian by default).
+ * `LocaleProvider`, English by default).
  *
  * @example
  * <RavandStringsContext value={{ ...enRavandStrings, save: 'Submit' }}>

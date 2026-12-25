@@ -8,7 +8,7 @@
   /* On macOS this thins every stem. Light text on a dark page glows and Inter is heavy enough, but
      dark YekanBakh on a light page turns thin and grey: there it keeps the system's smoothing. */
   html.dark,
-  html:lang(en) {
+  html:not(:lang(fa, ar, ur, ckb, ps, sd, ug)) {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -106,7 +106,7 @@
   }
 }
 
-/* Sonner's injected stylesheet sets a hardcoded system font stack; force Bonyad's bilingual font. */
+/* Sonner's injected stylesheet sets a hardcoded system font stack; force the page's own font. */
 [data-sonner-toaster],
 [data-sonner-toast] {
   font-family: var(--ui-font-sans) !important;

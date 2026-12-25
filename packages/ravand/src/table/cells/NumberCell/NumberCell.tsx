@@ -3,7 +3,7 @@ import { useCellContext } from '../../tableContexts'
 import { EMPTY_CELL, isEmptyValue } from '../TextCell/TextCell'
 
 /**
- * A number with Persian digits and separators (`۱٬۲۵۰`; `1,250` in an LTR panel), «—» when empty.
+ * A number in the panel's digits and separators (`1,250`; `۱٬۲۵۰` in Persian), «—» when empty.
  *
  * @example
  * col.accessor('qty', { header: 'تعداد', cell: ({ cell }) => <cell.NumberCell /> })

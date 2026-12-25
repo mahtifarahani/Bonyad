@@ -5,7 +5,7 @@ import { scaleUtc } from '@tanstack/charts/scales/time'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { DirectionProvider } from '@/components/ui/direction'
+import { renderPersian } from '@/test/persian'
 
 import {
   Chart,
@@ -79,7 +79,7 @@ describe('Chart', () => {
     expect(legend?.textContent).toContain('موبایل')
   })
 
-  it('shows the axes in Persian digits, and in Latin digits in LTR', () => {
+  it('shows the axes in the digits of the locale', () => {
     const chart = (
       <Chart
         definition={sampleDefinition}
@@ -88,14 +88,12 @@ describe('Chart', () => {
         height={220}
       />
     )
-    const { container, unmount } = render(chart)
+    const { container, unmount } = renderPersian(chart)
     expect(container.querySelector('svg')?.textContent).toContain('۳۰۰')
     expect(container.querySelector('svg')?.textContent).not.toMatch(/\d/)
     unmount()
-    const ltr = render(
-      <DirectionProvider direction="ltr">{chart}</DirectionProvider>,
-    )
-    expect(ltr.container.querySelector('svg')?.textContent).toContain('300')
+    const english = render(chart)
+    expect(english.container.querySelector('svg')?.textContent).toContain('300')
   })
 
   it('formats dates and responsive definitions too, and keeps a `format` of the app', () => {
@@ -103,7 +101,7 @@ describe('Chart', () => {
       { at: new Date('2026-12-01'), total: 10_000 },
       { at: new Date('2026-12-09'), total: 30_000 },
     ]
-    const { container } = render(
+    const { container } = renderPersian(
       <Chart
         definition={defineChart(() => ({
           marks: [lineY(rows, { x: 'at', y: 'total' })],

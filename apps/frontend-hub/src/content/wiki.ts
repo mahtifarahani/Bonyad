@@ -29,7 +29,7 @@ export const wikiArticles: WikiArticle[] = [
     slug: 'ui',
     title: 'Using @bonyad/ui',
     description:
-      'Install, the one stylesheet, imports, the theme, and the Persian additions.',
+      'Install, the one stylesheet, imports, the theme, LocaleProvider, and Bonyad additions.',
     group: 'Packages',
     path: 'packages/ui/README.md',
     content: uiReadme,
@@ -73,7 +73,7 @@ export const wikiArticles: WikiArticle[] = [
     slug: 'component-guidelines',
     title: 'Component guidelines',
     description:
-      'Raw shadcn vs Persian additions, the sync, patches, a definition of done.',
+      'Raw shadcn vs Bonyad additions, the sync, patches, a definition of done.',
     group: 'Guidelines',
     path: 'docs/component-guidelines.md',
     content: componentGuidelines,
@@ -82,7 +82,7 @@ export const wikiArticles: WikiArticle[] = [
     slug: 'styling',
     title: 'Styling',
     description:
-      'The theme file, tailwind-variants, RTL-first classes, Persian formatting.',
+      'The theme file, tailwind-variants, logical RTL/LTR classes, locale formatting.',
     group: 'Guidelines',
     path: 'docs/styling-guidelines.md',
     content: stylingGuidelines,

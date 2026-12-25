@@ -3,7 +3,7 @@ import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 import { cn, tv, type VariantProps } from 'tailwind-variants'
 
-import { enUiStrings, useUiStrings } from '@/lib/ui-strings'
+import { useUiStrings } from '@/lib/ui-strings'
 
 const bottomNavigationVariants = tv({
   base: 'w-full',
@@ -168,9 +168,7 @@ function BottomNavigation({
   ...props
 }: BottomNavigationProps) {
   const uiStrings = useUiStrings()
-  const resolvedLabel =
-    ariaLabel ??
-    (uiStrings === enUiStrings ? 'Bottom navigation' : 'ناوبری پایین')
+  const resolvedLabel = ariaLabel ?? uiStrings['Bottom navigation']
 
   return (
     <BottomNavigationContext value={{ variant, labelVisibility }}>

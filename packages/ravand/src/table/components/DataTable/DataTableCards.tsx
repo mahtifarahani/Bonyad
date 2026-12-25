@@ -110,7 +110,7 @@ const cardSurfaceClass =
 
 /**
  * Responsive card list for `DataTable`: renders a select-all + sort bar above stacked cards,
- * with every cell going through `AppCell` so registered cells keep their Persian formatting.
+ * with every cell going through `AppCell` so registered cells keep their formatting.
  */
 export function DataTableCards({
   query,

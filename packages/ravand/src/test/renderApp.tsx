@@ -30,11 +30,11 @@ export function renderApp(
   url: string,
   granted = ['orders.read'],
   {
-    dir,
+    locale = 'fa-IR',
     toolbar,
     bottomNavigation,
   }: {
-    dir?: 'rtl' | 'ltr'
+    locale?: string
     toolbar?: ReactNode
     bottomNavigation?: boolean | MainLayoutBottomNavOptions
   } = {},
@@ -47,7 +47,7 @@ export function renderApp(
   const root = createRootRouteWithContext<RavandRouterContext>()({
     component: () => (
       <RavandProvider
-        dir={dir}
+        locale={locale}
         hotkeys={{ defaultOptions: { platform: 'windows' } }}
       >
         <Outlet />

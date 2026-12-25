@@ -87,7 +87,7 @@ describe('Combobox', () => {
 
   it('names its open button', () => {
     renderField<string | undefined>({
-      dir: 'ltr',
+      locale: 'en-US',
       defaultValue: undefined,
       field: (f) => <f.Combobox label="City" options={cities} />,
     })

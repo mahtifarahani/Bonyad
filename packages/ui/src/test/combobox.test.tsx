@@ -7,15 +7,15 @@ import {
   ComboboxChips,
   ComboboxInput,
 } from '@/components/ui/combobox'
-import { DirectionProvider } from '@/components/ui/direction'
+import { LocaleProvider } from '@/components/bonyad/locale'
 
 describe('combobox-button-names patch', () => {
   it.each([
-    ['rtl' as const, 'نمایش گزینه‌ها', 'پاک کردن', 'حذف a'],
-    ['ltr' as const, 'Show options', 'Clear', 'Remove a'],
-  ])('names every icon button in %s', (direction, open, clear, remove) => {
+    ['fa-IR', 'نمایش گزینه‌ها', 'پاک کردن', 'حذف a'],
+    ['en-US', 'Show options', 'Clear', 'Remove a'],
+  ])('names every icon button in %s', (locale, open, clear, remove) => {
     render(
-      <DirectionProvider direction={direction}>
+      <LocaleProvider locale={locale}>
         <Combobox items={['a', 'b']}>
           <ComboboxInput aria-label="one" />
         </Combobox>
@@ -27,7 +27,7 @@ describe('combobox-button-names patch', () => {
             <ComboboxChip>a</ComboboxChip>
           </ComboboxChips>
         </Combobox>
-      </DirectionProvider>,
+      </LocaleProvider>,
     )
     const names = screen
       .getAllByRole('button', { hidden: true })

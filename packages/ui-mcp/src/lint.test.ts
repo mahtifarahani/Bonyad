@@ -57,6 +57,7 @@ describe('lintUiSource', () => {
         "import { X } from '@bonyad/ui/src/components/ui/button'",
         "import { Dialog } from '@bonyad/ui/dialgo'",
         "import { formatDate } from '@bonyad/ui/lib/persian'",
+        "import { localeDirection } from '@bonyad/ui/lib/locale'",
         "import '@bonyad/ui/styles.css'",
         "import { DatePicker } from '@bonyad/ui/date-picker'",
         "const Lazy = import('@bonyad/ui/nothing-like-this-at-all')",
@@ -66,7 +67,7 @@ describe('lintUiSource', () => {
       ['imports', 1],
       ['imports', 2],
       ['imports', 3],
-      ['imports', 7],
+      ['imports', 8],
     ])
     expect(issues[0]!.message).toContain("'@bonyad/ui/<name>'")
     expect(issues[2]!.fix).toBe('Did you mean @bonyad/ui/dialog?')
@@ -246,6 +247,7 @@ describe('lintUiSource', () => {
           "const b = 'سفارش ORD-1405 ثبت شد'",
           "const c = 'نسخهٔ v2 و Windows 11 نصب شد'",
           "const d = toPersianDigits('65 متری')",
+          "const d2 = formatDigits('65 متری')",
           '// 65 متری',
           "const e = { size: 65, unit: 'متر' }",
           "const f = 'mt-4 px-2'",

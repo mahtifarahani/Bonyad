@@ -4,7 +4,7 @@ import { useRavandStrings } from '../../../app'
 import { useCellContext } from '../../tableContexts'
 
 /**
- * A boolean as an icon with an accessible «بله» / «خیر» ("Yes" / "No" in an LTR panel).
+ * A boolean as an icon with an accessible «بله» / «خیر» ("Yes" / "No" in English).
  *
  * @example
  * col.accessor('active', { header: 'فعال', cell: ({ cell }) => <cell.BooleanCell /> })

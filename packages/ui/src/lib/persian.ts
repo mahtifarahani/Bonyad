@@ -1,9 +1,8 @@
 /**
- * Persian formatting and parsing for numbers, money and dates.
- *
- * Display uses `Intl` with the `fa-IR` locale (Persian digits, Jalali calendar).
- * Values stay machine-friendly: numbers are `number`, dates are ISO strings
- * (`yyyy-MM-dd`) or `Date`.
+ * Persian text, always: the `fa-IR` formatters (Persian digits, Jalali calendar) as plain functions,
+ * plus what only Persian has (numbers in words, typed Jalali dates). In an app with more than one
+ * language use `useLocale` from `@bonyad/ui/locale`, or `createFormatters` from
+ * `@bonyad/ui/lib/locale`.
  */
 import {
   format as formatJalali,
@@ -11,21 +10,11 @@ import {
   parse as parseJalali,
 } from 'date-fns-jalali'
 
-const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹'
-const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩'
+import { createFormatters, type DateValue, toLatinDigits } from '@/lib/locale'
 
-/**
- * Converts Persian (۰–۹) and Arabic (٠–٩) digits to Latin digits. Other characters are kept.
- *
- * @example
- * toLatinDigits('۰۹۱۲-۳۴۵') // '0912-345'
- */
-export function toLatinDigits(value: string): string {
-  return value.replace(/[۰-۹٠-٩]/g, (digit) => {
-    const persian = PERSIAN_DIGITS.indexOf(digit)
-    return String(persian !== -1 ? persian : ARABIC_DIGITS.indexOf(digit))
-  })
-}
+export { isISODate, parseISODate, toISODate, toLatinDigits } from '@/lib/locale'
+
+const fa = createFormatters('fa-IR')
 
 /**
  * Converts Latin digits to Persian digits. Other characters are kept.
@@ -39,10 +28,7 @@ export function toLatinDigits(value: string): string {
  * toPersianDigits('13:30') // '۱۳:۳۰'
  */
 export function toPersianDigits(value: string | number): string {
-  return String(value).replace(
-    /[0-9]/g,
-    (digit) => PERSIAN_DIGITS[Number(digit)],
-  )
+  return fa.formatDigits(value)
 }
 
 /**
@@ -58,7 +44,7 @@ export function formatNumber(
   value: number,
   options?: Intl.NumberFormatOptions,
 ): string {
-  return new Intl.NumberFormat('fa-IR', options).format(value)
+  return fa.formatNumber(value, options)
 }
 
 /**
@@ -70,9 +56,9 @@ export function formatNumber(
  */
 export function formatMoney(
   value: number,
-  { unit = 'تومان' }: { unit?: string } = {},
+  options?: { unit?: string },
 ): string {
-  return `${formatNumber(value)} ${unit}`
+  return fa.formatMoney(value, options)
 }
 
 const ONES =
@@ -118,13 +104,6 @@ export function numberToWords(value: number): string {
   return `${value < 0 ? 'منفی ' : ''}${groups.join(' و ')}`
 }
 
-const toDate = (value: Date | string | number): Date =>
-  value instanceof Date
-    ? value
-    : typeof value === 'string' && isISODate(value)
-      ? parseISODate(value)
-      : new Date(value)
-
 /**
  * Formats a date in the Jalali calendar with Persian digits. Plain `yyyy-MM-dd` strings are read as
  * local dates (no time-zone shift). For a time alone (`13:30`) pass `{ timeStyle: 'short' }`.
@@ -136,46 +115,10 @@ const toDate = (value: Date | string | number): Date =>
  * formatDate(order.createdAt, { dateStyle: 'short', timeStyle: 'short' }) // '۱۴۰۵/۹/۱۰، ۱۴:۳۰'
  */
 export function formatDate(
-  value: Date | string | number,
-  options: Intl.DateTimeFormatOptions = {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  },
+  value: DateValue,
+  options?: Intl.DateTimeFormatOptions,
 ): string {
-  const parts = new Intl.DateTimeFormat(
-    'fa-IR-u-ca-persian',
-    options,
-  ).formatToParts(toDate(value))
-  return inPersianOrder(parts)
-    .map(({ type, value: text }) =>
-      type === 'literal' ? text.replace(',', '،') : text,
-    )
-    .join('')
-}
-
-const DATE_ORDER = ['weekday', 'day', 'month', 'year']
-
-/**
- * CLDR's Persian-calendar patterns put a date with a month name back to front once it has a
- * weekday or lacks a day («۱۴۰۵ دی ۱, سه‌شنبه», «۱۴۰۵ دی»). Persian reads weekday, day, month, year;
- * the time, if any, stays after them. Numeric dates (`۱۴۰۵/۱۰/۱`) keep their order.
- */
-function inPersianOrder(
-  parts: Intl.DateTimeFormatPart[],
-): Intl.DateTimeFormatPart[] {
-  const month = parts.find((part) => part.type === 'month')
-  if (!month || /[\d۰-۹]/.test(month.value)) return parts
-  const isDate = (part: Intl.DateTimeFormatPart) =>
-    DATE_ORDER.includes(part.type)
-  const start = parts.findIndex(isDate)
-  const end = parts.findLastIndex(isDate) + 1
-  const date = DATE_ORDER.flatMap(
-    (type) => parts.find((part) => part.type === type) ?? [],
-  ).flatMap((part, index) =>
-    index ? [{ type: 'literal' as const, value: ' ' }, part] : [part],
-  )
-  return [...parts.slice(0, start), ...date, ...parts.slice(end)]
+  return fa.formatDate(value, options)
 }
 
 /**
@@ -196,15 +139,6 @@ export function parseJalaliDate(value: string): Date | null {
     : null
 }
 
-const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
-  ['year', 365 * 24 * 60 * 60],
-  ['month', 30 * 24 * 60 * 60],
-  ['week', 7 * 24 * 60 * 60],
-  ['day', 24 * 60 * 60],
-  ['hour', 60 * 60],
-  ['minute', 60],
-]
-
 /**
  * Formats the distance from `now` in Persian, e.g. for "updated 3 hours ago".
  *
@@ -212,44 +146,6 @@ const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
  * formatRelative(Date.now() - 3 * 60 * 60 * 1000) // '۳ ساعت پیش'
  * formatRelative(Date.now() - 10_000) // 'اکنون'
  */
-export function formatRelative(
-  value: Date | string | number,
-  now: Date | number = Date.now(),
-): string {
-  const seconds = Math.round(
-    (toDate(value).getTime() - new Date(now).getTime()) / 1000,
-  )
-  const formatter = new Intl.RelativeTimeFormat('fa', { numeric: 'auto' })
-  for (const [unit, size] of RELATIVE_UNITS) {
-    if (Math.abs(seconds) >= size)
-      return formatter.format(Math.trunc(seconds / size), unit)
-  }
-  return formatter.format(0, 'second')
-}
-
-/** Whether `value` is a plain ISO date (`yyyy-MM-dd`). */
-export function isISODate(value: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value)
-}
-
-/**
- * Formats a `Date` as an ISO date (`yyyy-MM-dd`) in local time: the value format of `DatePicker`.
- *
- * @example
- * toISODate(new Date(2026, 11, 1)) // '2026-12-01'
- */
-export function toISODate(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-}
-
-/**
- * Reads an ISO date (`yyyy-MM-dd`) as a local `Date` (midnight), with no time-zone shift.
- *
- * @example
- * parseISODate('2026-12-01') // new Date(2026, 11, 1)
- */
-export function parseISODate(value: string): Date {
-  const [year, month, day] = value.split('-').map(Number)
-  return new Date(year, month - 1, day)
+export function formatRelative(value: DateValue, now?: Date | number): string {
+  return fa.formatRelative(value, now)
 }

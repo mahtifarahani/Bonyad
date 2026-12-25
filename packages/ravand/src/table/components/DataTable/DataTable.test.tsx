@@ -452,13 +452,13 @@ describe('DataTable string sortable headers', () => {
         ),
       }),
     ])
-    for (const dir of ['ltr', 'rtl'] as const) {
+    for (const locale of ['en-US', 'fa-IR']) {
       const view = renderList<Row>({
         search: listSearch,
         columns: labelledColumns,
         fetch: () => ({ items: rows.slice(0, 1), total: 1 }),
         layout: 'cards',
-        dir,
+        locale,
       })
       await screen.findByText('ORD-1000')
       const header = document.querySelector(

@@ -4,16 +4,17 @@
   `pnpm shadcn:sync` from shadcn's official `<name>-example` files, one `AllStates` story per
   component. Don't edit them. Their text is Persian (`packages/ui/i18n/examples.fa.json`, applied
   by the sync); component and variant names stay English.
-- **Hand-written stories.** `src/stories/bonyad/*` covers the Persian additions:
-  - Persian content, inside a `Field` with a `FieldLabel`, the way an app uses the component;
+- **Hand-written stories.** `src/stories/bonyad/*` covers Bonyad's additions:
+  - realistic content inside a `Field` with a `FieldLabel`, the way an app uses the component;
   - fixed dates from `fixtures.ts` (`STORY_TODAY`, `storyFile`), so screenshots don't change
     every day;
   - one story per meaningful state (empty, with a value, invalid, disabled), or an `AllStates`
     story;
   - controlled examples as named components (`function ControlledDatePicker()`), not hooks
     inside `render`.
-- **The preview.** Every story renders in `DirectionProvider` (RTL) and `TooltipProvider`, with a
-  light/dark switch, as an Bonyad app does.
+- **The preview.** Every story renders inside `DirectionProvider`, `LocaleProvider` and
+  `TooltipProvider`, with separate Direction and Locale toolbars and a light/dark switch, matching
+  how a Bonyad app separates direction and language.
 
 ## Tests against the static build
 

@@ -14,6 +14,7 @@ import {
   REGEXP_ONLY_DIGITS_AND_CHARS,
 } from '@/components/ui/input-otp'
 import { toPersianDigits } from '@/lib/persian'
+import { Persian } from '@/test/persian'
 
 function SixSlots({ withSeparator = false }: { withSeparator?: boolean }) {
   if (withSeparator) {
@@ -63,11 +64,11 @@ describe('InputOTP (patched)', () => {
 
   it('keeps LTR direction on the container and input in RTL', () => {
     const { container } = render(
-      <DirectionProvider direction="rtl">
+      <Persian>
         <InputOTP maxLength={6} aria-label="کد">
           <SixSlots withSeparator />
         </InputOTP>
-      </DirectionProvider>,
+      </Persian>,
     )
     const wrapper = container.querySelector('[data-input-otp-container]')
     expect(wrapper?.className).toContain('[direction:ltr]')
@@ -84,7 +85,7 @@ describe('InputOTP (patched)', () => {
     let submitted: FormDataEntryValue | null = null
 
     const { container } = render(
-      <DirectionProvider direction="rtl">
+      <Persian>
         <form
           onSubmit={(event) => {
             event.preventDefault()
@@ -103,7 +104,7 @@ describe('InputOTP (patched)', () => {
           </InputOTP>
           <button type="submit">ارسال</button>
         </form>
-      </DirectionProvider>,
+      </Persian>,
     )
 
     const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'کد' })
@@ -144,7 +145,7 @@ describe('InputOTP (patched)', () => {
     const onComplete = vi.fn<(value: string) => void>()
 
     render(
-      <DirectionProvider direction="rtl">
+      <Persian>
         <InputOTP
           maxLength={6}
           aria-label="کد"
@@ -153,7 +154,7 @@ describe('InputOTP (patched)', () => {
         >
           <SixSlots />
         </InputOTP>
-      </DirectionProvider>,
+      </Persian>,
     )
 
     const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'کد' })
@@ -169,7 +170,7 @@ describe('InputOTP (patched)', () => {
     function Controlled({ formatPersian }: { formatPersian?: boolean }) {
       const [value, setValue] = React.useState('123456')
       return (
-        <DirectionProvider direction="rtl">
+        <Persian>
           <InputOTP
             maxLength={6}
             aria-label="کد"
@@ -180,7 +181,7 @@ describe('InputOTP (patched)', () => {
             <SixSlots />
           </InputOTP>
           <output data-testid="state">{value}</output>
-        </DirectionProvider>
+        </Persian>
       )
     }
 
@@ -220,7 +221,7 @@ describe('InputOTP (patched)', () => {
     const onChars = vi.fn<(value: string) => void>()
 
     const { container } = render(
-      <DirectionProvider direction="rtl">
+      <Persian>
         <InputOTP
           maxLength={4}
           aria-label="حرف و عدد"
@@ -247,7 +248,7 @@ describe('InputOTP (patched)', () => {
             <InputOTPSlot index={3} />
           </InputOTPGroup>
         </InputOTP>
-      </DirectionProvider>,
+      </Persian>,
     )
 
     const alpha = screen.getByRole<HTMLInputElement>('textbox', {

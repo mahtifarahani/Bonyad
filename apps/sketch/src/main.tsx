@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client'
 
 import { SPRING, useInputModality } from '@/lib/motion'
 
-import { DIR } from '@/lib/i18n'
+import { DIR, INTL_LOCALE } from '@/lib/i18n'
 
 import App from './app'
 
@@ -18,12 +18,12 @@ const THEME = { storageKey: 'sketch.theme' }
 
 function Providers() {
   useInputModality()
-  // RavandProvider, as in every Bonyad panel: the interface's direction (lib/i18n.ts), the theme (next-themes, kept under
+  // RavandProvider, as in every Bonyad panel: the interface's locale and direction (lib/i18n.ts), the theme (next-themes, kept under
   // sketch.theme, which src/index.html reads before paint), tooltips, toasts, modals and the
   // keyboard (TanStack Hotkeys and the `?` shortcuts dialog).
   return (
     <QueryClientProvider client={queryClient}>
-      <RavandProvider dir={DIR} theme={THEME}>
+      <RavandProvider locale={INTL_LOCALE} dir={DIR} theme={THEME}>
         <MotionConfig reducedMotion="user" transition={SPRING.smooth}>
           <LazyMotion features={loadMotionFeatures} strict>
             <App />

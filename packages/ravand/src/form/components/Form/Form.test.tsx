@@ -49,7 +49,7 @@ function renderInRouter(ui: () => ReactNode) {
     history: createMemoryHistory(),
   })
   render(
-    <RavandProvider errors={errors}>
+    <RavandProvider locale="fa-IR" errors={errors}>
       <RouterProvider router={router} />
     </RavandProvider>,
   )
@@ -220,7 +220,7 @@ describe('Form', () => {
     }
     render(
       <QueryClientProvider client={queryClient}>
-        <RavandProvider errors={errors}>
+        <RavandProvider locale="fa-IR" errors={errors}>
           <MutationForm />
         </RavandProvider>
       </QueryClientProvider>,
@@ -302,7 +302,10 @@ describe('Form keyboard shortcut', () => {
     const first = vi.fn<(v: { title: string }) => void>()
     const second = vi.fn<(v: { title: string }) => void>()
     render(
-      <RavandProvider hotkeys={{ defaultOptions: { platform: 'windows' } }}>
+      <RavandProvider
+        locale="fa-IR"
+        hotkeys={{ defaultOptions: { platform: 'windows' } }}
+      >
         <TwoForms first={first} second={second} />
       </RavandProvider>,
     )
@@ -321,7 +324,10 @@ describe('Form keyboard shortcut', () => {
 
   it('names the shortcut on the submit button', () => {
     render(
-      <RavandProvider hotkeys={{ defaultOptions: { platform: 'windows' } }}>
+      <RavandProvider
+        locale="fa-IR"
+        hotkeys={{ defaultOptions: { platform: 'windows' } }}
+      >
         <TwoForms
           first={vi.fn<(v: { title: string }) => void>()}
           second={vi.fn<(v: { title: string }) => void>()}

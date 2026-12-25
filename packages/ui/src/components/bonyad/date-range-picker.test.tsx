@@ -1,6 +1,7 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { renderPersian } from '@/test/persian'
 
 import { DateRangePicker, type DateRangeValue } from './date-range-picker'
 
@@ -12,7 +13,7 @@ afterEach(() => {
 describe('DateRangePicker', () => {
   it('picks a range in two clicks and shows it on the trigger', async () => {
     const onValueChange = vi.fn<(value: DateRangeValue | null) => void>()
-    render(
+    renderPersian(
       <DateRangePicker
         aria-label="بازه"
         defaultValue={{ from: '2026-12-01', to: '2026-12-01' }}
@@ -35,7 +36,7 @@ describe('DateRangePicker', () => {
   })
 
   it('has no active state and no clear button while empty', async () => {
-    render(<DateRangePicker aria-label="بازه" clearable />)
+    renderPersian(<DateRangePicker aria-label="بازه" clearable />)
     const trigger = screen.getByRole('button', { name: /بازه/ })
     expect(trigger.hasAttribute('data-active')).toBe(false)
     expect(trigger.textContent).toContain('انتخاب بازهٔ تاریخ')
@@ -45,7 +46,7 @@ describe('DateRangePicker', () => {
   })
 
   it('lets children replace the trigger content', () => {
-    render(
+    renderPersian(
       <DateRangePicker aria-label="بازه">
         <span>تاریخ ثبت</span>
       </DateRangePicker>,
@@ -57,7 +58,7 @@ describe('DateRangePicker', () => {
 
   it('clears the range with the clearable button and closes', async () => {
     const onValueChange = vi.fn<(value: DateRangeValue | null) => void>()
-    render(
+    renderPersian(
       <DateRangePicker
         aria-label="بازه"
         clearable
@@ -77,20 +78,20 @@ describe('DateRangePicker', () => {
   })
 
   it('shows two months on desktop and one on mobile', async () => {
-    const { unmount } = render(<DateRangePicker aria-label="بازه" />)
+    const { unmount } = renderPersian(<DateRangePicker aria-label="بازه" />)
     await userEvent.click(screen.getByRole('button', { name: /بازه/ }))
     expect(await screen.findAllByRole('grid')).toHaveLength(2)
     unmount()
 
     window.innerWidth = 375
-    render(<DateRangePicker aria-label="بازه" />)
+    renderPersian(<DateRangePicker aria-label="بازه" />)
     await userEvent.click(screen.getByRole('button', { name: /بازه/ }))
     expect(await screen.findAllByRole('grid')).toHaveLength(1)
   })
 
   it('keeps an explicit numberOfMonths on mobile', async () => {
     window.innerWidth = 375
-    render(<DateRangePicker aria-label="بازه" numberOfMonths={2} />)
+    renderPersian(<DateRangePicker aria-label="بازه" numberOfMonths={2} />)
     await userEvent.click(screen.getByRole('button', { name: /بازه/ }))
     expect(await screen.findAllByRole('grid')).toHaveLength(2)
   })

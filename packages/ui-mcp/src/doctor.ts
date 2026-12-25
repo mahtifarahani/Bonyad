@@ -93,12 +93,68 @@ function validComponents(): ReadonlySet<string> | undefined {
 }
 
 type Dir = 'rtl' | 'ltr'
+
+const RTL_SCRIPTS = new Set(
+  'Adlm Arab Hebr Mand Nkoo Rohg Samr Syrc Thaa'.split(' '),
+)
+
+function localeInfo(tag: string): { language: string; dir: Dir } | undefined {
+  try {
+    const { language, script } = new Intl.Locale(tag).maximize()
+    return {
+      language: language.toLowerCase(),
+      dir: script && RTL_SCRIPTS.has(script) ? 'rtl' : 'ltr',
+    }
+  } catch {
+    return undefined
+  }
+}
+
+const suggestedLocale = (htmlLang: string) =>
+  htmlLang.toLowerCase() === 'fa'
+    ? 'fa-IR'
+    : htmlLang.toLowerCase() === 'en'
+      ? 'en-US'
+      : htmlLang
+
+type PropValue =
+  | { kind: 'literal'; value: string }
+  | { kind: 'expr' }
+  | undefined
+
+function jsxProp(tag: string, prop: string): PropValue {
+  const match = new RegExp(
+    `\\s${prop}=(?:\\{\\s*(?:"([^"]*)"|'([^']*)')\\s*\\}|"([^"]*)"|'([^']*)'|(\\{))`,
+  ).exec(tag)
+  if (!match) return undefined
+  if (match[5]) return { kind: 'expr' }
+  return {
+    kind: 'literal',
+    value: (match[1] ?? match[2] ?? match[3] ?? match[4])!,
+  }
+}
+
 interface Provider {
   name: 'DirectionProvider' | 'RavandProvider'
-  dir: Dir | undefined // undefined: set from an expression
+  dir: Dir | undefined // undefined: set from an expression (or invalid locale)
   explicit: boolean
+  /** For RavandProvider: literal locale that determined `dir` when `dir` was omitted. */
+  locale?: string
   /** A DirectionProvider given `dir` (not a prop: it renders "ltr"): the value, or `{…}`. */
   misnamed?: string
+  file: string
+  line: number
+}
+
+interface LocaleEntry {
+  name: 'LocaleProvider' | 'RavandProvider'
+  /** Literal locale tag when given, undefined when omitted or dynamic. */
+  locale: string | undefined
+  /** Primary language subtag ('en' when omitted, undefined when dynamic or invalid). */
+  language: string | undefined
+  dynamic: boolean
+  explicit: boolean
+  hasStrings: boolean
   file: string
   line: number
 }
@@ -119,14 +175,55 @@ function providers(file: string, code: string): Provider[] {
   const out: Provider[] = []
   for (const m of code.matchAll(/<(DirectionProvider|RavandProvider)\b/g)) {
     const name = m[1] as Provider['name']
-    const attr = name === 'RavandProvider' ? 'dir' : 'direction'
     const tag = openingTag(code, m.index)
+    const line = lineAt(code, m.index)
+    if (name === 'RavandProvider') {
+      const dirProp = jsxProp(tag, 'dir')
+      const localeProp = jsxProp(tag, 'locale')
+      if (dirProp) {
+        out.push({
+          name,
+          dir:
+            dirProp.kind === 'literal' &&
+            (dirProp.value === 'rtl' || dirProp.value === 'ltr')
+              ? dirProp.value
+              : undefined,
+          explicit: true,
+          file,
+          line,
+        })
+      } else if (localeProp) {
+        out.push({
+          name,
+          dir:
+            localeProp.kind === 'literal'
+              ? localeInfo(localeProp.value)?.dir
+              : undefined,
+          explicit: false,
+          ...(localeProp.kind === 'literal'
+            ? { locale: localeProp.value }
+            : {}),
+          file,
+          line,
+        })
+      } else {
+        // RavandProvider defaults to locale="en-US", so dir defaults to "ltr".
+        out.push({
+          name,
+          dir: 'ltr',
+          explicit: false,
+          file,
+          line,
+        })
+      }
+      continue
+    }
     const attribute = (prop: string) =>
       new RegExp(
         `\\s${prop}=(?:\\{\\s*["'](rtl|ltr)["']\\s*\\}|["'](rtl|ltr)["']|(\\{))`,
       ).exec(tag)
-    const value = attribute(attr)
-    const misnamed = !value && name === 'DirectionProvider' && attribute('dir')
+    const value = attribute('direction')
+    const misnamed = !value && attribute('dir')
     if (misnamed) {
       const given = misnamed[3] ? '{…}' : (misnamed[1] ?? misnamed[2])!
       out.push({
@@ -136,21 +233,45 @@ function providers(file: string, code: string): Provider[] {
         explicit: given === 'ltr',
         misnamed: given,
         file,
-        line: lineAt(code, m.index),
+        line,
       })
       continue
     }
     out.push({
       name,
-      // RavandProvider defaults to rtl, shadcn's DirectionProvider to ltr.
+      // shadcn's DirectionProvider defaults to ltr.
       dir: value
         ? value[3]
           ? undefined
           : ((value[1] ?? value[2]) as Dir)
-        : name === 'RavandProvider'
-          ? 'rtl'
-          : 'ltr',
+        : 'ltr',
       explicit: Boolean(value),
+      file,
+      line,
+    })
+  }
+  return out
+}
+
+function localeProviders(file: string, code: string): LocaleEntry[] {
+  const out: LocaleEntry[] = []
+  for (const m of code.matchAll(/<(LocaleProvider|RavandProvider)\b/g)) {
+    const name = m[1] as LocaleEntry['name']
+    const tag = openingTag(code, m.index)
+    const localeProp = jsxProp(tag, 'locale')
+    const hasStrings = /\sstrings=/.test(tag)
+    out.push({
+      name,
+      locale: localeProp?.kind === 'literal' ? localeProp.value : undefined,
+      language:
+        localeProp?.kind === 'expr'
+          ? undefined
+          : localeProp?.kind === 'literal'
+            ? localeInfo(localeProp.value)?.language
+            : 'en',
+      dynamic: localeProp?.kind === 'expr',
+      explicit: localeProp !== undefined,
+      hasStrings,
       file,
       line: lineAt(code, m.index),
     })
@@ -162,16 +283,25 @@ const describeProvider = (p: Provider) =>
   p.name === 'RavandProvider'
     ? p.explicit
       ? `<RavandProvider dir="${p.dir}">`
-      : '<RavandProvider> (dir defaults to "rtl")'
+      : p.locale
+        ? `<RavandProvider locale="${p.locale}"> (dir defaults to "${p.dir}")`
+        : '<RavandProvider> (defaults to locale="en-US", dir="ltr")'
     : p.misnamed
       ? `<DirectionProvider dir=${p.misnamed === '{…}' ? p.misnamed : `"${p.misnamed}"`}>`
       : p.explicit
         ? `<DirectionProvider direction="${p.dir}">`
         : '<DirectionProvider> (direction defaults to "ltr")'
 
+const describeLocale = (p: LocaleEntry) =>
+  p.explicit
+    ? `<${p.name} locale="${p.locale}">`
+    : `<${p.name}> (locale defaults to "en-US")`
+
 const providerFix = (p: Provider, dir: Dir) =>
   p.name === 'RavandProvider'
-    ? `Set <RavandProvider dir="${dir}">, or change <html dir> to match.`
+    ? !p.explicit && !p.locale && dir === 'rtl'
+      ? 'Set <RavandProvider locale="fa-IR"> (or dir="rtl"), or change <html dir> to match.'
+      : `Set <RavandProvider dir="${dir}">, or change <html dir> to match.`
     : `Set <DirectionProvider direction="${dir}">, or change <html dir> to match.`
 
 /** The first `import '@bonyad/ui/styles.css'` in a .ts/.tsx file, where it does not belong. */
@@ -364,6 +494,7 @@ export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
         })
         .find((tag) => tag !== null)
   let htmlDir: Dir | undefined
+  let htmlLang: string | undefined
   if (htmlTag) {
     const at = { file: htmlTag.file, line: htmlTag.line }
     const dirMatch =
@@ -379,10 +510,18 @@ export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
         ...at,
         fix: '`<html lang="fa" dir="rtl">` or `<html lang="en" dir="ltr">`',
       })
-    if (!/\slang=(?:["'][^"']+["']|\{)/.test(htmlTag.tag))
+    const langMatch =
+      /\slang=(?:"([^"]+)"|'([^']+)'|\{\s*(?:"([^"]+)"|'([^']+)')\s*\}|(\{))/i.exec(
+        htmlTag.tag,
+      )
+    if (langMatch?.[5]) {
+      // Dynamic <html lang={…}>: do not flag.
+    } else if (langMatch) {
+      htmlLang = (langMatch[1] ?? langMatch[2] ?? langMatch[3] ?? langMatch[4])!
+    } else
       add('warn', 'html', 'set a lang attribute on <html>.', {
         ...at,
-        fix: 'lang="fa" or lang="en"',
+        fix: 'lang="fa", lang="en", or any BCP 47 tag',
       })
   } else
     add(
@@ -391,7 +530,7 @@ export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
       'No index.html or <html> element: make sure the document sets dir="rtl" or dir="ltr".',
     )
 
-  // providers
+  // providers (direction)
   const found = all.flatMap(([file, code]) => providers(rel(file), code))
   if (found.length) {
     add('ok', 'providers', 'DirectionProvider (or RavandProvider) found')
@@ -450,8 +589,96 @@ export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
     }
   } else
     add('error', 'providers', 'No DirectionProvider or RavandProvider.', {
-      fix: 'Wrap the app in `<DirectionProvider direction="rtl">` (or `"ltr"`) from @bonyad/ui/direction (Ravand: `<RavandProvider dir="rtl">`).',
+      fix: 'Wrap the app in `<DirectionProvider direction="rtl">` (or `"ltr"`) from @bonyad/ui/direction (Ravand: `<RavandProvider locale="fa-IR">` or `<RavandProvider>`).',
     })
+
+  // providers (locale / language)
+  const foundLocales = all.flatMap(([file, code]) =>
+    localeProviders(rel(file), code),
+  )
+  for (const provider of foundLocales) {
+    if (
+      provider.explicit &&
+      !provider.dynamic &&
+      provider.language &&
+      provider.language !== 'fa' &&
+      provider.language !== 'en' &&
+      !provider.hasStrings
+    )
+      add(
+        'warn',
+        'providers',
+        `${describeLocale(provider)} has no strings prop: the components' own texts stay English.`,
+        {
+          file: provider.file,
+          line: provider.line,
+          fix:
+            provider.name === 'RavandProvider'
+              ? "Pass `strings={{ save: '…', … }}` and `uiStrings={{ Close: '…', … }}` to translate Ravand and UI component texts."
+              : "Pass `strings={{ Close: '…', … }}` (see `UiStrings` from @bonyad/ui/lib/ui-strings).",
+        },
+      )
+  }
+  const htmlLanguage = htmlLang ? localeInfo(htmlLang)?.language : undefined
+  if (htmlLang && htmlLanguage) {
+    if (!foundLocales.length) {
+      if (htmlLanguage !== 'en') {
+        const wanted = suggestedLocale(htmlLang)
+        add(
+          'error',
+          'providers',
+          `<html lang="${htmlLang}"> has no LocaleProvider (components default to "en-US").`,
+          {
+            file: htmlTag!.file,
+            line: htmlTag!.line,
+            fix:
+              htmlLanguage === 'fa'
+                ? `Wrap the app in \`<LocaleProvider locale="${wanted}">\` from @bonyad/ui/locale (Ravand: \`<RavandProvider locale="${wanted}">\`).`
+                : `Wrap the app in \`<LocaleProvider locale="${wanted}" strings={{ … }}>\` from @bonyad/ui/locale (Ravand: \`<RavandProvider locale="${wanted}" strings={{ … }}>\`).`,
+          },
+        )
+      }
+    } else {
+      const agreeing = foundLocales.some(
+        (p) => p.dynamic || p.language === htmlLanguage,
+      )
+      const disagreeing = foundLocales.filter(
+        (p) => !p.dynamic && p.language && p.language !== htmlLanguage,
+      )
+      for (const provider of disagreeing) {
+        // Nested `<LocaleProvider currency="…">` inherits the outer locale.
+        if (
+          agreeing &&
+          provider.name === 'LocaleProvider' &&
+          !provider.explicit
+        )
+          continue
+        const where = { file: provider.file, line: provider.line }
+        if (agreeing && provider.name === 'LocaleProvider' && provider.explicit)
+          add(
+            'ok',
+            'providers',
+            `${describeLocale(provider)} scopes a ${provider.locale} region`,
+            where,
+          )
+        else {
+          const wanted = suggestedLocale(htmlLang)
+          add(
+            'error',
+            'providers',
+            `<html lang="${htmlLang}"> disagrees with ${describeLocale(provider)}.`,
+            {
+              ...where,
+              fix:
+                provider.name === 'RavandProvider'
+                  ? `Set <RavandProvider locale="${wanted}">, or change <html lang> to match.`
+                  : `Set <LocaleProvider locale="${wanted}">, or change <html lang> to match.`,
+            },
+          )
+        }
+      }
+    }
+  }
 
   const only = options.files?.map((file) =>
     isAbsolute(file) ? resolve(file) : resolve(appDir, file),

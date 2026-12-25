@@ -4,7 +4,7 @@ import * as React from "react"
 import { Progress as ProgressPrimitive } from "@base-ui/react/progress"
 import { cn } from "tailwind-variants"
 
-import { useDirection } from "@/components/ui/direction"
+import { useLocale } from "@/components/bonyad/locale"
 
 function Progress({
   className,
@@ -13,8 +13,8 @@ function Progress({
   locale,
   ...props
 }: ProgressPrimitive.Root.Props) {
-  // RTL reads Persian: the value (and aria-valuetext) is formatted as ۵۰٪.
-  const direction = useDirection()
+  // The value (and aria-valuetext) is formatted in the app's language.
+  const { locale: appLocale } = useLocale()
   // A ProgressTrack among the children replaces the default one.
   const hasTrack = React.Children.toArray(children).some(
     (child) => React.isValidElement(child) && child.type === ProgressTrack
@@ -23,7 +23,7 @@ function Progress({
   return (
     <ProgressPrimitive.Root
       value={value}
-      locale={locale ?? (direction === "rtl" ? "fa-IR" : undefined)}
+      locale={locale ?? appLocale}
       data-slot="progress"
       className={cn("flex flex-wrap gap-3", className)}
       {...props}

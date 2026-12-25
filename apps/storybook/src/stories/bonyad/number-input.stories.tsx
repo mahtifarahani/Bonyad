@@ -103,20 +103,23 @@ function RangeAndLocaleFields() {
         <NumberInput id="dose" decimal min={0} step={0.5} defaultValue={2.5} />
       </Field>
       <Field>
-        <FieldLabel htmlFor="stock-fa">موجودی</FieldLabel>
+        <FieldLabel htmlFor="stock-en">موجودی (لاتین)</FieldLabel>
         <NumberInput
-          id="stock-fa"
-          locale="fa-IR"
+          id="stock-en"
+          locale="en-US"
           grouping
           defaultValue={1250000}
         />
-        <FieldDescription>با ارقام فارسی نمایش داده می‌شود.</FieldDescription>
+        <FieldDescription>
+          ارقام لاتین با <code dir="ltr">locale="en-US"</code>.
+        </FieldDescription>
       </Field>
       <Field>
-        <FieldLabel htmlFor="price-fa">قیمت</FieldLabel>
+        <FieldLabel htmlFor="price-de">قیمت (یورو)</FieldLabel>
         <MoneyInput
-          id="price-fa"
-          locale="fa-IR"
+          id="price-de"
+          locale="de-DE"
+          unit="€"
           min={0}
           defaultValue={480000}
         />
@@ -125,5 +128,5 @@ function RangeAndLocaleFields() {
   )
 }
 
-/** `min` / `max` / `step` with the arrow keys, and Persian digits with `locale="fa-IR"` (raqam). */
+/** `min` / `max` / `step` with the arrow keys, and overriding `locale` per input (inputs follow `LocaleProvider` by default). */
 export const RangeAndLocale: Story = { render: () => <RangeAndLocaleFields /> }

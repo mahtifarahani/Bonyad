@@ -14,20 +14,21 @@
 
 ## 0. Owner decisions (2026-12-01)
 
-| Question            | Decision                                                                                                                                                                 |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| What Bonyad is      | **A standalone open-source UI and admin panel foundation.** Built from scratch as a clean monorepo with public npm packages.                                             |
-| What it publishes   | **`@bonyad/ui`**, **`@bonyad/ravand`**, an MCP server for each (**`@bonyad/ui-mcp`**, **`@bonyad/ravand-mcp`**), and the docs. Later packages also go under `@bonyad/*`. |
-| The UI layer        | `ui` is **raw shadcn on Base UI**. The shadcn CLI writes the components and nobody edits them. The theme sets only two brand colours: **primary** and **secondary**.     |
-| Class names         | **tailwind-variants only**: `tv` and its `cn`. No cva, no `cn` package, no `lib/utils`. One codemod applies this on top of the CLI output (§3.3).                        |
-| Font                | **YekanBakh**, shipped inside `@bonyad/ui`.                                                                                                                              |
-| Icons               | **Tabler** (`@tabler/icons-react`, through shadcn's `iconLibrary: "tabler"`).                                                                                            |
-| Status colours      | `success`, `warning` and `info` tokens next to `destructive`, as a `color` prop apart from `variant` (since 2026-12-22; before that there were none).                    |
-| Docs                | A deployed hub site with a wiki, a deployed Storybook, guideline docs in the repo, and docs shipped inside each package (README, AGENTS, llms, templates) plus the MCP.  |
-| TanStack vs shadcn  | **TanStack's API, shadcn's names and markup.** Hooks and options are TanStack's. Components, file names and the markup inside them are shadcn's.                         |
-| Kept from Ravand v2 | Thin `routes/` + `modules/<Feature>/`, a filter bar above the table, layouts and dialogs, no auth store, no HTTP client, one subpath per module.                         |
-| Tooling             | pnpm 12, TypeScript 7, oxlint + oxfmt, Turbo, Vite 8, Vitest 5, semantic-release and GitLab CI, which is Ravand's current setup.                                         |
-| Commits             | None, and no pushes, until the owner says so.                                                                                                                            |
+| Question             | Decision                                                                                                                                                                                                                                                                                                                                                                                        |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What Bonyad is       | **A standalone open-source UI and admin panel foundation for apps in any language, RTL or LTR.** Built from scratch as a clean monorepo with public npm packages.                                                                                                                                                                                                                               |
+| Language & direction | **Language and reading direction are separate.** `DirectionProvider` controls layout and arrow keys only; `LocaleProvider` (and `RavandProvider`'s `locale`) controls texts, digits, calendar and currency. Defaults to English (`en-US`), LTR. English and Persian texts are built in; other languages pass their own `strings`, and `Intl` handles digits, separators, months and currencies. |
+| What it publishes    | **`@bonyad/ui`**, **`@bonyad/ravand`**, an MCP server for each (**`@bonyad/ui-mcp`**, **`@bonyad/ravand-mcp`**), and the docs. Later packages also go under `@bonyad/*`.                                                                                                                                                                                                                        |
+| The UI layer         | `ui` is **raw shadcn on Base UI**. The shadcn CLI writes the components and nobody edits them. The theme sets only two brand colours: **primary** and **secondary**.                                                                                                                                                                                                                            |
+| Class names          | **tailwind-variants only**: `tv` and its `cn`. No cva, no `cn` package, no `lib/utils`. One codemod applies this on top of the CLI output (§3.3).                                                                                                                                                                                                                                               |
+| Font                 | **YekanBakh** (shipped inside `@bonyad/ui`) for Arabic-script languages (`fa`, `ar`, `ur`, `ckb`, `ps`, `sd`, `ug`), and **Inter / system** for other languages, selected by `:lang(...)`.                                                                                                                                                                                                      |
+| Icons                | **Tabler** (`@tabler/icons-react`, through shadcn's `iconLibrary: "tabler"`).                                                                                                                                                                                                                                                                                                                   |
+| Status colours       | `success`, `warning` and `info` tokens next to `destructive`, as a `color` prop apart from `variant` (since 2026-12-22; before that there were none).                                                                                                                                                                                                                                           |
+| Docs                 | A deployed hub site with a wiki, a deployed Storybook, guideline docs in the repo, and docs shipped inside each package (README, AGENTS, llms, templates) plus the MCP.                                                                                                                                                                                                                         |
+| TanStack vs shadcn   | **TanStack's API, shadcn's names and markup.** Hooks and options are TanStack's. Components, file names and the markup inside them are shadcn's.                                                                                                                                                                                                                                                |
+| Kept from Ravand v2  | Thin `routes/` + `modules/<Feature>/`, a filter bar above the table, layouts and dialogs, no auth store, no HTTP client, one subpath per module.                                                                                                                                                                                                                                                |
+| Tooling              | pnpm 12, TypeScript 7, oxlint + oxfmt, Turbo, Vite 8, Vitest 5, semantic-release and GitLab CI, which is Ravand's current setup.                                                                                                                                                                                                                                                                |
+| Commits              | None, and no pushes, until the owner says so.                                                                                                                                                                                                                                                                                                                                                   |
 
 ## 1. Why
 
@@ -51,9 +52,10 @@
    `@/components/ui/<name>` → `@bonyad/ui/<name>`, and `cn` / `cva` → `cn` / `tv` from
    `tailwind-variants`. A TanStack example works with Ravand's pre-filled factories (`useAppForm`,
    `useAppTable`) in place of the bare ones.
-3. **Add, don't change.** Persian panels need things shadcn doesn't have: a Jalali date picker, a
-   money input, a file dropzone. We build these as new components in shadcn's style, next to the
-   raw ones, and never edit the raw ones to get them.
+3. **Add, don't change.** Admin panels in any language need things shadcn doesn't have: a locale
+   provider, locale-aware date pickers (Gregorian and Jalali), a money input, a file dropzone. We
+   build these as new components in shadcn's style, next to the raw ones, and never edit the raw
+   ones to get them.
 4. **One recipe per task:** list page, form page, form dialog, detail page, tabbed page and confirm
    action. Each recipe is real code in `apps/demo`, type-checked and tested, and every wiki page,
    skill and MCP answer about it is generated from that code.
@@ -76,7 +78,7 @@ bonyad/                          root package @bonyad/root (private)
     storybook/     @bonyad/storybook     private · deployed Storybook: every ui component, visual + axe tests
     demo/          @bonyad/demo          private · a full panel on MSW: recipe source + starter template
   packages/
-    ui/            @bonyad/ui            published · raw shadcn + Persian additions + theme + fonts + configs
+    ui/            @bonyad/ui            published · raw shadcn + Bonyad additions + theme + fonts + configs
     ui-mcp/        @bonyad/ui-mcp        published · MCP server for ui
     ravand/        @bonyad/ravand        published · TanStack panel layer
     ravand-mcp/    @bonyad/ravand-mcp    published · MCP server for Ravand
@@ -100,13 +102,16 @@ packages/ui/
   src/
     components/ui/           GENERATED by `pnpm shadcn:sync`; never hand-edited
       button.tsx  dialog.tsx  field.tsx  sidebar.tsx  table.tsx  …
-    components/bonyad/         Persian additions, written in shadcn style (§3.4)
-      jalali-calendar.tsx  date-picker.tsx  date-range-picker.tsx
-      number-input.tsx  money-input.tsx  password-input.tsx  file-dropzone.tsx
+    components/bonyad/         Bonyad additions, written in shadcn style (§3.4)
+      locale.tsx  jalali-calendar.tsx  date-picker.tsx  date-range-picker.tsx
+      number-input.tsx  number-stepper.tsx  money-input.tsx  password-input.tsx
+      file-dropzone.tsx  bottom-navigation.tsx
     hooks/
       use-mobile.ts          GENERATED (shadcn)
     lib/
-      persian.ts             digits, numbers, money, Jalali dates (§3.5)
+      locale.ts              locale-driven formatters, localeDirection, ISO dates (§3.5)
+      ui-strings.tsx         built-in English & Persian component strings (`UiStrings`)
+      persian.ts             Persian-only helpers: digits, numbers, money, words, Jalali (§3.5)
     styles/
       globals.css            GENERATED by `shadcn init`: Tailwind, tw-animate, neutral tokens
       theme.css              THE ONLY BRAND FILE: primary, secondary, font, radius (§3.3)
@@ -205,7 +210,8 @@ components are raw:
 ```tsx
 import { Button } from '@bonyad/ui/button' // shadcn: @/components/ui/button
 import { Field, FieldLabel } from '@bonyad/ui/field' // shadcn: @/components/ui/field
-import { DatePicker } from '@bonyad/ui/date-picker' // Persian addition
+import { DatePicker } from '@bonyad/ui/date-picker' // Bonyad addition
+import { LocaleProvider } from '@bonyad/ui/locale' // language, digits, calendar, currency
 import { useIsMobile } from '@bonyad/ui/hooks/use-mobile'
 import { cn, tv } from 'tailwind-variants' // shadcn: cn from @/lib/utils, cva
 ```
@@ -227,7 +233,10 @@ so the app adds neither:
 ```
 
 ```html
-<html lang="fa" dir="rtl">
+<!-- English / LTR (the default without LocaleProvider) -->
+<html lang="en" dir="ltr">
+  <!-- Persian / RTL (with <DirectionProvider direction="rtl"><LocaleProvider locale="fa-IR">) -->
+  <html lang="fa" dir="rtl">
 ```
 
 ### 3.3 Theme: primary, secondary and the font
@@ -236,17 +245,17 @@ so the app adds neither:
 foreground, card, popover, muted, accent, destructive, border, input, ring, chart-1…5 and
 sidebar-*. `theme.css` overrides the brand, plus two contrast fixes:
 
-| Variable                 | Light                                | Dark                            | Why                            |
-| ------------------------ | ------------------------------------ | ------------------------------- | ------------------------------ |
-| `--primary`              | `oklch(0.408 0.154 265.72)`          | `oklch(0.62 0.108 266.78)`      | HeroUI-inspired electric blue  |
-| `--primary-foreground`   | white                                | `oklch(0.145 0 0)` (near black) | contrast 9.3 / 5.4             |
-| `--secondary`            | `oklch(0.848 0.172 85.79)`           | `oklch(0.89 0.138 89.36)`       | Soft neutral surface           |
-| `--secondary-foreground` | black                                | black                           | contrast 13.1 / 15.1           |
-| `--ring`, `--sidebar-*`  | `var(--primary)`                     | `var(--primary)`                | brand focus ring and sidebar   |
-| `--ui-font-fa`           | YekanBakh                            | YekanBakh                       | Persian font stack             |
-| `--ui-font-en`           | Inter                                | Inter                           | English font stack             |
-| `--muted-foreground`     | `oklch(0.53 0 0)` (was 0.556)        | shadcn's value                  | AA on `--muted`: 4.34 → 4.84   |
-| `--destructive`          | `oklch(0.53 0.245 27.3)` (was 0.577) | shadcn's value                  | AA on its 10% tint: 4.0 → 4.55 |
+| Variable                 | Light                                | Dark                            | Why                                                                  |
+| ------------------------ | ------------------------------------ | ------------------------------- | -------------------------------------------------------------------- |
+| `--primary`              | `oklch(0.408 0.154 265.72)`          | `oklch(0.62 0.108 266.78)`      | HeroUI-inspired electric blue                                        |
+| `--primary-foreground`   | white                                | `oklch(0.145 0 0)` (near black) | contrast 9.3 / 5.4                                                   |
+| `--secondary`            | `oklch(0.848 0.172 85.79)`           | `oklch(0.89 0.138 89.36)`       | Soft neutral surface                                                 |
+| `--secondary-foreground` | black                                | black                           | contrast 13.1 / 15.1                                                 |
+| `--ring`, `--sidebar-*`  | `var(--primary)`                     | `var(--primary)`                | brand focus ring and sidebar                                         |
+| `--ui-font-fa`           | YekanBakh                            | YekanBakh                       | Arabic-script font stack (`fa`, `ar`, `ur`, `ckb`, `ps`, `sd`, `ug`) |
+| `--ui-font-en`           | Inter                                | Inter                           | Default font stack for all other languages                           |
+| `--muted-foreground`     | `oklch(0.53 0 0)` (was 0.556)        | shadcn's value                  | AA on `--muted`: 4.34 → 4.84                                         |
+| `--destructive`          | `oklch(0.53 0.245 27.3)` (was 0.577) | shadcn's value                  | AA on its 10% tint: 4.0 → 4.55                                       |
 
 The dark primary is lighter than the source colour (`hsl(223 43% 57%)`, L 0.598), so that primary
 text on dark cards reaches 4.5:1. The two contrast fixes sit under `:root:not(.dark)`. `:root` and
@@ -257,11 +266,13 @@ text on dark cards reaches 4.5:1. The two contrast fixes sit under `:root:not(.d
 - **Status colours:** `success`, `warning`, `info` and `destructive`, by meaning only. `Button`,
   `Badge` and `Alert` take them as `color`, apart from shadcn's `variant` (the shape), through the
   `tone-*` utilities of `theme.css`. An icon or a dot uses the token (`text-success`).
-- **Font:** YekanBakh ships as one variable woff2 (weights 100–900, `font-display: swap`). Persian
-  digits come from formatting (`lib/persian`), not from a separate font. `:lang(fa)` and
-  `:lang(en)` point `--ui-font-sans` (which `--font-sans` inlines) at `--ui-font-fa` or
-  `--ui-font-en`; the stacks live only on `:root`, so an app swaps a font by setting one of them
-  there.
+- **Font:** YekanBakh ships as one variable woff2 (weights 100–900, `font-display: swap`).
+  Localized digits come from formatting (`lib/locale` / `lib/persian`), not from a separate font.
+  `[lang]` points `--ui-font-sans` (which `--font-sans` inlines) at `--ui-font-en`, and
+  `:lang(fa, ar, ur, ckb, ps, sd, ug)` points it at `--ui-font-fa`; the stacks live only on `:root`,
+  so an app swaps either font there, or sets `--ui-font-sans` on `:lang(ja)` for another script.
+  The type scale follows the same script rule (13px `text-xs`, taller lines, no tracking for Arabic
+  script; Tailwind's defaults elsewhere).
 - **Re-branding:** an app imports `@bonyad/ui/styles.css` and then overrides the same variables.
 
 **How the raw files are made** (`scripts/sync-shadcn.mjs`):
@@ -294,7 +305,7 @@ text on dark cards reaches 4.5:1. The two contrast fixes sit under `:root:not(.d
   3. Read the diff.
   4. Run the a11y and visual tests.
 
-### 3.4 Persian additions (`components/bonyad/`)
+### 3.4 Bonyad additions (`components/bonyad/`)
 
 These components are written the way shadcn writes its own, so they look and behave like the rest:
 
@@ -302,30 +313,35 @@ These components are written the way shadcn writes its own, so they look and beh
   variants (both from `tailwind-variants`);
 - built only from the package's own `ui/` components and from Base UI;
 - props that follow the raw component they wrap. For example, `DatePicker` takes `value` /
-  `onValueChange`, like the Base UI inputs do.
+  `onValueChange`, like the Base UI inputs do;
+- language and direction stay separate: components read formatting from `useLocale()` and texts
+  from `useUiStrings()`, never from `useDirection()`.
 
-| Component         | Built from                                                                                                                                   | Value                         |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| `JalaliCalendar`  | shadcn's own `Calendar`, given the Jalali `dateLib`, `faIR`, Persian digits and RTL from `@daypicker/persian`                                | `Date` (DayPicker props)      |
-| `DatePicker`      | Popover + Button + JalaliCalendar (shadcn's date-picker recipe)                                                                              | ISO `"yyyy-MM-dd"` \| `null`  |
-| `DateRangePicker` | the same, in range mode, two months                                                                                                          | `{ from, to? }` ISO \| `null` |
-| `NumberInput`     | Input on raqam's `useNumberField` (a `spinbutton`); Persian/Arabic/Latin digits, `grouping`, `decimal`, `min`/`max`/`step`, display `locale` | `number \| null`              |
-| `MoneyInput`      | InputGroup + the NumberInput hook + «تومان» addon, always grouped                                                                            | `number \| null`              |
-| `PasswordInput`   | InputGroup + show/hide toggle (`aria-pressed`)                                                                                               | `string` (like `Input`)       |
-| `FileDropzone`    | `Empty` drop area + `Item` list; drop, or pick with the button                                                                               | `File[]`                      |
+| Component          | Built from                                                                                                                                       | Value                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
+| `LocaleProvider`   | React context (`@bonyad/ui/locale`) providing `locale`, `currency`, `moneyUnit`, `Intl` formatters, and `UiStrings` (`en-US` default)            | Provider / `useLocale()`      |
+| `JalaliCalendar`   | shadcn's own `Calendar`, given the Jalali `dateLib`, `faIR`, Persian digits and RTL from `@daypicker/persian`                                    | `Date` (DayPicker props)      |
+| `DatePicker`       | Popover + Button + locale calendar (`JalaliCalendar` for `persian`, Gregorian `Calendar` otherwise; Hijri/Hebrew fall back to Gregorian)         | ISO `"yyyy-MM-dd"` \| `null`  |
+| `DateRangePicker`  | the same, in range mode, two months (one on mobile)                                                                                              | `{ from, to? }` ISO \| `null` |
+| `NumberInput`      | Input on raqam's `useNumberField` (a `spinbutton`); accepts Persian/Arabic/Latin digits, displays `LocaleProvider` digits, `grouping`, `decimal` | `number \| null`              |
+| `NumberStepper`    | InputGroup + raqam stepper (`-` / input / `+`); stops at `min`/`max`, locale-aware digits and button labels                                      | `number \| null`              |
+| `MoneyInput`       | InputGroup + the NumberInput hook + currency addon (`currency` symbol, «تومان» in Persian without a currency, or custom `unit`), always grouped  | `number \| null`              |
+| `PasswordInput`    | InputGroup + show/hide toggle (`aria-pressed`)                                                                                                   | `string` (like `Input`)       |
+| `FileDropzone`     | `Empty` drop area + `Item` list; drop, or pick with the button                                                                                   | `File[]`                      |
+| `BottomNavigation` | Mobile navigation bar (`floating` / `docked`, sliding active pill, `mobileOnly`, iOS safe-area insets)                                           | Composable (`render` prop)    |
 
 Notes from building them:
 
 - **The Persian calendar.** react-day-picker 10 moved the Persian calendar into
   `@daypicker/persian`. `JalaliCalendar` doesn't use that package's `DayPicker`. It passes the
   package's `getDateLib` and `faIR` to shadcn's `Calendar`, so the markup, styles and patches stay
-  shadcn's.
+  shadcn's. `DatePicker` and `DateRangePicker` select `JalaliCalendar` when `resolveLocale(locale).calendar === 'persian'` and `Calendar` with `Intl` month/weekday labels for Gregorian-month calendars.
 - **Date only.** `DatePicker` is date-only. A date-time value waits for a real page that needs it.
 - **Starting focus.** Both pickers open with focus on the selected day, or today, through Base
   UI's `initialFocus`, so keyboard users start on the right day.
 - **Validation.** Size, type and range checks belong in the form schema, not in the components.
 
-Each addition has a hand-written Storybook story with Persian content, and the following tests:
+Each addition has a hand-written Storybook story, and the following tests:
 
 - Vitest tests next to the file, for the value contract and the keyboard;
 - axe on every story, in light and dark, with no baseline entries;
@@ -334,12 +350,16 @@ Each addition has a hand-written Storybook story with Persian content, and the f
 
 If shadcn later ships a component that does the same job, that component replaces our addition.
 
-### 3.5 `@bonyad/ui/lib/persian`
+### 3.5 `@bonyad/ui/lib/locale` and `@bonyad/ui/lib/persian`
 
-Plain functions that the additions, Ravand's cells and apps all use: `toLatinDigits`,
-`toPersianDigits`, `formatNumber`, `formatMoney`, `formatDate`
-(`Intl.DateTimeFormat('fa-IR-u-ca-persian')`), `parseJalaliDate` and `formatRelative`. If an
-`@bonyad/utils` package is created later, they move there and the old path re-exports them.
+- **`@bonyad/ui/lib/locale`**: plain formatting and locale utilities for any BCP 47 locale:
+  `createFormatters(locale, { currency })`, `localeDirection(locale)`, `resolveLocale(locale)`,
+  `moneyUnit(locale, currency)`, `toLatinDigits`, `isISODate`, `toISODate`, and `parseISODate`.
+  `LocaleProvider` and `useLocale()` wrap `createFormatters` for React components.
+- **`@bonyad/ui/lib/persian`**: Persian-only helpers (always `fa-IR`): `toPersianDigits`,
+  `formatNumber`, `formatMoney`, `numberToWords`, `formatDate`, `parseJalaliDate`, `formatRelative`,
+  plus re-exports of `toLatinDigits` and the ISO date helpers. If an `@bonyad/utils` package is
+  created later, they move there and the old paths re-export them.
 
 ---
 
@@ -403,19 +423,19 @@ recipe's.
 ### 4.3 `ravand/app`
 
 ```tsx
-// main.tsx
-z.config(z.locales.fa())
-const queryClient = createQueryClient({ errors })
-
-createRoot(root).render(
-  <RavandProvider errors={errors}>
-    <RouterProvider router={router} />
-  </RavandProvider>,
-)
+// routes/__root.tsx (mounted inside the router so modals can use router hooks)
+// Defaults to English (en-US, LTR). Pass locale="fa-IR" for Persian (RTL).
+<RavandProvider locale="fa-IR" errors={errors}>
+  <Outlet />
+</RavandProvider>
 ```
 
-- **`RavandProvider`** mounts ui's `DirectionProvider direction="rtl"`, `TooltipProvider`, the
-  modal provider and sonner's `Toaster`. It also provides the errors adapter.
+- **`RavandProvider`** mounts ui's `DirectionProvider` and `LocaleProvider`, `TooltipProvider`,
+  `ThemeProvider` (`next-themes`), `HotkeysProvider`, the modal provider and sonner's `Toaster`.
+  It defaults to `locale="en-US"` and `dir={localeDirection(locale)}` (`dir` can be set
+  independently of `locale`). It also accepts `currency`, `strings` (Ravand texts), `uiStrings`
+  (`@bonyad/ui` texts), `theme`, `hotkeys`, and `errors`. English and Persian texts ship built in;
+  other languages supply `strings` and `uiStrings` (missing keys fall back to English).
 - **`createQueryClient`** sets these defaults:
   - queries don't retry on 4xx errors and retry twice on others;
   - nothing refetches on window focus;
@@ -626,8 +646,9 @@ export const orderColumns = col.columns([
 - **`DataTableSelectionBar`**: appears when rows are selected and renders its children with them,
   for example `{(rows) => <BulkDeleteButton rows={rows} />}`.
 - **Cells:**
-  - `MoneyCell`, `DateCell` and `NumberCell` format values with `lib/persian`.
-  - `StatusCell` renders a `Badge`, with one variant per value.
+  - `MoneyCell`, `DateCell` and `NumberCell` format values through `useRavandStrings()` (backed by
+    `createFormatters` from `@bonyad/ui/lib/locale`, respecting `locale` and `currency`).
+  - `StatusCell` renders a `Badge`, with one variant/color per value.
   - `LtrCell` renders `dir="ltr"` text, for codes and phone numbers.
 
 Polling (`refetchInterval`), export, inline editing and expandable rows are plain TanStack.
@@ -684,7 +705,7 @@ Every field renders exactly the markup from shadcn's TanStack Form guide:
 - `isInvalid` means the field is touched or the form was submitted, and the value is invalid, as in
   the guide.
 - `required` comes from the form's zod schema, and a field can override it.
-- Inputs that accept numbers convert Persian digits to Latin ones.
+- Inputs that accept numbers normalize non-Latin digits (Persian, Arabic, etc.) to Latin ones (`toLatinDigits`) and report `number | undefined`.
 - Extra props go to the inner ui component, so `field.Input` accepts every `Input` prop.
 
 #### A form
@@ -841,11 +862,12 @@ This is the standard app layout:
 
 ```
 src/
-  main.tsx       z.config(fa) · createQueryClient · <RavandProvider><RouterProvider/></RavandProvider>
-  index.css      @import "@bonyad/ui/styles.css"
+  main.tsx       z.config(…) · createQueryClient · <QueryClientProvider><RouterProvider/></QueryClientProvider>
+  index.css      @import "@bonyad/ui/styles.css" · @import "@bonyad/ravand/styles.css"
   router.ts      createRouter({ routeTree, context: { queryClient, auth }, default*Component })
   routes/        thin: staticData + beforeLoad / validateSearch / loader + component
-    __root.tsx  (auth)/login.tsx  (app)/__layout.tsx  (app)/orders/index.tsx  …
+    __root.tsx   <RavandProvider locale="…" errors={errors}><Outlet /></RavandProvider>
+    (auth)/login.tsx  (app)/__layout.tsx  (app)/orders/index.tsx  …
   modules/
     Panel/       auth.ts, errors.ts, form.ts (only with extendForm)
     API/         HTTP client, generated API, token refresh (app-owned)
@@ -893,14 +915,14 @@ so the site can't drift from the code.
 
 ### 6.2 `apps/storybook`
 
-Storybook 10, deployed on its own (Dockerfile + nginx). Every story renders in RTL, inside
-`DirectionProvider`, with a light/dark toggle. It uses the ui source through the `bonyad-source`
-condition.
+Storybook 10, deployed on its own (Dockerfile + nginx). Every story renders inside
+`DirectionProvider` and `LocaleProvider`, with separate Direction and Locale toolbars and a
+light/dark toggle. It uses the ui source through the `bonyad-source` condition.
 
 - **Raw component stories are generated.** The sync writes shadcn's official `<name>-example` for
   every component into `src/examples/`, and one `AllStates` story per component into
   `src/stories/ui/`. That is 54 stories (`direction` has no example). The examples show every
-  variant the shadcn docs show. Stories for the Persian additions are written by hand.
+  variant the shadcn docs show. Stories for Bonyad's additions are written by hand.
 - **a11y:** `tests/a11y.spec.ts` runs axe on every story, in light and dark, against the static
   build.
   - shadcn's example content breaks some rules by itself, such as icon-only buttons without a
@@ -976,12 +998,12 @@ drift from the code.
 
 ### 8.1 Inside the package
 
-| Item                 | `@bonyad/ui`                                                               | `@bonyad/ravand`                                                                                                          |
-| -------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `AGENTS.md` snippet  | the import rule, the theme rule, the Persian additions, "don't edit `ui/`" | the recipes, the file and route rules, the escape hatches                                                                 |
-| `skills/` (Intent)   | `ui-setup`, `ui-components`, `ui-theme`                                    | `ravand-setup`, `ravand-list-page`, `ravand-form`, `ravand-routes`, `ravand-dialogs`, `ravand-hotkeys`                    |
-| `requires:`          | —                                                                          | TanStack's own skills (`@tanstack/router-core#search-params`, `@tanstack/react-table#table-state`, …) and `ui-components` |
-| `llms.txt`, `docs/*` | from TSDoc + examples                                                      | from TSDoc + the `apps/demo` files                                                                                        |
+| Item                 | `@bonyad/ui`                                                                                | `@bonyad/ravand`                                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `AGENTS.md` snippet  | the import rule, language/direction, the theme rule, Bonyad's additions, "don't edit `ui/`" | the recipes, the file and route rules, the escape hatches                                                                 |
+| `skills/` (Intent)   | `ui-setup`, `ui-components`, `ui-theme`                                                     | `ravand-setup`, `ravand-list-page`, `ravand-form`, `ravand-routes`, `ravand-dialogs`, `ravand-hotkeys`                    |
+| `requires:`          | —                                                                                           | TanStack's own skills (`@tanstack/router-core#search-params`, `@tanstack/react-table#table-state`, …) and `ui-components` |
+| `llms.txt`, `docs/*` | from TSDoc + examples                                                                       | from TSDoc + the `apps/demo` files                                                                                        |
 
 When an app installs a package, pnpm 12 lists the skills shipped inside it, and `pnpm approve`
 wires them in. Skills reach every app through the normal install.
@@ -993,12 +1015,12 @@ into its package, so it works without the repo on disk.
 
 **`@bonyad/ui-mcp`**
 
-| Tool                 | Returns                                                                                                                                      |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ui_list_components` | every component: name, raw or addition, a one-line purpose                                                                                   |
-| `ui_get_component`   | import path, parts, props (from the types), examples, the shadcn doc link, RTL notes                                                         |
-| `ui_find_component`  | the best component for a described need, with the reason. The eval tunes it                                                                  |
-| `ui_doctor`          | a check of an app's setup: the CSS import (and no extra Tailwind import), `dir="rtl"` / `dir="ltr"`, matching providers, edited `ui/` copies |
+| Tool                 | Returns                                                                                                                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ui_list_components` | every component: name, raw or addition, a one-line purpose                                                                                                                                       |
+| `ui_get_component`   | import path, parts, props (from the types), examples, the shadcn doc link, RTL notes                                                                                                             |
+| `ui_find_component`  | the best component for a described need, with the reason. The eval tunes it                                                                                                                      |
+| `ui_doctor`          | a check of an app's setup: the CSS import (and no extra Tailwind import), `dir="rtl"` / `dir="ltr"` and `lang`, matching providers (`DirectionProvider` / `LocaleProvider`), edited `ui/` copies |
 
 **`@bonyad/ravand-mcp`**
 

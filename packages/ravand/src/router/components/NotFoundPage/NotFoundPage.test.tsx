@@ -14,7 +14,7 @@ describe('NotFoundPage', () => {
   })
 
   it('speaks English in an LTR panel', async () => {
-    renderPage({ component: Page, url: '/nowhere', dir: 'ltr' })
+    renderPage({ component: Page, url: '/nowhere', locale: 'en-US' })
     expect(
       await screen.findByRole('heading', { name: 'Page not found' }),
     ).toBeTruthy()

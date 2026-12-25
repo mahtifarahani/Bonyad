@@ -15,7 +15,7 @@ export type DateRangePickerProps = Bound<
 
 /**
  * `DateRangePicker` as a form field → `{ from, to? }` in ISO dates, `undefined` when empty. Jalali
- * in a Persian panel, Gregorian in an LTR one.
+ * in a Persian panel, Gregorian in an English one.
  *
  * @example
  * <form.AppField name="period">{(field) => <field.DateRangePicker label="بازه" />}</form.AppField>

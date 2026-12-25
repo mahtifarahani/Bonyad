@@ -17,6 +17,7 @@ function deferred() {
 function renderButton(onConfirm: () => unknown) {
   render(
     <RavandProvider
+      locale="fa-IR"
       errors={{
         toMessage: (e) => `خطا: ${(e as Error).message}`,
         toFieldErrors: () => null,

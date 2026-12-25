@@ -3,7 +3,9 @@
 // bottom navigation), shaped like apps/demo. Demos add their pages as routes under `panelRoute`,
 // with `staticData` (title, icon, menu, tab, permission, hotkey) driving the menu, the bottom bar,
 // the palette, tabs, titles and route shortcuts.
+import type { RavandStrings } from '@bonyad/ravand/app'
 import type { RavandAuth, RavandRouterContext } from '@bonyad/ravand/router'
+import type { UiStrings } from '@bonyad/ui/lib/ui-strings'
 import type { AnyRoute, ErrorComponentProps } from '@tanstack/react-router'
 
 import {
@@ -23,6 +25,7 @@ import {
   PendingPage,
 } from '@bonyad/ravand/router'
 import { Empty, EmptyHeader, EmptyTitle } from '@bonyad/ui/empty'
+import { localeDirection } from '@bonyad/ui/lib/locale'
 import { QueryClientProvider } from '@tanstack/react-query'
 import {
   createRootRouteWithContext,
@@ -70,14 +73,35 @@ function PageError(props: ErrorComponentProps) {
   )
 }
 
-// The panel's language, provided by MiniPanel around its router.
-const PanelLocale = createContext<'fa' | 'en'>('fa')
+// The panel's locale, direction and strings, provided by MiniPanel around its router.
+interface PanelLocaleConfig {
+  locale: string
+  dir: 'rtl' | 'ltr'
+  currency?: string
+  strings?: Partial<RavandStrings>
+  uiStrings?: Partial<UiStrings>
+}
+
+const PanelLocale = createContext<PanelLocaleConfig>({
+  locale: 'fa-IR',
+  dir: 'rtl',
+})
+
+function resolvePanelLocale(locale: string): string {
+  if (locale === 'fa') return 'fa-IR'
+  if (locale === 'en') return 'en-US'
+  return locale
+}
+
+function isPersian(locale: string): boolean {
+  return new Intl.Locale(locale).language === 'fa'
+}
 
 function Brand() {
-  const panelLocale = use(PanelLocale)
+  const { locale } = use(PanelLocale)
   return (
     <strong className="px-2 py-1 text-lg">
-      {panelLocale === 'en' ? 'Preview' : 'پیش‌نمایش'}
+      {isPersian(locale) ? 'پیش‌نمایش' : 'Preview'}
     </strong>
   )
 }
@@ -93,8 +117,15 @@ const toolbar = (
 )
 
 function PanelRoot() {
+  const { locale, dir, currency, strings, uiStrings } = use(PanelLocale)
   return (
-    <RavandProvider dir={use(PanelLocale) === 'en' ? 'ltr' : 'rtl'}>
+    <RavandProvider
+      locale={locale}
+      dir={dir}
+      currency={currency}
+      strings={strings}
+      uiStrings={uiStrings}
+    >
       <Outlet />
     </RavandProvider>
   )
@@ -133,8 +164,16 @@ export interface MiniPanelProps {
   start?: string
   /** Permissions the demo user holds; leave it out to grant every permission. */
   granted?: string[]
-  /** The panel's language: Persian right to left (default), or English left to right. */
-  locale?: 'fa' | 'en'
+  /** The panel's BCP 47 locale (`'fa-IR'`, `'en-US'`, `'de-DE'`, `'ar-EG'`; `'fa'` and `'en'` also work). Default: `'fa'` (`'fa-IR'`). */
+  locale?: string
+  /** Reading direction override; defaults to `localeDirection(locale)`. */
+  dir?: 'rtl' | 'ltr'
+  /** ISO 4217 currency for money cells and inputs (e.g. `'EUR'`, `'USD'`). In Persian the default is toman. */
+  currency?: string
+  /** Ravand's texts in the panel's language (Persian and English are built in). */
+  strings?: Partial<RavandStrings>
+  /** `@bonyad/ui` component texts in the panel's language. */
+  uiStrings?: Partial<UiStrings>
 }
 
 const keyOf = (basepath: string) => `sketch:preview-location:${basepath}`
@@ -148,14 +187,14 @@ function savedLocation(key: string) {
 }
 
 function NoPages() {
-  const panelLocale = use(PanelLocale)
+  const { locale } = use(PanelLocale)
   return (
     <Empty>
       <EmptyHeader>
         <EmptyTitle>
-          {panelLocale === 'en'
-            ? 'No page built yet'
-            : 'هنوز صفحه‌ای ساخته نشده است'}
+          {isPersian(locale)
+            ? 'هنوز صفحه‌ای ساخته نشده است'
+            : 'No page built yet'}
         </EmptyTitle>
       </EmptyHeader>
     </Empty>
@@ -199,12 +238,34 @@ export function MiniPanel({
   start: startPath = '/',
   granted,
   locale = 'fa',
+  dir,
+  currency,
+  strings,
+  uiStrings,
 }: MiniPanelProps) {
+  const resolvedLocale = resolvePanelLocale(locale)
+  const resolvedDir = dir ?? localeDirection(resolvedLocale)
+  const panelLocaleValue = useMemo<PanelLocaleConfig>(
+    () => ({
+      locale: resolvedLocale,
+      dir: resolvedDir,
+      currency,
+      strings,
+      uiStrings,
+    }),
+    [resolvedLocale, resolvedDir, currency, strings, uiStrings],
+  )
   useLayoutEffect(() => {
-    document.documentElement.lang = locale
-    document.documentElement.dir = locale === 'en' ? 'ltr' : 'rtl'
-    z.config(locale === 'en' ? z.locales.en() : z.locales.fa())
-  }, [locale])
+    document.documentElement.lang = resolvedLocale
+    document.documentElement.dir = resolvedDir
+    // zod names a few locales with their region (zhCN, ptBR), the rest by language (de).
+    const { language, region } = new Intl.Locale(resolvedLocale).maximize()
+    const zodLocales: Record<string, (() => z.core.$ZodConfig) | undefined> =
+      z.locales
+    const zodLocale =
+      zodLocales[`${language}${region}`] ?? zodLocales[language] ?? z.locales.en
+    z.config(zodLocale())
+  }, [resolvedLocale, resolvedDir])
   const start = startPath === '/' ? firstPage(routes) : startPath
   const basepath = `/demo/${/^\/demo\/([^/]+)/.exec(location.pathname)?.[1] ?? ''}`
   const locationKey = keyOf(basepath)
@@ -300,7 +361,7 @@ export function MiniPanel({
       data-sketch-panel-ready={ready ? '1' : undefined}
       className="relative min-h-[480px] transform-gpu"
     >
-      <PanelLocale value={locale}>
+      <PanelLocale value={panelLocaleValue}>
         <QueryClientProvider client={queryClient}>
           <RouterProvider router={router} />
         </QueryClientProvider>

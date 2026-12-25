@@ -28,14 +28,14 @@ export const additions: ComponentEntry[] = [
     name: 'jalali-calendar',
     kind: 'addition',
     description:
-      "shadcn's Calendar in the Jalali calendar: Persian names and digits, Saturday first, RTL.",
+      "shadcn's Calendar in the Jalali calendar: Persian names and digits, Saturday first.",
     story: 'bonyad-jalali-calendar--single',
   },
   {
     name: 'date-picker',
     kind: 'addition',
     description:
-      'Popover + Button + JalaliCalendar. Value: ISO date "yyyy-MM-dd".',
+      'Popover + Button + locale-aware calendar (Jalali in fa-IR, Gregorian elsewhere). Value: ISO date "yyyy-MM-dd".',
     story: 'bonyad-date-picker--with-value',
   },
   {
@@ -49,14 +49,14 @@ export const additions: ComponentEntry[] = [
     name: 'number-input',
     kind: 'addition',
     description:
-      'A spinbutton on raqam: Persian, Arabic and Latin digits; optional grouping, decimals, min/max/step and a display locale. Value: number | null.',
+      'A spinbutton on raqam: accepts Persian, Arabic, Devanagari and Latin digits; follows LocaleProvider for formatting. Value: number | null.',
     story: 'bonyad-number-input--all-states',
   },
   {
     name: 'money-input',
     kind: 'addition',
     description:
-      'NumberInput in an InputGroup with a unit addon («تومان»), always grouped.',
+      'NumberInput in an InputGroup with a currency or unit addon (toman by default in Persian, ISO currency or custom unit elsewhere), always grouped.',
     story: 'bonyad-number-input--money',
   },
   {

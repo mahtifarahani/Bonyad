@@ -26,9 +26,10 @@ export async function openStory(
   id: string,
   theme: (typeof themes)[number],
   direction: (typeof directions)[number] = 'rtl',
+  locale: string = direction === 'ltr' ? 'en-US' : 'fa-IR',
 ) {
   await page.goto(
-    `/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};direction:${direction};a11y.manual:!true`,
+    `/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};direction:${direction};locale:${locale};a11y.manual:!true`,
   )
   await page.locator('#storybook-root > *').first().waitFor()
   // Colours transition when the theme class lands; check the final state only.
@@ -39,5 +40,6 @@ export async function openStory(
   if (theme === 'dark')
     await page.locator('html.dark').waitFor({ state: 'attached' })
   await page.locator(`html[dir="${direction}"]`).waitFor({ state: 'attached' })
+  await page.locator(`html[lang="${locale}"]`).waitFor({ state: 'attached' })
   await page.evaluate(() => document.fonts.ready)
 }
