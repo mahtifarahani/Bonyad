@@ -99,13 +99,12 @@ function Button({
       render={render}
       // Base UI gives every non-<button> role="button"; a link stays a link.
       {...(isLink(render) && { role: undefined })}
-      className={(state) =>
-        buttonVariants({
-          variant,
-          color,
-          size,
-          className: typeof className === "function" ? className(state) : className,
-        })
+      // A string unless the app passes a function: a server component can't pass functions on.
+      className={
+        typeof className === "function"
+          ? (state) =>
+              buttonVariants({ variant, color, size, className: className(state) })
+          : buttonVariants({ variant, color, size, className })
       }
       {...props}
     />

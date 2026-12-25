@@ -1,3 +1,5 @@
+"use client"
+
 import { cn } from "tailwind-variants"
 import { IconLoader } from "@tabler/icons-react"
 import * as React from "react"

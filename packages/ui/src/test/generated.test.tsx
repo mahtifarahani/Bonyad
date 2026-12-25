@@ -29,6 +29,32 @@ import { Persian } from '@/test/persian'
 
 const uiDir = join(import.meta.dirname, '../components/ui')
 
+describe('server components', () => {
+  const srcDir = join(import.meta.dirname, '..')
+  const files = ['components/ui', 'components/bonyad', 'hooks', 'lib'].flatMap(
+    (dir) =>
+      readdirSync(join(srcDir, dir))
+        .filter((file) => /\.tsx?$/.test(file) && !file.includes('.test.'))
+        .map((file) => join(dir, file)),
+  )
+  const code = (file: string) => readFileSync(join(srcDir, file), 'utf8')
+
+  it('marks every file that calls a hook or creates a context as a client component', () => {
+    const unmarked = files.filter(
+      (file) =>
+        !/^['"]use client['"]/.test(code(file)) &&
+        /\b(?:React\.)?(?:use(?!Render\b)[A-Z]\w*|createContext)(?:<[^(]*>)?\(|\bReact\.use\(/.test(
+          code(file).replaceAll(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''),
+        ),
+    )
+    expect(unmarked).toEqual([])
+  })
+
+  it('leaves Button on the server, so buttonVariants() can be called there', () => {
+    expect(code('components/ui/button.tsx')).not.toContain('use client')
+  })
+})
+
 describe('tailwind-variants codemod', () => {
   it('leaves no cva or cn-package import in the generated components', () => {
     const leftovers = readdirSync(uiDir).filter((file) =>

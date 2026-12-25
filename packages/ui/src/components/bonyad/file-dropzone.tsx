@@ -1,3 +1,5 @@
+'use client'
+
 import * as React from 'react'
 import { IconFile, IconUpload, IconX } from '@tabler/icons-react'
 import { cn } from 'tailwind-variants'

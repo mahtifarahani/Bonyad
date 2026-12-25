@@ -1,0 +1,29 @@
+Why: button-state-classname.patch gave Base UI's Button a className function every time. A React
+Server Component can't pass a function to a client component, so a plain <Button> failed in the
+Next.js App Router. It is now a function only when the app passes one; button.tsx itself stays
+without "use client", so `buttonVariants()` can still be called on the server. Runs after the
+patches it builds on.
+Remove together with button-state-classname.patch.
+
+--- a/packages/ui/src/components/ui/button.tsx
++++ b/packages/ui/src/components/ui/button.tsx
+@@ -99,13 +99,12 @@ function Button({
+       render={render}
+       // Base UI gives every non-<button> role="button"; a link stays a link.
+       {...(isLink(render) && { role: undefined })}
+-      className={(state) =>
+-        buttonVariants({
+-          variant,
+-          color,
+-          size,
+-          className: typeof className === "function" ? className(state) : className,
+-        })
++      // A string unless the app passes a function: a server component can't pass functions on.
++      className={
++        typeof className === "function"
++          ? (state) =>
++              buttonVariants({ variant, color, size, className: className(state) })
++          : buttonVariants({ variant, color, size, className })
+       }
+       {...props}
+     />

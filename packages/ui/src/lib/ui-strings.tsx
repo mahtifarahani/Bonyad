@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * The few strings inside the components (screen-reader labels, the command palette and
  * mobile-sidebar titles, the additions' default texts). Persian and English come with the package;

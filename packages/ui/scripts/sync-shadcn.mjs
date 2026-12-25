@@ -6,7 +6,7 @@
 //   node scripts/sync-shadcn.mjs --check   fail if the repo differs from what the CLI writes
 //
 // Generated, never hand-edited:
-//   packages/ui/src/components/ui/*  src/hooks/*  src/styles/globals.css
+//   packages/ui/src/components/ui/*  src/hooks/*  src/styles/globals.css  src/styles/shadcn.css
 //   apps/storybook/src/examples/*    (shadcn's official <name>-example files)
 //   apps/storybook/src/stories/ui/*  (one AllStates story per example)
 // On top of the CLI output, one codemod swaps cva and the `cn` package for
@@ -269,9 +269,23 @@ const globalsCss = readFileSync(
 const interImport = '@import "@fontsource-variable/inter";\n'
 if (!globalsCss.includes(interImport))
   throw new Error('globals.css: Inter import not found; update the codemod')
+// The `shadcn` package is a CLI: as a dependency it brings more than 200 packages for this one
+// stylesheet, so the stylesheet is copied here instead.
+const shadcnImport = '@import "shadcn/tailwind.css";\n'
+if (!globalsCss.includes(shadcnImport))
+  throw new Error('globals.css: shadcn import not found; update the codemod')
 outputs.set(
   join(pkgDir, 'src', 'styles', 'globals.css'),
-  globalsCss.replace(interImport, ''),
+  globalsCss
+    .replace(interImport, '')
+    .replace(shadcnImport, '@import "./shadcn.css";\n'),
+)
+outputs.set(
+  join(pkgDir, 'src', 'styles', 'shadcn.css'),
+  `/* Generated: shadcn/tailwind.css from shadcn@${lock.shadcn} (MIT, https://github.com/shadcn-ui/ui). */\n${readFileSync(
+    join(tmp, 'node_modules', 'shadcn', 'dist', 'tailwind.css'),
+    'utf8',
+  )}`,
 )
 // The examples are shown right to left, where "forward" is left: an arrow beside a
 // text (`data-icon`) mirrors, as the components' own arrows do.
@@ -352,6 +366,24 @@ if (existsSync(patchesDir)) {
       )
     }
   }
+}
+
+// 5b. A file that calls a hook or creates a context is a client component. shadcn marks its own;
+//     the strings codemod and the patches bring hooks to files it leaves unmarked, and without the
+//     directive they fail in a React Server Component (Next.js App Router).
+const usesHooks = (source) =>
+  /\bReact\.(use[A-Z]?\w*|createContext)\b|(?<![.\w])use(?!Render\b)[A-Z]\w*\(/.test(
+    source.replace(/^import [^;]*? from "[^"]+"$/gm, ''),
+  )
+for (const [path, content] of outputs) {
+  const isPackageFile =
+    path.startsWith(join(pkgDir, 'src')) && /\.tsx?$/.test(path)
+  if (
+    isPackageFile &&
+    !/^["']use client["']/.test(content) &&
+    usesHooks(content)
+  )
+    outputs.set(path, `"use client"\n\n${content}`)
 }
 
 // 6. Write, or compare.

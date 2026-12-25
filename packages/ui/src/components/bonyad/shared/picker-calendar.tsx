@@ -1,3 +1,5 @@
+'use client'
+
 import * as React from 'react'
 import type { Numerals } from 'react-day-picker'
 import { enUS } from 'react-day-picker/locale/en-US'

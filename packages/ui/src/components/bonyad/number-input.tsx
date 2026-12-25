@@ -1,3 +1,5 @@
+'use client'
+
 import type * as React from 'react'
 
 import { useNumberFieldParts } from '@/components/bonyad/shared/use-number-field-parts'

@@ -1,3 +1,5 @@
+'use client'
+
 import * as React from 'react'
 import { IconCalendar } from '@tabler/icons-react'
 import { cn } from 'tailwind-variants'

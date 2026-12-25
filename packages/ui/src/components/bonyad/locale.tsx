@@ -1,3 +1,5 @@
+'use client'
+
 import * as React from 'react'
 
 import { createFormatters, type Formatters, moneyUnit } from '@/lib/locale'
