@@ -113,12 +113,12 @@ export function AsyncCombobox<TItem, TQueryKey extends QueryKey = QueryKey>({
         name={field.name}
         items={(options.data ?? []).map(getValue)}
         // The server filters; show every option it returns.
-        filter={null}
-        itemToStringLabel={(id: string) => labels.get(id) ?? id}
+        filter={false}
+        itemToLabel={(id: string) => labels.get(id) ?? id}
         value={field.value ?? null}
         onValueChange={(id: string | null) => field.onChange(id ?? undefined)}
-        inputValue={search}
-        onInputValueChange={setSearch}
+        query={search}
+        onQueryChange={(next) => setSearch(next)}
         onOpenChange={(open) => {
           if (!open) field.onBlur()
           else if (isMobile) setSearch('')

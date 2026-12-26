@@ -50,7 +50,7 @@ export function Select({
     <FieldFrame field={field} description={description}>
       <UiSelect
         name={field.name}
-        items={list}
+        items={[...list]}
         value={field.value ?? null}
         onValueChange={(value) =>
           field.onChange((value as string | null) ?? undefined)
