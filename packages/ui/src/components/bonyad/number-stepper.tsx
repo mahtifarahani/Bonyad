@@ -1,10 +1,12 @@
 'use client'
 
-import * as React from 'react'
 import { IconMinus, IconPlus } from '@tabler/icons-react'
 
 import type { NumberInputOptions } from '@/components/bonyad/number-input'
-import { useNumberFieldParts } from '@/components/bonyad/shared/use-number-field-parts'
+import {
+  type NumberFieldInputProps,
+  useNumberFieldParts,
+} from '@/components/bonyad/shared/use-number-field-parts'
 import {
   InputGroup,
   InputGroupAddon,
@@ -13,10 +15,7 @@ import {
 } from '@/components/ui/input-group'
 import { useUiStrings } from '@/lib/ui-strings'
 
-type NumberStepperProps = Omit<
-  React.ComponentProps<typeof InputGroupInput>,
-  'value' | 'defaultValue' | 'onChange' | 'type' | 'min' | 'max' | 'step'
-> &
+type NumberStepperProps = NumberFieldInputProps &
   Pick<
     NumberInputOptions,
     | 'value'
