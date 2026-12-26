@@ -48,20 +48,12 @@
   "intro": "# Bonyad\n\n> UI-Komponenten (@bonyad/ui: shadcn auf UI SDK) und eine Admin-Panel-Schicht (@bonyad/ravand: TanStack Router, Query, Table und Form) für React-Apps in jeder Sprache, rechts-nach-links oder links-nach-rechts.\n\nAlle Seiten in einer Datei: [/docs/de/llms-full.txt](/docs/de/llms-full.txt). Englische Dokumentation: [/llms.txt](/llms.txt).",
   "patterns": [
     [
-      "Base UI, not Radix: compose with `render`, never `asChild`\\.",
-      "Base UI, nicht Radix: Komposition mit `render`, niemals `asChild`."
+      "UI SDK, not Radix or Base UI: compose with `render`, never `asChild` or `nativeButton`\\.",
+      "UI SDK, nicht Radix oder Base UI: mit `render` zusammensetzen, niemals `asChild` oder `nativeButton`."
     ],
     [
-      "Base UI, not Radix: compose with `render`, never `asChild`\\. A non-button in `render` \\(`Link`, `a`, `span`\\) also needs `nativeButton=\\{false\\}`\\.",
-      "Base UI, nicht Radix: Komposition mit `render`, niemals `asChild`. Ein Nicht-Button in `render` (`Link`, `a`, `span`) braucht zusätzlich `nativeButton={false}`."
-    ],
-    [
-      "Base UI, not Radix: compose with `render`, never `asChild`, e\\.g\\. (`[^`]+`)\\. A non-button in `render` \\(`Link`, `a`, `span`\\) also needs `nativeButton=\\{false\\}`\\.",
-      "Base UI, nicht Radix: Komposition mit `render`, niemals `asChild`, z. B. $1. Ein Nicht-Button in `render` (`Link`, `a`, `span`) braucht zusätzlich `nativeButton={false}`."
-    ],
-    [
-      "Base UI, not Radix: compose with `render`, never `asChild`, e\\.g\\. (`[^`]+`)\\.",
-      "Base UI, nicht Radix: Komposition mit `render`, niemals `asChild`, z. B. $1."
+      "UI SDK, not Radix or Base UI: compose with `render`, never `asChild` or `nativeButton`, e\\.g\\. (`[^`]+`)\\.",
+      "UI SDK, nicht Radix oder Base UI: mit `render` zusammensetzen, niemals `asChild` oder `nativeButton`, z. B. $1."
     ],
     ["Import: (.*)", "Import: $1"],
     ["Type import: (.*)", "Typ-Import: $1"],
@@ -835,6 +827,15 @@
     "`@/modules/Returns/messages`: demo copy dictionary; replace with plain strings in a single-language panel": "`@/modules/Returns/messages`: Demo-Textwörterbuch; in einem einsprachigen Panel durch einfache Strings ersetzen",
     "`@/modules/Returns/types`: the types of a return request; write your own record's": "`@/modules/Returns/types`: die Typen einer Retourenanfrage; schreibe die deines eigenen Datensatzes",
     "`@/modules/Returns/utils/waitTime`: how long a request has waited, as text": "`@/modules/Returns/utils/waitTime`: wie lange eine Anfrage schon wartet, als Text",
-    "`@/modules/Reports/schemas`: the report page's own search schema (its date range)": "`@/modules/Reports/schemas`: das eigene Such-Schema der Berichtsseite (ihr Zeitraum)"
+    "`@/modules/Reports/schemas`: the report page's own search schema (its date range)": "`@/modules/Reports/schemas`: das eigene Such-Schema der Berichtsseite (ihr Zeitraum)",
+    "Mounts what every Ravand panel needs once: the language (`locale`: texts, digits, calendar), the reading direction (`dir`, by default the one the language is written in), light / dark mode (`next-themes`), the modal provider (`showModal`), sonner's `Toaster`, the errors adapter, and keyboard shortcuts: TanStack Hotkeys' `HotkeysProvider` (use `useHotkey` anywhere) and the shortcuts dialog, which `?` opens.": "Bindet einmalig ein, was jedes Ravand-Panel braucht: Sprache (`locale`: Texte, Ziffern, Kalender), Schreibrichtung (`dir`, standardmäßig die der Sprache), Hell-/Dunkelmodus (`next-themes`), Modal-Provider (`showModal`), Sonners `Toaster`, Fehler-Adapter sowie Tastenkürzel: TanStack Hotkeys' `HotkeysProvider` (`useHotkey` überall nutzbar) und den Kürzel-Dialog über `?`.",
+    "Sidebar items: routes with `staticData.menu`, filtered by `auth.can` across the whole route branch (matching `guard()`), sorted by `menu.order`. Routes with path params never appear.": "Sidebar-Einträge: Routen mit `staticData.menu`, über den gesamten Routenzweig mit `auth.can` gefiltert (analog zu `guard()`) und nach `menu.order` sortiert. Routen mit Pfadparametern erscheinen nie.",
+    "An icon-only row action button (`variant=\"ghost\"`, `size=\"icon-sm\"`) with a `Tooltip` and `aria-label` driven by one `label` prop. Supports `render={<Link … />}` and `color=\"destructive\"` for dangerous actions.": "Ein reiner Icon-Aktionsbutton für Tabellenzeilen (`variant=\"ghost\"`, `size=\"icon-sm\"`), bei dem eine `label`-Prop sowohl `Tooltip` als auch `aria-label` speist. Unterstützt `render={<Link … />}` und `color=\"destructive\"` für destruktive Aktionen.",
+    "One interactive destination (or center primary `action`) inside `BottomNavigationList`. Renders a `<button>` by default; the `render` prop composes it with router links (`render={<Link to=\"/orders\" />}`).": "Ein interaktives Ziel (oder eine zentrale primäre `action`) in `BottomNavigationList`. Rendert standardmäßig ein `<button>`; die `render`-Prop kombiniert es mit Router-Links (`render={<Link to=\"/orders\" />}`).",
+    "Pass the options as `items` on the root (`<Combobox items={frameworks}>`): it filters them and renders each through `ComboboxList`'s child function.": "Übergib die Optionen als `items` am Root (`<Combobox items={frameworks}>`): es filtert sie und rendert jeden Eintrag über die Child-Funktion von `ComboboxList`.",
+    "Tells components the reading direction, `rtl` or `ltr`. Wrap the app in it once, and write the same value on `<html dir>`: menus, tabs, sliders and popups read it from the page.": "Teilt Komponenten die Schreibrichtung (`rtl` oder `ltr`) mit. Umschließe die App einmal damit und setze denselben Wert auf `<html dir>`: Menüs, Tabs, Slider und Popups lesen ihn aus der Seite.",
+    "It does not change texts, digits, calendar or currency: those belong to `LocaleProvider` (`@bonyad/ui/locale`). When switching languages, `localeDirection(locale)` from `@bonyad/ui/lib/locale` gives the direction of a language.": "Ändert weder Texte, Ziffern, Kalender noch Währung: dafür ist `LocaleProvider` (`@bonyad/ui/locale`) zuständig. Beim Sprachwechsel liefert `localeDirection(locale)` aus `@bonyad/ui/lib/locale` die Richtung einer Sprache.",
+    "Pass `items` (`{ label, value }[]`, or a list of strings) on the root (`<Select items={items}>`) so `SelectValue` shows the selected item's label instead of its raw value.": "Übergib `items` (`{ label, value }[]` oder eine String-Liste) am Root (`<Select items={items}>`), damit `SelectValue` das Label statt des Rohwerts anzeigt.",
+    "The reading direction of the nearest `DirectionProvider`, `'ltr'` without one.": "Die Schreibrichtung des nächsten `DirectionProvider`, ohne ihn `'ltr'`."
   }
 }
