@@ -17,6 +17,10 @@ export {
   type AsyncComboboxProps,
 } from './fields/AsyncCombobox/AsyncCombobox'
 export {
+  Autocomplete as AutocompleteField,
+  type AutocompleteProps,
+} from './fields/Autocomplete/Autocomplete'
+export {
   Checkbox as CheckboxField,
   type CheckboxProps,
 } from './fields/Checkbox/Checkbox'
@@ -83,6 +87,10 @@ export {
   Textarea as TextareaField,
   type TextareaProps,
 } from './fields/Textarea/Textarea'
+export {
+  TokenInput as TokenInputField,
+  type TokenInputProps,
+} from './fields/TokenInput/TokenInput'
 export {
   fieldContext,
   formContext,

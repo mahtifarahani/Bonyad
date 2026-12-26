@@ -46,6 +46,14 @@ const deUiStrings: UiStrings = {
     'Beginnt bei {start}, dauert {duration}',
   Today: 'Heute',
   '{value} of {max} stars': '{value} von {max} Sternen',
+  'Already in the list': 'Bereits in der Liste',
+  Invalid: 'Ungültig',
+  'No results': 'Keine Ergebnisse',
+  'No room for more': 'Kein Platz für weitere',
+  of: 'von',
+  'Press Enter to add it': 'Zum Hinzufügen Enter drücken',
+  Removed: 'Entfernt',
+  Results: 'Ergebnisse',
 }
 
 const de: LandingCopy = {

@@ -44,6 +44,14 @@ const arUiStrings: UiStrings = {
   'Starts at {start}, lasts {duration}': 'يبدأ عند {start}، ويستمر {duration}',
   Today: 'اليوم',
   '{value} of {max} stars': '{value} من {max} نجوم',
+  'Already in the list': 'موجود في القائمة',
+  Invalid: 'غير صالح',
+  'No results': 'لا توجد نتائج',
+  'No room for more': 'لا يوجد متسع للمزيد',
+  of: 'من',
+  'Press Enter to add it': 'اضغط Enter للإضافة',
+  Removed: 'تمت الإزالة',
+  Results: 'النتائج',
 }
 
 const ar: LandingCopy = {

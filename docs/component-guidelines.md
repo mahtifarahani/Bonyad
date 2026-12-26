@@ -40,7 +40,7 @@ fails otherwise).
 
 Below 768px (the line of `useIsMobile`) everything that opens over the page is a drawer at the bottom
 of the screen, full width, near the thumb: `DropdownMenu` and its submenus, `ContextMenu`, `Menubar`,
-`NavigationMenu`, `Select`, `Combobox`, `Popover`, `DatePicker`, `DateRangePicker`, `Dialog`,
+`NavigationMenu`, `Select`, `Combobox`, `Autocomplete`, `Popover`, `DatePicker`, `DateRangePicker`, `Dialog`,
 `AlertDialog`, `CommandDialog`, `Sheet` and the `Sidebar`. The visitor closes it by pulling it down,
 tapping outside, or Escape.
 
@@ -59,6 +59,10 @@ phone, with the same markup, roles, keyboard and focus. So never swap a componen
 - Pulling a drawer down or pressing beside it closes it, a confirm too (as Cancel).
 - `Combobox` shows its value in a button on a phone, and its search field is inside the drawer: the
   keyboard would cover a list that opens below the input.
+- `TriggerMenu` (`@` and `/` in a text) is exempt: its list stays at the caret. Focus stays in the
+  text and the keyboard is open, so a drawer would cover the sentence it belongs to and take the
+  focus from it; UI SDK has no sheet for it either. The list opens above or under the line, in the
+  part of the page the keyboard leaves free, with rows a thumb can hit.
 - Tooltips, hover cards and toasts stay as they are. A phone has no hover, so what a hover card says
   must also be reachable another way.
 

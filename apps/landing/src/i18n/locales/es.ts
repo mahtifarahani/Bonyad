@@ -44,6 +44,14 @@ const esUiStrings: UiStrings = {
   'Starts at {start}, lasts {duration}': 'Empieza en {start}, dura {duration}',
   Today: 'Hoy',
   '{value} of {max} stars': '{value} de {max} estrellas',
+  'Already in the list': 'Ya está en la lista',
+  Invalid: 'No válido',
+  'No results': 'Sin resultados',
+  'No room for more': 'No caben más',
+  of: 'de',
+  'Press Enter to add it': 'Pulsa Intro para añadirlo',
+  Removed: 'Eliminado',
+  Results: 'Resultados',
 }
 
 const es: LandingCopy = {

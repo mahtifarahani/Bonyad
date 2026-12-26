@@ -80,6 +80,9 @@ In a Ravand form, use `field.Input` etc. from `@bonyad/ravand/form` instead (the
 | a quantity (`-` / value / `+`) | `NumberStepper` from `@bonyad/ui/number-stepper`                              | `number` or `null`           |
 | an amount of money             | `MoneyInput` from `@bonyad/ui/money-input` (currency symbol, «تومان» in `fa`) | `number` or `null`           |
 | a password                     | `PasswordInput` from `@bonyad/ui/password-input`                              | `string`                     |
+| any text, with suggestions     | `Autocomplete` from `@bonyad/ui/autocomplete` (one of a list: `Combobox`)     | `string`                     |
+| tags, emails, codes as chips   | `TokenInput` from `@bonyad/ui/token-input`                                    | `string[]`                   |
+| `@` mentions, `/` commands     | `TriggerMenu` + `TriggerMenuInput` from `@bonyad/ui/trigger-menu`             | the textarea's `string`      |
 | files                          | `FileDropzone` from `@bonyad/ui/file-dropzone`                                | `File[]`                     |
 | mobile bottom bar              | `BottomNavigation` from `@bonyad/ui/bottom-navigation`                        | Composable (`render` prop)   |
 | nested items, permissions      | `Tree` from `@bonyad/ui/tree`                                                 | `string`, or `string[]`      |

@@ -44,6 +44,14 @@ const hiUiStrings: UiStrings = {
   'Starts at {start}, lasts {duration}': '{start} पर शुरू, अवधि {duration}',
   Today: 'आज',
   '{value} of {max} stars': '{max} में से {value} स्टार',
+  'Already in the list': 'सूची में पहले से है',
+  Invalid: 'अमान्य',
+  'No results': 'कोई परिणाम नहीं',
+  'No room for more': 'और जगह नहीं है',
+  of: '/',
+  'Press Enter to add it': 'जोड़ने के लिए Enter दबाएँ',
+  Removed: 'हटाया गया',
+  Results: 'परिणाम',
 }
 
 const hi: LandingCopy = {

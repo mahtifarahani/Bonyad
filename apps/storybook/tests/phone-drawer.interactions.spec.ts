@@ -18,6 +18,12 @@ const OVERLAYS = [
   ['Select', 'ui-select--all-states', '[data-slot="select-trigger"]'],
   ['Sidebar', 'ui-sidebar--all-states', '[data-sidebar="trigger"]'],
   ['Combobox', 'bonyad-combobox--in-a-form', 'input[role="combobox"]'],
+  [
+    'Autocomplete',
+    'bonyad-autocomplete--all-states',
+    '[aria-label="نمایش گزینه‌ها"]',
+  ],
+  ['TokenInput', 'bonyad-token-input--all-states', 'input[role="combobox"]'],
   ['DatePicker', 'bonyad-date-picker--with-value', '[aria-haspopup="dialog"]'],
   ['DateRangePicker', 'bonyad-date-picker--range', '[aria-haspopup="dialog"]'],
 ] as const

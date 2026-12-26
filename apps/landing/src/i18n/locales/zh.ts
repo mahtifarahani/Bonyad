@@ -44,6 +44,14 @@ const zhUiStrings: UiStrings = {
   'Starts at {start}, lasts {duration}': '开始于 {start}，持续 {duration}',
   Today: '今天',
   '{value} of {max} stars': '{value} / {max} 星',
+  'Already in the list': '已在列表中',
+  Invalid: '无效',
+  'No results': '没有结果',
+  'No room for more': '已达上限',
+  of: '/',
+  'Press Enter to add it': '按 Enter 键添加',
+  Removed: '已移除',
+  Results: '结果',
 }
 
 const zh: LandingCopy = {
