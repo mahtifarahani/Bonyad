@@ -295,9 +295,9 @@ text on dark cards reaches 4.5:1. The two contrast fixes sit under `:root:not(.d
    The codemod fails loudly on any shape it doesn't know.
 
 3. **Patches.** `patches/*.patch` are applied with `git apply`. Each patch starts with its reason.
-   Today there are two (`button`, `toggle`). tailwind-variants types `className` as a string, while
-   UI SDK also allows `(state) => string`, so the patches resolve the function first. A
-   state-based `className` now works; cva used to drop it silently. The goal is zero patches.
+   Usually there is one for each component, with the theme's shapes, the phone drawer and what
+   Bonyad needs that shadcn doesn't have. The goal is as few as possible: when shadcn or UI SDK
+   covers one, it goes.
 4. **Files.** The results are written to `components/ui/`, `hooks/` and `styles/globals.css`, and
    the examples and one story per component to `apps/storybook`.
 
