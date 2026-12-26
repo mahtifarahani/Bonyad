@@ -4,7 +4,10 @@ import { useCan } from '@bonyad/ravand/router'
 import { Button } from '@bonyad/ui/button'
 import { Card, CardContent, CardHeader } from '@bonyad/ui/card'
 import { Skeleton } from '@bonyad/ui/skeleton'
-import { ToggleGroup, ToggleGroupItem } from '@bonyad/ui/toggle-group'
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@bonyad/ui/segmented-control'
 import { IconPlus } from '@tabler/icons-react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
@@ -104,25 +107,17 @@ export function DashboardPage() {
       description={copy.description}
       actions={
         <>
-          <ToggleGroup
-            value={[range]}
-            variant="outline"
-            spacing={0}
-            deselectable={false}
+          <SegmentedControl
             aria-label={copy.rangeLabel}
-            onValueChange={(values) => {
-              const next = values[0]
-              if (next === '30d' || next === '6m' || next === '12m') {
-                setRange(next)
-              }
-            }}
+            value={range}
+            onValueChange={(next) => next && setRange(next)}
           >
             {DASHBOARD_RANGES.map((value) => (
-              <ToggleGroupItem key={value} value={value}>
+              <SegmentedControlItem key={value} value={value}>
                 {copy.ranges[value]}
-              </ToggleGroupItem>
+              </SegmentedControlItem>
             ))}
-          </ToggleGroup>
+          </SegmentedControl>
           {can('orders.write') && (
             <Button onClick={() => void showModal(CreateOrderDialog)}>
               <IconPlus data-icon="inline-start" aria-hidden="true" />

@@ -64,6 +64,31 @@ test('returns work queue: three panes, hotkeys, approve and reject flow', async 
   await expectNoAxeViolations(page)
 })
 
+test('the internal note suggests teammates after @, and Escape closes only the list', async ({
+  page,
+}) => {
+  await page.goto('/returns?id=ret-1')
+  await page.getByRole('button', { name: /^تأیید و بازگشت وجه/ }).click()
+  const dialog = page.getByRole('dialog')
+  const note = dialog.getByRole('textbox', { name: /یادداشت داخلی/ })
+  const people = page.getByRole('option')
+
+  await note.pressSequentially('لطفاً @')
+  await expect(people.first()).toBeVisible()
+  await expectNoAxeViolations(page)
+  await page.keyboard.press('Escape')
+  await expect(people).toHaveCount(0)
+  await expect(dialog).toBeVisible()
+
+  await note.fill('')
+  await note.pressSequentially('لطفاً @نیما')
+  await expect(people).toHaveText(['نیما کاظمی'])
+  await page.keyboard.press('Enter')
+  await expect(note).toHaveValue('لطفاً @نیما کاظمی ')
+  await dialog.getByRole('button', { name: /تأیید و ثبت بازگشت وجه/ }).click()
+  await expect(dialog).toBeHidden()
+})
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 

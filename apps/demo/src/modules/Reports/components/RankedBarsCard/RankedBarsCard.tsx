@@ -7,7 +7,10 @@ import {
   CardHeader,
   CardTitle,
 } from '@bonyad/ui/card'
-import { ToggleGroup, ToggleGroupItem } from '@bonyad/ui/toggle-group'
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@bonyad/ui/segmented-control'
 import { Link } from '@tanstack/react-router'
 
 import { useDemoLocale } from '@/modules/Panel/i18n'
@@ -61,26 +64,18 @@ export function RankedBarsCard({
         <CardTitle>{copy.ranking.title}</CardTitle>
         <CardDescription>{copy.ranking.description}</CardDescription>
         <CardAction>
-          <ToggleGroup
-            value={[rankBy]}
-            variant="outline"
-            size="sm"
-            spacing={0}
-            deselectable={false}
+          <SegmentedControl
             aria-label={copy.ranking.modeLabel}
-            onValueChange={(values) => {
-              const next = values[0]
-              if (next === 'products' || next === 'cities') {
-                onRankByChange(next)
-              }
-            }}
+            size="sm"
+            value={rankBy}
+            onValueChange={(next) => next && onRankByChange(next)}
           >
             {REPORT_RANK_BY.map((mode) => (
-              <ToggleGroupItem key={mode} value={mode}>
+              <SegmentedControlItem key={mode} value={mode}>
                 {copy.ranking.modes[mode]}
-              </ToggleGroupItem>
+              </SegmentedControlItem>
             ))}
-          </ToggleGroup>
+          </SegmentedControl>
         </CardAction>
       </CardHeader>
       <CardContent>

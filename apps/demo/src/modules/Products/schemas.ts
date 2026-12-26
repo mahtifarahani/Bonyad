@@ -10,6 +10,7 @@ import {
   PRODUCT_STATUS_LABELS,
 } from './constants'
 import { productMessages } from './messages'
+import type { ProductTag } from './types'
 
 export const PRODUCT_VIEWS = ['table', 'grid'] as const
 export type ProductView = (typeof PRODUCT_VIEWS)[number]
@@ -48,6 +49,21 @@ export const productsSearchByLocale = {
 }
 export type ProductsSearch = z.infer<typeof productsSearch>
 
+export const MAX_PRODUCT_TAGS = 5
+
+/** Typed tags → stored ones: a tag in use brings its translation, a new one is the same in both. */
+export const toProductTags = (
+  texts: string[],
+  known: ProductTag[],
+): ProductTag[] =>
+  texts.map(
+    (text) =>
+      known.find((tag) => tag.fa === text || tag.en === text) ?? {
+        fa: text,
+        en: text,
+      },
+  )
+
 export function createProductFormSchema(locale: Locale) {
   const t = productMessages[locale]
   return z.object({
@@ -62,6 +78,8 @@ export function createProductFormSchema(locale: Locale) {
     rating: z.number().min(1).max(5),
     description: z.string().trim(),
     descriptionEn: z.string().trim(),
+    /** In the panel's language; `toProductTags` finds the other one. */
+    tags: z.array(z.string()).max(MAX_PRODUCT_TAGS),
     files: z
       .array(
         z.file().refine((file) => file.type.startsWith('image/'), t.imageOnly),

@@ -12,6 +12,7 @@ export function createGeneralSettingsSchema(locale: Locale) {
     supportEmail: z.string().trim().pipe(z.email(t.invalidEmail)),
     currency: z.enum(['toman', 'rial', 'usd']),
     taxRate: z.number().min(0).max(25),
+    brandColor: z.string().regex(/^#[\da-f]{6}$/i, t.brandColorInvalid),
     files: z
       .array(
         z.file().refine((file) => file.type.startsWith('image/'), t.imageOnly),
@@ -20,13 +21,29 @@ export function createGeneralSettingsSchema(locale: Locale) {
   })
 }
 
-export const notificationSettingsSchema = z.object({
-  newOrder: z.boolean(),
-  lowStock: z.boolean(),
-  dailyDigest: z.boolean(),
-  errorWebhook: z.boolean(),
-  digestFrequency: z.enum(['realtime', 'daily', 'weekly']),
-})
+export function createNotificationSettingsSchema(locale: Locale) {
+  const t = settingsMessages[locale]
+  return z
+    .object({
+      newOrder: z.boolean(),
+      lowStock: z.boolean(),
+      dailyDigest: z.boolean(),
+      errorWebhook: z.boolean(),
+      digestFrequency: z.enum(['realtime', 'daily', 'weekly']),
+      quietHours: z.boolean(),
+      quietFrom: z.string(),
+      quietTo: z.string(),
+    })
+    .superRefine(({ quietHours, quietFrom, quietTo }, ctx) => {
+      if (!quietHours) return
+      const issue = (path: string, message: string) =>
+        ctx.addIssue({ code: 'custom', path: [path], message })
+      if (!quietFrom) issue('quietFrom', t.timeRequired)
+      if (!quietTo) issue('quietTo', t.timeRequired)
+      // The end can be before the start: that is the next morning.
+      else if (quietTo === quietFrom) issue('quietTo', t.quietSame)
+    })
+}
 
 export const sessionTimeouts = ['15', '30', '60', '120'] as const
 

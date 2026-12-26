@@ -7,7 +7,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@bonyad/ui/card'
-import { Progress } from '@bonyad/ui/progress'
 
 import { useDemoLocale } from '@/modules/Panel/i18n'
 
@@ -19,6 +18,7 @@ import {
 import { productMessages } from '../../messages'
 import type { Product } from '../../types'
 import { ProductRowActions } from '../ProductRowActions/ProductRowActions'
+import { StockMeter } from '../StockMeter'
 
 export function ProductGrid({
   products,
@@ -79,11 +79,7 @@ export function ProductGrid({
                   {formatNumber(product.stock)}
                 </span>
               </div>
-              <Progress
-                value={product.stock}
-                max={Math.max(50, product.stock)}
-                aria-label={t.stock}
-              />
+              <StockMeter product={product} />
             </CardContent>
             <CardFooter className="justify-between gap-2">
               <span className="font-medium tabular-nums">

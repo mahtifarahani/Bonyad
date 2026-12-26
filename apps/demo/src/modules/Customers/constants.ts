@@ -31,10 +31,6 @@ export const CUSTOMER_CITIES = [
   { fa: 'کرج', en: 'Karaj' },
 ] as const
 
-/** Stored city (Persian) → label, for a `Combobox`. */
-export const customerCityOptions = (locale: Locale): Record<string, string> =>
-  Object.fromEntries(CUSTOMER_CITIES.map((city) => [city.fa, city[locale]]))
-
 /** Order status labels for the customer's orders tab (the Orders module owns the rest). */
 export const CUSTOMER_ORDER_STATUS_LABELS: Record<
   Locale,

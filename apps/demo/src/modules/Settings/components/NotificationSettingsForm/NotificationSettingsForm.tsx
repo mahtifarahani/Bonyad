@@ -6,7 +6,7 @@ import { useDemoLocale } from '@/modules/Panel/i18n'
 
 import { updateSettings } from '../../api'
 import { settingsMessages } from '../../messages'
-import { notificationSettingsSchema } from '../../schemas'
+import { createNotificationSettingsSchema } from '../../schemas'
 import type { StoreSettings } from '../../types'
 
 const switches = [
@@ -25,14 +25,15 @@ export function NotificationSettingsForm({
 }) {
   const { locale } = useDemoLocale()
   const t = settingsMessages[locale]
+  const schema = createNotificationSettingsSchema(locale)
   const save = useMutation(updateSettings())
   const form = useAppForm({
     defaultValues: settings.notifications,
-    validators: { onChange: notificationSettingsSchema },
+    validators: { onChange: schema },
     onSubmit: async ({ value, formApi }) => {
       if (readOnly) return
       const saved = await save.mutateAsync({
-        notifications: notificationSettingsSchema.parse(value),
+        notifications: schema.parse(value),
       })
       formApi.reset(saved.notifications)
     },
@@ -63,6 +64,43 @@ export function NotificationSettingsForm({
           />
         )}
       </form.AppField>
+      <FieldGroup>
+        <form.AppField name="quietHours">
+          {(field) => (
+            <field.Switch
+              label={t.quietHours}
+              description={t.quietHoursHelp}
+              disabled={readOnly}
+            />
+          )}
+        </form.AppField>
+        <form.Subscribe selector={(state) => state.values.quietHours}>
+          {(quietHours) =>
+            quietHours && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <form.AppField name="quietFrom">
+                  {(field) => (
+                    <field.TimeInput
+                      label={t.quietFrom}
+                      disabled={readOnly}
+                      required
+                    />
+                  )}
+                </form.AppField>
+                <form.AppField name="quietTo">
+                  {(field) => (
+                    <field.TimeInput
+                      label={t.quietTo}
+                      disabled={readOnly}
+                      required
+                    />
+                  )}
+                </form.AppField>
+              </div>
+            )
+          }
+        </form.Subscribe>
+      </FieldGroup>
       {!readOnly && (
         <FormActions>
           <form.SubmitButton />

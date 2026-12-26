@@ -4,6 +4,8 @@
     "modules/Panel/i18n.ts": "demo locale store; drop for a single-language panel (pass locale directly to RavandProvider, dir defaults to its direction, and use plain strings in titles)",
     "modules/Panel/components/PanelBrand/PanelBrand.tsx": "your own sidebar brand element (optional `brand` prop on MainLayout)",
     "modules/Panel/components/MocksUnavailable/index.ts": "the demo's message for a browser without service workers; a panel with a real API doesn't need it",
+    "mocks/orderHistory.ts": "when each demo order reached its statuses; a real API sends the history",
+    "mocks/traces.ts": "made-up steps of the request behind each demo log entry",
     "mocks/seeds.ts": "the demo shop's names, products and log texts; write your own seed data",
     "modules/Panel/components/PanelToolbar/PanelToolbar.tsx": "your own header toolbar (optional `toolbar` prop on MainLayout, e.g. ThemeToggle or CommandPalette)",
     "modules/Orders/messages.ts": "demo copy dictionary; replace with plain strings in a single-language panel",
@@ -21,6 +23,7 @@
     "modules/Returns/components/ReturnQueuePane/index.ts": "barrel export of ReturnQueuePane.tsx",
     "modules/Returns/components/ApproveReturnDialog/index.ts": "barrel export of ApproveReturnDialog.tsx",
     "modules/Returns/components/RejectReturnDialog/index.ts": "the same kind of FormDialog as ApproveReturnDialog, asking for a reason",
+    "modules/Returns/components/NoteField/index.ts": "a note whose `@` suggests teammates (`@bonyad/ui/trigger-menu`); `field.Textarea` if you don't need it",
     "modules/Returns/components/ReturnContextPane/index.ts": "your own pane with what helps to decide (the customer, the order)",
     "modules/Returns/components/ReturnDetailPane/index.ts": "your own pane with the open request and its Approve and Reject buttons",
     "modules/Reports/schemas.ts": "the report page's own search schema (its date range)"

@@ -1,6 +1,5 @@
 import { actionsColumn, createAppColumnHelper } from '@bonyad/ravand/table'
 import { Badge } from '@bonyad/ui/badge'
-import { Progress } from '@bonyad/ui/progress'
 
 import type { Locale } from '@/modules/Panel/i18n'
 
@@ -12,6 +11,7 @@ import {
 import { productMessages } from '../../messages'
 import type { Product } from '../../types'
 import { ProductRowActions } from '../ProductRowActions/ProductRowActions'
+import { StockMeter } from '../StockMeter'
 
 const col = createAppColumnHelper<Product>()
 
@@ -61,12 +61,7 @@ export function getProductColumns(
       cell: ({ row, cell }) => (
         <div className="flex min-w-20 items-center gap-2">
           <cell.NumberCell />
-          <Progress
-            className="flex-1"
-            value={row.original.stock}
-            max={Math.max(50, row.original.stock)}
-            aria-label={t.stock}
-          />
+          <StockMeter className="flex-1" product={row.original} />
         </div>
       ),
     }),

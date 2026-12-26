@@ -6,7 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@bonyad/ui/card'
-import { Progress } from '@bonyad/ui/progress'
+import { Meter } from '@bonyad/ui/meter'
 import {
   Table,
   TableBody,
@@ -104,7 +104,7 @@ export function CategoryBreakdownTable({
                       </TableCell>
                       <TableCell className="text-end">
                         <div className="flex items-center justify-end gap-2">
-                          <Progress
+                          <Meter
                             value={row.sharePct}
                             aria-label={`${categoryLabel} ${copy.breakdown.share}`}
                             className="w-16"

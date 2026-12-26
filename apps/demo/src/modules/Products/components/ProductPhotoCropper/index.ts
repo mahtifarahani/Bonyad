@@ -1,0 +1,1 @@
+export { ProductPhotoCropper } from './ProductPhotoCropper'

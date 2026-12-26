@@ -1,6 +1,13 @@
 import { delay, HttpResponse, http } from 'msw'
 
-import { isEnglishRequest, logs as allLogs, type LogEntry, orders } from '../db'
+import {
+  isEnglishRequest,
+  logs as allLogs,
+  type LogEntry,
+  orders,
+  type TraceSpan,
+} from '../db'
+import { traceOf } from '../traces'
 
 export interface LogRecord extends LogEntry {
   requestId: string
@@ -8,6 +15,7 @@ export interface LogRecord extends LogEntry {
   orderId?: string
   orderCode?: string
   payload: Record<string, unknown>
+  trace: TraceSpan[]
 }
 
 const ORDER_CODE_RE = /ORD-\d{4}/
@@ -23,7 +31,8 @@ function enrichLog(entry: LogEntry): LogRecord {
     entry.level === 'error'
       ? 1240 + (entry.id % 9) * 310
       : entry.level === 'warn'
-        ? 480 + (entry.id % 7) * 140
+        ? // The one warning of `system` is the courier's answer after more than five seconds.
+          (entry.source === 'system' ? 5000 : 0) + 480 + (entry.id % 7) * 140
         : 38 + (entry.id % 13) * 19
 
   const payload: Record<string, unknown> = {
@@ -56,6 +65,7 @@ function enrichLog(entry: LogEntry): LogRecord {
     orderId: order?.id,
     orderCode,
     payload,
+    trace: traceOf(entry, durationMs),
   }
 }
 

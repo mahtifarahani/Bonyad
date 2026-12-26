@@ -13,6 +13,15 @@ import { ScrollArea } from '@bonyad/ui/scroll-area'
 import { Separator } from '@bonyad/ui/separator'
 import { Skeleton } from '@bonyad/ui/skeleton'
 import {
+  Timeline,
+  TimelineConnector,
+  TimelineDescription,
+  TimelineItem,
+  TimelineMarker,
+  TimelineTime,
+  TimelineTitle,
+} from '@bonyad/ui/timeline'
+import {
   IconArrowLeft,
   IconArrowRight,
   IconBox,
@@ -26,7 +35,6 @@ import {
   IconUser,
   IconX,
 } from '@tabler/icons-react'
-import { cn } from 'tailwind-variants'
 
 import { useDemoLocale } from '@/modules/Panel/i18n'
 
@@ -272,42 +280,27 @@ export function ReturnDetailPane({
           {/* History timeline */}
           <section className="flex flex-col gap-3">
             <h3 className="text-sm font-semibold">{t.detail.historyTitle}</h3>
-            <ol className="flex flex-col gap-3">
-              {request.history.map((entry) => (
-                <li key={entry.id} className="flex items-start gap-3 text-sm">
-                  <span
-                    aria-hidden
-                    className={cn(
-                      'mt-1.5 size-2 shrink-0 rounded-full',
-                      entry.tone === 'success'
-                        ? 'bg-success'
-                        : entry.tone === 'destructive'
-                          ? 'bg-destructive'
-                          : entry.tone === 'warning'
-                            ? 'bg-warning'
-                            : 'bg-primary',
-                    )}
+            <Timeline aria-label={t.detail.historyTitle}>
+              {request.history.map((entry, index, { length }) => (
+                <TimelineItem
+                  key={entry.id}
+                  status={index === length - 1 ? 'current' : 'complete'}
+                >
+                  <TimelineMarker color={entry.tone} />
+                  <TimelineConnector />
+                  <TimelineTitle>
+                    {locale === 'en' ? entry.actionEn : entry.actionFa}
+                  </TimelineTitle>
+                  <TimelineTime
+                    dateTime={entry.at}
+                    formatOptions={{ dateStyle: 'medium', timeStyle: 'short' }}
                   />
-                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <p className="text-foreground">
-                      {locale === 'en' ? entry.actionEn : entry.actionFa}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      <span>
-                        {locale === 'en' ? entry.actorEn : entry.actorFa}
-                      </span>
-                      {' · '}
-                      <span className="tabular-nums">
-                        {strings.formatDate(entry.at, {
-                          dateStyle: 'medium',
-                          timeStyle: 'short',
-                        })}
-                      </span>
-                    </p>
-                  </div>
-                </li>
+                  <TimelineDescription>
+                    {locale === 'en' ? entry.actorEn : entry.actorFa}
+                  </TimelineDescription>
+                </TimelineItem>
               ))}
-            </ol>
+            </Timeline>
           </section>
         </div>
       </ScrollArea>
