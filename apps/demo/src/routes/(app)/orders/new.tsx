@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { OrderCreatePage } from '@/modules/Orders/CreatePage'
+import { nextOrderCodeQuery } from '@/modules/Orders/api'
+import { OrderCreatePage } from '@/modules/Orders/modules/Create/Page'
 import { routeTitle } from '@/modules/Panel/i18n'
 
 export const Route = createFileRoute('/(app)/orders/new')({
@@ -10,5 +11,7 @@ export const Route = createFileRoute('/(app)/orders/new')({
     },
     permission: 'orders.write',
   },
+  loader: ({ context }) =>
+    context.queryClient.ensureQueryData(nextOrderCodeQuery()),
   component: OrderCreatePage,
 })

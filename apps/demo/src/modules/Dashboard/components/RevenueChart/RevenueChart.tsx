@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 
 import { useRavandStrings } from '@bonyad/ravand/app'
+import { Badge } from '@bonyad/ui/badge'
 import {
   Card,
   CardContent,
@@ -15,6 +16,11 @@ import {
   ChartLegend,
   ChartTooltipContent,
 } from '@bonyad/ui/chart'
+import {
+  IconArrowDownRight,
+  IconArrowUpRight,
+  IconMinus,
+} from '@tabler/icons-react'
 import { areaY, defineChart, lineY } from '@tanstack/charts'
 import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { scalePoint } from '@tanstack/charts/scales/point'
@@ -23,14 +29,15 @@ import { tooltip } from '@tanstack/charts/tooltip'
 import { useDemoLocale } from '@/modules/Panel/i18n'
 
 import { useDashboardCopy } from '../../messages'
-import type { RevenuePoint } from '../../types'
+import type { DashboardKpis, RevenuePoint } from '../../types'
 
 interface RevenueChartProps {
   data: RevenuePoint[]
+  kpis: Pick<DashboardKpis, 'totalRevenue' | 'revenueChangePct'>
   className?: string
 }
 
-export function RevenueChart({ data, className }: RevenueChartProps) {
+export function RevenueChart({ data, kpis, className }: RevenueChartProps) {
   const { locale, dir } = useDemoLocale()
   const t = useRavandStrings()
   const copy = useDashboardCopy(locale)
@@ -48,11 +55,13 @@ export function RevenueChart({ data, className }: RevenueChartProps) {
   const rows = useMemo(
     () =>
       data.map((point) => ({
-        label: locale === 'en' ? point.labelEn : point.labelFa,
+        key: point.key,
+        label: point.label,
         revenue: point.revenue,
         orders: point.orders,
+        partial: point.partial,
       })),
-    [data, locale],
+    [data],
   )
 
   const definition = useMemo(
@@ -60,13 +69,13 @@ export function RevenueChart({ data, className }: RevenueChartProps) {
       defineChart({
         marks: [
           areaY(rows, {
-            x: 'label',
+            x: 'key',
             y: 'revenue',
             fill: 'var(--color-revenue)',
-            fillOpacity: 0.2,
+            fillOpacity: 0.18,
           }),
           lineY(rows, {
-            x: 'label',
+            x: 'key',
             y: 'revenue',
             stroke: 'var(--color-revenue)',
             strokeWidth: 2,
@@ -76,7 +85,14 @@ export function RevenueChart({ data, className }: RevenueChartProps) {
         scales: {
           x: {
             scale: () => scalePoint<string>().padding(0.2),
-            axis: { line: false, ticks: { size: 0 } },
+            axis: {
+              line: false,
+              ticks: {
+                size: 0,
+                format: (value) =>
+                  rows.find((row) => row.key === value)?.label ?? String(value),
+              },
+            },
           },
           y: {
             scale: scaleLinear,
@@ -100,44 +116,101 @@ export function RevenueChart({ data, className }: RevenueChartProps) {
     [rows, t, copy.revenueChart.millionSuffix],
   )
 
+  const change = kpis.revenueChangePct
+  const changeColor =
+    change === null
+      ? 'secondary'
+      : change > 0
+        ? 'success'
+        : change < 0
+          ? 'destructive'
+          : 'secondary'
+  const ChangeIcon =
+    change === null || change === 0
+      ? IconMinus
+      : change > 0
+        ? IconArrowUpRight
+        : IconArrowDownRight
+
   return (
     <Card className={className}>
-      <CardHeader>
-        <CardTitle>{copy.revenueChart.title}</CardTitle>
-        <CardDescription>{copy.revenueChart.description}</CardDescription>
+      <CardHeader className="gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex flex-col gap-1">
+            <CardTitle>{copy.revenueChart.title}</CardTitle>
+            <CardDescription>{copy.revenueChart.description}</CardDescription>
+          </div>
+          <div className="flex flex-col items-start gap-1.5 sm:items-end">
+            <span className="text-2xl font-bold tracking-tight tabular-nums sm:text-3xl">
+              {t.formatMoney(kpis.totalRevenue)}
+            </span>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              {change !== null ? (
+                <>
+                  <Badge
+                    variant="secondary"
+                    color={changeColor}
+                    className="gap-1"
+                  >
+                    <ChangeIcon className="size-3" aria-hidden="true" />
+                    <span dir="ltr">
+                      {t.formatNumber(change / 100, {
+                        style: 'percent',
+                        maximumFractionDigits: 1,
+                        signDisplay: 'exceptZero',
+                      })}
+                    </span>
+                  </Badge>
+                  <span>{copy.kpis.vsPrevious}</span>
+                </>
+              ) : (
+                <span>{copy.kpis.noComparison}</span>
+              )}
+            </div>
+          </div>
+        </div>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={chartConfig}>
-          <Chart
-            definition={definition}
-            ariaLabel={copy.revenueChart.ariaLabel}
-            height={260}
-            renderTooltipBody={({ points }) => {
-              const point = points[0]
-              if (!point) return null
-              return (
-                <ChartTooltipContent
-                  dir={dir}
-                  title={point.datum.label}
-                  indicator="line"
-                  rows={[
-                    {
-                      label: copy.revenueChart.seriesRevenue,
-                      value: t.formatMoney(point.datum.revenue),
-                      color: 'var(--color-revenue)',
-                    },
-                    {
-                      label: copy.revenueChart.seriesOrders,
-                      value: t.formatNumber(point.datum.orders),
-                      color: 'var(--chart-2)',
-                    },
-                  ]}
-                />
-              )
-            }}
-          />
-          <ChartLegend />
-        </ChartContainer>
+        {rows.length === 0 ? (
+          <p className="py-12 text-center text-sm text-muted-foreground">
+            {copy.revenueChart.empty}
+          </p>
+        ) : (
+          <ChartContainer config={chartConfig}>
+            <Chart
+              definition={definition}
+              ariaLabel={copy.revenueChart.ariaLabel}
+              height={290}
+              renderTooltipBody={({ points }) => {
+                const point = points[0]
+                if (!point) return null
+                const title = point.datum.partial
+                  ? `${point.datum.label} · ${copy.revenueChart.partialNote}`
+                  : point.datum.label
+                return (
+                  <ChartTooltipContent
+                    dir={dir}
+                    title={title}
+                    indicator="line"
+                    rows={[
+                      {
+                        label: copy.revenueChart.seriesRevenue,
+                        value: t.formatMoney(point.datum.revenue),
+                        color: 'var(--color-revenue)',
+                      },
+                      {
+                        label: copy.revenueChart.seriesOrders,
+                        value: t.formatNumber(point.datum.orders),
+                        color: 'var(--chart-2)',
+                      },
+                    ]}
+                  />
+                )
+              }}
+            />
+            <ChartLegend />
+          </ChartContainer>
+        )}
       </CardContent>
     </Card>
   )

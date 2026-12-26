@@ -1,0 +1,114 @@
+import { expect, test } from '@playwright/test'
+
+import { expectNoAxeViolations } from './helpers'
+
+test('settings tab routes: general, notifications, security, team and roles pass axe', async ({
+  page,
+}) => {
+  await page.goto('/settings')
+  await expect(page.getByRole('heading', { name: 'تنظیمات' })).toBeVisible()
+  await expect(page.getByLabel('نام فارسی فروشگاه')).toHaveValue(
+    'فروشگاه بنیاد',
+  )
+  await expectNoAxeViolations(page)
+
+  // Notifications tab route
+  await page.getByRole('tab', { name: 'اعلان‌ها' }).click()
+  await expect(page).toHaveURL(/\/settings\/notifications$/)
+  await expect(page.getByRole('switch', { name: /سفارش جدید/ })).toBeVisible()
+  await expectNoAxeViolations(page)
+
+  // Security tab route: masked demo API key + active sessions
+  await page.getByRole('tab', { name: 'امنیت' }).click()
+  await expect(page).toHaveURL(/\/settings\/security$/)
+  await expect(page.getByText('demo_key_••••••••••••0001')).toBeVisible()
+  await page.getByRole('button', { name: 'نمایش کلید' }).click()
+  await expect(page.getByText('demo_key_not_a_secret_0001')).toBeVisible()
+  await expect(page.getByText('نشست‌های فعال')).toBeVisible()
+  await expectNoAxeViolations(page)
+
+  // Team tab route (manager sees read-only notice)
+  await page.getByRole('tab', { name: 'تیم' }).click()
+  await expect(page).toHaveURL(/\/settings\/team$/)
+  await expect(page.getByText('دسترسی فقط خواندنی')).toBeVisible()
+  await expect(page.getByText('مهدی فراهانی')).toBeVisible()
+  await expectNoAxeViolations(page)
+
+  // Roles tab route (permission matrix)
+  await page.getByRole('tab', { name: 'نقش‌ها' }).click()
+  await expect(page).toHaveURL(/\/settings\/roles$/)
+  await expect(page.getByText('ماتریس دسترسی‌ها')).toBeVisible()
+  await expect(page.getByText('مشاهدهٔ سفارش‌ها')).toBeVisible()
+  await expectNoAxeViolations(page)
+})
+
+test('settings team & roles editable for admin role', async ({ page }) => {
+  // Sign in as Super Admin via /login one-press role button
+  await page.goto('/login?redirect=/settings/team')
+  await page.getByRole('button', { name: /ادمین کل/ }).click()
+  await expect(page).toHaveURL(/\/settings\/team$/)
+
+  // Invite a new member via FormDialog
+  await page.getByRole('button', { name: 'دعوت عضو جدید' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  await dialog.getByLabel('ایمیل').fill('new.teammate@bonyad.example')
+  await dialog.getByRole('button', { name: 'ارسال دعوت‌نامه' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByText('new.teammate@bonyad.example')).toBeVisible()
+  await expectNoAxeViolations(page)
+
+  // Roles matrix is editable for non-locked roles
+  await page.getByRole('tab', { name: 'نقش‌ها' }).click()
+  await expect(page).toHaveURL(/\/settings\/roles$/)
+  const checkbox = page.getByRole('checkbox', {
+    name: /مشاهدهٔ گزارش‌های مدیریتی.*مدیر فروشگاه/,
+  })
+  await expect(checkbox).toBeVisible()
+  await checkbox.click()
+  await expect(checkbox).toBeChecked()
+  await expectNoAxeViolations(page)
+})
+
+test('on a phone the roles page shows one role at a time, with no inner scroll', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/dashboard')
+  await page.getByRole('button', { name: /نیما کاظمی/ }).click()
+  await page.getByRole('menuitemradio', { name: /مهدی فراهانی/ }).click()
+  await page.getByRole('button', { name: /مهدی فراهانی/ }).click()
+  await page.getByRole('menuitem', { name: 'تنظیمات' }).click()
+  await page.getByRole('tab', { name: 'نقش‌ها' }).click()
+
+  const reports = page.getByRole('switch', {
+    name: /مشاهدهٔ گزارش‌های مدیریتی.*مدیر فروشگاه/,
+  })
+  await expect(reports).not.toBeChecked()
+  await reports.click()
+  await expect(reports).toBeChecked()
+  await expect(page.getByRole('table')).toHaveCount(0)
+  await expectNoAxeViolations(page)
+
+  // The locked role says why, and has nothing to switch.
+  await page.getByRole('tab', { name: 'ادمین کل' }).click()
+  await expect(page.getByText(/همیشه دسترسی کامل دارد/)).toBeVisible()
+  await expect(page.getByRole('switch')).toHaveCount(0)
+})
+
+test('the header and the tabs stay in place when the tab changes', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1720, height: 900 })
+  await page.goto('/settings')
+  const tabs = page.getByRole('tablist')
+  await expect(page.getByLabel('نام فارسی فروشگاه')).toBeVisible()
+  const before = await tabs.boundingBox()
+
+  for (const name of ['اعلان‌ها', 'امنیت', 'تیم', 'نقش‌ها']) {
+    const tab = page.getByRole('tab', { name })
+    await tab.click()
+    await expect(tab).toHaveAttribute('aria-selected', 'true')
+    expect(await tabs.boundingBox()).toEqual(before)
+  }
+})

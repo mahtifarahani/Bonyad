@@ -1,10 +1,16 @@
-import { createAppColumnHelper, selectColumn } from '@bonyad/ravand/table'
+import {
+  actionsColumn,
+  createAppColumnHelper,
+  selectColumn,
+} from '@bonyad/ravand/table'
+import { Link } from '@tanstack/react-router'
 
+import { CustomerHoverCard } from '@/modules/Customers/components/CustomerHoverCard'
 import type { Locale } from '@/modules/Panel/i18n'
 
 import {
-  ORDER_STATUS_LABELS_BY_LOCALE,
   ORDER_STATUS_COLORS,
+  ORDER_STATUS_LABELS_BY_LOCALE,
 } from '../../constants'
 import { getOrdersMessages } from '../../messages'
 import type { Order } from '../../types'
@@ -19,7 +25,17 @@ export const getOrderColumns = (locale: Locale) => {
     selectColumn<Order>(),
     col.accessor('code', {
       header: t.code,
-      cell: ({ cell }) => <cell.LtrCell />,
+      cell: ({ row }) => (
+        <Link
+          to="/orders/$id"
+          params={{ id: row.original.id }}
+          dir="ltr"
+          className="inline-block font-medium underline-offset-4 hover:underline"
+        >
+          {row.original.code}
+        </Link>
+      ),
+      meta: { label: t.code, card: 'title' },
     }),
     col.accessor(
       (order) =>
@@ -27,8 +43,17 @@ export const getOrderColumns = (locale: Locale) => {
       {
         id: 'customer',
         header: t.customer,
-        cell: ({ cell }) => <cell.TextCell />,
-        meta: { card: 'subtitle' },
+        cell: ({ row }) => (
+          <CustomerHoverCard
+            customerId={row.original.customerId}
+            name={
+              locale === 'en'
+                ? (row.original.customerEn ?? row.original.customer)
+                : row.original.customer
+            }
+          />
+        ),
+        meta: { label: t.customer, card: 'subtitle' },
       },
     ),
     col.accessor('status', {
@@ -49,11 +74,8 @@ export const getOrderColumns = (locale: Locale) => {
       header: t.createdAt,
       cell: ({ cell }) => <cell.DateCell />,
     }),
-    col.display({
-      id: 'actions',
-      header: () => <span className="sr-only">{t.actions}</span>,
-      enableHiding: false,
-      cell: ({ row }) => <OrderRowActions order={row.original} />,
+    actionsColumn<Order>((order) => <OrderRowActions order={order} />, {
+      label: t.actions,
     }),
   ])
 }

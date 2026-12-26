@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { orderQuery } from '@/modules/Orders/api'
-import { OrderDetailPage } from '@/modules/Orders/DetailPage'
+import { OrderDetailPage } from '@/modules/Orders/modules/Detail/Page'
 import { routeTitle } from '@/modules/Panel/i18n'
 
 // The order page: a TabLayout over the child routes with `staticData.tab`.

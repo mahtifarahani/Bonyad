@@ -15,13 +15,14 @@ export type CustomerInput = Omit<
   'id' | 'ordersCount' | 'totalSpent' | 'joinedAt'
 >
 
-/** The orders the customer's tab lists: the part of an order it shows. */
+/** The orders the customer's overview and orders tab list. */
 export interface CustomerOrder {
   id: string
   code: string
   status: string
   total: number
   createdAt: string
+  items?: { qty: number }[]
 }
 
 export const customersKeys = {

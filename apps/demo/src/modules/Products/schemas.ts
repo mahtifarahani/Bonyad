@@ -11,6 +11,9 @@ import {
 } from './constants'
 import { productMessages } from './messages'
 
+export const PRODUCT_VIEWS = ['table', 'grid'] as const
+export type ProductView = (typeof PRODUCT_VIEWS)[number]
+
 function createProductsSearch(locale: Locale) {
   const t = productMessages[locale]
   return tableSearch({
@@ -28,6 +31,8 @@ function createProductsSearch(locale: Locale) {
         .optional()
         .meta({ label: t.status, options: PRODUCT_STATUS_LABELS[locale] }),
       featured: z.boolean().optional().meta({ label: t.featured }),
+      view: z.enum(PRODUCT_VIEWS).optional().meta({ hidden: true }),
+      product: z.string().optional().meta({ hidden: true }),
     },
     sort: ['price', 'stock', 'rating', 'updatedAt'],
     defaultSort: '-updatedAt',

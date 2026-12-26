@@ -9,14 +9,14 @@ export type Direction = 'rtl' | 'ltr'
 const STORAGE_KEY = 'bonyad-demo-locale'
 
 function readInitialLocale(): Locale {
-  if (typeof window === 'undefined') return 'fa'
+  if (typeof window === 'undefined') return 'en'
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY)
     if (saved === 'en' || saved === 'fa') return saved
   } catch {
     // Ignore storage access errors in restricted environments.
   }
-  return 'fa'
+  return 'en'
 }
 
 let currentLocale: Locale = readInitialLocale()
@@ -66,7 +66,7 @@ function subscribe(listener: () => void) {
 }
 
 export function useDemoLocale() {
-  const locale = useSyncExternalStore<Locale>(subscribe, getLocale, () => 'fa')
+  const locale = useSyncExternalStore<Locale>(subscribe, getLocale, () => 'en')
   const dir: Direction = localeDirection(locale)
   return {
     locale,
@@ -95,9 +95,20 @@ const ROUTE_TITLES = {
   customerOverview: { fa: 'نمای کلی', en: 'Overview' },
   customerOrders: { fa: 'سفارش‌ها', en: 'Orders' },
   products: { fa: 'محصولات', en: 'Products' },
+  productDetail: { fa: 'محصول', en: 'Product' },
+  returns: { fa: 'مرجوعی‌ها', en: 'Returns' },
+  discounts: { fa: 'تخفیف‌ها', en: 'Discounts' },
+  discountNew: { fa: 'تخفیف جدید', en: 'New Discount' },
+  discountEdit: { fa: 'ویرایش تخفیف', en: 'Edit Discount' },
   logs: { fa: 'لاگ‌ها', en: 'Logs' },
   reports: { fa: 'گزارش‌ها', en: 'Reports' },
   settings: { fa: 'تنظیمات', en: 'Settings' },
+  settingsGeneral: { fa: 'عمومی', en: 'General' },
+  settingsNotifications: { fa: 'اعلان‌ها', en: 'Notifications' },
+  settingsSecurity: { fa: 'امنیت', en: 'Security' },
+  settingsTeam: { fa: 'تیم', en: 'Team' },
+  settingsRoles: { fa: 'نقش‌ها', en: 'Roles' },
+  login: { fa: 'ورود', en: 'Sign In' },
 } as const satisfies Record<string, { fa: string; en: string }>
 
 export type RouteTitleKey = keyof typeof ROUTE_TITLES

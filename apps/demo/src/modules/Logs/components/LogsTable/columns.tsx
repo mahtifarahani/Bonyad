@@ -1,45 +1,27 @@
-import { createAppColumnHelper } from '@bonyad/ravand/table'
+import {
+  actionsColumn,
+  createAppColumnHelper,
+  RowAction,
+} from '@bonyad/ravand/table'
+import { Truncate } from '@bonyad/ui/truncate'
+import { IconEye } from '@tabler/icons-react'
+import { Link } from '@tanstack/react-router'
 
-import type { LogEntry } from '@/mocks/db'
 import type { Locale } from '@/modules/Panel/i18n'
 
-import { LOG_LEVEL_LABELS_BY_LOCALE } from '../../schemas'
+import {
+  LOG_LEVEL_COLORS,
+  LOG_LEVEL_LABELS_BY_LOCALE,
+  LOG_SOURCE_LABELS_BY_LOCALE,
+} from '../../constants'
+import { getLogsMessages } from '../../messages'
+import type { LogRecord } from '../../types'
 
-const col = createAppColumnHelper<LogEntry>()
-
-const messages = {
-  fa: {
-    id: 'شناسه',
-    level: 'سطح',
-    source: 'منبع',
-    message: 'پیام',
-    time: 'زمان',
-    sources: {
-      orders: 'سفارش‌ها',
-      auth: 'احراز هویت',
-      payments: 'پرداخت‌ها',
-      inventory: 'موجودی',
-      system: 'سیستم',
-    },
-  },
-  en: {
-    id: 'ID',
-    level: 'Level',
-    source: 'Source',
-    message: 'Message',
-    time: 'Time',
-    sources: {
-      orders: 'Orders',
-      auth: 'Authentication',
-      payments: 'Payments',
-      inventory: 'Inventory',
-      system: 'System',
-    },
-  },
-}
+const col = createAppColumnHelper<LogRecord>()
 
 export function getLogColumns(locale: Locale) {
-  const t = messages[locale]
+  const t = getLogsMessages(locale).columns
+  const sources = LOG_SOURCE_LABELS_BY_LOCALE[locale]
 
   return col.columns([
     col.accessor('id', {
@@ -51,30 +33,58 @@ export function getLogColumns(locale: Locale) {
       cell: ({ cell }) => (
         <cell.StatusCell
           labels={LOG_LEVEL_LABELS_BY_LOCALE[locale]}
-          variants={{
-            info: 'outline',
-            warn: 'secondary',
-            error: 'destructive',
-          }}
+          colors={LOG_LEVEL_COLORS}
         />
       ),
       meta: { card: 'badge' },
     }),
-    col.accessor((log) => t.sources[log.source], {
+    col.accessor((log) => sources[log.source], {
       id: 'source',
       header: t.source,
       cell: ({ cell }) => <cell.TextCell />,
+      meta: { card: 'subtitle' },
     }),
     col.accessor((log) => (locale === 'en' ? log.messageEn : log.message), {
       id: 'message',
       header: t.message,
-      cell: ({ cell }) => <cell.TextCell />,
+      cell: ({ row, getValue }) => (
+        <Link
+          to="/logs"
+          search={(prev) => ({ ...prev, event: row.original.id })}
+          replace
+          className="block max-w-md font-medium text-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:underline focus-visible:outline-none"
+        >
+          <Truncate>{getValue()}</Truncate>
+        </Link>
+      ),
       meta: { card: 'title' },
+    }),
+    col.accessor((log) => (locale === 'en' ? log.actorEn : log.actor), {
+      id: 'actor',
+      header: t.actor,
+      cell: ({ cell }) => <cell.TextCell truncate="max-w-36" />,
     }),
     col.accessor('createdAt', {
       header: t.time,
       cell: ({ cell }) => <cell.DateCell withTime />,
     }),
+    actionsColumn<LogRecord>(
+      (log) => (
+        <RowAction
+          label={t.viewDetails}
+          render={
+            <Link
+              to="/logs"
+              search={(prev) => ({ ...prev, event: log.id })}
+              replace
+            />
+          }
+        >
+          <IconEye />
+        </RowAction>
+      ),
+      { label: t.actions },
+    ),
   ])
 }
 

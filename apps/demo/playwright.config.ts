@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const PORT = 4175
+// A second run beside this one: another port, another build folder, and no Vite lock (below).
+const PORT = Number(process.env.DEMO_PORT ?? 4175)
+const OUT_DIR = process.env.DEMO_OUT_DIR ?? 'dist'
 const viewport = { width: 1280, height: 900 }
 
 /**
@@ -24,6 +26,16 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     locale: 'fa-IR',
+    // The demo opens in English; these tests read its Persian side.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: `http://127.0.0.1:${PORT}`,
+          localStorage: [{ name: 'bonyad-demo-locale', value: 'fa' }],
+        },
+      ],
+    },
     viewport,
   },
   projects: [
@@ -35,7 +47,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `pnpm exec vite preview --port ${PORT} --strictPort --host 127.0.0.1`,
+    command: `pnpm exec vite preview --outDir ${OUT_DIR} --port ${PORT} --strictPort --bypass-lock --host 127.0.0.1`,
     url: `http://127.0.0.1:${PORT}/orders`,
     reuseExistingServer: false,
     timeout: 120_000,

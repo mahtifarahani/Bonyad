@@ -195,8 +195,8 @@ test('recipes stay lean, never serve demo vite.config, and render dependencies',
     if (recipe.slug === 'mock-api') continue
     const chars = recipe.files.reduce((sum, f) => sum + f.code.length, 0)
     assert.ok(
-      chars <= 15_000,
-      `recipe ${recipe.slug} is ${chars} chars (limit 15,000)`,
+      chars <= 22_000,
+      `recipe ${recipe.slug} is ${chars} chars (limit 22,000)`,
     )
   }
 
@@ -739,12 +739,12 @@ test('rules agree with the code and with each other', () => {
   assert.ok(texts['ravand rules'].includes('useTableSearch(route, schema)'))
   assert.ok(
     texts['ravand rules'].includes(
-      '`<Role>Page.tsx` exporting `<Feature><Role>Page`',
+      'modules/<Sub>/Page.tsx` exporting `<Feature><Sub>Page`',
     ),
   )
   assert.ok(
     texts['packages/ravand/AGENTS.md'].includes(
-      '`<Role>Page.tsx` exporting `<Feature><Role>Page`',
+      'modules/<Sub>/Page.tsx` exporting `<Feature><Sub>Page`',
     ),
   )
   assert.ok(

@@ -1,0 +1,1 @@
+export { RolePermissionList } from './RolePermissionList'

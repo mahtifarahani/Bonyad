@@ -5,13 +5,14 @@ import { getLocale } from '@/modules/Panel/i18n'
 
 import { productMessages } from './messages'
 import type { ProductsSearch } from './schemas'
-import type { Product } from './types'
+import type { Product, ProductDetail } from './types'
 
 type ProductInput = Omit<Product, 'id' | 'lowStockThreshold' | 'updatedAt'>
 
 export const productsKeys = {
   all: ['products'] as const,
   list: (search: ProductsSearch) => ['products', 'list', search] as const,
+  detail: (id: string) => ['products', 'detail', id] as const,
 }
 
 export const productsQuery = (search: ProductsSearch) =>
@@ -32,6 +33,13 @@ export const productsQuery = (search: ProductsSearch) =>
       ),
   })
 
+export const productDetailQuery = (id: string) =>
+  queryOptions({
+    queryKey: productsKeys.detail(id),
+    queryFn: ({ signal }) =>
+      request<ProductDetail>(`/api/products/${id}`, { signal }),
+  })
+
 export const saveProduct = (id?: string) =>
   mutationOptions({
     mutationFn: (json: ProductInput) =>
@@ -40,7 +48,20 @@ export const saveProduct = (id?: string) =>
         : request<Product>('/api/products', { method: 'POST', json }),
     meta: {
       successMessage: productMessages[getLocale()][id ? 'updated' : 'created'],
-      invalidates: [productsKeys.all],
+      invalidates: [productsKeys.all, ['dashboard']],
+    },
+  })
+
+export const updateProductStock = (id: string) =>
+  mutationOptions({
+    mutationFn: (stock: number) =>
+      request<Product>(`/api/products/${id}/stock`, {
+        method: 'PATCH',
+        json: { stock },
+      }),
+    meta: {
+      successMessage: productMessages[getLocale()].stockUpdated,
+      invalidates: [productsKeys.all, ['dashboard']],
     },
   })
 
@@ -50,6 +71,6 @@ export const removeProduct = () =>
       request<void>(`/api/products/${id}`, { method: 'DELETE' }),
     meta: {
       successMessage: productMessages[getLocale()].removed,
-      invalidates: [productsKeys.all],
+      invalidates: [productsKeys.all, ['dashboard']],
     },
   })

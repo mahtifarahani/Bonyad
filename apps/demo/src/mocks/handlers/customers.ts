@@ -1,3 +1,4 @@
+import { toPersianDigits } from '@bonyad/ui/lib/persian'
 import { delay, HttpResponse, http } from 'msw'
 
 import {
@@ -103,18 +104,16 @@ const get = http.get('/api/customers/:id', ({ params, request }) => {
   return customer ? HttpResponse.json(customer) : notFound(request)
 })
 
-/** GET /api/customers/:id/orders — the customer's orders (by id, falling back to the name). */
+/** GET /api/customers/:id/orders — the customer's orders (newest first). */
 const listOrders = http.get(
   '/api/customers/:id/orders',
   async ({ params, request }) => {
     await delay(150)
     const customer = customers.find((c) => c.id === params.id)
     if (!customer) return notFound(request)
-    const rows: Order[] = orders.filter((o) =>
-      o.customerId
-        ? o.customerId === customer.id
-        : o.customer === customer.name || o.customerEn === customer.nameEn,
-    )
+    const rows: Order[] = orders
+      .filter((o) => o.customerId === customer.id)
+      .toReversed()
     return HttpResponse.json(rows)
   },
 )
@@ -170,7 +169,7 @@ const removeMany = http.post(
         {
           message: message(
             request,
-            `${blocked.length} مشتری ویژه در انتخاب است و حذف نمی‌شود.`,
+            `${toPersianDigits(String(blocked.length))} مشتری ویژه در انتخاب است و حذف نمی‌شود.`,
             `${blocked.length} VIP customer(s) in the selection cannot be deleted.`,
           ),
         },

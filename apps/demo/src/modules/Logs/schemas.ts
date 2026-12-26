@@ -1,41 +1,51 @@
-import { tableSearch } from '@bonyad/ravand/table'
+import { dateRange, tableSearch } from '@bonyad/ravand/table'
 import * as z from 'zod'
 
-export const LOG_LEVEL_LABELS = {
-  info: 'اطلاع',
-  warn: 'هشدار',
-  error: 'خطا',
-} as const
+import type { Locale } from '@/modules/Panel/i18n'
 
-/** The logs list's URL: cursor paging (the API gives next / previous cursors) and a level filter. */
-export const logsSearch = tableSearch({
-  filters: {
-    level: z
-      .enum(['info', 'warn', 'error'])
-      .optional()
-      .meta({ label: 'سطح', options: LOG_LEVEL_LABELS }),
-  },
-  pagination: 'cursor',
-  pageSize: 20,
-})
+import {
+  LOG_LEVEL_LABELS,
+  LOG_LEVEL_LABELS_BY_LOCALE,
+  LOG_LEVELS,
+  LOG_SOURCE_LABELS_BY_LOCALE,
+  LOG_SOURCES,
+} from './constants'
+import { getLogsMessages } from './messages'
 
-export const LOG_LEVEL_LABELS_BY_LOCALE = {
-  fa: LOG_LEVEL_LABELS,
-  en: { info: 'Info', warn: 'Warning', error: 'Error' },
-} as const
+export { LOG_LEVEL_LABELS, LOG_LEVEL_LABELS_BY_LOCALE }
 
-export const logsSearchByLocale = {
-  fa: logsSearch,
-  en: tableSearch({
+const createLogsSearch = (locale: Locale) => {
+  const t = getLogsMessages(locale).filters
+  return tableSearch({
     filters: {
-      level: z.enum(['info', 'warn', 'error']).optional().meta({
-        label: 'Level',
-        options: LOG_LEVEL_LABELS_BY_LOCALE.en,
+      q: z
+        .string()
+        .optional()
+        .meta({ label: t.search, placeholder: t.searchPlaceholder }),
+      level: z.enum(LOG_LEVELS).optional().meta({
+        label: t.level,
+        options: LOG_LEVEL_LABELS_BY_LOCALE[locale],
       }),
+      source: z.array(z.enum(LOG_SOURCES)).optional().meta({
+        label: t.source,
+        options: LOG_SOURCE_LABELS_BY_LOCALE[locale],
+      }),
+      createdAt: dateRange().optional().meta({ label: t.createdAt }),
     },
     pagination: 'cursor',
     pageSize: 20,
-  }),
+  }).extend({
+    /** Open event ID in the detail sheet, preserved in the URL. */
+    event: z.coerce.number().int().positive().optional(),
+  })
+}
+
+/** The logs list's URL contract: cursor paging, filters, and optional open event id. */
+export const logsSearch = createLogsSearch('fa')
+
+export const logsSearchByLocale: Record<Locale, typeof logsSearch> = {
+  fa: logsSearch,
+  en: createLogsSearch('en'),
 }
 
 export type LogsSearch = z.infer<typeof logsSearch>

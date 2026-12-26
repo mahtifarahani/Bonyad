@@ -1,5 +1,3 @@
-import { useState } from 'react'
-
 import { showModal } from '@bonyad/ravand/dialog'
 import { PageLayout } from '@bonyad/ravand/layouts'
 import { useCan } from '@bonyad/ravand/router'
@@ -9,6 +7,7 @@ import { Skeleton } from '@bonyad/ui/skeleton'
 import { ToggleGroup, ToggleGroupItem } from '@bonyad/ui/toggle-group'
 import { IconPlus } from '@tabler/icons-react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { getRouteApi } from '@tanstack/react-router'
 
 import { CreateOrderDialog } from '@/modules/Orders/components/CreateOrderDialog/CreateOrderDialog'
 import { useDemoLocale } from '@/modules/Panel/i18n'
@@ -19,47 +18,45 @@ import { LowStockCard } from './components/LowStockCard/LowStockCard'
 import { RecentOrdersCard } from './components/RecentOrdersCard/RecentOrdersCard'
 import { RevenueChart } from './components/RevenueChart/RevenueChart'
 import { StatusBreakdownChart } from './components/StatusBreakdownChart/StatusBreakdownChart'
+import { WaitingQueue } from './components/WaitingQueue'
 import { useDashboardCopy } from './messages'
+import { DASHBOARD_RANGES } from './schemas'
 import type { DashboardRange } from './types'
 
-const RANGES: DashboardRange[] = ['30d', '6m', '12m']
+const route = getRouteApi('/(app)/dashboard/')
 
 function DashboardSkeleton() {
   return (
     <div className="flex flex-col gap-6" aria-busy="true">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 4 }, (_, idx) => (
-          <Card key={idx} size="sm">
-            <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="size-9 rounded-lg" />
-            </CardHeader>
-            <CardContent className="gap-2">
-              <Skeleton className="h-8 w-32" />
-              <Skeleton className="h-5 w-40" />
-            </CardContent>
-          </Card>
+          <Skeleton key={idx} className="h-[74px] w-full rounded-xl" />
         ))}
       </div>
       <div className="grid gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader>
-            <Skeleton className="h-5 w-32" />
-            <Skeleton className="h-4 w-56" />
+            <Skeleton className="h-5 w-36" />
+            <Skeleton className="h-8 w-44" />
           </CardHeader>
           <CardContent>
-            <Skeleton className="h-[260px] w-full rounded-lg" />
+            <Skeleton className="h-[290px] w-full rounded-lg" />
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader>
-            <Skeleton className="h-5 w-40" />
-            <Skeleton className="h-4 w-48" />
-          </CardHeader>
-          <CardContent>
-            <Skeleton className="h-[260px] w-full rounded-lg" />
-          </CardContent>
-        </Card>
+        <div className="flex flex-col gap-4">
+          <Card size="sm">
+            <CardContent className="flex flex-col gap-3">
+              {Array.from({ length: 4 }, (_, idx) => (
+                <Skeleton key={idx} className="h-10 w-full rounded-md" />
+              ))}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent>
+              <Skeleton className="h-[220px] w-full rounded-lg" />
+            </CardContent>
+          </Card>
+        </div>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         {Array.from({ length: 2 }, (_card, idx) => (
@@ -84,10 +81,21 @@ export function DashboardPage() {
   const { locale } = useDemoLocale()
   const copy = useDashboardCopy(locale)
   const can = useCan()
-  const [range, setRange] = useState<DashboardRange>('6m')
+  const search = route.useSearch()
+  const navigate = route.useNavigate()
+  const range: DashboardRange = search.range ?? '6m'
+
+  const setRange = (next: DashboardRange) =>
+    void navigate({
+      search: (previous) => ({
+        ...previous,
+        range: next === '6m' ? undefined : next,
+      }),
+      replace: true,
+    })
 
   const dashboard = useQuery({
-    ...dashboardQuery(range),
+    ...dashboardQuery(range, locale),
     placeholderData: keepPreviousData,
   })
 
@@ -108,7 +116,7 @@ export function DashboardPage() {
               }
             }}
           >
-            {RANGES.map((value) => (
+            {DASHBOARD_RANGES.map((value) => (
               <ToggleGroupItem key={value} value={value}>
                 {copy.ranges[value]}
               </ToggleGroupItem>
@@ -142,17 +150,21 @@ export function DashboardPage() {
         </Card>
       ) : (
         <div className="flex flex-col gap-6">
-          <KpiGrid kpis={dashboard.data.kpis} />
+          <WaitingQueue waiting={dashboard.data.waiting} />
+
           <div className="grid gap-4 xl:grid-cols-3">
-            <RevenueChart
-              data={dashboard.data.revenueSeries}
-              className="xl:col-span-2"
-            />
-            <StatusBreakdownChart data={dashboard.data.statusBreakdown} />
-          </div>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <RecentOrdersCard orders={dashboard.data.recentOrders} />
-            <LowStockCard products={dashboard.data.lowStockProducts} />
+            <div className="flex min-w-0 flex-col gap-4 xl:col-span-2">
+              <RevenueChart
+                data={dashboard.data.revenueSeries}
+                kpis={dashboard.data.kpis}
+              />
+              <RecentOrdersCard orders={dashboard.data.recentOrders} />
+            </div>
+            <div className="flex min-w-0 flex-col gap-4">
+              <KpiGrid kpis={dashboard.data.kpis} />
+              <StatusBreakdownChart data={dashboard.data.statusBreakdown} />
+              <LowStockCard products={dashboard.data.lowStockProducts} />
+            </div>
           </div>
         </div>
       )}

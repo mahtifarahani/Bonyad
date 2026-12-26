@@ -1,6 +1,6 @@
 import { ConfirmButton } from '@bonyad/ravand/dialog'
 import { useCan } from '@bonyad/ravand/router'
-import { buttonVariants } from '@bonyad/ui/button'
+import { RowAction } from '@bonyad/ravand/table'
 import { IconEye, IconTrash } from '@tabler/icons-react'
 import { useMutation } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -15,20 +15,19 @@ export function OrderRowActions({ order }: { order: Order }) {
   const { t } = useOrdersMessages()
   const remove = useMutation(removeOrder())
   return (
-    <div className="flex justify-end gap-1">
-      <Link
-        to="/orders/$id"
-        params={{ id: order.id }}
-        className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
-        aria-label={t.rowActions.view(order.code)}
+    <>
+      <RowAction
+        label={t.rowActions.view(order.code)}
+        render={<Link to="/orders/$id" params={{ id: order.id }} />}
       >
         <IconEye />
-      </Link>
+      </RowAction>
       {can('orders.write') && (
         <ConfirmButton
           variant="ghost"
           size="icon-sm"
-          aria-label={t.rowActions.remove(order.code)}
+          color="destructive"
+          tooltip={t.rowActions.remove(order.code)}
           title={t.rowActions.removeTitle}
           description={t.rowActions.removeDescription(order.code)}
           confirmLabel={t.rowActions.removeConfirm}
@@ -38,6 +37,6 @@ export function OrderRowActions({ order }: { order: Order }) {
           <IconTrash />
         </ConfirmButton>
       )}
-    </div>
+    </>
   )
 }

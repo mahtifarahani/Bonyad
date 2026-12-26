@@ -3,10 +3,27 @@
   "placeholders": {
     "modules/Panel/i18n.ts": "demo locale store; drop for a single-language panel (pass locale directly to RavandProvider, dir defaults to its direction, and use plain strings in titles)",
     "modules/Panel/components/PanelBrand/PanelBrand.tsx": "your own sidebar brand element (optional `brand` prop on MainLayout)",
+    "modules/Panel/components/MocksUnavailable/index.ts": "the demo's message for a browser without service workers; a panel with a real API doesn't need it",
+    "mocks/seeds.ts": "the demo shop's names, products and log texts; write your own seed data",
     "modules/Panel/components/PanelToolbar/PanelToolbar.tsx": "your own header toolbar (optional `toolbar` prop on MainLayout, e.g. ThemeToggle or CommandPalette)",
     "modules/Orders/messages.ts": "demo copy dictionary; replace with plain strings in a single-language panel",
     "modules/Orders/components/OrderStatusStrip/OrderStatusStrip.tsx": "optional status-count summary strip above the table; omit if your list does not need one",
-    "modules/Reports/Page.tsx": "your own page component (rendered only when the user has the route's permission)"
+    "modules/Reports/Page.tsx": "your own page component (rendered only when the user has the route's permission)",
+    "modules/Orders/components/OrdersBoard/index.ts": "optional board view of the same orders; omit it and the view switch if a table is enough",
+    "modules/Customers/components/CustomerHoverCard/index.ts": "optional preview card on the customer's name; show plain text or a Link instead",
+    "modules/Logs/messages.ts": "demo copy dictionary; replace with plain strings in a single-language panel",
+    "modules/Logs/components/LogDetailSheet/index.ts": "optional sheet with one log's details; omit it if the row says everything",
+    "modules/Returns/messages.ts": "demo copy dictionary; replace with plain strings in a single-language panel",
+    "modules/Returns/types.ts": "the types of a return request; write your own record's",
+    "modules/Returns/api.ts": "query and mutation options, written like the ones in `offset-list`",
+    "modules/Returns/constants.ts": "status and reason labels with their badge colours",
+    "modules/Returns/utils/waitTime.ts": "how long a request has waited, as text",
+    "modules/Returns/components/ReturnQueuePane/index.ts": "barrel export of ReturnQueuePane.tsx",
+    "modules/Returns/components/ApproveReturnDialog/index.ts": "barrel export of ApproveReturnDialog.tsx",
+    "modules/Returns/components/RejectReturnDialog/index.ts": "the same kind of FormDialog as ApproveReturnDialog, asking for a reason",
+    "modules/Returns/components/ReturnContextPane/index.ts": "your own pane with what helps to decide (the customer, the order)",
+    "modules/Returns/components/ReturnDetailPane/index.ts": "your own pane with the open request and its Approve and Reject buttons",
+    "modules/Reports/schemas.ts": "the report page's own search schema (its date range)"
   },
   "recipes": [
     {
@@ -47,9 +64,11 @@
         "modules/Orders/constants.ts",
         "modules/Orders/schemas.ts",
         "routes/(app)/orders/index.tsx",
+        "modules/Customers/types.ts",
+        "modules/Products/types.ts",
         "modules/Orders/api.ts",
         "modules/Orders/components/OrdersTable/columns.tsx",
-        "modules/Orders/ListPage.tsx"
+        "modules/Orders/Page.tsx"
       ]
     },
     {
@@ -75,11 +94,13 @@
         "pagination: 'cursor' puts a cursor key in the URL instead of page."
       ],
       "files": [
+        "modules/Logs/types.ts",
+        "modules/Logs/constants.ts",
         "modules/Logs/schemas.ts",
         "routes/(app)/logs/index.tsx",
         "modules/Logs/api.ts",
         "modules/Logs/components/LogsTable/columns.tsx",
-        "modules/Logs/ListPage.tsx"
+        "modules/Logs/Page.tsx"
       ]
     },
     {
@@ -97,7 +118,8 @@
       "files": [
         "modules/Orders/components/OrderForm/OrderForm.tsx",
         "modules/Orders/components/OrderForm/OrderItems.tsx",
-        "modules/Orders/CreatePage.tsx",
+        "modules/Orders/components/OrderForm/index.ts",
+        "modules/Orders/modules/Create/Page.tsx",
         "modules/Orders/components/CreateOrderDialog/CreateOrderDialog.tsx"
       ]
     },
@@ -112,12 +134,32 @@
       ],
       "files": [
         "routes/(app)/orders/$id/__layout.tsx",
-        "modules/Orders/DetailPage.tsx",
-        "modules/Orders/components/OrderStatusAction/OrderStatusAction.tsx",
+        "modules/Orders/modules/Detail/Page.tsx",
+        "modules/Orders/modules/Detail/components/OrderStatusAction/OrderStatusAction.tsx",
+        "modules/Orders/modules/Detail/components/OrderStatusAction/index.ts",
         "routes/(app)/orders/$id/items.tsx",
-        "modules/Orders/components/OrderItemsTable/OrderItemsTable.tsx",
+        "modules/Orders/modules/Detail/components/OrderItemsTable/OrderItemsTable.tsx",
+        "modules/Orders/modules/Detail/components/OrderItemsTable/index.ts",
         "routes/(app)/orders/$id/edit.tsx",
-        "modules/Orders/EditPage.tsx"
+        "modules/Orders/modules/Detail/modules/Edit/Page.tsx"
+      ]
+    },
+    {
+      "slug": "work-queue",
+      "title": "A queue worked one item at a time",
+      "summary": "Three panes on a desktop (queue, request, context), three screens on a phone; the open item is in the URL and a decision opens the next one.",
+      "demoPath": "/returns",
+      "points": [
+        "The open item and the tab are search params, so a link opens the same request.",
+        "Approve and Reject stay in view; J and K move between requests, A and R decide.",
+        "Oldest first, with how long each one has waited."
+      ],
+      "files": [
+        "modules/Returns/schemas.ts",
+        "routes/(app)/returns/index.tsx",
+        "modules/Returns/Page.tsx",
+        "modules/Returns/components/ReturnQueuePane/ReturnQueuePane.tsx",
+        "modules/Returns/components/ApproveReturnDialog/ApproveReturnDialog.tsx"
       ]
     },
     {
@@ -141,7 +183,7 @@
       ],
       "files": [
         "routes/(app)/orders/index.tsx",
-        "modules/Orders/ListPage.tsx",
+        "modules/Orders/Page.tsx",
         "modules/Panel/components/CommandPalette/CommandPalette.tsx"
       ]
     },

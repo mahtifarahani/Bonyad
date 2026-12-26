@@ -1,15 +1,100 @@
 import { delay, HttpResponse, http } from 'msw'
 
-import { logs as allLogs } from '../db'
+import { isEnglishRequest, logs as allLogs, type LogEntry, orders } from '../db'
 
-/** GET /api/logs?cursor&size&level — cursor pagination; the cursor is the last seen id. */
+export interface LogRecord extends LogEntry {
+  requestId: string
+  durationMs: number
+  orderId?: string
+  orderCode?: string
+  payload: Record<string, unknown>
+}
+
+const ORDER_CODE_RE = /ORD-\d{4}/
+const ORDER_BY_CODE = new Map(orders.map((o) => [o.code, o]))
+
+function enrichLog(entry: LogEntry): LogRecord {
+  const match = ORDER_CODE_RE.exec(entry.messageEn)
+  const orderCode = match?.[0]
+  const order = orderCode ? ORDER_BY_CODE.get(orderCode) : undefined
+  const hash = (entry.id * 2654435761) >>> 0
+  const requestId = `req_${hash.toString(16).padStart(8, '0')}`
+  const durationMs =
+    entry.level === 'error'
+      ? 1240 + (entry.id % 9) * 310
+      : entry.level === 'warn'
+        ? 480 + (entry.id % 7) * 140
+        : 38 + (entry.id % 13) * 19
+
+  const payload: Record<string, unknown> = {
+    eventId: entry.id,
+    requestId,
+    level: entry.level,
+    source: entry.source,
+    actor: entry.actorEn,
+    timestamp: entry.createdAt,
+    durationMs,
+    ...(orderCode && {
+      order: {
+        code: orderCode,
+        ...(order && {
+          id: order.id,
+          status: order.status,
+          total: order.total,
+        }),
+      },
+    }),
+    statusCode:
+      entry.level === 'error' ? 502 : entry.level === 'warn' ? 206 : 200,
+    region: 'ir-thr-1',
+  }
+
+  return {
+    ...entry,
+    requestId,
+    durationMs,
+    orderId: order?.id,
+    orderCode,
+    payload,
+  }
+}
+
+const enrichedLogs: LogRecord[] = allLogs.map(enrichLog)
+
+/** GET /api/logs?cursor&size&level&source&q&created_from&created_to — cursor pagination. */
 const list = http.get('/api/logs', async ({ request }) => {
-  await delay(250)
+  await delay(200)
   const params = new URL(request.url).searchParams
   const size = Number(params.get('size') ?? 20)
   const cursor = params.get('cursor')
   const level = params.get('level')
-  const logs = level ? allLogs.filter((l) => l.level === level) : allLogs
+  const sources = params.get('source')?.split(',').filter(Boolean) ?? []
+  const q = params.get('q')?.trim().toLowerCase()
+  const from = params.get('created_from')
+  const to = params.get('created_to')
+
+  const logs = enrichedLogs.filter((entry) => {
+    if (level && entry.level !== level) return false
+    if (sources.length > 0 && !sources.includes(entry.source)) return false
+    const date = entry.createdAt.slice(0, 10)
+    if (from && date < from) return false
+    if (to && date > to) return false
+    if (q) {
+      const hay = [
+        String(entry.id),
+        entry.message,
+        entry.messageEn,
+        entry.actor,
+        entry.actorEn,
+        entry.requestId,
+        entry.orderCode ?? '',
+      ]
+        .join(' ')
+        .toLowerCase()
+      if (!hay.includes(q)) return false
+    }
+    return true
+  })
 
   const start = cursor ? logs.findIndex((l) => l.id === Number(cursor)) + 1 : 0
   const items = logs.slice(start, start + size)
@@ -28,4 +113,21 @@ const list = http.get('/api/logs', async ({ request }) => {
   })
 })
 
-export const logHandlers = [list]
+const get = http.get('/api/logs/:id', async ({ params, request }) => {
+  await delay(120)
+  const id = Number(params.id)
+  const entry = enrichedLogs.find((item) => item.id === id)
+  if (!entry) {
+    return HttpResponse.json(
+      {
+        message: isEnglishRequest(request)
+          ? 'Log event not found.'
+          : 'رویداد مورد نظر پیدا نشد.',
+      },
+      { status: 404 },
+    )
+  }
+  return HttpResponse.json(entry)
+})
+
+export const logHandlers = [list, get]

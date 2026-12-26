@@ -1,5 +1,10 @@
-import { createAppColumnHelper, selectColumn } from '@bonyad/ravand/table'
+import {
+  actionsColumn,
+  createAppColumnHelper,
+  selectColumn,
+} from '@bonyad/ravand/table'
 import { Avatar, AvatarFallback } from '@bonyad/ui/avatar'
+import { Link } from '@tanstack/react-router'
 
 import type { Locale } from '@/modules/Panel/i18n'
 
@@ -39,7 +44,13 @@ export function getCustomerColumns(locale: Locale) {
               <AvatarFallback>{customerInitials(name)}</AvatarFallback>
             </Avatar>
             <div className="flex min-w-0 flex-col">
-              <span className="truncate font-medium">{name}</span>
+              <Link
+                to="/customers/$id"
+                params={{ id: customer.id }}
+                className="truncate font-medium underline-offset-4 hover:underline"
+              >
+                {name}
+              </Link>
               <span
                 className="truncate text-xs text-muted-foreground"
                 dir="ltr"
@@ -85,11 +96,9 @@ export function getCustomerColumns(locale: Locale) {
       header: t.joinedAt,
       cell: ({ cell }) => <cell.DateCell />,
     }),
-    col.display({
-      id: 'actions',
-      header: () => <span className="sr-only">{t.actions}</span>,
-      enableHiding: false,
-      cell: ({ row }) => <CustomerRowActions customer={row.original} />,
-    }),
+    actionsColumn<Customer>(
+      (customer) => <CustomerRowActions customer={customer} />,
+      { label: t.actions },
+    ),
   ])
 }

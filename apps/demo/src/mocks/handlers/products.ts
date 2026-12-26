@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 
-import { isEnglishRequest, products, type Product } from '../db'
+import { isEnglishRequest, orders, products, type Product } from '../db'
 
 type ProductInput = Omit<Product, 'id' | 'updatedAt' | 'lowStockThreshold'>
 
@@ -71,6 +71,62 @@ const notFound = (request: Request) =>
     { status: 404 },
   )
 
+const get = http.get('/api/products/:id', ({ params, request }) => {
+  const product = products.find((item) => item.id === params.id)
+  if (!product) return notFound(request)
+
+  let totalUnitsSold = 0
+  let totalRevenue = 0
+  const sales: {
+    orderId: string
+    orderCode: string
+    customerId: string
+    customer: string
+    customerEn: string
+    qty: number
+    unitPrice: number
+    total: number
+    status: string
+    createdAt: string
+  }[] = []
+
+  const sortedOrders = orders.toSorted(
+    (a, b) =>
+      b.createdAt.localeCompare(a.createdAt) || Number(b.id) - Number(a.id),
+  )
+
+  for (const order of sortedOrders) {
+    const line = order.items.find((item) => item.productId === product.id)
+    if (!line) continue
+    const lineTotal = line.price * line.qty
+    if (order.status !== 'cancelled') {
+      totalUnitsSold += line.qty
+      totalRevenue += lineTotal
+    }
+    if (sales.length < 6) {
+      sales.push({
+        orderId: order.id,
+        orderCode: order.code,
+        customerId: order.customerId,
+        customer: order.customer,
+        customerEn: order.customerEn,
+        qty: line.qty,
+        unitPrice: line.price,
+        total: lineTotal,
+        status: order.status,
+        createdAt: order.createdAt,
+      })
+    }
+  }
+
+  return HttpResponse.json({
+    ...product,
+    totalUnitsSold,
+    totalRevenue,
+    recentSales: sales,
+  })
+})
+
 const create = http.post('/api/products', async ({ request }) => {
   const input = (await request.json()) as ProductInput
   const sku = input.sku.trim()
@@ -106,6 +162,31 @@ const update = http.put('/api/products/:id', async ({ params, request }) => {
   return HttpResponse.json(product)
 })
 
+const updateStock = http.patch(
+  '/api/products/:id/stock',
+  async ({ params, request }) => {
+    const index = products.findIndex((product) => product.id === params.id)
+    if (index === -1) return notFound(request)
+    const { stock } = (await request.json()) as { stock: number }
+    const nextStock = Math.max(0, Math.trunc(Number(stock) || 0))
+    const current = products[index]
+    const nextStatus =
+      nextStock === 0
+        ? 'out_of_stock'
+        : current.status === 'out_of_stock'
+          ? 'active'
+          : current.status
+    const updated: Product = {
+      ...current,
+      stock: nextStock,
+      status: nextStatus,
+      updatedAt: new Date().toISOString(),
+    }
+    products[index] = updated
+    return HttpResponse.json(updated)
+  },
+)
+
 const remove = http.delete('/api/products/:id', ({ params, request }) => {
   const index = products.findIndex((product) => product.id === params.id)
   if (index === -1) return notFound(request)
@@ -113,4 +194,4 @@ const remove = http.delete('/api/products/:id', ({ params, request }) => {
   return new HttpResponse(null, { status: 204 })
 })
 
-export const productHandlers = [list, create, update, remove]
+export const productHandlers = [list, updateStock, get, create, update, remove]

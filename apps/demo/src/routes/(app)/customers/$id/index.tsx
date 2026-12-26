@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { CustomerSummary } from '@/modules/Customers/components/CustomerSummary/CustomerSummary'
+import { CustomerSummary } from '@/modules/Customers/modules/Detail/components/CustomerSummary'
 import { routeTitle } from '@/modules/Panel/i18n'
 
 export const Route = createFileRoute('/(app)/customers/$id/')({

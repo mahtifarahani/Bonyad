@@ -12,19 +12,30 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as app_layoutRouteImport } from './routes/(app)/__layout'
 import { Route as appCustomers_layoutRouteImport } from './routes/(app)/customers/__layout'
+import { Route as appDiscounts_layoutRouteImport } from './routes/(app)/discounts/__layout'
 import { Route as appOrders_layoutRouteImport } from './routes/(app)/orders/__layout'
+import { Route as appSettings_layoutRouteImport } from './routes/(app)/settings/__layout'
+import { Route as LoginIndexRouteImport } from './routes/login/index'
 import { Route as appCustomersIndexRouteImport } from './routes/(app)/customers/index'
 import { Route as appCustomersId_layoutRouteImport } from './routes/(app)/customers/$id/__layout'
 import { Route as appDashboardIndexRouteImport } from './routes/(app)/dashboard/index'
+import { Route as appDiscountsIndexRouteImport } from './routes/(app)/discounts/index'
+import { Route as appDiscountsNewRouteImport } from './routes/(app)/discounts/new'
 import { Route as appLogsIndexRouteImport } from './routes/(app)/logs/index'
 import { Route as appOrdersIndexRouteImport } from './routes/(app)/orders/index'
 import { Route as appOrdersId_layoutRouteImport } from './routes/(app)/orders/$id/__layout'
 import { Route as appOrdersNewRouteImport } from './routes/(app)/orders/new'
 import { Route as appProductsIndexRouteImport } from './routes/(app)/products/index'
 import { Route as appReportsIndexRouteImport } from './routes/(app)/reports/index'
+import { Route as appReturnsIndexRouteImport } from './routes/(app)/returns/index'
 import { Route as appSettingsIndexRouteImport } from './routes/(app)/settings/index'
+import { Route as appSettingsNotificationsRouteImport } from './routes/(app)/settings/notifications'
+import { Route as appSettingsRolesRouteImport } from './routes/(app)/settings/roles'
+import { Route as appSettingsSecurityRouteImport } from './routes/(app)/settings/security'
+import { Route as appSettingsTeamRouteImport } from './routes/(app)/settings/team'
 import { Route as appCustomersIdIndexRouteImport } from './routes/(app)/customers/$id/index'
 import { Route as appCustomersIdOrdersRouteImport } from './routes/(app)/customers/$id/orders'
+import { Route as appDiscountsIdEditRouteImport } from './routes/(app)/discounts/$id/edit'
 import { Route as appOrdersIdIndexRouteImport } from './routes/(app)/orders/$id/index'
 import { Route as appOrdersIdEditRouteImport } from './routes/(app)/orders/$id/edit'
 import { Route as appOrdersIdItemsRouteImport } from './routes/(app)/orders/$id/items'
@@ -43,10 +54,25 @@ const appCustomers_layoutRoute = appCustomers_layoutRouteImport.update({
   path: '/customers',
   getParentRoute: () => app_layoutRoute,
 } as any)
+const appDiscounts_layoutRoute = appDiscounts_layoutRouteImport.update({
+  id: '/discounts',
+  path: '/discounts',
+  getParentRoute: () => app_layoutRoute,
+} as any)
 const appOrders_layoutRoute = appOrders_layoutRouteImport.update({
   id: '/orders',
   path: '/orders',
   getParentRoute: () => app_layoutRoute,
+} as any)
+const appSettings_layoutRoute = appSettings_layoutRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => app_layoutRoute,
+} as any)
+const LoginIndexRoute = LoginIndexRouteImport.update({
+  id: '/login/',
+  path: '/login/',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const appCustomersIndexRoute = appCustomersIndexRouteImport.update({
   id: '/',
@@ -62,6 +88,16 @@ const appDashboardIndexRoute = appDashboardIndexRouteImport.update({
   id: '/dashboard/',
   path: '/dashboard/',
   getParentRoute: () => app_layoutRoute,
+} as any)
+const appDiscountsIndexRoute = appDiscountsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => appDiscounts_layoutRoute,
+} as any)
+const appDiscountsNewRoute = appDiscountsNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => appDiscounts_layoutRoute,
 } as any)
 const appLogsIndexRoute = appLogsIndexRouteImport.update({
   id: '/logs/',
@@ -93,10 +129,36 @@ const appReportsIndexRoute = appReportsIndexRouteImport.update({
   path: '/reports/',
   getParentRoute: () => app_layoutRoute,
 } as any)
-const appSettingsIndexRoute = appSettingsIndexRouteImport.update({
-  id: '/settings/',
-  path: '/settings/',
+const appReturnsIndexRoute = appReturnsIndexRouteImport.update({
+  id: '/returns/',
+  path: '/returns/',
   getParentRoute: () => app_layoutRoute,
+} as any)
+const appSettingsIndexRoute = appSettingsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => appSettings_layoutRoute,
+} as any)
+const appSettingsNotificationsRoute =
+  appSettingsNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => appSettings_layoutRoute,
+  } as any)
+const appSettingsRolesRoute = appSettingsRolesRouteImport.update({
+  id: '/roles',
+  path: '/roles',
+  getParentRoute: () => appSettings_layoutRoute,
+} as any)
+const appSettingsSecurityRoute = appSettingsSecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
+  getParentRoute: () => appSettings_layoutRoute,
+} as any)
+const appSettingsTeamRoute = appSettingsTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => appSettings_layoutRoute,
 } as any)
 const appCustomersIdIndexRoute = appCustomersIdIndexRouteImport.update({
   id: '/',
@@ -107,6 +169,11 @@ const appCustomersIdOrdersRoute = appCustomersIdOrdersRouteImport.update({
   id: '/orders',
   path: '/orders',
   getParentRoute: () => appCustomersId_layoutRoute,
+} as any)
+const appDiscountsIdEditRoute = appDiscountsIdEditRouteImport.update({
+  id: '/$id/edit',
+  path: '/$id/edit',
+  getParentRoute: () => appDiscounts_layoutRoute,
 } as any)
 const appOrdersIdIndexRoute = appOrdersIdIndexRouteImport.update({
   id: '/',
@@ -127,18 +194,29 @@ const appOrdersIdItemsRoute = appOrdersIdItemsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/customers': typeof appCustomers_layoutRouteWithChildren
+  '/discounts': typeof appDiscounts_layoutRouteWithChildren
   '/orders': typeof appOrders_layoutRouteWithChildren
+  '/settings': typeof appSettings_layoutRouteWithChildren
+  '/login/': typeof LoginIndexRoute
   '/customers/$id': typeof appCustomersId_layoutRouteWithChildren
   '/orders/$id': typeof appOrdersId_layoutRouteWithChildren
+  '/discounts/new': typeof appDiscountsNewRoute
   '/orders/new': typeof appOrdersNewRoute
+  '/settings/notifications': typeof appSettingsNotificationsRoute
+  '/settings/roles': typeof appSettingsRolesRoute
+  '/settings/security': typeof appSettingsSecurityRoute
+  '/settings/team': typeof appSettingsTeamRoute
   '/customers/': typeof appCustomersIndexRoute
   '/dashboard/': typeof appDashboardIndexRoute
+  '/discounts/': typeof appDiscountsIndexRoute
   '/logs/': typeof appLogsIndexRoute
   '/orders/': typeof appOrdersIndexRoute
   '/products/': typeof appProductsIndexRoute
   '/reports/': typeof appReportsIndexRoute
+  '/returns/': typeof appReturnsIndexRoute
   '/settings/': typeof appSettingsIndexRoute
   '/customers/$id/orders': typeof appCustomersIdOrdersRoute
+  '/discounts/$id/edit': typeof appDiscountsIdEditRoute
   '/orders/$id/edit': typeof appOrdersIdEditRoute
   '/orders/$id/items': typeof appOrdersIdItemsRoute
   '/customers/$id/': typeof appCustomersIdIndexRoute
@@ -146,15 +224,24 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/login': typeof LoginIndexRoute
+  '/discounts/new': typeof appDiscountsNewRoute
   '/orders/new': typeof appOrdersNewRoute
+  '/settings/notifications': typeof appSettingsNotificationsRoute
+  '/settings/roles': typeof appSettingsRolesRoute
+  '/settings/security': typeof appSettingsSecurityRoute
+  '/settings/team': typeof appSettingsTeamRoute
   '/customers': typeof appCustomersIndexRoute
   '/dashboard': typeof appDashboardIndexRoute
+  '/discounts': typeof appDiscountsIndexRoute
   '/logs': typeof appLogsIndexRoute
   '/orders': typeof appOrdersIndexRoute
   '/products': typeof appProductsIndexRoute
   '/reports': typeof appReportsIndexRoute
+  '/returns': typeof appReturnsIndexRoute
   '/settings': typeof appSettingsIndexRoute
   '/customers/$id/orders': typeof appCustomersIdOrdersRoute
+  '/discounts/$id/edit': typeof appDiscountsIdEditRoute
   '/orders/$id/edit': typeof appOrdersIdEditRoute
   '/orders/$id/items': typeof appOrdersIdItemsRoute
   '/customers/$id': typeof appCustomersIdIndexRoute
@@ -165,18 +252,29 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/(app)': typeof app_layoutRouteWithChildren
   '/(app)/customers': typeof appCustomers_layoutRouteWithChildren
+  '/(app)/discounts': typeof appDiscounts_layoutRouteWithChildren
   '/(app)/orders': typeof appOrders_layoutRouteWithChildren
+  '/(app)/settings': typeof appSettings_layoutRouteWithChildren
+  '/login/': typeof LoginIndexRoute
   '/(app)/customers/$id': typeof appCustomersId_layoutRouteWithChildren
   '/(app)/orders/$id': typeof appOrdersId_layoutRouteWithChildren
+  '/(app)/discounts/new': typeof appDiscountsNewRoute
   '/(app)/orders/new': typeof appOrdersNewRoute
+  '/(app)/settings/notifications': typeof appSettingsNotificationsRoute
+  '/(app)/settings/roles': typeof appSettingsRolesRoute
+  '/(app)/settings/security': typeof appSettingsSecurityRoute
+  '/(app)/settings/team': typeof appSettingsTeamRoute
   '/(app)/customers/': typeof appCustomersIndexRoute
   '/(app)/dashboard/': typeof appDashboardIndexRoute
+  '/(app)/discounts/': typeof appDiscountsIndexRoute
   '/(app)/logs/': typeof appLogsIndexRoute
   '/(app)/orders/': typeof appOrdersIndexRoute
   '/(app)/products/': typeof appProductsIndexRoute
   '/(app)/reports/': typeof appReportsIndexRoute
+  '/(app)/returns/': typeof appReturnsIndexRoute
   '/(app)/settings/': typeof appSettingsIndexRoute
   '/(app)/customers/$id/orders': typeof appCustomersIdOrdersRoute
+  '/(app)/discounts/$id/edit': typeof appDiscountsIdEditRoute
   '/(app)/orders/$id/edit': typeof appOrdersIdEditRoute
   '/(app)/orders/$id/items': typeof appOrdersIdItemsRoute
   '/(app)/customers/$id/': typeof appCustomersIdIndexRoute
@@ -187,18 +285,29 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/customers'
+    | '/discounts'
     | '/orders'
+    | '/settings'
+    | '/login/'
     | '/customers/$id'
     | '/orders/$id'
+    | '/discounts/new'
     | '/orders/new'
+    | '/settings/notifications'
+    | '/settings/roles'
+    | '/settings/security'
+    | '/settings/team'
     | '/customers/'
     | '/dashboard/'
+    | '/discounts/'
     | '/logs/'
     | '/orders/'
     | '/products/'
     | '/reports/'
+    | '/returns/'
     | '/settings/'
     | '/customers/$id/orders'
+    | '/discounts/$id/edit'
     | '/orders/$id/edit'
     | '/orders/$id/items'
     | '/customers/$id/'
@@ -206,15 +315,24 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/login'
+    | '/discounts/new'
     | '/orders/new'
+    | '/settings/notifications'
+    | '/settings/roles'
+    | '/settings/security'
+    | '/settings/team'
     | '/customers'
     | '/dashboard'
+    | '/discounts'
     | '/logs'
     | '/orders'
     | '/products'
     | '/reports'
+    | '/returns'
     | '/settings'
     | '/customers/$id/orders'
+    | '/discounts/$id/edit'
     | '/orders/$id/edit'
     | '/orders/$id/items'
     | '/customers/$id'
@@ -224,18 +342,29 @@ export interface FileRouteTypes {
     | '/'
     | '/(app)'
     | '/(app)/customers'
+    | '/(app)/discounts'
     | '/(app)/orders'
+    | '/(app)/settings'
+    | '/login/'
     | '/(app)/customers/$id'
     | '/(app)/orders/$id'
+    | '/(app)/discounts/new'
     | '/(app)/orders/new'
+    | '/(app)/settings/notifications'
+    | '/(app)/settings/roles'
+    | '/(app)/settings/security'
+    | '/(app)/settings/team'
     | '/(app)/customers/'
     | '/(app)/dashboard/'
+    | '/(app)/discounts/'
     | '/(app)/logs/'
     | '/(app)/orders/'
     | '/(app)/products/'
     | '/(app)/reports/'
+    | '/(app)/returns/'
     | '/(app)/settings/'
     | '/(app)/customers/$id/orders'
+    | '/(app)/discounts/$id/edit'
     | '/(app)/orders/$id/edit'
     | '/(app)/orders/$id/items'
     | '/(app)/customers/$id/'
@@ -245,6 +374,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   app_layoutRoute: typeof app_layoutRouteWithChildren
+  LoginIndexRoute: typeof LoginIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -270,12 +400,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appCustomers_layoutRouteImport
       parentRoute: typeof app_layoutRoute
     }
+    '/(app)/discounts': {
+      id: '/(app)/discounts'
+      path: '/discounts'
+      fullPath: '/discounts'
+      preLoaderRoute: typeof appDiscounts_layoutRouteImport
+      parentRoute: typeof app_layoutRoute
+    }
     '/(app)/orders': {
       id: '/(app)/orders'
       path: '/orders'
       fullPath: '/orders'
       preLoaderRoute: typeof appOrders_layoutRouteImport
       parentRoute: typeof app_layoutRoute
+    }
+    '/(app)/settings': {
+      id: '/(app)/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof appSettings_layoutRouteImport
+      parentRoute: typeof app_layoutRoute
+    }
+    '/login/': {
+      id: '/login/'
+      path: '/login'
+      fullPath: '/login/'
+      preLoaderRoute: typeof LoginIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/(app)/customers/': {
       id: '/(app)/customers/'
@@ -297,6 +448,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard/'
       preLoaderRoute: typeof appDashboardIndexRouteImport
       parentRoute: typeof app_layoutRoute
+    }
+    '/(app)/discounts/': {
+      id: '/(app)/discounts/'
+      path: '/'
+      fullPath: '/discounts/'
+      preLoaderRoute: typeof appDiscountsIndexRouteImport
+      parentRoute: typeof appDiscounts_layoutRoute
+    }
+    '/(app)/discounts/new': {
+      id: '/(app)/discounts/new'
+      path: '/new'
+      fullPath: '/discounts/new'
+      preLoaderRoute: typeof appDiscountsNewRouteImport
+      parentRoute: typeof appDiscounts_layoutRoute
     }
     '/(app)/logs/': {
       id: '/(app)/logs/'
@@ -340,12 +505,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appReportsIndexRouteImport
       parentRoute: typeof app_layoutRoute
     }
+    '/(app)/returns/': {
+      id: '/(app)/returns/'
+      path: '/returns'
+      fullPath: '/returns/'
+      preLoaderRoute: typeof appReturnsIndexRouteImport
+      parentRoute: typeof app_layoutRoute
+    }
     '/(app)/settings/': {
       id: '/(app)/settings/'
-      path: '/settings'
+      path: '/'
       fullPath: '/settings/'
       preLoaderRoute: typeof appSettingsIndexRouteImport
-      parentRoute: typeof app_layoutRoute
+      parentRoute: typeof appSettings_layoutRoute
+    }
+    '/(app)/settings/notifications': {
+      id: '/(app)/settings/notifications'
+      path: '/notifications'
+      fullPath: '/settings/notifications'
+      preLoaderRoute: typeof appSettingsNotificationsRouteImport
+      parentRoute: typeof appSettings_layoutRoute
+    }
+    '/(app)/settings/roles': {
+      id: '/(app)/settings/roles'
+      path: '/roles'
+      fullPath: '/settings/roles'
+      preLoaderRoute: typeof appSettingsRolesRouteImport
+      parentRoute: typeof appSettings_layoutRoute
+    }
+    '/(app)/settings/security': {
+      id: '/(app)/settings/security'
+      path: '/security'
+      fullPath: '/settings/security'
+      preLoaderRoute: typeof appSettingsSecurityRouteImport
+      parentRoute: typeof appSettings_layoutRoute
+    }
+    '/(app)/settings/team': {
+      id: '/(app)/settings/team'
+      path: '/team'
+      fullPath: '/settings/team'
+      preLoaderRoute: typeof appSettingsTeamRouteImport
+      parentRoute: typeof appSettings_layoutRoute
     }
     '/(app)/customers/$id/': {
       id: '/(app)/customers/$id/'
@@ -360,6 +560,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/customers/$id/orders'
       preLoaderRoute: typeof appCustomersIdOrdersRouteImport
       parentRoute: typeof appCustomersId_layoutRoute
+    }
+    '/(app)/discounts/$id/edit': {
+      id: '/(app)/discounts/$id/edit'
+      path: '/$id/edit'
+      fullPath: '/discounts/$id/edit'
+      preLoaderRoute: typeof appDiscountsIdEditRouteImport
+      parentRoute: typeof appDiscounts_layoutRoute
     }
     '/(app)/orders/$id/': {
       id: '/(app)/orders/$id/'
@@ -413,6 +620,21 @@ const appCustomers_layoutRouteChildren: appCustomers_layoutRouteChildren = {
 const appCustomers_layoutRouteWithChildren =
   appCustomers_layoutRoute._addFileChildren(appCustomers_layoutRouteChildren)
 
+interface appDiscounts_layoutRouteChildren {
+  appDiscountsNewRoute: typeof appDiscountsNewRoute
+  appDiscountsIndexRoute: typeof appDiscountsIndexRoute
+  appDiscountsIdEditRoute: typeof appDiscountsIdEditRoute
+}
+
+const appDiscounts_layoutRouteChildren: appDiscounts_layoutRouteChildren = {
+  appDiscountsNewRoute: appDiscountsNewRoute,
+  appDiscountsIndexRoute: appDiscountsIndexRoute,
+  appDiscountsIdEditRoute: appDiscountsIdEditRoute,
+}
+
+const appDiscounts_layoutRouteWithChildren =
+  appDiscounts_layoutRoute._addFileChildren(appDiscounts_layoutRouteChildren)
+
 interface appOrdersId_layoutRouteChildren {
   appOrdersIdEditRoute: typeof appOrdersIdEditRoute
   appOrdersIdItemsRoute: typeof appOrdersIdItemsRoute
@@ -443,24 +665,47 @@ const appOrders_layoutRouteChildren: appOrders_layoutRouteChildren = {
 const appOrders_layoutRouteWithChildren =
   appOrders_layoutRoute._addFileChildren(appOrders_layoutRouteChildren)
 
+interface appSettings_layoutRouteChildren {
+  appSettingsNotificationsRoute: typeof appSettingsNotificationsRoute
+  appSettingsRolesRoute: typeof appSettingsRolesRoute
+  appSettingsSecurityRoute: typeof appSettingsSecurityRoute
+  appSettingsTeamRoute: typeof appSettingsTeamRoute
+  appSettingsIndexRoute: typeof appSettingsIndexRoute
+}
+
+const appSettings_layoutRouteChildren: appSettings_layoutRouteChildren = {
+  appSettingsNotificationsRoute: appSettingsNotificationsRoute,
+  appSettingsRolesRoute: appSettingsRolesRoute,
+  appSettingsSecurityRoute: appSettingsSecurityRoute,
+  appSettingsTeamRoute: appSettingsTeamRoute,
+  appSettingsIndexRoute: appSettingsIndexRoute,
+}
+
+const appSettings_layoutRouteWithChildren =
+  appSettings_layoutRoute._addFileChildren(appSettings_layoutRouteChildren)
+
 interface app_layoutRouteChildren {
   appCustomers_layoutRoute: typeof appCustomers_layoutRouteWithChildren
+  appDiscounts_layoutRoute: typeof appDiscounts_layoutRouteWithChildren
   appOrders_layoutRoute: typeof appOrders_layoutRouteWithChildren
+  appSettings_layoutRoute: typeof appSettings_layoutRouteWithChildren
   appDashboardIndexRoute: typeof appDashboardIndexRoute
   appLogsIndexRoute: typeof appLogsIndexRoute
   appProductsIndexRoute: typeof appProductsIndexRoute
   appReportsIndexRoute: typeof appReportsIndexRoute
-  appSettingsIndexRoute: typeof appSettingsIndexRoute
+  appReturnsIndexRoute: typeof appReturnsIndexRoute
 }
 
 const app_layoutRouteChildren: app_layoutRouteChildren = {
   appCustomers_layoutRoute: appCustomers_layoutRouteWithChildren,
+  appDiscounts_layoutRoute: appDiscounts_layoutRouteWithChildren,
   appOrders_layoutRoute: appOrders_layoutRouteWithChildren,
+  appSettings_layoutRoute: appSettings_layoutRouteWithChildren,
   appDashboardIndexRoute: appDashboardIndexRoute,
   appLogsIndexRoute: appLogsIndexRoute,
   appProductsIndexRoute: appProductsIndexRoute,
   appReportsIndexRoute: appReportsIndexRoute,
-  appSettingsIndexRoute: appSettingsIndexRoute,
+  appReturnsIndexRoute: appReturnsIndexRoute,
 }
 
 const app_layoutRouteWithChildren = app_layoutRoute._addFileChildren(
@@ -470,6 +715,7 @@ const app_layoutRouteWithChildren = app_layoutRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   app_layoutRoute: app_layoutRouteWithChildren,
+  LoginIndexRoute: LoginIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

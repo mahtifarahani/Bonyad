@@ -1,0 +1,76 @@
+import type { Locale } from '@/modules/Panel/i18n'
+
+export const logsMessages = {
+  fa: {
+    description: 'رویدادهای سیستم، جدیدترین اول.',
+    filters: {
+      search: 'جستجو',
+      searchPlaceholder: 'جستجو در پیام، عامل یا شناسه…',
+      level: 'سطح',
+      source: 'منبع',
+      createdAt: 'بازهٔ زمانی',
+    },
+    columns: {
+      id: 'شناسه',
+      level: 'سطح',
+      source: 'منبع',
+      message: 'پیام',
+      actor: 'عامل',
+      time: 'زمان',
+      actions: 'عملیات',
+      viewDetails: 'جزئیات رویداد',
+    },
+    sheet: {
+      title: (id: string) => `رویداد ${id}`,
+      actor: 'عامل',
+      source: 'منبع',
+      time: 'زمان ثبت',
+      requestId: 'شناسهٔ درخواست',
+      duration: 'مدت پاسخ',
+      ms: (value: string) => `${value} میلی‌ثانیه`,
+      relatedOrder: 'سفارش مرتبط',
+      payload: 'بدنهٔ JSON رویداد',
+      copy: 'کپی JSON',
+      copied: 'کپی شد',
+      copyFailed: 'کپی ناموفق بود.',
+      retry: 'تلاش دوباره',
+    },
+  },
+  en: {
+    description: 'System events, newest first.',
+    filters: {
+      search: 'Search',
+      searchPlaceholder: 'Search message, actor, or ID…',
+      level: 'Level',
+      source: 'Source',
+      createdAt: 'Date range',
+    },
+    columns: {
+      id: 'ID',
+      level: 'Level',
+      source: 'Source',
+      message: 'Message',
+      actor: 'Actor',
+      time: 'Time',
+      actions: 'Actions',
+      viewDetails: 'Event details',
+    },
+    sheet: {
+      title: (id: string) => `Event #${id}`,
+      actor: 'Actor',
+      source: 'Source',
+      time: 'Recorded at',
+      requestId: 'Request ID',
+      duration: 'Duration',
+      ms: (value: string) => `${value} ms`,
+      relatedOrder: 'Related order',
+      payload: 'JSON payload',
+      copy: 'Copy JSON',
+      copied: 'Copied',
+      copyFailed: 'Could not copy.',
+      retry: 'Try again',
+    },
+  },
+} as const
+
+export const getLogsMessages = (locale: Locale) => logsMessages[locale]

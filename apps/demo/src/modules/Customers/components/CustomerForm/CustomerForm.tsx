@@ -108,12 +108,12 @@ export function CustomerForm({
       </FieldGroup>
 
       <FormActions>
-        <form.SubmitButton />
         {onCancel && (
-          <Button type="button" variant="ghost" onClick={onCancel}>
+          <Button type="button" variant="outline" onClick={onCancel}>
             {t.cancel}
           </Button>
         )}
+        <form.SubmitButton />
       </FormActions>
     </Form>
   )

@@ -3,7 +3,7 @@ import { IconBox } from '@tabler/icons-react'
 import { createFileRoute } from '@tanstack/react-router'
 
 import { routeTitle } from '@/modules/Panel/i18n'
-import { ProductsListPage } from '@/modules/Products/ListPage'
+import { ProductsPage } from '@/modules/Products/Page'
 import { productsSearch } from '@/modules/Products/schemas'
 
 export const Route = createFileRoute('/(app)/products/')({
@@ -18,5 +18,5 @@ export const Route = createFileRoute('/(app)/products/')({
   },
   validateSearch: productsSearch,
   search: { middlewares: tableSearchMiddlewares(productsSearch) },
-  component: ProductsListPage,
+  component: ProductsPage,
 })

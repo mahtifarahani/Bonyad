@@ -1,1 +1,1 @@
-export type { Order, OrderItem, OrderStatus } from '@/mocks/db'
+export type { Order, OrderItem, OrderStatus, PaymentMethod } from '@/mocks/db'

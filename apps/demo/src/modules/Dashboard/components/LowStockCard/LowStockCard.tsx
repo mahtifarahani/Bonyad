@@ -40,6 +40,7 @@ export function LowStockCard({ products }: LowStockCardProps) {
         <CardAction>
           <Link
             to="/products"
+            search={{ sort: 'stock' }}
             className={buttonVariants({ variant: 'ghost', size: 'sm' })}
           >
             {copy.lowStock.viewAll}
@@ -64,7 +65,12 @@ export function LowStockCard({ products }: LowStockCardProps) {
             )
 
             return (
-              <div key={product.id} className="flex flex-col gap-2">
+              <Link
+                key={product.id}
+                to="/products"
+                search={{ product: product.id }}
+                className="flex flex-col gap-2 rounded-md p-2 -mx-2 transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+              >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 flex-col gap-0.5">
                     <span className="truncate text-sm font-medium text-foreground">
@@ -104,7 +110,7 @@ export function LowStockCard({ products }: LowStockCardProps) {
                     {t.formatNumber(product.lowStockThreshold)}
                   </span>
                 </div>
-              </div>
+              </Link>
             )
           })
         )}

@@ -1,6 +1,6 @@
 import type { Locale } from '@/modules/Panel/i18n'
 
-import type { OrderStatus } from './types'
+import type { OrderStatus, PaymentMethod } from './types'
 
 /** The status labels per language. */
 export const ORDER_STATUS_LABELS_BY_LOCALE: Record<
@@ -46,3 +46,26 @@ export const NEXT_ORDER_STATUS: Partial<Record<OrderStatus, OrderStatus>> = {
   pending: 'paid',
   paid: 'shipped',
 }
+
+export const PAYMENT_METHOD_LABELS_BY_LOCALE: Record<
+  Locale,
+  Record<PaymentMethod, string>
+> = {
+  fa: {
+    online: 'پرداخت آنلاین',
+    card: 'کارت به کارت',
+    cash: 'پرداخت در محل',
+  },
+  en: {
+    online: 'Online payment',
+    card: 'Card transfer',
+    cash: 'Cash on delivery',
+  },
+}
+
+export const getPaymentMethodLabels = (locale: Locale) =>
+  PAYMENT_METHOD_LABELS_BY_LOCALE[locale]
+
+export const PAYMENT_METHODS = Object.keys(
+  PAYMENT_METHOD_LABELS_BY_LOCALE.fa,
+) as [PaymentMethod, ...PaymentMethod[]]

@@ -46,3 +46,20 @@ export function createSecuritySettingsSchema(locale: Locale) {
       message: t.passwordMismatch,
     })
 }
+
+export function createInviteSchema(locale: Locale) {
+  const t = settingsMessages[locale]
+  return z.object({
+    email: z.string().trim().pipe(z.email(t.invalidEmail)),
+    role: z.enum(['admin', 'manager', 'viewer']),
+    note: z.string().max(200),
+  })
+}
+
+export type InviteFormValues = z.input<ReturnType<typeof createInviteSchema>>
+
+export const emptyInviteForm: InviteFormValues = {
+  email: '',
+  role: 'manager',
+  note: '',
+}

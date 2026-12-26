@@ -12,6 +12,7 @@ import {
 import { IconArrowLeft, IconArrowRight } from '@tabler/icons-react'
 import { Link } from '@tanstack/react-router'
 
+import { CustomerHoverCard } from '@/modules/Customers/components/CustomerHoverCard'
 import { useDemoLocale } from '@/modules/Panel/i18n'
 
 import { useDashboardCopy } from '../../messages'
@@ -65,20 +66,20 @@ export function RecentOrdersCard({ orders }: RecentOrdersCardProps) {
                   ? (order.customerEn ?? order.customer)
                   : order.customer
               return (
-                <Link
+                <div
                   key={order.id}
-                  to="/orders/$id"
-                  params={{ id: order.id }}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-md px-2 py-3 transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-md px-2 py-3 transition-colors hover:bg-muted/50"
                 >
-                  <div className="flex min-w-0 flex-col gap-0.5">
+                  <div className="flex min-w-0 flex-col gap-1">
                     <div className="flex items-center gap-2">
-                      <span
+                      <Link
+                        to="/orders/$id"
+                        params={{ id: order.id }}
                         dir="ltr"
-                        className="font-mono text-xs font-medium text-muted-foreground"
+                        className="font-mono text-xs font-semibold text-foreground underline-offset-4 hover:underline"
                       >
                         {order.code}
-                      </span>
+                      </Link>
                       <Badge
                         variant="secondary"
                         color={STATUS_COLORS[order.status]}
@@ -86,9 +87,11 @@ export function RecentOrdersCard({ orders }: RecentOrdersCardProps) {
                         {copy.statuses[order.status]}
                       </Badge>
                     </div>
-                    <span className="truncate text-sm font-medium text-foreground">
-                      {customerName}
-                    </span>
+                    <CustomerHoverCard
+                      customerId={order.customerId}
+                      name={customerName}
+                      className="truncate text-sm font-medium"
+                    />
                   </div>
                   <div className="flex flex-col items-end gap-0.5 text-end">
                     <span className="text-sm font-semibold tabular-nums">
@@ -98,7 +101,7 @@ export function RecentOrdersCard({ orders }: RecentOrdersCardProps) {
                       {t.formatDate(order.createdAt)}
                     </span>
                   </div>
-                </Link>
+                </div>
               )
             })}
           </div>

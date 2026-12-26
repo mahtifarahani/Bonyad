@@ -1,0 +1,1 @@
+export { getProductColumns } from './columns'

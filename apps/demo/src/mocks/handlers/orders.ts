@@ -1,8 +1,55 @@
+import { toPersianDigits } from '@bonyad/ui/lib/persian'
 import { delay, HttpResponse, http } from 'msw'
 
-import { isEnglishRequest, type Order, type OrderStatus, orders } from '../db'
+import {
+  customers,
+  isEnglishRequest,
+  type Order,
+  type OrderItem,
+  type OrderStatus,
+  orders,
+  orderTotal,
+  products,
+} from '../db'
 
-type OrderInput = Omit<Order, 'id'>
+/** What the client sends: ids and amounts. The server adds the names, the prices and the total. */
+type OrderInput = Pick<
+  Order,
+  | 'code'
+  | 'customerId'
+  | 'status'
+  | 'paymentMethod'
+  | 'shippingFee'
+  | 'createdAt'
+  | 'note'
+> & { items: Pick<OrderItem, 'productId' | 'qty'>[] }
+
+/** The stored order for an input; `previous` keeps the prices and address of an edited order. */
+function toOrder(id: string, input: OrderInput, previous?: Order): Order {
+  const customer = customers.find((c) => c.id === input.customerId)
+  const items = input.items.flatMap(({ productId, qty }) => {
+    const known = previous?.items.find((item) => item.productId === productId)
+    if (known) return [{ ...known, qty }]
+    const product = products.find((p) => p.id === productId)
+    if (!product) return []
+    const { name, nameEn, price } = product
+    return [{ productId, name, nameEn, qty, price }]
+  })
+  const sameCustomer = previous?.customerId === input.customerId
+  return {
+    ...input,
+    id,
+    customer: customer?.name ?? previous?.customer ?? '',
+    customerEn: customer?.nameEn ?? previous?.customerEn ?? '',
+    address: (sameCustomer && previous?.address) || (customer?.city ?? ''),
+    addressEn:
+      (sameCustomer && previous?.addressEn) || (customer?.cityEn ?? ''),
+    items,
+    total: orderTotal(items, input.shippingFee),
+    noteEn:
+      input.note === previous?.note ? (previous?.noteEn ?? '') : input.note,
+  }
+}
 
 const notFound = (request: Request) =>
   HttpResponse.json(
@@ -62,10 +109,18 @@ const list = http.get('/api/orders', async ({ request }) => {
         !needle ||
         o.code.toLowerCase().includes(needle) ||
         o.customer.toLowerCase().includes(needle) ||
-        (o.customerEn?.toLowerCase().includes(needle) ?? false),
+        o.customerEn.toLowerCase().includes(needle),
     )
   const counts = Object.fromEntries(
     STATUSES.map((s) => [s, matching.filter((o) => o.status === s).length]),
+  ) as Record<OrderStatus, number>
+  const sums = Object.fromEntries(
+    STATUSES.map((s) => [
+      s,
+      matching
+        .filter((o) => o.status === s)
+        .reduce((total, o) => total + o.total, 0),
+    ]),
   ) as Record<OrderStatus, number>
 
   const rows = matching
@@ -78,6 +133,18 @@ const list = http.get('/api/orders', async ({ request }) => {
     items: rows.slice((page - 1) * size, page * size),
     total: rows.length,
     counts,
+    sums,
+  })
+})
+
+/** GET /api/orders/next-code — suggests the next unused `ORD-XXXX` code. */
+const nextCode = http.get('/api/orders/next-code', () => {
+  const max = orders.reduce((highest, order) => {
+    const match = /^ORD-(\d+)$/.exec(order.code)
+    return match ? Math.max(highest, Number(match[1])) : highest
+  }, 1000)
+  return HttpResponse.json({
+    code: `ORD-${String(max + 1).padStart(4, '0')}`,
   })
 })
 
@@ -93,7 +160,7 @@ const create = http.post('/api/orders', async ({ request }) => {
   const input = (await request.json()) as OrderInput
   if (codeTaken(input.code)) return codeTakenResponse(request)
 
-  const order = { ...input, id: String(nextId++) }
+  const order = toOrder(String(nextId++), input)
   orders.unshift(order)
   return HttpResponse.json(order, { status: 201 })
 })
@@ -106,23 +173,7 @@ const update = http.put('/api/orders/:id', async ({ params, request }) => {
   const input = (await request.json()) as OrderInput
   if (codeTaken(input.code, id)) return codeTakenResponse(request)
 
-  // The form edits the Persian fields only: keep the English ones while the Persian ones are unchanged.
-  const previous = orders[index]
-  orders[index] = {
-    ...(input.customer === previous.customer && {
-      customerEn: previous.customerEn,
-    }),
-    customerId: previous.customerId,
-    ...input,
-    id,
-    noteEn: input.note === previous.note ? previous.noteEn : undefined,
-    items: input.items.map((item, i) => ({
-      ...(item.name === previous.items[i]?.name && {
-        nameEn: previous.items[i]?.nameEn,
-      }),
-      ...item,
-    })),
-  }
+  orders[index] = toOrder(id, input, orders[index])
   return HttpResponse.json(orders[index])
 })
 
@@ -161,7 +212,7 @@ const setStatus = http.patch(
       status,
       // Only cancelled orders carry a reason.
       note: status === 'cancelled' ? (note ?? order.note) : '',
-      noteEn: status === 'cancelled' ? order.noteEn : '',
+      noteEn: status === 'cancelled' ? (note ?? order.noteEn) : '',
     }
     return HttpResponse.json(orders[index])
   },
@@ -178,7 +229,7 @@ const removeMany = http.post('/api/orders/bulk-delete', async ({ request }) => {
       {
         message: isEnglishRequest(request)
           ? `${blocked.length} shipped order(s) cannot be deleted.`
-          : `${blocked.length} سفارش ارسال‌شده در انتخاب است و حذف نمی‌شود.`,
+          : `${toPersianDigits(String(blocked.length))} سفارش ارسال‌شده در انتخاب است و حذف نمی‌شود.`,
       },
       { status: 409 },
     )
@@ -192,6 +243,7 @@ const removeMany = http.post('/api/orders/bulk-delete', async ({ request }) => {
 
 export const orderHandlers = [
   list,
+  nextCode,
   removeMany,
   setStatus,
   get,

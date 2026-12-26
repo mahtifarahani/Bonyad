@@ -1,0 +1,1 @@
+export { getDiscountColumns } from './columns'

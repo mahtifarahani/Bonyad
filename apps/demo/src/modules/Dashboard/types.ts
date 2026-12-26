@@ -2,23 +2,36 @@ export type DashboardRange = '30d' | '6m' | '12m'
 export type OrderStatus = 'pending' | 'paid' | 'shipped' | 'cancelled'
 export type ProductCategory = 'books' | 'audio' | 'accessories' | 'stationery'
 
+export interface DashboardWaiting {
+  pendingOrdersCount: number
+  pendingOrdersValue: number
+  toShipOrdersCount: number
+  toShipOrdersValue: number
+  outOfStockCount: number
+  lowStockCount: number
+}
+
 export interface DashboardKpis {
   totalRevenue: number
-  revenueChangePct: number
+  revenueChangePct: number | null
   totalOrders: number
-  ordersChangePct: number
-  activeCustomers: number
-  customersChangePct: number
+  ordersChangePct: number | null
+  avgOrderValue: number
+  avgOrderValueChangePct: number | null
+  buyingCustomers: number
+  buyingCustomersChangePct: number | null
   fulfillmentRate: number
-  fulfillmentChangePct: number
+  fulfillmentChangePct: number | null
 }
 
 export interface RevenuePoint {
   key: string
-  labelFa: string
-  labelEn: string
+  label: string
+  from: string
+  to: string
   revenue: number
   orders: number
+  partial: boolean
 }
 
 export interface StatusBreakdownItem {
@@ -30,6 +43,7 @@ export interface StatusBreakdownItem {
 export interface RecentOrderSummary {
   id: string
   code: string
+  customerId: string
   customer: string
   customerEn?: string
   status: OrderStatus
@@ -49,6 +63,8 @@ export interface LowStockProductSummary {
 
 export interface DashboardData {
   range: DashboardRange
+  period: { from: string; to: string }
+  waiting: DashboardWaiting
   kpis: DashboardKpis
   revenueSeries: RevenuePoint[]
   statusBreakdown: StatusBreakdownItem[]

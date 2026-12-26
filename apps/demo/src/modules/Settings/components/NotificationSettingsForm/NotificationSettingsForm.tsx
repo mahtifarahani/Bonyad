@@ -10,10 +10,10 @@ import { notificationSettingsSchema } from '../../schemas'
 import type { StoreSettings } from '../../types'
 
 const switches = [
-  'newOrder',
-  'lowStock',
-  'dailyDigest',
-  'errorWebhook',
+  { name: 'newOrder', help: 'newOrderHelp' },
+  { name: 'lowStock', help: 'lowStockHelp' },
+  { name: 'dailyDigest', help: 'dailyDigestHelp' },
+  { name: 'errorWebhook', help: 'errorWebhookHelp' },
 ] as const
 
 export function NotificationSettingsForm({
@@ -41,9 +41,15 @@ export function NotificationSettingsForm({
   return (
     <Form form={form} className="flex flex-col gap-6">
       <FieldGroup>
-        {switches.map((name) => (
+        {switches.map(({ name, help }) => (
           <form.AppField name={name} key={name}>
-            {(field) => <field.Switch label={t[name]} disabled={readOnly} />}
+            {(field) => (
+              <field.Switch
+                label={t[name]}
+                description={t[help]}
+                disabled={readOnly}
+              />
+            )}
           </form.AppField>
         ))}
       </FieldGroup>

@@ -2,9 +2,10 @@ import { useState } from 'react'
 
 import { useRavandStrings } from '@bonyad/ravand/app'
 import { Form, FormActions, useAppForm } from '@bonyad/ravand/form'
+import { Badge } from '@bonyad/ui/badge'
 import { Button } from '@bonyad/ui/button'
 import { FieldGroup } from '@bonyad/ui/field'
-import { IconCopy } from '@tabler/icons-react'
+import { IconCheck, IconCopy, IconEye, IconEyeOff } from '@tabler/icons-react'
 import { useMutation } from '@tanstack/react-query'
 
 import { useDemoLocale } from '@/modules/Panel/i18n'
@@ -24,6 +25,11 @@ const toValues = ({
   sessionTimeoutMinutes: String(sessionTimeoutMinutes),
 })
 
+function maskKey(key: string) {
+  if (key.length <= 12) return '••••••••••••'
+  return `${key.slice(0, 9)}••••••••••••${key.slice(-4)}`
+}
+
 export function SecuritySettingsForm({
   settings,
   readOnly,
@@ -33,6 +39,7 @@ export function SecuritySettingsForm({
 }) {
   const { locale } = useDemoLocale()
   const { formatNumber } = useRavandStrings()
+  const [revealed, setRevealed] = useState(false)
   const [copyStatus, setCopyStatus] = useState<'copied' | 'copyFailed'>()
   const t = settingsMessages[locale]
   const schema = createSecuritySettingsSchema(locale)
@@ -87,7 +94,11 @@ export function SecuritySettingsForm({
       )}
       <form.AppField name="twoFactorRequired">
         {(field) => (
-          <field.Switch label={t.twoFactorRequired} disabled={readOnly} />
+          <field.Switch
+            label={t.twoFactorRequired}
+            description={t.twoFactorHelp}
+            disabled={readOnly}
+          />
         )}
       </form.AppField>
       <form.AppField name="sessionTimeoutMinutes">
@@ -105,25 +116,49 @@ export function SecuritySettingsForm({
         )}
       </form.AppField>
       <div className="flex flex-col gap-2">
-        <p className="text-sm font-medium">{t.apiKey}</p>
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-muted p-2">
-          <code dir="ltr" className="break-all text-sm">
-            {settings.security.apiKey}
-          </code>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void copyKey()}
-          >
-            <IconCopy data-icon="inline-start" />
-            {t.copy}
-          </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-sm font-medium">{t.apiKey}</p>
+          <Badge variant="outline">{t.apiKeyDemoBadge}</Badge>
         </div>
-        {copyStatus && (
-          <output className="text-sm text-muted-foreground">
-            {t[copyStatus]}
-          </output>
+        <p className="text-xs text-muted-foreground">{t.apiKeyHelp}</p>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/50 px-3 py-2">
+          <code dir="ltr" className="break-all font-mono text-sm">
+            {revealed
+              ? settings.security.apiKey
+              : maskKey(settings.security.apiKey)}
+          </code>
+          <div className="flex items-center gap-1.5">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-pressed={revealed}
+              onClick={() => setRevealed((prev) => !prev)}
+            >
+              {revealed ? (
+                <IconEyeOff data-icon="inline-start" />
+              ) : (
+                <IconEye data-icon="inline-start" />
+              )}
+              {t.revealKey}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void copyKey()}
+            >
+              {copyStatus === 'copied' ? (
+                <IconCheck data-icon="inline-start" />
+              ) : (
+                <IconCopy data-icon="inline-start" />
+              )}
+              {copyStatus === 'copied' ? t.copied : t.copy}
+            </Button>
+          </div>
+        </div>
+        {copyStatus === 'copyFailed' && (
+          <output className="text-xs text-destructive">{t.copyFailed}</output>
         )}
       </div>
       {!readOnly && (

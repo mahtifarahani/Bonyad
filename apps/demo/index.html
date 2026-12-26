@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -7,10 +7,79 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <title>Bonyad · Ravand demo</title>
+    <meta
+      name="description"
+      content="A live store panel built with Bonyad: shadcn on Base UI and TanStack, in Persian and English, RTL and LTR. Everything works, on a mock API in your browser."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Bonyad demo: a full admin panel" />
+    <meta
+      property="og:description"
+      content="Orders, returns, customers, discounts, reports, roles and keyboard shortcuts, in Persian and English."
+    />
+    <meta
+      name="theme-color"
+      content="#f8f9fb"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#09090b"
+      media="(prefers-color-scheme: dark)"
+    />
+    <title>Bonyad demo</title>
+    <style>
+      /* Shown until the app's own styles and the mock API are ready. */
+      .boot {
+        display: grid;
+        height: 100dvh;
+        place-items: center;
+        color: #0850d8;
+      }
+      .boot svg {
+        width: 40px;
+        animation: boot 1.2s ease-in-out infinite alternate;
+      }
+      @keyframes boot {
+        from {
+          opacity: 0.35;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot svg {
+          animation: none;
+        }
+      }
+    </style>
+    <script>
+      // The saved language and theme, before the first paint.
+      try {
+        const root = document.documentElement
+        if (localStorage.getItem('bonyad-demo-locale') === 'fa') {
+          root.lang = 'fa'
+          root.dir = 'rtl'
+        }
+        const theme = localStorage.getItem('theme')
+        const dark =
+          theme === 'dark' ||
+          (theme !== 'light' &&
+            matchMedia('(prefers-color-scheme: dark)').matches)
+        root.classList.toggle('dark', dark)
+        root.style.colorScheme = dark ? 'dark' : 'light'
+      } catch {}
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot">
+        <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+          <path
+            d="M2 2H22L28 8V12L24 16L30 22V24L24 30H2V10L10 18V24H20L22 22L18 18H14L8 12H18L20 10L18 8H8Z"
+          />
+        </svg>
+      </div>
+    </div>
+    <noscript>This demo needs JavaScript.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

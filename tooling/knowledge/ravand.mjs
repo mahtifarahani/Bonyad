@@ -29,9 +29,9 @@ const MODULE_SUMMARIES = {
 
 export const RAVAND_RULES = [
   'Import from module subpaths only: `@bonyad/ravand/{app,router,table,form,layouts,dialog}`. Components come from `@bonyad/ui/<name>`.',
-  'Route files are thin: `createFileRoute` with staticData, validateSearch, loader and `component: <Feature><Role>Page`. Logic lives in `src/modules/<Feature>/`.',
-  'A module has `schemas.ts` (zod search/form schemas), `api.ts` (query options + mutations; the only file that calls the HTTP client), `constants.ts`, `<Role>Page.tsx` exporting `<Feature><Role>Page` (e.g. `ListPage.tsx` → `OrdersListPage`) and `components/<Name>/<Name>.tsx`.',
-  'Cross-module imports go through the `@/` alias (`@/modules/Panel/...`), never `../../`; inside a module use relative paths.',
+  'Route files are thin: `createFileRoute` with staticData, validateSearch, loader and `component: <Feature>Page` (or `<Feature><Sub>Page`). Logic lives in recursive `src/modules/<Feature>/`.',
+  'A module has `Page.tsx` exporting `<Feature>Page`, child pages in recursive PascalCase `modules/<Sub>/Page.tsx` exporting `<Feature><Sub>Page` (e.g. `modules/Create/Page.tsx` → `OrderCreatePage`), `schemas.ts` (zod search/form schemas), `api.ts` (query options + mutations; the only file that calls the HTTP client), `constants.ts`, optional `Layout.tsx` / `hooks/` / `utils/`, and `components/<Name>/<Name>.tsx` with an `index.ts` barrel export.',
+  'Cross-module and shared (`@/components`, `@/hooks`, `@/utils`) imports go through the `@/` alias (`@/modules/Panel/...`), never `../../`; inside a feature module (including its nested `modules/<Sub>/`) use relative paths.',
   'List state is the URL: declare it with `tableSearch(...)`, use it in `validateSearch` with `search: { middlewares: tableSearchMiddlewares(schema) }`, read it with `useTableSearch(route, schema)` (`getRouteApi(...)` + the same schema), spread it into `useAppTable`.',
   'Forms use `useAppForm` and `form.AppField` with `field.<Input>`; never wire `@bonyad/ui` inputs to TanStack Form by hand.',
   'Dialogs are opened from code: `createModal(Component)` + `showModal(Modal, props)`, `showConfirm({...})` or `ConfirmButton`; FormDialog for a form in a dialog.',

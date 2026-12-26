@@ -1,13 +1,21 @@
 import { dateRange, tableSearch } from '@bonyad/ravand/table'
+import { toISODate } from '@bonyad/ui/lib/locale'
 import * as z from 'zod'
 
 import type { Locale } from '@/modules/Panel/i18n'
 
-import { ORDER_STATUS_LABELS_BY_LOCALE, ORDER_STATUSES } from './constants'
+import {
+  ORDER_STATUS_LABELS_BY_LOCALE,
+  ORDER_STATUSES,
+  PAYMENT_METHODS,
+} from './constants'
 import { getOrdersMessages } from './messages'
 import type { Order } from './types'
 
 // --- Orders list: the URL contract (validateSearch of /orders) ---
+
+export const ORDER_VIEWS = ['table', 'board'] as const
+export type OrderView = (typeof ORDER_VIEWS)[number]
 
 const createOrdersSearch = (locale: Locale) => {
   const t = getOrdersMessages(locale).fields
@@ -22,6 +30,7 @@ const createOrdersSearch = (locale: Locale) => {
         options: ORDER_STATUS_LABELS_BY_LOCALE[locale],
       }),
       createdAt: dateRange().optional().meta({ label: t.createdAt }),
+      view: z.enum(ORDER_VIEWS).optional().meta({ hidden: true }),
     },
     sort: ['code', 'total', 'createdAt'],
     defaultSort: '-createdAt',
@@ -46,17 +55,22 @@ export type OrdersSearch = z.infer<typeof ordersSearch>
 export function createOrderFormSchema(locale: Locale) {
   const t = getOrdersMessages(locale).validation
   const orderItemSchema = z.object({
-    name: z.string().min(1, t.itemName),
-    qty: z.number(t.qty).int().positive(t.qtyPositive),
+    productId: z.string({ error: t.productRequired }).min(1, t.productRequired),
+    qty: z.number({ error: t.qty }).int().positive(t.qtyPositive),
   })
 
   return (
     z
       .object({
         code: z.string().regex(/^ORD-\d{4}$/, t.code),
-        customer: z.string().min(3, t.customer),
+        customerId: z
+          .string({ error: t.customerRequired })
+          .min(1, t.customerRequired),
         status: z.enum(ORDER_STATUSES),
-        total: z.number({ error: t.total }).positive(t.totalPositive),
+        paymentMethod: z.enum(PAYMENT_METHODS),
+        shippingFee: z
+          .number({ error: t.shippingFee })
+          .min(0, t.shippingFeeNonNegative),
         createdAt: z.string().min(1, t.createdAt),
         items: z.array(orderItemSchema).min(1, t.items),
         /** Only for cancelled orders (see the refine below); `''` otherwise. */
@@ -73,37 +87,44 @@ export function createOrderFormSchema(locale: Locale) {
 /** Persian messages: the default. */
 export const orderFormSchema = createOrderFormSchema('fa')
 
-/** Form state: `total` and `qty` stay empty until the user types them. */
+/** Form state: `customerId`, `shippingFee`, and each item's `productId`/`qty` may be empty before input. */
 export type OrderFormValues = Omit<
   z.input<typeof orderFormSchema>,
-  'total' | 'items'
+  'customerId' | 'shippingFee' | 'items'
 > & {
-  total: number | undefined
-  items: { name: string; qty: number | undefined }[]
+  customerId: string | undefined
+  shippingFee: number | undefined
+  items: { productId: string | undefined; qty: number | undefined }[]
 }
 
 export const emptyOrderItem: OrderFormValues['items'][number] = {
-  name: '',
+  productId: undefined,
   qty: 1,
 }
 
-export const emptyOrderForm: OrderFormValues = {
-  code: '',
-  customer: '',
-  status: 'pending',
-  total: undefined,
-  createdAt: '',
-  items: [emptyOrderItem],
-  note: '',
-}
+export const DEFAULT_SHIPPING_FEE = 90_000
 
-/** Server order → form values: only what the form edits (no id, no English or customer-link fields). */
+export const createEmptyOrderForm = (code = ''): OrderFormValues => ({
+  code,
+  customerId: undefined,
+  status: 'pending',
+  paymentMethod: 'online',
+  shippingFee: DEFAULT_SHIPPING_FEE,
+  createdAt: toISODate(new Date()),
+  items: [{ ...emptyOrderItem }],
+  note: '',
+})
+
+export const emptyOrderForm: OrderFormValues = createEmptyOrderForm()
+
+/** Server order → form values: only what the form edits. */
 export const toOrderFormValues = (order: Order): OrderFormValues => ({
   code: order.code,
-  customer: order.customer,
+  customerId: order.customerId,
   status: order.status,
-  total: order.total,
+  paymentMethod: order.paymentMethod,
+  shippingFee: order.shippingFee,
   createdAt: order.createdAt,
-  items: order.items.map(({ name, qty }) => ({ name, qty })),
+  items: order.items.map(({ productId, qty }) => ({ productId, qty })),
   note: order.note,
 })
