@@ -61,13 +61,6 @@ export const CONCEPTS: Concept[] = [
     targets: ['textarea', 'scroll-area'],
   },
   {
-    missing: 'tags input',
-    aliases:
-      'tag input|tag field|token input|chip input|ورودی برچسب|ورودی تگ|برچسب ها',
-    targets: ['combobox', 'input', 'badge'],
-    note: 'A multiple `combobox` shows its choices as chips (`ComboboxChips`), from a list of options.',
-  },
-  {
     missing: 'date and time picker',
     aliases:
       'date and time|date and time picker|date time|date time picker|datetime|datetime picker|تاریخ و ساعت|تاریخ و زمان|انتخاب تاریخ و ساعت',
@@ -260,6 +253,21 @@ export const CONCEPTS: Concept[] = [
   {
     aliases: 'multi select|multiselect|multi select with chip|چند انتخابی',
     targets: ['combobox'],
+  },
+  {
+    aliases:
+      'tag input|tag field|token input|chip input|email recipient|ورودی برچسب|ورودی تگ|برچسب ها',
+    targets: ['token-input', 'combobox'],
+  },
+  {
+    aliases:
+      'mention|mention input|user mention|slash command|slash menu|منشن|پاسخ آماده',
+    targets: ['trigger-menu'],
+  },
+  {
+    aliases:
+      'autocomplete|autosuggest|datalist|free text with suggestion|پیشنهاد متن|تکمیل خودکار',
+    targets: ['autocomplete', 'combobox'],
   },
   {
     aliases:

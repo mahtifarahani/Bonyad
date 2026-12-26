@@ -39,6 +39,14 @@ const zhUiStrings: UiStrings = {
   'Show options': '显示选项',
   'Show password': '显示密码',
   Today: '今天',
+  'Already in the list': '已在列表中',
+  Invalid: '无效',
+  'No results': '没有结果',
+  'No room for more': '已达上限',
+  of: '/',
+  'Press Enter to add it': '按 Enter 键添加',
+  Removed: '已移除',
+  Results: '结果',
 }
 
 const zh: LandingCopy = {

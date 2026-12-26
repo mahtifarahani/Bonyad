@@ -104,7 +104,8 @@ a public API.
   itself (`src/styles/phone-drawer.css` and `bonyad/shared/phone-drawer.tsx`), so apps use the normal
   components and never swap or position them by hand. A new overlay component passes
   `presentation={usePhoneDrawer() ? 'sheet' : …}` to UI SDK, or wraps its popup's children in
-  `withPhoneDrawerGrip` where UI SDK has no sheet. Only tooltips, hover cards and toasts are exempt.
+  `withPhoneDrawerGrip` where UI SDK has no sheet. Only tooltips, hover cards, toasts and
+  `TriggerMenu` (its list stays at the caret, over the keyboard) are exempt.
 - **Keep it simple:** build only what a real page needs, with no speculative options. A helper
   enters Ravand when three pages repeat it.
 - **Ravand exposes TanStack.** Hooks and options are TanStack's (`useAppForm`, `createTableHook`,

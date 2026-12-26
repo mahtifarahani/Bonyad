@@ -40,6 +40,14 @@ const frUiStrings: UiStrings = {
   'Show options': 'Afficher les options',
   'Show password': 'Afficher le mot de passe',
   Today: 'Aujourd’hui',
+  'Already in the list': 'Déjà dans la liste',
+  Invalid: 'Non valide',
+  'No results': 'Aucun résultat',
+  'No room for more': 'Plus de place',
+  of: 'sur',
+  'Press Enter to add it': 'Appuyez sur Entrée pour l’ajouter',
+  Removed: 'Supprimé',
+  Results: 'Résultats',
 }
 
 const fr: LandingCopy = {

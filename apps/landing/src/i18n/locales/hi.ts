@@ -39,6 +39,14 @@ const hiUiStrings: UiStrings = {
   'Show options': 'विकल्प दिखाएं',
   'Show password': 'पासवर्ड दिखाएं',
   Today: 'आज',
+  'Already in the list': 'सूची में पहले से है',
+  Invalid: 'अमान्य',
+  'No results': 'कोई परिणाम नहीं',
+  'No room for more': 'और जगह नहीं है',
+  of: '/',
+  'Press Enter to add it': 'जोड़ने के लिए Enter दबाएँ',
+  Removed: 'हटाया गया',
+  Results: 'परिणाम',
 }
 
 const hi: LandingCopy = {

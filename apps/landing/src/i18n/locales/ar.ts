@@ -39,6 +39,14 @@ const arUiStrings: UiStrings = {
   'Show options': 'عرض الخيارات',
   'Show password': 'إظهار كلمة المرور',
   Today: 'اليوم',
+  'Already in the list': 'موجود في القائمة',
+  Invalid: 'غير صالح',
+  'No results': 'لا توجد نتائج',
+  'No room for more': 'لا يوجد متسع للمزيد',
+  of: 'من',
+  'Press Enter to add it': 'اضغط Enter للإضافة',
+  Removed: 'تمت الإزالة',
+  Results: 'النتائج',
 }
 
 const ar: LandingCopy = {

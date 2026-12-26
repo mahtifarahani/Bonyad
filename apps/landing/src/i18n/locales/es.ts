@@ -39,6 +39,14 @@ const esUiStrings: UiStrings = {
   'Show options': 'Mostrar opciones',
   'Show password': 'Mostrar contraseña',
   Today: 'Hoy',
+  'Already in the list': 'Ya está en la lista',
+  Invalid: 'No válido',
+  'No results': 'Sin resultados',
+  'No room for more': 'No caben más',
+  of: 'de',
+  'Press Enter to add it': 'Pulsa Intro para añadirlo',
+  Removed: 'Eliminado',
+  Results: 'Resultados',
 }
 
 const es: LandingCopy = {

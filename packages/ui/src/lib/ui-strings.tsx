@@ -29,6 +29,7 @@ export type UiStrings = {
   Sidebar: string
   'Toggle Sidebar': string
   // Bonyad's patches and additions
+  'Already in the list': string
   'Bottom navigation': string
   'Choose file': string
   'Choose the month': string
@@ -39,12 +40,19 @@ export type UiStrings = {
   'Go to next month': string
   'Go to previous month': string
   Increase: string
+  Invalid: string
+  'No results': string
+  'No room for more': string
+  of: string
   Options: string
   'Or choose one with the button below': string
   'Pick a date': string
   'Pick a date range': string
+  'Press Enter to add it': string
   Remove: string
+  Removed: string
   Resize: string
+  Results: string
   'Search options': string
   Selected: string
   'Show options': string
@@ -74,6 +82,7 @@ export const faUiStrings: UiStrings = {
   'Search for a command to run...': 'دستوری برای اجرا جستجو کنید...',
   Sidebar: 'منوی کناری',
   'Toggle Sidebar': 'باز و بسته کردن منوی کناری',
+  'Already in the list': 'در فهرست هست',
   'Bottom navigation': 'ناوبری پایین',
   'Choose file': 'انتخاب فایل',
   'Choose the month': 'انتخاب ماه',
@@ -84,12 +93,19 @@ export const faUiStrings: UiStrings = {
   'Go to next month': 'رفتن به ماه بعد',
   'Go to previous month': 'رفتن به ماه قبل',
   Increase: 'افزایش',
+  Invalid: 'نامعتبر',
+  'No results': 'موردی پیدا نشد',
+  'No room for more': 'جای بیشتری نیست',
+  of: 'از',
   Options: 'گزینه‌ها',
   'Or choose one with the button below': 'یا با دکمهٔ زیر انتخاب کنید',
   'Pick a date': 'انتخاب تاریخ',
   'Pick a date range': 'انتخاب بازهٔ تاریخ',
+  'Press Enter to add it': 'برای افزودن، اینتر را بزنید',
   Remove: 'حذف',
+  Removed: 'حذف شد',
   Resize: 'تغییر اندازه',
+  Results: 'نتیجه‌ها',
   'Search options': 'جستجو در گزینه‌ها',
   Selected: 'انتخاب‌شده',
   'Show options': 'نمایش گزینه‌ها',
