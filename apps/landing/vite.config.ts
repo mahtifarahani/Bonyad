@@ -15,7 +15,7 @@ const exampleDirs = [
 ].map((dir) => dir.replaceAll('\\', '/') + '/')
 const isExample = (id: string) =>
   exampleDirs.some((dir) => id.replaceAll('\\', '/').startsWith(dir))
-const storybookImporter = resolve(storybookDir, 'src/examples/example.tsx')
+const landingImporter = resolve(import.meta.dirname, 'src/docs/main.tsx')
 const exampleFrame = resolve(import.meta.dirname, 'src/docs/example-frame.tsx')
 
 const docsRoutes: Connect.NextHandleFunction = (req, res, next) => {
@@ -40,9 +40,10 @@ export default defineConfig({
       resolveId(source, importer, options) {
         if (!importer || !isExample(importer)) return null
         if (source === './example') return exampleFrame
-        // Storybook has the libraries shadcn's examples import; this app doesn't.
-        if (/^(?!\.|@\/|@bonyad\/|next\/)/.test(source))
-          return this.resolve(source, storybookImporter, options)
+        // The libraries come from this app, also for Storybook's files: a deploy of the landing page
+        // installs only its own dependencies.
+        if (/^(?!\.|@\/|next\/)/.test(source))
+          return this.resolve(source, landingImporter, options)
         return null
       },
       transform(code, id) {
