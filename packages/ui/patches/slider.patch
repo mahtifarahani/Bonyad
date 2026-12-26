@@ -5,6 +5,8 @@ Why:
 2. A single number (`defaultValue={30}`) rendered two thumbs: shadcn counted only arrays.
 3. Screen readers hear the value in the app's language, not the page's `lang`.
 4. An 18px thumb with a 2px border, on a translucent track.
+5. The keyboard focus is on the input inside the thumb, so `focus-visible:` on the thumb never drew
+   the ring; `has-focus-visible:` does.
 
 --- a/packages/ui/src/components/ui/slider.tsx
 +++ b/packages/ui/src/components/ui/slider.tsx
@@ -65,7 +67,7 @@ Why:
 -            className="block size-4 shrink-0 rounded-full border border-primary bg-white shadow-sm ring-ring/50 transition-[color,box-shadow] select-none hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
 +            aria-label={getAriaLabel?.(index) ?? ariaLabel}
 +            aria-labelledby={getAriaLabel ? undefined : ariaLabelledby}
-+            className="block size-4.5 shrink-0 rounded-full border-2 border-primary bg-white shadow-sm ring-ring/25 transition-[color,box-shadow] select-none hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
++            className="block size-4.5 shrink-0 rounded-full border-2 border-primary bg-white shadow-sm ring-ring/25 transition-[color,box-shadow] select-none hover:ring-4 has-focus-visible:ring-4 disabled:pointer-events-none disabled:opacity-50"
            />
          ))}
        </SliderControl>
