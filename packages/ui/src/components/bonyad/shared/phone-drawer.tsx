@@ -207,7 +207,7 @@ function drawerOf(target: Element): Element | null {
 function canPullFrom(target: Element, popup: Element): boolean {
   if (
     target.closest(
-      'input, textarea, select, [contenteditable], [role="slider"], [data-slot="slider"], [data-slot="carousel"]',
+      'input, textarea, select, [contenteditable], [role="slider"], [data-slot="slider"], [data-slot="carousel"], [data-drawer-no-drag]',
     )
   )
     return false

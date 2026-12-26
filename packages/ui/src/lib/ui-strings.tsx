@@ -29,27 +29,50 @@ export type UiStrings = {
   Sidebar: string
   'Toggle Sidebar': string
   // Bonyad's patches and additions
+  Alpha: string
+  'Bottom edge': string
+  'Bottom left corner': string
   'Bottom navigation': string
+  'Bottom right corner': string
+  Brightness: string
+  'Caps Lock is on': string
   'Choose file': string
   'Choose the month': string
   'Choose the year': string
   Clear: string
+  'Color code': string
+  'Crop area': string
   Decrease: string
   'Drop a file here': string
+  Empty: string
+  'Enter a whole date': string
+  Flip: string
   'Go to next month': string
   'Go to previous month': string
+  Hue: string
   Increase: string
+  'Left edge': string
   Options: string
   'Or choose one with the button below': string
+  'Pick a color from the screen': string
   'Pick a date': string
   'Pick a date range': string
+  Presets: string
   Remove: string
   Resize: string
+  'Right edge': string
+  Rotate: string
+  Saturation: string
   'Search options': string
   Selected: string
   'Show options': string
   'Show password': string
+  'This date is not available': string
   Today: string
+  'Top edge': string
+  'Top left corner': string
+  'Top right corner': string
+  Zoom: string
 }
 
 /**
@@ -74,27 +97,50 @@ export const faUiStrings: UiStrings = {
   'Search for a command to run...': 'دستوری برای اجرا جستجو کنید...',
   Sidebar: 'منوی کناری',
   'Toggle Sidebar': 'باز و بسته کردن منوی کناری',
+  Alpha: 'شفافیت',
+  'Bottom edge': 'لبهٔ پایین',
+  'Bottom left corner': 'گوشهٔ پایین چپ',
   'Bottom navigation': 'ناوبری پایین',
+  'Bottom right corner': 'گوشهٔ پایین راست',
+  Brightness: 'روشنایی',
+  'Caps Lock is on': 'Caps Lock روشن است',
   'Choose file': 'انتخاب فایل',
   'Choose the month': 'انتخاب ماه',
   'Choose the year': 'انتخاب سال',
   Clear: 'پاک کردن',
+  'Color code': 'کد رنگ',
+  'Crop area': 'بخش برش',
   Decrease: 'کاهش',
   'Drop a file here': 'فایل را اینجا رها کنید',
+  Empty: 'خالی',
+  'Enter a whole date': 'تاریخ را کامل وارد کنید',
+  Flip: 'قرینه کردن',
   'Go to next month': 'رفتن به ماه بعد',
   'Go to previous month': 'رفتن به ماه قبل',
+  Hue: 'فام',
   Increase: 'افزایش',
+  'Left edge': 'لبهٔ چپ',
   Options: 'گزینه‌ها',
   'Or choose one with the button below': 'یا با دکمهٔ زیر انتخاب کنید',
+  'Pick a color from the screen': 'برداشتن رنگ از صفحه',
   'Pick a date': 'انتخاب تاریخ',
   'Pick a date range': 'انتخاب بازهٔ تاریخ',
+  Presets: 'رنگ‌های آماده',
   Remove: 'حذف',
   Resize: 'تغییر اندازه',
+  'Right edge': 'لبهٔ راست',
+  Rotate: 'چرخاندن',
+  Saturation: 'اشباع',
   'Search options': 'جستجو در گزینه‌ها',
   Selected: 'انتخاب‌شده',
   'Show options': 'نمایش گزینه‌ها',
   'Show password': 'نمایش رمز عبور',
+  'This date is not available': 'این تاریخ قابل انتخاب نیست',
   Today: 'امروز',
+  'Top edge': 'لبهٔ بالا',
+  'Top left corner': 'گوشهٔ بالا چپ',
+  'Top right corner': 'گوشهٔ بالا راست',
+  Zoom: 'بزرگ‌نمایی',
 }
 
 /**

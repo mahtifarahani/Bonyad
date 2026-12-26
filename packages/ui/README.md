@@ -331,11 +331,15 @@ Components shadcn/ui doesn't ship live right alongside the base primitives and f
 | `@bonyad/ui/jalali-calendar`   | shadcn `Calendar` in the Jalali calendar (Persian month/weekday names, Persian digits, Saturday-first, RTL)                                                  | `Date` (DayPicker)            |
 | `@bonyad/ui/date-picker`       | Popover + Button + locale-aware calendar (Jalali in `fa-IR`, Gregorian in `en-US`, `de-DE`, …) returning timezone-safe ISO strings                           | ISO `"yyyy-MM-dd"` \| `null`  |
 | `@bonyad/ui/date-range-picker` | Two-month date range selector following `LocaleProvider`                                                                                                     | `{ from, to? }` ISO \| `null` |
+| `@bonyad/ui/date-input`        | A date typed part by part (UI SDK): Jalali in `fa-IR` (۱۴۰۵/۱۰/۰۶), Gregorian elsewhere; takes Persian, Arabic and Latin digits, and a pasted date           | ISO `"yyyy-MM-dd"` \| `null`  |
+| `@bonyad/ui/time-input`        | A time typed part by part (UI SDK): 24 or 12 hours by the locale, in its digits                                                                              | `"HH:mm"` \| `null`           |
 | `@bonyad/ui/number-input`      | `Input` powered by [raqam](https://github.com/47vigen/raqam): accepts Persian, Arabic, and Latin digits, displays the locale's digits, `grouping`, `decimal` | `number \| null`              |
 | `@bonyad/ui/number-stepper`    | Quantity stepper (`-` / input / `+`) built with raqam inside `InputGroup`: stops at `min`/`max`, locale-aware digits and button labels                       | `number \| null`              |
 | `@bonyad/ui/money-input`       | Grouped `NumberInput` inside an `InputGroup` with currency addon (the `currency` symbol, «تومان» in Persian without a currency, or a custom `unit`)          | `number \| null`              |
 | `@bonyad/ui/password-input`    | `InputGroup` with an accessible show/hide toggle (`aria-pressed`)                                                                                            | `string`                      |
 | `@bonyad/ui/file-dropzone`     | Drag-and-drop area + file picker + `Item` preview list                                                                                                       | `File[]`                      |
+| `@bonyad/ui/color-picker`      | Area, hue, code field, and optional transparency, ready colors and eyedropper (UI SDK)                                                                       | hex `string`                  |
+| `@bonyad/ui/image-cropper`     | Cuts a product photo or avatar: move, resize, zoom, rotate, flip, `aspectRatio`; `cropImage` gives the new `File` (UI SDK)                                   | `ImageCrop` \| `File`         |
 | `@bonyad/ui/bottom-navigation` | Mobile bottom navigation bar (`floating` & `docked`, sliding pill indicator, spring icon lift, `mobileOnly`, and Apple iOS safe-area insets)                 | Composable (`render` prop)    |
 
 All additions:

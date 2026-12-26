@@ -29,7 +29,8 @@
   values or arbitrary colours.
 - Bonyad additions: `LocaleProvider` / `useLocale` (`@bonyad/ui/locale`), `DatePicker`/`DateRangePicker`
   (locale-aware: Jalali in `fa-IR`, Gregorian otherwise; ISO values), `JalaliCalendar`, `NumberInput`/`NumberStepper`/`MoneyInput`
-  (follow `LocaleProvider` for digits and currency), `PasswordInput`, `FileDropzone`, `Truncate`
+  (follow `LocaleProvider` for digits and currency), `DateInput` / `TimeInput` (typed part by part;
+  ISO date and `HH:mm`), `ColorPicker` (hex), `ImageCropper` with `cropImage`, `PasswordInput`, `FileDropzone`, `Truncate`
   (`@bonyad/ui/truncate`, single-line ellipsis with a `Tooltip` only when overflowing), `BottomNavigation`
   (`@bonyad/ui/bottom-navigation`, mobile bar with `mobileOnly`, `floating`/`docked` variants, sliding active indicator,
   and Apple safe-area spacing). Format numbers/money/dates with `useLocale()` or `@bonyad/ui/lib/locale`

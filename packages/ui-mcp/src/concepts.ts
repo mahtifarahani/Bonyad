@@ -71,15 +71,14 @@ export const CONCEPTS: Concept[] = [
     missing: 'date and time picker',
     aliases:
       'date and time|date and time picker|date time|date time picker|datetime|datetime picker|تاریخ و ساعت|تاریخ و زمان|انتخاب تاریخ و ساعت',
-    targets: ['date-picker', 'input'],
-    note: 'Put a `date-picker` next to an `input` with type="time".',
+    targets: ['date-picker', 'time-input'],
+    note: 'Put a `date-picker` next to a `time-input`.',
   },
   {
-    missing: 'time picker',
     aliases:
       'time picker|timepicker|time input|time field|time select|انتخاب ساعت|انتخاب زمان',
-    targets: ['input', 'select'],
-    note: 'Use an `input` with type="time", or a `select` of fixed slots.',
+    targets: ['time-input', 'select'],
+    note: 'For fixed slots (09:00, 09:30, …) use a `select`.',
   },
   {
     missing: 'scheduler',
@@ -151,11 +150,6 @@ export const CONCEPTS: Concept[] = [
       'notification bell|notification center|notification list|notification menu|bell|زنگوله|زنگوله اعلان|مرکز اعلان',
     targets: ['button', 'badge', 'popover'],
     note: '`sonner` only shows short-lived toasts.',
-  },
-  {
-    missing: 'color picker',
-    aliases: 'color picker|colour picker|color input|انتخاب رنگ',
-    targets: ['popover', 'input', 'toggle-group'],
   },
   {
     missing: 'rating',
@@ -248,6 +242,15 @@ export const CONCEPTS: Concept[] = [
   },
 
   // Other words for a component
+  {
+    aliases: 'color picker|colour picker|color input|انتخاب رنگ',
+    targets: ['color-picker'],
+  },
+  {
+    aliases:
+      'crop image|image crop|crop photo|crop avatar|avatar crop|برش عکس|برش تصویر|کراپ عکس',
+    targets: ['image-cropper', 'file-dropzone'],
+  },
   {
     aliases:
       'avatar upload|upload avatar|profile photo upload|profile picture upload|آپلود عکس پروفایل|آپلود آواتار',
