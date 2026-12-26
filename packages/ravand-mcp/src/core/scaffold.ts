@@ -849,7 +849,7 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
     `${m}/api.ts assumes ${c.client} exports request<T>(path, { signal, method, json })${has(c, 'list') ? ' and toSearchParams(query)' : ''} and requests ${c.endpoint}; adapt it to your HTTP client (apiPrefix / --api-prefix sets the path prefix).`,
     routing === 'code'
       ? `Update the panelRoute import in ${snippet} and add ${c.feature}Routes to panelRoute's children (or the Sketch demo routes array). Set layout to the parent route id if it differs from (app), then run ravand check.`
-      : 'Run the dev server (or `tsr generate`) so routeTree.gen.ts picks up the new routes, then `ravand check`.',
+      : 'Run `vite build` (or the dev server) before `tsc --noEmit` so `@tanstack/router-plugin/vite` updates `src/routeTree.gen.ts`, then `ravand check`.',
   ]
   if (routing === 'code' && has(c, 'tabs'))
     notes.push(

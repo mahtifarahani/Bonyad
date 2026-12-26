@@ -44,6 +44,10 @@ export const emptyOrderForm: OrderFormValues = {
 }
 ```
 
+Only `Omit` and widen **required** fields that start empty (like `total: z.number()`). Keep
+`.optional()` fields as `z.input<typeof schema>` gives them (`credit?: number | undefined`) — turning
+an optional Zod key into a required `credit: number | undefined` fails `validators: { onChange }`.
+
 ## The form component (only the form)
 
 ```tsx

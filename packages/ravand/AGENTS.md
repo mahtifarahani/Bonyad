@@ -18,9 +18,13 @@
   `useTableSearch(route, schema)` spread into `useAppTable` (page). Forms: `useAppForm` + `form.AppField` + `field.<Input>`.
   Dialogs: `createModal` + `showModal`, `showConfirm`, `ConfirmButton`, `FormDialog`.
 - Language and direction: `RavandProvider` defaults to English (`locale="en-US"`, `dir="ltr"`). Pass
-  `locale="fa-IR"` for a Persian RTL panel; pass `locale`, `currency`, `strings`, and `uiStrings`
-  for any other language (`dir` defaults to `localeDirection(locale)` and can be set independently).
-  Keep `<html lang>` and `<html dir>` in sync.
+  `locale="fa-IR"` for a Persian RTL panel (toman by default); for any non-Persian panel that shows
+  money, set `currency` (ISO 4217, e.g. `currency="USD"`) on `<RavandProvider>` so `MoneyCell` and
+  `formatMoney` format currency symbols and decimals instead of bare numbers (`unit` only appends a
+  text suffix; a row with its own currency takes `<cell.MoneyCell currency={…} />` or
+  `formatMoney(value, { currency })`). Pass `strings` and `uiStrings` for languages other than English and Persian (`dir`
+  defaults to `localeDirection(locale)` and can be set independently). Keep `<html lang>` and
+  `<html dir>` in sync.
 - Permissions live in route `staticData.permission`; `guard()` runs once on the protected layout.
 - Keyboard: TanStack's `useHotkey` (never a raw `keydown` listener), with `meta: { name }` so it
   shows in `?` and `CommandPalette`; reuse `ravandHotkeys` (`create` for "new"); route shortcuts are
@@ -42,9 +46,11 @@
     has a page the user may open, its name links there. Don't create a page only to have a target.
   - **Cut text:** use `<cell.TextCell truncate />` (or `truncate="max-w-48"`) in tables and
     `<Truncate>` from `@bonyad/ui/truncate` elsewhere so overflowing text shows in full in a `Tooltip`.
-  - **Row actions:** use `actionsColumn((row) => …)` with `<RowAction label="…" />` (and
+  - **Row actions:** use `actionsColumn<Row>((row) => …)` with `<RowAction label="…" />` (and
     `ConfirmButton`'s `tooltip` prop) so every table shares the same pinned last column, button size,
     `aria-label` and `Tooltip`.
+- After adding or renaming route files, run `vite build` (or the dev server) before `tsc --noEmit`
+  so `@tanstack/router-plugin/vite` regenerates `src/routeTree.gen.ts`.
 - A deliberate exception is marked `// ravand-escape: <reason>`.
 - Check: `pnpm ravand check` (from `@bonyad/ravand-mcp`). Scaffold: `pnpm ravand add list|form|dialog|tabs <Feature>`.
 - Reference: `node_modules/@bonyad/ravand/dist/llms.txt`, `dist/docs/recipes/*.md` (real demo files),

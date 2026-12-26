@@ -62,10 +62,14 @@ describe('@bonyad/ravand-mcp', () => {
   it('serves recipes with their demo files', async () => {
     const index = await call('ravand_list_recipes')
     expect(index.text).toContain('offset-list')
+    expect(index.text).toContain('Orders/schemas.ts')
     expect(index.text).not.toContain('Rules:')
     expect(index.structuredContent).toMatchObject({
       recipes: expect.arrayContaining([
-        expect.objectContaining({ slug: 'offset-list' }),
+        expect.objectContaining({
+          slug: 'offset-list',
+          files: expect.arrayContaining(['src/modules/Orders/schemas.ts']),
+        }),
       ]),
     })
     expect(index.structuredContent).not.toHaveProperty('rules')
@@ -235,6 +239,23 @@ describe('@bonyad/ravand-mcp', () => {
     expect(tabLayout.isError).toBe(false)
     expect(tabLayout.text).toContain('component: TabLayout')
     expect(tabLayout.text).toContain('OrderDetailPage')
+
+    const companion = await call('ravand_get_api', {
+      names: ['queryOptions', 'mutationOptions', 'useLocale'],
+    })
+    expect(companion.isError).toBe(false)
+    expect(companion.text).toContain('@tanstack/react-query')
+    expect(companion.text).toContain('RavandMutationMeta')
+    expect(companion.text).toContain('@bonyad/ui/locale')
+
+    // In a multi-name batch, a non-exact query like "errors" should prefer name matches
+    // instead of dumping 12 unrelated exports whose descriptions mention "error".
+    const errorsBatch = await call('ravand_get_api', {
+      names: ['Form', 'errors'],
+    })
+    expect(errorsBatch.isError).toBe(false)
+    expect(errorsBatch.text).toContain('ErrorsAdapter')
+    expect(errorsBatch.text).not.toContain('Showing 12 of')
   })
 
   it('prefers enhanced docs and includes recipe backlinks', async () => {

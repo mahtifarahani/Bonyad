@@ -15,8 +15,10 @@
   `@bonyad/ui`.
 - **Language and direction stay separate.** `RavandProvider` defaults to `locale="en-US"` and
   `dir="ltr"` (or `localeDirection(locale)` when `dir` is omitted). Never choose text, digits,
-  currency, or calendar from `dir`. Any new built-in text goes into `RavandStrings`
-  (`src/app/strings.ts`) in both English and Persian.
+  currency, or calendar from `dir`. Outside Persian (`fa-IR` defaults to toman), pass `currency`
+  (an ISO 4217 code such as `currency="USD"`) to `RavandProvider` whenever the panel displays money:
+  without `currency`, `MoneyCell` and `formatMoney` format bare numbers. Any new built-in text goes
+  into `RavandStrings` (`src/app/strings.ts`) in both English and Persian.
 - **A helper enters Ravand when three pages repeat it.**
 
 ## Files

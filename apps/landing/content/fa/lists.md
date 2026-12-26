@@ -72,7 +72,7 @@
 | `cell.TextCell`    | متن ساده                                                          | —                                                                              |
 | `cell.LtrCell`     | متن چپ‌به‌راست در جدول راست‌به‌چپ (کد، ایمیل، تلفن)                   | —                                                                              |
 | `cell.NumberCell`  | رقم زبان با جداکننده (`tabular-nums`)                             | `options?: Intl.NumberFormatOptions`                                           |
-| `cell.MoneyCell`   | مبلغ مطابق `locale` و `currency` (‏`$1,250.00`، ‏`۱٬۲۵۰٬۰۰۰ تومان`) | `unit?: string`                                                                |
+| `cell.MoneyCell`   | مبلغ مطابق `locale` و `currency` (‏`$1,250.00`، ‏`۱٬۲۵۰٬۰۰۰ تومان`) | `unit?: string`, `currency?: string`                                           |
 | `cell.DateCell`    | تاریخ به زبان پنل (`Dec 1, 2026`، ‏`۱۰ آذر ۱۴۰۵`)                  | `withTime?: boolean`                                                           |
 | `cell.StatusCell`  | `@bonyad/ui/badge` با برچسب و ظاهر هر وضعیت                       | `labels`، ‏`variants?` (‏`default` \| `secondary` \| `destructive` \| `outline`) |
 | `cell.BooleanCell` | آیکون تیک یا ضربدر با متن صفحه‌خوان                                | `yes?`، ‏`no?`                                                                  |

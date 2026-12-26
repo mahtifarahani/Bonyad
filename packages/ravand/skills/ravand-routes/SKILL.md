@@ -72,9 +72,12 @@ src/modules/Customers/
 ```
 
 - Pages read route data with `getRouteApi('/(app)/customers/')` (no import of the route file).
+- After adding or renaming route files, run `vite build` (or the dev server) before `tsc --noEmit` so `@tanstack/router-plugin/vite` regenerates `src/routeTree.gen.ts`.
 - `PageLayout` (title from staticData, breadcrumbs, `actions`) wraps a page;
   `component: TabLayout` (title and description from its staticData; or
   `() => <TabLayout title={entityName} />`) is the parent route of tab children.
+  The first tab is the parent's index route (`orders/$id/index.tsx`): without one, opening the page
+  shows no tab's content.
 - Across modules (and shared `@/components`, `@/hooks`, `@/utils`): use `@/...`; inside a feature module (including its nested `modules/<Sub>/`): use relative imports.
 
 ## Width

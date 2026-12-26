@@ -407,6 +407,9 @@ describe('scaffold', () => {
       )
       const notes = result.notes.join('\n')
       expect(notes).toContain('pnpm exec msw init public --save')
+      expect(notes).toContain('vite build')
+      expect(notes).not.toContain('tsr generate')
+      expect(notes.includes('currency="USD"')).toBe(locale !== 'fa')
       expect(notes.includes('uiStrings')).toBe(expected.note)
       expect(notes.includes('`strings`')).toBe(expected.note)
     }

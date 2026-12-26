@@ -72,7 +72,7 @@
 | `cell.TextCell`    | نص عادي                                                             | —                                                                              |
 | `cell.LtrCell`     | نص من اليسار إلى اليمين داخل RTL (الأكواد، البريد، الهواتف)          | —                                                                              |
 | `cell.NumberCell`  | أرقام اللغة مع فواصل الآلاف (`tabular-nums`)                          | `options?: Intl.NumberFormatOptions`                                           |
-| `cell.MoneyCell`   | مبلغ منسّق وفق `locale` و`currency` (`$1,250.00`، `۱٬۲۵۰٬۰۰۰ تومان`) | `unit?: string`                                                                |
+| `cell.MoneyCell`   | مبلغ منسّق وفق `locale` و`currency` (`$1,250.00`، `۱٬۲۵۰٬۰۰۰ تومان`) | `unit?: string`, `currency?: string`                                           |
 | `cell.DateCell`    | تاريخ بلغة اللوحة (`Dec 1, 2026`، `۱۰ آذر ۱۴۰۵`)                    | `withTime?: boolean`                                                           |
 | `cell.StatusCell`  | `@bonyad/ui/badge` مع التسمية والنمط المرتبطين بالحالة              | `labels`، `variants?` (`default` \| `secondary` \| `destructive` \| `outline`) |
 | `cell.BooleanCell` | أيقونة صح أو خطأ مع نص لقارئ الشاشة                                 | `yes?`، `no?`                                                                  |

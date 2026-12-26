@@ -36,7 +36,7 @@
 | `field.Textarea`        | `@bonyad/ui/textarea`          | `string`                              | جميع خصائص `Textarea`                            |
 | `field.PasswordInput`   | `@bonyad/ui/password-input`    | `string`                              | جميع خصائص `PasswordInput`                       |
 | `field.NumberInput`     | `@bonyad/ui/number-input`      | `number \| undefined`                 | `grouping`، `decimal`، `min`، `max`، `step`      |
-| `field.MoneyInput`      | `@bonyad/ui/money-input`       | `number \| undefined`                 | `unit`، `min`، `max`، `step`                     |
+| `field.MoneyInput`      | `@bonyad/ui/money-input`       | `number \| undefined`                 | `currency`، `unit`، `min`، `max`، `step`         |
 | `field.Select`          | `@bonyad/ui/select`            | `string \| undefined`                 | `options`، `placeholder`، `disabled`             |
 | `field.NativeSelect`    | `@bonyad/ui/native-select`     | `string \| undefined`                 | `options`، `placeholder`                         |
 | `field.Combobox`        | `@bonyad/ui/combobox`          | `string \| string[] \| undefined`     | `options`، `multiple`، `placeholder`، `disabled` |

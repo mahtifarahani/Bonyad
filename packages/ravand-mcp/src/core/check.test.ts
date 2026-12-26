@@ -448,4 +448,80 @@ describe('ravand check', () => {
     )
     expect(result.problems[0].fix).toContain('actionsColumn')
   })
+
+  it('flags MoneyCell / formatMoney without currency on a non-Persian RavandProvider', () => {
+    const missingCurrency = app({
+      'routes/__root.tsx': [
+        `import { RavandProvider } from '@bonyad/ravand/app'`,
+        `export const Route = createRootRoute({ component: () => <RavandProvider locale="en-US"><Outlet /></RavandProvider> })`,
+      ].join('\n'),
+      'modules/Orders/components/OrdersTable/columns.tsx': [
+        `export const columns = [{ cell: ({ cell }) => <cell.MoneyCell /> }]`,
+      ].join('\n'),
+      'modules/Orders/components/OrdersTable/index.ts':
+        "export { columns } from './columns'\n",
+      'modules/Orders/Page.tsx': [
+        `import { useLocale } from '@bonyad/ui/locale'`,
+        `export function OrdersPage() { const { formatMoney } = useLocale(); return formatMoney(1450) }`,
+      ].join('\n'),
+    })
+    const flagged = check(missingCurrency)
+    expect(
+      flagged.problems.map((p) => `${p.rule} ${p.file}:${p.line}`),
+    ).toEqual([
+      'money-currency modules/Orders/Page.tsx:2',
+      'money-currency modules/Orders/components/OrdersTable/columns.tsx:1',
+    ])
+    expect(flagged.problems[0].fix).toContain('currency')
+
+    // With currency set on RavandProvider: clean.
+    const withCurrency = app({
+      'routes/__root.tsx': [
+        `import { RavandProvider } from '@bonyad/ravand/app'`,
+        `export const Route = createRootRoute({ component: () => <RavandProvider locale="en-US" currency="USD"><Outlet /></RavandProvider> })`,
+      ].join('\n'),
+      'modules/Orders/Page.tsx': `export function OrdersPage() { return <cell.MoneyCell /> }\n`,
+    })
+    expect(check(withCurrency).problems).toEqual([])
+
+    // Persian panel defaults to toman: clean without currency.
+    const persianPanel = app({
+      'routes/__root.tsx': [
+        `import { RavandProvider } from '@bonyad/ravand/app'`,
+        `export const Route = createRootRoute({ component: () => <RavandProvider locale="fa-IR"><Outlet /></RavandProvider> })`,
+      ].join('\n'),
+      'modules/Orders/Page.tsx': `export function OrdersPage() { return <cell.MoneyCell /> }\n`,
+    })
+    expect(check(persianPanel).problems).toEqual([])
+
+    // Explicit unit or Persian helper or custom strings on RavandProvider: clean.
+    const withUnitOrPersian = app({
+      'routes/__root.tsx': [
+        `import { RavandProvider } from '@bonyad/ravand/app'`,
+        `export const Route = createRootRoute({ component: () => <RavandProvider locale="en-US"><Outlet /></RavandProvider> })`,
+      ].join('\n'),
+      'modules/Orders/Page.tsx': [
+        `import { formatMoney } from '@bonyad/ui/lib/persian'`,
+        `export function OrdersPage() { return <>{formatMoney(100)}<cell.MoneyCell unit="Toman" /></> }`,
+      ].join('\n'),
+    })
+    expect(check(withUnitOrPersian).problems).toEqual([])
+
+    // The app's own formatMoney is none of our business.
+    const ownFormatter = app({
+      'routes/__root.tsx': `export const Route = createRootRoute({ component: () => <RavandProvider locale="en-US"><Outlet /></RavandProvider> })`,
+      'modules/Orders/Page.tsx': [
+        `import { formatMoney } from '@/utils/money'`,
+        `export function OrdersPage() { return formatMoney(1450) }`,
+      ].join('\n'),
+    })
+    expect(check(ownFormatter).problems).toEqual([])
+
+    // currency after a prop that holds an arrow function.
+    const arrowBeforeCurrency = app({
+      'routes/__root.tsx': `export const Route = createRootRoute({ component: () => <RavandProvider locale="en-US" can={(p) => p === 'x'} currency="USD"><Outlet /></RavandProvider> })`,
+      'modules/Orders/Page.tsx': `export function OrdersPage() { return <cell.MoneyCell /> }\n`,
+    })
+    expect(check(arrowBeforeCurrency).problems).toEqual([])
+  })
 })

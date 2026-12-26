@@ -32,6 +32,7 @@ export type RuleId =
   | 'keyboard-listener'
   | 'column-label'
   | 'actions-column'
+  | 'money-currency'
 
 export const RULES: Record<RuleId, string> = {
   'package-subpath':
@@ -66,6 +67,8 @@ export const RULES: Record<RuleId, string> = {
     'Use a plain string header (DataTable renders DataTableColumnHeader automatically for fields in tableSearch.sort), or set meta: { label } when rendering DataTableColumnHeader in a header function.',
   'actions-column':
     "Use actionsColumn() from @bonyad/ravand/table instead of a hand-made col.display({ id: 'actions', … }) so every table shares the same header, alignment and row actions.",
+  'money-currency':
+    'Set currency (ISO 4217, e.g. currency="USD") on <RavandProvider> when using MoneyCell or formatMoney in a non-Persian panel; otherwise amounts render as bare numbers.',
 }
 
 export interface Problem {
@@ -269,9 +272,65 @@ function normalizeFilter(srcDir: string, entry: string): string {
   return normalized
 }
 
+/** The attributes of the JSX tag opened at `start`, whatever `>` its `{…}` values hold. */
+function tagAttributes(text: string, start: number): string {
+  let depth = 0
+  let i = start
+  for (; i < text.length; i++) {
+    if (text[i] === '{') depth++
+    else if (text[i] === '}') depth--
+    else if (text[i] === '>' && depth === 0) break
+  }
+  return text.slice(start, i)
+}
+
+/** Finds `RavandProvider` in `srcDir` and reports the file when a non-Persian panel has no `currency` or `strings`. */
+function findProviderMissingCurrency(
+  srcDir: string,
+  all: string[],
+): string | undefined {
+  let missingIn: string | undefined
+  for (const file of all) {
+    if (!file.endsWith('.tsx')) continue
+    const stripped = stripComments(readText(join(srcDir, file)))
+    for (const match of stripped.matchAll(/<RavandProvider\b/g)) {
+      const attrs = tagAttributes(stripped, match.index)
+      if (/\b(?:currency|strings)\s*=/.test(attrs)) return undefined
+      // Spread props or a locale from a variable: unknown, so say nothing.
+      if (/\{\s*\.\.\./.test(attrs)) return undefined
+      if (/\blocale\s*=\s*\{/.test(attrs)) return undefined
+      if (/\blocale\s*=\s*['"`]fa\b/i.test(attrs)) return undefined
+      missingIn ??= file
+    }
+  }
+  return missingIn
+}
+
+/** Positions of 1-argument `formatMoney(value)` calls (no `unit` / options second argument). */
+function singleArgFormatMoneyCalls(text: string): number[] {
+  const hits: number[] = []
+  for (const match of text.matchAll(/(?<![\w.])formatMoney\s*\(/g)) {
+    const before = text.slice(Math.max(0, match.index - 20), match.index)
+    if (/(?:function\s+|:\s*)$/.test(before)) continue
+    let depth = 1
+    let hasComma = false
+    let i = match.index + match[0].length
+    while (i < text.length && depth > 0) {
+      const ch = text[i]
+      if (ch === '(' || ch === '[' || ch === '{') depth++
+      else if (ch === ')' || ch === ']' || ch === '}') depth--
+      else if (ch === ',' && depth === 1) hasComma = true
+      i++
+    }
+    if (depth === 0 && !hasComma) hits.push(match.index)
+  }
+  return hits
+}
+
 export function check(srcDir: string, only?: string[]): CheckResult {
   const all = sourceFiles(srcDir)
   const allSet = new Set(all)
+  const providerMissingCurrency = findProviderMissingCurrency(srcDir, all)
   const normalizedOnly = only?.map((entry) => normalizeFilter(srcDir, entry))
   const files = normalizedOnly?.length
     ? all.filter((file) =>
@@ -581,9 +640,45 @@ export function check(srcDir: string, only?: string[]): CheckResult {
           'actions-column',
           lineOf(stripped, match.index),
           "hand-made actions column: use actionsColumn() from '@bonyad/ravand/table'",
-          "Replace col.display({ id: 'actions', … }) with actionsColumn((row) => <RowAction label=\"…\" … />) from '@bonyad/ravand/table'.",
+          "Replace col.display({ id: 'actions', … }) with actionsColumn<Row>((row) => <RowAction label=\"…\" … />) from '@bonyad/ravand/table'.",
           'offset-list',
         )
+      }
+    }
+
+    // money-currency: non-Persian RavandProvider without currency renders bare numbers in MoneyCell / formatMoney.
+    if (providerMissingCurrency) {
+      const currencyFix = `Pass currency="USD" (or your ISO 4217 code) to <RavandProvider> in ${providerMissingCurrency} (passing unit="..." only appends a suffix without a currency symbol or decimals). Only this amount has a currency? <cell.MoneyCell currency="USD" /> or formatMoney(value, { currency: 'USD' }).`
+      if (file.endsWith('.tsx')) {
+        for (const match of stripped.matchAll(/<(?:cell\.)?MoneyCell\b/g)) {
+          if (
+            /\b(?:unit|currency)\s*=/.test(tagAttributes(stripped, match.index))
+          )
+            continue
+          report(
+            'money-currency',
+            lineOf(stripped, match.index),
+            `MoneyCell without currency on <RavandProvider> (${providerMissingCurrency}) formats bare numbers outside Persian`,
+            currencyFix,
+            'setup',
+          )
+        }
+      }
+      // Only the panel's own formatter: an app may have a `formatMoney` of its own.
+      const usesPanelMoney =
+        /\bformatMoney\b[^;=]*\}\s*=\s*use(?:Locale|RavandStrings)\s*\(/.test(
+          stripped,
+        )
+      if (usesPanelMoney) {
+        for (const idx of singleArgFormatMoneyCalls(stripped)) {
+          report(
+            'money-currency',
+            lineOf(stripped, idx),
+            `formatMoney() without currency on <RavandProvider> (${providerMissingCurrency}) formats bare numbers outside Persian`,
+            currencyFix,
+            'setup',
+          )
+        }
       }
     }
 

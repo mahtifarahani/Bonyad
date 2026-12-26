@@ -66,6 +66,21 @@ function formatExport(entry: RavandExport) {
   return docs.filter(Boolean).join('\n\n')
 }
 
+const COMPANION_APIS: Record<string, string> = {
+  queryoptions:
+    "### queryOptions — import { queryOptions } from '@tanstack/react-query'\n\nTanStack Query's query options helper (used in `modules/<Feature>/api.ts`, passed to `useQuery` / `useSuspenseQuery` / `ensureQueryData`). Not exported by `@bonyad/ravand`.",
+  mutationoptions:
+    "### mutationOptions — import { mutationOptions } from '@tanstack/react-query'\n\nTanStack Query's mutation options helper (used in `modules/<Feature>/api.ts`). Ravand augments its `meta` via `RavandMutationMeta` (`{ successMessage, errorMessage, invalidates }`, handled by `createQueryClient`).",
+  usehotkey:
+    "### useHotkey — import { useHotkey } from '@tanstack/react-hotkeys'\n\nTanStack Hotkeys' hook (mounted by `RavandProvider`). Pass `{ meta: { name } }` so shortcuts appear in `?` and `CommandPalette`; reuse `ravandHotkeys` from `@bonyad/ravand/app`.",
+  createfileroute:
+    "### createFileRoute — import { createFileRoute } from '@tanstack/react-router'\n\nTanStack Router's file-route factory. Ravand augments its `staticData` option (call `ravand_get_api({ name: 'staticData' })`). Run `vite build` (or dev server) before `tsc --noEmit` to update `src/routeTree.gen.ts`.",
+  getrouteapi:
+    "### getRouteApi — import { getRouteApi } from '@tanstack/react-router'\n\nReads a route's typed `useSearch()`, `useParams()`, and `useNavigate()` inside `modules/<Feature>/Page.tsx` without importing the route file. Pass the route ID (e.g. `'/(app)/orders/'`).",
+  uselocale:
+    '### useLocale — import { useLocale } from \'@bonyad/ui/locale\'\n\nReturns `{ locale, currency, formatNumber, formatMoney, formatDate, formatRelative, formatDigits }` from the nearest `RavandProvider` / `LocaleProvider`. For non-Persian panels, set `currency` (e.g. `currency="USD"`) on `<RavandProvider>` so `formatMoney` formats currency symbols and decimals.',
+}
+
 export function createServer(k = knowledge()): McpServer {
   const server = new McpServer(
     { name: 'bonyad-ravand', version: serverVersion },
@@ -76,7 +91,11 @@ export function createServer(k = knowledge()): McpServer {
   const [start, ...pages] = k.pageIdeas
   const recipeSlugs = k.recipes.map((recipe) => recipe.slug)
 
-  function api(name: string, includeTypes: boolean | undefined) {
+  function api(
+    name: string,
+    includeTypes: boolean | undefined,
+    compactFallback = false,
+  ) {
     // Agents ask for bound components the way code uses them: cell.DateCell, table.DataTable.
     const requested = name
       .trim()
@@ -105,6 +124,10 @@ export function createServer(k = knowledge()): McpServer {
           .filter(Boolean)
           .join('\n\n'),
       )
+    }
+
+    if (COMPANION_APIS[query]) {
+      return text(COMPANION_APIS[query])
     }
 
     if (query === 'staticdata' || query === 'staticdatarouteoption') {
@@ -177,8 +200,13 @@ export function createServer(k = knowledge()): McpServer {
       .filter(({ score }) => score > 0)
       .sort((a, b) => b.score - a.score)
     const exact = matches.filter(({ score }) => score === 4)
-    const ranked = exact.length ? exact : matches
-    const limit = 12
+    const nameMatches = matches.filter(({ score }) => score >= 2)
+    const ranked = exact.length
+      ? exact
+      : compactFallback && nameMatches.length
+        ? nameMatches
+        : matches
+    const limit = compactFallback && !exact.length ? 4 : 12
     if (ranked.length)
       return text(
         [
@@ -278,6 +306,7 @@ export function createServer(k = knowledge()): McpServer {
             title: z.string(),
             summary: z.string(),
             fileCount: z.number(),
+            files: z.array(z.string()),
           }),
         ),
         rules: z.array(z.string()).optional(),
@@ -290,13 +319,16 @@ export function createServer(k = knowledge()): McpServer {
         title,
         summary,
         fileCount: files.length,
+        files: files.map((file) => file.path),
       }))
+      const shortPath = (path: string) =>
+        path.replace(/^src\/(?:modules\/)?/, '')
       return {
         ...text(
           [
             ...recipes.map(
               (recipe) =>
-                `- ${recipe.slug}: ${recipe.title} — ${recipe.summary} (${recipe.fileCount} files)`,
+                `- ${recipe.slug}: ${recipe.title} — ${recipe.summary} (${recipe.fileCount} files: ${recipe.files.map(shortPath).join(', ')})`,
             ),
             ...(includeRules
               ? ['', 'Rules:', ...k.rules.map((rule) => `- ${rule}`)]
@@ -316,7 +348,7 @@ export function createServer(k = knowledge()): McpServer {
     {
       title: 'Get a Ravand recipe',
       description:
-        'Read working demo files and notes. Filter by file name or a path fragment.',
+        'Read working demo files and notes. Pass `files` (file names or path fragments from ravand_list_recipes, e.g. ["schemas.ts", "Page.tsx"]) to fetch only what you need instead of the full recipe.',
       inputSchema: {
         slug: z
           .string()
@@ -454,7 +486,7 @@ export function createServer(k = knowledge()): McpServer {
         return api(batch[0], includeTypes)
       const results = batch.map((query) => ({
         query,
-        result: api(query, includeTypes),
+        result: api(query, includeTypes, batch.length > 1),
       }))
       const sections = results.map(
         ({ query, result }) => `## ${query}\n\n${result.content[0].text}`,

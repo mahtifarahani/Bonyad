@@ -112,10 +112,13 @@ export const errors = {
   ThemeProvider; don't add them again (`theme={false}` if the app keeps its own). `ThemeToggle`
   from `@bonyad/ravand/app` switches light / dark.
 - Language and direction are separate: `RavandProvider` defaults to `locale="en-US"` (`dir="ltr"`).
-  Pass `locale="fa-IR"` for Persian (`dir` defaults to `localeDirection(locale)`). For another
-  language pass `locale`, `currency` (e.g. `"EUR"`), `strings` (Ravand texts) and `uiStrings`
-  (`@bonyad/ui` texts; missing keys fall back to English). Keep `<html lang>` and `<html dir>` in
-  sync (use `localeDirection(locale)` when switching at run time); override digits/calendar in the
-  tag (`fa-IR-u-ca-gregory-nu-latn`). Date pickers render Jalali or Gregorian-month grids.
+  Pass `locale="fa-IR"` for Persian (`dir` defaults to `localeDirection(locale)`, toman by default).
+  For any non-Persian panel that shows money (`MoneyCell`, `MoneyInput`, `formatMoney`), pass
+  `currency` (ISO 4217, e.g. `currency="USD"` or `"EUR"`) on `<RavandProvider>` — without it,
+  amounts render as bare numbers (`unit` only appends a text suffix). For languages other than
+  English and Persian, also pass `strings` (Ravand texts) and `uiStrings` (`@bonyad/ui` texts;
+  missing keys fall back to English). Keep `<html lang>` and `<html dir>` in sync (use
+  `localeDirection(locale)` when switching at run time); override digits/calendar in the tag
+  (`fa-IR-u-ca-gregory-nu-latn`). Date pickers render Jalali or Gregorian-month grids.
 - New permission → add it to the `Permission` union.
 - Don't check permissions in pages; `guard()` reads `staticData.permission` of every matched route.

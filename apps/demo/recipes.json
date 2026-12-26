@@ -190,7 +190,7 @@
     {
       "slug": "mock-api",
       "title": "Mock API with MSW",
-      "summary": "In-browser mock backend with MSW: worker setup, handler registration, offset-list (filter/sort/page) and cursor handlers, and deterministic seed data.",
+      "summary": "Only for prototyping without a backend (skip if a real API exists): MSW worker setup, handler registration, offset-list and cursor handlers, and seed data.",
       "demoPath": "/orders",
       "points": [
         "The list handlers read `page`, `size` and `sort`. `tableSearch` gives `page`, `pageSize` and `sort`, so api.ts sends `size: search.pageSize`.",

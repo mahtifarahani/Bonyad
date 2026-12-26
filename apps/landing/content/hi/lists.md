@@ -72,7 +72,7 @@
 | `cell.TextCell`    | सादी स्ट्रिंग                                                                       | —                                                                              |
 | `cell.LtrCell`     | RTL के अंदर बाएं से दाएं टेक्स्ट (कोड, ईमेल, फोन)                                         | —                                                                              |
 | `cell.NumberCell`  | ग्रुपिंग के साथ लोकेल अंक (`tabular-nums`)                                             | `options?: Intl.NumberFormatOptions`                                           |
-| `cell.MoneyCell`   | `locale` और `currency` के अनुसार फॉर्मेट की गई राशि (`$1,250.00`, `۱٬۲۵۰٬۰۰۰ تومان`) | `unit?: string`                                                                |
+| `cell.MoneyCell`   | `locale` और `currency` के अनुसार फॉर्मेट की गई राशि (`$1,250.00`, `۱٬۲۵۰٬۰۰۰ تومان`) | `unit?: string`, `currency?: string`                                           |
 | `cell.DateCell`    | लोकेल तारीख (`Dec 1, 2026`, `۱۰ آذر ۱۴۰۵`)                                        | `withTime?: boolean`                                                           |
 | `cell.StatusCell`  | मैप किए गए लेबल और वेरिएंट के साथ `@bonyad/ui/badge`                                  | `labels`, `variants?` (`default` \| `secondary` \| `destructive` \| `outline`) |
 | `cell.BooleanCell` | स्क्रीन-रीडर टेक्स्ट के साथ सही/क्रॉस आइकन                                              | `yes?`, `no?`                                                                  |

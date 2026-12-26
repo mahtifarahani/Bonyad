@@ -72,7 +72,7 @@ Composants de cellule intégrés (tous affichent `—` pour `null`, `undefined` 
 | `cell.TextCell`    | Chaîne de texte simple                                                        | —                                                                              |
 | `cell.LtrCell`     | Texte gauche-à-droite dans une vue RTL (codes, e-mails, téléphones)           | —                                                                              |
 | `cell.NumberCell`  | Chiffres de la locale avec séparateurs (`tabular-nums`)                       | `options?: Intl.NumberFormatOptions`                                           |
-| `cell.MoneyCell`   | Montant formaté selon `locale` et `currency` (`$1,250.00`, `۱٬۲۵۰٬۰۰۰ تومان`) | `unit?: string`                                                                |
+| `cell.MoneyCell`   | Montant formaté selon `locale` et `currency` (`$1,250.00`, `۱٬۲۵۰٬۰۰۰ تومان`) | `unit?: string`, `currency?: string`                                           |
 | `cell.DateCell`    | Date de la locale (`Dec 1, 2026`, `۱۰ آذر ۱۴۰۵`)                              | `withTime?: boolean`                                                           |
 | `cell.StatusCell`  | `@bonyad/ui/badge` avec libellé et variante mappés                            | `labels`, `variants?` (`default` \| `secondary` \| `destructive` \| `outline`) |
 | `cell.BooleanCell` | Icône coché/croix avec texte pour lecteur d’écran                             | `yes?`, `no?`                                                                  |

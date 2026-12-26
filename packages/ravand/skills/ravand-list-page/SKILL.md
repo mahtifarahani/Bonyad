@@ -112,12 +112,7 @@ export const orderColumns = col.columns([
     header: 'تاریخ ثبت',
     cell: ({ cell }) => <cell.DateCell />,
   }),
-  col.display({
-    id: 'actions',
-    header: () => <span className="sr-only">عملیات</span>,
-    enableHiding: false,
-    cell: ({ row }) => <OrderRowActions order={row.original} />,
-  }),
+  actionsColumn<Order>((order) => <OrderRowActions order={order} />),
 ])
 ```
 
@@ -128,7 +123,7 @@ Text that may be long (an address, a file's title) uses `<cell.TextCell truncate
 cells and links — which opens a `Tooltip` only when the text actually overflows
 (`scrollWidth > clientWidth`).
 
-The actions column uses `actionsColumn((row) => …)` as the last column, with `<RowAction label="…" />`
+The actions column uses `actionsColumn<Order>((order) => …)` as the last column, with `<RowAction label="…" />`
 (one `label` drives both `Tooltip` and `aria-label`) and `ConfirmButton`'s `tooltip` prop for
 destructive actions.
 

@@ -121,6 +121,7 @@ import '@/styles/index.css'
 z.config(z.locales.${zodLocale}())
 
 async function start() {
+  // Prototype-only MSW mocks: remove this block (and src/mocks/) when the panel talks to a real API.
   if (import.meta.env.DEV) {
     const { startMocks } = await import('@/mocks/browser')
     await startMocks()
@@ -369,6 +370,7 @@ export const startMocks = () =>
 function mocksHandlersIndex() {
   return `import { RequestHandler } from 'msw'
 
+// Prototype-only MSW mocks: only add handler files here when mocking without a backend.
 // Auto-register every handler file in this folder so adding a mock module needs no barrel edit.
 // A file may export its data too: only MSW handlers (or lists of them) are registered.
 const modules = import.meta.glob<Record<string, unknown>>(
@@ -451,8 +453,14 @@ export function scaffoldPanel(
     'Run `pnpm exec msw init public --save` once to generate `public/mockServiceWorker.js` (or remove the MSW block in `src/main.tsx` if you already have a backend). The mocks run only in `vite dev`: for a demo build without a backend (`vite build` + `vite preview`), drop the `import.meta.env.DEV` condition.',
     `If \`index.html\` or \`tsconfig.json\` was there already, it is kept: set \`<html lang="${parsed.htmlLang}" dir="${parsed.dir}">\` and \`<div id="root">\` in the first, and the \`@/*\` path and \`"types": ["node", "vite/client"]\` in the second.`,
     'Install required packages if missing: `@bonyad/ui`, `@bonyad/ravand`, `@tanstack/react-query`, `@tanstack/react-router`, `@tanstack/react-table`, `@tanstack/react-form`, `@tanstack/react-hotkeys`, `@tabler/icons-react`, `sonner`, `tailwind-variants`, `zod`; devDependencies: `@tanstack/router-plugin`, `@tailwindcss/vite`, `@vitejs/plugin-react`, `tailwindcss`, `typescript`, `vite`, `msw`, `@types/node`, `@types/react`, `@types/react-dom`.',
-    'Run the dev server (or `tsr generate`) to generate `src/routeTree.gen.ts`, then `ravand check`.',
+    'Run `vite build` (or the dev server) before `tsc --noEmit` to generate `src/routeTree.gen.ts`, then `ravand check`.',
   ]
+
+  if (parsed.language !== 'fa') {
+    notes.push(
+      'If this panel displays money (`MoneyCell`, `MoneyInput`, `formatMoney`), pass an ISO 4217 `currency` (e.g. `currency="USD"`) to `<RavandProvider>` in `src/routes/__root.tsx` — without it, non-Persian locales format bare numbers.',
+    )
+  }
 
   if (parsed.language !== 'fa' && parsed.language !== 'en') {
     notes.unshift(
