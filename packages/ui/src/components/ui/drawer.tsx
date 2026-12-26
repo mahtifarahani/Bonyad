@@ -4,6 +4,9 @@ import * as React from "react"
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer"
 import { cn } from "tailwind-variants"
 import { ignoreToastDismiss } from "@/components/bonyad/shared/toast-dismiss"
+import { Button } from "@/components/ui/button"
+import { UiStringsContext } from "@/lib/ui-strings"
+import { IconX } from "@tabler/icons-react"
 
 type DrawerContextProps = {
   hasSnapPoints: boolean
@@ -102,8 +105,11 @@ function DrawerSwipeHandle({
 function DrawerContent({
   className,
   children,
+  showCloseButton = false,
   ...props
-}: DrawerPrimitive.Popup.Props) {
+}: DrawerPrimitive.Popup.Props & {
+  showCloseButton?: boolean
+}) {
   const { hasSnapPoints, modal, showSwipeHandle, swipeDirection } = useDrawer()
   const swipeAxis =
     swipeDirection === "down" || swipeDirection === "up" ? "y" : "x"
@@ -160,6 +166,21 @@ function DrawerContent({
           >
             {children}
           </DrawerPrimitive.Content>
+          {showCloseButton && (
+            <DrawerPrimitive.Close
+              data-slot="drawer-close"
+              render={
+                <Button
+                  variant="ghost"
+                  className="overlay-close absolute top-4 end-4 z-10 rounded-full text-muted-foreground"
+                  size="icon-sm"
+                />
+              }
+            >
+              <IconX />
+              <span className="sr-only">{React.use(UiStringsContext)["Close"]}</span>
+            </DrawerPrimitive.Close>
+          )}
         </DrawerPrimitive.Popup>
       </DrawerPrimitive.Viewport>
     </DrawerPortal>

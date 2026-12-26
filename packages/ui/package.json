@@ -380,6 +380,11 @@
       "types": "./dist/components/bonyad/password-input.d.ts",
       "import": "./dist/components/bonyad/password-input.js"
     },
+    "./truncate": {
+      "bonyad-source": "./src/components/bonyad/truncate.tsx",
+      "types": "./dist/components/bonyad/truncate.d.ts",
+      "import": "./dist/components/bonyad/truncate.js"
+    },
     "./hooks/use-mobile": {
       "bonyad-source": "./src/hooks/use-mobile.ts",
       "types": "./dist/hooks/use-mobile.d.ts",
@@ -675,6 +680,10 @@
       "./password-input": {
         "types": "./dist/components/bonyad/password-input.d.ts",
         "import": "./dist/components/bonyad/password-input.js"
+      },
+      "./truncate": {
+        "types": "./dist/components/bonyad/truncate.d.ts",
+        "import": "./dist/components/bonyad/truncate.js"
       },
       "./hooks/use-mobile": {
         "types": "./dist/hooks/use-mobile.d.ts",

@@ -3,6 +3,7 @@
 import * as React from "react"
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog"
 import { cn } from "tailwind-variants"
+import { PhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
 
 import { Button } from "@/components/ui/button"
 
@@ -41,6 +42,7 @@ function AlertDialogOverlay({
 function AlertDialogContent({
   className,
   size = "default",
+  children,
   ...props
 }: AlertDialogPrimitive.Popup.Props & {
   size?: "default" | "sm"
@@ -56,7 +58,10 @@ function AlertDialogContent({
           className
         )}
         {...props}
-      />
+      >
+        <PhoneDrawerGrip />
+        {children}
+      </AlertDialogPrimitive.Popup>
     </AlertDialogPortal>
   )
 }

@@ -3,6 +3,8 @@
 import * as React from "react"
 import { Combobox as ComboboxPrimitive } from "@base-ui/react"
 import { cn } from "tailwind-variants"
+import { PhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -14,7 +16,74 @@ import {
 import { IconChevronDown, IconX, IconCheck } from "@tabler/icons-react"
 import { UiStringsContext } from "@/lib/ui-strings"
 
-const Combobox = ComboboxPrimitive.Root
+/**
+ * On phones the options open as a drawer and the keyboard would cover a list below its input, so
+ * the input outside becomes a button that shows the value, and the drawer gets the search field.
+ */
+const PhoneSearchContext = React.createContext<{
+  needed: boolean
+  setNeeded: (needed: boolean) => void
+}>({ needed: false, setNeeded: () => {} })
+
+const InsideContentContext = React.createContext(false)
+
+const Combobox = function Combobox(
+  props: React.ComponentProps<typeof ComboboxPrimitive.Root>
+) {
+  const [needed, setNeeded] = React.useState(false)
+  const context = React.useMemo(() => ({ needed, setNeeded }), [needed])
+  return (
+    <PhoneSearchContext.Provider value={context}>
+      <ComboboxPrimitive.Root {...props} />
+    </PhoneSearchContext.Provider>
+  )
+} as typeof ComboboxPrimitive.Root
+
+/** True where the input must be a button that opens the drawer. */
+function useOpensPhoneDrawer() {
+  const insideContent = React.useContext(InsideContentContext)
+  const { setNeeded } = React.useContext(PhoneSearchContext)
+  const opensDrawer = useIsMobile() && !insideContent
+  React.useEffect(() => {
+    if (!opensDrawer) return
+    setNeeded(true)
+    return () => setNeeded(false)
+  }, [opensDrawer, setNeeded])
+  return opensDrawer
+}
+
+function ComboboxPhoneTrigger({
+  className,
+  children,
+  id,
+  disabled,
+  "aria-label": label,
+  "aria-labelledby": labelledBy,
+  "aria-describedby": describedBy,
+  "aria-invalid": invalid,
+}: ComboboxPrimitive.Input.Props) {
+  return (
+    <ComboboxPrimitive.Trigger
+      // Base UI gives these by itself only once the search field in the drawer has mounted.
+      role="combobox"
+      aria-haspopup="dialog"
+      tabIndex={0}
+      data-slot="input-group-control"
+      id={id}
+      disabled={disabled}
+      aria-label={label}
+      aria-labelledby={labelledBy}
+      aria-describedby={describedBy}
+      aria-invalid={invalid}
+      className={cn(
+        "h-full min-w-0 flex-1 cursor-default truncate text-start text-base outline-none data-placeholder:text-muted-foreground",
+        className
+      )}
+    >
+      {children}
+    </ComboboxPrimitive.Trigger>
+  )
+}
 
 function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
   return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />
@@ -62,14 +131,24 @@ function ComboboxInput({
   showTrigger?: boolean
   showClear?: boolean
 }) {
+  const opensDrawer = useOpensPhoneDrawer()
   return (
     <InputGroup className={cn("w-auto", className)}>
-      <ComboboxPrimitive.Input
-        render={<InputGroupInput disabled={disabled} />}
-        {...props}
-      />
+      {opensDrawer ? (
+        <ComboboxPhoneTrigger {...props} disabled={disabled} className="ps-3.5">
+          <ComboboxPrimitive.Value placeholder={props.placeholder} />
+        </ComboboxPhoneTrigger>
+      ) : (
+        <ComboboxPrimitive.Input
+          render={<InputGroupInput disabled={disabled} />}
+          {...props}
+        />
+      )}
       <InputGroupAddon align="inline-end">
-        {showTrigger && (
+        {opensDrawer && (
+          <IconChevronDown className="pointer-events-none group-has-data-[slot=combobox-clear]/input-group:hidden" />
+        )}
+        {showTrigger && !opensDrawer && (
           <InputGroupButton
             size="icon-xs"
             variant="ghost"
@@ -94,14 +173,18 @@ function ComboboxContent({
   align = "start",
   alignOffset = 0,
   anchor,
+  children,
   ...props
 }: ComboboxPrimitive.Popup.Props &
   Pick<
     ComboboxPrimitive.Positioner.Props,
     "side" | "align" | "sideOffset" | "alignOffset" | "anchor"
   >) {
+  const strings = React.use(UiStringsContext)
+  const search = React.useContext(PhoneSearchContext).needed
   return (
     <ComboboxPrimitive.Portal>
+      <ComboboxPrimitive.Backdrop data-slot="phone-drawer-scrim" />
       <ComboboxPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}
@@ -113,9 +196,22 @@ function ComboboxContent({
         <ComboboxPrimitive.Popup
           data-slot="combobox-content"
           data-chips={!!anchor}
+          aria-label={search ? strings["Search options"] : undefined}
           className={cn("group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-border duration-100 data-[chips=true]:min-w-(--anchor-width) data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
           {...props}
-        />
+        >
+          <PhoneDrawerGrip />
+          <InsideContentContext.Provider value={true}>
+            {search && (
+              <ComboboxInput
+                showTrigger={false}
+                aria-label={strings["Search options"]}
+                placeholder={strings["Search options"]}
+              />
+            )}
+            {children}
+          </InsideContentContext.Provider>
+        </ComboboxPrimitive.Popup>
       </ComboboxPrimitive.Positioner>
     </ComboboxPrimitive.Portal>
   )
@@ -125,6 +221,7 @@ function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
   return (
     <ComboboxPrimitive.List
       data-slot="combobox-list"
+      aria-label={React.use(UiStringsContext)["Options"]}
       className={cn(
         "no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1.5 data-empty:p-0",
         className
@@ -273,6 +370,18 @@ function ComboboxChipsInput({
   className,
   ...props
 }: ComboboxPrimitive.Input.Props) {
+  if (useOpensPhoneDrawer())
+    return (
+      <ComboboxPhoneTrigger
+        {...props}
+        className={cn(
+          "min-h-7 min-w-16 px-1 text-muted-foreground",
+          typeof className === "string" && className
+        )}
+      >
+        {props.placeholder ?? <IconChevronDown className="ms-auto size-4" />}
+      </ComboboxPhoneTrigger>
+    )
   return (
     <ComboboxPrimitive.Input
       data-slot="combobox-chip-input"

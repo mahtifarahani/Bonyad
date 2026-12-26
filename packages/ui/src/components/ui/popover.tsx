@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 import { cn } from "tailwind-variants"
+import { PhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
 
 function Popover({ ...props }: PopoverPrimitive.Root.Props) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />
@@ -16,6 +17,7 @@ function PopoverContent({
   alignOffset = 0,
   side = "bottom",
   sideOffset = 4,
+  children,
   ...props
 }: PopoverPrimitive.Popup.Props &
   Pick<
@@ -24,6 +26,7 @@ function PopoverContent({
   >) {
   return (
     <PopoverPrimitive.Portal>
+      <PopoverPrimitive.Backdrop data-slot="phone-drawer-scrim" />
       <PopoverPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}
@@ -38,7 +41,10 @@ function PopoverContent({
             className
           )}
           {...props}
-        />
+        >
+          <PhoneDrawerGrip />
+          {children}
+        </PopoverPrimitive.Popup>
       </PopoverPrimitive.Positioner>
     </PopoverPrimitive.Portal>
   )

@@ -9,6 +9,7 @@
 //   packages/ui/src/components/ui/*  src/hooks/*  src/styles/globals.css  src/styles/shadcn.css
 //   apps/storybook/src/examples/*    (shadcn's official <name>-example files)
 //   apps/storybook/src/stories/ui/*  (one AllStates story per example)
+//   apps/landing/src/docs/examples/* (the same examples in English, for the docs)
 // On top of the CLI output, one codemod swaps cva and the `cn` package for
 // tailwind-variants (`tv`, `cn`). The components' English text then reads
 // the strings of the app's language (src/lib/ui-strings.tsx, keys from
@@ -35,6 +36,14 @@ const pkgDir = join(dirname(fileURLToPath(import.meta.url)), '..')
 const repoDir = join(pkgDir, '..', '..')
 const examplesDir = join(repoDir, 'apps', 'storybook', 'src', 'examples')
 const storiesDir = join(repoDir, 'apps', 'storybook', 'src', 'stories', 'ui')
+const docsExamplesDir = join(
+  repoDir,
+  'apps',
+  'landing',
+  'src',
+  'docs',
+  'examples',
+)
 const check = process.argv.includes('--check')
 
 const lock = JSON.parse(readFileSync(join(pkgDir, 'shadcn.lock.json'), 'utf8'))
@@ -294,25 +303,26 @@ const mirrorArrows = (source) =>
     /<(IconArrow(?:Right|Left)) (data-icon="inline-(?:start|end)") \/>/g,
     '<$1 $2 className="rtl:rotate-180" />',
   )
-// Examples (and their shared `example.tsx` wrapper) land outside components/ui.
+// Examples (and their shared `example.tsx` wrapper) land outside components/ui:
+// Persian in Storybook, English in the docs (which have their own wrapper).
 for (const entry of readdirSync(join(tmp, 'src', 'components'), {
   withFileTypes: true,
 })) {
   if (entry.isFile()) {
-    outputs.set(
-      join(examplesDir, entry.name),
-      toPersian(
-        toUiImports(
-          mirrorArrows(
-            toTailwindVariants(
-              readFileSync(join(tmp, 'src', 'components', entry.name), 'utf8'),
-              entry.name,
-            ),
-          ),
+    const english = toUiImports(
+      mirrorArrows(
+        toTailwindVariants(
+          readFileSync(join(tmp, 'src', 'components', entry.name), 'utf8'),
+          entry.name,
         ),
-        { ...componentStrings, ...exampleStrings },
       ),
     )
+    outputs.set(
+      join(examplesDir, entry.name),
+      toPersian(english, { ...componentStrings, ...exampleStrings }),
+    )
+    if (entry.name.endsWith('-example.tsx'))
+      outputs.set(join(docsExamplesDir, entry.name), english)
   }
 }
 
@@ -392,6 +402,7 @@ const managedDirs = [
   join(pkgDir, 'src', 'hooks'),
   examplesDir,
   storiesDir,
+  docsExamplesDir,
 ]
 const existing = managedDirs.flatMap((dir) =>
   existsSync(dir) ? readdirSync(dir).map((name) => join(dir, name)) : [],

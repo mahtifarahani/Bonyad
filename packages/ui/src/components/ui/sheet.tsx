@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { cn } from "tailwind-variants"
+import { PhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
 
 import { Button } from "@/components/ui/button"
 import { useDirection } from "@/components/ui/direction"
@@ -49,7 +50,7 @@ function SheetContent({
   className,
   children,
   side: sideProp,
-  showCloseButton = true,
+  showCloseButton,
   ...props
 }: SheetPrimitive.Popup.Props & {
   side?: "top" | "right" | "bottom" | "left"
@@ -71,14 +72,16 @@ function SheetContent({
         )}
         {...props}
       >
+        <PhoneDrawerGrip />
         {children}
-        {showCloseButton && (
+        {showCloseButton !== false && (
           <SheetPrimitive.Close
             data-slot="sheet-close"
+            data-wide-only={showCloseButton ? undefined : ""}
             render={
               <Button
                 variant="ghost"
-                className="absolute top-4 end-4"
+                className={cn("overlay-close absolute top-4 end-4 rounded-full text-muted-foreground", !showCloseButton && "max-md:sr-only")}
                 size="icon-sm"
               />
             }

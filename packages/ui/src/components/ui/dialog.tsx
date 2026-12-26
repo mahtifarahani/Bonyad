@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "tailwind-variants"
+import { PhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
 
 import { Button } from "@/components/ui/button"
 import { IconX } from "@tabler/icons-react"
@@ -50,7 +51,7 @@ function DialogOverlay({
 function DialogContent({
   className,
   children,
-  showCloseButton = true,
+  showCloseButton,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
@@ -66,14 +67,16 @@ function DialogContent({
         )}
         {...props}
       >
+        <PhoneDrawerGrip />
         {children}
-        {showCloseButton && (
+        {showCloseButton !== false && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
+            data-wide-only={showCloseButton ? undefined : ""}
             render={
               <Button
                 variant="ghost"
-                className="absolute top-4 end-4 rounded-full text-muted-foreground"
+                className={cn("overlay-close absolute top-4 end-4 rounded-full text-muted-foreground", !showCloseButton && "max-md:sr-only")}
                 size="icon-sm"
               />
             }

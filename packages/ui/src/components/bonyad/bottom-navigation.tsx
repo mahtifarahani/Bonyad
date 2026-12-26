@@ -48,7 +48,7 @@ const bottomNavigationSurfaceVariants = tv({
 })
 
 const bottomNavigationItemVariants = tv({
-  base: 'group/bottom-nav-item relative z-1 flex min-h-12 min-w-12 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-muted-foreground outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50',
+  base: 'group/bottom-nav-item relative z-1 flex min-h-12 min-w-12 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-muted-foreground outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50',
   variants: {
     variant: {
       default:
@@ -294,7 +294,7 @@ function BottomNavigationList({
       data-slot="bottom-navigation-list"
       data-variant={variant}
       className={cn(
-        'relative mx-auto flex w-full max-w-lg items-center justify-around gap-1',
+        'relative mx-auto flex w-full max-w-lg items-center justify-around gap-0.5',
         className,
       )}
       {...props}
@@ -412,7 +412,7 @@ function BottomNavigationLabel({
       className={cn(
         labelVisibility === 'hidden'
           ? 'sr-only'
-          : 'max-w-full truncate text-[11px] leading-tight font-medium group-data-active/bottom-nav-item:font-semibold group-aria-[current=page]/bottom-nav-item:font-semibold',
+          : 'max-w-full truncate text-[11px] leading-tight max-[374px]:tracking-tight font-medium group-data-active/bottom-nav-item:font-semibold group-aria-[current=page]/bottom-nav-item:font-semibold',
         className,
       )}
       {...props}

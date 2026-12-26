@@ -1,6 +1,10 @@
+"use client"
+
 import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { cn } from "tailwind-variants"
+import { useIsMobile } from "@/hooks/use-mobile"
+import { PhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
 import { IconChevronRight, IconCheck } from "@tabler/icons-react"
 
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
@@ -21,6 +25,7 @@ function DropdownMenuContent({
   side = "bottom",
   sideOffset = 4,
   className,
+  children,
   ...props
 }: MenuPrimitive.Popup.Props &
   Pick<
@@ -29,6 +34,7 @@ function DropdownMenuContent({
   >) {
   return (
     <MenuPrimitive.Portal>
+      <MenuPrimitive.Backdrop data-slot="phone-drawer-scrim" />
       <MenuPrimitive.Positioner
         className="isolate z-50 outline-none"
         align={align}
@@ -40,7 +46,10 @@ function DropdownMenuContent({
           data-slot="dropdown-menu-content"
           className={cn("z-50 max-h-(--available-height) w-auto max-w-(--available-width) min-w-[max(8rem,var(--anchor-width))] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1.5 text-popover-foreground shadow-md ring-1 ring-border duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95", className )}
           {...props}
-        />
+        >
+          <PhoneDrawerGrip />
+          {children}
+        </MenuPrimitive.Popup>
       </MenuPrimitive.Positioner>
     </MenuPrimitive.Portal>
   )
@@ -105,9 +114,12 @@ function DropdownMenuSubTrigger({
 }: MenuPrimitive.SubmenuTrigger.Props & {
   inset?: boolean
 }) {
+  // A drawer opens on a tap, never because the pointer passed over the row.
+  const openOnHover = !useIsMobile()
   return (
     <MenuPrimitive.SubmenuTrigger
       data-slot="dropdown-menu-sub-trigger"
+      openOnHover={openOnHover}
       data-inset={inset}
       className={cn(
         "flex cursor-default items-center gap-2 rounded-sm px-2.5 py-1.5 text-sm whitespace-nowrap outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:ps-8 data-popup-open:bg-accent data-popup-open:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",

@@ -1,0 +1,584 @@
+On phones (below 768px) every overlay is a drawer at the bottom of the screen: a menu, select,
+combobox, popover, dialog, confirm, sheet or navigation menu that opens at the top of a phone is far
+from the thumb and often cut by the edge. The place and motion are in `src/styles/phone-drawer.css`;
+this patch adds what CSS can't: the grip (`PhoneDrawerGrip`: pull down to close, stay above the
+keyboard), a scrim behind the popups that have none, submenus that open on a tap only, and the
+combobox's search field inside its drawer, since the keyboard would cover a list below the input.
+The close buttons share the class `overlay-close`. On a phone a dialog and a sheet show theirs only when
+`showCloseButton` is passed (a pull or a press beside it closes them; screen readers keep the button), and
+a `Drawer` has the same prop.
+
+diff --git a/packages/ui/src/components/ui/alert-dialog.tsx b/packages/ui/src/components/ui/alert-dialog.tsx
+index 768adeb..19b2cf8 100644
+--- a/packages/ui/src/components/ui/alert-dialog.tsx
++++ b/packages/ui/src/components/ui/alert-dialog.tsx
+@@ -3,6 +3,7 @@
+ import * as React from "react"
+ import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog"
+ import { cn } from "tailwind-variants"
++import { PhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
+ 
+ import { Button } from "@/components/ui/button"
+ 
+@@ -41,6 +42,7 @@ function AlertDialogOverlay({
+ function AlertDialogContent({
+   className,
+   size = "default",
++  children,
+   ...props
+ }: AlertDialogPrimitive.Popup.Props & {
+   size?: "default" | "sm"
+@@ -56,7 +58,10 @@ function AlertDialogContent({
+           className
+         )}
+         {...props}
+-      />
++      >
++        <PhoneDrawerGrip />
++        {children}
++      </AlertDialogPrimitive.Popup>
+     </AlertDialogPortal>
+   )
+ }
+diff --git a/packages/ui/src/components/ui/combobox.tsx b/packages/ui/src/components/ui/combobox.tsx
+index de2c241..bf638de 100644
+--- a/packages/ui/src/components/ui/combobox.tsx
++++ b/packages/ui/src/components/ui/combobox.tsx
+@@ -3,6 +3,8 @@
+ import * as React from "react"
+ import { Combobox as ComboboxPrimitive } from "@base-ui/react"
+ import { cn } from "tailwind-variants"
++import { PhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
++import { useIsMobile } from "@/hooks/use-mobile"
+ 
+ import { Button } from "@/components/ui/button"
+ import {
+@@ -14,7 +16,74 @@ import {
+ import { IconChevronDown, IconX, IconCheck } from "@tabler/icons-react"
+ import { UiStringsContext } from "@/lib/ui-strings"
+ 
+-const Combobox = ComboboxPrimitive.Root
++/**
++ * On phones the options open as a drawer and the keyboard would cover a list below its input, so
++ * the input outside becomes a button that shows the value, and the drawer gets the search field.
++ */
++const PhoneSearchContext = React.createContext<{
++  needed: boolean
++  setNeeded: (needed: boolean) => void
++}>({ needed: false, setNeeded: () => {} })
++
++const InsideContentContext = React.createContext(false)
++
++const Combobox = function Combobox(
++  props: React.ComponentProps<typeof ComboboxPrimitive.Root>
++) {
++  const [needed, setNeeded] = React.useState(false)
++  const context = React.useMemo(() => ({ needed, setNeeded }), [needed])
++  return (
++    <PhoneSearchContext.Provider value={context}>
++      <ComboboxPrimitive.Root {...props} />
++    </PhoneSearchContext.Provider>
++  )
++} as typeof ComboboxPrimitive.Root
++
++/** True where the input must be a button that opens the drawer. */
++function useOpensPhoneDrawer() {
++  const insideContent = React.useContext(InsideContentContext)
++  const { setNeeded } = React.useContext(PhoneSearchContext)
++  const opensDrawer = useIsMobile() && !insideContent
++  React.useEffect(() => {
++    if (!opensDrawer) return
++    setNeeded(true)
++    return () => setNeeded(false)
++  }, [opensDrawer, setNeeded])
++  return opensDrawer
++}
++
++function ComboboxPhoneTrigger({
++  className,
++  children,
++  id,
++  disabled,
++  "aria-label": label,
++  "aria-labelledby": labelledBy,
++  "aria-describedby": describedBy,
++  "aria-invalid": invalid,
++}: ComboboxPrimitive.Input.Props) {
++  return (
++    <ComboboxPrimitive.Trigger
++      // Base UI gives these by itself only once the search field in the drawer has mounted.
++      role="combobox"
++      aria-haspopup="dialog"
++      tabIndex={0}
++      data-slot="input-group-control"
++      id={id}
++      disabled={disabled}
++      aria-label={label}
++      aria-labelledby={labelledBy}
++      aria-describedby={describedBy}
++      aria-invalid={invalid}
++      className={cn(
++        "h-full min-w-0 flex-1 cursor-default truncate text-start text-base outline-none data-placeholder:text-muted-foreground",
++        className
++      )}
++    >
++      {children}
++    </ComboboxPrimitive.Trigger>
++  )
++}
+ 
+ function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
+   return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />
+@@ -62,14 +131,24 @@ function ComboboxInput({
+   showTrigger?: boolean
+   showClear?: boolean
+ }) {
++  const opensDrawer = useOpensPhoneDrawer()
+   return (
+     <InputGroup className={cn("w-auto", className)}>
+-      <ComboboxPrimitive.Input
+-        render={<InputGroupInput disabled={disabled} />}
+-        {...props}
+-      />
++      {opensDrawer ? (
++        <ComboboxPhoneTrigger {...props} disabled={disabled} className="ps-3.5">
++          <ComboboxPrimitive.Value placeholder={props.placeholder} />
++        </ComboboxPhoneTrigger>
++      ) : (
++        <ComboboxPrimitive.Input
++          render={<InputGroupInput disabled={disabled} />}
++          {...props}
++        />
++      )}
+       <InputGroupAddon align="inline-end">
+-        {showTrigger && (
++        {opensDrawer && (
++          <IconChevronDown className="pointer-events-none group-has-data-[slot=combobox-clear]/input-group:hidden" />
++        )}
++        {showTrigger && !opensDrawer && (
+           <InputGroupButton
+             size="icon-xs"
+             variant="ghost"
+@@ -94,14 +173,18 @@ function ComboboxContent({
+   align = "start",
+   alignOffset = 0,
+   anchor,
++  children,
+   ...props
+ }: ComboboxPrimitive.Popup.Props &
+   Pick<
+     ComboboxPrimitive.Positioner.Props,
+     "side" | "align" | "sideOffset" | "alignOffset" | "anchor"
+   >) {
++  const strings = React.use(UiStringsContext)
++  const search = React.useContext(PhoneSearchContext).needed
+   return (
+     <ComboboxPrimitive.Portal>
++      <ComboboxPrimitive.Backdrop data-slot="phone-drawer-scrim" />
+       <ComboboxPrimitive.Positioner
+         side={side}
+         sideOffset={sideOffset}
+@@ -113,9 +196,22 @@ function ComboboxContent({
+         <ComboboxPrimitive.Popup
+           data-slot="combobox-content"
+           data-chips={!!anchor}
++          aria-label={search ? strings["Search options"] : undefined}
+           className={cn("group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-border duration-100 data-[chips=true]:min-w-(--anchor-width) data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
+           {...props}
+-        />
++        >
++          <PhoneDrawerGrip />
++          <InsideContentContext.Provider value={true}>
++            {search && (
++              <ComboboxInput
++                showTrigger={false}
++                aria-label={strings["Search options"]}
++                placeholder={strings["Search options"]}
++              />
++            )}
++            {children}
++          </InsideContentContext.Provider>
++        </ComboboxPrimitive.Popup>
+       </ComboboxPrimitive.Positioner>
+     </ComboboxPrimitive.Portal>
+   )
+@@ -125,6 +221,7 @@ function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
+   return (
+     <ComboboxPrimitive.List
+       data-slot="combobox-list"
++      aria-label={React.use(UiStringsContext)["Options"]}
+       className={cn(
+         "no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1.5 data-empty:p-0",
+         className
+@@ -273,6 +370,18 @@ function ComboboxChipsInput({
+   className,
+   ...props
+ }: ComboboxPrimitive.Input.Props) {
++  if (useOpensPhoneDrawer())
++    return (
++      <ComboboxPhoneTrigger
++        {...props}
++        className={cn(
++          "min-h-7 min-w-16 px-1 text-muted-foreground",
++          typeof className === "string" && className
++        )}
++      >
++        {props.placeholder ?? <IconChevronDown className="ms-auto size-4" />}
++      </ComboboxPhoneTrigger>
++    )
+   return (
+     <ComboboxPrimitive.Input
+       data-slot="combobox-chip-input"
+diff --git a/packages/ui/src/components/ui/context-menu.tsx b/packages/ui/src/components/ui/context-menu.tsx
+index 0939c8c..c2efdff 100644
+--- a/packages/ui/src/components/ui/context-menu.tsx
++++ b/packages/ui/src/components/ui/context-menu.tsx
+@@ -3,6 +3,8 @@
+ import * as React from "react"
+ import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu"
+ import { cn } from "tailwind-variants"
++import { useIsMobile } from "@/hooks/use-mobile"
++import { PhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
+ import { IconChevronRight, IconCheck } from "@tabler/icons-react"
+ 
+ function ContextMenu({ ...props }: ContextMenuPrimitive.Root.Props) {
+@@ -34,6 +36,7 @@ function ContextMenuContent({
+   alignOffset = 4,
+   side = "inline-end",
+   sideOffset = 0,
++  children,
+   ...props
+ }: ContextMenuPrimitive.Popup.Props &
+   Pick<
+@@ -42,6 +45,7 @@ function ContextMenuContent({
+   >) {
+   return (
+     <ContextMenuPrimitive.Portal>
++      <ContextMenuPrimitive.Backdrop data-slot="phone-drawer-scrim" />
+       <ContextMenuPrimitive.Positioner
+         className="isolate z-50 outline-none"
+         align={align}
+@@ -53,7 +57,10 @@ function ContextMenuContent({
+           data-slot="context-menu-content"
+           className={cn("z-50 max-h-(--available-height) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1.5 text-popover-foreground shadow-md ring-1 ring-border duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
+           {...props}
+-        />
++        >
++          <PhoneDrawerGrip />
++          {children}
++        </ContextMenuPrimitive.Popup>
+       </ContextMenuPrimitive.Positioner>
+     </ContextMenuPrimitive.Portal>
+   )
+@@ -122,9 +129,12 @@ function ContextMenuSubTrigger({
+ }: ContextMenuPrimitive.SubmenuTrigger.Props & {
+   inset?: boolean
+ }) {
++  // A drawer opens on a tap, never because the pointer passed over the row.
++  const openOnHover = !useIsMobile()
+   return (
+     <ContextMenuPrimitive.SubmenuTrigger
+       data-slot="context-menu-sub-trigger"
++      openOnHover={openOnHover}
+       data-inset={inset}
+       className={cn(
+         "flex cursor-default items-center rounded-sm px-2.5 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:ps-8 data-open:bg-accent data-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+diff --git a/packages/ui/src/components/ui/dialog.tsx b/packages/ui/src/components/ui/dialog.tsx
+index b3a3dff..b3156e3 100644
+--- a/packages/ui/src/components/ui/dialog.tsx
++++ b/packages/ui/src/components/ui/dialog.tsx
+@@ -3,6 +3,7 @@
+ import * as React from "react"
+ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
+ import { cn } from "tailwind-variants"
++import { PhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
+ 
+ import { Button } from "@/components/ui/button"
+ import { IconX } from "@tabler/icons-react"
+@@ -50,7 +51,7 @@ function DialogOverlay({
+ function DialogContent({
+   className,
+   children,
+-  showCloseButton = true,
++  showCloseButton,
+   ...props
+ }: DialogPrimitive.Popup.Props & {
+   showCloseButton?: boolean
+@@ -66,14 +67,16 @@ function DialogContent({
+         )}
+         {...props}
+       >
++        <PhoneDrawerGrip />
+         {children}
+-        {showCloseButton && (
++        {showCloseButton !== false && (
+           <DialogPrimitive.Close
+             data-slot="dialog-close"
++            data-wide-only={showCloseButton ? undefined : ""}
+             render={
+               <Button
+                 variant="ghost"
+-                className="absolute top-4 end-4 rounded-full text-muted-foreground"
++                className={cn("overlay-close absolute top-4 end-4 rounded-full text-muted-foreground", !showCloseButton && "max-md:sr-only")}
+                 size="icon-sm"
+               />
+             }
+diff --git a/packages/ui/src/components/ui/drawer.tsx b/packages/ui/src/components/ui/drawer.tsx
+index f31f475..c1b49ed 100644
+--- a/packages/ui/src/components/ui/drawer.tsx
++++ b/packages/ui/src/components/ui/drawer.tsx
+@@ -4,6 +4,9 @@ import * as React from "react"
+ import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer"
+ import { cn } from "tailwind-variants"
+ import { ignoreToastDismiss } from "@/components/bonyad/shared/toast-dismiss"
++import { Button } from "@/components/ui/button"
++import { UiStringsContext } from "@/lib/ui-strings"
++import { IconX } from "@tabler/icons-react"
+ 
+ type DrawerContextProps = {
+   hasSnapPoints: boolean
+@@ -102,8 +105,11 @@ function DrawerSwipeHandle({
+ function DrawerContent({
+   className,
+   children,
++  showCloseButton = false,
+   ...props
+-}: DrawerPrimitive.Popup.Props) {
++}: DrawerPrimitive.Popup.Props & {
++  showCloseButton?: boolean
++}) {
+   const { hasSnapPoints, modal, showSwipeHandle, swipeDirection } = useDrawer()
+   const swipeAxis =
+     swipeDirection === "down" || swipeDirection === "up" ? "y" : "x"
+@@ -160,6 +166,21 @@ function DrawerContent({
+           >
+             {children}
+           </DrawerPrimitive.Content>
++          {showCloseButton && (
++            <DrawerPrimitive.Close
++              data-slot="drawer-close"
++              render={
++                <Button
++                  variant="ghost"
++                  className="overlay-close absolute top-4 end-4 z-10 rounded-full text-muted-foreground"
++                  size="icon-sm"
++                />
++              }
++            >
++              <IconX />
++              <span className="sr-only">{React.use(UiStringsContext)["Close"]}</span>
++            </DrawerPrimitive.Close>
++          )}
+         </DrawerPrimitive.Popup>
+       </DrawerPrimitive.Viewport>
+     </DrawerPortal>
+diff --git a/packages/ui/src/components/ui/dropdown-menu.tsx b/packages/ui/src/components/ui/dropdown-menu.tsx
+index 9538c01..dd732e0 100644
+--- a/packages/ui/src/components/ui/dropdown-menu.tsx
++++ b/packages/ui/src/components/ui/dropdown-menu.tsx
+@@ -1,6 +1,10 @@
++"use client"
++
+ import * as React from "react"
+ import { Menu as MenuPrimitive } from "@base-ui/react/menu"
+ import { cn } from "tailwind-variants"
++import { useIsMobile } from "@/hooks/use-mobile"
++import { PhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
+ import { IconChevronRight, IconCheck } from "@tabler/icons-react"
+ 
+ function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
+@@ -21,6 +25,7 @@ function DropdownMenuContent({
+   side = "bottom",
+   sideOffset = 4,
+   className,
++  children,
+   ...props
+ }: MenuPrimitive.Popup.Props &
+   Pick<
+@@ -29,6 +34,7 @@ function DropdownMenuContent({
+   >) {
+   return (
+     <MenuPrimitive.Portal>
++      <MenuPrimitive.Backdrop data-slot="phone-drawer-scrim" />
+       <MenuPrimitive.Positioner
+         className="isolate z-50 outline-none"
+         align={align}
+@@ -40,7 +46,10 @@ function DropdownMenuContent({
+           data-slot="dropdown-menu-content"
+           className={cn("z-50 max-h-(--available-height) w-auto max-w-(--available-width) min-w-[max(8rem,var(--anchor-width))] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1.5 text-popover-foreground shadow-md ring-1 ring-border duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95", className )}
+           {...props}
+-        />
++        >
++          <PhoneDrawerGrip />
++          {children}
++        </MenuPrimitive.Popup>
+       </MenuPrimitive.Positioner>
+     </MenuPrimitive.Portal>
+   )
+@@ -105,9 +114,12 @@ function DropdownMenuSubTrigger({
+ }: MenuPrimitive.SubmenuTrigger.Props & {
+   inset?: boolean
+ }) {
++  // A drawer opens on a tap, never because the pointer passed over the row.
++  const openOnHover = !useIsMobile()
+   return (
+     <MenuPrimitive.SubmenuTrigger
+       data-slot="dropdown-menu-sub-trigger"
++      openOnHover={openOnHover}
+       data-inset={inset}
+       className={cn(
+         "flex cursor-default items-center gap-2 rounded-sm px-2.5 py-1.5 text-sm whitespace-nowrap outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:ps-8 data-popup-open:bg-accent data-popup-open:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+diff --git a/packages/ui/src/components/ui/navigation-menu.tsx b/packages/ui/src/components/ui/navigation-menu.tsx
+index 4557d9a..73eeed5 100644
+--- a/packages/ui/src/components/ui/navigation-menu.tsx
++++ b/packages/ui/src/components/ui/navigation-menu.tsx
+@@ -1,5 +1,6 @@
+ import { NavigationMenu as NavigationMenuPrimitive } from "@base-ui/react/navigation-menu"
+ import { cn, tv } from "tailwind-variants"
++import { PhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
+ import { IconChevronDown } from "@tabler/icons-react"
+ 
+ function NavigationMenu({
+@@ -98,6 +99,7 @@ function NavigationMenuPositioner({
+ }: NavigationMenuPrimitive.Positioner.Props) {
+   return (
+     <NavigationMenuPrimitive.Portal>
++      <NavigationMenuPrimitive.Backdrop data-slot="phone-drawer-scrim" />
+       <NavigationMenuPrimitive.Positioner
+         side={side}
+         sideOffset={sideOffset}
+@@ -110,6 +112,7 @@ function NavigationMenuPositioner({
+         {...props}
+       >
+         <NavigationMenuPrimitive.Popup className="data-[ending-style]:easing-[ease] xs:w-(--popup-width) relative h-(--popup-height) w-(--popup-width) origin-(--transform-origin) rounded-lg bg-popover text-popover-foreground shadow ring-1 ring-foreground/10 transition-[opacity,transform,width,height,scale,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] outline-none data-ending-style:scale-90 data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-90 data-starting-style:opacity-0">
++          <PhoneDrawerGrip />
+           <NavigationMenuPrimitive.Viewport className="relative size-full overflow-hidden" />
+         </NavigationMenuPrimitive.Popup>
+       </NavigationMenuPrimitive.Positioner>
+diff --git a/packages/ui/src/components/ui/popover.tsx b/packages/ui/src/components/ui/popover.tsx
+index 4aae24f..0bd77dd 100644
+--- a/packages/ui/src/components/ui/popover.tsx
++++ b/packages/ui/src/components/ui/popover.tsx
+@@ -1,6 +1,7 @@
+ import * as React from "react"
+ import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
+ import { cn } from "tailwind-variants"
++import { PhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
+ 
+ function Popover({ ...props }: PopoverPrimitive.Root.Props) {
+   return <PopoverPrimitive.Root data-slot="popover" {...props} />
+@@ -16,6 +17,7 @@ function PopoverContent({
+   alignOffset = 0,
+   side = "bottom",
+   sideOffset = 4,
++  children,
+   ...props
+ }: PopoverPrimitive.Popup.Props &
+   Pick<
+@@ -24,6 +26,7 @@ function PopoverContent({
+   >) {
+   return (
+     <PopoverPrimitive.Portal>
++      <PopoverPrimitive.Backdrop data-slot="phone-drawer-scrim" />
+       <PopoverPrimitive.Positioner
+         align={align}
+         alignOffset={alignOffset}
+@@ -38,7 +41,10 @@ function PopoverContent({
+             className
+           )}
+           {...props}
+-        />
++        >
++          <PhoneDrawerGrip />
++          {children}
++        </PopoverPrimitive.Popup>
+       </PopoverPrimitive.Positioner>
+     </PopoverPrimitive.Portal>
+   )
+diff --git a/packages/ui/src/components/ui/select.tsx b/packages/ui/src/components/ui/select.tsx
+index 370cccd..a0928f8 100644
+--- a/packages/ui/src/components/ui/select.tsx
++++ b/packages/ui/src/components/ui/select.tsx
+@@ -3,6 +3,9 @@
+ import * as React from "react"
+ import { Select as SelectPrimitive } from "@base-ui/react/select"
+ import { cn } from "tailwind-variants"
++import { useIsMobile } from "@/hooks/use-mobile"
++import { PhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
++import { UiStringsContext } from "@/lib/ui-strings"
+ import { IconSelector, IconCheck, IconChevronUp, IconChevronDown } from "@tabler/icons-react"
+ 
+ const Select = SelectPrimitive.Root
+@@ -69,24 +72,29 @@ function SelectContent({
+     SelectPrimitive.Positioner.Props,
+     "align" | "alignOffset" | "side" | "sideOffset" | "alignItemWithTrigger"
+   >) {
++  const isMobile = useIsMobile()
+   return (
+     <SelectPrimitive.Portal>
++      <SelectPrimitive.Backdrop data-slot="phone-drawer-scrim" />
+       <SelectPrimitive.Positioner
+         side={side}
+         sideOffset={sideOffset}
+         align={align}
+         alignOffset={alignOffset}
+-        alignItemWithTrigger={alignItemWithTrigger}
++        alignItemWithTrigger={alignItemWithTrigger && !isMobile}
+         className="isolate z-50"
+       >
+         <SelectPrimitive.Popup
+           data-slot="select-content"
+-          data-align-trigger={alignItemWithTrigger}
++          data-align-trigger={alignItemWithTrigger && !isMobile}
+           className={cn("relative isolate z-50 max-h-(--available-height) w-auto max-w-(--available-width) min-w-[max(9rem,var(--anchor-width))] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-border duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
+           {...props}
+         >
++          <PhoneDrawerGrip />
+           <SelectScrollUpButton />
+-          <SelectPrimitive.List>{children}</SelectPrimitive.List>
++          <SelectPrimitive.List aria-label={React.use(UiStringsContext)["Options"]}>
++            {children}
++          </SelectPrimitive.List>
+           <SelectScrollDownButton />
+         </SelectPrimitive.Popup>
+       </SelectPrimitive.Positioner>
+diff --git a/packages/ui/src/components/ui/sheet.tsx b/packages/ui/src/components/ui/sheet.tsx
+index 3d464f3..adaba5a 100644
+--- a/packages/ui/src/components/ui/sheet.tsx
++++ b/packages/ui/src/components/ui/sheet.tsx
+@@ -3,6 +3,7 @@
+ import * as React from "react"
+ import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
+ import { cn } from "tailwind-variants"
++import { PhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
+ 
+ import { Button } from "@/components/ui/button"
+ import { useDirection } from "@/components/ui/direction"
+@@ -49,7 +50,7 @@ function SheetContent({
+   className,
+   children,
+   side: sideProp,
+-  showCloseButton = true,
++  showCloseButton,
+   ...props
+ }: SheetPrimitive.Popup.Props & {
+   side?: "top" | "right" | "bottom" | "left"
+@@ -71,14 +72,16 @@ function SheetContent({
+         )}
+         {...props}
+       >
++        <PhoneDrawerGrip />
+         {children}
+-        {showCloseButton && (
++        {showCloseButton !== false && (
+           <SheetPrimitive.Close
+             data-slot="sheet-close"
++            data-wide-only={showCloseButton ? undefined : ""}
+             render={
+               <Button
+                 variant="ghost"
+-                className="absolute top-4 end-4"
++                className={cn("overlay-close absolute top-4 end-4 rounded-full text-muted-foreground", !showCloseButton && "max-md:sr-only")}
+                 size="icon-sm"
+               />
+             }

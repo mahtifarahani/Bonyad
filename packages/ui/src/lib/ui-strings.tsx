@@ -39,10 +39,12 @@ export type UiStrings = {
   'Go to next month': string
   'Go to previous month': string
   Increase: string
+  Options: string
   'Or choose one with the button below': string
   'Pick a date': string
   'Pick a date range': string
   Remove: string
+  'Search options': string
   Selected: string
   'Show options': string
   'Show password': string
@@ -81,10 +83,12 @@ export const faUiStrings: UiStrings = {
   'Go to next month': 'رفتن به ماه بعد',
   'Go to previous month': 'رفتن به ماه قبل',
   Increase: 'افزایش',
+  Options: 'گزینه‌ها',
   'Or choose one with the button below': 'یا با دکمهٔ زیر انتخاب کنید',
   'Pick a date': 'انتخاب تاریخ',
   'Pick a date range': 'انتخاب بازهٔ تاریخ',
   Remove: 'حذف',
+  'Search options': 'جستجو در گزینه‌ها',
   Selected: 'انتخاب‌شده',
   'Show options': 'نمایش گزینه‌ها',
   'Show password': 'نمایش رمز عبور',

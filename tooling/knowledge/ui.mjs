@@ -86,6 +86,15 @@ const SYNONYMS = {
   spinner: ['loading', 'loader', 'busy'],
   empty: ['empty state', 'no data', 'no results', 'خالی'],
   tooltip: ['hint', 'title'],
+  truncate: [
+    'ellipsis',
+    'cut text',
+    'overflow',
+    'long text',
+    'tooltip',
+    'متن طولانی',
+    'بریده',
+  ],
   popover: ['floating panel', 'popup'],
   'dropdown-menu': [
     'actions menu',
@@ -972,7 +981,11 @@ function themeTokens(root) {
   }
 }
 
-export function buildUiManifest(root) {
+/** `examplesPath`: where to read shadcn's examples (the docs site reads the English ones). */
+export function buildUiManifest(
+  root,
+  { examplesPath = STORYBOOK_EXAMPLES } = {},
+) {
   const pkg = JSON.parse(read(join(root, 'packages/ui/package.json')))
   const lock = JSON.parse(read(join(root, 'packages/ui/shadcn.lock.json')))
   const described = JSON.parse(
@@ -989,7 +1002,7 @@ export function buildUiManifest(root) {
   for (const file of componentFiles(root, 'ui')) {
     const name = file.replace(/\.tsx$/, '')
     const text = read(join(root, 'packages/ui/src/components/ui', file))
-    const exampleFile = join(root, STORYBOOK_EXAMPLES, `${name}-example.tsx`)
+    const exampleFile = join(root, examplesPath, `${name}-example.tsx`)
     const rawExample = existsSync(exampleFile) ? read(exampleFile) : undefined
     const parsed = rawExample
       ? parseShadcnExample(rawExample, MAIN_EXAMPLE[name])

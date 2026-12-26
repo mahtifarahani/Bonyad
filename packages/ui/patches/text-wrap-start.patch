@@ -1,0 +1,31 @@
+Why: `text-balance` makes the lines of a short text equal. That suits centred text (a confirm, an
+empty state), but text at the start of a card then breaks halfway and leaves half of the width empty.
+An alert's and a field's description fill their lines instead.
+Remove when shadcn balances centred text only.
+
+diff --git a/packages/ui/src/components/ui/alert.tsx b/packages/ui/src/components/ui/alert.tsx
+index 07614ef..40705c0 100644
+--- a/packages/ui/src/components/ui/alert.tsx
++++ b/packages/ui/src/components/ui/alert.tsx
+@@ -69,7 +69,7 @@ function AlertDescription({
+     <div
+       data-slot="alert-description"
+       className={cn(
+-        "text-sm text-balance text-muted-foreground md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
++        "text-sm text-pretty text-muted-foreground [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
+         className
+       )}
+       {...props}
+diff --git a/packages/ui/src/components/ui/field.tsx b/packages/ui/src/components/ui/field.tsx
+index 5e3e184..2356965 100644
+--- a/packages/ui/src/components/ui/field.tsx
++++ b/packages/ui/src/components/ui/field.tsx
+@@ -131,7 +131,7 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
+     <p
+       data-slot="field-description"
+       className={cn(
+-        "text-start text-sm leading-normal font-normal text-muted-foreground group-has-data-horizontal/field:text-balance [[data-variant=legend]+&]:-mt-1.5",
++        "text-start text-sm leading-normal font-normal text-muted-foreground group-has-data-horizontal/field:text-pretty [[data-variant=legend]+&]:-mt-1.5",
+         "last:mt-0 nth-last-2:-mt-1",
+         "[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
+         className

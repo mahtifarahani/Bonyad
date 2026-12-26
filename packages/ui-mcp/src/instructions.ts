@@ -30,6 +30,7 @@ Core rules:
   - secondary #eef0f4: a quiet button or badge with no meaning.
   - destructive #cd0522: an error, or delete, cancel, reject.
   Never decoration, and never colour alone: add a word or an icon. Dark values and recipes: ui_get_component "theme".
+- On phones (below 768px) every overlay (menu, select, combobox, popover, date picker, dialog, confirm, sheet) opens as a drawer at the bottom by itself. Use the normal components; never swap them for Drawer with useIsMobile, and never position an overlay by hand.
 - Dates, money, numbers, passwords, files: prefer the dedicated @bonyad/ui additions, @bonyad/ui/locale (useLocale), @bonyad/ui/lib/locale, and @bonyad/ui/lib/persian (Persian-only extras like numberToWords).
 - Dates, digits, currency and default texts follow LocaleProvider (never DirectionProvider). Values stay machine-friendly (number, ISO date). Default money unit is toman only in Persian; else currency or unit.
 - In a Persian UI no Latin digit goes inside Persian text: numbers through formatNumber (\`\${formatNumber(65)} متری\`), times and codes through toPersianDigits ('۱۳:۳۰'), also in labels, options and mock data shown as they are. Outside Persian, use useLocale()'s formatters (formatNumber, formatMoney, formatDate, formatRelative, formatDigits).`

@@ -1,0 +1,303 @@
+/*
+ * The phone rule: below 768px every overlay is a drawer at the bottom of the screen.
+ *
+ * Menus, selects, comboboxes, popovers, date pickers, dialogs, confirms, sheets and the sidebar
+ * keep their own markup, keyboard and focus. Only their place and motion change here, so an app
+ * writes a `DropdownMenu` once and gets a menu on a desktop and a drawer on a phone.
+ * `PhoneDrawerGrip` (components/bonyad/shared) adds the pull-to-close and the keyboard inset.
+ *
+ * Left as they are: tooltips and hover cards (a phone has no hover) and toasts.
+ */
+
+/*
+ * The close button in an overlay's corner (`overlay-close`). Its header leaves room for it, so a
+ * long title or description never runs under the ✕.
+ */
+@media (width >= 48rem) {
+  :has(> .overlay-close) [data-slot='dialog-header'] {
+    padding-inline-end: 2rem;
+  }
+
+  :has(> .overlay-close)
+    :is([data-slot='sheet-header'], [data-slot='drawer-header']) {
+    padding-inline-end: 3.5rem;
+  }
+}
+
+/*
+ * A phone's drawer has no ✕ and a centred title: it closes with a pull or a press beside it. The
+ * button stays for screen readers. An app that asks for it (`showCloseButton`) gets the round one
+ * below, with the title at the start.
+ */
+@layer components {
+  @media (width < 48rem) {
+    :is(
+      [data-slot='dialog-header'],
+      [data-slot='sheet-header'],
+      [data-slot='drawer-header']
+    ) {
+      align-items: center;
+      text-align: center;
+    }
+  }
+}
+
+/* The scrim behind menus and popovers; on wider screens they have none. */
+[data-slot='phone-drawer-scrim'] {
+  display: none;
+}
+
+@media (width < 48rem) {
+  [data-slot='phone-drawer-scrim'] {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background-color: var(--overlay-scrim);
+    touch-action: none;
+    transition: opacity var(--duration-sheet) var(--ease-drawer);
+  }
+
+  [data-slot='phone-drawer-scrim'][hidden] {
+    display: none;
+  }
+
+  [data-slot='phone-drawer-scrim']:is(
+    [data-starting-style],
+    [data-ending-style]
+  ) {
+    opacity: 0;
+  }
+
+  [data-slot='phone-drawer-scrim'][data-ending-style] {
+    pointer-events: none;
+    transition-duration: var(--duration-sheet-exit);
+  }
+
+  /* Base UI places a floating popup with inline styles; the drawer has one place only. */
+  [data-slot='phone-drawer-scrim']
+    ~ :has(> * > [data-slot='phone-drawer-grip']) {
+    position: fixed !important;
+    inset: auto 0 var(--keyboard-inset, 0px) !important;
+    width: auto !important;
+    height: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    transform: none !important;
+    translate: none !important;
+    --drawer-bottom: 0px;
+  }
+
+  /*
+   * Every popup, known by its grip. `:not(#_)` outranks the popups' own classes and the
+   * side-by-side rules of motion.css, so nothing here needs `!important`.
+   */
+  :has(> [data-slot='phone-drawer-grip']):not(#_) {
+    --drawer-grip-color: color-mix(
+      in oklab,
+      var(--muted-foreground) 45%,
+      transparent
+    );
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: auto;
+    max-height: min(85dvh, calc(100dvh - var(--keyboard-inset, 0px) - 1.5rem));
+    margin: 0;
+    /* For a dialog or a sheet, which is fixed itself; a popup in a positioner fills it. */
+    inset: auto 0 var(--drawer-bottom, var(--keyboard-inset, 0px));
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    /* The grip is painted in the top border: it stays put while the content scrolls, whatever
+       padding the popup has. The bottom border keeps the last row off the home indicator. */
+    border: 0 solid transparent;
+    border-top-width: 20px;
+    border-bottom-width: max(env(safe-area-inset-bottom, 0px), 0.5rem);
+    background-image: linear-gradient(
+      var(--drawer-grip-color),
+      var(--drawer-grip-color)
+    );
+    background-origin: border-box;
+    background-clip: border-box;
+    background-position: center 8px;
+    background-repeat: no-repeat;
+    background-size: 2.25rem 4px;
+    opacity: 1;
+    translate: none;
+    scale: none;
+    transform: translate3d(0, var(--drawer-pull, 0px), 0);
+    transition: transform var(--duration-sheet) var(--ease-drawer);
+  }
+
+  :has(> [data-slot='phone-drawer-grip'])[data-pulling]:not(#_) {
+    transition: none;
+  }
+
+  :has(> [data-slot='phone-drawer-grip']):is(
+      [data-starting-style],
+      [data-ending-style]
+    ):not(#_) {
+    opacity: 1;
+    transform: translate3d(0, 100%, 0);
+  }
+
+  :has(> [data-slot='phone-drawer-grip'])[data-ending-style]:not(#_) {
+    pointer-events: none;
+    transition-duration: var(--duration-sheet-exit);
+  }
+
+  /* `Drawer` itself (FormDialog on a phone) shows the same grip. */
+  [data-slot='drawer-swipe-handle']:not(#_)::after {
+    width: 2.25rem;
+    height: 4px;
+    background-color: color-mix(
+      in oklab,
+      var(--muted-foreground) 45%,
+      transparent
+    );
+  }
+
+  /* The one look of a ✕: a round button, level with the title. */
+  .overlay-close:not([data-wide-only]):not(#_) {
+    width: 2.5rem;
+    height: 2.5rem;
+    min-height: 0;
+    padding: 0;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    color: var(--muted-foreground);
+  }
+
+  .overlay-close:not([data-wide-only]):not(#_) svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  [data-slot='sheet-content'] > .overlay-close:not(#_) {
+    inset-block-start: 0.375rem;
+  }
+
+  /* `p-6` is the dialog's own padding; on a phone it gets a sheet's, unless the app sets another. */
+  [data-slot='dialog-content'].p-6:not(#_) {
+    padding: 1rem;
+  }
+
+  [data-slot='dialog-content'] > .overlay-close:not(#_) {
+    inset-block-start: 0.5rem;
+  }
+
+  [data-slot='drawer-popup'] > .overlay-close:not(#_) {
+    inset-block-start: 1.125rem;
+  }
+
+  :has(> .overlay-close:not([data-wide-only]))
+    :is(
+      [data-slot='dialog-header'],
+      [data-slot='sheet-header'],
+      [data-slot='drawer-header']
+    ) {
+    align-items: stretch;
+    padding-inline-end: 4.25rem;
+    text-align: start;
+  }
+
+  :has(> .overlay-close:not([data-wide-only])) [data-slot='dialog-header'] {
+    padding-inline-end: 3.25rem;
+  }
+
+  /* Rows a thumb can hit. */
+  :is(
+    [data-slot='dropdown-menu-item'],
+    [data-slot='dropdown-menu-checkbox-item'],
+    [data-slot='dropdown-menu-radio-item'],
+    [data-slot='dropdown-menu-sub-trigger'],
+    [data-slot='context-menu-item'],
+    [data-slot='context-menu-checkbox-item'],
+    [data-slot='context-menu-radio-item'],
+    [data-slot='context-menu-sub-trigger'],
+    [data-slot='menubar-item'],
+    [data-slot='menubar-checkbox-item'],
+    [data-slot='menubar-radio-item'],
+    [data-slot='menubar-sub-trigger'],
+    [data-slot='select-item'],
+    [data-slot='combobox-item'],
+    [data-slot='command-item']
+  ) {
+    min-height: 2.75rem;
+  }
+
+  /* A search keeps its drawer's height while its list gets shorter. */
+  [data-slot='combobox-content']:has(> [data-slot='input-group']):not(#_),
+  [data-slot='dialog-content']:has([data-slot='command']):not(#_) {
+    height: 70dvh;
+    overflow: hidden;
+  }
+
+  [data-slot='combobox-content']:not(#_) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  [data-slot='combobox-content'] > [data-slot='combobox-list'] {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
+
+  [data-slot='combobox-content'] > [data-slot='input-group'] {
+    flex: none;
+    height: 2.75rem;
+    margin: 0 0.5rem 0.25rem;
+  }
+
+  [data-slot='dialog-content']:has([data-slot='command']) {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  [data-slot='dialog-content'] [data-slot='command-list'] {
+    flex: 1;
+    max-height: none;
+  }
+
+  /* The calendar fills the drawer, so its days are wide enough to tap. */
+  [data-slot='popover-content'] [data-slot='calendar'] {
+    width: 100%;
+  }
+
+  /* The sidebar's rows scroll between its header and footer. */
+  [data-slot='sidebar'][data-mobile='true']:not(#_) {
+    overflow: hidden;
+  }
+
+  [data-slot='sidebar'][data-mobile='true'] > div {
+    min-height: 0;
+  }
+}
+
+@media (width < 48rem) and (prefers-reduced-motion: reduce) {
+  :has(> [data-slot='phone-drawer-grip']):not(#_) {
+    transition: opacity 120ms linear;
+  }
+
+  :has(> [data-slot='phone-drawer-grip']):is(
+      [data-starting-style],
+      [data-ending-style]
+    ):not(#_) {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+/*
+ * A drawer is square at the bottom, whatever radius its popup asks for. The command palette asks
+ * with `rounded-xl!`, and an important rule wins from the earlier layer.
+ */
+@layer base {
+  @media (width < 48rem) {
+    :has(> [data-slot='phone-drawer-grip']) {
+      border-radius: var(--radius-2xl) var(--radius-2xl) 0 0 !important;
+    }
+  }
+}

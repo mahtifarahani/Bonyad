@@ -18,6 +18,10 @@
 - Base UI, not Radix: there is no `asChild`. Compose with the `render` prop
   (`<DialogTrigger render={<Button variant="outline" />}>`, `<Button render={<Link to="/orders" />}>`),
   plus `nativeButton={false}` when `render` swaps a button for a non-button element (link, `a`, `span`).
+- On phones (below 768px) every overlay (menu, select, combobox, popover, date picker, dialog, confirm,
+  sheet) opens as a drawer at the bottom by itself. Use the normal components: never swap them for
+  `Drawer` with `useIsMobile`, and never position an overlay by hand. Tooltips and hover cards don't
+  open on touch, so say anything important elsewhere too.
 - Colours: `primary` (electric blue) and `secondary` (a soft neutral surface); by
   meaning, `success` (done, approved), `warning` (needs attention), `info` (in progress) and
   `destructive` (error, delete), as `color` on `Button`, `Badge` and `Alert`, apart from the shape in `variant`:
@@ -25,7 +29,8 @@
   values or arbitrary colours.
 - Bonyad additions: `LocaleProvider` / `useLocale` (`@bonyad/ui/locale`), `DatePicker`/`DateRangePicker`
   (locale-aware: Jalali in `fa-IR`, Gregorian otherwise; ISO values), `JalaliCalendar`, `NumberInput`/`NumberStepper`/`MoneyInput`
-  (follow `LocaleProvider` for digits and currency), `PasswordInput`, `FileDropzone`, `BottomNavigation`
+  (follow `LocaleProvider` for digits and currency), `PasswordInput`, `FileDropzone`, `Truncate`
+  (`@bonyad/ui/truncate`, single-line ellipsis with a `Tooltip` only when overflowing), `BottomNavigation`
   (`@bonyad/ui/bottom-navigation`, mobile bar with `mobileOnly`, `floating`/`docked` variants, sliding active indicator,
   and Apple safe-area spacing). Format numbers/money/dates with `useLocale()` or `@bonyad/ui/lib/locale`
   (`@bonyad/ui/lib/persian` for Persian-only helpers like `numberToWords` and `parseJalaliDate`). In Persian text,

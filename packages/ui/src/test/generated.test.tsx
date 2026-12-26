@@ -55,6 +55,25 @@ describe('server components', () => {
   })
 })
 
+describe('phone drawers', () => {
+  // A phone has no hover, and Drawer is a drawer already.
+  const exempt = ['drawer.tsx', 'hover-card.tsx', 'tooltip.tsx']
+
+  it('puts the grip in every popup, so each one is a drawer on phones', () => {
+    const withoutGrip = readdirSync(uiDir).filter((file) => {
+      const code = readFileSync(join(uiDir, file), 'utf8')
+      return (
+        /Primitive\.Popup$|Primitive\.Popup[\s>]/m.test(
+          code.replaceAll(/Primitive\.Popup\.\w+/g, ''),
+        ) &&
+        !exempt.includes(file) &&
+        !code.includes('<PhoneDrawerGrip />')
+      )
+    })
+    expect(withoutGrip).toEqual([])
+  })
+})
+
 describe('tailwind-variants codemod', () => {
   it('leaves no cva or cn-package import in the generated components', () => {
     const leftovers = readdirSync(uiDir).filter((file) =>
