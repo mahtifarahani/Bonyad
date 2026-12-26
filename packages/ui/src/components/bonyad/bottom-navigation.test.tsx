@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
-import { DirectionProvider } from '@/components/ui/direction'
+import { DirectionProvider } from '@/components/bonyad/direction'
 import { Persian } from '@/test/persian'
 
 import {

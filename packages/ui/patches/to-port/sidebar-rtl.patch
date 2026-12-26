@@ -14,7 +14,7 @@ Remove when shadcn's RTL output keeps these classes physical.
  
  import { useIsMobile } from "@/hooks/use-mobile"
  import { Button } from "@/components/ui/button"
-+import { useDirection } from "@/components/ui/direction"
++import { useDirection } from "@/components/bonyad/direction"
  import { Input } from "@/components/ui/input"
  import { Separator } from "@/components/ui/separator"
  import {

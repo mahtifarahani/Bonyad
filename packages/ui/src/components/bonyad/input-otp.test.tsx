@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import * as React from 'react'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
-import { DirectionProvider } from '@/components/ui/direction'
+import { DirectionProvider } from '@/components/bonyad/direction'
 import {
   InputOTP,
   InputOTPGroup,

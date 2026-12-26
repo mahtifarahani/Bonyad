@@ -4,6 +4,8 @@
 //
 //   node scripts/sync-shadcn.mjs           write the generated files into the repo
 //   node scripts/sync-shadcn.mjs --check   fail if the repo differs from what the CLI writes
+//   … --from <dir>                         reuse the CLI output kept in <dir> (made there when it
+//                                          is missing), to try a patch in seconds
 //
 // Generated, never hand-edited:
 //   packages/ui/src/components/ui/*  src/hooks/*  src/styles/globals.css  src/styles/shadcn.css
@@ -20,6 +22,7 @@ import { execFileSync } from 'node:child_process'
 import {
   cpSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -27,7 +30,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, relative } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { loadMap, translate } from './i18n.mjs'
@@ -62,62 +65,103 @@ const shadcn = (args, cwd) =>
   pnpm(['dlx', `shadcn@${lock.shadcn}`, ...args], cwd)
 
 // 1. A throwaway Vite project with this package's tsconfig and Vite config.
-const tmp = mkdtempSync(join(tmpdir(), 'bonyad-shadcn-'))
-for (const file of ['tsconfig.json', 'vite.config.ts']) {
-  cpSync(join(pkgDir, file), join(tmp, file))
-}
-const pkg = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'))
-writeFileSync(
-  join(tmp, 'package.json'),
-  JSON.stringify(
-    {
-      name: 'bonyad-shadcn-sync',
-      private: true,
-      type: 'module',
-      devDependencies: {
-        '@tailwindcss/vite': pkg.devDependencies['@tailwindcss/vite'],
-        tailwindcss: pkg.devDependencies.tailwindcss,
-        vite: pkg.devDependencies.vite,
+const fromAt = process.argv.indexOf('--from')
+const kept = fromAt === -1 ? undefined : resolve(process.argv[fromAt + 1])
+const reuse = kept !== undefined && existsSync(join(kept, 'done'))
+const tmp = kept ?? mkdtempSync(join(tmpdir(), 'bonyad-shadcn-'))
+const [base, preset] = config.style.match(/^(.+)-([^-]+)$/).slice(1)
+if (!reuse) {
+  mkdirSync(tmp, { recursive: true })
+  for (const file of ['tsconfig.json', 'vite.config.ts']) {
+    cpSync(join(pkgDir, file), join(tmp, file))
+  }
+  const pkg = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'))
+  writeFileSync(
+    join(tmp, 'package.json'),
+    JSON.stringify(
+      {
+        name: 'bonyad-shadcn-sync',
+        private: true,
+        type: 'module',
+        devDependencies: {
+          '@tailwindcss/vite': pkg.devDependencies['@tailwindcss/vite'],
+          tailwindcss: pkg.devDependencies.tailwindcss,
+          vite: pkg.devDependencies.vite,
+        },
       },
-    },
-    null,
-    2,
-  ),
-)
-execFileSync('mkdir', ['-p', join(tmp, 'src', 'styles')])
-writeFileSync(
-  join(tmp, 'src', 'styles', 'globals.css'),
-  '@import "tailwindcss";\n',
-)
+      null,
+      2,
+    ),
+  )
+  execFileSync('mkdir', ['-p', join(tmp, 'src', 'styles')])
+  writeFileSync(
+    join(tmp, 'src', 'styles', 'globals.css'),
+    '@import "tailwindcss";\n',
+  )
 
-// 2. init with the same style, then set the icon library, then add everything.
-const [base, preset] = config.style.split('-')
-shadcn(
-  [
-    'init',
-    '-t',
-    'vite',
-    '-b',
-    base,
-    '-p',
-    preset,
-    '--rtl',
-    '--no-monorepo',
-    '-y',
-  ],
-  tmp,
-)
-const generatedConfig = JSON.parse(
-  readFileSync(join(tmp, 'components.json'), 'utf8'),
-)
-writeFileSync(
-  join(tmp, 'components.json'),
-  `${JSON.stringify({ ...generatedConfig, iconLibrary: config.iconLibrary }, null, 2)}\n`,
-)
-const examples = lock.components
-  .filter((name) => !lock.noExample?.includes(name))
-  .map((name) => `${name}-example`)
-shadcn(['add', ...lock.components, ...examples, '--overwrite', '-y'], tmp)
+  // 2. init with the same style, then set the icon library, then add everything.
+  shadcn(
+    [
+      'init',
+      '-t',
+      'vite',
+      '-b',
+      base,
+      '-p',
+      preset,
+      '--rtl',
+      '--no-monorepo',
+      '-y',
+    ],
+    tmp,
+  )
+  const generatedConfig = JSON.parse(
+    readFileSync(join(tmp, 'components.json'), 'utf8'),
+  )
+  writeFileSync(
+    join(tmp, 'components.json'),
+    `${JSON.stringify({ ...generatedConfig, iconLibrary: config.iconLibrary }, null, 2)}\n`,
+  )
+  // shadcn's UI SDK base has no `sonner` (it has its own toast) and examples for only a few
+  // components, and its calendar draws Persian dates in the Gregorian calendar. Those come from the
+  // Base UI registry of the same preset, which for them imports nothing from Base UI: only
+  // `@/components/ui/*`, which the CLI resolves to the files added first.
+  const examples = lock.components
+    .filter((name) => !lock.noExample?.includes(name))
+    .map((name) => `${name}-example`)
+  const borrowed = new Set(lock.fromBaseUi)
+  const items = [...lock.components, ...examples]
+  shadcn(
+    [
+      'add',
+      ...items.filter((name) => !borrowed.has(name)),
+      '--overwrite',
+      '-y',
+    ],
+    tmp,
+  )
+  // An item names the others it needs, which the CLI looks up in the UI SDK registry: the
+  // borrowed ones aren't there, and they are all in this list anyway.
+  mkdirSync(join(tmp, 'borrowed'), { recursive: true })
+  const files = await Promise.all(
+    items
+      .filter((name) => borrowed.has(name))
+      .map(async (name) => {
+        const url = `https://ui.shadcn.com/r/styles/base-${preset}/${name}.json`
+        const response = await fetch(url)
+        if (!response.ok) throw new Error(`${url}: ${response.status}`)
+        const item = await response.json()
+        item.registryDependencies = item.registryDependencies?.filter(
+          (dependency) => !borrowed.has(dependency),
+        )
+        const file = join(tmp, 'borrowed', `${name}.json`)
+        writeFileSync(file, JSON.stringify(item))
+        return file
+      }),
+  )
+  shadcn(['add', ...files, '--overwrite', '-y'], tmp)
+  writeFileSync(join(tmp, 'done'), '')
+}
 
 // 3. The one codemod on top of the CLI output: tailwind-variants in place of
 //    cva (class-variance-authority) and the `cn` package.
@@ -355,27 +399,29 @@ export const AllStates: StoryObj<typeof meta> = {}
   )
 }
 
-// 5. Patches: one unified diff per file, applied to the generated content.
+// 5. Patches: unified diffs, applied to the generated content in the order of their names.
 const patchesDir = join(pkgDir, 'patches')
-if (existsSync(patchesDir)) {
-  for (const patch of readdirSync(patchesDir).filter((f) =>
-    f.endsWith('.patch'),
-  )) {
-    const scratch = join(tmp, 'patched')
-    rmSync(scratch, { recursive: true, force: true })
-    for (const [path, content] of outputs) {
-      const target = join(scratch, relative(repoDir, path))
-      execFileSync('mkdir', ['-p', dirname(target)])
-      writeFileSync(target, content)
-    }
-    execFileSync('git', ['apply', join(patchesDir, patch)], { cwd: scratch })
-    for (const path of outputs.keys()) {
-      outputs.set(
-        path,
-        readFileSync(join(scratch, relative(repoDir, path)), 'utf8'),
-      )
-    }
+const patches = existsSync(patchesDir)
+  ? readdirSync(patchesDir).filter((f) => f.endsWith('.patch'))
+  : []
+if (patches.length) {
+  const scratch = mkdtempSync(join(tmpdir(), 'bonyad-patched-'))
+  for (const [path, content] of outputs) {
+    const target = join(scratch, relative(repoDir, path))
+    mkdirSync(dirname(target), { recursive: true })
+    writeFileSync(target, content)
   }
+  for (const patch of patches)
+    execFileSync('git', ['apply', join(patchesDir, patch)], {
+      cwd: scratch,
+      stdio: 'inherit',
+    })
+  for (const path of outputs.keys())
+    outputs.set(
+      path,
+      readFileSync(join(scratch, relative(repoDir, path)), 'utf8'),
+    )
+  rmSync(scratch, { recursive: true, force: true })
 }
 
 // 5b. A file that calls a hook or creates a context is a client component. shadcn marks its own;
@@ -426,7 +472,7 @@ for (const path of existing) {
     problems.push(`not generated by shadcn: ${relative(repoDir, path)}`)
   else rmSync(path)
 }
-rmSync(tmp, { recursive: true, force: true })
+if (!kept) rmSync(tmp, { recursive: true, force: true })
 
 // A translation nobody uses any more (shadcn changed the text): drop or update it.
 const unused = Object.keys({ ...componentStrings, ...exampleStrings }).filter(

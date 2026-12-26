@@ -145,11 +145,6 @@
       "types": "./dist/components/ui/dialog.d.ts",
       "import": "./dist/components/ui/dialog.js"
     },
-    "./direction": {
-      "bonyad-source": "./src/components/ui/direction.tsx",
-      "types": "./dist/components/ui/direction.d.ts",
-      "import": "./dist/components/ui/direction.js"
-    },
     "./drawer": {
       "bonyad-source": "./src/components/ui/drawer.tsx",
       "types": "./dist/components/ui/drawer.d.ts",
@@ -345,6 +340,11 @@
       "types": "./dist/components/bonyad/date-range-picker.d.ts",
       "import": "./dist/components/bonyad/date-range-picker.js"
     },
+    "./direction": {
+      "bonyad-source": "./src/components/bonyad/direction.tsx",
+      "types": "./dist/components/bonyad/direction.d.ts",
+      "import": "./dist/components/bonyad/direction.js"
+    },
     "./file-dropzone": {
       "bonyad-source": "./src/components/bonyad/file-dropzone.tsx",
       "types": "./dist/components/bonyad/file-dropzone.d.ts",
@@ -492,10 +492,6 @@
       "./dialog": {
         "types": "./dist/components/ui/dialog.d.ts",
         "import": "./dist/components/ui/dialog.js"
-      },
-      "./direction": {
-        "types": "./dist/components/ui/direction.d.ts",
-        "import": "./dist/components/ui/direction.js"
       },
       "./drawer": {
         "types": "./dist/components/ui/drawer.d.ts",
@@ -653,6 +649,10 @@
         "types": "./dist/components/bonyad/date-range-picker.d.ts",
         "import": "./dist/components/bonyad/date-range-picker.js"
       },
+      "./direction": {
+        "types": "./dist/components/bonyad/direction.d.ts",
+        "import": "./dist/components/bonyad/direction.js"
+      },
       "./file-dropzone": {
         "types": "./dist/components/bonyad/file-dropzone.d.ts",
         "import": "./dist/components/bonyad/file-dropzone.js"
@@ -722,6 +722,8 @@
     "@daypicker/persian": "10.0.2",
     "@tabler/icons-react": "^3.55.0",
     "@tanstack/charts": "^1.5.1",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/react": "0.1.0-beta.26",
     "cmdk": "^1.1.1",
     "date-fns": "^4.4.0",
     "date-fns-jalali": "^4.1.0-0",

@@ -13,7 +13,7 @@ Remove when shadcn's RTL output keeps a sheet's classes physical.
  import { cn } from "tailwind-variants"
  
  import { Button } from "@/components/ui/button"
-+import { useDirection } from "@/components/ui/direction"
++import { useDirection } from "@/components/bonyad/direction"
  import { IconX } from "@tabler/icons-react"
  import { UiStringsContext } from "@/lib/ui-strings"
  

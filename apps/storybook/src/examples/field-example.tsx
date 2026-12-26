@@ -1,3 +1,5 @@
+"use client"
+
 import { useState } from "react"
 import { REGEXP_ONLY_DIGITS } from "@bonyad/ui/input-otp"
 

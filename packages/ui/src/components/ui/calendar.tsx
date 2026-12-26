@@ -10,7 +10,7 @@ import {
 } from "react-day-picker"
 
 import { Button, buttonVariants } from "@/components/ui/button"
-import { useDirection } from "@/components/ui/direction"
+import { useDirection } from "@/components/bonyad/direction"
 import { IconChevronLeft, IconChevronRight, IconChevronDown } from "@tabler/icons-react"
 
 function Calendar({
@@ -219,8 +219,6 @@ function CalendarDayButton({
         className
       )}
       {...props}
-      // The HTML attribute (any string) is not Button's color.
-      color={undefined}
     />
   )
 }

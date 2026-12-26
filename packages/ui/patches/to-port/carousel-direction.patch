@@ -11,7 +11,7 @@ Remove when shadcn's carousel reads the direction itself.
  } from "embla-carousel-react"
  
  import { Button } from "@/components/ui/button"
-+import { useDirection } from "@/components/ui/direction"
++import { useDirection } from "@/components/bonyad/direction"
  import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react"
  import { UiStringsContext } from "@/lib/ui-strings"
  

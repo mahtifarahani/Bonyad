@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/carousel'
 import { CommandDialog } from '@/components/ui/command'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
-import { DirectionProvider } from '@/components/ui/direction'
+import { DirectionProvider } from '@/components/bonyad/direction'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { Sidebar, SidebarProvider, SidebarRail } from '@/components/ui/sidebar'
 import { Toggle } from '@/components/ui/toggle'

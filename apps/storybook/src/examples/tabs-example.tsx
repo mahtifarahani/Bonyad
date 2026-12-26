@@ -10,7 +10,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@bonyad/ui/dropdown-menu"
-import { Input } from "@bonyad/ui/input"
 import {
   Tabs,
   TabsContent,
@@ -34,7 +33,6 @@ export default function TabsExample() {
       <TabsLineDisabled />
       <TabsWithDropdown />
       <TabsVertical />
-      <TabsWithInputAndButton />
     </ExampleWrapper>
   )
 }
@@ -288,36 +286,6 @@ function TabsVertical() {
           </TabsContent>
           <TabsContent value="notifications">
             نحوهٔ دریافت اعلان‌ها و هشدارها را تنظیم کنید. انتخاب کنید چه اعلان‌هایی و از چه راهی دریافت شوند.
-          </TabsContent>
-        </div>
-      </Tabs>
-    </Example>
-  )
-}
-
-function TabsWithInputAndButton() {
-  return (
-    <Example title="با Input و دکمه" containerClassName="col-span-full">
-      <Tabs defaultValue="overview" className="mx-auto w-full max-w-lg">
-        <div className="flex items-center gap-4">
-          <TabsList>
-            <TabsTrigger value="overview">نمای کلی</TabsTrigger>
-            <TabsTrigger value="analytics">تحلیل‌ها</TabsTrigger>
-          </TabsList>
-          <div className="ms-auto flex items-center gap-2">
-            <Input placeholder="جستجو..." className="w-44" />
-            <Button>اقدام</Button>
-          </div>
-        </div>
-        <div className="border style-vega:rounded-lg style-vega:p-6 style-nova:rounded-lg style-nova:p-4 style-lyra:rounded-none style-lyra:p-4 style-maia:rounded-xl style-maia:p-6 style-mira:rounded-md style-mira:p-4 style-luma:rounded-xl style-luma:p-6 style-rhea:rounded-xl style-rhea:p-6">
-          <TabsContent value="overview">
-            شاخص‌های داشبورد و شاخص‌های کلیدی عملکرد را ببینید.
-          </TabsContent>
-          <TabsContent value="analytics">
-            تحلیل‌ها و بینش‌های دقیق دربارهٔ داده‌هایتان.
-          </TabsContent>
-          <TabsContent value="reports">
-            گزارش‌های سفارشی بسازید و ببینید.
           </TabsContent>
         </div>
       </Tabs>

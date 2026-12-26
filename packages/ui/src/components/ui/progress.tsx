@@ -1,48 +1,46 @@
 "use client"
 
 import * as React from "react"
-import { Progress as ProgressPrimitive } from "@base-ui/react/progress"
+import {
+  ProgressIndicator as ProgressIndicatorPrimitive,
+  ProgressLabel as ProgressLabelPrimitive,
+  Progress as ProgressRoot,
+  ProgressTrack as ProgressTrackPrimitive,
+  ProgressValue as ProgressValuePrimitive,
+} from "@ui-sdk/react/progress"
 import { cn } from "tailwind-variants"
-
-import { useLocale } from "@/components/bonyad/locale"
 
 function Progress({
   className,
   children,
   value,
-  locale,
   ...props
-}: ProgressPrimitive.Root.Props) {
-  // The value (and aria-valuetext) is formatted in the app's language.
-  const { locale: appLocale } = useLocale()
-  // A ProgressTrack among the children replaces the default one.
-  const hasTrack = React.Children.toArray(children).some(
-    (child) => React.isValidElement(child) && child.type === ProgressTrack
-  )
-
+}: Omit<React.ComponentProps<typeof ProgressRoot>, "children"> & {
+  children?: React.ReactNode
+}) {
   return (
-    <ProgressPrimitive.Root
+    <ProgressRoot
       value={value}
-      locale={locale ?? appLocale}
       data-slot="progress"
       className={cn("flex flex-wrap gap-3", className)}
       {...props}
     >
       {children}
-      {!hasTrack && (
-        <ProgressTrack>
-          <ProgressIndicator />
-        </ProgressTrack>
-      )}
-    </ProgressPrimitive.Root>
+      <ProgressTrack>
+        <ProgressIndicator />
+      </ProgressTrack>
+    </ProgressRoot>
   )
 }
 
-function ProgressTrack({ className, ...props }: ProgressPrimitive.Track.Props) {
+function ProgressTrack({
+  className,
+  ...props
+}: React.ComponentProps<typeof ProgressTrackPrimitive>) {
   return (
-    <ProgressPrimitive.Track
+    <ProgressTrackPrimitive
       className={cn(
-        "relative flex h-2 w-full items-center overflow-x-hidden rounded-full bg-foreground/8",
+        "relative flex h-1.5 w-full items-center overflow-x-hidden rounded-full bg-muted",
         className
       )}
       data-slot="progress-track"
@@ -54,19 +52,21 @@ function ProgressTrack({ className, ...props }: ProgressPrimitive.Track.Props) {
 function ProgressIndicator({
   className,
   ...props
-}: ProgressPrimitive.Indicator.Props) {
+}: React.ComponentProps<typeof ProgressIndicatorPrimitive>) {
   return (
-    <ProgressPrimitive.Indicator
-      data-slot="progress-indicator"
-      className={cn("h-full rounded-full bg-primary transition-all", className)}
+    <ProgressIndicatorPrimitive
+      className={cn("h-full bg-primary transition-all", className)}
       {...props}
     />
   )
 }
 
-function ProgressLabel({ className, ...props }: ProgressPrimitive.Label.Props) {
+function ProgressLabel({
+  className,
+  ...props
+}: React.ComponentProps<typeof ProgressLabelPrimitive>) {
   return (
-    <ProgressPrimitive.Label
+    <ProgressLabelPrimitive
       className={cn("text-sm font-medium", className)}
       data-slot="progress-label"
       {...props}
@@ -74,9 +74,12 @@ function ProgressLabel({ className, ...props }: ProgressPrimitive.Label.Props) {
   )
 }
 
-function ProgressValue({ className, ...props }: ProgressPrimitive.Value.Props) {
+function ProgressValue({
+  className,
+  ...props
+}: React.ComponentProps<typeof ProgressValuePrimitive>) {
   return (
-    <ProgressPrimitive.Value
+    <ProgressValuePrimitive
       className={cn(
         "ms-auto text-sm text-muted-foreground tabular-nums",
         className

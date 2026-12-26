@@ -7,7 +7,7 @@ import { enUS } from 'react-day-picker/locale/en-US'
 import { JalaliCalendar } from '@/components/bonyad/jalali-calendar'
 import { useLocale } from '@/components/bonyad/locale'
 import { Calendar } from '@/components/ui/calendar'
-import { useDirection } from '@/components/ui/direction'
+import { useDirection } from '@/components/bonyad/direction'
 import { resolveLocale } from '@/lib/locale'
 import { type UiStrings, useUiStrings } from '@/lib/ui-strings'
 
