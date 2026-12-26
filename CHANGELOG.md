@@ -1,3 +1,26 @@
+## [1.0.0](https://github.com/mahtifarahani/Bonyad/compare/0.16.0...1.0.0) (2026-12-26)
+
+### ⚠ BREAKING CHANGES
+
+* **ravand:** showModal, hideModal and useModal no longer take a modal id, useModal() gives only
+  visible, hide, remove, resolve and reject, and showModal asks for the modal's required props. The
+  types ModalHandler and ModalComponent replace the ones of @ebay/nice-modal-react.
+
+### Features
+
+* **demo:** add returns, discounts, notifications, login and team pages ([210a74f](https://github.com/mahtifarahani/Bonyad/commit/210a74fe19728622dc27f9cd6fded0e53765c4fe))
+* **landing:** put the docs in eight languages, with live previews and Markdown for agents ([a1e6946](https://github.com/mahtifarahani/Bonyad/commit/a1e6946c04edfb955d79170bc38114640f201a62))
+* **ravand:** add RecordPager, row actions, page widths and sticky form actions ([04838b4](https://github.com/mahtifarahani/Bonyad/commit/04838b4047370507e0a51e389f7b2dde6cf8bcf6))
+* **ravand:** give modals their own types and accept any newer ui of the same major ([9c2a8cf](https://github.com/mahtifarahani/Bonyad/commit/9c2a8cf3c9e0d7758d64209dc0359c52e34168f6))
+* **ui:** open every overlay as a drawer on phones and add Truncate ([607486e](https://github.com/mahtifarahani/Bonyad/commit/607486e562798242c5019ada8d62bb239fd59f56))
+* **ui:** work from React Server Components and drop the shadcn dependency ([a5b5a78](https://github.com/mahtifarahani/Bonyad/commit/a5b5a781796cacca7d41c350ed51ba5339803480))
+
+### Bug Fixes
+
+* **landing:** bring the libraries the live examples import ([c5508c8](https://github.com/mahtifarahani/Bonyad/commit/c5508c836237b6d0a518c617a917e54d65be2dad))
+* **ravand:** say that showModal may give undefined, and how to type its result ([0d3faad](https://github.com/mahtifarahani/Bonyad/commit/0d3faadce3c53f97d0afe0cf6ea72a2b57f61876))
+* **ui-mcp:** ask for the libraries an app imports from behind a component ([5e0f092](https://github.com/mahtifarahani/Bonyad/commit/5e0f0921ff749f12085a3c1b3300d96a6d8b063c))
+
 ## [0.16.0](https://github.com/mahtifarahani/Bonyad/compare/0.15.0...0.16.0) (2026-12-25)
 
 ### Features
