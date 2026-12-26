@@ -175,10 +175,12 @@ export function PreviewPane({
   }, [url, shown, reload, hard, openedRoute])
   useEffect(() => {
     if (!active || shown?.mode !== 'view') return
+    // An open menu or dialog has already taken its Escape (defaultPrevented).
     const escape = (event: KeyboardEvent) => {
       if (
         event.key === 'Escape' &&
-        !document.querySelector('[role=alertdialog], [role=menu]')
+        !event.defaultPrevented &&
+        !document.querySelector('[role=alertdialog]')
       ) {
         event.preventDefault()
         void slot.hide()

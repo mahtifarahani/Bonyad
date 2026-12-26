@@ -221,7 +221,11 @@ test('a turn sent with items shows its notes in the transcript', async () => {
   expect(status).toBe(202)
   const chat = page.getByRole('region', { name: 'گفتگو' })
   await chat.getByTestId('notes-chip').last().click({ timeout: 30000 })
-  await chat.getByText('این را بزرگ کن').first().waitFor({ timeout: 30000 })
+  await chat
+    .getByText('این را بزرگ کن')
+    .filter({ visible: true })
+    .first()
+    .waitFor({ timeout: 30000 })
   expect(await chat.getByText('دکمه «افزودن»').count()).toBeGreaterThan(0)
   await page
     .getByRole('button', { name: 'توقف' })

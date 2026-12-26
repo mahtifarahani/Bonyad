@@ -107,7 +107,7 @@ export function SidePanel({
         <TabsContent
           value="preview"
           keepMounted
-          className="flex min-h-0 min-w-0 flex-col data-[hidden]:hidden"
+          className="flex min-h-0 min-w-0 flex-col"
         >
           <PreviewPane
             key={chatId}
@@ -132,7 +132,7 @@ export function SidePanel({
         <TabsContent
           value="activity"
           keepMounted
-          className="flex min-h-0 flex-col overflow-hidden data-[hidden]:hidden"
+          className="flex min-h-0 flex-col overflow-hidden"
         >
           <ActivityFeed
             entries={events.entries}
@@ -142,7 +142,7 @@ export function SidePanel({
         <TabsContent
           value="versions"
           keepMounted
-          className="flex min-h-0 flex-col overflow-hidden data-[hidden]:hidden"
+          className="flex min-h-0 flex-col overflow-hidden"
         >
           <VersionsTab
             key={chatId}
