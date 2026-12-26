@@ -4,7 +4,9 @@ import { SubmitButton } from './components/SubmitButton/SubmitButton'
 import { AsyncCombobox } from './fields/AsyncCombobox/AsyncCombobox'
 import { Autocomplete } from './fields/Autocomplete/Autocomplete'
 import { Checkbox } from './fields/Checkbox/Checkbox'
+import { ColorPicker } from './fields/ColorPicker/ColorPicker'
 import { Combobox } from './fields/Combobox/Combobox'
+import { DateInput } from './fields/DateInput/DateInput'
 import { DatePicker } from './fields/DatePicker/DatePicker'
 import { DateRangePicker } from './fields/DateRangePicker/DateRangePicker'
 import { FileDropzone } from './fields/FileDropzone/FileDropzone'
@@ -22,6 +24,7 @@ import { Select } from './fields/Select/Select'
 import { Slider } from './fields/Slider/Slider'
 import { Switch } from './fields/Switch/Switch'
 import { Textarea } from './fields/Textarea/Textarea'
+import { TimeInput } from './fields/TimeInput/TimeInput'
 import { TokenInput } from './fields/TokenInput/TokenInput'
 import { fieldContext, formContext } from './formContext'
 
@@ -64,6 +67,9 @@ export const ravandFieldComponents = {
   Slider,
   DatePicker,
   DateRangePicker,
+  DateInput,
+  TimeInput,
+  ColorPicker,
   InputOTP,
   FileDropzone,
 }

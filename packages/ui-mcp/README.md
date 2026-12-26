@@ -77,7 +77,7 @@ When paired with `@bonyad/ravand-mcp` in [Sketch](https://github.com/mahtifaraha
 | Working RTL Persian admin panels with green live preview       | **6 / 6 (100%)** (8–12 files, 245–523 lines per feature)                                                            |
 | Typical build time from a Persian prompt                       | **1.6 – 4.4 min** (fastest first green preview in **35 seconds**; follow-up edits in **29–82 seconds**)             |
 | Lint & UI errors caught and self-healed automatically          | **20 / 20 (100%)** — invalid Tabler icon names, disallowed imports, and UI copy issues fixed autonomously           |
-| Grounded catalog searchable in English & Persian               | **64 components** (54 shadcn/ui + 10 Bonyad additions), theme tokens, and `locale` / `persian` formatting utilities |
+| Grounded catalog searchable in English & Persian               | **80 components** (54 shadcn/ui + 26 Bonyad additions), theme tokens, and `locale` / `persian` formatting utilities |
 
 ---
 

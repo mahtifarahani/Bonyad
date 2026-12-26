@@ -25,9 +25,17 @@ export {
   type CheckboxProps,
 } from './fields/Checkbox/Checkbox'
 export {
+  ColorPicker as ColorPickerField,
+  type ColorPickerProps,
+} from './fields/ColorPicker/ColorPicker'
+export {
   Combobox as ComboboxField,
   type ComboboxProps,
 } from './fields/Combobox/Combobox'
+export {
+  DateInput as DateInputField,
+  type DateInputProps,
+} from './fields/DateInput/DateInput'
 export {
   DatePicker as DatePickerField,
   type DatePickerProps,
@@ -87,6 +95,10 @@ export {
   Textarea as TextareaField,
   type TextareaProps,
 } from './fields/Textarea/Textarea'
+export {
+  TimeInput as TimeInputField,
+  type TimeInputProps,
+} from './fields/TimeInput/TimeInput'
 export {
   TokenInput as TokenInputField,
   type TokenInputProps,

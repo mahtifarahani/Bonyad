@@ -2,6 +2,8 @@
 
 import * as React from 'react'
 import { IconFile, IconUpload, IconX } from '@tabler/icons-react'
+import { fileInput } from '@ui-sdk/core/file-input'
+import { type PartProps, usePart, usePrimitive } from '@ui-sdk/react/primitive'
 import { cn } from 'tailwind-variants'
 
 import { useLocale } from '@/components/bonyad/locale'
@@ -56,7 +58,7 @@ type FileDropzoneProps = Omit<
 
 /**
  * A drop area for files plus the list of chosen files, built from shadcn's
- * `Empty` and `Item`. Files can be dropped or picked with the button (which is
+ * `Empty` and `Item` on UI SDK's File Input. Files can be dropped or picked with the button (which is
  * what keyboard and screen-reader users reach). The value is `File[]`;
  * validate size and type in the form schema.
  *
@@ -102,119 +104,130 @@ function FileDropzone({
         },
       )
     })
-  const inputRef = React.useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = React.useState(false)
-  const [uncontrolled, setUncontrolled] = React.useState(defaultValue)
-  const files = value ?? uncontrolled
+  // UI SDK's File Input holds the files, so its agent bridge sees them. Its `accept` is left out: it
+  // would refuse a dropped file, and here the form's schema does that. Its announcements are English.
+  const picker = usePrimitive(fileInput, {
+    value,
+    // Only without a `value`: a form reset goes back to it.
+    defaultValue: value ? undefined : defaultValue,
+    onValueChange: (files) => onValueChange?.(files),
+    multiple,
+    disabled,
+    announcement: () => null,
+  })
 
-  const change = (next: File[]) => {
-    if (value === undefined) setUncontrolled(next)
-    onValueChange?.(next)
-  }
-  const add = (added: File[]) => {
-    if (disabled || added.length === 0) return
-    change(multiple ? [...files, ...added] : added.slice(0, 1))
-  }
-
-  return (
-    <div
-      data-slot="file-dropzone"
-      className={cn('flex flex-col gap-2', className)}
-      {...props}
-    >
-      <Empty
-        data-dragging={dragging || undefined}
-        data-disabled={disabled || undefined}
-        data-invalid={ariaInvalid || undefined}
-        className="group/dropzone border border-dashed p-6 transition-[color,background-color,border-color,box-shadow] duration-150 data-dragging:border-primary data-dragging:bg-primary/5 data-disabled:opacity-50 data-invalid:border-destructive md:p-6"
-        onDragOver={(event) => {
-          event.preventDefault()
-          if (!disabled) setDragging(true)
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(event) => {
-          event.preventDefault()
-          setDragging(false)
-          add([...event.dataTransfer.files])
-        }}
-      >
-        <EmptyHeader>
-          <EmptyMedia
-            variant="icon"
-            className="transition-transform duration-150 group-data-dragging/dropzone:-translate-y-0.5 group-data-dragging/dropzone:scale-105 motion-reduce:transform-none"
-          >
-            <IconUpload />
-          </EmptyMedia>
-          <EmptyTitle>{title}</EmptyTitle>
-          <EmptyDescription>{description}</EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <Button
-            id={id}
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={disabled}
-            aria-invalid={ariaInvalid}
-            onClick={() => inputRef.current?.click()}
-          >
-            {buttonLabel}
-          </Button>
-          <input
-            ref={inputRef}
-            type="file"
-            name={name}
-            accept={accept}
-            multiple={multiple}
-            disabled={disabled}
-            tabIndex={-1}
-            aria-hidden
-            className="sr-only"
-            onChange={(event) => {
-              add([...(event.target.files ?? [])])
-              event.target.value = ''
+  return usePart(
+    picker,
+    'root',
+    {},
+    {
+      className: cn('flex flex-col gap-2', className),
+      ...props,
+      // Its own name, in place of UI SDK's `file-input`.
+      render: <div data-slot="file-dropzone" />,
+      children: ({ value: files }) => (
+        <>
+          <Empty
+            data-dragging={dragging || undefined}
+            data-disabled={disabled || undefined}
+            data-invalid={ariaInvalid || undefined}
+            className="group/dropzone border border-dashed p-6 transition-[color,background-color,border-color,box-shadow] duration-150 data-dragging:border-primary data-dragging:bg-primary/5 data-disabled:opacity-50 data-invalid:border-destructive md:p-6"
+            onDragOver={(event) => {
+              event.preventDefault()
+              if (!disabled) setDragging(true)
             }}
-          />
-        </EmptyContent>
-      </Empty>
-      {files.length > 0 && (
-        <ItemGroup>
-          {files.map((file, index) => (
-            <Item
-              key={`${file.name}-${file.lastModified}-${index}`}
-              // shadcn's ItemGroup is a div with role="list", so each Item says listitem.
-              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
-              role="listitem"
-              variant="outline"
-              size="sm"
-            >
-              <ItemMedia variant="icon">
-                <IconFile />
-              </ItemMedia>
-              <ItemContent>
-                <ItemTitle className="break-all">{file.name}</ItemTitle>
-                <ItemDescription>{sizeText(file.size)}</ItemDescription>
-              </ItemContent>
-              <ItemActions>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={
-                    removeLabel?.(file) ?? `${strings.Remove} ${file.name}`
-                  }
-                  disabled={disabled}
-                  onClick={() => change(files.filter((_, i) => i !== index))}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(event) => {
+              event.preventDefault()
+              setDragging(false)
+              picker.api.addFiles([...event.dataTransfer.files], {
+                reason: 'drop',
+                event: event.nativeEvent,
+              })
+            }}
+          >
+            <EmptyHeader>
+              <EmptyMedia
+                variant="icon"
+                className="transition-transform duration-150 group-data-dragging/dropzone:-translate-y-0.5 group-data-dragging/dropzone:scale-105 motion-reduce:transform-none"
+              >
+                <IconUpload />
+              </EmptyMedia>
+              <EmptyTitle>{title}</EmptyTitle>
+              <EmptyDescription>{description}</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Trigger
+                id={id}
+                render={<Button type="button" variant="outline" size="sm" />}
+                aria-invalid={ariaInvalid}
+              >
+                {buttonLabel}
+              </Trigger>
+              <NativeInput
+                name={name}
+                accept={accept}
+                className="sr-only"
+                // Out of UI SDK's inline style, which no pointer reaches.
+                render={<input style={{ pointerEvents: 'auto' }} />}
+              />
+            </EmptyContent>
+          </Empty>
+          {files.length > 0 && (
+            <ItemGroup>
+              {files.map((file, index) => (
+                <Item
+                  key={`${file.name}-${file.lastModified}-${index}`}
+                  // shadcn's ItemGroup is a div with role="list", so each Item says listitem.
+                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+                  role="listitem"
+                  variant="outline"
+                  size="sm"
                 >
-                  <IconX />
-                </Button>
-              </ItemActions>
-            </Item>
-          ))}
-        </ItemGroup>
-      )}
-    </div>
+                  <ItemMedia variant="icon">
+                    <IconFile />
+                  </ItemMedia>
+                  <ItemContent>
+                    <ItemTitle className="break-all">{file.name}</ItemTitle>
+                    <ItemDescription>{sizeText(file.size)}</ItemDescription>
+                  </ItemContent>
+                  <ItemActions>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={
+                        removeLabel?.(file) ?? `${strings.Remove} ${file.name}`
+                      }
+                      disabled={disabled}
+                      onClick={(event) =>
+                        picker.api.removeFile(file, {
+                          reason: 'remove-press',
+                          event: event.nativeEvent,
+                        })
+                      }
+                    >
+                      <IconX />
+                    </Button>
+                  </ItemActions>
+                </Item>
+              ))}
+            </ItemGroup>
+          )}
+        </>
+      ),
+    },
   )
+}
+
+function Trigger(props: PartProps<'button'>) {
+  return usePart(fileInput, 'trigger', {}, props, 'button')
+}
+
+/** The hidden input that opens the picker. */
+function NativeInput(props: PartProps<'input'>) {
+  return usePart(fileInput, 'input', {}, props, 'input')
 }
 
 export { FileDropzone }

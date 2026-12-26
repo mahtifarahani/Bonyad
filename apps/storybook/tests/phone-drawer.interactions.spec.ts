@@ -26,6 +26,16 @@ const OVERLAYS = [
   ['TokenInput', 'bonyad-token-input--all-states', 'input[role="combobox"]'],
   ['DatePicker', 'bonyad-date-picker--with-value', '[aria-haspopup="dialog"]'],
   ['DateRangePicker', 'bonyad-date-picker--range', '[aria-haspopup="dialog"]'],
+  [
+    'ColorPicker',
+    'bonyad-color-picker--in-popover',
+    '[aria-haspopup="dialog"]',
+  ],
+  [
+    'ImageCropper',
+    'bonyad-image-cropper--in-dialog',
+    '[aria-haspopup="dialog"]',
+  ],
 ] as const
 
 /** A UI SDK sheet, or a popup that is a drawer through Bonyad's grip. */

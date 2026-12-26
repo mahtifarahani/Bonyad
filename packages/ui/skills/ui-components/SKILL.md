@@ -76,6 +76,8 @@ In a Ravand form, use `field.Input` etc. from `@bonyad/ravand/form` instead (the
 | a date (locale-aware calendar) | `DatePicker` from `@bonyad/ui/date-picker`                                    | ISO `"yyyy-MM-dd"` or `null` |
 | a date range                   | `DateRangePicker` from `@bonyad/ui/date-range-picker`                         | `{ from, to? }` or `null`    |
 | a Jalali calendar on the page  | `JalaliCalendar` from `@bonyad/ui/jalali-calendar`                            | `Date` (DayPicker)           |
+| a date typed by hand           | `DateInput` from `@bonyad/ui/date-input` (a birthday; else `DatePicker`)      | ISO `"yyyy-MM-dd"` or `null` |
+| a time                         | `TimeInput` from `@bonyad/ui/time-input`                                      | `"HH:mm"` or `null`          |
 | a number (locale digits)       | `NumberInput` from `@bonyad/ui/number-input`                                  | `number` or `null`           |
 | a quantity (`-` / value / `+`) | `NumberStepper` from `@bonyad/ui/number-stepper`                              | `number` or `null`           |
 | an amount of money             | `MoneyInput` from `@bonyad/ui/money-input` (currency symbol, «تومان» in `fa`) | `number` or `null`           |
@@ -84,6 +86,8 @@ In a Ravand form, use `field.Input` etc. from `@bonyad/ravand/form` instead (the
 | tags, emails, codes as chips   | `TokenInput` from `@bonyad/ui/token-input`                                    | `string[]`                   |
 | `@` mentions, `/` commands     | `TriggerMenu` + `TriggerMenuInput` from `@bonyad/ui/trigger-menu`             | the textarea's `string`      |
 | files                          | `FileDropzone` from `@bonyad/ui/file-dropzone`                                | `File[]`                     |
+| a color                        | `ColorPicker` from `@bonyad/ui/color-picker`                                  | hex `string`                 |
+| cutting a photo or avatar      | `ImageCropper` + `cropImage` from `@bonyad/ui/image-cropper`                  | `ImageCrop`, then a `File`   |
 | mobile bottom bar              | `BottomNavigation` from `@bonyad/ui/bottom-navigation`                        | Composable (`render` prop)   |
 | nested items, permissions      | `Tree` from `@bonyad/ui/tree`                                                 | `string`, or `string[]`      |
 | an always-open list            | `Listbox` from `@bonyad/ui/listbox`                                           | `string`, or `string[]`      |

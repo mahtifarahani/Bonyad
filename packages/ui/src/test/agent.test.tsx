@@ -4,10 +4,12 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { FileDropzone } from '@/components/bonyad/file-dropzone'
 import { MoneyInput } from '@/components/bonyad/money-input'
 import { NumberInput } from '@/components/bonyad/number-input'
 import { NumberStepper } from '@/components/bonyad/number-stepper'
 import { PasswordInput } from '@/components/bonyad/password-input'
+import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { InputGroup, InputGroupTextarea } from '@/components/ui/input-group'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
@@ -130,5 +132,60 @@ describe('agent bridge', () => {
     fireEvent.click(screen.getByRole('button', { name: 'نمایش رمز عبور' }))
     expect(screen.getByLabelText<HTMLInputElement>('رمز').type).toBe('text')
     expect(JSON.stringify(agent.snapshot())).not.toContain('secret-1')
+    // One field, not an `input` inside a `password-input`.
+    expect(
+      agent.snapshot().filter(({ label }) => label === 'رمز'),
+    ).toHaveLength(1)
+  })
+
+  it('fills a password without reading it back, also after showing it', async () => {
+    const onChange = vi.fn<(value: string) => void>()
+    show(
+      <PasswordInput
+        aria-label="رمز"
+        onChange={(event) => onChange(event.target.value)}
+      />,
+    )
+    expect(await fill('رمز', 'secret-2')).toBe(true)
+    expect(onChange).toHaveBeenLastCalledWith('secret-2')
+    let result: unknown
+    await act(async () => {
+      result = await agent.act({
+        steps: [{ ref: 'رمز', action: 'setVisible', args: [true] }],
+      })
+    })
+    expect(screen.getByLabelText<HTMLInputElement>('رمز').type).toBe('text')
+    expect(JSON.stringify([result, agent.snapshot()])).not.toContain('secret-2')
+  })
+
+  it('names the files of a dropzone, and removes one', async () => {
+    const onValueChange = vi.fn<(files: File[]) => void>()
+    show(
+      <Field>
+        <FieldLabel htmlFor="invoices">فاکتورها</FieldLabel>
+        <FileDropzone
+          id="invoices"
+          multiple
+          defaultValue={[new File(['x'], 'a.pdf'), new File(['x'], 'b.pdf')]}
+          onValueChange={onValueChange}
+        />
+      </Field>,
+    )
+    const dropzone = agent
+      .snapshot()
+      .find(({ component }) => component === 'file-input')
+    expect(dropzone).toMatchObject({
+      label: 'فاکتورها',
+      items: [{ label: 'a.pdf' }, { label: 'b.pdf' }],
+    })
+    await act(async () => {
+      await agent.act({
+        steps: [{ ref: dropzone!.ref, action: 'removeFile', args: ['file-1'] }],
+      })
+    })
+    expect(onValueChange.mock.lastCall?.[0].map(({ name }) => name)).toEqual([
+      'b.pdf',
+    ])
+    expect(screen.queryByText('a.pdf')).toBeNull()
   })
 })

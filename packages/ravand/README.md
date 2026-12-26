@@ -586,6 +586,9 @@ return (
 | `Slider`           | `Slider`                       | `number`                                             |
 | `DatePicker`       | `DatePicker` (locale calendar) | ISO `"yyyy-MM-dd"` (`''` when empty)                 |
 | `DateRangePicker`  | `DateRangePicker`              | `{ from, to? }` ISO \| `undefined`                   |
+| `DateInput`        | `DateInput` (typed)            | ISO `"yyyy-MM-dd"` (`''` when empty)                 |
+| `TimeInput`        | `TimeInput`                    | `"HH:mm"` (`''` when empty)                          |
+| `ColorPicker`      | `ColorPicker`                  | hex `string` (`"#0ea5e9"`)                           |
 | `InputOTP`         | `InputOTP`                     | `string` (Latin digits)                              |
 | `FileDropzone`     | `FileDropzone`                 | `File[]`                                             |
 

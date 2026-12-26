@@ -335,6 +335,16 @@
       "types": "./dist/components/bonyad/chart.d.ts",
       "import": "./dist/components/bonyad/chart.js"
     },
+    "./color-picker": {
+      "bonyad-source": "./src/components/bonyad/color-picker.tsx",
+      "types": "./dist/components/bonyad/color-picker.d.ts",
+      "import": "./dist/components/bonyad/color-picker.js"
+    },
+    "./date-input": {
+      "bonyad-source": "./src/components/bonyad/date-input.tsx",
+      "types": "./dist/components/bonyad/date-input.d.ts",
+      "import": "./dist/components/bonyad/date-input.js"
+    },
     "./date-picker": {
       "bonyad-source": "./src/components/bonyad/date-picker.tsx",
       "types": "./dist/components/bonyad/date-picker.d.ts",
@@ -354,6 +364,11 @@
       "bonyad-source": "./src/components/bonyad/file-dropzone.tsx",
       "types": "./dist/components/bonyad/file-dropzone.d.ts",
       "import": "./dist/components/bonyad/file-dropzone.js"
+    },
+    "./image-cropper": {
+      "bonyad-source": "./src/components/bonyad/image-cropper.tsx",
+      "types": "./dist/components/bonyad/image-cropper.d.ts",
+      "import": "./dist/components/bonyad/image-cropper.js"
     },
     "./jalali-calendar": {
       "bonyad-source": "./src/components/bonyad/jalali-calendar.tsx",
@@ -409,6 +424,11 @@
       "bonyad-source": "./src/components/bonyad/stepper.tsx",
       "types": "./dist/components/bonyad/stepper.d.ts",
       "import": "./dist/components/bonyad/stepper.js"
+    },
+    "./time-input": {
+      "bonyad-source": "./src/components/bonyad/time-input.tsx",
+      "types": "./dist/components/bonyad/time-input.d.ts",
+      "import": "./dist/components/bonyad/time-input.js"
     },
     "./timeline": {
       "bonyad-source": "./src/components/bonyad/timeline.tsx",
@@ -705,6 +725,14 @@
         "types": "./dist/components/bonyad/chart.d.ts",
         "import": "./dist/components/bonyad/chart.js"
       },
+      "./color-picker": {
+        "types": "./dist/components/bonyad/color-picker.d.ts",
+        "import": "./dist/components/bonyad/color-picker.js"
+      },
+      "./date-input": {
+        "types": "./dist/components/bonyad/date-input.d.ts",
+        "import": "./dist/components/bonyad/date-input.js"
+      },
       "./date-picker": {
         "types": "./dist/components/bonyad/date-picker.d.ts",
         "import": "./dist/components/bonyad/date-picker.js"
@@ -720,6 +748,10 @@
       "./file-dropzone": {
         "types": "./dist/components/bonyad/file-dropzone.d.ts",
         "import": "./dist/components/bonyad/file-dropzone.js"
+      },
+      "./image-cropper": {
+        "types": "./dist/components/bonyad/image-cropper.d.ts",
+        "import": "./dist/components/bonyad/image-cropper.js"
       },
       "./jalali-calendar": {
         "types": "./dist/components/bonyad/jalali-calendar.d.ts",
@@ -764,6 +796,10 @@
       "./stepper": {
         "types": "./dist/components/bonyad/stepper.d.ts",
         "import": "./dist/components/bonyad/stepper.js"
+      },
+      "./time-input": {
+        "types": "./dist/components/bonyad/time-input.d.ts",
+        "import": "./dist/components/bonyad/time-input.js"
       },
       "./timeline": {
         "types": "./dist/components/bonyad/timeline.d.ts",
