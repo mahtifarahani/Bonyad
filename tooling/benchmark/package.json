@@ -1,0 +1,16 @@
+{
+  "name": "@bonyad/benchmark",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The same prompts, given to the same models, on Bonyad and on other ways to build a React panel. Graded only by using the finished panel in a browser.",
+  "type": "module",
+  "scripts": {
+    "starters": "node starters.mjs",
+    "bench": "node run.mjs",
+    "report": "node report.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.55.0",
+    "axe-core": "4.14.1"
+  }
+}

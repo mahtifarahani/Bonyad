@@ -1,0 +1,4107 @@
+[
+  {
+    "stack": "bonyad",
+    "task": "customers",
+    "model": "haiku",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 29099,
+        "inputTokens": 83413,
+        "cacheReadTokens": 942697,
+        "costUsd": 0.04079467,
+        "toolCalls": {
+          "Bash": 14,
+          "Read": 1
+        },
+        "seconds": 142,
+        "cutOff": false,
+        "date": "2026-12-26T14:53:11.617Z",
+        "lines": 468,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "bonyad-customers-haiku-1",
+      "axeList": [],
+      "axeSecond": [],
+      "sideways": 0
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 1,
+        "score": 9
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 1,
+        "score": 9
+      }
+    ]
+  },
+  {
+    "stack": "bonyad",
+    "task": "customers",
+    "model": "haiku",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 31614,
+        "inputTokens": 94327,
+        "cacheReadTokens": 1165472,
+        "costUsd": 0.07716456000000001,
+        "toolCalls": {
+          "Bash": 13,
+          "Edit": 6,
+          "Write": 14
+        },
+        "seconds": 136,
+        "cutOff": false,
+        "date": "2026-12-26T15:22:00.257Z",
+        "lines": 440,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "bonyad-customers-haiku-3",
+      "axeList": [],
+      "axeSecond": [],
+      "sideways": 0
+    },
+    "votes": []
+  },
+  {
+    "stack": "bonyad",
+    "task": "customers",
+    "model": "muse",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 28375,
+        "inputTokens": 80468,
+        "cacheReadTokens": 1847320,
+        "costUsd": 0.019258650000000002,
+        "toolCalls": {
+          "read_file": 38,
+          "read_directory": 1,
+          "glob": 2,
+          "activate_skill": 5,
+          "mcp__bonyad-ravand__ravand_get_recipe": 3,
+          "mcp__bonyad-ravand__ravand_get_api": 2,
+          "mcp__bonyad-ravand__ravand_scaffold": 1,
+          "grep": 2,
+          "write_file": 19,
+          "edit_file": 4,
+          "shell_command": 3,
+          "mcp__bonyad-ravand__ravand_check": 1
+        },
+        "seconds": 144,
+        "cutOff": false,
+        "date": "2026-12-26T14:55:00.178Z",
+        "lines": 523,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "bonyad-customers-muse-1",
+      "axeList": [],
+      "axeSecond": [],
+      "sideways": 0
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 1,
+        "score": 9
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 1,
+        "score": 9
+      }
+    ]
+  },
+  {
+    "stack": "bonyad",
+    "task": "customers",
+    "model": "muse",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 38003,
+        "inputTokens": 115494,
+        "cacheReadTokens": 3046492,
+        "costUsd": 0.027478614000000002,
+        "toolCalls": {
+          "read_file": 20,
+          "read_directory": 1,
+          "glob": 3,
+          "activate_skill": 5,
+          "mcp__bonyad-ravand__ravand_get_recipe": 5,
+          "mcp__bonyad-ravand__ravand_scaffold": 1,
+          "mcp__bonyad-ravand__ravand_get_api": 3,
+          "mcp__bonyad-ui__ui_get_component": 1,
+          "grep": 1,
+          "task_create": 5,
+          "task_update": 10,
+          "edit_file": 18,
+          "write_file": 27,
+          "shell_command": 7
+        },
+        "seconds": 197,
+        "cutOff": false,
+        "date": "2026-12-26T15:25:58.638Z",
+        "lines": 923,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "bonyad-customers-muse-3",
+      "axeList": [],
+      "axeSecond": [],
+      "sideways": 0
+    },
+    "votes": []
+  },
+  {
+    "stack": "bonyad",
+    "task": "customers",
+    "model": "sonnet",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 21560,
+        "inputTokens": 107660,
+        "cacheReadTokens": 1152935,
+        "costUsd": 0.7616083000000001,
+        "toolCalls": {
+          "Bash": 13,
+          "mcp__bonyad-ravand__ravand_list_recipes": 1,
+          "ToolSearch": 1,
+          "mcp__bonyad-ravand__ravand_scaffold": 1,
+          "mcp__bonyad-ravand__ravand_get_recipe": 1,
+          "Read": 2,
+          "mcp__bonyad-ravand__ravand_check": 1
+        },
+        "seconds": 147,
+        "cutOff": false,
+        "date": "2026-12-26T14:53:16.689Z",
+        "lines": 672,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "bonyad-customers-sonnet-1",
+      "axeList": [],
+      "axeSecond": [],
+      "sideways": 0
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 1,
+        "score": 8
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 1,
+        "score": 8
+      }
+    ]
+  },
+  {
+    "stack": "bonyad",
+    "task": "customers",
+    "model": "sonnet",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 13105,
+        "inputTokens": 76944,
+        "cacheReadTokens": 571347,
+        "costUsd": 0.496127,
+        "toolCalls": {
+          "Bash": 9,
+          "mcp__bonyad-ravand__ravand_list_recipes": 1,
+          "Skill": 2,
+          "mcp__bonyad-ravand__ravand_get_recipe": 4,
+          "mcp__bonyad-ravand__ravand_check": 2
+        },
+        "seconds": 87,
+        "cutOff": false,
+        "date": "2026-12-26T15:22:35.107Z",
+        "lines": 449,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "bonyad-customers-sonnet-3",
+      "axeList": [],
+      "axeSecond": [],
+      "sideways": 0
+    },
+    "votes": []
+  },
+  {
+    "stack": "bonyad",
+    "task": "orders",
+    "model": "haiku",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 40580,
+        "inputTokens": 88757,
+        "cacheReadTokens": 1990122,
+        "costUsd": 0.07243718,
+        "toolCalls": {
+          "Bash": 28,
+          "Edit": 2
+        },
+        "seconds": 181,
+        "cutOff": false,
+        "date": "2026-12-26T14:56:36.125Z",
+        "lines": 616,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "bonyad-orders-haiku-1",
+      "axeList": [],
+      "axeSecond": [],
+      "sideways": 0
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 1,
+        "score": 8.5
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 1,
+        "score": 9
+      }
+    ]
+  },
+  {
+    "stack": "bonyad",
+    "task": "orders",
+    "model": "haiku",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 40184,
+        "inputTokens": 99205,
+        "cacheReadTokens": 1758998,
+        "costUsd": 0.10472346000000002,
+        "toolCalls": {
+          "Bash": 18,
+          "Edit": 6,
+          "Write": 17
+        },
+        "seconds": 170,
+        "cutOff": false,
+        "date": "2026-12-26T15:26:35.685Z",
+        "lines": 530,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "bonyad-orders-haiku-3",
+      "axeList": [],
+      "axeSecond": [],
+      "sideways": 0
+    },
+    "votes": []
+  },
+  {
+    "stack": "bonyad",
+    "task": "orders",
+    "model": "muse",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 33823,
+        "inputTokens": 97029,
+        "cacheReadTokens": 3933072,
+        "costUsd": 0.026496224000000002,
+        "toolCalls": {
+          "read_file": 9,
+          "read_directory": 1,
+          "shell_command": 21,
+          "mcp__bonyad-ravand__ravand_get_recipe": 4,
+          "mcp__bonyad-ravand__ravand_find": 1,
+          "mcp__bonyad-ravand__ravand_get_api": 1,
+          "mcp__bonyad-ravand__ravand_scaffold": 1,
+          "task_create": 4,
+          "task_update": 8,
+          "write_file": 19,
+          "edit_file": 10,
+          "mcp__bonyad-ravand__ravand_check": 3,
+          "mcp__bonyad-ui__ui_doctor": 2
+        },
+        "seconds": 227,
+        "cutOff": false,
+        "date": "2026-12-26T15:00:22.086Z",
+        "lines": 634,
+        "failed": ["money"]
+      },
+      {
+        "outputTokens": 5698,
+        "inputTokens": 303810,
+        "cacheReadTokens": 4169624,
+        "costUsd": 0.031600248,
+        "toolCalls": {
+          "shell_command": 20,
+          "read_file": 3,
+          "edit_file": 7,
+          "search_tools": 5
+        },
+        "seconds": 224,
+        "cutOff": false,
+        "date": "2026-12-26T16:40:05.074Z",
+        "lines": 635,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "bonyad-orders-muse-1",
+      "axeList": [],
+      "axeSecond": [],
+      "sideways": 0
+    },
+    "votes": []
+  },
+  {
+    "stack": "bonyad",
+    "task": "orders",
+    "model": "muse",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 30466,
+        "inputTokens": 98627,
+        "cacheReadTokens": 3498108,
+        "costUsd": 0.024563205999999997,
+        "toolCalls": {
+          "read_file": 21,
+          "read_directory": 1,
+          "glob": 3,
+          "mcp__bonyad-ravand__ravand_list_recipes": 1,
+          "activate_skill": 5,
+          "mcp__bonyad-ravand__ravand_get_recipe": 5,
+          "mcp__bonyad-ravand__ravand_scaffold": 1,
+          "mcp__bonyad-ravand__ravand_get_api": 4,
+          "mcp__bonyad-ravand__ravand_find": 1,
+          "grep": 8,
+          "mcp__bonyad-ui__ui_get_component": 3,
+          "task_create": 4,
+          "task_update": 8,
+          "write_file": 20,
+          "edit_file": 17,
+          "shell_command": 4,
+          "mcp__bonyad-ravand__ravand_check": 1,
+          "mcp__bonyad-ui__ui_doctor": 1
+        },
+        "seconds": 179,
+        "cutOff": false,
+        "date": "2026-12-26T15:29:57.768Z",
+        "lines": 792,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "bonyad-orders-muse-3",
+      "axeList": [],
+      "axeSecond": [],
+      "sideways": 0
+    },
+    "votes": [
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 1,
+        "score": 9
+      },
+      {
+        "judge": "claude-opus-5-6",
+        "place": 1,
+        "score": 8
+      }
+    ]
+  },
+  {
+    "stack": "bonyad",
+    "task": "orders",
+    "model": "sonnet",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 16766,
+        "inputTokens": 85009,
+        "cacheReadTokens": 764790,
+        "costUsd": 0.5842664,
+        "toolCalls": {
+          "Bash": 11,
+          "mcp__bonyad-ravand__ravand_list_recipes": 1,
+          "ToolSearch": 2,
+          "mcp__bonyad-ravand__ravand_get_recipe": 5,
+          "mcp__bonyad-ravand__ravand_get_api": 1,
+          "mcp__bonyad-ui__ui_doctor": 1,
+          "mcp__bonyad-ravand__ravand_check": 1
+        },
+        "seconds": 109,
+        "cutOff": false,
+        "date": "2026-12-26T14:56:58.063Z",
+        "lines": 660,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "bonyad-orders-sonnet-1",
+      "axeList": [],
+      "axeSecond": [],
+      "sideways": 0
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 1,
+        "score": 9
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 1,
+        "score": 9
+      }
+    ]
+  },
+  {
+    "stack": "bonyad",
+    "task": "orders",
+    "model": "sonnet",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 18477,
+        "inputTokens": 100418,
+        "cacheReadTokens": 800549,
+        "costUsd": 0.6665882999999999,
+        "toolCalls": {
+          "Bash": 14,
+          "ToolSearch": 1,
+          "Read": 1,
+          "mcp__bonyad-ravand__ravand_check": 1,
+          "mcp__bonyad-ui__ui_doctor": 1
+        },
+        "seconds": 142,
+        "cutOff": false,
+        "date": "2026-12-26T15:28:27.011Z",
+        "lines": 705,
+        "failed": ["money"]
+      },
+      {
+        "outputTokens": 959,
+        "inputTokens": 103376,
+        "cacheReadTokens": 239303,
+        "costUsd": 0.4470122999999999,
+        "toolCalls": {
+          "Bash": 2
+        },
+        "seconds": 21,
+        "cutOff": false,
+        "sessionCostUsd": 1.1136005999999998,
+        "date": "2026-12-26T16:28:56.243Z",
+        "lines": 706,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "bonyad-orders-sonnet-3",
+      "axeList": [],
+      "axeSecond": [],
+      "sideways": 0
+    },
+    "votes": []
+  },
+  {
+    "stack": "bonyad",
+    "task": "persian",
+    "model": "haiku",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 31902,
+        "inputTokens": 81761,
+        "cacheReadTokens": 1062956,
+        "costUsd": 0.04325296,
+        "toolCalls": {
+          "Bash": 15,
+          "Read": 1,
+          "Write": 13
+        },
+        "seconds": 137,
+        "cutOff": false,
+        "date": "2026-12-26T14:59:56.265Z",
+        "lines": 460,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "bonyad-persian-haiku-1",
+      "axeList": [],
+      "axeSecond": [],
+      "sideways": 0
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 1,
+        "score": 9
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 1,
+        "score": 9
+      }
+    ]
+  },
+  {
+    "stack": "bonyad",
+    "task": "persian",
+    "model": "haiku",
+    "run": 2,
+    "rounds": [
+      {
+        "outputTokens": 23665,
+        "inputTokens": 71095,
+        "cacheReadTokens": 1172917,
+        "costUsd": 0.03808397,
+        "toolCalls": {
+          "Bash": 19
+        },
+        "seconds": 108,
+        "cutOff": false,
+        "date": "2026-12-26T15:15:53.616Z",
+        "lines": 324,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "bonyad-persian-haiku-2",
+      "axeList": [],
+      "axeSecond": [],
+      "sideways": 0
+    },
+    "votes": []
+  },
+  {
+    "stack": "bonyad",
+    "task": "persian",
+    "model": "muse",
+    "run": 2,
+    "rounds": [
+      {
+        "outputTokens": 18644,
+        "inputTokens": 79543,
+        "cacheReadTokens": 2578244,
+        "costUsd": 0.017249898,
+        "toolCalls": {
+          "read_file": 22,
+          "read_directory": 2,
+          "glob": 1,
+          "activate_skill": 7,
+          "mcp__bonyad-ravand__ravand_list_recipes": 1,
+          "mcp__bonyad-ravand__ravand_get_recipe": 4,
+          "mcp__bonyad-ravand__ravand_get_api": 4,
+          "mcp__bonyad-ravand__ravand_scaffold": 1,
+          "mcp__bonyad-ui__ui_get_component": 1,
+          "write_file": 27,
+          "edit_file": 5,
+          "shell_command": 6,
+          "mcp__bonyad-ravand__ravand_check": 1,
+          "mcp__bonyad-ui__ui_doctor": 1,
+          "grep": 3
+        },
+        "seconds": 135,
+        "cutOff": false,
+        "date": "2026-12-26T15:19:36.553Z",
+        "lines": 663,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "bonyad-persian-muse-2",
+      "axeList": [],
+      "axeSecond": [],
+      "sideways": 0
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 1,
+        "score": 9
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 1,
+        "score": 9
+      }
+    ]
+  },
+  {
+    "stack": "bonyad",
+    "task": "persian",
+    "model": "muse",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 20207,
+        "inputTokens": 80226,
+        "cacheReadTokens": 1431264,
+        "costUsd": 0.015550798000000003,
+        "toolCalls": {
+          "read_file": 4,
+          "read_directory": 1,
+          "glob": 1,
+          "activate_skill": 4,
+          "mcp__bonyad-ravand__ravand_get_api": 4,
+          "mcp__bonyad-ravand__ravand_get_recipe": 3,
+          "mcp__bonyad-ui__ui_list_components": 1,
+          "mcp__bonyad-ui__ui_get_component": 1,
+          "mcp__bonyad-ravand__ravand_scaffold": 1,
+          "grep": 5,
+          "edit_file": 10,
+          "write_file": 18,
+          "shell_command": 3
+        },
+        "seconds": 104,
+        "cutOff": false,
+        "date": "2026-12-26T15:33:16.082Z",
+        "lines": 443,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "bonyad-persian-muse-3",
+      "axeList": [],
+      "axeSecond": [],
+      "sideways": 0
+    },
+    "votes": []
+  },
+  {
+    "stack": "bonyad",
+    "task": "persian",
+    "model": "sonnet",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 10822,
+        "inputTokens": 61115,
+        "cacheReadTokens": 470813,
+        "costUsd": 0.4000051,
+        "toolCalls": {
+          "Bash": 8,
+          "ToolSearch": 1,
+          "mcp__bonyad-ravand__ravand_scaffold": 1,
+          "mcp__bonyad-ravand__ravand_get_recipe": 1,
+          "mcp__bonyad-ravand__ravand_get_api": 1,
+          "mcp__bonyad-ravand__ravand_check": 1,
+          "mcp__bonyad-ui__ui_doctor": 1
+        },
+        "seconds": 80,
+        "cutOff": false,
+        "date": "2026-12-26T15:01:53.736Z",
+        "lines": 326,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "bonyad-persian-sonnet-1",
+      "axeList": [],
+      "axeSecond": [],
+      "sideways": 0
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 1,
+        "score": 8.5
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 1,
+        "score": 9
+      }
+    ]
+  },
+  {
+    "stack": "bonyad",
+    "task": "persian",
+    "model": "sonnet",
+    "run": 2,
+    "rounds": [
+      {
+        "outputTokens": 10360,
+        "inputTokens": 64352,
+        "cacheReadTokens": 382484,
+        "costUsd": 0.3995171999999999,
+        "toolCalls": {
+          "Bash": 6,
+          "ToolSearch": 1,
+          "mcp__bonyad-ravand__ravand_scaffold": 1,
+          "mcp__bonyad-ravand__ravand_get_recipe": 2,
+          "mcp__bonyad-ravand__ravand_get_api": 2,
+          "mcp__bonyad-ravand__ravand_check": 1,
+          "mcp__bonyad-ui__ui_doctor": 1
+        },
+        "seconds": 68,
+        "cutOff": false,
+        "date": "2026-12-26T15:17:07.788Z",
+        "lines": 357,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "bonyad-persian-sonnet-2",
+      "axeList": [],
+      "axeSecond": [],
+      "sideways": 0
+    },
+    "votes": []
+  },
+  {
+    "stack": "react-admin",
+    "task": "customers",
+    "model": "haiku",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 28658,
+        "inputTokens": 54654,
+        "cacheReadTokens": 957587,
+        "costUsd": 0.034968969999999995,
+        "toolCalls": {
+          "Bash": 17,
+          "mcp__context7__resolve-library-id": 1,
+          "mcp__context7__query-docs": 2,
+          "Write": 1
+        },
+        "seconds": 153,
+        "cutOff": false,
+        "date": "2026-12-26T14:53:25.628Z",
+        "lines": 308,
+        "failed": ["delete"]
+      },
+      {
+        "outputTokens": 8437,
+        "inputTokens": 53473,
+        "cacheReadTokens": 628871,
+        "costUsd": 0.02119961,
+        "toolCalls": {
+          "Bash": 10
+        },
+        "seconds": 61,
+        "cutOff": false,
+        "sessionCostUsd": 0.056168579999999996,
+        "date": "2026-12-26T16:29:35.894Z",
+        "lines": 323,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "react-admin-customers-haiku-1",
+      "axeList": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 10
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 10
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 340
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 4,
+        "score": 4
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 4,
+        "score": 3
+      }
+    ]
+  },
+  {
+    "stack": "react-admin",
+    "task": "customers",
+    "model": "haiku",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 17907,
+        "inputTokens": 34052,
+        "cacheReadTokens": 581057,
+        "costUsd": 0.02177107,
+        "toolCalls": {
+          "Bash": 14,
+          "Skill": 1,
+          "mcp__context7__query-docs": 1,
+          "Write": 1
+        },
+        "seconds": 96,
+        "cutOff": false,
+        "date": "2026-12-26T15:21:23.907Z",
+        "lines": 209,
+        "failed": ["types"]
+      },
+      {
+        "outputTokens": 7081,
+        "inputTokens": 40629,
+        "cacheReadTokens": 347145,
+        "costUsd": 0.015136149999999998,
+        "toolCalls": {
+          "Bash": 7,
+          "Write": 1
+        },
+        "seconds": 49,
+        "cutOff": false,
+        "sessionCostUsd": 0.03690722,
+        "date": "2026-12-26T16:29:23.325Z",
+        "lines": 213,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "react-admin-customers-haiku-3",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 4
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        }
+      ],
+      "sideways": 380
+    },
+    "votes": []
+  },
+  {
+    "stack": "react-admin",
+    "task": "customers",
+    "model": "muse",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 25524,
+        "inputTokens": 72347,
+        "cacheReadTokens": 2341312,
+        "costUsd": 0.018680314,
+        "toolCalls": {
+          "activate_skill": 1,
+          "read_file": 23,
+          "read_directory": 1,
+          "mcp__context7__resolve-library-id": 1,
+          "mcp__context7__query-docs": 4,
+          "shell_command": 13,
+          "grep": 6,
+          "glob": 2,
+          "write_file": 7,
+          "edit_file": 9
+        },
+        "seconds": 187,
+        "cutOff": false,
+        "date": "2026-12-26T14:56:11.109Z",
+        "lines": 350,
+        "failed": ["types"]
+      },
+      {
+        "outputTokens": 16604,
+        "inputTokens": 151270,
+        "cacheReadTokens": 1826412,
+        "costUsd": 0.020053124000000002,
+        "toolCalls": {
+          "read_file": 6,
+          "shell_command": 8,
+          "write_file": 4,
+          "edit_file": 7
+        },
+        "seconds": 142,
+        "cutOff": false,
+        "date": "2026-12-26T16:30:57.040Z",
+        "lines": 393,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "react-admin-customers-muse-1",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 484
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 3,
+        "score": 5
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 3,
+        "score": 6
+      }
+    ]
+  },
+  {
+    "stack": "react-admin",
+    "task": "customers",
+    "model": "muse",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 23234,
+        "inputTokens": 65485,
+        "cacheReadTokens": 2756948,
+        "costUsd": 0.018229745999999998,
+        "toolCalls": {
+          "activate_skill": 1,
+          "read_file": 23,
+          "read_directory": 1,
+          "shell_command": 24,
+          "mcp__context7__resolve-library-id": 1,
+          "mcp__context7__query-docs": 5,
+          "task_create": 4,
+          "task_update": 8,
+          "write_file": 7,
+          "edit_file": 4
+        },
+        "seconds": 205,
+        "cutOff": false,
+        "date": "2026-12-26T15:26:12.719Z",
+        "lines": 261,
+        "failed": ["types"]
+      },
+      {
+        "outputTokens": 5541,
+        "inputTokens": 125388,
+        "cacheReadTokens": 1031488,
+        "costUsd": 0.012779486000000003,
+        "toolCalls": {
+          "read_file": 3,
+          "shell_command": 10,
+          "edit_file": 4
+        },
+        "seconds": 83,
+        "cutOff": false,
+        "date": "2026-12-26T16:29:57.509Z",
+        "lines": 301,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "react-admin-customers-muse-3",
+      "axeList": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 25
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 25
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 527
+    },
+    "votes": []
+  },
+  {
+    "stack": "react-admin",
+    "task": "customers",
+    "model": "sonnet",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 11468,
+        "inputTokens": 45338,
+        "cacheReadTokens": 214901,
+        "costUsd": 0.3176369,
+        "toolCalls": {
+          "Bash": 6,
+          "Skill": 1,
+          "mcp__context7__query-docs": 1
+        },
+        "seconds": 90,
+        "cutOff": false,
+        "date": "2026-12-26T14:52:22.839Z",
+        "lines": 274,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "react-admin-customers-sonnet-1",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 381
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 4,
+        "score": 4
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 4,
+        "score": 4
+      }
+    ]
+  },
+  {
+    "stack": "react-admin",
+    "task": "customers",
+    "model": "sonnet",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 9001,
+        "inputTokens": 33733,
+        "cacheReadTokens": 186010,
+        "costUsd": 0.2436563,
+        "toolCalls": {
+          "Skill": 1,
+          "Bash": 5,
+          "mcp__context7__query-docs": 1
+        },
+        "seconds": 68,
+        "cutOff": false,
+        "date": "2026-12-26T15:22:41.773Z",
+        "lines": 253,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "react-admin-customers-sonnet-3",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 300
+    },
+    "votes": []
+  },
+  {
+    "stack": "react-admin",
+    "task": "orders",
+    "model": "haiku",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 15861,
+        "inputTokens": 32811,
+        "cacheReadTokens": 219283,
+        "costUsd": 0.016823530000000003,
+        "toolCalls": {
+          "Bash": 4,
+          "Skill": 1,
+          "mcp__context7__resolve-library-id": 1,
+          "mcp__context7__query-docs": 2,
+          "Write": 7
+        },
+        "seconds": 73,
+        "cutOff": false,
+        "date": "2026-12-26T14:54:55.489Z",
+        "lines": 271,
+        "failed": ["types"]
+      },
+      {
+        "outputTokens": 1566,
+        "inputTokens": 27844,
+        "cacheReadTokens": 96273,
+        "costUsd": 0.00731393,
+        "toolCalls": {
+          "Bash": 2,
+          "Edit": 1
+        },
+        "seconds": 20,
+        "cutOff": false,
+        "sessionCostUsd": 0.024137460000000003,
+        "date": "2026-12-26T16:28:54.540Z",
+        "lines": 271,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "react-admin-orders-haiku-1",
+      "axeList": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 10
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 4
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 10
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        }
+      ],
+      "sideways": 95
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 4,
+        "score": 4
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 4,
+        "score": 3
+      }
+    ]
+  },
+  {
+    "stack": "react-admin",
+    "task": "orders",
+    "model": "haiku",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 21078,
+        "inputTokens": 42562,
+        "cacheReadTokens": 601675,
+        "costUsd": 0.02520435,
+        "toolCalls": {
+          "Bash": 12,
+          "ToolSearch": 1,
+          "mcp__context7__resolve-library-id": 1,
+          "mcp__context7__query-docs": 2,
+          "Write": 7
+        },
+        "seconds": 102,
+        "cutOff": false,
+        "date": "2026-12-26T15:25:39.659Z",
+        "lines": 382,
+        "failed": ["types"]
+      },
+      {
+        "outputTokens": 5995,
+        "inputTokens": 44000,
+        "cacheReadTokens": 224588,
+        "costUsd": 0.014042380000000007,
+        "toolCalls": {
+          "Bash": 4,
+          "Edit": 10
+        },
+        "seconds": 49,
+        "cutOff": false,
+        "sessionCostUsd": 0.03924673000000001,
+        "date": "2026-12-26T16:29:24.220Z",
+        "lines": 384,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "react-admin-orders-haiku-3",
+      "axeList": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 10
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 10
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 95
+    },
+    "votes": []
+  },
+  {
+    "stack": "react-admin",
+    "task": "orders",
+    "model": "muse",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 28261,
+        "inputTokens": 89102,
+        "cacheReadTokens": 3619580,
+        "costUsd": 0.023367649999999997,
+        "toolCalls": {
+          "activate_skill": 1,
+          "read_file": 12,
+          "read_directory": 1,
+          "shell_command": 46,
+          "task_create": 4,
+          "task_update": 7,
+          "write_file": 8,
+          "edit_file": 6
+        },
+        "seconds": 243,
+        "cutOff": false,
+        "date": "2026-12-26T15:00:51.821Z",
+        "lines": 399,
+        "failed": [
+          "types",
+          "open",
+          "link",
+          "status",
+          "reason-shown",
+          "reason-required",
+          "reason-saved"
+        ]
+      },
+      {
+        "outputTokens": 22853,
+        "inputTokens": 243658,
+        "cacheReadTokens": 1659072,
+        "costUsd": 0.028372754,
+        "toolCalls": {
+          "shell_command": 9,
+          "read_file": 8,
+          "edit_file": 7,
+          "write_file": 1
+        },
+        "seconds": 208,
+        "cutOff": false,
+        "date": "2026-12-26T16:39:49.074Z",
+        "lines": 443,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "react-admin-orders-muse-1",
+      "axeList": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 10
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 4
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 10
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 90
+    },
+    "votes": []
+  },
+  {
+    "stack": "react-admin",
+    "task": "orders",
+    "model": "muse",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 30035,
+        "inputTokens": 78337,
+        "cacheReadTokens": 3165744,
+        "costUsd": 0.022327328,
+        "toolCalls": {
+          "activate_skill": 1,
+          "read_file": 13,
+          "read_directory": 1,
+          "mcp__context7__resolve-library-id": 1,
+          "mcp__context7__query-docs": 3,
+          "shell_command": 39,
+          "task_create": 5,
+          "task_update": 10,
+          "write_file": 7,
+          "edit_file": 2
+        },
+        "seconds": 232,
+        "cutOff": false,
+        "date": "2026-12-26T15:31:19.520Z",
+        "lines": 402,
+        "failed": ["types", "money"]
+      },
+      {
+        "outputTokens": 6974,
+        "inputTokens": 126818,
+        "cacheReadTokens": 698236,
+        "costUsd": 0.012714632,
+        "toolCalls": {
+          "read_file": 5,
+          "shell_command": 3,
+          "task_create": 2,
+          "task_update": 3,
+          "edit_file": 4
+        },
+        "seconds": 76,
+        "cutOff": false,
+        "date": "2026-12-26T16:30:12.373Z",
+        "lines": 401,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "react-admin-orders-muse-3",
+      "axeList": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 10
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 10
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        }
+      ],
+      "sideways": 86
+    },
+    "votes": [
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 4,
+        "score": 3
+      },
+      {
+        "judge": "claude-opus-5-6",
+        "place": 4,
+        "score": 3
+      }
+    ]
+  },
+  {
+    "stack": "react-admin",
+    "task": "orders",
+    "model": "sonnet",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 8407,
+        "inputTokens": 28150,
+        "cacheReadTokens": 142439,
+        "costUsd": 0.21103329999999998,
+        "toolCalls": {
+          "Skill": 1,
+          "Bash": 4,
+          "mcp__context7__query-docs": 2
+        },
+        "seconds": 59,
+        "cutOff": false,
+        "date": "2026-12-26T14:56:12.676Z",
+        "lines": 328,
+        "failed": ["money"]
+      },
+      {
+        "outputTokens": 1584,
+        "inputTokens": 36421,
+        "cacheReadTokens": 152378,
+        "costUsd": 0.1767458,
+        "toolCalls": {
+          "Bash": 3
+        },
+        "seconds": 29,
+        "cutOff": false,
+        "sessionCostUsd": 0.3877791,
+        "date": "2026-12-26T16:29:52.060Z",
+        "lines": 325,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "react-admin-orders-sonnet-1",
+      "axeList": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 10
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 10
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 90
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 4,
+        "score": 4
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 3,
+        "score": 5
+      }
+    ]
+  },
+  {
+    "stack": "react-admin",
+    "task": "orders",
+    "model": "sonnet",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 7535,
+        "inputTokens": 24696,
+        "cacheReadTokens": 143108,
+        "costUsd": 0.1885642,
+        "toolCalls": {
+          "Bash": 4,
+          "Skill": 1,
+          "mcp__context7__query-docs": 1
+        },
+        "seconds": 57,
+        "cutOff": false,
+        "date": "2026-12-26T15:27:19.076Z",
+        "lines": 252,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "react-admin-orders-sonnet-3",
+      "axeList": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 10
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 10
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 90
+    },
+    "votes": []
+  },
+  {
+    "stack": "react-admin",
+    "task": "persian",
+    "model": "haiku",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 66890,
+        "inputTokens": 112634,
+        "cacheReadTokens": 2775625,
+        "costUsd": 0.23326469,
+        "toolCalls": {
+          "Bash": 22,
+          "mcp__context7__resolve-library-id": 1,
+          "bash": 1,
+          "mcp__context7__query-docs": 3,
+          "Write": 5,
+          "Read": 2,
+          "Edit": 2
+        },
+        "seconds": 304,
+        "cutOff": false,
+        "date": "2026-12-26T15:02:49.227Z",
+        "lines": 661,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "react-admin-persian-haiku-1",
+      "axeList": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 10
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 6
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 10
+        }
+      ],
+      "axeSecond": [],
+      "sideways": 14
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 4,
+        "score": 4
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 4,
+        "score": 3
+      }
+    ]
+  },
+  {
+    "stack": "react-admin",
+    "task": "persian",
+    "model": "haiku",
+    "run": 2,
+    "rounds": [
+      {
+        "outputTokens": 74670,
+        "inputTokens": 113835,
+        "cacheReadTokens": 3033999,
+        "costUsd": 0.24911837000000006,
+        "toolCalls": {
+          "Bash": 33,
+          "mcp__context7__resolve-library-id": 1,
+          "mcp__context7__query-docs": 2,
+          "Write": 2,
+          "Read": 1
+        },
+        "seconds": 372,
+        "cutOff": false,
+        "date": "2026-12-26T15:20:21.338Z",
+        "lines": 717,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "react-admin-persian-haiku-2",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "axeSecond": [],
+      "sideways": 10
+    },
+    "votes": []
+  },
+  {
+    "stack": "react-admin",
+    "task": "persian",
+    "model": "muse",
+    "run": 2,
+    "rounds": [
+      {
+        "outputTokens": 109626,
+        "inputTokens": 92002,
+        "cacheReadTokens": 4012276,
+        "costUsd": 0.052833792000000004,
+        "toolCalls": {
+          "activate_skill": 2,
+          "read_file": 10,
+          "read_directory": 1,
+          "mcp__context7__resolve-library-id": 1,
+          "shell_command": 47,
+          "mcp__context7__query-docs": 3,
+          "task_create": 4,
+          "task_update": 6,
+          "write_file": 14,
+          "edit_file": 7
+        },
+        "seconds": 531,
+        "cutOff": false,
+        "date": "2026-12-26T15:26:52.263Z",
+        "lines": 1087,
+        "failed": [
+          "types",
+          "list",
+          "dates",
+          "money",
+          "texts",
+          "search",
+          "pages",
+          "calendar",
+          "create"
+        ]
+      },
+      {
+        "outputTokens": 29148,
+        "inputTokens": 329057,
+        "cacheReadTokens": 3819592,
+        "costUsd": 0.040874974,
+        "toolCalls": {
+          "read_file": 12,
+          "shell_command": 11,
+          "write_file": 10,
+          "edit_file": 13
+        },
+        "seconds": 269,
+        "cutOff": false,
+        "date": "2026-12-26T16:40:50.213Z",
+        "lines": 1441,
+        "failed": ["create"]
+      }
+    ],
+    "look": {
+      "name": "react-admin-persian-muse-2",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "axeSecond": [],
+      "sideways": 0
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 4,
+        "score": 4
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 4,
+        "score": 4
+      }
+    ]
+  },
+  {
+    "stack": "react-admin",
+    "task": "persian",
+    "model": "muse",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 64822,
+        "inputTokens": 96601,
+        "cacheReadTokens": 4439692,
+        "costUsd": 0.038329154,
+        "toolCalls": {
+          "activate_skill": 2,
+          "read_file": 10,
+          "read_directory": 1,
+          "shell_command": 28,
+          "mcp__context7__query-docs": 4,
+          "task_create": 7,
+          "task_update": 13,
+          "write_file": 18,
+          "edit_file": 5
+        },
+        "seconds": 330,
+        "cutOff": false,
+        "date": "2026-12-26T15:37:06.870Z",
+        "lines": 1303,
+        "failed": [
+          "types",
+          "list",
+          "dates",
+          "money",
+          "texts",
+          "search",
+          "pages",
+          "calendar",
+          "create"
+        ]
+      },
+      {
+        "outputTokens": 22053,
+        "inputTokens": 350348,
+        "cacheReadTokens": 10725268,
+        "costUsd": 0.053693446,
+        "toolCalls": {
+          "write_file": 10,
+          "read_file": 5,
+          "shell_command": 46,
+          "search_tools": 9,
+          "edit_file": 2
+        },
+        "seconds": 801,
+        "cutOff": false,
+        "date": "2026-12-26T16:49:42.356Z",
+        "lines": 1368,
+        "failed": ["types"]
+      }
+    ],
+    "look": {
+      "name": "react-admin-persian-muse-3",
+      "axeList": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "nodes": 1
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "nodes": 1
+        }
+      ],
+      "sideways": 0
+    },
+    "votes": []
+  },
+  {
+    "stack": "react-admin",
+    "task": "persian",
+    "model": "sonnet",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 18808,
+        "inputTokens": 70512,
+        "cacheReadTokens": 543392,
+        "costUsd": 0.524714,
+        "toolCalls": {
+          "Bash": 9,
+          "Skill": 2,
+          "mcp__context7__query-docs": 1
+        },
+        "seconds": 140,
+        "cutOff": false,
+        "date": "2026-12-26T15:03:32.950Z",
+        "lines": 415,
+        "failed": ["calendar", "create"]
+      },
+      {
+        "outputTokens": 13352,
+        "inputTokens": 101977,
+        "cacheReadTokens": 533084,
+        "costUsd": 0.5947124,
+        "toolCalls": {
+          "Bash": 6
+        },
+        "seconds": 109,
+        "cutOff": false,
+        "sessionCostUsd": 1.1194264,
+        "date": "2026-12-26T16:31:40.614Z",
+        "lines": 421,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "react-admin-persian-sonnet-1",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "axeSecond": [],
+      "sideways": 4
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 4,
+        "score": 4
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 4,
+        "score": 3
+      }
+    ]
+  },
+  {
+    "stack": "react-admin",
+    "task": "persian",
+    "model": "sonnet",
+    "run": 2,
+    "rounds": [
+      {
+        "outputTokens": 21711,
+        "inputTokens": 79881,
+        "cacheReadTokens": 779052,
+        "costUsd": 0.6147465,
+        "toolCalls": {
+          "Bash": 12,
+          "Skill": 1,
+          "mcp__context7__query-docs": 2
+        },
+        "seconds": 158,
+        "cutOff": false,
+        "date": "2026-12-26T15:19:23.365Z",
+        "lines": 496,
+        "failed": ["calendar", "create"]
+      },
+      {
+        "outputTokens": 16068,
+        "inputTokens": 118973,
+        "cacheReadTokens": 688463,
+        "costUsd": 0.7053902999999998,
+        "toolCalls": {
+          "Bash": 8
+        },
+        "seconds": 127,
+        "cutOff": false,
+        "sessionCostUsd": 1.3201367999999998,
+        "date": "2026-12-26T16:32:04.425Z",
+        "lines": 502,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "react-admin-persian-sonnet-2",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        }
+      ],
+      "axeSecond": [],
+      "sideways": 4
+    },
+    "votes": []
+  },
+  {
+    "stack": "refine",
+    "task": "customers",
+    "model": "haiku",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 36137,
+        "inputTokens": 61250,
+        "cacheReadTokens": 1589091,
+        "costUsd": 0.04640730999999999,
+        "toolCalls": {
+          "Bash": 26,
+          "Write": 6,
+          "Edit": 7,
+          "Read": 1
+        },
+        "seconds": 198,
+        "cutOff": false,
+        "date": "2026-12-26T14:54:07.633Z",
+        "lines": 377,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "refine-customers-haiku-1",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 9
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 1
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "aria-allowed-attr",
+          "impact": "critical",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 454
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 3,
+        "score": 6
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 3,
+        "score": 5
+      }
+    ]
+  },
+  {
+    "stack": "refine",
+    "task": "customers",
+    "model": "haiku",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 29512,
+        "inputTokens": 56677,
+        "cacheReadTokens": 898942,
+        "costUsd": 0.03521582000000001,
+        "toolCalls": {
+          "Bash": 14,
+          "mcp__context7__query-docs": 2,
+          "Write": 2,
+          "Edit": 2
+        },
+        "seconds": 135,
+        "cutOff": false,
+        "date": "2026-12-26T15:22:33.162Z",
+        "lines": 463,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "refine-customers-haiku-3",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 9
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 1
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "aria-allowed-attr",
+          "impact": "critical",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 454
+    },
+    "votes": []
+  },
+  {
+    "stack": "refine",
+    "task": "customers",
+    "model": "muse",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 32803,
+        "inputTokens": 71111,
+        "cacheReadTokens": 2397692,
+        "costUsd": 0.021254204,
+        "toolCalls": {
+          "read_file": 28,
+          "read_directory": 1,
+          "glob": 2,
+          "mcp__context7__resolve-library-id": 1,
+          "mcp__context7__query-docs": 6,
+          "grep": 6,
+          "shell_command": 9,
+          "task_create": 3,
+          "task_update": 6,
+          "write_file": 9,
+          "edit_file": 10
+        },
+        "seconds": 207,
+        "cutOff": false,
+        "date": "2026-12-26T14:56:28.808Z",
+        "lines": 723,
+        "failed": ["edit"]
+      },
+      {
+        "outputTokens": 16403,
+        "inputTokens": 46860,
+        "cacheReadTokens": 4144024,
+        "costUsd": 0.017309298000000004,
+        "toolCalls": {
+          "shell_command": 22,
+          "read_file": 3,
+          "write_file": 2,
+          "search_tools": 2,
+          "edit_file": 2
+        },
+        "stopReason": "end_turn",
+        "seconds": 320,
+        "cutOff": false,
+        "date": "2026-12-26T17:03:13.532Z",
+        "lines": 746,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "refine-customers-muse-1",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 9
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 1
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "aria-allowed-attr",
+          "impact": "critical",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 287
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 4,
+        "score": 4
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 4,
+        "score": 4
+      }
+    ]
+  },
+  {
+    "stack": "refine",
+    "task": "customers",
+    "model": "muse",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 34624,
+        "inputTokens": 110680,
+        "cacheReadTokens": 5699820,
+        "costUsd": 0.03126564,
+        "toolCalls": {
+          "read_file": 36,
+          "read_directory": 1,
+          "glob": 4,
+          "mcp__context7__query-docs": 3,
+          "shell_command": 24,
+          "grep": 5,
+          "task_create": 5,
+          "task_update": 10,
+          "write_file": 8,
+          "edit_file": 14
+        },
+        "seconds": 318,
+        "cutOff": false,
+        "date": "2026-12-26T15:28:07.760Z",
+        "lines": 593,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "refine-customers-muse-3",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 9
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "aria-allowed-attr",
+          "impact": "critical",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 481
+    },
+    "votes": []
+  },
+  {
+    "stack": "refine",
+    "task": "customers",
+    "model": "sonnet",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 13099,
+        "inputTokens": 54984,
+        "cacheReadTokens": 309617,
+        "costUsd": 0.3819985,
+        "toolCalls": {
+          "Bash": 8,
+          "mcp__context7__query-docs": 1
+        },
+        "seconds": 115,
+        "cutOff": false,
+        "date": "2026-12-26T14:52:44.239Z",
+        "lines": 440,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "refine-customers-sonnet-1",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 9
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 373
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 3,
+        "score": 6
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 3,
+        "score": 5
+      }
+    ]
+  },
+  {
+    "stack": "refine",
+    "task": "customers",
+    "model": "sonnet",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 15649,
+        "inputTokens": 46531,
+        "cacheReadTokens": 319298,
+        "costUsd": 0.3746506,
+        "toolCalls": {
+          "Bash": 8,
+          "mcp__context7__query-docs": 2
+        },
+        "seconds": 115,
+        "cutOff": false,
+        "date": "2026-12-26T15:23:32.618Z",
+        "lines": 417,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "refine-customers-sonnet-3",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 9
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 398
+    },
+    "votes": []
+  },
+  {
+    "stack": "refine",
+    "task": "orders",
+    "model": "haiku",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 29710,
+        "inputTokens": 50897,
+        "cacheReadTokens": 913549,
+        "costUsd": 0.03430569000000001,
+        "toolCalls": {
+          "Bash": 13,
+          "mcp__context7__resolve-library-id": 1,
+          "mcp__context7__query-docs": 2,
+          "Write": 5,
+          "Edit": 9
+        },
+        "seconds": 158,
+        "cutOff": false,
+        "date": "2026-12-26T14:56:52.373Z",
+        "lines": 486,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "refine-orders-haiku-1",
+      "axeList": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 11
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "aria-allowed-attr",
+          "impact": "critical",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 157
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 3,
+        "score": 5.5
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 3,
+        "score": 5
+      }
+    ]
+  },
+  {
+    "stack": "refine",
+    "task": "orders",
+    "model": "haiku",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 28530,
+        "inputTokens": 48534,
+        "cacheReadTokens": 810117,
+        "costUsd": 0.032208770000000005,
+        "toolCalls": {
+          "Bash": 17,
+          "mcp__context7__query-docs": 1
+        },
+        "seconds": 143,
+        "cutOff": false,
+        "date": "2026-12-26T15:26:38.121Z",
+        "lines": 491,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "refine-orders-haiku-3",
+      "axeList": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 11
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "aria-allowed-attr",
+          "impact": "critical",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 191
+    },
+    "votes": []
+  },
+  {
+    "stack": "refine",
+    "task": "orders",
+    "model": "muse",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 44537,
+        "inputTokens": 57780,
+        "cacheReadTokens": 1934984,
+        "costUsd": 0.023502518,
+        "toolCalls": {
+          "read_file": 18,
+          "read_directory": 1,
+          "glob": 1,
+          "mcp__context7__resolve-library-id": 1,
+          "mcp__context7__query-docs": 3,
+          "shell_command": 24,
+          "write_file": 6,
+          "edit_file": 14
+        },
+        "seconds": 234,
+        "cutOff": false,
+        "date": "2026-12-26T15:00:53.530Z",
+        "lines": 622,
+        "failed": [
+          "list",
+          "money",
+          "pages",
+          "open",
+          "link",
+          "status",
+          "reason-shown",
+          "reason-required",
+          "reason-saved",
+          "bulk"
+        ]
+      },
+      {
+        "outputTokens": 29751,
+        "inputTokens": 212810,
+        "cacheReadTokens": 2910592,
+        "costUsd": 0.031130734,
+        "toolCalls": {
+          "shell_command": 15,
+          "write_file": 6,
+          "edit_file": 21,
+          "read_file": 3
+        },
+        "seconds": 271,
+        "cutOff": false,
+        "date": "2026-12-26T16:40:51.753Z",
+        "lines": 797,
+        "failed": [
+          "list",
+          "money",
+          "pages",
+          "open",
+          "link",
+          "status",
+          "reason-shown",
+          "reason-required",
+          "reason-saved",
+          "bulk"
+        ]
+      }
+    ],
+    "look": {
+      "name": "refine-orders-muse-1",
+      "error": "locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n  - waiting for getByText(/SO-20\\d\\d/).filter({ visible: true }).first() to be visible\n"
+    },
+    "votes": []
+  },
+  {
+    "stack": "refine",
+    "task": "orders",
+    "model": "muse",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 66422,
+        "inputTokens": 85762,
+        "cacheReadTokens": 3473560,
+        "costUsd": 0.03619815999999999,
+        "toolCalls": {
+          "read_file": 18,
+          "read_directory": 1,
+          "glob": 1,
+          "mcp__context7__resolve-library-id": 1,
+          "mcp__context7__query-docs": 2,
+          "shell_command": 31,
+          "write_file": 6,
+          "edit_file": 20
+        },
+        "seconds": 357,
+        "cutOff": false,
+        "date": "2026-12-26T15:34:09.165Z",
+        "lines": 571,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "refine-orders-muse-3",
+      "axeList": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 17
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 10
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "aria-allowed-attr",
+          "impact": "critical",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 4
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 207
+    },
+    "votes": [
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 3,
+        "score": 5
+      },
+      {
+        "judge": "claude-opus-5-6",
+        "place": 3,
+        "score": 5
+      }
+    ]
+  },
+  {
+    "stack": "refine",
+    "task": "orders",
+    "model": "sonnet",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 10194,
+        "inputTokens": 39443,
+        "cacheReadTokens": 191084,
+        "costUsd": 0.2789358,
+        "toolCalls": {
+          "Bash": 6,
+          "mcp__context7__query-docs": 1
+        },
+        "seconds": 74,
+        "cutOff": false,
+        "date": "2026-12-26T14:57:34.673Z",
+        "lines": 357,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "refine-orders-sonnet-1",
+      "axeList": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 6
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 10
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "aria-allowed-attr",
+          "impact": "critical",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 7
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 127
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 3,
+        "score": 5
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 4,
+        "score": 4
+      }
+    ]
+  },
+  {
+    "stack": "refine",
+    "task": "orders",
+    "model": "sonnet",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 11065,
+        "inputTokens": 35183,
+        "cacheReadTokens": 142120,
+        "costUsd": 0.2657134,
+        "toolCalls": {
+          "Bash": 5,
+          "mcp__context7__query-docs": 1
+        },
+        "seconds": 81,
+        "cutOff": false,
+        "date": "2026-12-26T15:28:04.143Z",
+        "lines": 449,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "refine-orders-sonnet-3",
+      "axeList": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 6
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 11
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "aria-allowed-attr",
+          "impact": "critical",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 7
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 175
+    },
+    "votes": []
+  },
+  {
+    "stack": "refine",
+    "task": "persian",
+    "model": "haiku",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 55962,
+        "inputTokens": 91552,
+        "cacheReadTokens": 2698525,
+        "costUsd": 0.11168599,
+        "toolCalls": {
+          "Bash": 38,
+          "mcp__context7__resolve-library-id": 2,
+          "mcp__context7__query-docs": 3
+        },
+        "seconds": 296,
+        "cutOff": false,
+        "date": "2026-12-26T15:03:05.282Z",
+        "lines": 674,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "refine-persian-haiku-1",
+      "axeList": [
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 1
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 0
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 2,
+        "score": 7
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 3,
+        "score": 6
+      }
+    ]
+  },
+  {
+    "stack": "refine",
+    "task": "persian",
+    "model": "haiku",
+    "run": 2,
+    "rounds": [
+      {
+        "outputTokens": 87132,
+        "inputTokens": 145526,
+        "cacheReadTokens": 7527772,
+        "costUsd": 0.5158578199999999,
+        "toolCalls": {
+          "Bash": 56,
+          "mcp__context7__resolve-library-id": 2,
+          "mcp__context7__query-docs": 4,
+          "Write": 12,
+          "Edit": 4
+        },
+        "seconds": 414,
+        "cutOff": false,
+        "date": "2026-12-26T15:21:01.273Z",
+        "lines": 628,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "refine-persian-haiku-2",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 0
+    },
+    "votes": []
+  },
+  {
+    "stack": "refine",
+    "task": "persian",
+    "model": "muse",
+    "run": 2,
+    "rounds": [
+      {
+        "outputTokens": 23427,
+        "inputTokens": 55981,
+        "cacheReadTokens": 1650372,
+        "costUsd": 0.015418864,
+        "toolCalls": {
+          "read_file": 12,
+          "read_directory": 1,
+          "shell_command": 28,
+          "mcp__context7__resolve-library-id": 2,
+          "mcp__context7__query-docs": 2,
+          "task_create": 5,
+          "task_update": 1,
+          "write_file": 1
+        },
+        "seconds": 147,
+        "cutOff": false,
+        "date": "2026-12-26T15:21:30.403Z",
+        "lines": 344,
+        "failed": [
+          "direction",
+          "list",
+          "dates",
+          "money",
+          "texts",
+          "search",
+          "pages",
+          "calendar",
+          "create"
+        ]
+      },
+      {
+        "outputTokens": 39314,
+        "inputTokens": 201219,
+        "cacheReadTokens": 5152576,
+        "costUsd": 0.038150382000000004,
+        "toolCalls": {
+          "shell_command": 33,
+          "write_file": 25,
+          "read_file": 3,
+          "edit_file": 1
+        },
+        "stopReason": "end_turn",
+        "seconds": 433,
+        "cutOff": false,
+        "date": "2026-12-26T17:05:07.187Z",
+        "lines": 1496,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "refine-persian-muse-2",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 11
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 1
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 313
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 3,
+        "score": 6
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 3,
+        "score": 5
+      }
+    ]
+  },
+  {
+    "stack": "refine",
+    "task": "persian",
+    "model": "sonnet",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 30942,
+        "inputTokens": 83783,
+        "cacheReadTokens": 1390828,
+        "costUsd": 0.7836991,
+        "toolCalls": {
+          "Bash": 22,
+          "mcp__context7__query-docs": 1
+        },
+        "seconds": 243,
+        "cutOff": false,
+        "date": "2026-12-26T15:05:13.170Z",
+        "lines": 693,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "refine-persian-sonnet-1",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 0
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 3,
+        "score": 6
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 3,
+        "score": 5
+      }
+    ]
+  },
+  {
+    "stack": "refine",
+    "task": "persian",
+    "model": "sonnet",
+    "run": 2,
+    "rounds": [
+      {
+        "outputTokens": 27522,
+        "inputTokens": 79480,
+        "cacheReadTokens": 563111,
+        "costUsd": 0.6497369,
+        "toolCalls": {
+          "Bash": 10,
+          "mcp__context7__query-docs": 1
+        },
+        "seconds": 193,
+        "cutOff": false,
+        "date": "2026-12-26T15:20:12.049Z",
+        "lines": 807,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "refine-persian-sonnet-2",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "sideways": 0
+    },
+    "votes": []
+  },
+  {
+    "stack": "shadcn",
+    "task": "customers",
+    "model": "haiku",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 46254,
+        "inputTokens": 81142,
+        "cacheReadTokens": 1729966,
+        "costUsd": 0.05678826,
+        "toolCalls": {
+          "Bash": 16,
+          "Write": 8,
+          "Edit": 8
+        },
+        "seconds": 241,
+        "cutOff": false,
+        "date": "2026-12-26T14:54:45.676Z",
+        "lines": 1129,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "shadcn-customers-haiku-1",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 4
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 4
+        }
+      ],
+      "sideways": 440
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 2,
+        "score": 7
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 2,
+        "score": 7
+      }
+    ]
+  },
+  {
+    "stack": "shadcn",
+    "task": "customers",
+    "model": "haiku",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 47459,
+        "inputTokens": 74215,
+        "cacheReadTokens": 987925,
+        "costUsd": 0.04858675,
+        "toolCalls": {
+          "Bash": 14,
+          "Write": 3,
+          "Read": 3
+        },
+        "seconds": 203,
+        "cutOff": false,
+        "date": "2026-12-26T15:23:48.681Z",
+        "lines": 903,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "shadcn-customers-haiku-3",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "sideways": 412
+    },
+    "votes": []
+  },
+  {
+    "stack": "shadcn",
+    "task": "customers",
+    "model": "muse",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 96135,
+        "inputTokens": 136057,
+        "cacheReadTokens": 6431240,
+        "costUsd": 0.05603372,
+        "toolCalls": {
+          "read_file": 37,
+          "read_directory": 1,
+          "glob": 1,
+          "activate_skill": 1,
+          "shell_command": 41,
+          "task_create": 6,
+          "task_update": 10,
+          "write_file": 8,
+          "edit_file": 10
+        },
+        "seconds": 473,
+        "cutOff": false,
+        "date": "2026-12-26T15:01:16.005Z",
+        "lines": 1675,
+        "failed": ["types"]
+      },
+      {
+        "outputTokens": 3911,
+        "inputTokens": 240962,
+        "cacheReadTokens": 1569484,
+        "costUsd": 0.021375158,
+        "toolCalls": {
+          "shell_command": 8,
+          "read_file": 5,
+          "edit_file": 6
+        },
+        "seconds": 106,
+        "cutOff": false,
+        "date": "2026-12-26T16:41:34.839Z",
+        "lines": 1665,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "shadcn-customers-muse-1",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 13
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 13
+        }
+      ],
+      "sideways": 372
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 2,
+        "score": 7
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 2,
+        "score": 8
+      }
+    ]
+  },
+  {
+    "stack": "shadcn",
+    "task": "customers",
+    "model": "muse",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 56612,
+        "inputTokens": 109550,
+        "cacheReadTokens": 4495152,
+        "costUsd": 0.036473004,
+        "toolCalls": {
+          "read_file": 32,
+          "read_directory": 1,
+          "glob": 1,
+          "activate_skill": 1,
+          "grep": 6,
+          "shell_command": 32,
+          "task_create": 5,
+          "task_update": 10,
+          "write_file": 5,
+          "edit_file": 16
+        },
+        "seconds": 329,
+        "cutOff": false,
+        "date": "2026-12-26T15:29:06.398Z",
+        "lines": 1322,
+        "failed": ["edit", "delete"]
+      },
+      {
+        "outputTokens": 7693,
+        "inputTokens": 213934,
+        "cacheReadTokens": 1611828,
+        "costUsd": 0.020891586,
+        "toolCalls": {
+          "shell_command": 14,
+          "edit_file": 3,
+          "grep": 1
+        },
+        "seconds": 104,
+        "cutOff": false,
+        "date": "2026-12-26T16:41:43.178Z",
+        "lines": 1325,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "shadcn-customers-muse-3",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "sideways": 398
+    },
+    "votes": []
+  },
+  {
+    "stack": "shadcn",
+    "task": "customers",
+    "model": "sonnet",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 17796,
+        "inputTokens": 53984,
+        "cacheReadTokens": 256018,
+        "costUsd": 0.4196086,
+        "toolCalls": {
+          "Bash": 8
+        },
+        "seconds": 122,
+        "cutOff": false,
+        "date": "2026-12-26T14:52:46.835Z",
+        "lines": 1090,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "shadcn-customers-sonnet-1",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 4
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 4
+        }
+      ],
+      "sideways": 385
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 2,
+        "score": 8
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 2,
+        "score": 7
+      }
+    ]
+  },
+  {
+    "stack": "shadcn",
+    "task": "customers",
+    "model": "sonnet",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 19406,
+        "inputTokens": 54384,
+        "cacheReadTokens": 221509,
+        "costUsd": 0.43386020000000003,
+        "toolCalls": {
+          "Bash": 6
+        },
+        "seconds": 124,
+        "cutOff": false,
+        "date": "2026-12-26T15:24:08.854Z",
+        "lines": 1101,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "shadcn-customers-sonnet-3",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "sideways": 389
+    },
+    "votes": []
+  },
+  {
+    "stack": "shadcn",
+    "task": "orders",
+    "model": "haiku",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 35002,
+        "inputTokens": 72419,
+        "cacheReadTokens": 810208,
+        "costUsd": 0.04022308,
+        "toolCalls": {
+          "Bash": 15
+        },
+        "seconds": 158,
+        "cutOff": false,
+        "date": "2026-12-26T14:57:30.838Z",
+        "lines": 849,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "shadcn-orders-haiku-1",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        }
+      ],
+      "axeSecond": [],
+      "sideways": 46
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 2,
+        "score": 7
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 2,
+        "score": 7
+      }
+    ]
+  },
+  {
+    "stack": "shadcn",
+    "task": "orders",
+    "model": "haiku",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 36160,
+        "inputTokens": 63855,
+        "cacheReadTokens": 1051855,
+        "costUsd": 0.04150455,
+        "toolCalls": {
+          "Bash": 15,
+          "Write": 4,
+          "Edit": 2
+        },
+        "seconds": 165,
+        "cutOff": false,
+        "date": "2026-12-26T15:28:29.547Z",
+        "lines": 754,
+        "failed": ["bulk"]
+      },
+      {
+        "outputTokens": 8548,
+        "inputTokens": 61500,
+        "cacheReadTokens": 553624,
+        "costUsd": 0.022108439999999993,
+        "toolCalls": {
+          "Read": 2,
+          "Bash": 6,
+          "Edit": 2
+        },
+        "seconds": 56,
+        "cutOff": false,
+        "sessionCostUsd": 0.06361299,
+        "date": "2026-12-26T16:33:36.008Z",
+        "lines": 756,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "shadcn-orders-haiku-3",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        }
+      ],
+      "axeSecond": [],
+      "sideways": 48
+    },
+    "votes": []
+  },
+  {
+    "stack": "shadcn",
+    "task": "orders",
+    "model": "muse",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 54433,
+        "inputTokens": 124526,
+        "cacheReadTokens": 6099244,
+        "costUsd": 0.039966858,
+        "toolCalls": {
+          "read_file": 31,
+          "read_directory": 1,
+          "glob": 1,
+          "activate_skill": 1,
+          "shell_command": 32,
+          "task_create": 4,
+          "task_update": 8,
+          "write_file": 7,
+          "edit_file": 8
+        },
+        "seconds": 350,
+        "cutOff": false,
+        "date": "2026-12-26T15:02:53.853Z",
+        "lines": 1272,
+        "failed": ["bulk"]
+      },
+      {
+        "outputTokens": 5148,
+        "inputTokens": 228403,
+        "cacheReadTokens": 614828,
+        "costUsd": 0.019019666,
+        "toolCalls": {
+          "read_file": 2,
+          "shell_command": 5,
+          "edit_file": 2
+        },
+        "seconds": 60,
+        "cutOff": false,
+        "date": "2026-12-26T16:41:05.416Z",
+        "lines": 1278,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "shadcn-orders-muse-1",
+      "axeList": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 2
+        }
+      ],
+      "axeSecond": [],
+      "sideways": 145
+    },
+    "votes": []
+  },
+  {
+    "stack": "shadcn",
+    "task": "orders",
+    "model": "muse",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 80191,
+        "inputTokens": 141895,
+        "cacheReadTokens": 6716228,
+        "costUsd": 0.051431956,
+        "toolCalls": {
+          "read_file": 10,
+          "read_directory": 1,
+          "glob": 1,
+          "activate_skill": 1,
+          "shell_command": 39,
+          "task_create": 5,
+          "task_update": 10,
+          "write_file": 13,
+          "edit_file": 12
+        },
+        "seconds": 402,
+        "cutOff": false,
+        "date": "2026-12-26T15:34:56.626Z",
+        "lines": 1886,
+        "failed": ["types", "pages"]
+      },
+      {
+        "outputTokens": 36250,
+        "inputTokens": 371267,
+        "cacheReadTokens": 5309044,
+        "costUsd": 0.049294278000000004,
+        "toolCalls": {
+          "shell_command": 26,
+          "read_file": 5,
+          "grep": 1,
+          "write_file": 2,
+          "edit_file": 14
+        },
+        "seconds": 348,
+        "cutOff": false,
+        "date": "2026-12-26T16:46:38.409Z",
+        "lines": 1905,
+        "failed": ["pages"]
+      }
+    ],
+    "look": {
+      "name": "shadcn-orders-muse-3",
+      "axeList": [],
+      "axeSecond": [],
+      "sideways": 39
+    },
+    "votes": [
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 2,
+        "score": 7
+      },
+      {
+        "judge": "claude-opus-5-6",
+        "place": 2,
+        "score": 7
+      }
+    ]
+  },
+  {
+    "stack": "shadcn",
+    "task": "orders",
+    "model": "sonnet",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 16555,
+        "inputTokens": 48818,
+        "cacheReadTokens": 145874,
+        "costUsd": 0.3755288,
+        "toolCalls": {
+          "Bash": 5
+        },
+        "seconds": 102,
+        "cutOff": false,
+        "date": "2026-12-26T14:58:02.620Z",
+        "lines": 1019,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "shadcn-orders-sonnet-1",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        }
+      ],
+      "axeSecond": [],
+      "sideways": 56
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 2,
+        "score": 7
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 2,
+        "score": 8
+      }
+    ]
+  },
+  {
+    "stack": "shadcn",
+    "task": "orders",
+    "model": "sonnet",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 16906,
+        "inputTokens": 42138,
+        "cacheReadTokens": 176633,
+        "costUsd": 0.3553907,
+        "toolCalls": {
+          "Bash": 7
+        },
+        "seconds": 106,
+        "cutOff": false,
+        "date": "2026-12-26T15:28:30.171Z",
+        "lines": 1038,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "shadcn-orders-sonnet-3",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        }
+      ],
+      "axeSecond": [],
+      "sideways": 52
+    },
+    "votes": []
+  },
+  {
+    "stack": "shadcn",
+    "task": "persian",
+    "model": "haiku",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 66724,
+        "inputTokens": 109506,
+        "cacheReadTokens": 3613207,
+        "costUsd": 0.23192483000000003,
+        "toolCalls": {
+          "Bash": 23,
+          "Write": 10,
+          "Read": 3,
+          "Edit": 9
+        },
+        "seconds": 343,
+        "cutOff": false,
+        "date": "2026-12-26T15:05:50.081Z",
+        "lines": 1113,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "shadcn-persian-haiku-1",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "sideways": 66
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 3,
+        "score": 6
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 2,
+        "score": 7
+      }
+    ]
+  },
+  {
+    "stack": "shadcn",
+    "task": "persian",
+    "model": "haiku",
+    "run": 2,
+    "rounds": [
+      {
+        "outputTokens": 40300,
+        "inputTokens": 76064,
+        "cacheReadTokens": 1413396,
+        "costUsd": 0.04983876,
+        "toolCalls": {
+          "Bash": 23,
+          "Edit": 3
+        },
+        "seconds": 187,
+        "cutOff": false,
+        "date": "2026-12-26T15:17:52.306Z",
+        "lines": 927,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "shadcn-persian-haiku-2",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "axeSecond": [],
+      "sideways": 67
+    },
+    "votes": []
+  },
+  {
+    "stack": "shadcn",
+    "task": "persian",
+    "model": "muse",
+    "run": 2,
+    "rounds": [
+      {
+        "outputTokens": 59728,
+        "inputTokens": 112998,
+        "cacheReadTokens": 3506452,
+        "costUsd": 0.035827564,
+        "toolCalls": {
+          "read_file": 31,
+          "read_directory": 1,
+          "glob": 1,
+          "activate_skill": 1,
+          "shell_command": 13,
+          "write_file": 15,
+          "edit_file": 52,
+          "grep": 1
+        },
+        "seconds": 251,
+        "cutOff": false,
+        "date": "2026-12-26T15:23:39.245Z",
+        "lines": 1729,
+        "failed": [
+          "types",
+          "list",
+          "dates",
+          "money",
+          "texts",
+          "search",
+          "pages",
+          "calendar",
+          "create"
+        ]
+      },
+      {
+        "outputTokens": 24147,
+        "inputTokens": 306926,
+        "cacheReadTokens": 2840708,
+        "costUsd": 0.035617686,
+        "toolCalls": {
+          "read_file": 18,
+          "grep": 1,
+          "shell_command": 9,
+          "edit_file": 23,
+          "write_file": 2
+        },
+        "seconds": 266,
+        "cutOff": false,
+        "date": "2026-12-26T16:45:17.463Z",
+        "lines": 1791,
+        "failed": ["texts"]
+      }
+    ],
+    "look": {
+      "name": "shadcn-persian-muse-2",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 4
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "sideways": 315
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 2,
+        "score": 7
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 2,
+        "score": 7
+      }
+    ]
+  },
+  {
+    "stack": "shadcn",
+    "task": "persian",
+    "model": "muse",
+    "run": 3,
+    "rounds": [
+      {
+        "outputTokens": 38571,
+        "inputTokens": 114444,
+        "cacheReadTokens": 5336888,
+        "costUsd": 0.032184706,
+        "toolCalls": {
+          "activate_skill": 1,
+          "read_file": 11,
+          "read_directory": 1,
+          "glob": 1,
+          "shell_command": 21,
+          "task_create": 5,
+          "task_update": 10,
+          "write_file": 7,
+          "edit_file": 17
+        },
+        "seconds": 239,
+        "cutOff": false,
+        "date": "2026-12-26T15:35:32.966Z",
+        "lines": 1528,
+        "failed": ["types", "texts"]
+      },
+      {
+        "outputTokens": 13150,
+        "inputTokens": 285739,
+        "cacheReadTokens": 6685852,
+        "costUsd": 0.037975934,
+        "toolCalls": {
+          "read_directory": 1,
+          "glob": 1,
+          "grep": 3,
+          "shell_command": 19,
+          "read_file": 7,
+          "edit_file": 21
+        },
+        "seconds": 323,
+        "cutOff": false,
+        "date": "2026-12-26T16:46:28.093Z",
+        "lines": 1557,
+        "failed": ["texts"]
+      }
+    ],
+    "look": {
+      "name": "shadcn-persian-muse-3",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "sideways": 352
+    },
+    "votes": []
+  },
+  {
+    "stack": "shadcn",
+    "task": "persian",
+    "model": "sonnet",
+    "run": 1,
+    "rounds": [
+      {
+        "outputTokens": 21865,
+        "inputTokens": 81085,
+        "cacheReadTokens": 674158,
+        "costUsd": 0.6106616000000001,
+        "toolCalls": {
+          "Bash": 13,
+          "Read": 1
+        },
+        "seconds": 151,
+        "cutOff": false,
+        "date": "2026-12-26T15:03:56.628Z",
+        "lines": 904,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "shadcn-persian-sonnet-1",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "sideways": 0
+    },
+    "votes": [
+      {
+        "judge": "claude-opus-5-6",
+        "place": 2,
+        "score": 8
+      },
+      {
+        "judge": "gemini-4-neon-medium",
+        "place": 2,
+        "score": 8
+      }
+    ]
+  },
+  {
+    "stack": "shadcn",
+    "task": "persian",
+    "model": "sonnet",
+    "run": 2,
+    "rounds": [
+      {
+        "outputTokens": 21621,
+        "inputTokens": 80552,
+        "cacheReadTokens": 572403,
+        "costUsd": 0.5959186000000001,
+        "toolCalls": {
+          "Bash": 12,
+          "Skill": 1
+        },
+        "seconds": 142,
+        "cutOff": false,
+        "date": "2026-12-26T15:19:34.844Z",
+        "lines": 969,
+        "failed": []
+      }
+    ],
+    "look": {
+      "name": "shadcn-persian-sonnet-2",
+      "axeList": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "axeSecond": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "sideways": 8
+    },
+    "votes": []
+  }
+]
