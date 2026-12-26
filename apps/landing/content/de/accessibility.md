@@ -1,6 +1,6 @@
 # Barrierefreiheit
 
-`@bonyad/ui` zielt auf **WCAG 2.2 AA** ab – in RTL- und LTR-Layouts, im hellen wie im dunklen Theme und mit vollständiger Tastaturbedienung. Jede Komponente baut auf [Base UI](https://base-ui.com)-Primitiven auf und wird mit automatischen `axe-core`-Audits im hellen und dunklen Modus, Unit-Tests für ARIA-Rollen und Namen sowie echten Browser-Tastaturtests in Chromium geprüft.
+`@bonyad/ui` zielt auf **WCAG 2.2 AA** ab – in RTL- und LTR-Layouts, im hellen wie im dunklen Theme und mit vollständiger Tastaturbedienung. Jede Komponente baut auf [UI SDK](https://ui-sdk.dev)-Primitiven auf und wird mit automatischen `axe-core`-Audits im hellen und dunklen Modus, Unit-Tests für ARIA-Rollen und Namen sowie echten Browser-Tastaturtests in Chromium geprüft.
 
 ## Was `@bonyad/ui` für dich übernimmt
 
@@ -46,13 +46,13 @@ Bonyad patcht Upstream-Primitive überall dort, wo die Tastaturbedienung in RTL 
 
 Zugängliche Primitive brauchen trotzdem korrekte Semantik im Anwendungscode. Halte dich an diese Muster – jedes einzelne stammt direkt aus realen Barrierefreiheits-Audits.
 
-### 1. `nativeButton={false}` übergeben, wenn `Button` einen Link rendert
+### 1. Links in `Button` über `render` zusammensetzen
 
-Der [`Button`](/docs/ui/button) von Base UI nutzt standardmäßig native `<button>`-Semantik. Immer wenn du über die `render`-Prop ein Nicht-Button-Element wie `<a>`, `<span>` oder einen Router-`<Link>` renderst, ergänze `nativeButton={false}`:
+Der [`Button`](/docs/ui/button) von UI SDK rendert standardmäßig ein `<button>`-Element. Wenn du Link-Semantik brauchst – wie `<a>` oder einen Router-`<Link>` – übergib sie über die `render`-Prop:
 
 <!-- code 1 -->
 
-Ohne `nativeButton={false}` landen unpassende native Button-Attribute auf einem Link-Element.
+Verschachtle niemals ein `<a>` in einem `<button>` und verwende nicht Radix' `asChild`-Prop.
 
 ### 2. Labels, Beschreibungen und Fehler über `Field` verknüpfen
 

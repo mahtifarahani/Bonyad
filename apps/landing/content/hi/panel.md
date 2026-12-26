@@ -70,7 +70,7 @@ Ravand कोई टोकन या यूज़र स्टेट स्ट�
 
 <!-- code 10 -->
 
-`RavandProvider` एक ही जगह `DirectionProvider`, `LocaleProvider`, `TooltipProvider`, `ThemeProvider`, `HotkeysProvider`, `ErrorsContext`, `ModalProvider` और Sonner का `Toaster` माउंट करता है; इन्हें अलग से दोबारा माउंट न करें। इसका डिफ़ॉल्ट `locale="en-US"` और `dir={localeDirection(locale)}` (`"ltr"`) होता है। फारसी RTL पैनल के लिए `<html lang="fa" dir="rtl">` सेट करें और `locale="fa-IR"` पास करें। किसी अन्य भाषा (जैसे जर्मन) के लिए `locale="de-DE"`, `currency="EUR"`, `strings` (Ravand के टेक्स्ट) और `uiStrings` (`@bonyad/ui` के टेक्स्ट) पास करें; छूटी हुई कीज़ अंग्रेजी पर लौटती हैं। [भाषाएं और दिशा](/docs/persian) देखें।
+`RavandProvider` एक ही जगह `DirectionProvider`, `LocaleProvider`, `ThemeProvider`, `HotkeysProvider`, `ErrorsContext`, `ModalProvider` और Sonner का `Toaster` माउंट करता है; इन्हें अलग से दोबारा माउंट न करें। इसका डिफ़ॉल्ट `locale="en-US"` और `dir={localeDirection(locale)}` (`"ltr"`) होता है। फारसी RTL पैनल के लिए `<html lang="fa" dir="rtl">` सेट करें और `locale="fa-IR"` पास करें। किसी अन्य भाषा (जैसे जर्मन) के लिए `locale="de-DE"`, `currency="EUR"`, `strings` (Ravand के टेक्स्ट) और `uiStrings` (`@bonyad/ui` के टेक्स्ट) पास करें; छूटी हुई कीज़ अंग्रेजी पर लौटती हैं। [भाषाएं और दिशा](/docs/persian) देखें।
 
 ## सुरक्षित लेआउट और गार्ड्स
 

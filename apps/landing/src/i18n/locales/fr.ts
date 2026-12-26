@@ -291,7 +291,7 @@ const fr: LandingCopy = {
     packages: {
       '@bonyad/ui': {
         role: 'Dépendance app',
-        what: 'Composants shadcn/ui sur Base UI, jetons de thème et champs adaptés à toute langue, RTL ou LTR.',
+        what: 'Composants shadcn/ui sur UI SDK, jetons de thème et champs adaptés à toute langue, RTL ou LTR.',
         when: 'Toujours — commencez ici.',
         goesWith: 'Ajoutez @bonyad/ui-mcp si vous utilisez un assistant IA.',
       },
@@ -447,7 +447,7 @@ const fr: LandingCopy = {
       {
         question: 'Qu’est-ce que Bonyad ?',
         answer:
-          'Bonyad est une base open source, sous licence MIT, pour les applications React et les panneaux d’administration. @bonyad/ui réunit dans un paquet les composants shadcn/ui sur Base UI, avec un thème et des champs adaptés à la langue. @bonyad/ravand ajoute la couche panneau sur TanStack : routes, permissions, tableaux, formulaires, mises en page et boîtes de dialogue.',
+          'Bonyad est une base open source, sous licence MIT, pour les applications React et les panneaux d’administration. @bonyad/ui réunit dans un paquet les composants shadcn/ui sur UI SDK, avec un thème et des champs adaptés à la langue. @bonyad/ravand ajoute la couche panneau sur TanStack : routes, permissions, tableaux, formulaires, mises en page et boîtes de dialogue.',
       },
       {
         question:

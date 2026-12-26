@@ -251,7 +251,7 @@ export function StatCard({ emphasis, className, ...props }: StatCardProps) {
 }
 ```
 
-[`Button`](/docs/ui/button) and [`Toggle`](/docs/ui/toggle) also support Base UI's functional `className={(state) => ...}` signature—Bonyad resolves the function before passing the result into `tv`.
+[`Button`](/docs/ui/button) and [`Toggle`](/docs/ui/toggle) also support UI SDK's functional `className={(state) => ...}` signature—Bonyad resolves the function before passing the result into `tv`.
 
 ## RTL and LTR layout with logical utilities
 

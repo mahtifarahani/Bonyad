@@ -70,7 +70,7 @@ Binde `RavandProvider` in `src/routes/__root.tsx` innerhalb des Routers ein. Dad
 
 <!-- code 10 -->
 
-`RavandProvider` bindet `DirectionProvider`, `LocaleProvider`, `TooltipProvider`, `ThemeProvider`, `HotkeysProvider`, `ErrorsContext`, `ModalProvider` und Sonners `Toaster` zentral an einer Stelle ein – binde sie nicht ein zweites Mal separat ein. Standardmäßig verwendet er `locale="en-US"` und `dir={localeDirection(locale)}` (`"ltr"`). Für ein persisches RTL-Panel setzt du `<html lang="fa" dir="rtl">` und übergibst `locale="fa-IR"`. Für jede andere Sprache (wie Deutsch) übergibst du `locale="de-DE"`, `currency="EUR"`, `strings` (Texte von Ravand) und `uiStrings` (Texte von `@bonyad/ui`); fehlende Schlüssel fallen auf Englisch zurück. Siehe [Sprachen und Richtung](/docs/persian).
+`RavandProvider` bindet `DirectionProvider`, `LocaleProvider`, `ThemeProvider`, `HotkeysProvider`, `ErrorsContext`, `ModalProvider` und Sonners `Toaster` zentral an einer Stelle ein – binde sie nicht ein zweites Mal separat ein. Standardmäßig verwendet er `locale="en-US"` und `dir={localeDirection(locale)}` (`"ltr"`). Für ein persisches RTL-Panel setzt du `<html lang="fa" dir="rtl">` und übergibst `locale="fa-IR"`. Für jede andere Sprache (wie Deutsch) übergibst du `locale="de-DE"`, `currency="EUR"`, `strings` (Texte von Ravand) und `uiStrings` (Texte von `@bonyad/ui`); fehlende Schlüssel fallen auf Englisch zurück. Siehe [Sprachen und Richtung](/docs/persian).
 
 ## Geschütztes Layout und Guards
 

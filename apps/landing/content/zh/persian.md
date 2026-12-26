@@ -14,7 +14,7 @@
 
 <!-- code 1 -->
 
-`DirectionProvider` 用于设置 Base UI 的阅读方向，并让方向敏感组件（如 [`Calendar`](/docs/ui/calendar)、[`Carousel`](/docs/ui/carousel)、[`Sidebar`](/docs/ui/sidebar)、[`Sheet`](/docs/ui/sheet) 和 [`Toaster`](/docs/ui/sonner)）保持一致：
+`DirectionProvider` 让方向敏感组件（如 [`Calendar`](/docs/ui/calendar)、[`Carousel`](/docs/ui/carousel)、[`Sidebar`](/docs/ui/sidebar)、[`Sheet`](/docs/ui/sheet) 和 [`Toaster`](/docs/ui/sonner)）保持一致：
 
 - **[`Calendar`](/docs/ui/calendar)：** 将键盘方向键映射到当前阅读方向（在 RTL 下，`ArrowLeft` 前进至下一天）。
 - **[`Carousel`](/docs/ui/carousel)：** 自动配置滚动方向、方向键和箭头图标朝向。

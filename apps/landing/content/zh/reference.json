@@ -45,7 +45,7 @@
       "Skip to Content(skip link)": "跳至正文"
     }
   },
-  "intro": "# Bonyad\n\n> 适用于任意语言（从右到左或从左到右）React 应用的 UI 组件库（@bonyad/ui：基于 Base UI 的 shadcn）与管理后台层（@bonyad/ravand：TanStack Router、Query、Table 与 Form）。\n\n所有页面合集：[/docs/zh/llms-full.txt](/docs/zh/llms-full.txt)。英文文档：[/llms.txt](/llms.txt)。",
+  "intro": "# Bonyad\n\n> 适用于任意语言（从右到左或从左到右）React 应用的 UI 组件库（@bonyad/ui：基于 UI SDK 的 shadcn）与管理后台层（@bonyad/ravand：TanStack Router、Query、Table 与 Form）。\n\n所有页面合集：[/docs/zh/llms-full.txt](/docs/zh/llms-full.txt)。英文文档：[/llms.txt](/llms.txt)。",
   "patterns": [
     [
       "Base UI, not Radix: compose with `render`, never `asChild`\\.",

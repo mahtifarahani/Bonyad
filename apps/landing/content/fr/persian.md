@@ -14,7 +14,7 @@ Enveloppez votre application dans [`DirectionProvider`](/docs/ui/direction) depu
 
 <!-- code 1 -->
 
-`DirectionProvider` définit le sens de lecture de Base UI et maintient les composants sensibles à la direction (comme [`Calendar`](/docs/ui/calendar), [`Carousel`](/docs/ui/carousel), [`Sidebar`](/docs/ui/sidebar), [`Sheet`](/docs/ui/sheet) et [`Toaster`](/docs/ui/sonner)) alignés :
+`DirectionProvider` maintient les composants sensibles à la direction (comme [`Calendar`](/docs/ui/calendar), [`Carousel`](/docs/ui/carousel), [`Sidebar`](/docs/ui/sidebar), [`Sheet`](/docs/ui/sheet) et [`Toaster`](/docs/ui/sonner)) alignés :
 
 - **[`Calendar`](/docs/ui/calendar) :** adapte les touches fléchées au sens de lecture actif (`ArrowLeft` passe au jour suivant en RTL).
 - **[`Carousel`](/docs/ui/carousel) :** règle le sens de défilement, les flèches clavier et l’orientation des chevrons.

@@ -14,7 +14,7 @@ Umschließe deine Anwendung mit [`DirectionProvider`](/docs/ui/direction) aus `@
 
 <!-- code 1 -->
 
-`DirectionProvider` setzt die Schreibrichtung von Base UI und hält richtungsabhängige Komponenten – wie [`Calendar`](/docs/ui/calendar), [`Carousel`](/docs/ui/carousel), [`Sidebar`](/docs/ui/sidebar), [`Sheet`](/docs/ui/sheet) und [`Toaster`](/docs/ui/sonner) – synchron:
+`DirectionProvider` hält richtungsabhängige Komponenten – wie [`Calendar`](/docs/ui/calendar), [`Carousel`](/docs/ui/carousel), [`Sidebar`](/docs/ui/sidebar), [`Sheet`](/docs/ui/sheet) und [`Toaster`](/docs/ui/sonner) – synchron:
 
 - **[`Calendar`](/docs/ui/calendar):** ordnet die Pfeiltasten der aktiven Schreibrichtung zu (`ArrowLeft` springt in RTL zum nächsten Tag).
 - **[`Carousel`](/docs/ui/carousel):** konfiguriert Scroll-Richtung, Pfeiltasten und Ausrichtung der Chevrons.

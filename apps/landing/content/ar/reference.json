@@ -45,7 +45,7 @@
       "Skip to Content(skip link)": "الانتقال إلى المحتوى"
     }
   },
-  "intro": "# Bonyad\n\n> مكونات واجهة مستخدم (@bonyad/ui: shadcn على Base UI) وطبقة لوحة تحكم (@bonyad/ravand: TanStack Router وQuery وTable وForm) لتطبيقات React بأي لغة، من اليمين إلى اليسار أو من اليسار إلى اليمين.\n\nجميع الصفحات في ملف واحد: [/docs/ar/llms-full.txt](/docs/ar/llms-full.txt). التوثيق بالإنجليزية: [/llms.txt](/llms.txt).",
+  "intro": "# Bonyad\n\n> مكونات واجهة مستخدم (@bonyad/ui: shadcn على UI SDK) وطبقة لوحة تحكم (@bonyad/ravand: TanStack Router وQuery وTable وForm) لتطبيقات React بأي لغة، من اليمين إلى اليسار أو من اليسار إلى اليمين.\n\nجميع الصفحات في ملف واحد: [/docs/ar/llms-full.txt](/docs/ar/llms-full.txt). التوثيق بالإنجليزية: [/llms.txt](/llms.txt).",
   "patterns": [
     [
       "Base UI, not Radix: compose with `render`, never `asChild`\\.",
