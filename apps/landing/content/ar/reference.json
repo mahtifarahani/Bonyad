@@ -48,20 +48,12 @@
   "intro": "# Bonyad\n\n> مكونات واجهة مستخدم (@bonyad/ui: shadcn على UI SDK) وطبقة لوحة تحكم (@bonyad/ravand: TanStack Router وQuery وTable وForm) لتطبيقات React بأي لغة، من اليمين إلى اليسار أو من اليسار إلى اليمين.\n\nجميع الصفحات في ملف واحد: [/docs/ar/llms-full.txt](/docs/ar/llms-full.txt). التوثيق بالإنجليزية: [/llms.txt](/llms.txt).",
   "patterns": [
     [
-      "Base UI, not Radix: compose with `render`, never `asChild`\\.",
-      "مبني على Base UI لا Radix: ركّب العناصر عبر `render` ولا تستخدم `asChild` أبداً."
+      "UI SDK, not Radix or Base UI: compose with `render`, never `asChild` or `nativeButton`\\.",
+      "يعتمد على UI SDK لا Radix أو Base UI: ركّب العناصر باستخدام `render`، لا `asChild` ولا `nativeButton`."
     ],
     [
-      "Base UI, not Radix: compose with `render`, never `asChild`\\. A non-button in `render` \\(`Link`, `a`, `span`\\) also needs `nativeButton=\\{false\\}`\\.",
-      "مبني على Base UI لا Radix: ركّب العناصر عبر `render` ولا تستخدم `asChild` أبداً. العنصر غير الزر في `render` (`Link`، `a`، `span`) يحتاج أيضاً إلى `nativeButton={false}`."
-    ],
-    [
-      "Base UI, not Radix: compose with `render`, never `asChild`, e\\.g\\. (`[^`]+`)\\. A non-button in `render` \\(`Link`, `a`, `span`\\) also needs `nativeButton=\\{false\\}`\\.",
-      "مبني على Base UI لا Radix: ركّب العناصر عبر `render` ولا تستخدم `asChild` أبداً، مثل $1. العنصر غير الزر في `render` (`Link`، `a`، `span`) يحتاج أيضاً إلى `nativeButton={false}`."
-    ],
-    [
-      "Base UI, not Radix: compose with `render`, never `asChild`, e\\.g\\. (`[^`]+`)\\.",
-      "مبني على Base UI لا Radix: ركّب العناصر عبر `render` ولا تستخدم `asChild` أبداً، مثل $1."
+      "UI SDK, not Radix or Base UI: compose with `render`, never `asChild` or `nativeButton`, e\\.g\\. (`[^`]+`)\\.",
+      "يعتمد على UI SDK لا Radix أو Base UI: ركّب العناصر باستخدام `render`، لا `asChild` ولا `nativeButton`، مثل $1."
     ],
     ["Import: (.*)", "الاستيراد: $1"],
     ["Type import: (.*)", "استيراد النوع: $1"],
@@ -835,6 +827,15 @@
     "`@/modules/Returns/messages`: demo copy dictionary; replace with plain strings in a single-language panel": "`@/modules/Returns/messages`: قاموس نصوص العرض التجريبي؛ استبدله بنصوص عادية في لوحة بلغة واحدة",
     "`@/modules/Returns/types`: the types of a return request; write your own record's": "`@/modules/Returns/types`: أنواع طلب الإرجاع؛ اكتب أنواع سجلّك الخاص",
     "`@/modules/Returns/utils/waitTime`: how long a request has waited, as text": "`@/modules/Returns/utils/waitTime`: مدة انتظار الطلب، كنص",
-    "`@/modules/Reports/schemas`: the report page's own search schema (its date range)": "`@/modules/Reports/schemas`: مخطط البحث الخاص بصفحة التقارير (نطاقها الزمني)"
+    "`@/modules/Reports/schemas`: the report page's own search schema (its date range)": "`@/modules/Reports/schemas`: مخطط البحث الخاص بصفحة التقارير (نطاقها الزمني)",
+    "Mounts what every Ravand panel needs once: the language (`locale`: texts, digits, calendar), the reading direction (`dir`, by default the one the language is written in), light / dark mode (`next-themes`), the modal provider (`showModal`), sonner's `Toaster`, the errors adapter, and keyboard shortcuts: TanStack Hotkeys' `HotkeysProvider` (use `useHotkey` anywhere) and the shortcuts dialog, which `?` opens.": "يثبّت مرة واحدة كل ما تحتاجه لوحة Ravand: اللغة (`locale`: النصوص والأرقام والتقويم)، واتجاه القراءة (`dir`، افتراضياً اتجاه اللغة)، والوضع الفاتح/الداكن (`next-themes`)، ومزوّد النوافذ (`showModal`)، و`Toaster` من sonner، ومحوّل الأخطاء، واختصارات لوحة المفاتيح: `HotkeysProvider` من TanStack Hotkeys (استخدم `useHotkey` في أي مكان) وحوار الاختصارات الذي يفتحه `?`.",
+    "Sidebar items: routes with `staticData.menu`, filtered by `auth.can` across the whole route branch (matching `guard()`), sorted by `menu.order`. Routes with path params never appear.": "عناصر الشريط الجانبي: المسارات التي تحتوي `staticData.menu`، مُرشَّحة عبر `auth.can` على امتداد فرع المسار كله (بما يطابق `guard()`) ومرتبة حسب `menu.order`. لا تظهر المسارات ذات معاملات المسار أبداً.",
+    "An icon-only row action button (`variant=\"ghost\"`, `size=\"icon-sm\"`) with a `Tooltip` and `aria-label` driven by one `label` prop. Supports `render={<Link … />}` and `color=\"destructive\"` for dangerous actions.": "زر إجراء للصف بأيقونة فقط (`variant=\"ghost\"` و`size=\"icon-sm\"`) مع `Tooltip` و`aria-label` من خاصية `label` واحدة. يدعم `render={<Link … />}` و`color=\"destructive\"` للإجراءات الخطرة.",
+    "One interactive destination (or center primary `action`) inside `BottomNavigationList`. Renders a `<button>` by default; the `render` prop composes it with router links (`render={<Link to=\"/orders\" />}`).": "وجهة تفاعلية واحدة (أو زر `action` رئيسي في الوسط) داخل `BottomNavigationList`. يُصيَّر كـ `<button>` افتراضياً؛ وتركّبه الخاصية `render` مع روابط الموجّه (`render={<Link to=\"/orders\" />}`).",
+    "Pass the options as `items` on the root (`<Combobox items={frameworks}>`): it filters them and renders each through `ComboboxList`'s child function.": "مرّر الخيارات عبر `items` على الجذر (`<Combobox items={frameworks}>`): يرشّحها ويصيّر كل خيار عبر الدالة الفرعية في `ComboboxList`.",
+    "Tells components the reading direction, `rtl` or `ltr`. Wrap the app in it once, and write the same value on `<html dir>`: menus, tabs, sliders and popups read it from the page.": "يحدّد للمكونات اتجاه القراءة، `rtl` أو `ltr`. أحط التطبيق به مرة واحدة واكتب القيمة نفسها على `<html dir>`: تقرأ القوائم والتبويبات وأشرطة التمرير والنوافذ المنبثقة الاتجاه من الصفحة.",
+    "It does not change texts, digits, calendar or currency: those belong to `LocaleProvider` (`@bonyad/ui/locale`). When switching languages, `localeDirection(locale)` from `@bonyad/ui/lib/locale` gives the direction of a language.": "لا يغيّر النصوص أو الأرقام أو التقويم أو العملة؛ فهذه تخص `LocaleProvider` (`@bonyad/ui/locale`). وعند تبديل اللغة تعيد `localeDirection(locale)` من `@bonyad/ui/lib/locale` اتجاه اللغة.",
+    "Pass `items` (`{ label, value }[]`, or a list of strings) on the root (`<Select items={items}>`) so `SelectValue` shows the selected item's label instead of its raw value.": "مرّر `items` (`{ label, value }[]` أو قائمة سلاسل نصية) على الجذر (`<Select items={items}>`) ليعرض `SelectValue` تسمية العنصر المختار بدلاً من قيمته الخام.",
+    "The reading direction of the nearest `DirectionProvider`, `'ltr'` without one.": "اتجاه القراءة لأقرب `DirectionProvider`، أو `'ltr'` من دونه."
   }
 }

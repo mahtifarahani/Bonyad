@@ -48,20 +48,12 @@
   "intro": "# بنیاد\n\n> کامپوننت‌های رابط کاربری (@bonyad/ui: shadcn روی UI SDK) و لایهٔ پنل ادمین (@bonyad/ravand: TanStack Router، Query، Table و Form) برای اپ‌های React به هر زبان، راست‌به‌چپ یا چپ‌به‌راست.\n\nمستندات انگلیسی: [/llms.txt](/llms.txt). همهٔ صفحه‌ها در یک فایل: [/docs/fa/llms-full.txt](/docs/fa/llms-full.txt).",
   "patterns": [
     [
-      "Base UI, not Radix: compose with `render`, never `asChild`\\.",
-      "بر پایهٔ Base UI است، نه Radix: برای ترکیب از `render` استفاده کنید، نه `asChild`."
+      "UI SDK, not Radix or Base UI: compose with `render`, never `asChild` or `nativeButton`\\.",
+      "بر پایهٔ UI SDK است، نه Radix یا Base UI: برای ترکیب از `render` استفاده کنید، نه `asChild` و نه `nativeButton`."
     ],
     [
-      "Base UI, not Radix: compose with `render`, never `asChild`\\. A non-button in `render` \\(`Link`, `a`, `span`\\) also needs `nativeButton=\\{false\\}`\\.",
-      "بر پایهٔ Base UI است، نه Radix: برای ترکیب از `render` استفاده کنید، نه `asChild`. عنصر غیردکمه در `render` (`Link`، `a`، `span`) `nativeButton={false}` هم می‌خواهد."
-    ],
-    [
-      "Base UI, not Radix: compose with `render`, never `asChild`, e\\.g\\. (`[^`]+`)\\. A non-button in `render` \\(`Link`, `a`, `span`\\) also needs `nativeButton=\\{false\\}`\\.",
-      "بر پایهٔ Base UI است، نه Radix: برای ترکیب از `render` استفاده کنید، نه `asChild`؛ مثلاً $1. عنصر غیردکمه در `render` (`Link`، `a`، `span`) `nativeButton={false}` هم می‌خواهد."
-    ],
-    [
-      "Base UI, not Radix: compose with `render`, never `asChild`, e\\.g\\. (`[^`]+`)\\.",
-      "بر پایهٔ Base UI است، نه Radix: برای ترکیب از `render` استفاده کنید، نه `asChild`؛ مثلاً $1."
+      "UI SDK, not Radix or Base UI: compose with `render`, never `asChild` or `nativeButton`, e\\.g\\. (`[^`]+`)\\.",
+      "بر پایهٔ UI SDK است، نه Radix یا Base UI: برای ترکیب از `render` استفاده کنید، نه `asChild` و نه `nativeButton`؛ مثلاً $1."
     ],
     ["Import: (.*)", "وارد کردن: $1"],
     ["Type import: (.*)", "وارد کردن نوع‌ها: $1"],
@@ -638,6 +630,15 @@
     "`@/modules/Returns/messages`: demo copy dictionary; replace with plain strings in a single-language panel": "`@/modules/Returns/messages`: واژه‌نامهٔ متن‌های دمو؛ در پنل تک‌زبانه متن ساده بگذارید",
     "`@/modules/Returns/types`: the types of a return request; write your own record's": "`@/modules/Returns/types`: تایپ‌های درخواست مرجوعی؛ تایپ‌های رکورد خودتان را بنویسید",
     "`@/modules/Returns/utils/waitTime`: how long a request has waited, as text": "`@/modules/Returns/utils/waitTime`: مدتی که درخواست منتظر مانده، به‌صورت متن",
-    "`@/modules/Reports/schemas`: the report page's own search schema (its date range)": "`@/modules/Reports/schemas`: schema جست‌وجوی خود صفحهٔ گزارش (بازهٔ تاریخ آن)"
+    "`@/modules/Reports/schemas`: the report page's own search schema (its date range)": "`@/modules/Reports/schemas`: schema جست‌وجوی خود صفحهٔ گزارش (بازهٔ تاریخ آن)",
+    "Mounts what every Ravand panel needs once: the language (`locale`: texts, digits, calendar), the reading direction (`dir`, by default the one the language is written in), light / dark mode (`next-themes`), the modal provider (`showModal`), sonner's `Toaster`, the errors adapter, and keyboard shortcuts: TanStack Hotkeys' `HotkeysProvider` (use `useHotkey` anywhere) and the shortcuts dialog, which `?` opens.": "هر چیزی را که یک پنل روند نیاز دارد یک بار می‌گذارد: زبان (`locale`: متن‌ها، رقم‌ها، تقویم)، جهت خواندن (`dir`، به‌طور پیش‌فرض همان جهت نوشتار زبان)، حالت روشن/تیره (`next-themes`)، پرووایدر مودال (`showModal`)، `Toaster` از sonner، آداپتور خطاها، و میان‌برهای صفحه‌کلید: `HotkeysProvider` از TanStack Hotkeys (همه‌جا از `useHotkey` استفاده کنید) و دیالوگ میان‌برها که با `?` باز می‌شود.",
+    "Sidebar items: routes with `staticData.menu`, filtered by `auth.can` across the whole route branch (matching `guard()`), sorted by `menu.order`. Routes with path params never appear.": "آیتم‌های نوار کناری: مسیرهایی با `staticData.menu` که با `auth.can` در کل شاخهٔ مسیر (مطابق `guard()`) پالایش و بر اساس `menu.order` مرتب می‌شوند. مسیرهای دارای پارامتر در نشانی نمایش داده نمی‌شوند.",
+    "An icon-only row action button (`variant=\"ghost\"`, `size=\"icon-sm\"`) with a `Tooltip` and `aria-label` driven by one `label` prop. Supports `render={<Link … />}` and `color=\"destructive\"` for dangerous actions.": "دکمهٔ آیکونی عملیات ردیف (`variant=\"ghost\"`، `size=\"icon-sm\"`) که `Tooltip` و `aria-label` آن از یک پراپ `label` می‌آید. از `render={<Link … />}` و `color=\"destructive\"` برای کارهای خطرناک پشتیبانی می‌کند.",
+    "One interactive destination (or center primary `action`) inside `BottomNavigationList`. Renders a `<button>` by default; the `render` prop composes it with router links (`render={<Link to=\"/orders\" />}`).": "یک مقصد تعاملی (یا دکمهٔ اصلی وسط با `action`) داخل `BottomNavigationList`. به‌طور پیش‌فرض `<button>` است؛ پراپ `render` آن را با لینک‌های روتر ترکیب می‌کند (`render={<Link to=\"/orders\" />}`).",
+    "Pass the options as `items` on the root (`<Combobox items={frameworks}>`): it filters them and renders each through `ComboboxList`'s child function.": "گزینه‌ها را با پراپ `items` روی ریشه بدهید (`<Combobox items={frameworks}>`): خودش آن‌ها را پالایش می‌کند و هر کدام را از طریق تابع فرزند `ComboboxList` رندر می‌کند.",
+    "Tells components the reading direction, `rtl` or `ltr`. Wrap the app in it once, and write the same value on `<html dir>`: menus, tabs, sliders and popups read it from the page.": "جهت خواندن (`rtl` یا `ltr`) را به کامپوننت‌ها می‌گوید. اپ را یک بار داخلش بگذارید و همان مقدار را روی `<html dir>` بنویسید: منوها، تب‌ها، اسلایدرها و پنجره‌های شناور جهت را از صفحه می‌خوانند.",
+    "It does not change texts, digits, calendar or currency: those belong to `LocaleProvider` (`@bonyad/ui/locale`). When switching languages, `localeDirection(locale)` from `@bonyad/ui/lib/locale` gives the direction of a language.": "متن، رقم، تقویم و واحد پول را عوض نمی‌کند؛ آن‌ها با `LocaleProvider` (`@bonyad/ui/locale`) هستند. هنگام عوض کردن زبان، `localeDirection(locale)` از `@bonyad/ui/lib/locale` جهت هر زبان را می‌دهد.",
+    "Pass `items` (`{ label, value }[]`, or a list of strings) on the root (`<Select items={items}>`) so `SelectValue` shows the selected item's label instead of its raw value.": "پراپ `items` (آرایه‌ای از `{ label, value }` یا فهرستی از رشته‌ها) را روی ریشه بدهید (`<Select items={items}>`) تا `SelectValue` برچسب گزینهٔ انتخاب‌شده را به‌جای مقدار خام نشان دهد.",
+    "The reading direction of the nearest `DirectionProvider`, `'ltr'` without one.": "جهت خواندن نزدیک‌ترین `DirectionProvider`، و بدون آن `'ltr'`."
   }
 }
