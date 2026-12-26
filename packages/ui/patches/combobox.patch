@@ -10,6 +10,8 @@ Why:
 - With the search inside the popup (a ComboboxTrigger opens it), and in a phone's drawer, the search
   is focused and starts empty, not with the selected option's label, and focus goes back to what
   opened the list. UI SDK leaves these to the app. On touch the drawer opens without the keyboard.
+- Opening the list selects the field's text, so typing searches anew instead of adding to the
+  chosen label.
 
 --- a/packages/ui/src/components/ui/combobox.tsx
 +++ b/packages/ui/src/components/ui/combobox.tsx
@@ -24,7 +26,7 @@ Why:
  
  import { Button } from "@/components/ui/button"
  import {
-@@ -12,8 +14,72 @@
+@@ -12,8 +14,78 @@
  } from "@/components/ui/input-group"
  import { IconChevronDown, IconX, IconCheck } from "@tabler/icons-react"
  
@@ -64,6 +66,12 @@ Why:
 +    trigger?.focus()
 +    // Search from empty, not from the label of the selected option.
 +    if (trigger || phone) combobox.setQuery("")
++    // In a field on the page, select that label, so typing replaces it.
++    else if (details.reason !== "input-change")
++      requestAnimationFrame(() => {
++        const input = document.activeElement
++        if (input instanceof HTMLInputElement) input.select()
++      })
 +  }
 +  const completeOpenChange = (open: boolean) => {
 +    if (!open && (phone || document.activeElement === document.body))
@@ -98,7 +106,7 @@ Why:
  function ComboboxValue({
    children,
    ...props
-@@ -45,6 +111,7 @@
+@@ -45,6 +117,7 @@
  }) {
    return (
      <ComboboxPrimitive.ComboboxTrigger
@@ -106,7 +114,7 @@ Why:
        className={cn("[&_svg:not([class*='size-'])]:size-4", className)}
        {...props}
      >
-@@ -60,6 +127,7 @@
+@@ -60,6 +133,7 @@
  }: React.ComponentProps<typeof ComboboxPrimitive.ComboboxClear>) {
    return (
      <ComboboxPrimitive.ComboboxClear
@@ -114,7 +122,7 @@ Why:
        render={<InputGroupButton variant="ghost" size="icon-xs" />}
        className={cn(className)}
        {...props}
-@@ -75,20 +143,28 @@
+@@ -75,20 +149,28 @@
    disabled = false,
    showTrigger = true,
    showClear = false,
@@ -145,7 +153,7 @@ Why:
            />
          }
          {...props}
-@@ -96,6 +172,7 @@
+@@ -96,6 +178,7 @@
        <InputGroupAddon align="inline-end">
          {showTrigger && (
            <ComboboxPrimitive.ComboboxTrigger
@@ -153,7 +161,7 @@ Why:
              render={<InputGroupButton size="icon-xs" variant="ghost" />}
              className="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent [&_svg:not([class*='size-'])]:size-4"
              disabled={disabled}
-@@ -117,11 +194,13 @@
+@@ -117,11 +200,13 @@
    align = "start",
    alignOffset = 0,
    anchor,
@@ -168,7 +176,7 @@ Why:
    anchor?:
      | React.ComponentProps<typeof ComboboxPrimitive.ComboboxContent>["anchor"]
      | React.RefObject<HTMLElement | null>
-@@ -138,9 +217,11 @@
+@@ -138,9 +223,11 @@
            : anchor
        }
        data-chips={!!anchor}
@@ -182,7 +190,7 @@ Why:
    )
  }
  
-@@ -157,8 +238,9 @@
+@@ -157,8 +244,9 @@
  }) {
    return (
      <ComboboxPrimitive.ComboboxList
@@ -193,7 +201,7 @@ Why:
          className
        )}
        {...props}
-@@ -183,7 +265,7 @@
+@@ -183,7 +271,7 @@
    return (
      <ComboboxPrimitive.ComboboxItem
        className={cn(
@@ -202,7 +210,7 @@ Why:
          className
        )}
        {...props}
-@@ -251,7 +333,7 @@
+@@ -251,7 +339,7 @@
    return (
      <ComboboxPrimitive.ComboboxChips
        className={cn(
@@ -211,7 +219,7 @@ Why:
          className
        )}
        {...props}
-@@ -285,7 +367,7 @@
+@@ -285,7 +373,7 @@
          <ComboboxPrimitive.ComboboxChipRemove
            render={<Button variant="ghost" size="icon-xs" />}
            className="-ms-1 opacity-50 hover:opacity-100"
