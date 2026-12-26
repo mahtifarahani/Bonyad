@@ -66,10 +66,8 @@ export function ModelPicker({
         <Command
           dir={DIR}
           loop
-          filter={(itemValue, search, keywords) =>
-            matchesQuery([itemValue, ...(keywords ?? [])].join(' '), search)
-              ? 1
-              : 0
+          filter={(item, query) =>
+            matchesQuery(`${item.label} ${item.value}`, query)
           }
         >
           <CommandInput
@@ -85,7 +83,7 @@ export function ModelPicker({
                 <CommandItem
                   key={model.id}
                   value={model.id}
-                  keywords={[modelLabel(model)]}
+                  label={modelLabel(model)}
                   data-checked={model.id === value}
                   onSelect={() => {
                     setOpen(false)
@@ -154,7 +152,7 @@ export function EffortPicker({
               <DropdownMenuRadioItem
                 key={effort}
                 value={effort}
-                closeOnClick
+                closeOnSelect
                 className="text-sm"
               >
                 {effortLabel(effort)}

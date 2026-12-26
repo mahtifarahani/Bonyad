@@ -3,6 +3,8 @@ import type { Locale } from '@/modules/Panel/i18n'
 export const returnsMessages = {
   fa: {
     description: 'صف بررسی مرجوعی‌ها، قدیمی‌ترین درخواست در انتظار اول.',
+    resizeQueue: 'تغییر اندازهٔ صف',
+    resizeContext: 'تغییر اندازهٔ اطلاعات مشتری',
     tabs: {
       queue: 'در صف',
       done: 'انجام‌شده',
@@ -101,6 +103,8 @@ export const returnsMessages = {
   },
   en: {
     description: 'Return requests work queue, longest wait first.',
+    resizeQueue: 'Resize the queue',
+    resizeContext: 'Resize the customer details',
     tabs: {
       queue: 'Queue',
       done: 'Done',

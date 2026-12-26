@@ -1,5 +1,8 @@
-import { mergeProps } from '@base-ui/react/merge-props'
-import { useRender } from '@base-ui/react/use-render'
+import {
+  mergeProps,
+  renderElement,
+  type RenderProp,
+} from '@ui-sdk/react/primitive'
 import * as React from 'react'
 
 import { cn, tv, type VariantProps } from 'tailwind-variants'
@@ -51,11 +54,12 @@ function BubbleContent({
   className,
   render,
   ...props
-}: useRender.ComponentProps<'div'>) {
-  return useRender({
-    defaultTagName: 'div',
-    props: mergeProps<'div'>(
+}: React.ComponentProps<'div'> & { render?: RenderProp }) {
+  return renderElement(
+    'div',
+    mergeProps(
       {
+        'data-slot': 'bubble-content',
         className: cn(
           'w-fit max-w-full min-w-0 overflow-hidden rounded-2xl border border-transparent px-3 py-2 text-sm leading-relaxed wrap-break-word group-data-[align=end]/bubble:self-end [button]:text-start [button,a]:transition-colors [button,a]:outline-none [button,a]:focus-visible:border-ring [button,a]:focus-visible:ring-2 [button,a]:focus-visible:ring-ring [button,a]:focus-visible:ring-offset-2 [button,a]:focus-visible:ring-offset-background',
           className,
@@ -64,10 +68,7 @@ function BubbleContent({
       props,
     ),
     render,
-    state: {
-      slot: 'bubble-content',
-    },
-  })
+  )
 }
 
 export { Bubble, BubbleContent }

@@ -13,7 +13,7 @@ export interface Item<T> {
 export const MAX_RECTS = 24
 export const MAX_COVERAGE = 0.55
 
-// Base UI marks interaction with data-* attributes, which signature() ignores; no class churn remains.
+// UI SDK marks interaction with data-* attributes, which signature() ignores; no class churn remains.
 const CLASS_CHURN = /^(?:animate-in|animate-out|fade-in|fade-out)(?:-\d+)?$/
 
 // What an edit can change on an element: its own text, its classes (minus interaction churn)

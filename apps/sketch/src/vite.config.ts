@@ -54,7 +54,8 @@ export default defineConfig({
     dedupe: [
       'react',
       'react-dom',
-      '@base-ui/react',
+      '@ui-sdk/react',
+      '@ui-sdk/core',
       'sonner',
       '@tanstack/react-query',
       '@tanstack/react-router',

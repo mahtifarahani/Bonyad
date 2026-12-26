@@ -186,7 +186,6 @@ export function LogDetailSheet({
                           <Button
                             variant="outline"
                             size="sm"
-                            nativeButton={false}
                             render={
                               <Link
                                 to="/orders/$id"

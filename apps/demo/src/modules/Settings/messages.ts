@@ -100,6 +100,7 @@ export const settingsMessages = {
       colLastActive: 'آخرین فعالیت',
       colActions: 'عملیات',
       removeMember: 'حذف عضو',
+      removeMemberAria: (name: string) => `حذف ${name} از تیم`,
       removeMemberTitle: 'حذف از تیم؟',
       removeMemberDesc: (name: string) =>
         `دسترسی «${name}» به پنل بلافاصله قطع می‌شود.`,
@@ -256,6 +257,7 @@ export const settingsMessages = {
       colLastActive: 'Last active',
       colActions: 'Actions',
       removeMember: 'Remove member',
+      removeMemberAria: (name: string) => `Remove ${name} from the team`,
       removeMemberTitle: 'Remove from team?',
       removeMemberDesc: (name: string) =>
         `${name} will lose access to this panel immediately.`,

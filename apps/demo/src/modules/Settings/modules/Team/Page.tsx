@@ -240,7 +240,7 @@ export function SettingsTeamPage() {
                               variant="ghost"
                               size="icon-sm"
                               color="destructive"
-                              tooltip={t.teamUi.removeMember}
+                              tooltip={t.teamUi.removeMemberAria(name)}
                               title={t.teamUi.removeMemberTitle}
                               description={t.teamUi.removeMemberDesc(name)}
                               confirmLabel={t.teamUi.removeMember}
@@ -329,6 +329,7 @@ export function SettingsTeamPage() {
                         variant="ghost"
                         size="sm"
                         color="destructive"
+                        aria-label={`${t.teamUi.cancelInvite}: ${invite.email}`}
                         title={t.teamUi.cancelInviteTitle}
                         description={t.teamUi.cancelInviteDesc(invite.email)}
                         confirmLabel={t.teamUi.cancelInvite}

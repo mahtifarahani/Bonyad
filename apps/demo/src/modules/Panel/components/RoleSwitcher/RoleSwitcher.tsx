@@ -76,7 +76,7 @@ const phoneCard =
 const phoneTile =
   'rounded-2xl border bg-muted/40 p-3 text-xs font-medium whitespace-normal'
 const phoneChoice =
-  'justify-center rounded-xl border border-transparent px-2 py-2 text-xs font-medium data-checked:border-border data-checked:bg-card data-checked:shadow-xs [&>[data-slot=dropdown-menu-radio-item-indicator]]:hidden'
+  'justify-center rounded-xl border border-transparent px-2 py-2 text-xs font-medium data-checked:border-border data-checked:bg-card data-checked:shadow-xs [&_[data-slot=menu-item-indicator]]:hidden'
 
 /**
  * The account menu: switches the demo role (the router guards follow at once) and signs out. On a
@@ -183,7 +183,7 @@ export function RoleSwitcher({
         <DropdownMenuGroup className="grid grid-cols-2 gap-2 md:hidden">
           <DropdownMenuItem
             className={phoneTile}
-            onClick={() => onOpenSheet('notifications')}
+            onSelect={() => onOpenSheet('notifications')}
           >
             <TileIcon>
               <IconBell aria-hidden />
@@ -197,7 +197,7 @@ export function RoleSwitcher({
           </DropdownMenuItem>
           <DropdownMenuItem
             className={phoneTile}
-            onClick={() => onOpenSheet('guide')}
+            onSelect={() => onOpenSheet('guide')}
           >
             <TileIcon>
               <IconCompass aria-hidden />
@@ -242,7 +242,7 @@ export function RoleSwitcher({
                 <DropdownMenuRadioItem
                   key={itemRole}
                   value={itemRole}
-                  closeOnClick
+                  closeOnSelect
                   className="py-2 max-md:rounded-none max-md:py-2.5"
                 >
                   <UserInitials initials={item.initials} />
@@ -273,7 +273,7 @@ export function RoleSwitcher({
           <DropdownMenuRadioGroup
             className="grid grid-cols-3 gap-1 rounded-2xl border bg-muted/40 p-1"
             value={theme}
-            onValueChange={(next: string) => setTheme(next)}
+            onValueChange={setTheme}
           >
             {THEMES.map(({ value, icon: Icon, ...label }) => (
               <DropdownMenuRadioItem
@@ -293,14 +293,14 @@ export function RoleSwitcher({
         <DropdownMenuGroup className={phoneCard}>
           <DropdownMenuItem
             className="max-md:rounded-none max-md:px-3.5 md:hidden"
-            onClick={toggleLocale}
+            onSelect={toggleLocale}
           >
             <IconLanguage aria-hidden />
             {pick(locale, { fa: 'English', en: 'فارسی' })}
           </DropdownMenuItem>
           <DropdownMenuItem
             className="max-md:rounded-none max-md:px-3.5"
-            onClick={() => window.location.reload()}
+            onSelect={() => window.location.reload()}
           >
             <IconRestore aria-hidden />
             {pick(locale, {
@@ -313,7 +313,7 @@ export function RoleSwitcher({
         <DropdownMenuItem
           variant="destructive"
           className="max-md:justify-center max-md:rounded-2xl max-md:border max-md:border-destructive/20 max-md:bg-destructive/8 max-md:font-medium"
-          onClick={() => {
+          onSelect={() => {
             signOut()
             // The guard sends a signed-out user to the login page.
             void router.invalidate()

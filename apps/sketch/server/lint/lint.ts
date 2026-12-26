@@ -14,7 +14,7 @@ import { lintCopy, lintUi } from './lint-copy.ts'
 import { lintProvenance } from './provenance.ts'
 
 // Bonyad's house rules for what demos write: the @bonyad/ui source lint `ui_doctor` runs
-// (imports, Base UI's render prop, Tabler icons, class helpers, logical classes, theme colours),
+// (imports, UI SDK's render prop, Tabler icons, class helpers, logical classes, theme colours),
 // strict here: every finding is a design error. Loaded from source, like the demos' packages.
 let uiSubpaths: ReadonlySet<string> | undefined
 /** Every subpath @bonyad/ui exports (button, lib/persian…), from its package.json. */

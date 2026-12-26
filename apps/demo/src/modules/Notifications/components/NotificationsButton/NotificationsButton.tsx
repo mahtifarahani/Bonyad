@@ -147,7 +147,7 @@ export function NotificationsButton({ open, onOpenChange }: ToolbarSheetProps) {
               value={filter}
               onValueChange={(value) => setFilter(value as 'all' | 'unread')}
             >
-              <TabsList className="h-8">
+              <TabsList className="h-8" aria-label={t.filterLabel}>
                 <TabsTrigger value="all" className="px-3 text-xs">
                   {t.filterAll}
                 </TabsTrigger>
@@ -286,7 +286,7 @@ export function NotificationsButton({ open, onOpenChange }: ToolbarSheetProps) {
                                   type="button"
                                   variant="ghost"
                                   size="icon-xs"
-                                  aria-label={t.markOneRead}
+                                  aria-label={t.markOneReadItem(title)}
                                   title={t.markOneRead}
                                   onClick={() => markOne.mutate(item.id)}
                                 >

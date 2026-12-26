@@ -136,7 +136,7 @@ export function TurnFiles({
               size="sm"
               label={tx('لیست فایل‌ها', 'List files')}
               tooltip={false}
-              className="[&_svg]:transition-transform [&[data-panel-open]_svg]:rotate-180"
+              className="[&_svg]:transition-transform [&[data-open]_svg]:rotate-180"
             />
           }
         />
@@ -243,7 +243,7 @@ function TurnError({
                   <Icon
                     name="chevron-down"
                     size={12}
-                    className="transition-transform group-data-[panel-open]/details:rotate-180"
+                    className="transition-transform group-data-open/details:rotate-180"
                   />
                   {tx('جزئیات', 'Details')}
                 </CollapsibleTrigger>

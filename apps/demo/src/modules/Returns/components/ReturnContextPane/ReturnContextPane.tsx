@@ -88,7 +88,7 @@ export function ReturnContextPane({
         <div className="flex flex-col gap-4 p-4">
           {/* Customer section */}
           <Collapsible defaultOpen className="flex flex-col gap-3">
-            <CollapsibleTrigger className="flex w-full items-center justify-between gap-2 text-sm font-semibold text-foreground outline-none focus-visible:underline [&[data-panel-open]_svg.chevron]:rotate-180">
+            <CollapsibleTrigger className="flex w-full items-center justify-between gap-2 text-sm font-semibold text-foreground outline-none focus-visible:underline [&[data-open]_svg.chevron]:rotate-180">
               <span className="flex items-center gap-2">
                 <IconUser
                   className="size-4 text-muted-foreground"
@@ -165,7 +165,6 @@ export function ReturnContextPane({
                 variant="outline"
                 size="sm"
                 className="w-full"
-                nativeButton={false}
                 render={
                   <Link
                     to="/customers/$id"
@@ -183,7 +182,7 @@ export function ReturnContextPane({
 
           {/* Order section */}
           <Collapsible defaultOpen className="flex flex-col gap-3">
-            <CollapsibleTrigger className="flex w-full items-center justify-between gap-2 text-sm font-semibold text-foreground outline-none focus-visible:underline [&[data-panel-open]_svg.chevron]:rotate-180">
+            <CollapsibleTrigger className="flex w-full items-center justify-between gap-2 text-sm font-semibold text-foreground outline-none focus-visible:underline [&[data-open]_svg.chevron]:rotate-180">
               <span className="flex items-center gap-2">
                 <IconShoppingBag
                   className="size-4 text-muted-foreground"
@@ -247,7 +246,6 @@ export function ReturnContextPane({
                 variant="outline"
                 size="sm"
                 className="w-full"
-                nativeButton={false}
                 render={
                   <Link to="/orders/$id" params={{ id: request.orderId }} />
                 }

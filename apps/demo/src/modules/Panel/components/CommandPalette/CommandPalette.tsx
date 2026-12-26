@@ -22,8 +22,8 @@ export function CommandPalette() {
         <CommandGroup heading={pick(locale, { fa: 'پنل', en: 'Panel' })}>
           {can('orders.write') && (
             <CommandItem
-              value="ثبت سریع سفارش Quick Create Order"
-              keywords={['order', 'create', 'quick', 'سفارش', 'جدید', 'سریع']}
+              value="quick-create-order"
+              keywords={['Quick Create Order', 'ثبت سریع سفارش', 'جدید']}
               onSelect={() => run(() => void showModal(CreateOrderDialog))}
             >
               <IconBolt aria-hidden />
@@ -36,8 +36,14 @@ export function CommandPalette() {
             </CommandItem>
           )}
           <CommandItem
-            value="تغییر زبان Switch Language FA EN"
-            keywords={['language', 'locale', 'persian', 'english', 'زبان']}
+            value="switch-language"
+            keywords={[
+              'Switch language',
+              'locale',
+              'English',
+              'تغییر زبان',
+              'فارسی',
+            ]}
             onSelect={() => run(toggleLocale)}
           >
             <IconLanguage aria-hidden />

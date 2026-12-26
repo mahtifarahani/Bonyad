@@ -261,7 +261,7 @@ function VersionsBody({
                       `گزینه‌های نسخهٔ ${formatNumber(version.turn)}`,
                       `Version ${formatNumber(version.turn)} options`,
                     )}
-                    className={`absolute top-[18px] end-3 ${viewed ? '' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 data-popup-open:opacity-100'}`}
+                    className={`absolute top-[18px] end-3 ${viewed ? '' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 data-open:opacity-100'}`}
                   />
                 }
               >
@@ -270,7 +270,7 @@ function VersionsBody({
               <DropdownMenuContent align="end">
                 <DropdownMenuItem
                   disabled={running}
-                  onClick={() => void onView(version)}
+                  onSelect={() => void onView(version)}
                 >
                   <Icon name="eye" />
                   {version.current
@@ -281,7 +281,7 @@ function VersionsBody({
                   <>
                     <DropdownMenuItem
                       disabled={running}
-                      onClick={() => void onView(version, true)}
+                      onSelect={() => void onView(version, true)}
                     >
                       <Icon name="compare" />
                       {tx(
@@ -292,7 +292,7 @@ function VersionsBody({
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
                       disabled={running}
-                      onClick={() => onRestore(version.turn)}
+                      onSelect={() => onRestore(version.turn)}
                     >
                       <Icon name="undo" />
                       {tx('بازگردانی این نسخه', 'Restore this version')}
