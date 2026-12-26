@@ -129,7 +129,7 @@
 
 ### ٥. تخصيص مكون واحد محلياً
 
-لا تعدّل الملفات داخل `node_modules/@bonyad/ui` أبداً. إذا احتاج تطبيق معيّن بنية مخصصة لمكون ما، انسخه إلى مشروعك باستخدام shadcn CLI مع إعداد Bonyad الجاهز (`@bonyad/ui/configs/components.json` بنمط `base-vega` و`rtl: true` وأيقونات `tabler`):
+لا تعدّل الملفات داخل `node_modules/@bonyad/ui` أبداً. إذا احتاج تطبيق معيّن بنية مخصصة لمكون ما، انسخه إلى مشروعك باستخدام shadcn CLI مع إعداد Bonyad الجاهز (`@bonyad/ui/configs/components.json` بنمط `ui-sdk-vega` و`rtl: true` وأيقونات `tabler`):
 
 <!-- code 12 -->
 

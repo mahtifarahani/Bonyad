@@ -16,7 +16,7 @@ describe('Select', () => {
     expect(trigger.textContent).toContain('در انتظار')
     fireEvent.click(trigger)
     const option = await screen.findByRole('option', { name: 'پرداخت‌شده' })
-    // Base UI's select picks on a full pointer press, not on a bare click.
+    // The select picks on a full pointer press, not on a bare click.
     fireEvent.pointerDown(option, { pointerType: 'mouse' })
     fireEvent.mouseDown(option)
     fireEvent.pointerUp(option, { pointerType: 'mouse' })

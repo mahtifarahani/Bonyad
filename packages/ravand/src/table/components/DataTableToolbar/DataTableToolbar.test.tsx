@@ -254,7 +254,7 @@ describe('DataTableToolbar', () => {
   })
 
   it('shows picked options on the multi-select trigger, then their count, and clears them', async () => {
-    // jsdom has no ResizeObserver or scrollIntoView; cmdk (Command) uses both.
+    // jsdom has no ResizeObserver or scrollIntoView; Command uses both.
     vi.stubGlobal(
       'ResizeObserver',
       class {

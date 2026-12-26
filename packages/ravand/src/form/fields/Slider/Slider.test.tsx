@@ -9,7 +9,7 @@ describe('Slider', () => {
       defaultValue: 20,
       field: (f) => <f.Slider label="تخفیف" max={50} step={5} />,
     })
-    // jsdom can't measure, so Base UI keeps the thumb visibility:hidden (and a hidden element has
+    // jsdom can't measure, so the slider keeps the thumb visibility:hidden (and a hidden element has
     // no accessible name); check the labelling itself.
     const thumbs = screen.getAllByRole('slider', { hidden: true })
     expect(thumbs).toHaveLength(1)

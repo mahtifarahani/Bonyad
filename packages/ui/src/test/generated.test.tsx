@@ -163,7 +163,7 @@ describe('calendar ref patch', () => {
   })
 })
 
-// jsdom has no matchMedia (useIsMobile, Embla) or observers (Embla).
+// jsdom has no matchMedia (useIsMobile) or observers (Carousel).
 const stubLayoutApis = () => {
   vi.stubGlobal(
     'matchMedia',

@@ -101,9 +101,10 @@ a public API.
   or `RavandStrings` (`packages/ravand/src/app/strings.ts`) in both English and Persian.
 - **Phone (below 768px): every overlay is a drawer** at the bottom of the screen: menus, selects,
   comboboxes, popovers, date pickers, dialogs, confirms, sheets and the sidebar. `@bonyad/ui` does it by
-  itself (`src/styles/phone-drawer.css`, `PhoneDrawerGrip`, `patches/viewport-phone-drawer.patch`), so
-  apps use the normal components and never swap or position them by hand. A new overlay component must
-  render `<PhoneDrawerGrip />` first in its popup. Only tooltips, hover cards and toasts are exempt.
+  itself (`src/styles/phone-drawer.css` and `bonyad/shared/phone-drawer.tsx`), so apps use the normal
+  components and never swap or position them by hand. A new overlay component passes
+  `presentation={usePhoneDrawer() ? 'sheet' : …}` to UI SDK, or wraps its popup's children in
+  `withPhoneDrawerGrip` where UI SDK has no sheet. Only tooltips, hover cards and toasts are exempt.
 - **Keep it simple:** build only what a real page needs, with no speculative options. A helper
   enters Ravand when three pages repeat it.
 - **Ravand exposes TanStack.** Hooks and options are TanStack's (`useAppForm`, `createTableHook`,

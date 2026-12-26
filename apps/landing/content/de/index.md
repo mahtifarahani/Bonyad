@@ -11,12 +11,12 @@ Bonyad gibt Teams in einer Organisation eine gemeinsame Grundlage für Admin-Pan
 
 ## Wie die Pakete zusammenspielen
 
-| Paket                | Was es liefert                                                                       | Hier starten                                                                                   |
-| -------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| `@bonyad/ui`         | Base-UI-Komponenten, ein gemeinsames Theme, locale-bewusste Eingaben und Formatierer | [Button](/docs/ui/button), [Date Picker](/docs/ui/date-picker), [Theme-Tokens](/docs/ui/theme) |
-| `@bonyad/ravand`     | TanStack-Integration für Routing, Daten, Formulare und Dialoge                       | [App](/docs/ravand/app), [Router](/docs/ravand/router), [Layouts](/docs/ravand/layouts)        |
-| `@bonyad/ui-mcp`     | Komponentensuche, Beispiele und UI-Prüfungen                                         | [UI-Tools](/docs/agents)                                                                       |
-| `@bonyad/ravand-mcp` | Panel-Rezepte, Scaffolding und Strukturprüfungen                                     | [Ravand-Tools](/docs/agents)                                                                   |
+| Paket                | Was es liefert                                                                      | Hier starten                                                                                   |
+| -------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `@bonyad/ui`         | UI-SDK-Komponenten, ein gemeinsames Theme, locale-bewusste Eingaben und Formatierer | [Button](/docs/ui/button), [Date Picker](/docs/ui/date-picker), [Theme-Tokens](/docs/ui/theme) |
+| `@bonyad/ravand`     | TanStack-Integration für Routing, Daten, Formulare und Dialoge                      | [App](/docs/ravand/app), [Router](/docs/ravand/router), [Layouts](/docs/ravand/layouts)        |
+| `@bonyad/ui-mcp`     | Komponentensuche, Beispiele und UI-Prüfungen                                        | [UI-Tools](/docs/agents)                                                                       |
+| `@bonyad/ravand-mcp` | Panel-Rezepte, Scaffolding und Strukturprüfungen                                    | [Ravand-Tools](/docs/agents)                                                                   |
 
 ## Die passende Schicht finden
 

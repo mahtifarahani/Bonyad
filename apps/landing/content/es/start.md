@@ -129,7 +129,7 @@ Escribe `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `border-s`, `rounded-e-*` 
 
 ### 5. Personalizar un solo componente localmente
 
-Nunca edites archivos dentro de `node_modules/@bonyad/ui`. Si una aplicación necesita marcado personalizado para un componente concreto, cópialo en tu proyecto usando la CLI de shadcn con el preset de Bonyad (`@bonyad/ui/configs/components.json`, que usa el estilo `base-vega`, `rtl: true` e iconos `tabler`):
+Nunca edites archivos dentro de `node_modules/@bonyad/ui`. Si una aplicación necesita marcado personalizado para un componente concreto, cópialo en tu proyecto usando la CLI de shadcn con el preset de Bonyad (`@bonyad/ui/configs/components.json`, que usa el estilo `ui-sdk-vega`, `rtl: true` e iconos `tabler`):
 
 <!-- code 12 -->
 

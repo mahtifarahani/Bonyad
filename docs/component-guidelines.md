@@ -14,7 +14,7 @@ fails otherwise).
 
 `scripts/sync-shadcn.mjs` regenerates them:
 
-1. Run the shadcn CLI pinned in `shadcn.lock.json` (style `base-vega`, `rtl`, Tabler icons) in a
+1. Run the shadcn CLI pinned in `shadcn.lock.json` (style `ui-sdk-vega`, `rtl`, Tabler icons) in a
    throwaway project.
 2. Apply one codemod: `cva` → `tv`, and the `cn` package → `cn` from `tailwind-variants`.
 3. Wire built-in component strings to `UiStringsContext` (`src/lib/ui-strings.tsx`, with English

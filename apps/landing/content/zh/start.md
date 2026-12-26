@@ -129,7 +129,7 @@ Bonyad 支持任意语言，无论 RTL 还是 LTR。阅读方向（`<html dir>` 
 
 ### 5. 在本地定制单个组件
 
-不要直接修改 `node_modules/@bonyad/ui` 中的文件。如果某个应用需要为特定组件定制 DOM 结构，请使用 shadcn CLI 搭配 Bonyad 预设配置（`@bonyad/ui/configs/components.json`，使用 `base-vega` 风格、`rtl: true` 和 `tabler` 图标）将其复制到项目中：
+不要直接修改 `node_modules/@bonyad/ui` 中的文件。如果某个应用需要为特定组件定制 DOM 结构，请使用 shadcn CLI 搭配 Bonyad 预设配置（`@bonyad/ui/configs/components.json`，使用 `ui-sdk-vega` 风格、`rtl: true` 和 `tabler` 图标）将其复制到项目中：
 
 <!-- code 12 -->
 

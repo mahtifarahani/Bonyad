@@ -109,9 +109,9 @@ Es gibt keinen Root-Barrel-Export `@bonyad/ui`. Importiere jede Komponente über
 | `cn` aus `@/lib/utils`               | `cn` aus `tailwind-variants`  |
 | `cva` aus `class-variance-authority` | `tv` aus `tailwind-variants`  |
 
-### 2. Base-UI-Prop `render` statt `asChild`
+### 2. UI-SDK-Prop `render` statt `asChild`
 
-`@bonyad/ui` baut auf Base-UI-Primitiven auf, nicht auf Radix UI. Es gibt keine `asChild`-Prop. Komponiere Trigger und polymorphe Elemente stattdessen über die `render`-Prop:
+`@bonyad/ui` baut auf UI SDK auf, nicht auf Radix UI. Es gibt keine `asChild`-Prop. Komponiere Trigger und polymorphe Elemente stattdessen über die `render`-Prop:
 
 <!-- code 10 -->
 
@@ -129,7 +129,7 @@ Schreibe `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `border-s`, `rounded-e-*`
 
 ### 5. Eine einzelne Komponente lokal anpassen
 
-Bearbeite niemals Dateien in `node_modules/@bonyad/ui`. Braucht eine App für eine bestimmte Komponente eigenes Markup, kopiere sie über die shadcn-CLI mit Bonyads Preset-Konfiguration (`@bonyad/ui/configs/components.json`, mit Stil `base-vega`, `rtl: true` und `tabler`-Icons) in dein Projekt:
+Bearbeite niemals Dateien in `node_modules/@bonyad/ui`. Braucht eine App für eine bestimmte Komponente eigenes Markup, kopiere sie über die shadcn-CLI mit Bonyads Preset-Konfiguration (`@bonyad/ui/configs/components.json`, mit Stil `ui-sdk-vega`, `rtl: true` und `tabler`-Icons) in dein Projekt:
 
 <!-- code 12 -->
 

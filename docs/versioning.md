@@ -1,6 +1,6 @@
 # Versioning
 
-All four packages share one version and follow [semantic versioning](https://semver.org) from `1.0.0`. Keep them on the same version: `@bonyad/ravand` asks for an `@bonyad/ui` of its own major version, at least as new as itself.
+All four packages share one version and follow [semantic versioning](https://semver.org) from `1.0.0`. Keep them on the same version: `@bonyad/ravand` asks for an `@bonyad/ui` of its own major version, at least as new as itself. Coming from version 1: [Moving to version 2](./migrating-to-2.md).
 
 ## What is public
 

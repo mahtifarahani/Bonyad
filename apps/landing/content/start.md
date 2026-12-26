@@ -503,7 +503,7 @@ Write `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `border-s`, `rounded-e-*`, a
 
 ### 5. Customizing a single component locally
 
-Never edit files inside `node_modules/@bonyad/ui`. If one app needs custom markup for a specific component, copy it into your project using the shadcn CLI with Bonyad's preset config (`@bonyad/ui/configs/components.json`, which uses style `base-vega`, `rtl: true`, and `tabler` icons):
+Never edit files inside `node_modules/@bonyad/ui`. If one app needs custom markup for a specific component, copy it into your project using the shadcn CLI with Bonyad's preset config (`@bonyad/ui/configs/components.json`, which uses style `ui-sdk-vega`, `rtl: true`, and `tabler` icons):
 
 ```bash
 npx shadcn@latest add button

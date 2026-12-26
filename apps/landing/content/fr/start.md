@@ -129,7 +129,7 @@ Utilisez `@tabler/icons-react`. Dans les boutons et les badges, marquez les icô
 
 ### 5. Personnaliser un seul composant en local
 
-Ne modifiez jamais les fichiers dans `node_modules/@bonyad/ui`. Si une application a besoin d’un balisage spécifique pour un composant, copiez-le dans votre projet avec la CLI shadcn et le fichier de préréglage de Bonyad (`@bonyad/ui/configs/components.json`, qui utilise le style `base-vega`, `rtl: true` et les icônes `tabler`) :
+Ne modifiez jamais les fichiers dans `node_modules/@bonyad/ui`. Si une application a besoin d’un balisage spécifique pour un composant, copiez-le dans votre projet avec la CLI shadcn et le fichier de préréglage de Bonyad (`@bonyad/ui/configs/components.json`, qui utilise le style `ui-sdk-vega`, `rtl: true` et les icônes `tabler`) :
 
 <!-- code 12 -->
 

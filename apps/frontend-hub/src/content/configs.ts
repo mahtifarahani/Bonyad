@@ -27,7 +27,7 @@ export const configPresets: ConfigPreset[] = [
     file: 'components.json',
     target: 'components.json',
     description:
-      'shadcn CLI settings that match the package (base-vega, RTL, Tabler), for copying a component into an app.',
+      'shadcn CLI settings that match the package (ui-sdk-vega, RTL, Tabler), for copying a component into an app.',
     content: components,
   },
   {

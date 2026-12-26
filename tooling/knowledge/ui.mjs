@@ -1065,7 +1065,7 @@ export function buildUiManifest(
     version: pkg.version,
     shadcn: {
       version: lock.shadcn,
-      style: 'base-vega',
+      style: 'ui-sdk-vega',
       iconLibrary: 'tabler',
       rtl: true,
     },

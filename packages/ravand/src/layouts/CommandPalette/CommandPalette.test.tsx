@@ -15,7 +15,7 @@ function Export({ onExport }: { onExport: () => void }) {
 }
 
 describe('CommandPalette', () => {
-  // jsdom has no ResizeObserver or scrollIntoView; cmdk (Command) uses both.
+  // jsdom has no ResizeObserver or scrollIntoView; Command uses both.
   vi.stubGlobal(
     'ResizeObserver',
     class {
