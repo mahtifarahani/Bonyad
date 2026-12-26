@@ -40,9 +40,14 @@ export default defineConfig({
     tailwindcss(),
   ],
   resolve: {
-    // Run @bonyad/ravand's and @bonyad/ui's TypeScript source (their "ravand-source" / "bonyad-source"
+    // Run the packages' TypeScript source (their "ravand-source", "bonyad-source" and "agent-source"
     // export conditions), so the demo always runs the package code being edited.
-    conditions: ['ravand-source', 'bonyad-source', ...defaultClientConditions],
+    conditions: [
+      'ravand-source',
+      'bonyad-source',
+      'agent-source',
+      ...defaultClientConditions,
+    ],
     // CSS @import ignores export conditions; point the two stylesheets at the sources too.
     alias: {
       '@bonyad/ui/styles.css': resolve(uiSrc, 'styles/index.css'),

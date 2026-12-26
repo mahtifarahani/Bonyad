@@ -214,6 +214,9 @@ importers:
 
   apps/demo:
     dependencies:
+      '@bonyad/agent':
+        specifier: workspace:*
+        version: link:../../packages/agent
       '@bonyad/ravand':
         specifier: workspace:*
         version: link:../../packages/ravand
