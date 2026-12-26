@@ -1,9 +1,11 @@
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import * as z from 'zod'
 
+import { RavandProvider } from '../../../app'
 import { renderField } from '../../../test/renderField'
+import { Form, useAppForm } from '../..'
 
 describe('DateInput', () => {
   it('shows the ISO date in Jalali and writes the typed one as an ISO date', async () => {
@@ -44,6 +46,40 @@ describe('DateInput', () => {
     )
     submit()
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith('1992-03-20'))
+  })
+
+  it('leaves the errors of the other fields to show in the first submit', async () => {
+    const schema = z.object({
+      name: z.string().min(1, 'نام را بنویسید'),
+      birthDate: z.string(),
+    })
+    function NameAndBirthday() {
+      const form = useAppForm({
+        defaultValues: { name: '', birthDate: '' },
+        validators: { onChange: schema },
+      })
+      return (
+        <Form form={form}>
+          <form.AppField name="name">
+            {(field) => <field.Input label="نام" />}
+          </form.AppField>
+          <form.AppField name="birthDate">
+            {(field) => <field.DateInput label="تاریخ تولد" />}
+          </form.AppField>
+          <form.SubmitButton />
+        </Form>
+      )
+    }
+    render(
+      <RavandProvider locale="fa-IR">
+        <NameAndBirthday />
+      </RavandProvider>,
+    )
+    await userEvent.type(screen.getAllByRole('spinbutton')[0], '1370')
+    expect(screen.queryByText('نام را بنویسید')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'ذخیره' }))
+    expect(await screen.findByText('نام را بنویسید')).toBeTruthy()
+    expect(screen.getByText('تاریخ را کامل وارد کنید')).toBeTruthy()
   })
 
   it('saves an optional date that is cleared whole', async () => {

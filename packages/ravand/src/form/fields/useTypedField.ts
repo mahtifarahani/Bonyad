@@ -63,4 +63,7 @@ function setFieldProblem(
     ...meta,
     errorMap: { ...meta.errorMap, onMount: problem ?? undefined },
   })
+  // No value changed, so nothing has been validated: without this the first submit would stop here and
+  // not show what is wrong with the other fields.
+  if (problem !== null) void form.validate('change')
 }
