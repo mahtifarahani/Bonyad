@@ -32,6 +32,7 @@ const zhUiStrings: UiStrings = {
   'Pick a date': '选择日期',
   'Pick a date range': '选择日期范围',
   Remove: '移除',
+  Resize: '调整大小',
   Options: '选项',
   'Search options': '搜索选项',
   Selected: '已选中',

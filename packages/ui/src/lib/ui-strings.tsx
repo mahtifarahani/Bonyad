@@ -44,6 +44,7 @@ export type UiStrings = {
   'Pick a date': string
   'Pick a date range': string
   Remove: string
+  Resize: string
   'Search options': string
   Selected: string
   'Show options': string
@@ -88,6 +89,7 @@ export const faUiStrings: UiStrings = {
   'Pick a date': 'انتخاب تاریخ',
   'Pick a date range': 'انتخاب بازهٔ تاریخ',
   Remove: 'حذف',
+  Resize: 'تغییر اندازه',
   'Search options': 'جستجو در گزینه‌ها',
   Selected: 'انتخاب‌شده',
   'Show options': 'نمایش گزینه‌ها',

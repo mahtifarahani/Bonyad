@@ -32,6 +32,7 @@ const esUiStrings: UiStrings = {
   'Pick a date': 'Elegir una fecha',
   'Pick a date range': 'Elegir un rango de fechas',
   Remove: 'Quitar',
+  Resize: 'Cambiar tamaño',
   Options: 'Opciones',
   'Search options': 'Buscar opciones',
   Selected: 'Seleccionado',
