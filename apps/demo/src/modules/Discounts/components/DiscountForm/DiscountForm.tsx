@@ -156,10 +156,9 @@ export function DiscountForm({ discount, onSuccess }: DiscountFormProps) {
 
               <form.AppField name="type">
                 {(field) => (
-                  <field.RadioGroup
+                  <field.SegmentedControl
                     label={t.typeLabel}
                     options={DISCOUNT_TYPE_LABELS[locale]}
-                    orientation="horizontal"
                   />
                 )}
               </form.AppField>

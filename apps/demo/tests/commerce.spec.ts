@@ -9,7 +9,7 @@ test.describe('orders board, live totals, and detail workflow', () => {
     await page.goto('/orders')
     await expect(bodyRows(page)).toHaveCount(10)
 
-    await page.getByRole('button', { name: 'نمای تخته' }).click()
+    await page.getByRole('radio', { name: 'نمای تخته' }).click()
     await expect.poll(() => search(page).view).toBe('board')
     const board = page.locator('[data-slot="orders-board"]')
     await expect(board).toBeVisible()
@@ -31,7 +31,7 @@ test.describe('orders board, live totals, and detail workflow', () => {
     await expect(paidCol.getByRole('link', { name: orderCode })).toBeVisible()
 
     // Clearing toolbar filters keeps the hidden view key intact.
-    await page.getByRole('button', { name: 'نمای جدول' }).click()
+    await page.getByRole('radio', { name: 'نمای جدول' }).click()
     await expect.poll(() => search(page).view).toBeUndefined()
     await expect(bodyRows(page)).toHaveCount(10)
   })
@@ -98,6 +98,31 @@ test.describe('orders board, live totals, and detail workflow', () => {
       page.getByText('انصراف به درخواست مشتری').first(),
     ).toBeVisible()
   })
+
+  test('the history dates what happened, and a new status adds to it', async ({
+    page,
+  }) => {
+    await page.goto('/orders?status=["paid"]')
+    await bodyRows(page).first().getByRole('link', { name: /^ORD-/ }).click()
+    const history = page.getByRole('list', { name: 'تاریخچهٔ فعالیت' })
+    const events = history.getByRole('listitem')
+    await expect(events).toHaveCount(2)
+    const before = await events.locator('time').allInnerTexts()
+
+    await page.getByRole('button', { name: 'لغو سفارش' }).click()
+    const dialog = page.getByRole('alertdialog', { name: 'لغو سفارش' })
+    await dialog.getByRole('textbox', { name: 'دلیل لغو' }).fill('موجود نبود')
+    await dialog.getByRole('button', { name: 'تأیید لغو سفارش' }).click()
+
+    // The payment stays in the history of the cancelled order.
+    await expect(events).toHaveCount(3)
+    await expect(events.first()).toContainText('سفارش لغو شد')
+    await expect(events.first()).toContainText('موجود نبود')
+    expect((await events.locator('time').allInnerTexts()).slice(1)).toEqual(
+      before,
+    )
+    await expectNoAxeViolations(page)
+  })
 })
 
 test.describe('work-first dashboard and URL range', () => {
@@ -114,9 +139,9 @@ test.describe('work-first dashboard and URL range', () => {
     await expectNoAxeViolations(page)
 
     // Switching range persists in URL.
-    await page.getByRole('button', { name: '۳۰ روزه' }).click()
+    await page.getByRole('radio', { name: '۳۰ روزه' }).click()
     await expect.poll(() => search(page)).toEqual({ range: '30d' })
-    await page.getByRole('button', { name: '۱۲ ماهه' }).click()
+    await page.getByRole('radio', { name: '۱۲ ماهه' }).click()
     await expect.poll(() => search(page)).toEqual({ range: '12m' })
     await expect(page.getByText('بدون دورهٔ مشابه قبلی')).toBeVisible()
 
@@ -148,11 +173,11 @@ test.describe('reports interactive metrics, breakdown, and rankings', () => {
     await expect(ordersMetric).toHaveAttribute('aria-pressed', 'true')
 
     // Switch ranking from products to cities.
-    await page.getByRole('button', { name: 'شهرها' }).click()
+    await page.getByRole('radio', { name: 'شهرها' }).click()
     await expect.poll(() => search(page).rankBy).toBe('cities')
 
     // Switch preset period in URL.
-    await page.getByRole('button', { name: '۹۰ روزه' }).click()
+    await page.getByRole('radio', { name: '۹۰ روزه' }).click()
     await expect.poll(() => search(page).preset).toBe('90d')
     await expectNoAxeViolations(page)
   })

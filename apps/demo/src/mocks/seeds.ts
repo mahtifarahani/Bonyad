@@ -1,4 +1,4 @@
-import type { LogLevel, LogSource, ProductCategory } from './db'
+import type { LogLevel, LogSource, ProductCategory, ProductTag } from './db'
 
 /** The demo shop's fixed texts. `db.ts` turns them into orders, customers, products and logs. */
 
@@ -103,10 +103,26 @@ export const cancelReasons = [
   { fa: 'سفارش تکراری بود.', en: 'It was a duplicate order.' },
 ] as const
 
+const tag = {
+  gift: { fa: 'هدیه', en: 'Gift' },
+  handmade: { fa: 'دست‌ساز', en: 'Handmade' },
+  leather: { fa: 'چرمی', en: 'Leather' },
+  wireless: { fa: 'بی‌سیم', en: 'Wireless' },
+  design: { fa: 'طراحی', en: 'Design' },
+  programming: { fa: 'برنامه‌نویسی', en: 'Programming' },
+  workspace: { fa: 'میز کار', en: 'Workspace' },
+  travel: { fa: 'سفری', en: 'Travel' },
+  wooden: { fa: 'چوبی', en: 'Wooden' },
+  recording: { fa: 'ضبط صدا', en: 'Recording' },
+  planning: { fa: 'برنامه‌ریزی', en: 'Planning' },
+  writing: { fa: 'نوشتن', en: 'Writing' },
+} satisfies Record<string, ProductTag>
+
 export const catalog: Array<{
   name: string
   nameEn: string
   category: ProductCategory
+  tags: ProductTag[]
   price: number
   description: string
   descriptionEn: string
@@ -115,6 +131,7 @@ export const catalog: Array<{
     name: 'کتاب سیستم‌های طراحی مدرن',
     nameEn: 'Modern Design Systems Book',
     category: 'books',
+    tags: [tag.design, tag.programming],
     price: 420_000,
     description: 'راهنمای جامع طراحی کامپوننت‌ها و توکن‌های رنگی.',
     descriptionEn:
@@ -124,6 +141,7 @@ export const catalog: Array<{
     name: 'هدفون استودیویی بی‌سیم',
     nameEn: 'Wireless Studio Headphones',
     category: 'audio',
+    tags: [tag.wireless, tag.recording],
     price: 4_850_000,
     description: 'حذف نویز فعال با ۴۰ ساعت شارژدهی.',
     descriptionEn: 'Active noise cancellation with 40 hours of battery life.',
@@ -132,6 +150,7 @@ export const catalog: Array<{
     name: 'ماگ سرامیکی دست‌ساز',
     nameEn: 'Handmade Ceramic Mug',
     category: 'accessories',
+    tags: [tag.handmade, tag.gift],
     price: 290_000,
     description: 'لعاب مات و مقاوم با فرم ساده.',
     descriptionEn: 'A durable matte glaze in a simple shape.',
@@ -140,6 +159,7 @@ export const catalog: Array<{
     name: 'دفترچهٔ نقطه‌ای جلدچرمی',
     nameEn: 'Leather Dotted Notebook',
     category: 'stationery',
+    tags: [tag.leather, tag.writing, tag.gift],
     price: 240_000,
     description: 'کاغذ ۱۲۰ گرمی، مناسب خودنویس و طراحی.',
     descriptionEn: '120 gsm paper that suits fountain pens and sketching.',
@@ -148,6 +168,7 @@ export const catalog: Array<{
     name: 'کتاب معماری فرانت‌اند',
     nameEn: 'Frontend Architecture Book',
     category: 'books',
+    tags: [tag.programming],
     price: 510_000,
     description: 'الگوهای ساخت، تست و نگهداری برنامه‌های بزرگ.',
     descriptionEn: 'Patterns for building, testing and maintaining large apps.',
@@ -156,6 +177,7 @@ export const catalog: Array<{
     name: 'میکروفون پادکست',
     nameEn: 'Podcast Microphone',
     category: 'audio',
+    tags: [tag.recording],
     price: 3_600_000,
     description: 'ضبط شفاف صدا با فیلتر پاپ داخلی.',
     descriptionEn: 'Clear voice recording with a built-in pop filter.',
@@ -164,6 +186,7 @@ export const catalog: Array<{
     name: 'پایهٔ لپ‌تاپ آلومینیومی',
     nameEn: 'Aluminium Laptop Stand',
     category: 'accessories',
+    tags: [tag.workspace],
     price: 1_250_000,
     description: 'زاویهٔ راحت برای گردن و خنک‌شدن بهتر لپ‌تاپ.',
     descriptionEn: 'A comfortable viewing angle and better airflow.',
@@ -172,6 +195,7 @@ export const catalog: Array<{
     name: 'ست روان‌نویس فنی',
     nameEn: 'Technical Fineliner Set',
     category: 'stationery',
+    tags: [tag.writing, tag.design],
     price: 380_000,
     description: 'جوهر ضدآب و زودخشک در چهار رنگ.',
     descriptionEn: 'Waterproof, quick-drying ink in four colours.',
@@ -180,6 +204,7 @@ export const catalog: Array<{
     name: 'اسپیکر رومیزی چوبی',
     nameEn: 'Wooden Desktop Speaker',
     category: 'audio',
+    tags: [tag.wooden, tag.workspace],
     price: 2_900_000,
     description: 'صدای متعادل در بدنهٔ چوب گردو.',
     descriptionEn: 'Balanced sound in a walnut enclosure.',
@@ -188,6 +213,7 @@ export const catalog: Array<{
     name: 'پد میز چرمی',
     nameEn: 'Leather Desk Mat',
     category: 'accessories',
+    tags: [tag.leather, tag.workspace],
     price: 680_000,
     description: 'سطح بزرگ و ضدلغزش برای کیبورد و ماوس.',
     descriptionEn: 'A large non-slip surface for keyboard and mouse.',
@@ -196,6 +222,7 @@ export const catalog: Array<{
     name: 'کتاب تایپوگرافی فارسی',
     nameEn: 'Persian Typography Book',
     category: 'books',
+    tags: [tag.design],
     price: 460_000,
     description: 'اصول هم‌نشینی فونت فارسی و لاتین در وب.',
     descriptionEn: 'How Persian and Latin type sit together on the web.',
@@ -204,6 +231,7 @@ export const catalog: Array<{
     name: 'تقویم رومیزی جلالی',
     nameEn: 'Jalali Desk Calendar',
     category: 'stationery',
+    tags: [tag.planning, tag.gift, tag.workspace],
     price: 195_000,
     description: 'تقویم دوزبانه با پایهٔ چوبی.',
     descriptionEn: 'A bilingual calendar on a wooden stand.',
@@ -212,6 +240,7 @@ export const catalog: Array<{
     name: 'کتاب روان‌شناسی رنگ',
     nameEn: 'Psychology of Colour Book',
     category: 'books',
+    tags: [tag.design],
     price: 350_000,
     description: 'اثر رنگ بر تصمیم و احساس، با مثال‌های واقعی.',
     descriptionEn: 'How colour shapes decisions and mood, with real examples.',
@@ -220,6 +249,7 @@ export const catalog: Array<{
     name: 'ایرفون بی‌سیم سبک',
     nameEn: 'Lightweight Wireless Earbuds',
     category: 'audio',
+    tags: [tag.wireless, tag.travel],
     price: 1_980_000,
     description: 'مناسب مکالمه و پیاده‌روی، با کیس شارژ کوچک.',
     descriptionEn: 'Made for calls and walks, with a small charging case.',
@@ -228,6 +258,7 @@ export const catalog: Array<{
     name: 'چراغ مطالعهٔ تاشو',
     nameEn: 'Folding Desk Lamp',
     category: 'accessories',
+    tags: [tag.workspace],
     price: 940_000,
     description: 'سه دمای نور و تنظیم لمسی روشنایی.',
     descriptionEn: 'Three colour temperatures and touch dimming.',
@@ -236,6 +267,7 @@ export const catalog: Array<{
     name: 'خودنویس بدنه‌فلزی',
     nameEn: 'Metal Fountain Pen',
     category: 'stationery',
+    tags: [tag.writing, tag.gift],
     price: 870_000,
     description: 'نوک متوسط و مخزن قابل پر کردن.',
     descriptionEn: 'A medium nib and a refillable converter.',
@@ -244,6 +276,7 @@ export const catalog: Array<{
     name: 'کتاب داستان‌گویی با داده',
     nameEn: 'Storytelling with Data Book',
     category: 'books',
+    tags: [tag.design],
     price: 395_000,
     description: 'از جدول خام تا نموداری که حرف می‌زند.',
     descriptionEn: 'From a raw table to a chart that makes its point.',
@@ -252,6 +285,7 @@ export const catalog: Array<{
     name: 'کارت صدای قابل حمل',
     nameEn: 'Portable Audio Interface',
     category: 'audio',
+    tags: [tag.recording, tag.travel],
     price: 5_400_000,
     description: 'دو ورودی میکروفون با تأخیر بسیار کم.',
     descriptionEn: 'Two microphone inputs with very low latency.',
@@ -260,6 +294,7 @@ export const catalog: Array<{
     name: 'کیف ابزار رومیزی',
     nameEn: 'Desk Organiser Pouch',
     category: 'accessories',
+    tags: [tag.workspace, tag.travel],
     price: 520_000,
     description: 'جای کابل، قلم و لوازم کوچک.',
     descriptionEn: 'Room for cables, pens and small tools.',
@@ -268,6 +303,7 @@ export const catalog: Array<{
     name: 'پلنر هفتگی بدون تاریخ',
     nameEn: 'Undated Weekly Planner',
     category: 'stationery',
+    tags: [tag.planning],
     price: 310_000,
     description: 'از هر هفته‌ای که خواستید شروع کنید.',
     descriptionEn: 'Start from any week you like.',
@@ -276,6 +312,7 @@ export const catalog: Array<{
     name: 'کتاب نوشتن برای رابط کاربری',
     nameEn: 'Interface Writing Book',
     category: 'books',
+    tags: [tag.design, tag.writing],
     price: 330_000,
     description: 'پیام‌های کوتاه و روشن برای دکمه، خطا و فرم.',
     descriptionEn: 'Short, clear words for buttons, errors and forms.',
@@ -284,6 +321,7 @@ export const catalog: Array<{
     name: 'رادیو رومیزی کلاسیک',
     nameEn: 'Classic Desktop Radio',
     category: 'audio',
+    tags: [tag.gift, tag.workspace],
     price: 2_350_000,
     description: 'ظاهر قدیمی با اتصال بلوتوث.',
     descriptionEn: 'A vintage look with a Bluetooth connection.',
@@ -292,6 +330,7 @@ export const catalog: Array<{
     name: 'بطری آب عایق',
     nameEn: 'Insulated Water Bottle',
     category: 'accessories',
+    tags: [tag.travel, tag.gift],
     price: 640_000,
     description: 'نوشیدنی را ۱۲ ساعت سرد نگه می‌دارد.',
     descriptionEn: 'Keeps a drink cold for 12 hours.',
@@ -300,6 +339,7 @@ export const catalog: Array<{
     name: 'بستهٔ کاغذ یادداشت',
     nameEn: 'Sticky Note Pack',
     category: 'stationery',
+    tags: [tag.writing],
     price: 120_000,
     description: 'شش رنگ ملایم، ۱۰۰ برگ از هرکدام.',
     descriptionEn: 'Six soft colours, 100 sheets of each.',

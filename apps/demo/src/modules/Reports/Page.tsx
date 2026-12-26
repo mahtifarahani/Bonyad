@@ -6,7 +6,10 @@ import { Button } from '@bonyad/ui/button'
 import { Card, CardContent, CardHeader } from '@bonyad/ui/card'
 import { DateRangePicker } from '@bonyad/ui/date-range-picker'
 import { Skeleton } from '@bonyad/ui/skeleton'
-import { ToggleGroup, ToggleGroupItem } from '@bonyad/ui/toggle-group'
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@bonyad/ui/segmented-control'
 import {
   IconArrowDownRight,
   IconArrowUpRight,
@@ -236,30 +239,17 @@ export function ReportsPage() {
       description={copy.description}
       actions={
         <div className="flex flex-wrap items-center gap-2">
-          <ToggleGroup
-            value={activePreset ? [activePreset] : []}
-            variant="outline"
-            spacing={0}
-            deselectable={false}
+          <SegmentedControl
             aria-label={copy.presetLabel}
-            onValueChange={(values) => {
-              const next = values[0]
-              if (
-                next === '30d' ||
-                next === '90d' ||
-                next === '6m' ||
-                next === '12m'
-              ) {
-                setPreset(next)
-              }
-            }}
+            value={activePreset ?? null}
+            onValueChange={(next) => next && setPreset(next)}
           >
             {REPORT_PRESETS.map((preset) => (
-              <ToggleGroupItem key={preset} value={preset}>
+              <SegmentedControlItem key={preset} value={preset}>
                 {copy.presets[preset]}
-              </ToggleGroupItem>
+              </SegmentedControlItem>
             ))}
-          </ToggleGroup>
+          </SegmentedControl>
 
           <DateRangePicker
             aria-label={copy.dateRangeLabel}

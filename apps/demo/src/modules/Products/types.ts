@@ -1,6 +1,7 @@
-import type { Product } from '@/mocks/db'
+import type { Product, ProductTag } from '@/mocks/db'
 
-export type { Product, ProductCategory, ProductStatus } from '@/mocks/db'
+export type { Product, ProductTag }
+export type { ProductCategory, ProductStatus } from '@/mocks/db'
 
 export interface ProductSale {
   orderId: string

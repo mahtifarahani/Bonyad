@@ -11,6 +11,7 @@ import {
   orderTotal,
   products,
 } from '../db'
+import { nextHistory } from '../orderHistory'
 
 /** What the client sends: ids and amounts. The server adds the names, the prices and the total. */
 type OrderInput = Pick<
@@ -48,6 +49,7 @@ function toOrder(id: string, input: OrderInput, previous?: Order): Order {
     total: orderTotal(items, input.shippingFee),
     noteEn:
       input.note === previous?.note ? (previous?.noteEn ?? '') : input.note,
+    history: nextHistory(input, previous),
   }
 }
 
@@ -252,6 +254,7 @@ const setStatus = http.patch(
       // Only cancelled orders carry a reason.
       note: status === 'cancelled' ? (note ?? order.note) : '',
       noteEn: status === 'cancelled' ? (note ?? order.noteEn) : '',
+      history: nextHistory({ ...order, status }, order),
     }
     return HttpResponse.json(orders[index])
   },

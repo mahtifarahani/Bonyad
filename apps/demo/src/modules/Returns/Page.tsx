@@ -199,7 +199,7 @@ export function ReturnsPage() {
   return (
     <PageLayout description={t.description}>
       <div className="h-[calc(100dvh-13.5rem)] min-h-[540px] overflow-hidden rounded-xl border bg-card shadow-sm">
-        <ResizablePanelGroup orientation="horizontal">
+        <ResizablePanelGroup orientation="horizontal" aria-label={t.panes}>
           <ResizablePanel defaultSize="28%" minSize="20%">
             <ReturnQueuePane
               tab={tab}

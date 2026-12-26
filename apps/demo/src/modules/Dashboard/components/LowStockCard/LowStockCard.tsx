@@ -9,7 +9,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@bonyad/ui/card'
-import { Progress } from '@bonyad/ui/progress'
 import {
   IconAlertTriangle,
   IconArrowLeft,
@@ -18,6 +17,7 @@ import {
 import { Link } from '@tanstack/react-router'
 
 import { useDemoLocale } from '@/modules/Panel/i18n'
+import { StockMeter } from '@/modules/Products/components/StockMeter'
 
 import { useDashboardCopy } from '../../messages'
 import type { LowStockProductSummary } from '../../types'
@@ -57,12 +57,6 @@ export function LowStockCard({ products }: LowStockCardProps) {
           products.map((product) => {
             const productName = locale === 'en' ? product.nameEn : product.name
             const isOutOfStock = product.stock === 0
-            const ratio = Math.min(
-              100,
-              Math.round(
-                (product.stock / Math.max(1, product.lowStockThreshold)) * 100,
-              ),
-            )
 
             return (
               <Link
@@ -100,8 +94,9 @@ export function LowStockCard({ products }: LowStockCardProps) {
                   </Badge>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Progress
-                    value={ratio}
+                  <StockMeter
+                    product={product}
+                    max={product.lowStockThreshold}
                     aria-label={copy.lowStock.progressLabel(productName)}
                     className="flex-1"
                   />

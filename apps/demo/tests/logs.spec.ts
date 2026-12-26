@@ -54,6 +54,24 @@ test('logs list (cursor): paging, filters, and detail sheet in URL', async ({
   await expect(bodyRows(page).first()).toContainText('درگاه')
 })
 
+test('the detail of a failed request shows its steps and names the one that failed', async ({
+  page,
+}) => {
+  await page.goto('/logs?event=250')
+  const sheet = page.getByRole('dialog', { name: 'رویداد ۲۵۰' })
+  const trace = sheet.getByRole('treegrid', { name: 'زمان هر مرحله' })
+  await expect(trace.getByRole('rowheader')).toHaveText([
+    'POST /notifications/sms',
+    'template.render',
+    'sms.send',
+  ])
+  await expect(
+    trace.getByRole('row', { name: /^sms\.send شروع در ۱۰۲/ }),
+  ).toBeVisible()
+  await expect(sheet.getByText(/sms\.send.*ناموفق شد/)).toBeVisible()
+  await expectNoAxeViolations(page)
+})
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 

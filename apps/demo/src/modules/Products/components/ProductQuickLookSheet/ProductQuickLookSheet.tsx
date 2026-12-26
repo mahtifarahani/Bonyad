@@ -7,7 +7,7 @@ import { Badge } from '@bonyad/ui/badge'
 import { Button } from '@bonyad/ui/button'
 import { Label } from '@bonyad/ui/label'
 import { NumberStepper } from '@bonyad/ui/number-stepper'
-import { Progress } from '@bonyad/ui/progress'
+import { Rating } from '@bonyad/ui/rating'
 import { Separator } from '@bonyad/ui/separator'
 import {
   Sheet,
@@ -19,7 +19,7 @@ import {
 } from '@bonyad/ui/sheet'
 import { Skeleton } from '@bonyad/ui/skeleton'
 import { Spinner } from '@bonyad/ui/spinner'
-import { IconPencil, IconStar } from '@tabler/icons-react'
+import { IconPencil } from '@tabler/icons-react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 
@@ -34,6 +34,7 @@ import {
 } from '../../constants'
 import { productMessages } from '../../messages'
 import { ProductDialog } from '../ProductDialog/ProductDialog'
+import { StockMeter } from '../StockMeter'
 
 interface ProductQuickLookSheetProps {
   productId?: string
@@ -149,10 +150,28 @@ export function ProductQuickLookSheet({
             ) : (
               product && (
                 <>
+                  {product.photo && (
+                    <img
+                      src={product.photo}
+                      alt={t.photoOf(name)}
+                      className="mx-auto aspect-square w-full max-w-64 rounded-lg border object-cover"
+                    />
+                  )}
+
                   {description && (
                     <p className="text-sm leading-relaxed text-muted-foreground">
                       {description}
                     </p>
+                  )}
+
+                  {product.tags.length > 0 && (
+                    <ul aria-label={t.tags} className="flex flex-wrap gap-1.5">
+                      {product.tags.map((tag) => (
+                        <li key={tag.fa}>
+                          <Badge variant="secondary">{tag[locale]}</Badge>
+                        </li>
+                      ))}
+                    </ul>
                   )}
 
                   <dl className="grid grid-cols-2 gap-3 rounded-lg border bg-muted/30 p-3">
@@ -169,10 +188,10 @@ export function ProductQuickLookSheet({
                         {t.rating}
                       </dt>
                       <dd className="inline-flex items-center gap-1 text-base font-semibold tabular-nums">
-                        <IconStar className="size-4 text-warning" aria-hidden />
                         {strings.formatNumber(product.rating, {
                           maximumFractionDigits: 1,
                         })}
+                        <Rating value={product.rating} readOnly size="sm" />
                       </dd>
                     </div>
                   </dl>
@@ -189,12 +208,7 @@ export function ProductQuickLookSheet({
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <Progress
-                        className="flex-1"
-                        value={product.stock}
-                        max={Math.max(50, product.stock)}
-                        aria-label={t.stock}
-                      />
+                      <StockMeter className="flex-1" product={product} />
                       <span className="shrink-0 text-sm font-semibold tabular-nums">
                         {t.unitsCount(
                           strings.formatNumber(product.stock),

@@ -3,6 +3,7 @@ import type { Locale } from '@/modules/Panel/i18n'
 export const returnsMessages = {
   fa: {
     description: 'صف بررسی مرجوعی‌ها، قدیمی‌ترین درخواست در انتظار اول.',
+    panes: 'صف، درخواست و اطلاعات مشتری',
     resizeQueue: 'تغییر اندازهٔ صف',
     resizeContext: 'تغییر اندازهٔ اطلاعات مشتری',
     tabs: {
@@ -81,6 +82,7 @@ export const returnsMessages = {
       amountMax: (max: string) => `حداکثر مبلغ قابل بازگشت: ${max}`,
       noteLabel: 'یادداشت داخلی (اختیاری)',
       notePlaceholder: 'توضیحی دربارهٔ توافق یا وضعیت بسته بنویسید…',
+      noteHelp: 'برای نام بردن از یک همکار @ بزنید.',
       submit: 'تأیید و ثبت بازگشت وجه',
       success: 'مرجوعی تأیید شد.',
       invalidAmount: 'مبلغ بازگشت را وارد کنید.',
@@ -103,6 +105,7 @@ export const returnsMessages = {
   },
   en: {
     description: 'Return requests work queue, longest wait first.',
+    panes: 'Queue, request and customer details',
     resizeQueue: 'Resize the queue',
     resizeContext: 'Resize the customer details',
     tabs: {
@@ -180,6 +183,7 @@ export const returnsMessages = {
       amountMax: (max: string) => `Maximum refundable: ${max}`,
       noteLabel: 'Internal note (optional)',
       notePlaceholder: 'Add context on condition or customer agreement…',
+      noteHelp: 'Type @ to mention a teammate.',
       submit: 'Approve & issue refund',
       success: 'Return approved.',
       invalidAmount: 'Enter a refund amount.',

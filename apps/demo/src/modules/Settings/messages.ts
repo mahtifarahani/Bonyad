@@ -4,7 +4,8 @@ export const settingsMessages = {
   fa: {
     description: 'تنظیمات فروشگاه، اعلان‌ها، امنیت، اعضای تیم و نقش‌ها.',
     general: 'عمومی',
-    generalDescription: 'نام فروشگاه، ایمیل پشتیبانی، واحد پول و نرخ مالیات.',
+    generalDescription:
+      'نام فروشگاه، ایمیل پشتیبانی، واحد پول، مالیات و رنگ برند.',
     notifications: 'اعلان‌ها',
     notificationsDescription: 'مشخص کنید کدام رویدادها برای تیم ارسال شوند.',
     security: 'امنیت',
@@ -21,6 +22,12 @@ export const settingsMessages = {
     email: 'ایمیل پشتیبانی',
     currency: 'واحد پول',
     taxRate: 'نرخ مالیات',
+    brandColor: 'رنگ برند',
+    brandColorHelp: 'رنگ سربرگ و دکمهٔ ایمیل‌هایی که به مشتری می‌رسد.',
+    brandColorInvalid: 'یک کد رنگ شش‌رقمی وارد کنید.',
+    brandPreview: 'پیش‌نمایش ایمیل',
+    brandPreviewText: 'سفارش شما ثبت شد و به‌زودی ارسال می‌شود.',
+    brandPreviewAction: 'پیگیری سفارش',
     logo: 'لوگوی فروشگاه',
     currentLogo: 'لوگوی فعلی',
     drop: 'لوگو را اینجا رها کنید',
@@ -38,6 +45,13 @@ export const settingsMessages = {
     errorWebhookHelp:
       'خطاهای درگاه پرداخت و پیامک را به سرویس پایش ارسال می‌کند.',
     digestFrequency: 'زمان‌بندی خلاصه',
+    quietHours: 'ساعت‌های سکوت',
+    quietHoursHelp:
+      'اعلان‌های این بازه نگه داشته می‌شوند و در پایان آن یک‌جا می‌رسند.',
+    quietFrom: 'از ساعت',
+    quietTo: 'تا ساعت',
+    timeRequired: 'ساعت را کامل وارد کنید.',
+    quietSame: 'پایان باید با شروع فرق داشته باشد.',
     twoFactorRequired: 'الزام احراز هویت دومرحله‌ای',
     twoFactorHelp: 'همهٔ اعضای پنل هنگام ورود باید کد یک‌بارمصرف وارد کنند.',
     sessionTimeout: 'مهلت نشست',
@@ -155,7 +169,8 @@ export const settingsMessages = {
     description:
       'Manage store preferences, notifications, security, team and roles.',
     general: 'General',
-    generalDescription: 'Store name, support email, currency, and tax rate.',
+    generalDescription:
+      'Store name, support email, currency, tax rate and brand colour.',
     notifications: 'Notifications',
     notificationsDescription:
       'Choose which events reach your team and how often.',
@@ -176,6 +191,12 @@ export const settingsMessages = {
     email: 'Support email',
     currency: 'Currency',
     taxRate: 'Tax rate',
+    brandColor: 'Brand colour',
+    brandColorHelp: 'The header and button of the emails customers get.',
+    brandColorInvalid: 'Enter a six-digit colour code.',
+    brandPreview: 'Email preview',
+    brandPreviewText: 'We have your order and will ship it soon.',
+    brandPreviewAction: 'Track your order',
     logo: 'Store logo',
     currentLogo: 'Current logo',
     drop: 'Drop a logo here',
@@ -195,6 +216,13 @@ export const settingsMessages = {
     errorWebhookHelp:
       'Posts payment gateway and SMS delivery failures to your monitor.',
     digestFrequency: 'Digest frequency',
+    quietHours: 'Quiet hours',
+    quietHoursHelp:
+      'Holds alerts during these hours and delivers them together at the end.',
+    quietFrom: 'From',
+    quietTo: 'To',
+    timeRequired: 'Enter the full time.',
+    quietSame: 'The end must differ from the start.',
     twoFactorRequired: 'Require two-factor authentication',
     twoFactorHelp: 'Every panel member must enter a one-time code on sign-in.',
     sessionTimeout: 'Session timeout',

@@ -4,6 +4,10 @@ import { PageLayout, useRememberList } from '@bonyad/ravand/layouts'
 import { useCan } from '@bonyad/ravand/router'
 import { useAppTable, useTableSearch } from '@bonyad/ravand/table'
 import { Button, buttonVariants } from '@bonyad/ui/button'
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@bonyad/ui/segmented-control'
 import { IconLayoutKanban, IconPlus, IconTable } from '@tabler/icons-react'
 import { useHotkey } from '@tanstack/react-hotkeys'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
@@ -109,29 +113,18 @@ export function OrdersPage() {
             <div className="min-w-0 flex-1">
               <table.DataTableToolbar viewOptions={view === 'table'} />
             </div>
-            <fieldset className="flex gap-1">
-              <legend className="sr-only">{t.list.viewMode}</legend>
-              <Button
-                type="button"
-                variant={view === 'table' ? 'secondary' : 'ghost'}
-                size="icon"
-                aria-label={t.list.tableView}
-                aria-pressed={view === 'table'}
-                onClick={() => setView('table')}
-              >
+            <SegmentedControl
+              aria-label={t.list.viewMode}
+              value={view}
+              onValueChange={(next) => next && setView(next)}
+            >
+              <SegmentedControlItem value="table" aria-label={t.list.tableView}>
                 <IconTable />
-              </Button>
-              <Button
-                type="button"
-                variant={view === 'board' ? 'secondary' : 'ghost'}
-                size="icon"
-                aria-label={t.list.boardView}
-                aria-pressed={view === 'board'}
-                onClick={() => setView('board')}
-              >
+              </SegmentedControlItem>
+              <SegmentedControlItem value="board" aria-label={t.list.boardView}>
                 <IconLayoutKanban />
-              </Button>
-            </fieldset>
+              </SegmentedControlItem>
+            </SegmentedControl>
           </div>
           {view === 'table' ? (
             <>

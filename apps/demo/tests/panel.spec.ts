@@ -306,7 +306,7 @@ test.describe('bilingual demo, dashboard, CRM, products, settings & roles', () =
     await expectNoAxeViolations(page)
 
     // Switch to grid view
-    await page.getByRole('button', { name: 'نمای شبکه' }).click()
+    await page.getByRole('radio', { name: 'نمای شبکه' }).click()
     await expect(page.locator('[data-slot="data-table"]')).toHaveCount(0)
     await expectNoAxeViolations(page)
   })

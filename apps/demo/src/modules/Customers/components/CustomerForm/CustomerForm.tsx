@@ -8,14 +8,15 @@ import {
 } from '@bonyad/ravand/form'
 import { Button } from '@bonyad/ui/button'
 import { FieldGroup } from '@bonyad/ui/field'
+import { toISODate } from '@bonyad/ui/lib/locale'
 import { useMutation } from '@tanstack/react-query'
 
 import { useDemoLocale } from '@/modules/Panel/i18n'
 
 import { saveCustomer } from '../../api'
 import {
+  CUSTOMER_CITIES,
   CUSTOMER_TIER_LABELS_BY_LOCALE,
-  customerCityOptions,
 } from '../../constants'
 import { customerText } from '../../messages'
 import {
@@ -75,10 +76,19 @@ export function CustomerForm({
         </form.AppField>
         <form.AppField name="city">
           {(field) => (
-            <field.Combobox
+            <field.Autocomplete
               label={t.city}
-              options={customerCityOptions(locale)}
+              items={CUSTOMER_CITIES.map((city) => city[locale])}
               placeholder={t.cityPlaceholder}
+            />
+          )}
+        </form.AppField>
+        <form.AppField name="birthDate">
+          {(field) => (
+            <field.DateInput
+              label={t.birthDate}
+              description={t.birthDateHelp}
+              max={toISODate(new Date())}
             />
           )}
         </form.AppField>

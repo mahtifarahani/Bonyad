@@ -7,6 +7,10 @@ import { useAppTable, useTableSearch } from '@bonyad/ravand/table'
 import { Button } from '@bonyad/ui/button'
 import { Card, CardContent, CardHeader } from '@bonyad/ui/card'
 import { Skeleton } from '@bonyad/ui/skeleton'
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@bonyad/ui/segmented-control'
 import { IconLayoutGrid, IconPlus, IconTable } from '@tabler/icons-react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
@@ -122,29 +126,18 @@ export function ProductsPage() {
             <div className="min-w-0 flex-1">
               <table.DataTableToolbar viewOptions={view === 'table'} />
             </div>
-            <fieldset className="flex gap-1">
-              <legend className="sr-only">{t.view}</legend>
-              <Button
-                type="button"
-                variant={view === 'table' ? 'secondary' : 'ghost'}
-                size="icon"
-                aria-label={t.table}
-                aria-pressed={view === 'table'}
-                onClick={() => setView('table')}
-              >
+            <SegmentedControl
+              aria-label={t.view}
+              value={view}
+              onValueChange={(next) => next && setView(next)}
+            >
+              <SegmentedControlItem value="table" aria-label={t.table}>
                 <IconTable />
-              </Button>
-              <Button
-                type="button"
-                variant={view === 'grid' ? 'secondary' : 'ghost'}
-                size="icon"
-                aria-label={t.grid}
-                aria-pressed={view === 'grid'}
-                onClick={() => setView('grid')}
-              >
+              </SegmentedControlItem>
+              <SegmentedControlItem value="grid" aria-label={t.grid}>
                 <IconLayoutGrid />
-              </Button>
-            </fieldset>
+              </SegmentedControlItem>
+            </SegmentedControl>
           </div>
           {view === 'table' || products.isError ? (
             <table.DataTable query={products} />

@@ -22,6 +22,7 @@ import { Skeleton } from '@bonyad/ui/skeleton'
 import {
   IconArrowLeft,
   IconArrowRight,
+  IconCake,
   IconCalendar,
   IconCrown,
   IconMail,
@@ -421,6 +422,18 @@ export function CustomerSummary() {
                   />
                   <span>{customerCity(customer, locale)}</span>
                 </li>
+                {customer.birthDate && (
+                  <li className="flex items-center gap-2.5">
+                    <IconCake
+                      className="size-4 shrink-0 text-muted-foreground"
+                      aria-hidden
+                    />
+                    <span>
+                      <span className="sr-only">{t.birthDate}: </span>
+                      {strings.formatDate(customer.birthDate)}
+                    </span>
+                  </li>
+                )}
               </ul>
             </CardContent>
           </Card>

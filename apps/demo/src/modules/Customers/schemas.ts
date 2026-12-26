@@ -1,4 +1,5 @@
 import { dateRange, tableSearch } from '@bonyad/ravand/table'
+import { toISODate } from '@bonyad/ui/lib/locale'
 import * as z from 'zod'
 
 import type { Locale } from '@/modules/Panel/i18n'
@@ -8,7 +9,7 @@ import {
   CUSTOMER_TIER_LABELS_BY_LOCALE,
   CUSTOMER_TIERS,
 } from './constants'
-import { customerMessages } from './messages'
+import { customerCity, customerMessages } from './messages'
 import type { Customer } from './types'
 
 // --- Customers list: the URL contract (validateSearch of /customers) ---
@@ -62,7 +63,11 @@ export function createCustomerFormSchema(locale: Locale) {
     nameEn: z.string().trim().min(2, t.nameEnRequired),
     email: z.email(t.emailInvalid),
     phone: z.string().regex(/^\+?[\d\s-]{7,20}$/, t.phoneInvalid),
-    city: z.string(t.cityRequired).min(1, t.cityRequired),
+    /** Any city: the suggestions are only the common ones. */
+    city: z.string().trim().min(1, t.cityRequired),
+    birthDate: z
+      .string()
+      .refine((date) => date <= toISODate(new Date()), t.birthDateFuture),
     tier: z.enum(CUSTOMER_TIERS),
     active: z.boolean(),
     notes: z.string(),
@@ -71,17 +76,15 @@ export function createCustomerFormSchema(locale: Locale) {
 
 export type CustomerFormSchema = ReturnType<typeof createCustomerFormSchema>
 
-/** Form state: `city` stays empty until the user picks one. */
-export type CustomerFormValues = Omit<z.input<CustomerFormSchema>, 'city'> & {
-  city: string | undefined
-}
+export type CustomerFormValues = z.input<CustomerFormSchema>
 
 export const emptyCustomerForm: CustomerFormValues = {
   name: '',
   nameEn: '',
   email: '',
   phone: '',
-  city: undefined,
+  city: '',
+  birthDate: '',
   tier: 'new',
   active: true,
   notes: '',
@@ -96,7 +99,8 @@ export const toCustomerFormValues = (
   nameEn: customer.nameEn,
   email: customer.email,
   phone: customer.phone,
-  city: customer.city,
+  city: customerCity(customer, locale),
+  birthDate: customer.birthDate,
   tier: customer.tier,
   active: customer.active,
   notes: locale === 'en' ? customer.notesEn : customer.notes,
@@ -108,14 +112,17 @@ export function toCustomerInput(
   locale: Locale,
   existing?: Customer,
 ) {
-  const city = CUSTOMER_CITIES.find((c) => c.fa === values.city)
+  const city = CUSTOMER_CITIES.find(
+    ({ fa, en }) => fa === values.city || en === values.city,
+  )
   return {
     name: values.name,
     nameEn: values.nameEn,
     email: values.email,
     phone: values.phone,
-    city: values.city,
+    city: city?.fa ?? values.city,
     cityEn: city?.en ?? values.city,
+    birthDate: values.birthDate,
     tier: values.tier,
     active: values.active,
     notes: locale === 'fa' ? values.notes : (existing?.notes ?? values.notes),
