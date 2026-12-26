@@ -6,7 +6,8 @@ Persian gets extra care (Jalali calendar, numbers in words, YekanBakh). Its pack
 
 - `@bonyad/ui`: shadcn on UI SDK (`@ui-sdk/react`) with a HeroUI-inspired theme.
 - `@bonyad/ravand`: the TanStack panel layer.
-- An MCP server for each package.
+- `@bonyad/agent`: real UI inside an AI assistant's chat (not published yet).
+- An MCP server for `ui` and one for `ravand`.
 
 The design source of truth is `docs/specs/2026-12-01-bonyad-structure.md`. Read it before changing
 a public API.
@@ -37,6 +38,9 @@ a public API.
   - `form/fields/<Name>`: one field per `@bonyad/ui` input, named after it (`field.Input`,
     `field.DatePicker`), all rendering shadcn's Field markup through `FieldFrame`.
   - Ravand imports UI only from `@bonyad/ui/<name>` and never re-implements a shadcn component.
+- `packages/agent`: `@bonyad/agent`, the tool that lets an app's own AI assistant show `@bonyad/ui` in its
+  chat. See `packages/agent/README.md`. The model only names sources; the app loads the data. Its schema
+  stays within what strict hosts take (a test checks it). `"private": true` until the owner publishes it.
 - `apps/demo`: a full panel on an MSW mock API, and the source of the recipes. Read
   `apps/demo/AGENTS.md` before changing it.
 - `apps/sketch`: Sketch, the chat-driven prototyping tool (based on Sketch by Vigen, 47vigen.com:

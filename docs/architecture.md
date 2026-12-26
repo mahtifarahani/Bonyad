@@ -7,6 +7,7 @@ under the `@bonyad` scope with one shared version. Everything in `apps/` is priv
 packages/
   ui/          @bonyad/ui         shadcn/ui on UI SDK (generated), Bonyad additions, theme, fonts
   ravand/      @bonyad/ravand     TanStack Router / Query / Table / Form for panels, on @bonyad/ui
+  agent/       @bonyad/agent      lets an app's AI assistant show @bonyad/ui in its chat (private for now)
   ui-mcp/      @bonyad/ui-mcp     MCP server: find/look up ui components, check an app's setup
   ravand-mcp/  @bonyad/ravand-mcp MCP server + `ravand` CLI: recipes, API, scaffold, structure check
 apps/
@@ -24,7 +25,8 @@ docs/                           guidelines (this folder), specs/, research/
 ## Dependency direction
 
 - `ravand → ui`. ui never imports Ravand, TanStack or app code.
-- `apps/* → ravand, ui`.
+- `agent → ui`. It knows no router, no data library and no model.
+- `apps/* → ravand, ui, agent`.
 - `ui-mcp`, `ravand-mcp` import nothing from the packages at runtime: they serve a JSON snapshot
   built from the packages' source.
 - Inside Ravand: `form → dialog → app`, `layouts → router → app`, `table → app`. A module imports
@@ -35,7 +37,7 @@ docs/                           guidelines (this folder), specs/, research/
 
 Each package exports two targets per subpath:
 
-- a source condition: `bonyad-source` for ui, `ravand-source` for Ravand;
+- a source condition: `bonyad-source` for ui, `ravand-source` for Ravand, `agent-source` for agent;
 - the built files in `dist/`.
 
 | Who                                  | Reads                                         | Why                              |
@@ -58,7 +60,9 @@ themselves (the demo) resolve it by importer; see `apps/demo/vite.config.ts`. St
   `fix-dts-aliases.mjs` (`@/` → relative in `.d.ts`), styles and fonts copied, then
   `check-exports.mjs` (every export has its files, no name is shipped twice).
 - **Ravand:** `vite build` (one entry per module) + `tsc` declarations + `styles.css`.
-- **Both** then run `tooling/knowledge` into `dist/` (`knowledge.json`, `llms.txt`, `llms-full.txt`,
+- **agent:** the same, + `styles.css`: only the rules a view needs, each under `.bonyad-view`
+  (`scripts/build-css.mjs`).
+- **ui and Ravand** then run `tooling/knowledge` into `dist/` (`knowledge.json`, `llms.txt`, `llms-full.txt`,
   `docs/`). The MCP packages run the same builder into `data/knowledge.json`. See
   [AI layer](ai-guidelines.md).
 

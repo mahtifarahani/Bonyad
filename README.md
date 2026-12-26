@@ -86,6 +86,8 @@ Two packages go into the app, and two are dev tools for whoever writes the code.
 | `@bonyad/ui-mcp`     | [![npm](https://img.shields.io/npm/v/@bonyad/ui-mcp?color=0065E8)](https://www.npmjs.com/package/@bonyad/ui-mcp)         | [Guide](packages/ui-mcp/README.md) · Teaches an AI assistant `@bonyad/ui`, and checks its work (`ui_doctor` / `bonyad-ui doctor`)                                    | Assistant's MCP config, never imported by the app | With `@bonyad/ui`, when you use an AI assistant |
 | `@bonyad/ravand-mcp` | [![npm](https://img.shields.io/npm/v/@bonyad/ravand-mcp?color=0065E8)](https://www.npmjs.com/package/@bonyad/ravand-mcp) | [Guide](packages/ravand-mcp/README.md) · Teaches an AI assistant `@bonyad/ravand` with tested recipes; also the `ravand` CLI (`add`, `check`), useful without AI too | MCP config; dev dependency for the CLI            | With `@bonyad/ravand`                           |
 
+A fifth, [`@bonyad/agent`](packages/agent/README.md), lets the AI assistant in your product show real UI in its chat. It is in this repository and not on npm yet; the demo's Assistant page shows it.
+
 Two paths:
 
 1. **A site or app:** `@bonyad/ui` + `@bonyad/ui-mcp`

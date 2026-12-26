@@ -1,8 +1,8 @@
 # A panel an agent can use: `@bonyad/agent`
 
-- **Date:** 2026-12-27, third draft
-- **Status:** the foundation is decided and in progress on `feat/ui-sdk`: `@bonyad/ui` moves from Base
-  UI to UI SDK. The agent layer below is built on top of it.
+- **Date:** 2026-12-27, fourth draft
+- **Status:** the move to UI SDK is done on `feat/ui-sdk`. Showing UI (§4) came first and is built, in
+  `packages/agent`. §3, an agent that works the page, isn't started.
 - **Goal:** a person asks a Bonyad panel in their own words, and gets (1) help on the page they are on:
   filters set, a form filled in, with every consequential step left to them, and (2) a report drawn
   with our components and the panel's real data.
@@ -18,14 +18,14 @@ for every list and form. With every `@bonyad/ui` control a UI SDK component, the
 itself: name, value, choices, actions, errors. What is left for us is what a component can't know: the
 panel's data, its rights, its routes, and what a person must confirm.
 
-| Part                                | Who does it                                                            |
-| ----------------------------------- | ---------------------------------------------------------------------- |
-| Reading and changing controls       | UI SDK's bridge (`snapshot`, `query`, `act`)                           |
-| Undo of what the agent did          | UI SDK's `createHistory(agent).undoSource('agent')`                    |
-| Asking before a consequential press | UI SDK's `data-agent-confirm`, set by Ravand's own buttons             |
-| Private values                      | UI SDK's `data-agent-secret`, set by Ravand's fields                   |
-| Places, table data, "is it loaded"  | Ravand: router, table and query state, which no component holds        |
-| Reports                             | Our small format first (§4), json-render where a model lays out blocks |
+| Part                                | Who does it                                                         |
+| ----------------------------------- | ------------------------------------------------------------------- |
+| Reading and changing controls       | UI SDK's bridge (`snapshot`, `query`, `act`)                        |
+| Undo of what the agent did          | UI SDK's `createHistory(agent).undoSource('agent')`                 |
+| Asking before a consequential press | UI SDK's `data-agent-confirm`, set by Ravand's own buttons          |
+| Private values                      | UI SDK's `data-agent-secret`, set by Ravand's fields                |
+| Places, table data, "is it loaded"  | Ravand: router, table and query state, which no component holds     |
+| Reports                             | Our own format (§4); json-render only where a model lays out blocks |
 
 ## 2. What we know
 
@@ -45,7 +45,7 @@ Small runs with Claude Haiku 5.5 and Sonnet 5.6. They choose a direction; they a
   failed strict validation, and 1 of 6 showed 2.3% as 230%.
 - When the model only **names sources**, 24 of 24 Persian questions came out right, including 8 it had
   to decline.
-- The report schema in §3 passes a strict host validator (bounded, no unions, no `$ref`, three levels).
+- The first draft of the schema in §4 passes a strict host validator (bounded, no unions, no `$ref`, three levels).
   The same schema inside a `{ "report": … }` envelope fails it, and so does UI SDK's `act`.
 
 **The bridge** (UI SDK 0.1.0-beta.26 in Chromium, before the move)
@@ -102,61 +102,33 @@ What Ravand does by default, so that an app gets it without work:
 
 **WebMCP** stays off unless an app turns it on: it would hand the page to an agent the app didn't choose.
 
-## 4. Reports
+## 4. Showing UI (built)
 
-The app registers what its panel can show:
+One tool, `createUiTool`, and one component, `<UiView>`. The guide is `packages/agent/README.md`, and the
+demo's Assistant page is a whole example. What was decided, and why:
 
-```ts
-export const sources = defineSources({
-  'sales.revenue': metric({
-    title: 'درآمد',
-    about: 'money; sum of paid orders', // what the model reads
-    unit: 'money',
-    better: 'up', // colour by meaning: a rise in returns is bad
-    by: ['day', 'month', 'status'],
-    permission: 'reports.read',
-    query: ({ range, by, compare }) => revenueQuery({ range, by, compare }),
-  }),
-  'orders.waiting': list({
-    title: 'سفارش‌های در انتظار پرداخت',
-    about: 'orders waiting for payment',
-    permission: 'orders.read',
-    columns: waitingOrderColumns, // read-only: no selection, no row actions
-    to: { to: '/orders', search: { status: ['pending'] } }, // "see all"
-    query: ({ range }) => waitingOrdersQuery({ range }),
-  }),
-})
-```
+- **The model names sources, the app loads them.** The model never writes a figure from the panel, so it
+  can't show a wrong one. A source is a `metric` (stat, chart), a `list` or a `card`, the app's own
+  component for one record.
+- **Text kinds beside them:** `steps`, `facts`, `table` and `note` hold the model's own words, for answers
+  that come from documents. One string with a line per item, because nesting is what strict hosts refuse
+  and what small models get wrong.
+- **Not json-render.** Its open map of elements is refused by a strict host's schema check, and nothing so
+  far needed a layout the fixed one can't give. It stays phase 3.
+- **The schema** has one block shape: every string and array is bounded, no unions, no `$ref`, at most
+  three levels. A test holds it to that.
+- **What the schema can't say** is checked when the tool runs. A problem names the values that would work,
+  so the model can correct itself.
+- **Rights:** a source with `allowed` is listed only for people who may see it, and shows "no access" where
+  the host's tool list is fixed. The API authorizes every request in both cases.
+- **What the model gets back:** a line per block, with a figure only from a source marked `tell`.
+- **The period** is resolved once per view, in the calendar and time zone of the app, and shown with its
+  dates when something on screen is of it.
+- **Any chat:** `pageTool` fits widgets that run tools in the page, and `styles.css` works on a page
+  without Tailwind and inside a widget with its own reset.
 
-The model fills this in, as the arguments of one tool, `show_report`, with nothing around it:
-
-```json
-{
-  "title": "فروش این ماه",
-  "range": "thisMonth",
-  "blocks": [
-    { "kind": "stat", "source": "sales.revenue", "compare": true },
-    { "kind": "chart", "source": "sales.revenue", "by": "day" },
-    { "kind": "list", "source": "orders.waiting" }
-  ]
-}
-```
-
-- **Schema:** plain JSON Schema with one block shape. Every string, array and number is bounded, no
-  unions, no `$ref`, no nullable, at most three levels. A test in CI holds it to that, so any host can
-  take it.
-- **Check:** what the schema can't say (a list takes no `by`) is checked at run time. The error names
-  the values that would work, so the model can correct itself.
-- **Rights:** where the host sends tools per request, only sources `can()` allows are listed. Where the
-  host publishes a fixed tool list, a denied source shows a "no access" block. The API authorizes every
-  request in both cases.
-- **Declining:** a question no source answers is answered in chat. The tool isn't called.
-- **Range:** `thisMonth` means one thing per calendar and time zone. The panel resolves it once per
-  report and shows the dates.
-- **Render:** a fixed layout with `@bonyad/ui` and Ravand: stats side by side, then charts, then lists.
-  Each block has its own loading, empty, error and denied state.
-- **What the model gets back:** which blocks loaded, plus totals of sources marked `tellModel: true`.
-- **Saving** a report stores this object, never a compiled tree.
+Measured on 2026-12-27: 12 Persian questions with Claude Haiku 5.5, 10 right, none with broken arguments.
+One miss was an unclear question, one an answer it declined to make up. Too few to be a benchmark.
 
 ## 5. What we take from UI SDK's skill and from affectUI
 
@@ -184,9 +156,7 @@ _Done when:_ 95% of fields are filled right, undo is exact, no private value is 
 log, and no save happens without a press by the person. Tests cover loading options, placeholder data, a
 route denied by its parent, and a person changing the same field.
 
-**Phase 2: reports.** Two metrics and one list, the renderer, a page to ask in, and the schema test. The
-public demo and the tests use scripted answers; a developer can use a real model through a local
-server, so no key reaches the browser.
+**Phase 2: showing UI. Built, before phase 1.** What is left is the measure.
 _Done when:_ of 40 questions in Persian and English on 3 models, one of them small, 90% have exactly the
 right source, range, `by` and compare; every unanswerable one is declined; no number in the chat text
 that isn't on the card.
@@ -226,5 +196,5 @@ _Done when:_ a model ends up with the right component in 90% of the held-out nee
 
 ## 9. Open questions for the owner
 
-1. After the move, the page first (as written) or reports first?
+1. Is `@bonyad/agent` published, and when? It is `private` until then.
 2. Which small model must it work with?
