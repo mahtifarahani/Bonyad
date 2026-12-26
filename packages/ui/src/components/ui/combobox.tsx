@@ -49,12 +49,12 @@ function Combobox<T = string, Multiple extends boolean | undefined = false>({
     trigger?.focus()
     // Search from empty, not from the label of the selected option.
     if (trigger || phone) combobox.setQuery("")
-    // In a field on the page, select that label, so typing replaces it.
-    else if (details.reason !== "input-change")
-      requestAnimationFrame(() => {
-        const input = document.activeElement
-        if (input instanceof HTMLInputElement) input.select()
-      })
+    // In a field on the page, select that label, so typing replaces it. UI SDK has focused the input
+    // by now, and waiting any longer would select what a fast typist has typed.
+    else if (details.reason !== "input-change") {
+      const input = document.activeElement
+      if (input instanceof HTMLInputElement) input.select()
+    }
   }
   const completeOpenChange = (open: boolean) => {
     if (!open && (phone || document.activeElement === document.body))

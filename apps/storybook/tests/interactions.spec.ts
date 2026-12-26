@@ -164,7 +164,7 @@ test('Combobox: typing in an opened field replaces the chosen label', async ({
   const origin = page.getByRole('combobox', { name: 'مبدأ' })
   await expect(origin).toHaveValue('شیراز')
   await origin.click()
-  await expect(page.getByRole('option')).toHaveCount(3)
+  // Typed at once, without waiting for the list.
   await page.keyboard.type('اصف')
   await expect(origin).toHaveValue('اصف')
   await expect(page.getByRole('option')).toHaveText(['اصفهان'])
@@ -176,7 +176,6 @@ test('Combobox: typing in an opened field replaces the chosen label', async ({
   await page.getByRole('option', { name: 'تهران' }).click()
   await expect(city).toHaveValue('تهران')
   await page.getByRole('button', { name: 'نمایش گزینه‌ها' }).first().click()
-  await expect(page.getByRole('option')).toHaveCount(3)
   await page.keyboard.type('شی')
   await expect(city).toHaveValue('شی')
   await expect(page.getByRole('option')).toHaveText(['شیراز'])
