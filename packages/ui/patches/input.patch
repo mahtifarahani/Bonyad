@@ -1,0 +1,16 @@
+Why: shadcn's fields are 36px, transparent and tight, with a 50% ring on focus. Bonyad's are 40px
+with px-3.5, sit on --field-surface (white in light, a 3.5% white lift in dark) with a hover border
+(--input-hover), and focus to a primary border with a soft 20% halo. The same in textarea.patch,
+native-select.patch, input-group.patch and input-otp.patch.
+
+--- a/packages/ui/src/components/ui/input.tsx
++++ b/packages/ui/src/components/ui/input.tsx
+@@ -11,7 +11,7 @@
+     <InputPrimitive
+       type={type}
+       className={cn(
+-        "h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-2.5 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
++        "h-10 w-full min-w-0 rounded-md border border-input bg-(--field-surface) px-3.5 py-1 text-base shadow-xs transition-[color,background-color,border-color,box-shadow] outline-none hover:border-(--input-hover) file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
+         className
+       )}
+       {...props}

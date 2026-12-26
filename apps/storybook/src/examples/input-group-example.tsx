@@ -356,7 +356,7 @@ function InputGroupWithTooltip({
           <FieldLabel htmlFor="input-secure-19">Popover</FieldLabel>
           <InputGroup>
             <Popover>
-              <PopoverTrigger render={<InputGroupAddon />} nativeButton={false}>
+              <PopoverTrigger render={<InputGroupAddon />}>
                 <InputGroupButton variant="secondary" size="icon-xs">
                   <IconInfoCircle
                   />

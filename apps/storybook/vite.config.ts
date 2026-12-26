@@ -30,7 +30,7 @@ export default defineConfig({
         replacement: resolve(import.meta.dirname, 'src/shims/next-link.tsx'),
       },
     ],
-    dedupe: ['react', 'react-dom', '@base-ui/react'],
+    dedupe: ['react', 'react-dom', '@ui-sdk/react', '@ui-sdk/core'],
   },
   server: { fs: { allow: [root] } },
 })

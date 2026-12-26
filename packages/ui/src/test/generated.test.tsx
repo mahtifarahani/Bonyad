@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -12,7 +12,6 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import {
   Carousel,
-  type CarouselApi,
   CarouselContent,
   CarouselItem,
   CarouselNext,
@@ -335,20 +334,24 @@ describe('carousel-direction patch', () => {
     expect(icon('Next slide').getAttribute('class')).toContain('rtl:rotate-180')
   })
 
-  it('tells Embla the reading direction', () => {
+  it('names a slide in the digits of the app, not in English', async () => {
     stubLayoutApis()
-    let api: CarouselApi
     render(
-      inDirection(
-        'rtl',
-        <Carousel setApi={(value) => (api = value)}>
+      <Persian>
+        <Carousel>
           <CarouselContent>
-            <CarouselItem>۱</CarouselItem>
+            <CarouselItem>الف</CarouselItem>
+            <CarouselItem>ب</CarouselItem>
           </CarouselContent>
-        </Carousel>,
-      ),
+        </Carousel>
+      </Persian>,
     )
-    expect(api?.internalEngine().options.direction).toBe('rtl')
+    const slides = document.querySelectorAll('[data-slot=carousel-item]')
+    await waitFor(() =>
+      expect(
+        [...slides].map((slide) => slide.getAttribute('aria-label')),
+      ).toEqual(['۱', '۲']),
+    )
   })
 
   it('does not mirror the chevrons in a vertical carousel', () => {
@@ -368,6 +371,12 @@ describe('command-dialog-title.patch', () => {
         x
       </CommandDialog>,
     )
-    expect(screen.getByRole('dialog', { name: 'Go to' })).toBeTruthy()
+    // jsdom does not open native popovers. Verify the actual dialog's title reference.
+    const dialog = screen.getByRole('dialog', { hidden: true })
+    const title = document.getElementById(
+      dialog.getAttribute('aria-labelledby')!,
+    )
+    expect(title?.textContent).toBe('Go to')
+    expect(dialog.contains(title)).toBe(true)
   })
 })

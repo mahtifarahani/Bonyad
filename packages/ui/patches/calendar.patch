@@ -1,0 +1,13 @@
+Why: a day's props carry the HTML `color` attribute (any string), which is not Button's `color`.
+
+--- a/packages/ui/src/components/ui/calendar.tsx
++++ b/packages/ui/src/components/ui/calendar.tsx
+@@ -219,6 +219,8 @@
+         className
+       )}
+       {...props}
++      // The HTML attribute (any string) is not Button's color.
++      color={undefined}
+     />
+   )
+ }

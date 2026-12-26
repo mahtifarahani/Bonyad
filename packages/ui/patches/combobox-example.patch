@@ -1,0 +1,347 @@
+Why: UI SDK Combobox uses mutable items arrays, string values, and direct ComboboxGroup children without ComboboxCollection or itemToStringValue.
+diff --git a/apps/storybook/src/examples/combobox-example.tsx b/apps/storybook/src/examples/combobox-example.tsx
+index 8d357d7..4222ed7 100644
+--- a/apps/storybook/src/examples/combobox-example.tsx
++++ b/apps/storybook/src/examples/combobox-example.tsx
+@@ -14,7 +14,6 @@ import {
+   ComboboxChip,
+   ComboboxChips,
+   ComboboxChipsInput,
+-  ComboboxCollection,
+   ComboboxContent,
+   ComboboxEmpty,
+   ComboboxGroup,
+@@ -98,7 +97,7 @@ const frameworks = [
+   "Nuxt.js",
+   "Remix",
+   "Astro",
+-] as const
++]
+ 
+ const countries = [
+   { code: "", value: "", continent: "", label: "انتخاب کشور" },
+@@ -545,7 +544,7 @@ const timezones = [
+       "(GMT+9) سئول",
+     ],
+   },
+-] as const
++]
+ 
+ function ComboboxBasic() {
+   return (
+@@ -718,23 +717,21 @@ function ComboboxWithClear() {
+ function ComboboxWithGroups() {
+   return (
+     <Example title="با گروه‌ها">
+-      <Combobox items={timezones}>
++      <Combobox>
+         <ComboboxInput placeholder="یک منطقهٔ زمانی انتخاب کنید" />
+         <ComboboxContent>
+           <ComboboxEmpty>منطقهٔ زمانی‌ای پیدا نشد.</ComboboxEmpty>
+           <ComboboxList>
+-            {(group) => (
+-              <ComboboxGroup key={group.value} items={group.items}>
++            {timezones.map((group) => (
++              <ComboboxGroup key={group.value}>
+                 <ComboboxLabel>{group.value}</ComboboxLabel>
+-                <ComboboxCollection>
+-                  {(item) => (
+-                    <ComboboxItem key={item} value={item}>
+-                      {item}
+-                    </ComboboxItem>
+-                  )}
+-                </ComboboxCollection>
++                {group.items.map((item) => (
++                  <ComboboxItem key={item} value={item}>
++                    {item}
++                  </ComboboxItem>
++                ))}
+               </ComboboxGroup>
+-            )}
++            ))}
+           </ComboboxList>
+         </ComboboxContent>
+       </Combobox>
+@@ -745,24 +742,22 @@ function ComboboxWithGroups() {
+ function ComboboxWithGroupsAndSeparator() {
+   return (
+     <Example title="با گروه‌ها و جداکننده">
+-      <Combobox items={timezones}>
++      <Combobox>
+         <ComboboxInput placeholder="یک منطقهٔ زمانی انتخاب کنید" />
+         <ComboboxContent>
+           <ComboboxEmpty>منطقهٔ زمانی‌ای پیدا نشد.</ComboboxEmpty>
+           <ComboboxList>
+-            {(group) => (
+-              <ComboboxGroup key={group.value} items={group.items}>
++            {timezones.map((group) => (
++              <ComboboxGroup key={group.value}>
+                 <ComboboxLabel>{group.value}</ComboboxLabel>
+-                <ComboboxCollection>
+-                  {(item) => (
+-                    <ComboboxItem key={item} value={item}>
+-                      {item}
+-                    </ComboboxItem>
+-                  )}
+-                </ComboboxCollection>
++                {group.items.map((item) => (
++                  <ComboboxItem key={item} value={item}>
++                    {item}
++                  </ComboboxItem>
++                ))}
+                 <ComboboxSeparator />
+               </ComboboxGroup>
+-            )}
++            ))}
+           </ComboboxList>
+         </ComboboxContent>
+       </Combobox>
+@@ -867,7 +862,7 @@ function ComboboxAutoHighlight() {
+ function ComboxboxInputAddon() {
+   return (
+     <Example title="با افزونهٔ آیکن">
+-      <Combobox items={timezones}>
++      <Combobox>
+         <ComboboxInput placeholder="یک منطقهٔ زمانی انتخاب کنید">
+           <InputGroupAddon>
+             <IconGlobe
+@@ -877,18 +872,16 @@ function ComboxboxInputAddon() {
+         <ComboboxContent alignOffset={-28} className="w-60">
+           <ComboboxEmpty>منطقهٔ زمانی‌ای پیدا نشد.</ComboboxEmpty>
+           <ComboboxList>
+-            {(group) => (
+-              <ComboboxGroup key={group.value} items={group.items}>
++            {timezones.map((group) => (
++              <ComboboxGroup key={group.value}>
+                 <ComboboxLabel>{group.value}</ComboboxLabel>
+-                <ComboboxCollection>
+-                  {(item) => (
+-                    <ComboboxItem key={item} value={item}>
+-                      {item}
+-                    </ComboboxItem>
+-                  )}
+-                </ComboboxCollection>
++                {group.items.map((item) => (
++                  <ComboboxItem key={item} value={item}>
++                    {item}
++                  </ComboboxItem>
++                ))}
+               </ComboboxGroup>
+-            )}
++            ))}
+           </ComboboxList>
+         </ComboboxContent>
+       </Combobox>
+@@ -899,7 +892,7 @@ function ComboxboxInputAddon() {
+ function ComboboxInPopup() {
+   return (
+     <Example title="Combobox در Popup">
+-      <Combobox items={countries} defaultValue={countries[0]}>
++      <Combobox items={countries} defaultValue={countries[0].value}>
+         <ComboboxTrigger
+           render={
+             <Button
+@@ -915,7 +908,7 @@ function ComboboxInPopup() {
+           <ComboboxEmpty>آیتمی پیدا نشد.</ComboboxEmpty>
+           <ComboboxList>
+             {(item) => (
+-              <ComboboxItem key={item.code} value={item}>
++              <ComboboxItem key={item.code} value={item.value}>
+                 {item.label}
+               </ComboboxItem>
+             )}
+@@ -1130,16 +1123,17 @@ function ComboboxWithCustomItems() {
+     <Example title="با نمایش سفارشی آیتم">
+       <Combobox
+         items={countries.filter((country) => country.code !== "")}
+-        itemToStringValue={(country: (typeof countries)[number]) =>
+-          country.label
+-        }
+       >
+         <ComboboxInput placeholder="جستجوی کشور..." />
+         <ComboboxContent>
+           <ComboboxEmpty>کشوری پیدا نشد.</ComboboxEmpty>
+           <ComboboxList>
+             {(country) => (
+-              <ComboboxItem key={country.code} value={country}>
++              <ComboboxItem
++                key={country.code}
++                value={country.value}
++                label={country.label}
++              >
+                 <Item size="xs" className="p-0">
+                   <ItemContent>
+                     <ItemTitle className="whitespace-nowrap">
+diff --git a/apps/landing/src/docs/examples/combobox-example.tsx b/apps/landing/src/docs/examples/combobox-example.tsx
+index 57c78e9..d2c2171 100644
+--- a/apps/landing/src/docs/examples/combobox-example.tsx
++++ b/apps/landing/src/docs/examples/combobox-example.tsx
+@@ -14,7 +14,6 @@ import {
+   ComboboxChip,
+   ComboboxChips,
+   ComboboxChipsInput,
+-  ComboboxCollection,
+   ComboboxContent,
+   ComboboxEmpty,
+   ComboboxGroup,
+@@ -98,7 +97,7 @@ const frameworks = [
+   "Nuxt.js",
+   "Remix",
+   "Astro",
+-] as const
++]
+ 
+ const countries = [
+   { code: "", value: "", continent: "", label: "Select country" },
+@@ -545,7 +544,7 @@ const timezones = [
+       "(GMT+9) Seoul",
+     ],
+   },
+-] as const
++]
+ 
+ function ComboboxBasic() {
+   return (
+@@ -718,23 +717,21 @@ function ComboboxWithClear() {
+ function ComboboxWithGroups() {
+   return (
+     <Example title="With Groups">
+-      <Combobox items={timezones}>
++      <Combobox>
+         <ComboboxInput placeholder="Select a timezone" />
+         <ComboboxContent>
+           <ComboboxEmpty>No timezones found.</ComboboxEmpty>
+           <ComboboxList>
+-            {(group) => (
+-              <ComboboxGroup key={group.value} items={group.items}>
++            {timezones.map((group) => (
++              <ComboboxGroup key={group.value}>
+                 <ComboboxLabel>{group.value}</ComboboxLabel>
+-                <ComboboxCollection>
+-                  {(item) => (
+-                    <ComboboxItem key={item} value={item}>
+-                      {item}
+-                    </ComboboxItem>
+-                  )}
+-                </ComboboxCollection>
++                {group.items.map((item) => (
++                  <ComboboxItem key={item} value={item}>
++                    {item}
++                  </ComboboxItem>
++                ))}
+               </ComboboxGroup>
+-            )}
++            ))}
+           </ComboboxList>
+         </ComboboxContent>
+       </Combobox>
+@@ -745,24 +742,22 @@ function ComboboxWithGroups() {
+ function ComboboxWithGroupsAndSeparator() {
+   return (
+     <Example title="With Groups and Separator">
+-      <Combobox items={timezones}>
++      <Combobox>
+         <ComboboxInput placeholder="Select a timezone" />
+         <ComboboxContent>
+           <ComboboxEmpty>No timezones found.</ComboboxEmpty>
+           <ComboboxList>
+-            {(group) => (
+-              <ComboboxGroup key={group.value} items={group.items}>
++            {timezones.map((group) => (
++              <ComboboxGroup key={group.value}>
+                 <ComboboxLabel>{group.value}</ComboboxLabel>
+-                <ComboboxCollection>
+-                  {(item) => (
+-                    <ComboboxItem key={item} value={item}>
+-                      {item}
+-                    </ComboboxItem>
+-                  )}
+-                </ComboboxCollection>
++                {group.items.map((item) => (
++                  <ComboboxItem key={item} value={item}>
++                    {item}
++                  </ComboboxItem>
++                ))}
+                 <ComboboxSeparator />
+               </ComboboxGroup>
+-            )}
++            ))}
+           </ComboboxList>
+         </ComboboxContent>
+       </Combobox>
+@@ -867,7 +862,7 @@ function ComboboxAutoHighlight() {
+ function ComboxboxInputAddon() {
+   return (
+     <Example title="With Icon Addon">
+-      <Combobox items={timezones}>
++      <Combobox>
+         <ComboboxInput placeholder="Select a timezone">
+           <InputGroupAddon>
+             <IconGlobe
+@@ -877,18 +872,16 @@ function ComboxboxInputAddon() {
+         <ComboboxContent alignOffset={-28} className="w-60">
+           <ComboboxEmpty>No timezones found.</ComboboxEmpty>
+           <ComboboxList>
+-            {(group) => (
+-              <ComboboxGroup key={group.value} items={group.items}>
++            {timezones.map((group) => (
++              <ComboboxGroup key={group.value}>
+                 <ComboboxLabel>{group.value}</ComboboxLabel>
+-                <ComboboxCollection>
+-                  {(item) => (
+-                    <ComboboxItem key={item} value={item}>
+-                      {item}
+-                    </ComboboxItem>
+-                  )}
+-                </ComboboxCollection>
++                {group.items.map((item) => (
++                  <ComboboxItem key={item} value={item}>
++                    {item}
++                  </ComboboxItem>
++                ))}
+               </ComboboxGroup>
+-            )}
++            ))}
+           </ComboboxList>
+         </ComboboxContent>
+       </Combobox>
+@@ -899,7 +892,7 @@ function ComboxboxInputAddon() {
+ function ComboboxInPopup() {
+   return (
+     <Example title="Combobox in Popup">
+-      <Combobox items={countries} defaultValue={countries[0]}>
++      <Combobox items={countries} defaultValue={countries[0].value}>
+         <ComboboxTrigger
+           render={
+             <Button
+@@ -915,7 +908,7 @@ function ComboboxInPopup() {
+           <ComboboxEmpty>No items found.</ComboboxEmpty>
+           <ComboboxList>
+             {(item) => (
+-              <ComboboxItem key={item.code} value={item}>
++              <ComboboxItem key={item.code} value={item.value}>
+                 {item.label}
+               </ComboboxItem>
+             )}
+@@ -1130,16 +1123,17 @@ function ComboboxWithCustomItems() {
+     <Example title="With Custom Item Rendering">
+       <Combobox
+         items={countries.filter((country) => country.code !== "")}
+-        itemToStringValue={(country: (typeof countries)[number]) =>
+-          country.label
+-        }
+       >
+         <ComboboxInput placeholder="Search countries..." />
+         <ComboboxContent>
+           <ComboboxEmpty>No countries found.</ComboboxEmpty>
+           <ComboboxList>
+             {(country) => (
+-              <ComboboxItem key={country.code} value={country}>
++              <ComboboxItem
++                key={country.code}
++                value={country.value}
++                label={country.label}
++              >
+                 <Item size="xs" className="p-0">
+                   <ItemContent>
+                     <ItemTitle className="whitespace-nowrap">

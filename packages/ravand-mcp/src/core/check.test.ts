@@ -283,9 +283,7 @@ describe('ravand check', () => {
 
     const result = check(dir)
     expect(result.problems.map((p) => `${p.rule} ${p.file}:${p.line}`)).toEqual(
-      [
-        'base-ui-as-child modules/Orders/components/ActionLink/ActionLink.tsx:8',
-      ],
+      ['as-child modules/Orders/components/ActionLink/ActionLink.tsx:8'],
     )
     expect(result.problems[0].fix).toContain('render={<Link ... />}')
   })

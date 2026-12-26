@@ -1,0 +1,57 @@
+Why: UI SDK HoverCard takes delay and closeDelay on the root rather than HoverCardTrigger.
+diff --git a/apps/storybook/src/examples/hover-card-example.tsx b/apps/storybook/src/examples/hover-card-example.tsx
+index b97329a..f11c7b3 100644
+--- a/apps/storybook/src/examples/hover-card-example.tsx
++++ b/apps/storybook/src/examples/hover-card-example.tsx
+@@ -40,10 +40,8 @@ function HoverCardSides() {
+     <Example title="سمت‌ها" containerClassName="col-span-2">
+       <div className="flex flex-wrap items-center justify-center gap-2">
+         {HOVER_CARD_SIDES.map((side) => (
+-          <HoverCard key={side}>
++          <HoverCard key={side} delay={100} closeDelay={100}>
+             <HoverCardTrigger
+-              delay={100}
+-              closeDelay={100}
+               render={<Button variant="outline" className="capitalize" />}
+             >
+               {side.replace("-", " ")}
+@@ -77,10 +75,8 @@ function HoverCardInDialog() {
+               ماوس را روی دکمهٔ زیر ببرید تا Hover Card را ببینید.
+             </DialogDescription>
+           </DialogHeader>
+-          <HoverCard>
++          <HoverCard delay={100} closeDelay={100}>
+             <HoverCardTrigger
+-              delay={100}
+-              closeDelay={100}
+               render={<Button variant="outline" className="w-fit" />}
+             >
+               ماوس را اینجا ببرید
+diff --git a/apps/landing/src/docs/examples/hover-card-example.tsx b/apps/landing/src/docs/examples/hover-card-example.tsx
+index 3aaa174..953cab8 100644
+--- a/apps/landing/src/docs/examples/hover-card-example.tsx
++++ b/apps/landing/src/docs/examples/hover-card-example.tsx
+@@ -40,10 +40,8 @@ function HoverCardSides() {
+     <Example title="Sides" containerClassName="col-span-2">
+       <div className="flex flex-wrap items-center justify-center gap-2">
+         {HOVER_CARD_SIDES.map((side) => (
+-          <HoverCard key={side}>
++          <HoverCard key={side} delay={100} closeDelay={100}>
+             <HoverCardTrigger
+-              delay={100}
+-              closeDelay={100}
+               render={<Button variant="outline" className="capitalize" />}
+             >
+               {side.replace("-", " ")}
+@@ -78,10 +76,8 @@ function HoverCardInDialog() {
+               Hover over the button below to see the hover card.
+             </DialogDescription>
+           </DialogHeader>
+-          <HoverCard>
++          <HoverCard delay={100} closeDelay={100}>
+             <HoverCardTrigger
+-              delay={100}
+-              closeDelay={100}
+               render={<Button variant="outline" className="w-fit" />}
+             >
+               Hover me

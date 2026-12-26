@@ -80,9 +80,7 @@ export default function Page() {
           <a className={buttonVariants({ variant: 'outline' })} href="/orders">
             Orders
           </a>
-          <Button nativeButton={false} render={<a href="/help" />}>
-            Help
-          </Button>
+          <Button render={<a href="/help" />}>Help</Button>
           <ButtonGroup>
             <Button variant="outline">One</Button>
             <ButtonGroupText>Two</ButtonGroupText>

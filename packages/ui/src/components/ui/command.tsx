@@ -34,8 +34,8 @@ function Command({
 }
 
 function CommandDialog({
-  title = React.use(UiStringsContext)["Command Palette"],
-  description = React.use(UiStringsContext)["Search for a command to run..."],
+  title,
+  description,
   children,
   className,
   showCloseButton = false,
@@ -47,6 +47,7 @@ function CommandDialog({
   showCloseButton?: boolean
   children: React.ReactNode
 }) {
+  const strings = React.use(UiStringsContext)
   return (
     <Dialog {...props}>
       <DialogContent
@@ -57,8 +58,8 @@ function CommandDialog({
         showCloseButton={showCloseButton}
       >
         <DialogHeader className="sr-only">
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogTitle>{title ?? strings["Command Palette"]}</DialogTitle>
+          <DialogDescription>{description ?? strings["Search for a command to run..."]}</DialogDescription>
         </DialogHeader>
         {children}
       </DialogContent>
@@ -70,19 +71,20 @@ function CommandInput({
   className,
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.CommandInput>) {
+  const strings = React.use(UiStringsContext)
   return (
     <div data-slot="command-input-wrapper" className="p-1 pb-0">
-      <InputGroup className="h-8! rounded-lg! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:ps-2!">
+      <InputGroup className="h-8! rounded-lg! border-(--control-border-strong) shadow-none! focus-within:border-ring *:data-[slot=input-group-addon]:ps-2!">
         <CommandPrimitive.CommandInput
-          aria-label={props.placeholder || "Search"}
+          aria-label={props.placeholder || strings["Search for a command to run..."]}
           className={cn(
-            "w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
+            "w-full text-sm text-popover-foreground outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
             className
           )}
           {...props}
         />
         <InputGroupAddon>
-          <IconSearch className="size-4 shrink-0 opacity-50" />
+          <IconSearch className="size-4 shrink-0" />
         </InputGroupAddon>
       </InputGroup>
     </div>
@@ -172,7 +174,7 @@ function CommandItem({
   return (
     <CommandPrimitive.CommandItem
       className={cn(
-        "group/command-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none in-data-[slot=dialog-content]:rounded-lg! data-highlighted:bg-muted data-highlighted:text-foreground data-selected:bg-muted data-selected:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-highlighted:**:[svg]:text-foreground data-selected:**:[svg]:text-foreground",
+        "group/command-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none in-data-[slot=dialog-content]:rounded-lg! data-highlighted:bg-muted data-highlighted:text-foreground data-selected:bg-muted data-selected:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}

@@ -1,5 +1,3 @@
-"use client"
-
 import { useState } from "react"
 import { REGEXP_ONLY_DIGITS } from "@bonyad/ui/input-otp"
 
@@ -837,7 +835,7 @@ function InputOTPFields() {
             id="otp-with-desc"
             maxLength={6}
             value={value}
-            onChange={setValue}
+            onValueChange={setValue}
           >
             <InputOTPGroup>
               <InputOTPSlot index={0} />
@@ -880,7 +878,7 @@ function InputOTPFields() {
             maxLength={4}
             pattern={REGEXP_ONLY_DIGITS}
             value={pinValue}
-            onChange={setPinValue}
+            onValueChange={setPinValue}
           >
             <InputOTPGroup>
               <InputOTPSlot index={0} />

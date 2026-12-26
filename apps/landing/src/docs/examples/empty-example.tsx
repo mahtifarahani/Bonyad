@@ -45,7 +45,7 @@ function EmptyBasic() {
         </EmptyHeader>
         <EmptyContent>
           <div className="flex gap-2">
-            <Button render={<a href="#" />} nativeButton={false}>
+            <Button render={<a href="#" />}>
               Create project
             </Button>
             <Button variant="outline">Import project</Button>
@@ -54,7 +54,6 @@ function EmptyBasic() {
             variant="link"
             render={<a href="#" />}
             className="text-muted-foreground"
-            nativeButton={false}
           >
             Learn more{" "}
             <IconArrowUpRight
@@ -82,7 +81,6 @@ function EmptyWithMutedBackground() {
             variant="link"
             render={<a href="#" />}
             className="text-muted-foreground"
-            nativeButton={false}
           >
             Learn more{" "}
             <IconArrowUpRight
@@ -199,7 +197,7 @@ function EmptyInCard() {
         </EmptyHeader>
         <EmptyContent>
           <div className="flex gap-2">
-            <Button render={<a href="#" />} nativeButton={false}>
+            <Button render={<a href="#" />}>
               Create project
             </Button>
             <Button variant="outline">Import project</Button>
@@ -208,7 +206,6 @@ function EmptyInCard() {
             variant="link"
             render={<a href="#" />}
             className="text-muted-foreground"
-            nativeButton={false}
           >
             Learn more{" "}
             <IconArrowUpRight

@@ -12,7 +12,8 @@ import 'raqam/locales'
 import { useLocale } from '@/components/bonyad/locale'
 import type { NumberInputOptions } from '@/components/bonyad/number-input'
 
-type InputProps = Omit<
+/** The native props a number field passes on; the number is its own (`NumberInputOptions`). */
+export type NumberFieldInputProps = Omit<
   React.ComponentProps<'input'>,
   'value' | 'defaultValue' | 'onChange' | 'type' | 'min' | 'max' | 'step'
 >
@@ -40,7 +41,7 @@ export function useNumberFieldParts({
   ref,
   ...props
 }: NumberInputOptions &
-  InputProps & {
+  NumberFieldInputProps & {
     incrementLabel?: string
     decrementLabel?: string
   }) {
@@ -108,7 +109,10 @@ export function useNumberFieldParts({
     [ref],
   )
   return {
-    inputProps: merged as React.ComponentProps<'input'>,
+    inputProps: merged as NumberFieldInputProps & {
+      value: string
+      onChange: React.ChangeEventHandler<HTMLInputElement>
+    },
     incrementButtonProps,
     decrementButtonProps,
   }

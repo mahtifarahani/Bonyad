@@ -97,7 +97,7 @@ function InputOTPWithSeparator() {
           id="with-separator"
           maxLength={6}
           value={value}
-          onChange={setValue}
+          onValueChange={setValue}
         >
           <InputOTPGroup>
             <InputOTPSlot index={0} />
@@ -199,7 +199,7 @@ function InputOTPInvalid() {
         <FieldDescription>
           Example showing the invalid error state.
         </FieldDescription>
-        <InputOTP id="invalid" maxLength={6} value={value} onChange={setValue}>
+        <InputOTP id="invalid" maxLength={6} value={value} onValueChange={setValue}>
           <InputOTPGroup>
             <InputOTPSlot index={0} aria-invalid />
             <InputOTPSlot index={1} aria-invalid />

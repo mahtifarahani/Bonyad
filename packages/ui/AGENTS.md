@@ -2,7 +2,7 @@
 
 ## @bonyad/ui
 
-- Components are raw shadcn/ui (Base UI, `base-vega`, RTL, Tabler icons). Any shadcn example works
+- Components are raw shadcn/ui (UI SDK, `ui-sdk-vega`, RTL, Tabler icons). Any shadcn example works
   after one change: `@/components/ui/<name>` → `@bonyad/ui/<name>`. One subpath per component; there
   is no root import.
 - `cn` and `tv` come from `tailwind-variants`. Never add cva, clsx, tailwind-merge or `@/lib/utils`.
@@ -15,9 +15,9 @@
   Persian: `<html lang="fa" dir="rtl">` + `<DirectionProvider direction="rtl">` + `<LocaleProvider locale="fa-IR">`.
   Use `localeDirection(locale)` from `@bonyad/ui/lib/locale` when switching languages at run time.
 - Logical classes only: `ms-`/`me-`/`ps-`/`pe-`/`start-`/`end-`/`text-start`. Never pick text, digits, or calendar from direction.
-- Base UI, not Radix: there is no `asChild`. Compose with the `render` prop
-  (`<DialogTrigger render={<Button variant="outline" />}>`, `<Button render={<Link to="/orders" />}>`),
-  plus `nativeButton={false}` when `render` swaps a button for a non-button element (link, `a`, `span`).
+- UI SDK, not Radix or Base UI: there is no `asChild`. Compose with the `render` prop
+  (`<DialogTrigger render={<Button variant="outline" />}>`, `<Button render={<Link to="/orders" />}>`). Base UI's `nativeButton` and
+  its `Portal` / `Positioner` parts don't exist here.
 - On phones (below 768px) every overlay (menu, select, combobox, popover, date picker, dialog, confirm,
   sheet) opens as a drawer at the bottom by itself. Use the normal components: never swap them for
   `Drawer` with `useIsMobile`, and never position an overlay by hand. Tooltips and hover cards don't

@@ -14,8 +14,9 @@ import { useUiStrings } from '@/lib/ui-strings'
 
 type PasswordInputProps = Omit<
   React.ComponentProps<typeof InputGroupInput>,
-  'type'
+  'type' | 'className'
 > & {
+  className?: string
   /** Accessible label of the show/hide toggle (its pressed state says which). */
   toggleLabel?: string
 }
@@ -51,6 +52,8 @@ function PasswordInput({
         type={visible ? 'text' : 'password'}
         dir={dir}
         disabled={disabled}
+        // An agent may fill it, but never reads it, also while it is shown.
+        data-agent-secret=""
         {...props}
       />
       <InputGroupAddon align="inline-end">

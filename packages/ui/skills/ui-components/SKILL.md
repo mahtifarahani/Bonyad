@@ -24,7 +24,8 @@ sources:
   `dist/docs/<name>.md` has its exports, variants, parts and an example.
 - With the MCP server: `ui_find_component({ need: "searchable dropdown" })`, then
   `ui_get_component({ name: "combobox" })`.
-- shadcn's docs apply as-is (`https://ui.shadcn.com/docs/components/base/<name>`). Change the import.
+- shadcn's docs apply (`https://ui.shadcn.com/docs/components/<name>`). Change the import. A part's own
+  props and state are UI SDK's: `https://ui-sdk.dev/docs/react/components/<name>`.
 
 ## Imports
 
@@ -38,7 +39,7 @@ import { cn } from 'tailwind-variants'
 
 ## Compose like shadcn
 
-Base UI components take a `render` prop (not `asChild`):
+Compose with the `render` prop (UI SDK), not Radix's `asChild`:
 
 ```tsx
 <DialogTrigger render={<Button variant="outline" />}>ویرایش</DialogTrigger>

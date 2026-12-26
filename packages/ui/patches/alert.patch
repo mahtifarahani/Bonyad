@@ -1,0 +1,56 @@
+Why: shadcn's alert is bare. Bonyad's is a card with a hairline border and shadow-xs, its
+destructive variant a soft rose tint, and `color`, apart from the variant, tints it through the
+tone-* utilities of theme.css. See button.patch.
+
+--- a/packages/ui/src/components/ui/alert.tsx
++++ b/packages/ui/src/components/ui/alert.tsx
+@@ -2,14 +2,30 @@
+ import { cn, tv, type VariantProps } from "tailwind-variants"
+ 
+ const alertVariants = tv({
+-  base: "group/alert relative grid w-full gap-0.5 rounded-lg border px-4 py-3 text-start text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pe-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
++  base: "group/alert relative grid w-full gap-1 rounded-lg border border-border px-4 py-3.5 text-start text-sm shadow-xs has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pe-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-3 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
+     variants: {
+       variant: {
+         default: "bg-card text-card-foreground",
+         destructive:
+-          "bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current",
++          "border-destructive-soft/60 dark:border-destructive-soft/30 bg-destructive-soft/14 text-destructive *:data-[slot=alert-description]:text-destructive *:[svg]:text-current",
+       },
++      color: {
++        primary: "tone-primary",
++        secondary: "tone-secondary",
++        success: "tone-success",
++        warning: "tone-warning",
++        info: "tone-info",
++        destructive: "tone-destructive",
++      },
+     },
++    compoundVariants: [
++      {
++        variant: "default",
++        color: ["primary", "secondary", "success", "warning", "info", "destructive"],
++        class:
++          "border-tone-soft/60 dark:border-tone-soft/30 bg-tone-soft/14 text-tone-text *:data-[slot=alert-description]:text-tone-text",
++      },
++    ],
+     defaultVariants: {
+       variant: "default",
+     },
+@@ -19,13 +35,14 @@
+ function Alert({
+   className,
+   variant,
++  color,
+   ...props
+-}: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
++}: Omit<React.ComponentProps<"div">, "color"> & VariantProps<typeof alertVariants>) {
+   return (
+     <div
+       data-slot="alert"
+       role="alert"
+-      className={cn(alertVariants({ variant }), className)}
++      className={cn(alertVariants({ variant, color }), className)}
+       {...props}
+     />
+   )
