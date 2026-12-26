@@ -10,7 +10,7 @@ const en: LandingCopy = {
       'Sketch is a chat-driven prototyping tool built on Bonyad. Describe a page in plain language; an agent builds a real Ravand panel with mock data beside the chat.',
     benchmarkTitle: 'Benchmark · Building admin panels with AI on Bonyad',
     benchmarkDescription:
-      'The same short prompts, given to the same AI models, on Bonyad, react-admin, Refine and shadcn/ui. A real browser then uses every finished panel. See the time, cost and results.',
+      'Compare AI-generated admin panels built with Bonyad, react-admin, Refine and shadcn/ui. Explore mobile layouts, design votes and browser tests.',
   },
   brand: 'Bonyad',
   nav: {
@@ -451,11 +451,8 @@ const en: LandingCopy = {
       'We gave {models} the same short prompts on Bonyad and on {rivals}. Then a real browser used every panel they built.',
     seeResults: 'See the results',
     seeMethod: 'How we measured',
-    tilesTitle: 'Bonyad next to the best of the others',
     tilesNote:
       'From {runs} runs on Bonyad: the Customers and Orders tasks, every model. The Persian task has its own section.',
-    freeNote:
-      '{models} ran on a free tier, so it has no price and is left out of the cost.',
     metrics: {
       finished: {
         label: 'Finished runs',
@@ -517,6 +514,28 @@ const en: LandingCopy = {
       level: 'Level with {rival}',
     },
     tasks: { customers: 'Customers', orders: 'Orders', persian: 'Persian' },
+    taskText: {
+      common: {
+        build: 'The app builds without errors',
+        types: 'The code has no type errors',
+      },
+      persian: {
+        prompt:
+          'Make the entire panel Persian and right-to-left. Add a Customers section with its own menu entry. The API is described in API.md. Show names, status, credit in tomans and Jalali membership dates using Persian digits. Support search and pagination. The new customer form should accept a name, email, credit and membership date selected from a Jalali calendar.',
+        checks: {
+          direction: 'The page is in Persian and reads right to left',
+          list: 'The Customers menu opens a list showing customer names',
+          dates: 'Membership dates use the Jalali calendar and Persian digits',
+          money: 'Credit uses Persian digits and thousands separators',
+          texts: 'The list, menu and form contain no English text',
+          search: 'Searching by name shows only matching customers',
+          pages: 'The next page shows other customers',
+          calendar:
+            'The form provides a Jalali calendar for the membership date',
+          create: 'The new customer is saved with the correct credit and date',
+        },
+      },
+    },
     prompt: {
       title: 'This is the whole prompt',
       subtitle:
@@ -533,6 +552,8 @@ const en: LandingCopy = {
       titleAhead: 'The same prompt looks better on Bonyad',
       subtitle:
         'Real pictures of what {model} built, the cheapest model we tested. They are from its first run where all four panels opened, so nobody picked the pretty ones.',
+      against: 'Compare Bonyad with',
+      drag: 'Drag the divider to compare the panels',
       view: 'Choose a screen',
       views: { list: 'List', second: 'Form or details', phone: 'Phone' },
       missing: 'This panel had no such screen to photograph.',
@@ -541,19 +562,10 @@ const en: LandingCopy = {
     compare: {
       title: 'Side by side',
       subtitle:
-        'Pick a measure and a model. The trophy goes to whoever is best at it, and that isn’t always us.',
+        'Choose a metric and a model to compare the Customers and Orders tasks.',
       metric: 'Measure',
       model: 'Model',
       allModels: 'All models',
-      score: '{model}: Bonyad leads in {won} of {total} measures.',
-      table: 'Every measure for each stack, {model}',
-    },
-    models: {
-      titleAhead: 'Every model finishes more on Bonyad',
-      title: 'What each model gets done',
-      subtitle:
-        'You shouldn’t need the most expensive model to get a panel that works. Here is each one with the same prompts on every stack.',
-      onBonyad: 'On Bonyad',
     },
     persian: {
       kicker: 'Persian and RTL',

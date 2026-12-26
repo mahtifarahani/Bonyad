@@ -52,7 +52,7 @@ const es: LandingCopy = {
     benchmarkTitle:
       'Benchmark · Crear paneles de administración con IA sobre Bonyad',
     benchmarkDescription:
-      'Los mismos prompts cortos, para los mismos modelos de IA, en Bonyad, react-admin, Refine y shadcn/ui. Después, un navegador real usa cada panel. Mira el tiempo, el coste y los resultados.',
+      'Compara paneles de administración creados con IA en Bonyad, react-admin, Refine y shadcn/ui. Explora las vistas móviles y las pruebas en el navegador.',
   },
   brand: 'Bonyad',
   uiStrings: esUiStrings,
@@ -500,11 +500,8 @@ const es: LandingCopy = {
       'Dimos a {models} los mismos prompts cortos en Bonyad y en {rivals}. Después, un navegador real usó cada panel.',
     seeResults: 'Ver los resultados',
     seeMethod: 'Cómo lo medimos',
-    tilesTitle: 'Bonyad frente al mejor de los demás',
     tilesNote:
       'De {runs} pruebas con Bonyad: las tareas Clientes y Pedidos, con todos los modelos. La tarea en persa tiene su propia sección.',
-    freeNote:
-      '{models} se ejecutó gratis, así que no tiene precio y no cuenta en el coste.',
     metrics: {
       finished: {
         label: 'Pruebas completadas',
@@ -566,6 +563,63 @@ const es: LandingCopy = {
       level: 'Igualado con {rival}',
     },
     tasks: { customers: 'Clientes', orders: 'Pedidos', persian: 'Persa' },
+    taskText: {
+      common: {
+        build: 'La aplicación se compila sin errores',
+        types: 'El código no tiene errores de tipos',
+      },
+      customers: {
+        prompt:
+          'Añade una sección Clientes con entrada propia en el menú. La API está en API.md. Permite buscar, filtrar por estado, ordenar por nombre, cambiar de página, añadir, editar y eliminar clientes. Al compartir un enlace con un compañero, debe ver la misma lista. Pide confirmación antes de eliminar y muestra los errores del servidor en el formulario.',
+        checks: {
+          list: 'El menú Clientes abre la lista con nombres y estados',
+          search: 'La búsqueda solo muestra coincidencias',
+          filter: 'El filtro Bloqueado solo muestra clientes bloqueados',
+          sort: 'La lista se ordena por nombre',
+          pages: 'La página siguiente muestra otros clientes',
+          link: 'El enlace de búsqueda muestra los mismos clientes en otro navegador',
+          create: 'El nuevo cliente se guarda',
+          required: 'El formulario vacío indica qué falta sin guardar nada',
+          'server-error':
+            'El formulario muestra el mensaje del servidor si el correo ya existe',
+          edit: 'La edición carga los datos actuales y guarda los cambios',
+          delete:
+            'El cliente solo se elimina y desaparece de la lista tras confirmar',
+        },
+      },
+      orders: {
+        prompt:
+          'Añade una sección Pedidos con entrada propia en el menú. La API está en API.md. Muestra número, cliente, total y estado. Permite marcar varios pedidos como enviados a la vez. Cada pedido debe tener una página con sus artículos y la opción de cambiar el estado. Pide un motivo solo al cancelar.',
+        checks: {
+          list: 'El menú Pedidos abre la lista con números, clientes y estados',
+          money: 'Los totales se muestran en dólares, como $1,539.50',
+          pages: 'La página siguiente muestra otros pedidos',
+          open: 'El pedido muestra su número y sus artículos',
+          link: 'El enlace abre el mismo pedido en otro navegador',
+          status: 'El cambio de estado se guarda desde la página del pedido',
+          'reason-shown': 'Solo se pide un motivo al cancelar',
+          'reason-required': 'Sin motivo se muestra un aviso y no se cancela',
+          'reason-saved': 'Se guardan la cancelación y su motivo',
+          bulk: 'Solo los dos pedidos seleccionados aparecen como enviados',
+        },
+      },
+      persian: {
+        prompt:
+          'Traduce todo el panel al persa y usa la dirección de derecha a izquierda. Añade Clientes al menú. La API está en API.md. Muestra nombre, estado, crédito en tomanes y fecha de alta del calendario yalalí con cifras persas. Incluye búsqueda y paginación. El formulario de alta debe pedir nombre, correo, crédito y fecha de alta con un calendario yalalí.',
+        checks: {
+          direction: 'La página está en persa y se lee de derecha a izquierda',
+          list: 'El menú Clientes abre la lista de nombres',
+          dates: 'Las fechas usan el calendario yalalí y cifras persas',
+          money: 'El crédito usa cifras persas y separadores de miles',
+          texts:
+            'La lista, el menú y el formulario no contienen texto en inglés',
+          search: 'La búsqueda por nombre solo muestra coincidencias',
+          pages: 'La página siguiente muestra otros clientes',
+          calendar: 'La fecha se elige en un calendario yalalí',
+          create: 'El cliente se guarda con el crédito y la fecha elegidos',
+        },
+      },
+    },
     prompt: {
       title: 'Este es el prompt completo',
       subtitle:
@@ -582,6 +636,8 @@ const es: LandingCopy = {
       titleAhead: 'El mismo prompt queda mejor con Bonyad',
       subtitle:
         'Imágenes reales de lo que creó {model}, el modelo más barato que probamos. Son de la primera prueba en la que se abrieron los cuatro paneles: nadie eligió las más bonitas.',
+      against: 'Comparar Bonyad con',
+      drag: 'Arrastra la línea para comparar los paneles',
       view: 'Elige una pantalla',
       views: { list: 'Lista', second: 'Formulario o detalle', phone: 'Móvil' },
       missing: 'Este panel no tenía esa pantalla.',
@@ -590,19 +646,10 @@ const es: LandingCopy = {
     compare: {
       title: 'Todos, lado a lado',
       subtitle:
-        'Elige una medida y un modelo. El trofeo es para el mejor, y no siempre somos nosotros.',
+        'Elige una medida y un modelo para comparar las tareas de clientes y pedidos.',
       metric: 'Medida',
       model: 'Modelo',
       allModels: 'Todos los modelos',
-      score: 'Bonyad va en cabeza en {won} de {total} medidas ({model}).',
-      table: 'Todas las medidas por opción, {model}',
-    },
-    models: {
-      titleAhead: 'Todos los modelos completan más con Bonyad',
-      title: 'Hasta dónde llega cada modelo',
-      subtitle:
-        'Para tener un panel que funcione no deberías necesitar el modelo más caro. Aquí está cada uno, con los mismos prompts en todas las opciones.',
-      onBonyad: 'Con Bonyad',
     },
     persian: {
       kicker: 'Persa y RTL',

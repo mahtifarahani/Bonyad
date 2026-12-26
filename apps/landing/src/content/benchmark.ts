@@ -232,16 +232,11 @@ export const finishesMost = (model: string) =>
 export const looksBest =
   duel('bestLooking', 'all', 'english')?.outcome === 'ahead'
 
-export const freeModels = benchmark.models.filter(({ id }) =>
-  benchmark.rows.every((row) => row.model !== id || row.costUsd === null),
-)
-
 export const totalRuns = benchmark.stacks.reduce(
   (sum, { id }) => sum + (rowOf(id, 'all', 'all')?.runs ?? 0),
   0,
 )
 
-export const LOOK_METRICS = ['bestLooking', 'barriers', 'fitsPhone'] as const
 export const VIEWS = ['list', 'second', 'phone'] as const
 export type View = (typeof VIEWS)[number]
 

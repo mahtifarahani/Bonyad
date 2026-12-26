@@ -50,7 +50,7 @@ const zh: LandingCopy = {
       'Sketch 是基于 Bonyad 构建的对话式原型工具。用自然语言描述页面，Agent 会在对话旁实时生成带模拟数据的真实 Ravand 管理后台。',
     benchmarkTitle: '基准测试 · 用 AI 在 Bonyad 上构建管理后台',
     benchmarkDescription:
-      '同样的简短提示词、同样的 AI 模型，分别用于 Bonyad、react-admin、Refine 和 shadcn/ui，再由真实浏览器逐一使用成品后台。查看耗时、成本与结果。',
+      '对比 AI 使用 Bonyad、react-admin、Refine 和 shadcn/ui 构建的管理后台，查看移动端布局、设计投票和浏览器测试结果。',
   },
   brand: 'Bonyad',
   uiStrings: zhUiStrings,
@@ -478,10 +478,8 @@ const zh: LandingCopy = {
       '我们把同样的简短提示词交给 {models}，分别在 Bonyad 以及 {rivals} 上构建，再用真实浏览器逐一使用做出来的后台。',
     seeResults: '查看结果',
     seeMethod: '测试方法',
-    tilesTitle: 'Bonyad 与其他方案中的最佳者',
     tilesNote:
       '数据来自 Bonyad 上的 {runs} 次运行：客户和订单两项任务，包含所有模型。波斯语任务单独列出。',
-    freeNote: '{models} 使用免费额度运行，没有价格，因此不计入成本。',
     metrics: {
       finished: {
         label: '完成率',
@@ -543,6 +541,60 @@ const zh: LandingCopy = {
       level: '与 {rival} 持平',
     },
     tasks: { customers: '客户', orders: '订单', persian: '波斯语' },
+    taskText: {
+      common: {
+        build: '应用构建成功',
+        types: '代码没有类型错误',
+      },
+      customers: {
+        prompt:
+          '在管理后台添加独立的客户菜单。API 说明见 API.md。支持搜索、按状态筛选、按姓名排序、翻页和增删改客户。把链接分享给同事时，对方应看到相同的列表。删除前先确认，并在表单中显示服务器错误。',
+        checks: {
+          list: '客户菜单打开包含姓名和状态的列表',
+          search: '搜索只显示匹配的客户',
+          filter: '选择已封禁状态后只显示被封禁的客户',
+          sort: '列表可按姓名排序',
+          pages: '下一页显示其他客户',
+          link: '用其他浏览器打开搜索链接能看到相同的客户',
+          create: '可以添加并保存新客户',
+          required: '空表单不会保存，并提示缺少哪些信息',
+          'server-error': '邮箱已被使用时，表单显示服务器返回的消息',
+          edit: '编辑时显示当前资料并保存修改',
+          delete: '确认后才删除客户并从列表移除',
+        },
+      },
+      orders: {
+        prompt:
+          '在管理后台添加独立的订单菜单。API 说明见 API.md。列表显示订单号、客户、总额和状态。支持同时将多个订单标记为已发货。每个订单都应有独立页面，展示商品明细并允许修改状态。仅在取消订单时要求填写原因。',
+        checks: {
+          list: '订单菜单打开包含订单号、客户和状态的列表',
+          money: '总额以美元显示，例如 $1,539.50',
+          pages: '下一页显示其他订单',
+          open: '打开订单后显示订单号和商品明细',
+          link: '在其他浏览器中打开链接可看到同一订单',
+          status: '在详情页更改的状态可以保存',
+          'reason-shown': '仅取消订单时需要填写原因',
+          'reason-required': '未填写原因时不会取消订单，并显示提示',
+          'reason-saved': '取消状态和原因都会保存',
+          bulk: '列表中只有选中的两个订单变为已发货',
+        },
+      },
+      persian: {
+        prompt:
+          '将整个后台改为波斯语，采用从右到左的布局，并添加独立的客户菜单。API 说明见 API.md。列表显示姓名、状态、以托曼计的信用额度和波斯历入会日期，数字使用波斯数字。支持搜索和分页。新客户表单包含姓名、邮箱、信用额度，并提供波斯历日历来选择入会日期。',
+        checks: {
+          direction: '页面使用波斯语，从右到左显示',
+          list: '客户菜单打开客户姓名列表',
+          dates: '入会日期使用波斯历和波斯数字',
+          money: '信用额度使用波斯数字和千位分隔符',
+          texts: '列表、菜单和表单中没有英文',
+          search: '按姓名搜索只显示匹配的客户',
+          pages: '下一页显示其他客户',
+          calendar: '可通过波斯历日历选择入会日期',
+          create: '新客户的信用额度和所选日期正确保存',
+        },
+      },
+    },
     prompt: {
       title: '这就是完整的提示词',
       subtitle:
@@ -559,6 +611,8 @@ const zh: LandingCopy = {
       titleAhead: '同一条提示词，用 Bonyad 更好看',
       subtitle:
         '这些是 {model} 所建面板的真实截图，它是我们测试中最便宜的模型。截图取自四个面板都能打开的第一次运行，没有人挑选好看的。',
+      against: '与 Bonyad 对比',
+      drag: '拖动分隔线，对比两个后台',
       view: '选择界面',
       views: { list: '列表', second: '表单或详情', phone: '手机' },
       missing: '该面板没有可截图的对应界面。',
@@ -566,19 +620,10 @@ const zh: LandingCopy = {
     },
     compare: {
       title: '放在一起比',
-      subtitle: '选择指标和模型。奖杯归该项最佳者，而那并不总是我们。',
+      subtitle: '选择指标和模型，对比客户和订单两项任务的结果。',
       metric: '指标',
       model: '模型',
       allModels: '所有模型',
-      score: '{model}：Bonyad 在 {total} 项指标中有 {won} 项领先。',
-      table: '各方案的全部指标，{model}',
-    },
-    models: {
-      titleAhead: '每个模型在 Bonyad 上都完成得更多',
-      title: '每个模型能做到什么程度',
-      subtitle:
-        '想要一个能用的后台，不该非得用最贵的模型。这里是每个模型用同样的提示词在各方案上的表现。',
-      onBonyad: '在 Bonyad 上',
     },
     persian: {
       kicker: '波斯语与 RTL',

@@ -43,29 +43,34 @@ html:has(.intro) {
   --leading-relaxed: 1.75;
 }
 
-.kicker {
+.kicker,
+.eyebrow {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  font: 500 0.72rem/1.6 var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.13em;
   color: var(--primary);
-}
-.kicker:lang(fa, ar) {
-  font: 500 0.95rem var(--ui-font-sans);
-  text-transform: none;
+  font-family: var(--ui-font-sans);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.5;
   letter-spacing: normal;
 }
-.kicker:lang(hi, zh) {
-  font: 500 0.85rem/1.6 var(--ui-font-sans);
-  text-transform: none;
-  letter-spacing: normal;
+@media (width >= 40rem) {
+  .kicker,
+  .eyebrow {
+    font-size: 1.25rem;
+  }
 }
-.kicker::before {
+.eyebrow {
+  justify-content: center;
+}
+.kicker::before,
+.eyebrow::before,
+.eyebrow::after {
   content: '';
-  inline-size: 1.75rem;
-  block-size: 1px;
+  inline-size: 2.25rem;
+  block-size: 2px;
+  flex-shrink: 0;
   background: currentColor;
 }
 .foundation {
@@ -329,27 +334,6 @@ main :is(pre, .overflow-x-auto, [data-slot='table-container']) {
   to {
     transform: scale(1.11, 0.96);
   }
-}
-.eyebrow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  color: color-mix(in oklch, var(--foreground) 80%, var(--primary));
-  font-weight: 500;
-  font-size: 0.875rem;
-}
-.eyebrow::before,
-.eyebrow::after {
-  content: '';
-  inline-size: 3rem;
-  margin-inline: 0.5rem;
-  block-size: 1px;
-  background: linear-gradient(90deg, transparent, var(--primary));
-  opacity: 0.6;
-}
-.eyebrow::after {
-  scale: -1 1;
 }
 .headline {
   font-size: clamp(2.25rem, 1rem + 4.7vw, 5.25rem);
@@ -646,5 +630,105 @@ main :is(pre, .overflow-x-auto, [data-slot='table-container']) {
       opacity: 0;
       transform: translateY(5px);
     }
+  }
+}
+
+/* Move the phone aside before the pointer opens the customer form. */
+@media (prefers-reduced-motion: no-preference) {
+  .panel-preview[data-animated='true']
+    :is(.preview-device, .preview-pointer, .preview-form) {
+    animation: benchmark-phone 9s ease-in-out infinite;
+  }
+  .panel-preview[data-animated='true'] .preview-pointer {
+    --travel: -48%;
+    animation-name: benchmark-pointer;
+  }
+  .panel-preview[data-animated='true'] [dir='rtl'] .preview-pointer {
+    --travel: 48%;
+  }
+  .panel-preview[data-animated='true'] .preview-form {
+    animation-name: benchmark-form;
+  }
+  .panel-preview[data-paused='true']
+    :is(.preview-device, .preview-pointer, .preview-form) {
+    animation-play-state: paused;
+  }
+}
+@keyframes benchmark-phone {
+  0%,
+  25%,
+  100% {
+    transform: translateY(0);
+  }
+  14% {
+    transform: translateY(-4%);
+  }
+  25%,
+  92% {
+    opacity: 1;
+  }
+  35%,
+  82% {
+    opacity: 0;
+    transform: translateY(9%);
+  }
+}
+@keyframes benchmark-pointer {
+  0%,
+  30% {
+    opacity: 0;
+    transform: translate(var(--travel), 45%);
+  }
+  35% {
+    opacity: 1;
+  }
+  48%,
+  54% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  51% {
+    transform: translateY(1%);
+  }
+  58%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+}
+@keyframes benchmark-form {
+  0%,
+  51%,
+  82%,
+  100% {
+    opacity: 0;
+  }
+  56%,
+  76% {
+    opacity: 1;
+  }
+}
+
+/* Each screenshot stays the full width of the stage as its visible slice changes. */
+.benchmark-split {
+  container-type: inline-size;
+}
+.benchmark-split input::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: 1px;
+}
+.benchmark-split input::-moz-range-thumb {
+  inline-size: 1px;
+  border: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .benchmark-split {
+    animation: benchmark-swap 320ms ease-out;
+  }
+}
+@keyframes benchmark-swap {
+  from {
+    opacity: 0.45;
+    transform: translateY(5px);
   }
 }

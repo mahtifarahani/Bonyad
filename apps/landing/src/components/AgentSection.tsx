@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Button } from '@bonyad/ui/button'
 import {
   IconArrowRight,
@@ -13,6 +13,27 @@ import { BidiText } from './BidiText'
 import { CopyButton } from './CopyButton'
 
 const modules = ['Customers', 'Orders'] as const
+
+function Folder({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <li>
+      <div className="flex items-center gap-2 font-medium text-foreground">
+        <IconFolder aria-hidden className="size-4 shrink-0 text-primary" />
+        {name}
+      </div>
+      <ul className="ms-2 mt-1 space-y-1 border-s ps-3 sm:ps-4">{children}</ul>
+    </li>
+  )
+}
+
+function SourceFile({ name }: { name: string }) {
+  return (
+    <li className="flex items-center gap-2 text-muted-foreground">
+      <IconFileCode aria-hidden className="size-4 shrink-0" />
+      {name}
+    </li>
+  )
+}
 
 export function AgentSection() {
   const { language, copy } = useI18n()
@@ -91,31 +112,26 @@ export function AgentSection() {
               getText={() => command}
             />
           </div>
-          <div dir="ltr" className="p-5 font-mono text-[13px]">
-            <div className="flex items-center gap-2">
-              <IconFolder className="size-5 text-primary" />
-              src/modules/{feature}/
-            </div>
-            <ul className="ms-2.5 mt-2 space-y-3 border-s ps-5 text-muted-foreground">
-              {[
-                'Page.tsx',
-                'api.ts',
-                'schemas.ts',
-                `components/${name}Form/{${name}Form.tsx,index.ts}`,
-                'modules/Create/Page.tsx',
-                'modules/Detail/Page.tsx',
-                'modules/Detail/modules/Edit/Page.tsx',
-              ].map((path) => (
-                <li
-                  key={path}
-                  className="flex items-center gap-2 wrap-anywhere"
-                >
-                  <IconFileCode className="size-4 shrink-0" />
-                  {path}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <ul dir="ltr" className="p-4 font-mono text-[13px] leading-5 sm:p-5">
+            <Folder name={`src/modules/${feature}`}>
+              <SourceFile name="Page.tsx" />
+              <SourceFile name="api.ts" />
+              <SourceFile name="schemas.ts" />
+              <Folder name="components">
+                <Folder name={`${name}Form`}>
+                  <SourceFile name={`${name}Form.tsx`} />
+                  <SourceFile name="index.ts" />
+                </Folder>
+              </Folder>
+              <Folder name="modules">
+                {['Create', 'Detail', 'Edit'].map((page) => (
+                  <Folder key={page} name={page}>
+                    <SourceFile name="Page.tsx" />
+                  </Folder>
+                ))}
+              </Folder>
+            </Folder>
+          </ul>
           <p className="border-t px-5 py-4 text-sm leading-relaxed text-muted-foreground">
             <BidiText text={t.footnote} />
           </p>

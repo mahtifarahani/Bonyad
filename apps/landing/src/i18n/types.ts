@@ -313,11 +313,8 @@ export interface LandingCopy {
     subtitle: string
     seeResults: string
     seeMethod: string
-    tilesTitle: string
     /** {runs} */
     tilesNote: string
-    /** {models}: the ones that ran free */
-    freeNote: string
     metrics: Record<
       Metric,
       {
@@ -341,6 +338,18 @@ export interface LandingCopy {
       string
     >
     tasks: Record<'customers' | 'orders' | 'persian', string>
+    /** Tasks already written in this language use the benchmark source. */
+    taskText: {
+      common: Record<string, string>
+    } & Partial<
+      Record<
+        'customers' | 'orders' | 'persian',
+        {
+          prompt: string
+          checks: Record<string, string>
+        }
+      >
+    >
     prompt: {
       title: string
       subtitle: string
@@ -359,6 +368,8 @@ export interface LandingCopy {
       /** {model}: whose panels the pictures show */
       subtitle: string
       view: string
+      against: string
+      drag: string
       views: Record<View, string>
       missing: string
       /** {votes}, {judges} */
@@ -370,17 +381,6 @@ export interface LandingCopy {
       metric: string
       model: string
       allModels: string
-      /** {won} {total} {model} */
-      score: string
-      /** {model} */
-      table: string
-    }
-    models: {
-      /** `titleAhead` shows only while Bonyad finishes most with every model. */
-      titleAhead: string
-      title: string
-      subtitle: string
-      onBonyad: string
     }
     persian: { kicker: string; title: string; body: string; note: string }
     method: {

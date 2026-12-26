@@ -51,7 +51,7 @@ const de: LandingCopy = {
       'Sketch ist ein Chat-Prototyping-Tool auf Basis von Bonyad. Beschreibe eine Seite in einfacher Sprache; ein Agent baut ein echtes Ravand-Panel mit Beispieldaten neben dem Chat.',
     benchmarkTitle: 'Benchmark · Admin-Panels mit KI auf Bonyad bauen',
     benchmarkDescription:
-      'Dieselben kurzen Prompts für dieselben KI-Modelle, auf Bonyad, react-admin, Refine und shadcn/ui. Danach benutzt ein echter Browser jedes fertige Panel. Zeit, Kosten und Ergebnisse im Vergleich.',
+      'Vergleiche KI-generierte Admin-Panels mit Bonyad, react-admin, Refine und shadcn/ui auf dem Smartphone und im Browser.',
   },
   brand: 'Bonyad',
   uiStrings: deUiStrings,
@@ -500,11 +500,8 @@ const de: LandingCopy = {
       'Wir haben {models} dieselben kurzen Prompts gegeben, auf Bonyad und auf {rivals}. Danach hat ein echter Browser jedes Panel benutzt.',
     seeResults: 'Ergebnisse ansehen',
     seeMethod: 'So haben wir gemessen',
-    tilesTitle: 'Bonyad neben dem Besten der anderen',
     tilesNote:
       'Aus {runs} Läufen auf Bonyad: die Aufgaben Kunden und Bestellungen, alle Modelle. Die persische Aufgabe hat einen eigenen Abschnitt.',
-    freeNote:
-      '{models} lief kostenlos, hat also keinen Preis und zählt bei den Kosten nicht mit.',
     metrics: {
       finished: {
         label: 'Fertige Läufe',
@@ -566,6 +563,67 @@ const de: LandingCopy = {
       level: 'Gleichauf mit {rival}',
     },
     tasks: { customers: 'Kunden', orders: 'Bestellungen', persian: 'Persisch' },
+    taskText: {
+      common: {
+        build: 'Die App lässt sich fehlerfrei bauen',
+        types: 'Der Code enthält keine Typfehler',
+      },
+      customers: {
+        prompt:
+          'Ergänze einen eigenen Menüpunkt für Kunden. Die API steht in API.md. Ermögliche Suche, Statusfilter, Sortierung nach Namen, Blättern sowie das Anlegen, Bearbeiten und Löschen von Kunden. Ein geteilter Link soll dieselbe Ansicht zeigen. Frage vor dem Löschen nach und zeige Serverfehler im Formular.',
+        checks: {
+          list: 'Das Kundenmenü öffnet die Liste mit Namen und Status',
+          search: 'Die Suche zeigt nur passende Kunden',
+          filter: 'Der Filter „Gesperrt“ zeigt nur gesperrte Kunden',
+          sort: 'Die Liste lässt sich nach Namen sortieren',
+          pages: 'Die nächste Seite zeigt andere Kunden',
+          link: 'Der Suchlink zeigt in einem anderen Browser dieselben Kunden',
+          create: 'Neue Kunden werden gespeichert',
+          required:
+            'Ein leeres Formular wird nicht gespeichert und zeigt fehlende Angaben an',
+          'server-error':
+            'Bei doppelter E-Mail erscheint die Servermeldung im Formular',
+          edit: 'Die Bearbeitung lädt aktuelle Daten und speichert Änderungen',
+          delete:
+            'Erst nach Bestätigung wird der Kunde gelöscht und aus der Liste entfernt',
+        },
+      },
+      orders: {
+        prompt:
+          'Ergänze einen Menüpunkt für Bestellungen. Die API steht in API.md. Zeige Nummer, Kunde, Gesamtbetrag und Status. Mehrere Bestellungen sollen gemeinsam als versandt markiert werden können. Zeige die Positionen auf einer eigenen Bestellseite mit Statusänderung. Frage nur bei Stornierung nach einem Grund.',
+        checks: {
+          list: 'Das Menü öffnet die Liste mit Nummer, Kunde und Status',
+          money: 'Beträge erscheinen in Dollar, etwa $1,539.50',
+          pages: 'Die nächste Seite zeigt andere Bestellungen',
+          open: 'Die Detailseite zeigt Nummer und Positionen',
+          link: 'Der Link öffnet dieselbe Bestellung in einem anderen Browser',
+          status: 'Statusänderungen werden auf der Detailseite gespeichert',
+          'reason-shown': 'Nur bei Stornierung wird ein Grund verlangt',
+          'reason-required':
+            'Ohne Grund wird die Stornierung mit einem Hinweis abgelehnt',
+          'reason-saved': 'Stornierung und Grund werden gespeichert',
+          bulk: 'Nur die zwei ausgewählten Bestellungen erscheinen als versandt',
+        },
+      },
+      persian: {
+        prompt:
+          'Stelle das gesamte Panel auf Persisch mit Leserichtung von rechts nach links um. Ergänze ein Kundenmenü. Die API steht in API.md. Zeige Namen, Status, Guthaben in Toman und das Beitrittsdatum im Dschalali-Kalender mit persischen Ziffern. Ermögliche Suche und Seitennavigation. Das Formular für neue Kunden braucht Name, E-Mail, Guthaben und einen Dschalali-Kalender für den Beitritt.',
+        checks: {
+          direction:
+            'Die Seite ist auf Persisch und läuft von rechts nach links',
+          list: 'Das Kundenmenü zeigt die Namen',
+          dates:
+            'Beitrittsdaten nutzen den Dschalali-Kalender und persische Ziffern',
+          money: 'Guthaben nutzt persische Ziffern und Tausendertrennzeichen',
+          texts: 'Liste, Menü und Formular enthalten keine englischen Texte',
+          search: 'Die Namenssuche zeigt nur Treffer',
+          pages: 'Die nächste Seite zeigt andere Kunden',
+          calendar: 'Das Datum ist im Dschalali-Kalender wählbar',
+          create:
+            'Der neue Kunde wird mit richtigem Guthaben und Datum gespeichert',
+        },
+      },
+    },
     prompt: {
       title: 'Das ist der ganze Prompt',
       subtitle:
@@ -582,6 +640,8 @@ const de: LandingCopy = {
       titleAhead: 'Derselbe Prompt sieht mit Bonyad besser aus',
       subtitle:
         'Echte Bilder von dem, was {model} gebaut hat, das günstigste Modell im Test. Sie stammen aus dem ersten Lauf, in dem sich alle vier Panels öffnen ließen, niemand hat die schönsten ausgesucht.',
+      against: 'Bonyad im Vergleich mit',
+      drag: 'Ziehe die Trennlinie, um die Panels zu vergleichen',
       view: 'Ansicht wählen',
       views: { list: 'Liste', second: 'Formular oder Details', phone: 'Handy' },
       missing: 'Dieses Panel hatte keine solche Ansicht.',
@@ -590,19 +650,10 @@ const de: LandingCopy = {
     compare: {
       title: 'Alle nebeneinander',
       subtitle:
-        'Wähle Messwert und Modell. Der Pokal geht an den Besten, und das sind nicht immer wir.',
+        'Wähle Messwert und Modell für den Vergleich der Aufgaben Kunden und Bestellungen.',
       metric: 'Messwert',
       model: 'Modell',
       allModels: 'Alle Modelle',
-      score: 'Bonyad führt bei {won} von {total} Messwerten ({model}).',
-      table: 'Alle Messwerte je Stack, {model}',
-    },
-    models: {
-      titleAhead: 'Jedes Modell schafft mehr mit Bonyad',
-      title: 'Was jedes Modell schafft',
-      subtitle:
-        'Für ein Panel, das funktioniert, solltest du nicht das teuerste Modell brauchen. Hier ist jedes mit denselben Prompts auf jedem Stack.',
-      onBonyad: 'Auf Bonyad',
     },
     persian: {
       kicker: 'Persisch und RTL',
