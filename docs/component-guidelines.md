@@ -31,11 +31,7 @@ fails otherwise).
   Storybook tests.
 - **A bug in a generated file:** add `patches/<component>-<what>.patch`, a unified diff against
   the generated file whose first lines say why it exists and when to remove it. Report the bug
-  upstream, and remove the patch once shadcn fixes it. Today's patches:
-  - `button` and `toggle`: resolve a state-function `className` before calling `tv`;
-  - `calendar`: pass `ref={ref}` in `CalendarDayButton` (upstream bug in the `base-*` styles);
-  - `sidebar`: physical border and offcanvas rail (shadcn's RTL output put them on the outer
-    edge), and `side` defaults to the inline start.
+  upstream, and remove the patch once shadcn fixes it. A component has at most one patch of its own.
 - **English text in a new or updated example:** after a sync, run
   `node scripts/i18n.mjs ../../apps/storybook/src/examples/*.tsx` and add Persian for the new
   keys in `i18n/examples.fa.json`. A sync warns about keys no file uses any more.
@@ -53,10 +49,10 @@ phone, with the same markup, roles, keyboard and focus. So never swap a componen
 `useIsMobile`, and never set an overlay's place on a phone by hand.
 
 - `src/styles/phone-drawer.css` gives the place, the motion and rows a thumb can hit.
-- `PhoneDrawerGrip` (`src/components/bonyad/shared/phone-drawer.tsx`) is the first child of every
-  popup: it closes on a pull and keeps the drawer above the on-screen keyboard. A new overlay
-  component must render it, with `<X.Backdrop data-slot="phone-drawer-scrim" />` before its
-  positioner if it has no overlay of its own.
+- `usePhoneDrawer()` (`src/components/bonyad/shared/phone-drawer.tsx`) says when to pass
+  `presentation="sheet"` to UI SDK, which then moves, drags and closes the drawer itself. Where UI SDK
+  has no sheet (alert dialogs, context menus, the menubar), `withPhoneDrawerGrip(children)` puts a
+  grip first in the popup, and the grip does that work. A new overlay component uses one of the two.
 - A drawer has a centred title and no ✕. Pass `showCloseButton` to `DialogContent`, `SheetContent` or
   `DrawerContent` only where a phone needs it; then it is one round button (`overlay-close`), level
   with a title at the start. Never draw another one.
