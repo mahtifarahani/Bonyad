@@ -144,4 +144,15 @@ describe('MoneyInput', () => {
     expect(onValueChange).toHaveBeenLastCalledWith(25000)
     expect(screen.getByText('تومان')).toBeTruthy()
   })
+
+  it('marks its InputGroup as disabled when disabled so the unit addon dims', () => {
+    const { container } = renderPersian(
+      <MoneyInput aria-label="مبلغ" defaultValue={300000} disabled />,
+    )
+    expect(
+      container
+        .querySelector('[data-slot="money-input"]')
+        ?.getAttribute('data-disabled'),
+    ).toBe('true')
+  })
 })

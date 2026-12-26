@@ -38,6 +38,13 @@ describe('createFormatters', () => {
     expect(de.formatNumber(1250000)).toBe('1.250.000')
     expect(de.formatMoney(1250).replace(/\s/g, ' ')).toBe('1.250,00 €')
     expect(de.formatMoney(1250, { unit: 'Punkte' })).toBe('1.250 Punkte')
+    // An amount's own currency wins over the app's, and over having none.
+    expect(de.formatMoney(1250, { currency: 'USD' }).replace(/\s/g, ' ')).toBe(
+      '1.250,00 $',
+    )
+    expect(
+      createFormatters('en-US').formatMoney(1450, { currency: 'USD' }),
+    ).toBe('$1,450.00')
     expect(de.formatDate('2026-12-01')).toBe('1. Dez. 2026')
     expect(de.formatRelative(0, 3 * 60 * 60 * 1000)).toBe('vor 3 Stunden')
   })

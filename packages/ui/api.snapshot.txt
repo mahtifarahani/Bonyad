@@ -292,9 +292,10 @@ import type * as React from 'react';
 import { type NumberInputOptions } from './number-input';
 import { InputGroupInput } from '../ui/input-group';
 type MoneyInputProps = Omit<React.ComponentProps<typeof InputGroupInput>, 'value' | 'defaultValue' | 'onChange' | 'type' | 'min' | 'max' | 'step'> & Omit<NumberInputOptions, 'grouping'> & {
+    currency?: string;
     unit?: React.ReactNode;
 };
-declare function MoneyInput({ unit: unitProp, decimal, className, ...props }: MoneyInputProps): React.JSX.Element;
+declare function MoneyInput({ currency: currencyProp, unit: unitProp, decimal, className, ...props }: MoneyInputProps): React.JSX.Element;
 export { MoneyInput };
 export type { MoneyInputProps };
 
@@ -372,6 +373,9 @@ export declare function useNumberFieldParts({ value, defaultValue, onValueChange
     decrementButtonProps: React.ButtonHTMLAttributes<HTMLButtonElement>;
 };
 export {};
+
+=== components/bonyad/shared/valid-date.d.ts
+export declare function parseValidISODate(value: string): Date | undefined;
 
 === components/bonyad/truncate.d.ts
 import * as React from 'react';
@@ -1240,6 +1244,7 @@ export type Formatters = {
     formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string;
     formatMoney: (value: number, options?: {
         unit?: string;
+        currency?: string;
     }) => string;
     formatDate: (value: DateValue, options?: Intl.DateTimeFormatOptions) => string;
     formatRelative: (value: DateValue, now?: Date | number) => string;

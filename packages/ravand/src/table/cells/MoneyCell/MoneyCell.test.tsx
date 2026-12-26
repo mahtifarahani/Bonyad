@@ -51,4 +51,18 @@ describe('MoneyCell', () => {
     })
     expect(cellText()).toBe('1,250 USD')
   })
+
+  it("writes a row's own currency", () => {
+    renderTable({
+      columns: col.columns([
+        col.accessor('value', {
+          header: 'Total',
+          cell: ({ cell }) => <cell.MoneyCell currency="USD" />,
+        }),
+      ]),
+      data: [{ id: '1', value: 1450 }],
+      locale: 'en-US',
+    })
+    expect(cellText()).toBe('$1,450.00')
+  })
 })

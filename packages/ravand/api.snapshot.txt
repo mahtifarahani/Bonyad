@@ -3100,8 +3100,9 @@ export type LtrCellProps = Omit<ComponentProps<'span'>, 'children' | 'dir'>;
 export declare function LtrCell({ className, title, ...props }: LtrCellProps): import("react").JSX.Element;
 
 === table/cells/MoneyCell/MoneyCell.d.ts
-export declare function MoneyCell({ unit }: {
+export declare function MoneyCell({ unit, currency, }: {
     unit?: string;
+    currency?: string;
 }): import("react").JSX.Element;
 
 === table/cells/NumberCell/NumberCell.d.ts

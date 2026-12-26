@@ -9,15 +9,16 @@ export type MoneyInputProps = Bound<ComponentProps<typeof UiMoneyInput>> &
   FieldOptions
 
 /**
- * `MoneyInput` (grouped, with the panel's currency; «تومان» in Persian) as a form field → `number`, `undefined` when empty.
+ * `MoneyInput` (grouped, in the panel's currency; «تومان» in Persian) as a form field → `number`,
+ * `undefined` when empty. Outside Persian, set `currency` on `RavandProvider`, or here for one field.
  * `min` / `max` only stop the arrow keys: put the rule in the schema too, which reports a typed
  * amount outside it (the field sets
  * `clamp={false}`; pass `clamp` to change the amount on blur instead).
  *
  * @example
  * <form.AppField name="total">{(field) => <field.MoneyInput label="مبلغ" />}</form.AppField>
- * // Another currency:
- * <form.AppField name="price">{(field) => <field.MoneyInput label="Price" unit="USD" />}</form.AppField>
+ * // A currency of its own:
+ * <form.AppField name="price">{(field) => <field.MoneyInput label="Price" currency="USD" />}</form.AppField>
  */
 export function MoneyInput({
   label,

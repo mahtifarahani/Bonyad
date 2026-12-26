@@ -13,13 +13,16 @@ import {
   InputGroupInput,
   InputGroupText,
 } from '@/components/ui/input-group'
+import { moneyUnit } from '@/lib/locale'
 
 type MoneyInputProps = Omit<
   React.ComponentProps<typeof InputGroupInput>,
   'value' | 'defaultValue' | 'onChange' | 'type' | 'min' | 'max' | 'step'
 > &
   Omit<NumberInputOptions, 'grouping'> & {
-    /** The unit shown after the amount (default: the symbol of `LocaleProvider`'s `currency`; without one «تومان» in Persian, else none). */
+    /** The ISO 4217 currency of this amount (default: `LocaleProvider`'s `currency`). */
+    currency?: string
+    /** The unit shown after the amount (default: the symbol of `currency`; without one «تومان» in Persian, else none). */
     unit?: React.ReactNode
   }
 
@@ -39,17 +42,23 @@ const hasCents = (currency: string | undefined) =>
  * <MoneyInput id="total" value={total} onValueChange={setTotal} />
  *
  * @example
- * // A unit of its own
- * <MoneyInput id="price" unit="USD" value={price} onValueChange={setPrice} />
+ * // A currency of its own, whatever the app's is
+ * <MoneyInput id="price" currency="USD" value={price} onValueChange={setPrice} />
+ *
+ * @example
+ * // A unit that is no currency
+ * <MoneyInput id="score" unit="points" value={score} onValueChange={setScore} />
  */
 function MoneyInput({
+  currency: currencyProp,
   unit: unitProp,
   decimal,
   className,
   ...props
 }: MoneyInputProps) {
-  const { currency, moneyUnit } = useLocale()
-  const unit = unitProp === undefined ? moneyUnit : unitProp
+  const { locale, currency: appCurrency } = useLocale()
+  const currency = currencyProp ?? appCurrency
+  const unit = unitProp === undefined ? moneyUnit(locale, currency) : unitProp
   const numberProps = useNumberInput({
     ...props,
     decimal: decimal ?? (unitProp === undefined && hasCents(currency)),
@@ -57,7 +66,11 @@ function MoneyInput({
   })
 
   return (
-    <InputGroup data-slot="money-input" className={className}>
+    <InputGroup
+      data-slot="money-input"
+      data-disabled={props.disabled ? 'true' : undefined}
+      className={className}
+    >
       <InputGroupInput {...numberProps} />
       {unit != null && (
         <InputGroupAddon align="inline-end">

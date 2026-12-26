@@ -119,6 +119,7 @@ function LocaleProvider({
  * @example
  * const { formatMoney, formatDate } = useLocale()
  * <p>{formatMoney(order.total)}</p> // '1.250,00 €' · '۱٬۲۵۰ تومان'
+ * <p>{formatMoney(order.total, { currency: 'USD' })}</p> // '$1,250.00', whatever the app's currency
  * <p>{formatDate(order.createdAt)}</p> // '1. Dez. 2026' · '۱۰ آذر ۱۴۰۵'
  */
 function useLocale(): LocaleContextValue {

@@ -15,10 +15,13 @@ export type Formatters = {
   /** A number with the locale's digits and separators: `1,250` / `1.250` / `۱٬۲۵۰`. */
   formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string
   /**
-   * An amount with `unit`, else in the `currency` (`1.250,00 €`), else in toman in Persian, else
-   * the bare number.
+   * An amount with `unit` (a text after it), else in the `currency` (`1.250,00 €`), else in toman in
+   * Persian, else the bare number. `currency` here is this amount's own, for a list that mixes them.
    */
-  formatMoney: (value: number, options?: { unit?: string }) => string
+  formatMoney: (
+    value: number,
+    options?: { unit?: string; currency?: string },
+  ) => string
   /** A date in the locale's calendar: `Dec 1, 2026` / `1. Dez. 2026` / `۱۰ آذر ۱۴۰۵`. */
   formatDate: (value: DateValue, options?: Intl.DateTimeFormatOptions) => string
   /** The distance from `now`: `3 hours ago` / `vor 3 Stunden` / `۳ ساعت پیش`. */
@@ -94,6 +97,7 @@ const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
  * const de = createFormatters('de-DE', { currency: 'EUR' })
  * de.formatNumber(1250000) // '1.250.000'
  * de.formatMoney(1250) // '1.250,00 €'
+ * de.formatMoney(1250, { currency: 'USD' }) // '1.250,00 $'
  * de.formatDate('2026-12-01') // '1. Dez. 2026'
  *
  * @example
@@ -113,8 +117,9 @@ export function createFormatters(
   return {
     formatNumber,
     formatMoney: (value, options) => {
-      if (currency && options?.unit === undefined)
-        return formatNumber(value, { style: 'currency', currency })
+      const own = options?.currency ?? currency
+      if (own && options?.unit === undefined)
+        return formatNumber(value, { style: 'currency', currency: own })
       const unit = options?.unit ?? moneyUnit(locale)
       return unit ? `${formatNumber(value)} ${unit}` : formatNumber(value)
     },

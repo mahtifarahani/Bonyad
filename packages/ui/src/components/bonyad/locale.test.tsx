@@ -148,6 +148,10 @@ describe('numbers and money', () => {
     expect(container.textContent).toBe('')
     rerender(<MoneyInput unit="USD" defaultValue={5} />)
     expect(container.textContent).toBe('USD')
+    // A currency of its own brings its symbol and cents.
+    rerender(<MoneyInput key="own" currency="USD" defaultValue={5.5} />)
+    expect(container.textContent).toBe('$')
+    expect(screen.getByRole<HTMLInputElement>('spinbutton').value).toBe('5.5')
     rerender(
       <LocaleProvider locale="fa-IR">
         <MoneyInput defaultValue={5} />
