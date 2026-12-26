@@ -23,11 +23,18 @@
     "packages/ui/src/styles/globals.css",
     "**/storybook-static/**",
     "apps/storybook/src/examples/**",
+    "apps/landing/src/docs/examples/**",
     "apps/storybook/src/stories/ui/**",
     "**/*.patch",
     "apps/storybook/tests/*-snapshots/**"
   ],
   "overrides": [
+    {
+      "files": ["tooling/evals/app/**"],
+      "rules": {
+        "import/namespace": "off"
+      }
+    },
     {
       "files": ["tooling/smoke/apps/**"],
       "rules": {

@@ -244,9 +244,17 @@ async function inspectRoute(
   if (health.blank) report.runtimeErrors.push(BLANK)
   const design = [...health.frameIssues]
   if (ctx.view) {
-    const content = page
-      .locator('[data-mini-panel] main, body:not(:has([data-mini-panel]))')
-      .first()
+    // A portaled modal can hide the panel from the accessibility tree.
+    const dialog = page
+      .getByRole('dialog')
+      .or(page.getByRole('alertdialog'))
+      .last()
+    const hasDialog = (await bounded(() => dialog.count())) > 0
+    const content = hasDialog
+      ? dialog
+      : page
+          .locator('[data-mini-panel] main, body:not(:has([data-mini-panel]))')
+          .first()
     await bounded(() =>
       content.evaluate((root) => {
         for (const button of root.querySelectorAll('button')) {
@@ -267,7 +275,10 @@ async function inspectRoute(
     const aria = await bounded(() =>
       content.ariaSnapshot({ timeout: remaining() }),
     )
-    report.view = { snapshot: compactView(aria, tables), tables }
+    report.view = {
+      snapshot: compactView(aria, hasDialog ? [] : tables),
+      tables,
+    }
   }
   report.firstScreen = health.firstScreen
   const leaves = await bounded(() => readLeaves(page))

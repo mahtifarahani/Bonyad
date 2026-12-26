@@ -641,6 +641,53 @@ test('a demo without a start page opens on its first menu page', async () => {
   expect(JSON.stringify(report)).toContain('Stock list')
 })
 
+test.each([
+  ['open', 'Dialog', 'dialog', 'Edit order ORD-1042'],
+  ['confirm', 'AlertDialog', 'alert-dialog', 'Cancel order ORD-1042?'],
+  ['closed', 'Dialog', 'dialog', 'Edit order ORD-1042'],
+] as const)(
+  'check_preview captures the %s Orders view',
+  async (state, component, module, title) => {
+    const name = `orders-${state}`
+    sessions.push(name)
+    await demo(
+      name,
+      panelDemo(
+        `import { ${component}, ${component}Content, ${component}Title, ${component}Description } from '@bonyad/ui/${module}';
+function Orders() {
+  return <>
+    <p>Orders ready for review</p>
+    <div data-slot="table-container">
+      <table><thead><tr><th>Order number</th></tr></thead><tbody><tr><td>ORD-1042</td></tr></tbody></table>
+    </div>
+    <dialog>Closed dialog content</dialog>
+    <${component} defaultOpen={${state !== 'closed'}}>
+      <${component}Content>
+        <${component}Title>${title}</${component}Title>
+        <${component}Description>Order note for this dialog</${component}Description>
+      </${component}Content>
+    </${component}>
+  </>;
+}`,
+        [['/orders', 'Orders', 'Orders']],
+        '/orders',
+      ),
+    )
+
+    const report = await checkPreview(url(name), { view: true })
+    expect(report).toMatchObject({ ok: true, view: { tables: [{ rows: 1 }] } })
+    const snapshot = report.view!.snapshot
+    const role = state === 'confirm' ? 'alertdialog' : 'dialog'
+    expect(snapshot).not.toContain('Closed dialog content')
+    expect(snapshot).toContain(
+      state === 'closed' ? 'Orders ready for review' : `${role} "${title}"`,
+    )
+    expect(snapshot.includes('Order note for this dialog')).toBe(
+      state !== 'closed',
+    )
+  },
+)
+
 test('retries optimizer signals, keeps real errors after retry, and fails when retries run out', async () => {
   await server.close()
   try {

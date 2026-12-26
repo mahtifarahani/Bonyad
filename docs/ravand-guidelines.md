@@ -31,14 +31,27 @@
 ## App shape (the demo is the reference)
 
 ```
-src/routes/      thin: staticData + beforeLoad / validateSearch / search.middlewares / loader + component
-src/modules/<Feature>/
-  api.ts         the only file that calls the API; maps the list's search to API params
-  schemas.ts     zod: the list's tableSearch, the form schema, form defaults
-  constants.ts   labels and Badge colours
-  ListPage.tsx · CreatePage.tsx · EditPage.tsx · DetailPage.tsx · <Feature>Page.tsx
-  components/<Name>/<Name>.tsx
-src/modules/Panel/  auth.ts (router context), errors.ts (the ErrorsAdapter)
+src/
+  routes/                      thin: staticData + beforeLoad / validateSearch / search.middlewares / loader + component
+  modules/
+    API/                       client.ts (shared HTTP client)
+    Panel/                     auth.ts (router context), errors.ts (ErrorsAdapter), components/<Name>/
+    <Feature>/                 PascalCase feature module
+      Page.tsx                 main/index page (exports <Feature>Page)
+      Layout.tsx               optional module layout
+      api.ts                   the only file that calls the HTTP client; maps list search to API params
+      schemas.ts               zod: tableSearch, form schemas, form defaults
+      constants.ts             labels and Badge colours
+      types.ts                 feature types
+      components/<Name>/       <Name>.tsx + index.ts barrel (+ optional types.ts, components/)
+      hooks/                   optional feature-local hooks
+      utils/                   optional feature-local helpers
+      modules/<Sub>/           recursive sub-modules for child pages (e.g. Create/Page.tsx, Detail/Page.tsx, Detail/modules/Edit/Page.tsx)
+        Page.tsx               exports <Feature><Sub>Page (singular allowed, e.g. OrderCreatePage)
+        components/<Name>/     sub-module local components (<Name>.tsx + index.ts)
+        hooks/ · utils/        optional sub-module hooks and helpers
+  components/<Name>/           optional app-wide shared components (<Name>.tsx + index.ts)
+  hooks/ · utils/ · assets/    optional app-wide shared hooks, utilities, static assets
 ```
 
 - **Routes:**
@@ -48,6 +61,20 @@ src/modules/Panel/  auth.ts (router context), errors.ts (the ErrorsAdapter)
     sidebar.
 - **Page headers:** every control in `PageLayout`'s `actions` keeps its default size (40px), so
   headers match from page to page. `size="sm"` is for controls inside cards, tables and bars.
+- **Page width:** `PageLayout`'s `width` decides it, never a `max-w-*` on the content. Pages with a lot
+  of data (lists, dashboards, records) stay `full`; pages with little on them are centred, `wide`
+  for a page-long form and `narrow` for settings, search and short forms. All tabs of a `TabLayout`
+  share one width, the one its widest tab needs, and a notice only some tabs have goes below the
+  tabs, so nothing moves when the tab changes.
+- **Long forms** use `<FormActions sticky>` to keep buttons in view on a solid `bg-card` bar. On a phone it takes the place of the bottom navigation.
+- **Records:**
+  - a list calls `useRememberList('name', search)`, and its detail page passes
+    `pager={<RecordPager {...useRecordPager({ … })} record="…" />}` to `PageLayout` / `TabLayout`
+    for next (`ArrowRight`) and previous (`ArrowLeft`) navigation in that list's order, filters and
+    pages;
+  - a mentioned record that already has a page links to it; a page is never created only for a link.
+- **Cut text** uses `<cell.TextCell truncate />` or `<Truncate>` (`@bonyad/ui/truncate`) so
+  overflowing text shows in full in a `Tooltip`; row actions use `actionsColumn()` + `<RowAction label="…" />`.
 - **Lists:** `tableSearch` in `schemas.ts`, then `validateSearch` and
   `search.middlewares: tableSearchMiddlewares(schema)` on the route, then `useTableSearch` +
   `useAppTable` on the page. Write plain string column headers (`header: 'مبلغ'`): `DataTable`
@@ -68,7 +95,7 @@ src/modules/Panel/  auth.ts (router context), errors.ts (the ErrorsAdapter)
   - every shortcut goes through TanStack's `useHotkey` (never a raw `keydown` listener), with
     `meta: { name }` so it shows in `?` and `CommandPalette`;
   - reuse `ravandHotkeys` (`create` is the "new" key) so every panel uses the same keys;
-  - a route's shortcut is `staticData.hotkey`; a page shortcut that is a single character is off
+  - a route's shortcut is `staticData.hotkey`: every menu entry (`G` then a letter) and tab has one; a page shortcut that is a single character is off
     while focus is in a dialog or menu (`outsideOverlay`) and when the user turns single-key
     shortcuts off (WCAG 2.1.4);
   - Ravand's dialogs own the keyboard (`ModalHotkeysScope`); wrap your own `Dialog`'s content in

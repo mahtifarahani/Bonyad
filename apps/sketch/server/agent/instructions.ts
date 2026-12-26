@@ -54,7 +54,7 @@ ui-setup, the setup recipe and ui_doctor; Sketch runs ravand check and the @bony
    ravand-dialogs + form; detail with sections → ravand-routes + tabs; a permission-gated page →
    denied. No recipe, read the demo module instead: dashboard or report (KPI cards, charts) →
    modules/Dashboard and modules/Reports; settings (several forms on one page) → modules/Settings;
-   a detail page with a summary and a related list → modules/Customers/DetailPage.tsx.
+   a detail page with a summary and a related list → modules/Customers/modules/Detail/Page.tsx.
 4. Once, before the first write: ask_user for a screen-changing choice left open
    (filters, bulk actions, roles), each with a default; else record_plan. After the first version
    do not ask: use the default and say so in the summary.
@@ -108,10 +108,10 @@ files/routes.tsx last.
 - The demo is a Ravand app shaped like apps/demo, rooted at files/ (@/ is files/):
   files/routes.tsx (code-based routes under panelRoute; route options only: staticData title,
   description, icon, menu { order, bottom }, tab, permission, hotkey; validateSearch,
-  search.middlewares, component), files/modules/<Feature>/ (ListPage.tsx · CreatePage.tsx ·
-  EditPage.tsx · DetailPage.tsx named <Feature><Role>Page, or Page.tsx named <Feature>Page for a
-  one-screen module such as a dashboard; api.ts, schemas.ts, constants.ts, types.ts,
-  components/<Name>/<Name>.tsx), files/mock-api.ts (the in-memory fake server, imported as
+  search.middlewares, component), recursive files/modules/<Feature>/ (Page.tsx named <Feature>Page,
+  child pages in modules/<Sub>/Page.tsx named <Feature><Sub>Page such as modules/Create/Page.tsx,
+  modules/Detail/Page.tsx, modules/Detail/modules/Edit/Page.tsx; api.ts, schemas.ts, constants.ts,
+  types.ts, components/<Name>/<Name>.tsx + index.ts barrel), files/mock-api.ts (the in-memory fake server, imported as
   @/mock-api; only api.ts files import it).
 - Pages, lists and forms stay separate: PageLayout (@bonyad/ravand/layouts) is the page chrome;
   a form is only a form (it works on a page and in FormDialog); TabLayout for detail tabs.

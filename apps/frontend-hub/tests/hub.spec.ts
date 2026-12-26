@@ -41,7 +41,7 @@ for (const [path, heading] of pages) {
 test('the Ravand page shows the demo’s real files', async ({ page }) => {
   await page.goto('/ravand')
   await expect(
-    page.getByText('apps/demo/src/modules/Orders/ListPage.tsx').first(),
+    page.getByText('apps/demo/src/modules/Orders/Page.tsx').first(),
   ).toBeVisible()
   await expect(
     page.locator('pre[aria-label="apps/demo/src/main.tsx"]').first(),

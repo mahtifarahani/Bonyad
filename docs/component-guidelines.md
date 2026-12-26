@@ -40,6 +40,35 @@ fails otherwise).
   `node scripts/i18n.mjs ../../apps/storybook/src/examples/*.tsx` and add Persian for the new
   keys in `i18n/examples.fa.json`. A sync warns about keys no file uses any more.
 
+## On a phone every overlay is a drawer
+
+Below 768px (the line of `useIsMobile`) everything that opens over the page is a drawer at the bottom
+of the screen, full width, near the thumb: `DropdownMenu` and its submenus, `ContextMenu`, `Menubar`,
+`NavigationMenu`, `Select`, `Combobox`, `Popover`, `DatePicker`, `DateRangePicker`, `Dialog`,
+`AlertDialog`, `CommandDialog`, `Sheet` and the `Sidebar`. The visitor closes it by pulling it down,
+tapping outside, or Escape.
+
+An app does nothing for this. It writes a `DropdownMenu` and gets a menu on a desktop and a drawer on a
+phone, with the same markup, roles, keyboard and focus. So never swap a component for `Drawer` with
+`useIsMobile`, and never set an overlay's place on a phone by hand.
+
+- `src/styles/phone-drawer.css` gives the place, the motion and rows a thumb can hit.
+- `PhoneDrawerGrip` (`src/components/bonyad/shared/phone-drawer.tsx`) is the first child of every
+  popup: it closes on a pull and keeps the drawer above the on-screen keyboard. A new overlay
+  component must render it, with `<X.Backdrop data-slot="phone-drawer-scrim" />` before its
+  positioner if it has no overlay of its own.
+- A drawer has a centred title and no ✕. Pass `showCloseButton` to `DialogContent`, `SheetContent` or
+  `DrawerContent` only where a phone needs it; then it is one round button (`overlay-close`), level
+  with a title at the start. Never draw another one.
+- Pulling a drawer down or pressing beside it closes it, a confirm too (as Cancel).
+- `Combobox` shows its value in a button on a phone, and its search field is inside the drawer: the
+  keyboard would cover a list that opens below the input.
+- Tooltips, hover cards and toasts stay as they are. A phone has no hover, so what a hover card says
+  must also be reachable another way.
+
+`src/test/generated.test.tsx` fails when an overlay has no grip, and Storybook's
+`tests/phone-drawer.interactions.spec.ts` checks the place of each one in a real browser.
+
 ## Writing a Bonyad addition
 
 Make it look and behave like the raw components:

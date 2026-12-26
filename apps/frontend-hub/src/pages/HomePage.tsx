@@ -59,6 +59,29 @@ const packages = [
   },
 ]
 
+const folderStructure = `src/
+├── routes/                          # Thin TanStack Router route files (options only)
+├── modules/
+│   ├── API/                         # Shared HTTP client (client.ts)
+│   ├── Panel/                       # auth.ts, errors.ts, shell components
+│   └── Orders/                      # Recursive PascalCase feature module
+│       ├── Page.tsx                 # Main page (OrdersPage)
+│       ├── api.ts                   # The only file calling HTTP
+│       ├── schemas.ts               # Zod tableSearch + form schemas
+│       ├── constants.ts             # Labels and Badge colours
+│       ├── components/
+│       │   └── OrderForm/
+│       │       ├── OrderForm.tsx
+│       │       └── index.ts         # Required barrel export
+│       └── modules/                 # Recursive sub-modules for child routes
+│           ├── Create/Page.tsx      # OrderCreatePage
+│           └── Detail/
+│               ├── Page.tsx         # OrderDetailPage (TabLayout)
+│               ├── components/OrderSummary/{OrderSummary.tsx,index.ts}
+│               └── modules/Edit/Page.tsx
+├── components/<Name>/               # Shared components (<Name>.tsx + index.ts)
+├── hooks/ · utils/ · assets/        # Shared hooks, utilities, static assets`
+
 const places = [
   {
     to: '/components',
@@ -133,6 +156,29 @@ export function HomePage() {
             </Card>
           ))}
         </div>
+      </section>
+
+      <section aria-labelledby="structure" className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="structure" className="text-xl font-semibold">
+            Folder structure
+          </h2>
+          <Link
+            to="/wiki/$slug"
+            params={{ slug: 'ravand-guidelines' }}
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          >
+            Read the rules
+          </Link>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Recursive feature modules with{' '}
+          <code className="font-mono">Page.tsx</code> entry points, required{' '}
+          <code className="font-mono">index.ts</code> component barrels, and
+          thin routes — enforced automatically by{' '}
+          <code className="font-mono">ravand check</code>.
+        </p>
+        <CodeBlock code={folderStructure} title="src/" />
       </section>
 
       <section aria-labelledby="sites" className="flex flex-col gap-4">

@@ -135,7 +135,8 @@ One record: what it is, what state it is in, what happened, and what to do now.
   long it has been there and the one next action, before any field.
 
 Keep in mind: do not print the database row. Group facts by the question they answer and leave out
-empty ones. In a history, write the old and the new value, and let people filter out system events.
+empty ones. Opened from a list, a record should lead to the next and previous row of that list, and the
+other records it names should be links. In a history, write the old and the new value, and let people filter out system events.
 Keep the main action in the header and dangerous ones in a menu.
 
 Building blocks: `TabLayout` and the `tabs` recipe, `PageLayout` `actions`, `item` and `separator` for
@@ -192,7 +193,7 @@ Changed rarely and with care. Clear words matter more than layout.
   ("view only"). Keep the first column and the header in view. Seen in Langdock and Vanta.
 - **Roles as cards.** What the role may do in plain words, and how many people have it. Seen in Remote.
 
-Keep in mind: say what a switch will do, and to whom. Show locked options with the reason. Keep
+Keep in mind: centre a page with little on it (`PageLayout` `width="narrow"`). Say what a switch will do, and to whom. Show locked options with the reason. Keep
 destructive actions apart, at the end.
 
 Building blocks: `TabLayout`, recipe `form`, `field`, `switch`, `table`.
@@ -205,7 +206,14 @@ A phone page is the same work in another order, not the desktop page made narrow
   (Squarespace).
 - The legend can carry the values, so the chart needs no labels of its own (Turo).
 - Earnings, then to-dos, then statistics: short sections that each fit a glance (Fiverr).
-- Side panels become a page or a `drawer`. Side by side blocks stack by importance, not by where they
+- Everything that opens over the page is a drawer at the bottom: menus, selects, date pickers, dialogs
+  and sheets. `@bonyad/ui` does this by itself below 768px; use the normal components.
+- The header keeps two things: search and the account picture, with a dot when something is unread. The
+  rest (notifications, theme, language, help) goes into the account drawer: who you are, a 2×2 grid of
+  tiles, choices in cards, and sign out alone at the end. The demo's `RoleSwitcher` is this.
+- `MainLayout`'s `bottomNavigation` holds the four pages used most, and "More" opens the whole menu.
+  `floating` (the default) looks lighter; `docked` is a full-width bar.
+- Side panels become a page or a drawer. Side by side blocks stack by importance, not by where they
   stood on desktop.
 - Decide what a phone user will not do here, and leave it out.
 

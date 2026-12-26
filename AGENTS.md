@@ -28,6 +28,12 @@ a public API.
 - `apps/storybook`: Storybook 10, with separate Direction and Locale toolbars. `src/examples` and
   `src/stories/ui` are GENERATED from shadcn's official examples. `src/stories/bonyad` is
   hand-written, with Persian content and fixed dates (`fixtures.ts`).
+  - `shadcn:sync` also writes the same examples in English to `apps/landing/src/docs/examples`
+    (GENERATED), which the docs' live previews run.
+  - The docs' languages: English guides are `apps/landing/content/*.md`, and each folder there
+    (`content/<code>/`) is a translation: the guides, plus `reference.json` for the generated
+    reference. A changed paragraph shows English until it is translated;
+    `node scripts/docs.mjs --check <code>` (in `apps/landing`) lists what is missing.
   - `tests/a11y.spec.ts`: axe on every story, against the ratchet in `tests/a11y-baseline.json`.
     New stories must pass with no baseline entry.
   - `tests/interactions.spec.ts`: keyboard behaviour in real Chromium (what jsdom can't do).
@@ -39,13 +45,14 @@ a public API.
   - `form/fields/<Name>`: one field per `@bonyad/ui` input, named after it (`field.Input`,
     `field.DatePicker`), all rendering shadcn's Field markup through `FieldFrame`.
   - Ravand imports UI only from `@bonyad/ui/<name>` and never re-implements a shadcn component.
-- `apps/demo`: a full panel on an MSW mock API (`src/mocks`): orders (offset list, bulk delete,
-  tabs, form page, form dialog), logs (cursor list), reports (denied). Uses thin
-  `routes/(app)/<feature>/…` files, behaviour in `modules/<Feature>/` (`ListPage.tsx`, `api.ts`,
-  `schemas.ts`, `components/<Name>/<Name>.tsx`), `@/` for `src/`. It runs the ui and Ravand
-  sources directly (export conditions `bonyad-source` and `ravand-source`). Keep route files in
-  folders: a flat `orders.new.tsx` without an `orders.tsx` layout hits a router-plugin generator
-  bug.
+- `apps/demo`: a full panel on an MSW mock API (`src/mocks`): orders (offset list, board, bulk
+  delete, tabs, form page, form dialog), returns (a queue in three panes), discounts (a long form),
+  customers, products, logs (cursor list), reports (denied), settings (route tabs, team, roles), login
+  and notifications. Its data ends today on every visit (`src/mocks/db.ts`). Uses thin
+  `routes/(app)/<feature>/…` files, behaviour in recursive `modules/<Feature>/` (`Page.tsx`,
+  `modules/<Sub>/Page.tsx`, `api.ts`, `schemas.ts`, `components/<Name>/<Name>.tsx` + `index.ts`),
+  `@/` for `src/`. Keep route files in folders: a flat `orders.new.tsx` without an `orders.tsx`
+  layout hits a router-plugin generator bug.
 - `apps/sketch`: Sketch, the chat-driven prototyping tool (based on Sketch by Vigen, 47vigen.com:
   keep that attribution). Its own app on ui and Ravand: an Agent SDK server (`server/`), a preview
   where every demo is a Ravand panel (`preview/mini-panel.tsx`, demos in `demos/<chat>/`), lint of
@@ -63,7 +70,7 @@ a public API.
 - `tooling/knowledge`: reads the packages and writes `knowledge.json`, `llms.txt` and `docs/*.md`
   (into `packages/{ui,ravand}/dist` on build). Every public export needs TSDoc with an `@example`;
   recipes are listed in `apps/demo/recipes.json`.
-- `tooling/evals`: frozen agent tasks on a copy of the demo, graded by tsc, `ravand check`,
+- `tooling/evals`: frozen agent tasks on a copy of its own small panel (`app/`), graded by tsc, `ravand check`,
   `ui_doctor` and assertions. Never change a recorded task; add a new id.
 - `tooling/smoke`: packs the packages and installs them in empty Vite, panel and Next.js apps.
 - `packages/{ui,ravand}/AGENTS.md` and `skills/`: shipped to apps. Keep them short and true.
@@ -109,6 +116,11 @@ a public API.
   `start-`, `end-`), never `ml-`/`left-`. Never pick a text, digit, currency or calendar from the
   reading direction. Any new built-in component text goes into `UiStrings` (`packages/ui/src/lib/ui-strings.tsx`)
   or `RavandStrings` (`packages/ravand/src/app/strings.ts`) in both English and Persian.
+- **Phone (below 768px): every overlay is a drawer** at the bottom of the screen: menus, selects,
+  comboboxes, popovers, date pickers, dialogs, confirms, sheets and the sidebar. `@bonyad/ui` does it by
+  itself (`src/styles/phone-drawer.css`, `PhoneDrawerGrip`, `patches/viewport-phone-drawer.patch`), so
+  apps use the normal components and never swap or position them by hand. A new overlay component must
+  render `<PhoneDrawerGrip />` first in its popup. Only tooltips, hover cards and toasts are exempt.
 - **Keep it simple:** build only what a real page needs, with no speculative options. A helper
   enters Ravand when three pages repeat it.
 - **Ravand exposes TanStack.** Hooks and options are TanStack's (`useAppForm`, `createTableHook`,

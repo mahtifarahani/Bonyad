@@ -17,6 +17,7 @@
     "packages/ui/src/styles/shadcn.css",
     "**/storybook-static/**",
     "apps/storybook/src/examples/**",
+    "apps/landing/src/docs/examples/**",
     "apps/storybook/src/stories/ui/**",
     "**/*.patch",
     "apps/storybook/tests/*-snapshots/**"

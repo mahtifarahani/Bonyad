@@ -50,4 +50,4 @@ A public name is first marked `@deprecated` in a minor version, with its replace
 | `main`        | `latest` | `1.2.0`         | everyone                                    |
 | `development` | `alpha`  | `1.0.0-alpha.1` | trying the next version: `@bonyad/ui@alpha` |
 
-Merging `development` into `main` releases what the alphas led to. For `1.0.0`, do that only when the alpha has run in a real panel for two weeks with no serious bug and no API change.
+Merging `development` into `main` releases what the alphas led to.

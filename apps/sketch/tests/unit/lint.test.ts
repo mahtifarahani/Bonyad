@@ -76,14 +76,14 @@ test('the scaffold passes the design lint', async () => {
 
 test('icon lint covers TS and TSX files and names invented Tabler icons', async () => {
   const dir = demo({
-    'files/modules/X/ListPage.tsx':
+    'files/modules/X/Page.tsx':
       "import { IconEditOutlined as E } from '@tabler/icons-react';",
     'files/routes.ts':
       "import { IconInfoOutlined } from '@tabler/icons-react';",
   })
   const errors = await lintDemo(dir)
   expect(errors).toContain(
-    "design: files/modules/X/ListPage.tsx: icon 'IconEditOutlined' is not in @tabler/icons-react; pick an existing Icon… name.",
+    "design: files/modules/X/Page.tsx: icon 'IconEditOutlined' is not in @tabler/icons-react; pick an existing Icon… name.",
   )
   expect(errors).toContain(
     "design: files/routes.ts: icon 'IconInfoOutlined' is not in @tabler/icons-react; pick an existing Icon… name.",
@@ -92,12 +92,12 @@ test('icon lint covers TS and TSX files and names invented Tabler icons', async 
 
 test('ravand check runs on files/', async () => {
   const dir = demo({
-    'files/modules/X/ListPage.tsx': "import { IconX } from 'lucide-react';",
+    'files/modules/X/Page.tsx': "import { IconX } from 'lucide-react';",
   })
   expect(await lintDemo(dir)).toEqual(
     expect.arrayContaining([
       expect.stringMatching(
-        /^design: files\/modules\/X\/ListPage\.tsx:1: \[icons\]/,
+        /^design: files\/modules\/X\/Page\.tsx:1: \[icons\]/,
       ),
     ]),
   )

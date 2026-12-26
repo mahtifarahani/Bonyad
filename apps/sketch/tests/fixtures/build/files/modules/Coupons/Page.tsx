@@ -9,7 +9,7 @@ import { couponsSearch } from './schemas'
 
 const route = getRouteApi('/(app)/coupons')
 
-export function CouponsListPage() {
+export function CouponsPage() {
   const search = route.useSearch()
   const coupons = useQuery({
     ...couponsQuery(search),

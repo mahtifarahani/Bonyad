@@ -130,7 +130,7 @@ export function sketchMcpServer(
       ),
       tool(
         'check_preview',
-        'Check build, runtime, console and design errors without editing files. With no route it visits every panel route (up to 8) in one pass and reports each route on its own; pass route (a panel path such as /stock/list) to check one page. Pass view: true for a 4 KB text snapshot of the first page and its table facts. Use after edits or to diagnose a failed write check. design: and layout: lines are errors. Next, fix every error; when the layout is ready, take a screenshot.',
+        'Check build, runtime, console and design errors without editing files. With no route it visits every panel route (up to 8) in one pass and reports each route on its own; pass route (a panel path such as /stock/list) to check one page. Pass view: true for a 4 KB text snapshot of the first page or its active dialog, plus the page table facts. Use after edits or to diagnose a failed write check. design: and layout: lines are errors. Next, fix every error; when the layout is ready, take a screenshot.',
         { view: z.boolean().optional(), route: routeSchema },
         protect(async ({ view, route }) => {
           return result(

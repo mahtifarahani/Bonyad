@@ -1,0 +1,1 @@
+export { couponColumns } from './columns'
