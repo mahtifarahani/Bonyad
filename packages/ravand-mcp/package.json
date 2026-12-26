@@ -1,6 +1,6 @@
 {
   "name": "@bonyad/ravand-mcp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "MCP server and ravand CLI for panels built with @bonyad/ravand: tested recipes, scaffolding and structure checks. A dev tool; add @bonyad/ui-mcp beside it for the components.",
   "keywords": [
     "admin-panel",

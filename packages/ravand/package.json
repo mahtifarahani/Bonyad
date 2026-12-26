@@ -1,6 +1,6 @@
 {
   "name": "@bonyad/ravand",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Completes @bonyad/ui for building admin panels: routes, URL-driven tables, forms, layouts and dialogs on TanStack. Requires @bonyad/ui; with an AI assistant, add @bonyad/ravand-mcp and @bonyad/ui-mcp.",
   "keywords": [
     "admin-panel",

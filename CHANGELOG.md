@@ -1,3 +1,17 @@
+## [1.1.0](https://github.com/mahtifarahani/Bonyad/compare/1.0.0...1.1.0) (2026-12-26)
+
+### Features
+
+* **landing:** add the benchmark page and prerender every page in eight languages ([6b71ed5](https://github.com/mahtifarahani/Bonyad/commit/6b71ed55f9cdc142db6a3a49c56d1a7350ab85e8))
+* **ravand-mcp:** check for a missing currency and list the files of each recipe ([a693b80](https://github.com/mahtifarahani/Bonyad/commit/a693b805238d1c0a216d66e094267ec77ea47d0b))
+* **ui:** let one amount have its own currency ([c933133](https://github.com/mahtifarahani/Bonyad/commit/c93313324bd8d972bf2d9fdb8cae3905f9d6ff33))
+
+### Bug Fixes
+
+* **landing:** prerender from the packages' source, so a deploy without built packages works ([1ce4798](https://github.com/mahtifarahani/Bonyad/commit/1ce4798bb29463c9d9930c6304a83ca9731ecd88))
+* **ravand:** show server errors without fields and open a record without a remembered list ([3c230f2](https://github.com/mahtifarahani/Bonyad/commit/3c230f24f375b605fadb94898d03d9ddffaf52ec))
+* **ui:** show partial selection, cut long labels with an ellipsis and survive invalid dates ([45c3de7](https://github.com/mahtifarahani/Bonyad/commit/45c3de79f766e39eb7599260e2ef2b08ca1801f4))
+
 ## [1.0.0](https://github.com/mahtifarahani/Bonyad/compare/0.16.0...1.0.0) (2026-12-26)
 
 ### ⚠ BREAKING CHANGES
