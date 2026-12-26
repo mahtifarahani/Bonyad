@@ -75,7 +75,7 @@ export function DemoRoute({ sessionId }: { sessionId: string | undefined }) {
         <LocaleProvider locale={locale}>
           <output
             data-sketch-loading
-            className="flex min-h-80 items-center justify-center gap-3 text-muted-foreground"
+            className="flex min-h-dvh items-center justify-center gap-3 text-muted-foreground"
           >
             <Spinner />
             {fa ? 'در حال بارگذاری پیش‌نمایش…' : 'Loading the preview…'}
