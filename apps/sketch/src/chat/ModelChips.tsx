@@ -74,10 +74,9 @@ export function ModelPicker({
             aria-label={tx('جستجوی مدل', 'Search models')}
             placeholder={tx('جستجوی مدل…', 'Search models…')}
           />
+          {/* Outside the list: a listbox holds only its options. */}
+          <CommandEmpty>{tx('مدلی پیدا نشد.', 'No model found.')}</CommandEmpty>
           <CommandList>
-            <CommandEmpty>
-              {tx('مدلی پیدا نشد.', 'No model found.')}
-            </CommandEmpty>
             <CommandGroup heading={tx('مدل', 'Model')}>
               {models?.map((model) => (
                 <CommandItem

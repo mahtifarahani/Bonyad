@@ -6,6 +6,8 @@ Why:
    container and scrolls sideways with a hidden scrollbar, safe-centred so that the first tab stays
    reachable (UI SDK scrolls the selected tab into view), and `h-10` merges with `h-auto`.
    Triggers are as tall as the list's inside, so the gap around the selected one is even.
+3. UI SDK keeps the panel that leaves on the page for a moment, for an exit animation. There is
+   none, and the two panels would share the space, so it hides at once.
 
 --- a/packages/ui/src/components/ui/tabs.tsx
 +++ b/packages/ui/src/components/ui/tabs.tsx
@@ -80,3 +82,12 @@ Why:
          className
        )}
        {...props}
+@@ -74,7 +97,7 @@
+ }: React.ComponentProps<typeof TabsPrimitive.TabsPanel>) {
+   return (
+     <TabsPrimitive.TabsPanel
+-      className={cn("flex-1 text-sm outline-none", className)}
++      className={cn("flex-1 text-sm outline-none data-ending-style:hidden", className)}
+       {...props}
+     />
+   )

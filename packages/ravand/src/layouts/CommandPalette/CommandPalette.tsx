@@ -150,8 +150,9 @@ function PaletteBody({
   return (
     <Command>
       <CommandInput placeholder={t.commandPlaceholder} />
+      {/* Outside the list: a listbox holds only its options. */}
+      <CommandEmpty>{t.noMatches}</CommandEmpty>
       <CommandList>
-        <CommandEmpty>{t.noMatches}</CommandEmpty>
         {menu.length > 0 && (
           <CommandGroup heading={t.commandPages}>
             {menu.map(({ to, title, icon: Icon, hotkey }) => (

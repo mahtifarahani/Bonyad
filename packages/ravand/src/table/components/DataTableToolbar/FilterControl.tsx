@@ -331,8 +331,9 @@ function MultiSelectFilter({
       >
         <Command>
           <CommandInput placeholder={filter.label} />
+          {/* Outside the list: a listbox holds only its options. */}
+          <CommandEmpty>{t.noMatches}</CommandEmpty>
           <CommandList>
-            <CommandEmpty>{t.noMatches}</CommandEmpty>
             <CommandGroup>
               {Object.entries(options).map(([key, label]) => {
                 const isSelected = selected.has(key)
