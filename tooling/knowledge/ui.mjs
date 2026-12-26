@@ -977,7 +977,11 @@ function uiSdkNotes(root, name, text, exports, example) {
     `UI SDK, not Radix or Base UI: compose with \`render\`, never \`asChild\` or \`nativeButton\`${renderLine ? `, e.g. \`${renderLine}\`` : ''}.`,
   )
   const main = pascal(name)
-  if (example && new RegExp(`<${main}\\b[^>]*\\bitems=`).test(example)) {
+  if (
+    exports.includes(`${main}Value`) &&
+    example &&
+    new RegExp(`<${main}\\b[^>]*\\bitems=`).test(example)
+  ) {
     const itemsLine = sampleLine(
       example,
       new RegExp(`<${main}\\b[^>]*\\bitems=`),
@@ -990,7 +994,7 @@ function uiSdkNotes(root, name, text, exports, example) {
   }
   if (primitive.some((p) => /^(progress|meter)$/.test(p)))
     notes.unshift(
-      `Name every bar: put a \`${main}Label\` inside \`${main}\`, or give it an \`aria-label\` (\`<${main} value={40} aria-label="…" />\`). A bar with no name fails accessibility checks (axe \`aria-progressbar-name\`).`,
+      `Name every bar: put a \`${main}Label\` inside \`${main}\`, or give it an \`aria-label\` (\`<${main} value={40} aria-label="…" />\`). A bar with no name fails accessibility checks (axe \`${name === 'meter' ? 'aria-meter-name' : 'aria-progressbar-name'}\`).`,
     )
   if (primitive.includes('slider'))
     notes.push(

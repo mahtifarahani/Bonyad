@@ -351,7 +351,7 @@ function ColorPickerSwatches({
 }
 
 /**
- * One ready color. Name it with `aria-label` («قرمز»): without one a screen reader hears the English
+ * One ready color. Name it with `aria-label` ("Red"): without one a screen reader hears the English
  * name in English, and the code in other languages.
  *
  * @example

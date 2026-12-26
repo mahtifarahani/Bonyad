@@ -297,7 +297,7 @@ function TriggerMenuStatus({
 
 /**
  * Ghost text at the caret for what a command still needs: an item with
- * `arguments: [{ name, hint: '<شماره سفارش>' }]` shows each `hint` until it is typed.
+ * `arguments: [{ name, hint: '<order number>' }]` shows each `hint` until it is typed.
  *
  * @example
  * <TriggerMenuHint />
