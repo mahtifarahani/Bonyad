@@ -3,7 +3,6 @@
 import * as React from "react"
 import * as DrawerPrimitive from "@ui-sdk/react/drawer"
 import { cn } from "tailwind-variants"
-import { keepToastInteractive } from "@/components/bonyad/shared/toast-dismiss"
 
 import { Button } from "@/components/ui/button"
 import { IconX } from "@tabler/icons-react"
@@ -40,7 +39,6 @@ function useDrawer() {
 
 function Drawer({
   modal = true,
-  persistentElements,
   showSwipeHandle = false,
   snapPoints,
   swipeDirection = "down",
@@ -60,7 +58,6 @@ function Drawer({
       <DrawerPrimitive.Drawer
         modal={modal}
         snapPoints={snapPoints}
-        persistentElements={keepToastInteractive(persistentElements)}
         side={SIDES[swipeDirection]}
         {...props}
       />

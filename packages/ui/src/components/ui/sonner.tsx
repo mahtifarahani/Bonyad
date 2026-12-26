@@ -3,7 +3,7 @@
 import { useDirection } from "@/components/bonyad/direction"
 import { createPortal } from "react-dom"
 import { useRef, useEffect } from "react"
-import { raiseToastLayer } from "@/components/bonyad/shared/toast-dismiss"
+import { bindPersistentLayer } from "@ui-sdk/core"
 import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 import {
@@ -20,7 +20,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
 
   const layer = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (layer.current) return raiseToastLayer(layer.current)
+    const element = layer.current
+    if (!element) return
+    element.showPopover?.()
+    return bindPersistentLayer(element)
   }, [])
 
   if (typeof document === "undefined") return null

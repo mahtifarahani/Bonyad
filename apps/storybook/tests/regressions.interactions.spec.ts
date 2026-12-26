@@ -109,6 +109,20 @@ for (const overlay of [
     action: 'حذف آیتم (کشو)',
     popup: '[data-slot="drawer-content"]',
   },
+  {
+    name: 'Popover',
+    trigger: 'باز کردن پاپ‌اور',
+    action: 'حذف آیتم (پاپ‌اور)',
+    popup: '[data-slot="popover-content"]',
+  },
+  {
+    name: 'Menu',
+    trigger: 'باز کردن منو',
+    action: 'حذف آیتم (منو)',
+    popup: '[role="menu"]',
+  },
+  // Opening it shows the toast.
+  { name: 'Select', trigger: 'شهر', action: null, popup: '[role="listbox"]' },
 ]) {
   test(`Sonner over ${overlay.name}: clicking toast body or action keeps overlay open even with isolated root, outside click closes it`, async ({
     page,
@@ -119,11 +133,16 @@ for (const overlay of [
       document.getElementById('storybook-root')!.style.isolation = 'isolate'
     })
 
-    await page.getByRole('button', { name: overlay.trigger }).click()
+    await page
+      .getByRole(overlay.action ? 'button' : 'combobox', {
+        name: overlay.trigger,
+      })
+      .click()
     const popup = page.locator(overlay.popup)
     await expect(popup).toBeVisible()
 
-    await page.getByRole('button', { name: overlay.action }).click()
+    if (overlay.action)
+      await popup.getByText(overlay.action, { exact: true }).click()
     const toastEl = page.locator('[data-sonner-toast]').first()
     const undo = page.getByRole('button', { name: 'بازگردانی' })
     await expect(undo).toBeVisible()

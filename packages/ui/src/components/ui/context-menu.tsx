@@ -7,19 +7,12 @@ import {
   useSubmenuPress,
   withPhoneDrawerGrip,
 } from "@/components/bonyad/shared/phone-drawer"
-import { ignoreToastDismiss } from "@/components/bonyad/shared/toast-dismiss"
 import { IconChevronRight, IconCheck } from "@tabler/icons-react"
 
 function ContextMenu({
-  onOpenChange,
   ...props
 }: React.ComponentProps<typeof MenuPrimitive.Menu>) {
-  return (
-    <MenuPrimitive.Menu
-      onOpenChange={ignoreToastDismiss(onOpenChange)}
-      {...props}
-    />
-  )
+  return <MenuPrimitive.Menu {...props} />
 }
 
 function ContextMenuTrigger({

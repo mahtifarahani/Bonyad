@@ -9,7 +9,6 @@ import {
   PopoverTrigger as PopoverTriggerPrimitive,
 } from "@ui-sdk/react/popover"
 import { cn } from "tailwind-variants"
-import { ignoreToastDismiss } from "@/components/bonyad/shared/toast-dismiss"
 import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
 
 function Popover({
@@ -22,7 +21,17 @@ function Popover({
     <PopoverPrimitive
       presentation={phone ? "sheet" : "popover"}
       openOnHover={!phone && openOnHover}
-      onOpenChange={ignoreToastDismiss(onOpenChange)}
+      onOpenChange={(open, details) => {
+        const { reason, event } = details
+        if (
+          !open &&
+          reason === "focus-out" &&
+          event?.target instanceof Element &&
+          event.target.closest("[data-bonyad-toast-layer]")
+        )
+          details.cancel()
+        else onOpenChange?.(open, details)
+      }}
       {...props}
     />
   )

@@ -6,15 +6,12 @@ Why:
 - The handle's label comes from UiStringsContext; shadcn's is English only.
 - The inner wrapper is `drawer-body`: UI SDK names the popup itself `drawer-content`.
 - The theme's scrim (--overlay-scrim), like dialog.patch.
-- A press on a toast never closes it: `keepToastInteractive` (shared/toast-dismiss.ts).
 
 --- a/packages/ui/src/components/ui/drawer.tsx
 +++ b/packages/ui/src/components/ui/drawer.tsx
-@@ -3,7 +3,12 @@
- import * as React from "react"
+@@ -4,6 +4,10 @@
  import * as DrawerPrimitive from "@ui-sdk/react/drawer"
  import { cn } from "tailwind-variants"
-+import { keepToastInteractive } from "@/components/bonyad/shared/toast-dismiss"
  
 +import { Button } from "@/components/ui/button"
 +import { IconX } from "@tabler/icons-react"
@@ -23,23 +20,7 @@ Why:
  type SwipeDirection = "up" | "down" | "left" | "right"
  
  type DrawerContextProps = {
-@@ -35,6 +40,7 @@
- 
- function Drawer({
-   modal = true,
-+  persistentElements,
-   showSwipeHandle = false,
-   snapPoints,
-   swipeDirection = "down",
-@@ -54,6 +60,7 @@
-       <DrawerPrimitive.Drawer
-         modal={modal}
-         snapPoints={snapPoints}
-+        persistentElements={keepToastInteractive(persistentElements)}
-         side={SIDES[swipeDirection]}
-         {...props}
-       />
-@@ -80,7 +87,7 @@
+@@ -80,7 +84,7 @@
    return (
      <DrawerPrimitive.DrawerBackdrop
        className={cn(
@@ -48,7 +29,7 @@ Why:
          className
        )}
        {...props}
-@@ -94,9 +101,9 @@
+@@ -94,9 +98,9 @@
  }: React.ComponentProps<typeof DrawerPrimitive.DrawerHandle>) {
    return (
      <DrawerPrimitive.DrawerHandle
@@ -60,7 +41,7 @@ Why:
          className
        )}
        {...props}
-@@ -107,12 +114,14 @@
+@@ -107,12 +111,14 @@
  function DrawerContent({
    className,
    children,
@@ -75,7 +56,7 @@ Why:
  }) {
    const { hasSnapPoints, modal, showSwipeHandle, swipeDirection } = useDrawer()
    const swipeAxis =
-@@ -126,18 +135,32 @@
+@@ -126,18 +132,32 @@
          data-swipe-direction={swipeDirection}
          data-snap-points={hasSnapPoints ? "" : undefined}
          className={cn(

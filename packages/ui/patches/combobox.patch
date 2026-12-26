@@ -10,30 +10,28 @@ Why:
 - With the search inside the popup (a ComboboxTrigger opens it), and in a phone's drawer, the search
   is focused and starts empty, not with the selected option's label, and focus goes back to what
   opened the list. UI SDK leaves these to the app. On touch the drawer opens without the keyboard.
-- A press on a toast never closes it: `ignoreToastDismiss` (shared/toast-dismiss.ts).
 
 --- a/packages/ui/src/components/ui/combobox.tsx
 +++ b/packages/ui/src/components/ui/combobox.tsx
-@@ -1,8 +1,11 @@
+@@ -1,8 +1,10 @@
  "use client"
  
 +import { UiStringsContext } from "@/lib/ui-strings"
  import * as React from "react"
  import * as ComboboxPrimitive from "@ui-sdk/react/combobox"
  import { cn } from "tailwind-variants"
-+import { ignoreToastDismiss } from "@/components/bonyad/shared/toast-dismiss"
 +import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
  
  import { Button } from "@/components/ui/button"
  import {
-@@ -12,8 +15,72 @@
+@@ -12,8 +14,72 @@
  } from "@/components/ui/input-group"
  import { IconChevronDown, IconX, IconCheck } from "@tabler/icons-react"
  
 -const Combobox = ComboboxPrimitive.Combobox
 +/** Whether a ComboboxInput sits in the popup, under a ComboboxTrigger, and not on the page. */
 +const InPopupContext = React.createContext(false)
- 
++
 +function Combobox<T = string, Multiple extends boolean | undefined = false>({
 +  controller,
 +  onOpenChange,
@@ -82,14 +80,14 @@ Why:
 +    else
 +      (onValueChange as typeof changeValue | undefined)?.(value, details)
 +  }
-+
+ 
 +  return (
 +    <ComboboxPrimitive.Combobox<T, Multiple>
 +      {...({
 +        presentation: phone ? "sheet" : "popover",
 +        ...props,
 +        controller: combobox,
-+        onOpenChange: ignoreToastDismiss(changeOpen),
++        onOpenChange: changeOpen,
 +        onOpenChangeComplete: completeOpenChange,
 +        onValueChange: changeValue,
 +      } as ComboboxPrimitive.ComboboxProps<T, Multiple>)}
@@ -100,7 +98,7 @@ Why:
  function ComboboxValue({
    children,
    ...props
-@@ -45,6 +112,7 @@
+@@ -45,6 +111,7 @@
  }) {
    return (
      <ComboboxPrimitive.ComboboxTrigger
@@ -108,7 +106,7 @@ Why:
        className={cn("[&_svg:not([class*='size-'])]:size-4", className)}
        {...props}
      >
-@@ -60,6 +128,7 @@
+@@ -60,6 +127,7 @@
  }: React.ComponentProps<typeof ComboboxPrimitive.ComboboxClear>) {
    return (
      <ComboboxPrimitive.ComboboxClear
@@ -116,7 +114,7 @@ Why:
        render={<InputGroupButton variant="ghost" size="icon-xs" />}
        className={cn(className)}
        {...props}
-@@ -75,20 +144,28 @@
+@@ -75,20 +143,28 @@
    disabled = false,
    showTrigger = true,
    showClear = false,
@@ -147,7 +145,7 @@ Why:
            />
          }
          {...props}
-@@ -96,6 +173,7 @@
+@@ -96,6 +172,7 @@
        <InputGroupAddon align="inline-end">
          {showTrigger && (
            <ComboboxPrimitive.ComboboxTrigger
@@ -155,7 +153,7 @@ Why:
              render={<InputGroupButton size="icon-xs" variant="ghost" />}
              className="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent [&_svg:not([class*='size-'])]:size-4"
              disabled={disabled}
-@@ -117,11 +195,13 @@
+@@ -117,11 +194,13 @@
    align = "start",
    alignOffset = 0,
    anchor,
@@ -170,7 +168,7 @@ Why:
    anchor?:
      | React.ComponentProps<typeof ComboboxPrimitive.ComboboxContent>["anchor"]
      | React.RefObject<HTMLElement | null>
-@@ -138,9 +218,11 @@
+@@ -138,9 +217,11 @@
            : anchor
        }
        data-chips={!!anchor}
@@ -184,7 +182,7 @@ Why:
    )
  }
  
-@@ -157,8 +239,9 @@
+@@ -157,8 +238,9 @@
  }) {
    return (
      <ComboboxPrimitive.ComboboxList
@@ -195,7 +193,7 @@ Why:
          className
        )}
        {...props}
-@@ -183,7 +266,7 @@
+@@ -183,7 +265,7 @@
    return (
      <ComboboxPrimitive.ComboboxItem
        className={cn(
@@ -204,7 +202,7 @@ Why:
          className
        )}
        {...props}
-@@ -251,7 +334,7 @@
+@@ -251,7 +333,7 @@
    return (
      <ComboboxPrimitive.ComboboxChips
        className={cn(
@@ -213,7 +211,7 @@ Why:
          className
        )}
        {...props}
-@@ -285,7 +368,7 @@
+@@ -285,7 +367,7 @@
          <ComboboxPrimitive.ComboboxChipRemove
            render={<Button variant="ghost" size="icon-xs" />}
            className="-ms-1 opacity-50 hover:opacity-100"

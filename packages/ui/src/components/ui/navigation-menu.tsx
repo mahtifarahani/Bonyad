@@ -2,7 +2,6 @@
 
 import { PhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
 import { useIsMobile } from "@/hooks/use-mobile"
-import { isToastDismiss } from "@/components/bonyad/shared/toast-dismiss"
 import * as React from "react"
 import * as NavigationMenuPrimitive from "@ui-sdk/react/navigation-menu"
 import { cn, tv } from "tailwind-variants"
@@ -11,7 +10,6 @@ import { IconChevronDown } from "@tabler/icons-react"
 function NavigationMenu({
   align = "start",
   openOnHover = true,
-  onValueChange,
   className,
   children,
   ...props
@@ -28,10 +26,6 @@ function NavigationMenu({
   return (
     <NavigationMenuPrimitive.NavigationMenu
       openOnHover={!phone && openOnHover}
-      onValueChange={(value, details) => {
-        if (value === null && isToastDismiss(details)) details.cancel()
-        else onValueChange?.(value, details)
-      }}
       className={cn(
         "group/navigation-menu relative flex max-w-max flex-1 items-center justify-center",
         className

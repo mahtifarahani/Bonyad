@@ -3,34 +3,18 @@ Why:
   it gets `PhoneDrawerGrip` (pull down, tap beside, above the keyboard) and phone-drawer.css.
 - The theme's scrim (--overlay-scrim) with a stronger blur, the 2xl radius, a hairline ring-border
   edge and a semibold title, like dialog.patch.
-- A press on a toast never closes it: `keepToastInteractive` (shared/toast-dismiss.ts).
 
 --- a/packages/ui/src/components/ui/alert-dialog.tsx
 +++ b/packages/ui/src/components/ui/alert-dialog.tsx
-@@ -3,13 +3,21 @@
+@@ -3,6 +3,7 @@
  import * as React from "react"
  import * as AlertDialogPrimitive from "@ui-sdk/react/alert-dialog"
  import { cn } from "tailwind-variants"
 +import { withPhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
-+import { keepToastInteractive } from "@/components/bonyad/shared/toast-dismiss"
  
  import { Button } from "@/components/ui/button"
  
- function AlertDialog({
-+  persistentElements,
-   ...props
- }: React.ComponentProps<typeof AlertDialogPrimitive.AlertDialog>) {
--  return <AlertDialogPrimitive.AlertDialog {...props} />
-+  return (
-+    <AlertDialogPrimitive.AlertDialog
-+      persistentElements={keepToastInteractive(persistentElements)}
-+      {...props}
-+    />
-+  )
- }
- 
- function AlertDialogTrigger({
-@@ -25,7 +33,7 @@
+@@ -25,7 +26,7 @@
    return (
      <AlertDialogPrimitive.AlertDialogBackdrop
        className={cn(
@@ -39,7 +23,7 @@ Why:
          className
        )}
        {...props}
-@@ -35,6 +43,7 @@
+@@ -35,6 +36,7 @@
  
  function AlertDialogContent({
    className,
@@ -47,7 +31,7 @@ Why:
    size = "default",
    ...props
  }: React.ComponentProps<typeof AlertDialogPrimitive.AlertDialogContent> & {
-@@ -46,11 +55,13 @@
+@@ -46,11 +48,13 @@
        <AlertDialogPrimitive.AlertDialogContent
          data-size={size}
          className={cn(
@@ -63,7 +47,7 @@ Why:
      </>
    )
  }
-@@ -95,7 +106,7 @@
+@@ -95,7 +99,7 @@
      <div
        data-slot="alert-dialog-media"
        className={cn(
@@ -72,7 +56,7 @@ Why:
          className
        )}
        {...props}
-@@ -110,7 +121,7 @@
+@@ -110,7 +114,7 @@
    return (
      <AlertDialogPrimitive.AlertDialogTitle
        className={cn(

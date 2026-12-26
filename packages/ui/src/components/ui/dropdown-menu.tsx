@@ -8,18 +8,15 @@ import {
   useSubmenuPress,
   withPhoneDrawerGrip,
 } from "@/components/bonyad/shared/phone-drawer"
-import { ignoreToastDismiss } from "@/components/bonyad/shared/toast-dismiss"
 import { IconChevronRight, IconCheck } from "@tabler/icons-react"
 
 function DropdownMenu({
-  onOpenChange,
   ...props
 }: React.ComponentProps<typeof MenuPrimitive.Menu>) {
   const phone = usePhoneDrawer()
   return (
     <MenuPrimitive.Menu
       presentation={phone ? "sheet" : "popover"}
-      onOpenChange={ignoreToastDismiss(onOpenChange)}
       {...props}
     />
   )

@@ -39,10 +39,6 @@
     [role='slider'],
     [data-slot='command-item'],
     [data-slot='select-item'],
-    [data-slot='dropdown-menu-item'],
-    [data-slot='dropdown-menu-checkbox-item'],
-    [data-slot='dropdown-menu-radio-item'],
-    [data-slot='context-menu-item'],
     [data-slot='combobox-item'],
     [data-slot='slider-track'],
     [data-slot='slider-thumb']

@@ -1,28 +1,24 @@
 Why: Follow logical SDK navigation motion and turn the shared viewport into a phone drawer.
 
-diff --git a/packages/ui/src/components/ui/navigation-menu.tsx b/packages/ui/src/components/ui/navigation-menu.tsx
-index 3f90579..b22f9fa 100644
 --- a/packages/ui/src/components/ui/navigation-menu.tsx
 +++ b/packages/ui/src/components/ui/navigation-menu.tsx
-@@ -1,5 +1,8 @@
+@@ -1,5 +1,7 @@
  "use client"
  
 +import { PhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
 +import { useIsMobile } from "@/hooks/use-mobile"
-+import { isToastDismiss } from "@/components/bonyad/shared/toast-dismiss"
  import * as React from "react"
  import * as NavigationMenuPrimitive from "@ui-sdk/react/navigation-menu"
  import { cn, tv } from "tailwind-variants"
-@@ -7,6 +10,8 @@ import { IconChevronDown } from "@tabler/icons-react"
+@@ -7,6 +9,7 @@
  
  function NavigationMenu({
    align = "start",
 +  openOnHover = true,
-+  onValueChange,
    className,
    children,
    ...props
-@@ -19,8 +24,14 @@ function NavigationMenu({
+@@ -19,8 +22,10 @@
      React.ComponentProps<typeof NavigationMenuPrimitive.NavigationMenuViewport>,
      "align"
    >) {
@@ -30,14 +26,10 @@ index 3f90579..b22f9fa 100644
    return (
      <NavigationMenuPrimitive.NavigationMenu
 +      openOnHover={!phone && openOnHover}
-+      onValueChange={(value, details) => {
-+        if (value === null && isToastDismiss(details)) details.cancel()
-+        else onValueChange?.(value, details)
-+      }}
        className={cn(
          "group/navigation-menu relative flex max-w-max flex-1 items-center justify-center",
          className
-@@ -90,7 +101,7 @@ function NavigationMenuContent({
+@@ -90,7 +95,7 @@
    return (
      <NavigationMenuPrimitive.NavigationMenuContent
        className={cn(
@@ -46,7 +38,7 @@ index 3f90579..b22f9fa 100644
          className
        )}
        {...props}
-@@ -102,26 +113,49 @@ function NavigationMenuContent({
+@@ -102,26 +107,49 @@
  // trigger and takes the content's size.
  function NavigationMenuPositioner({
    className,

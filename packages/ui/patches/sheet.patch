@@ -5,11 +5,10 @@ Why:
   its slide, so in RTL both were on the wrong edge. They are physical again.
 - `side` defaults to the inline end (left in RTL, right in LTR); an explicit one still wins.
 - The close button and the scrim are dialog.patch's.
-- A press on a toast never closes it: `keepToastInteractive` (shared/toast-dismiss.ts).
 
 --- a/packages/ui/src/components/ui/sheet.tsx
 +++ b/packages/ui/src/components/ui/sheet.tsx
-@@ -1,17 +1,28 @@
+@@ -1,8 +1,10 @@
  "use client"
  
 +import { useDirection } from "@/components/bonyad/direction"
@@ -17,14 +16,11 @@ Why:
  import * as SheetPrimitive from "@ui-sdk/react/dialog"
  import { cn } from "tailwind-variants"
 +import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
-+import { keepToastInteractive } from "@/components/bonyad/shared/toast-dismiss"
  
  import { Button } from "@/components/ui/button"
  import { IconX } from "@tabler/icons-react"
- import { UiStringsContext } from "@/lib/ui-strings"
- 
+@@ -11,7 +13,13 @@
  function Sheet({
-+  persistentElements,
    ...props
  }: React.ComponentProps<typeof SheetPrimitive.Dialog>) {
 -  return <SheetPrimitive.Dialog {...props} />
@@ -32,14 +28,13 @@ Why:
 +  return (
 +    <SheetPrimitive.Dialog
 +      presentation={phone ? "sheet" : "dialog"}
-+      persistentElements={keepToastInteractive(persistentElements)}
 +      {...props}
 +    />
 +  )
  }
  
  function SheetTrigger({
-@@ -33,7 +44,7 @@
+@@ -33,7 +41,7 @@
    return (
      <SheetPrimitive.DialogBackdrop
        className={cn(
@@ -48,7 +43,7 @@ Why:
          className
        )}
        {...props}
-@@ -44,8 +55,8 @@
+@@ -44,8 +52,8 @@
  function SheetContent({
    className,
    children,
@@ -59,7 +54,7 @@ Why:
    ...props
  }: Omit<
    React.ComponentProps<typeof SheetPrimitive.DialogContent>,
-@@ -56,24 +67,28 @@
+@@ -56,24 +64,28 @@
    side?: "top" | "right" | "bottom" | "left"
    showCloseButton?: boolean
  }) {

@@ -4,7 +4,6 @@ import { UiStringsContext } from "@/lib/ui-strings"
 import * as React from "react"
 import * as ComboboxPrimitive from "@ui-sdk/react/combobox"
 import { cn } from "tailwind-variants"
-import { ignoreToastDismiss } from "@/components/bonyad/shared/toast-dismiss"
 import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
 
 import { Button } from "@/components/ui/button"
@@ -73,7 +72,7 @@ function Combobox<T = string, Multiple extends boolean | undefined = false>({
         presentation: phone ? "sheet" : "popover",
         ...props,
         controller: combobox,
-        onOpenChange: ignoreToastDismiss(changeOpen),
+        onOpenChange: changeOpen,
         onOpenChangeComplete: completeOpenChange,
         onValueChange: changeValue,
       } as ComboboxPrimitive.ComboboxProps<T, Multiple>)}
