@@ -1,0 +1,201 @@
+import { delay, HttpResponse, http } from 'msw'
+
+import { isEnglishRequest, type Order, type OrderStatus, orders } from '../db'
+
+type OrderInput = Omit<Order, 'id'>
+
+const notFound = (request: Request) =>
+  HttpResponse.json(
+    {
+      message: isEnglishRequest(request)
+        ? 'Order not found.'
+        : 'سفارش پیدا نشد.',
+    },
+    { status: 404 },
+  )
+
+// A rule only the server knows: order codes are unique.
+const codeTaken = (code: string, exceptId?: string) =>
+  orders.some((o) => o.code === code && o.id !== exceptId)
+
+const codeTakenResponse = (request: Request) => {
+  const en = isEnglishRequest(request)
+  return HttpResponse.json(
+    {
+      message: en ? 'Validation failed.' : 'اطلاعات نامعتبر است.',
+      errors: {
+        code: en
+          ? 'This order code is already taken.'
+          : 'این کد قبلاً ثبت شده است.',
+      },
+    },
+    { status: 422 },
+  )
+}
+
+const STATUSES: OrderStatus[] = ['pending', 'paid', 'shipped', 'cancelled']
+
+/**
+ * GET /api/orders?page&size&sort=field.dir&status=a,b&q&created_from&created_to — offset
+ * pagination.
+ */
+const list = http.get('/api/orders', async ({ request }) => {
+  await delay(250)
+  const params = new URL(request.url).searchParams
+  const page = Number(params.get('page') ?? 1)
+  const size = Number(params.get('size') ?? 20)
+  const statuses = params.get('status')?.split(',').filter(Boolean) ?? []
+  const q = params.get('q')?.trim()
+  const from = params.get('created_from')
+  const to = params.get('created_to')
+  const [field, dir] = (params.get('sort') ?? 'createdAt.desc').split('.') as [
+    'code' | 'total' | 'createdAt',
+    'asc' | 'desc',
+  ]
+
+  const needle = q?.toLowerCase()
+  // Everything except the status filter: the status strip counts over this set.
+  const matching = orders
+    .filter((o) => (!from || o.createdAt >= from) && (!to || o.createdAt <= to))
+    .filter(
+      (o) =>
+        !needle ||
+        o.code.toLowerCase().includes(needle) ||
+        o.customer.toLowerCase().includes(needle) ||
+        (o.customerEn?.toLowerCase().includes(needle) ?? false),
+    )
+  const counts = Object.fromEntries(
+    STATUSES.map((s) => [s, matching.filter((o) => o.status === s).length]),
+  ) as Record<OrderStatus, number>
+
+  const rows = matching
+    .filter((o) => statuses.length === 0 || statuses.includes(o.status))
+    .toSorted(
+      (a, b) => (a[field] > b[field] ? 1 : -1) * (dir === 'desc' ? -1 : 1),
+    )
+
+  return HttpResponse.json({
+    items: rows.slice((page - 1) * size, page * size),
+    total: rows.length,
+    counts,
+  })
+})
+
+const get = http.get('/api/orders/:id', ({ params, request }) => {
+  const order = orders.find((o) => o.id === params.id)
+  return order ? HttpResponse.json(order) : notFound(request)
+})
+
+// Only goes up: `orders.length + 1` would repeat an id after a delete.
+let nextId = orders.length + 1
+
+const create = http.post('/api/orders', async ({ request }) => {
+  const input = (await request.json()) as OrderInput
+  if (codeTaken(input.code)) return codeTakenResponse(request)
+
+  const order = { ...input, id: String(nextId++) }
+  orders.unshift(order)
+  return HttpResponse.json(order, { status: 201 })
+})
+
+const update = http.put('/api/orders/:id', async ({ params, request }) => {
+  const id = String(params.id)
+  const index = orders.findIndex((o) => o.id === id)
+  if (index === -1) return notFound(request)
+
+  const input = (await request.json()) as OrderInput
+  if (codeTaken(input.code, id)) return codeTakenResponse(request)
+
+  // The form edits the Persian fields only: keep the English ones while the Persian ones are unchanged.
+  const previous = orders[index]
+  orders[index] = {
+    ...(input.customer === previous.customer && {
+      customerEn: previous.customerEn,
+    }),
+    customerId: previous.customerId,
+    ...input,
+    id,
+    noteEn: input.note === previous.note ? previous.noteEn : undefined,
+    items: input.items.map((item, i) => ({
+      ...(item.name === previous.items[i]?.name && {
+        nameEn: previous.items[i]?.nameEn,
+      }),
+      ...item,
+    })),
+  }
+  return HttpResponse.json(orders[index])
+})
+
+const remove = http.delete('/api/orders/:id', ({ params, request }) => {
+  const index = orders.findIndex((o) => o.id === params.id)
+  if (index === -1) return notFound(request)
+  // A rule only the server knows: shipped orders stay.
+  if (orders[index].status === 'shipped') {
+    return HttpResponse.json(
+      {
+        message: isEnglishRequest(request)
+          ? 'Shipped orders cannot be deleted.'
+          : 'سفارش ارسال‌شده را نمی‌توان حذف کرد.',
+      },
+      { status: 409 },
+    )
+  }
+  orders.splice(index, 1)
+  return new HttpResponse(null, { status: 204 })
+})
+
+/** PATCH /api/orders/:id/status { status, note? } — moves an order to another status. */
+const setStatus = http.patch(
+  '/api/orders/:id/status',
+  async ({ params, request }) => {
+    const index = orders.findIndex((o) => o.id === params.id)
+    if (index === -1) return notFound(request)
+
+    const { status, note } = (await request.json()) as {
+      status: OrderStatus
+      note?: string
+    }
+    const order = orders[index]
+    orders[index] = {
+      ...order,
+      status,
+      // Only cancelled orders carry a reason.
+      note: status === 'cancelled' ? (note ?? order.note) : '',
+      noteEn: status === 'cancelled' ? order.noteEn : '',
+    }
+    return HttpResponse.json(orders[index])
+  },
+)
+
+/** POST /api/orders/bulk-delete { ids } — removes the orders that may be removed. */
+const removeMany = http.post('/api/orders/bulk-delete', async ({ request }) => {
+  const { ids } = (await request.json()) as { ids: string[] }
+  const blocked = orders.filter(
+    (o) => ids.includes(o.id) && o.status === 'shipped',
+  )
+  if (blocked.length) {
+    return HttpResponse.json(
+      {
+        message: isEnglishRequest(request)
+          ? `${blocked.length} shipped order(s) cannot be deleted.`
+          : `${blocked.length} سفارش ارسال‌شده در انتخاب است و حذف نمی‌شود.`,
+      },
+      { status: 409 },
+    )
+  }
+  for (const id of ids) {
+    const index = orders.findIndex((o) => o.id === id)
+    if (index !== -1) orders.splice(index, 1)
+  }
+  return new HttpResponse(null, { status: 204 })
+})
+
+export const orderHandlers = [
+  list,
+  removeMany,
+  setStatus,
+  get,
+  create,
+  update,
+  remove,
+]

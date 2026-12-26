@@ -9,7 +9,7 @@ import { invoicesSearch } from './schemas'
 
 const route = getRouteApi('/(app)/invoices/')
 
-export function InvoicesListPage() {
+export function InvoicesPage() {
   const search = route.useSearch()
   const invoices = useQuery({
     ...invoicesQuery(search),

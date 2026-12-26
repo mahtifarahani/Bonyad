@@ -4,31 +4,34 @@ How well do coding agents build with `@bonyad/ui` and `@bonyad/ravand`? The grad
 
 ## Tasks (`tasks.json`)
 
-Each task starts from a copy of `apps/demo` (the reference panel). Most remove a piece of it and
-ask for it back. The held-out tasks have `heldOut: true` and test combinations outside the recipe catalog.
+Each task starts from a copy of `app/`, a small panel (orders, logs, an empty reports page) that
+doesn't follow `apps/demo`, so the demo can grow without changing a task. Most tasks remove a piece of
+it and ask for it back. The held-out tasks have `heldOut: true` and test combinations outside the recipe catalog.
 
-| Id                           | Package | What the agent builds                                                |
-| ---------------------------- | ------- | -------------------------------------------------------------------- |
-| `orders-offset-list-2`       | ravand  | the orders list: filters, sort, paging, row and bulk actions         |
-| `logs-cursor-list`           | ravand  | a cursor-paged list                                                  |
-| `order-create-page`          | ravand  | a create page around an existing form                                |
-| `order-quick-dialog`         | ravand  | a form dialog opened with `showModal`                                |
-| `order-tabs`                 | ravand  | a detail page with tab routes and a summary card                     |
-| `row-and-bulk-delete`        | ravand  | confirmed row delete and bulk delete                                 |
-| `order-form-dependent-field` | ravand  | a form with a dependent field, an array, money and a Jalali date     |
-| `panel-setup`                | ravand  | router, root route, guarded layout                                   |
-| `customers-feature`          | ravand  | a new module: list, create form, detail tabs, permissions            |
-| `logs-jalali-filter`         | ravand  | a Jalali date-range filter wired to the API                          |
-| `reports-stat-cards`         | ui      | a screen from `@bonyad/ui` with Persian formatting                   |
-| `rebrand-theme`              | ui      | an app-level re-brand through the theme variables                    |
-| `invoices-list-page`         | ravand  | invoice list with Persian money, status badges and shareable filters |
-| `settings-base-ui-triggers`  | ui      | one button for a tooltip and dialog, plus a notification switch      |
-| `customer-account-form`      | ravand  | reusable account form with four controls and a leave guard           |
-| `reports-ltr-summary`        | ui      | English report inside a Persian panel with logical spacing           |
+| Id                            | Package | What the agent builds                                                |
+| ----------------------------- | ------- | -------------------------------------------------------------------- |
+| `orders-offset-list-3`        | ravand  | the orders list: filters, sort, paging, row and bulk actions         |
+| `logs-cursor-list-2`          | ravand  | a cursor-paged list                                                  |
+| `order-create-page-2`         | ravand  | a create page around an existing form                                |
+| `order-quick-dialog-2`        | ravand  | a form dialog opened with `showModal`                                |
+| `order-tabs-2`                | ravand  | a detail page with tab routes and a summary card                     |
+| `row-and-bulk-delete-2`       | ravand  | confirmed row delete and bulk delete                                 |
+| `order-form-dependent-field`  | ravand  | a form with a dependent field, an array, money and a Jalali date     |
+| `panel-setup`                 | ravand  | router, root route, guarded layout                                   |
+| `customers-feature-2`         | ravand  | a new module: list, create form, detail tabs, permissions            |
+| `logs-jalali-filter`          | ravand  | a Jalali date-range filter wired to the API                          |
+| `reports-stat-cards`          | ui      | a screen from `@bonyad/ui` with Persian formatting                   |
+| `rebrand-theme`               | ui      | an app-level re-brand through the theme variables                    |
+| `invoices-list-page`          | ravand  | invoice list with Persian money, status badges and shareable filters |
+| `settings-base-ui-triggers-2` | ui      | one button for a tooltip and dialog, plus a notification switch      |
+| `customer-account-form`       | ravand  | reusable account form with four controls and a leave guard           |
+| `reports-ltr-summary`         | ui      | English report inside a Persian panel with logical spacing           |
 
 Tasks are frozen: once a baseline is recorded, a change means a new id. `orders-offset-list-2` replaces
 `orders-offset-list`, which required `DataTableColumnHeader` in the columns: a plain string header now
-gets the sort menu by itself.
+gets the sort menu by itself. The `-2` ids (and `orders-offset-list-3`) replace tasks that asked for flat
+page files (`ListPage.tsx`), which `ravand check` now rejects in favour of `Page.tsx` and
+`modules/<Sub>/Page.tsx`.
 
 ## Grading (`eval.mjs`)
 
@@ -42,7 +45,7 @@ A run passes only if **all** of these pass in its workspace:
 Two guards keep the grader honest:
 
 - `pnpm sanity`: the untouched starting workspaces must **fail** every task.
-- `pnpm baseline`: the reference solutions (the demo's own files, plus `reference/<id>/` where present) must **pass** every task.
+- `pnpm baseline`: the reference solutions (the app's own files, plus `reference/<id>/` where present) must **pass** every task.
 
 ## Running models
 

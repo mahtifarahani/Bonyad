@@ -23,6 +23,9 @@ import { doctor } from '@bonyad/ui-mcp/doctor'
 
 export const here = dirname(fileURLToPath(import.meta.url))
 export const repo = resolve(here, '../..')
+// The start of every task: a small panel that never follows the demo, so a task stays the same.
+const app = join(here, 'app')
+// Only its dependencies and tsconfig come from the demo.
 const demo = join(repo, 'apps/demo')
 
 export const loadTasks = () =>
@@ -90,12 +93,8 @@ export function prepare(
     throw new Error('Unknown condition: ' + condition)
   const isolated = hermetic || condition !== undefined
   const dir = mkdtempSync(join(tmpdir(), `bonyad-eval-${task.id}-`))
-  cpSync(join(demo, 'src'), join(dir, 'src'), {
-    recursive: true,
-    filter: (path) => !path.endsWith('routeTree.gen.ts'),
-  })
-  for (const file of ['index.html', 'package.json'])
-    cpSync(join(demo, file), join(dir, file))
+  cpSync(app, dir, { recursive: true })
+  cpSync(join(demo, 'package.json'), join(dir, 'package.json'))
   if (isolated) installPackages(dir, condition ?? 'none')
   else symlinkSync(join(demo, 'node_modules'), join(dir, 'node_modules'))
   const tsconfig = JSON.parse(readFileSync(join(demo, 'tsconfig.json'), 'utf8'))
@@ -110,10 +109,6 @@ export function prepare(
     join(dir, 'tsconfig.json'),
     `${JSON.stringify(tsconfig, null, 2)}\n`,
   )
-  if (task.id === 'customers-feature') {
-    for (const path of ['src/modules/Customers', 'src/routes/(app)/customers'])
-      rmSync(join(dir, path), { recursive: true, force: true })
-  }
   if (!reference)
     for (const path of task.remove) rmSync(join(dir, path), { force: true })
   const overlay = join(here, 'reference', task.id)

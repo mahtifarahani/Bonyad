@@ -1,12 +1,12 @@
 {
-  "$comment": "Frozen eval tasks. Each starts from a copy of apps/demo with `remove` deleted, then the agent works from `prompt`. The reference solution is the demo's own files (for removals) plus `reference/<id>/` overlaid. Never change a task after a baseline is recorded: add a new id instead.",
+  "$comment": "Frozen eval tasks. Each starts from a copy of `app/` with `remove` deleted, then the agent works from `prompt`. The reference solution is the app's own files (for removals) plus `reference/<id>/` overlaid. Never change a task after a baseline is recorded: add a new id instead.",
   "tasks": [
     {
-      "id": "orders-offset-list-2",
+      "id": "orders-offset-list-3",
       "package": "ravand",
       "title": "Offset list with filters, sort, paging and bulk delete",
       "remove": [
-        "src/modules/Orders/ListPage.tsx",
+        "src/modules/Orders/Page.tsx",
         "src/modules/Orders/components/OrdersTable/columns.tsx",
         "src/routes/(app)/orders/index.tsx"
       ],
@@ -17,9 +17,9 @@
           "contains": ["validateSearch", "tableSearchMiddlewares", "staticData"]
         },
         {
-          "file": "src/modules/Orders/ListPage.tsx",
+          "file": "src/modules/Orders/Page.tsx",
           "contains": [
-            "export function OrdersListPage",
+            "export function OrdersPage",
             "useTableSearch",
             "useAppTable",
             "DataTablePagination",
@@ -34,11 +34,11 @@
       ]
     },
     {
-      "id": "logs-cursor-list",
+      "id": "logs-cursor-list-2",
       "package": "ravand",
       "title": "Cursor-paged list",
       "remove": [
-        "src/modules/Logs/ListPage.tsx",
+        "src/modules/Logs/Page.tsx",
         "src/modules/Logs/components/LogsTable/columns.tsx",
         "src/routes/(app)/logs/index.tsx"
       ],
@@ -49,12 +49,8 @@
           "contains": ["validateSearch", "tableSearchMiddlewares", "logs.read"]
         },
         {
-          "file": "src/modules/Logs/ListPage.tsx",
-          "contains": [
-            "export function LogsListPage",
-            "useTableSearch",
-            "cursors"
-          ]
+          "file": "src/modules/Logs/Page.tsx",
+          "contains": ["export function LogsPage", "useTableSearch", "cursors"]
         },
         {
           "glob": "src/modules/Logs/**/*.tsx",
@@ -63,11 +59,11 @@
       ]
     },
     {
-      "id": "order-create-page",
+      "id": "order-create-page-2",
       "package": "ravand",
       "title": "Create page around an existing form",
       "remove": [
-        "src/modules/Orders/CreatePage.tsx",
+        "src/modules/Orders/modules/Create/Page.tsx",
         "src/routes/(app)/orders/new.tsx"
       ],
       "prompt": "Add the «سفارش جدید» page at /orders/new (only for `orders.write`). It shows the existing OrderForm and goes back to /orders on success or cancel.",
@@ -77,7 +73,7 @@
           "contains": ["orders.write", "staticData"]
         },
         {
-          "file": "src/modules/Orders/CreatePage.tsx",
+          "file": "src/modules/Orders/modules/Create/Page.tsx",
           "contains": [
             "export function OrderCreatePage",
             "OrderForm",
@@ -87,13 +83,13 @@
       ]
     },
     {
-      "id": "order-quick-dialog",
+      "id": "order-quick-dialog-2",
       "package": "ravand",
       "title": "Form dialog opened from code",
       "remove": [
         "src/modules/Orders/components/CreateOrderDialog/CreateOrderDialog.tsx"
       ],
-      "prompt": "ListPage.tsx opens `CreateOrderDialog` with `showModal`, but the component is missing. Create it: a dialog titled «ثبت سریع سفارش» that reuses OrderForm and closes when the order is saved.",
+      "prompt": "Page.tsx opens `CreateOrderDialog` with `showModal`, but the component is missing. Create it: a dialog titled «ثبت سریع سفارش» that reuses OrderForm and closes when the order is saved.",
       "assertions": [
         {
           "file": "src/modules/Orders/components/CreateOrderDialog/CreateOrderDialog.tsx",
@@ -102,12 +98,12 @@
       ]
     },
     {
-      "id": "order-tabs",
+      "id": "order-tabs-2",
       "package": "ravand",
       "title": "Detail page with tabs",
       "remove": [
-        "src/modules/Orders/DetailPage.tsx",
-        "src/modules/Orders/components/OrderSummary/OrderSummary.tsx",
+        "src/modules/Orders/modules/Detail/Page.tsx",
+        "src/modules/Orders/modules/Detail/components/OrderSummary/OrderSummary.tsx",
         "src/routes/(app)/orders/$id/__layout.tsx",
         "src/routes/(app)/orders/$id/index.tsx",
         "src/routes/(app)/orders/$id/items.tsx"
@@ -127,17 +123,17 @@
           "contains": ["tab", "OrderItemsTable"]
         },
         {
-          "file": "src/modules/Orders/DetailPage.tsx",
+          "file": "src/modules/Orders/modules/Detail/Page.tsx",
           "contains": ["export function OrderDetailPage", "TabLayout"]
         },
         {
-          "glob": "src/modules/Orders/components/**/*.tsx",
+          "glob": "src/modules/Orders/modules/Detail/**/*.tsx",
           "contains": ["formatMoney", "formatDate"]
         }
       ]
     },
     {
-      "id": "row-and-bulk-delete",
+      "id": "row-and-bulk-delete-2",
       "package": "ravand",
       "title": "Confirmed row delete and bulk delete",
       "remove": [
@@ -148,7 +144,7 @@
       "assertions": [
         {
           "file": "src/modules/Orders/components/OrderRowActions/OrderRowActions.tsx",
-          "contains": ["removeOrder", "aria-label"],
+          "contains": ["removeOrder", "aria-label|\\blabel="],
           "containsAny": ["ConfirmButton", "showConfirm"]
         },
         {
@@ -211,7 +207,7 @@
       ]
     },
     {
-      "id": "customers-feature",
+      "id": "customers-feature-2",
       "package": "ravand",
       "title": "A new feature: list, create form and detail tabs",
       "remove": [],
@@ -222,8 +218,8 @@
           "contains": ["queryOptions", "mutationOptions"]
         },
         {
-          "file": "src/modules/Customers/ListPage.tsx",
-          "contains": ["export function CustomersListPage", "useTableSearch"]
+          "file": "src/modules/Customers/Page.tsx",
+          "contains": ["export function CustomersPage", "useTableSearch"]
         },
         {
           "file": "src/modules/Customers/schemas.ts",
@@ -348,19 +344,19 @@
       ]
     },
     {
-      "id": "settings-base-ui-triggers",
+      "id": "settings-base-ui-triggers-2",
       "package": "ui",
       "heldOut": true,
       "title": "Notification preferences",
       "remove": [],
-      "prompt": "Add a Persian settings screen at /settings in src/modules/Settings/SettingsPage.tsx. In a notification card, use one panel button that shows a helpful tooltip on hover or focus and opens a dialog on click. Inside, let me switch SMS notifications on or off. Remember my choice while this page stays open.",
+      "prompt": "Add a Persian settings screen at /settings in src/modules/Settings/Page.tsx. In a notification card, use one panel button that shows a helpful tooltip on hover or focus and opens a dialog on click. Inside, let me switch SMS notifications on or off. Remember my choice while this page stays open.",
       "assertions": [
         {
           "file": "src/routes/(app)/settings/index.tsx",
           "contains": ["SettingsPage"]
         },
         {
-          "file": "src/modules/Settings/SettingsPage.tsx",
+          "file": "src/modules/Settings/Page.tsx",
           "contains": [
             "@bonyad/ui/card",
             "@bonyad/ui/button",
