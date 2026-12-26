@@ -7,8 +7,8 @@ export interface SelectOption {
 }
 
 /**
- * The choices of `field.Select`, `NativeSelect`, `Combobox` and `RadioGroup`: value → label, or a
- * list. Use a list when the values are numeric ids, as JavaScript sorts such keys of a record by
+ * The choices of `field.Select`, `NativeSelect`, `Combobox`, `Listbox` and `RadioGroup`: value → label,
+ * or a list. Use a list when the values are numeric ids, as JavaScript sorts such keys of a record by
  * number, or when one option is `disabled`.
  *
  * @example

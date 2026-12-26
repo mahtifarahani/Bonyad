@@ -9,6 +9,7 @@ import { DateRangePicker } from './fields/DateRangePicker/DateRangePicker'
 import { FileDropzone } from './fields/FileDropzone/FileDropzone'
 import { Input } from './fields/Input/Input'
 import { InputOTP } from './fields/InputOTP/InputOTP'
+import { Listbox } from './fields/Listbox/Listbox'
 import { MoneyInput } from './fields/MoneyInput/MoneyInput'
 import { NativeSelect } from './fields/NativeSelect/NativeSelect'
 import { NumberInput } from './fields/NumberInput/NumberInput'
@@ -50,6 +51,7 @@ export const ravandFieldComponents = {
   NativeSelect,
   Combobox,
   AsyncCombobox,
+  Listbox,
   Checkbox,
   RadioGroup,
   Rating,

@@ -325,23 +325,27 @@ BCP 47 Unicode extensions select digits (`nu`) or calendar (`ca`) without changi
 
 Components shadcn/ui doesn't ship live right alongside the base primitives and follow the exact same conventions:
 
-| Import                         | What it provides                                                                                                                                             | Value type                    |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
-| `@bonyad/ui/locale`            | `LocaleProvider` and `useLocale()` for locale-driven texts, numbers, money, dates, and calendars                                                             | Provider / hook               |
-| `@bonyad/ui/jalali-calendar`   | shadcn `Calendar` in the Jalali calendar (Persian month/weekday names, Persian digits, Saturday-first, RTL)                                                  | `Date` (DayPicker)            |
-| `@bonyad/ui/date-picker`       | Popover + Button + locale-aware calendar (Jalali in `fa-IR`, Gregorian in `en-US`, `de-DE`, …) returning timezone-safe ISO strings                           | ISO `"yyyy-MM-dd"` \| `null`  |
-| `@bonyad/ui/date-range-picker` | Two-month date range selector following `LocaleProvider`                                                                                                     | `{ from, to? }` ISO \| `null` |
-| `@bonyad/ui/number-input`      | `Input` powered by [raqam](https://github.com/47vigen/raqam): accepts Persian, Arabic, and Latin digits, displays the locale's digits, `grouping`, `decimal` | `number \| null`              |
-| `@bonyad/ui/number-stepper`    | Quantity stepper (`-` / input / `+`) built with raqam inside `InputGroup`: stops at `min`/`max`, locale-aware digits and button labels                       | `number \| null`              |
-| `@bonyad/ui/money-input`       | Grouped `NumberInput` inside an `InputGroup` with currency addon (the `currency` symbol, «تومان» in Persian without a currency, or a custom `unit`)          | `number \| null`              |
-| `@bonyad/ui/password-input`    | `InputGroup` with an accessible show/hide toggle (`aria-pressed`)                                                                                            | `string`                      |
-| `@bonyad/ui/file-dropzone`     | Drag-and-drop area + file picker + `Item` preview list                                                                                                       | `File[]`                      |
-| `@bonyad/ui/bottom-navigation` | Mobile bottom navigation bar (`floating` & `docked`, sliding pill indicator, spring icon lift, `mobileOnly`, and Apple iOS safe-area insets)                 | Composable (`render` prop)    |
-| `@bonyad/ui/stepper`           | Multi-step flow (horizontal & vertical) with done, current, error and disabled steps, RTL connectors, and locale digits                                      | `string \| null`              |
-| `@bonyad/ui/timeline`          | Chronological event list (order history, activity log) with status dots or icons by meaning, current marker, and locale dates                                | Composable                    |
-| `@bonyad/ui/rating`            | Star rating (`1`–`5`, interactive `radiogroup` or read-only with halves/averages) filling from the inline start in RTL/LTR                                   | `number \| null`              |
-| `@bonyad/ui/meter`             | Scalar measurement in a known range (stock, quota) with `low` / `high` / `optimum` status colours; sibling of `Progress`                                     | `number`                      |
-| `@bonyad/ui/segmented-control` | Single-choice `radiogroup` with a sliding capsule indicator (for form/setting values, unlike `Tabs` navigation or `ToggleGroup` toggles)                     | `string \| null`              |
+| Import                         | What it provides                                                                                                                                             | Value type                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
+| `@bonyad/ui/locale`            | `LocaleProvider` and `useLocale()` for locale-driven texts, numbers, money, dates, and calendars                                                             | Provider / hook                |
+| `@bonyad/ui/jalali-calendar`   | shadcn `Calendar` in the Jalali calendar (Persian month/weekday names, Persian digits, Saturday-first, RTL)                                                  | `Date` (DayPicker)             |
+| `@bonyad/ui/date-picker`       | Popover + Button + locale-aware calendar (Jalali in `fa-IR`, Gregorian in `en-US`, `de-DE`, …) returning timezone-safe ISO strings                           | ISO `"yyyy-MM-dd"` \| `null`   |
+| `@bonyad/ui/date-range-picker` | Two-month date range selector following `LocaleProvider`                                                                                                     | `{ from, to? }` ISO \| `null`  |
+| `@bonyad/ui/number-input`      | `Input` powered by [raqam](https://github.com/47vigen/raqam): accepts Persian, Arabic, and Latin digits, displays the locale's digits, `grouping`, `decimal` | `number \| null`               |
+| `@bonyad/ui/number-stepper`    | Quantity stepper (`-` / input / `+`) built with raqam inside `InputGroup`: stops at `min`/`max`, locale-aware digits and button labels                       | `number \| null`               |
+| `@bonyad/ui/money-input`       | Grouped `NumberInput` inside an `InputGroup` with currency addon (the `currency` symbol, «تومان» in Persian without a currency, or a custom `unit`)          | `number \| null`               |
+| `@bonyad/ui/password-input`    | `InputGroup` with an accessible show/hide toggle (`aria-pressed`)                                                                                            | `string`                       |
+| `@bonyad/ui/file-dropzone`     | Drag-and-drop area + file picker + `Item` preview list                                                                                                       | `File[]`                       |
+| `@bonyad/ui/bottom-navigation` | Mobile bottom navigation bar (`floating` & `docked`, sliding pill indicator, spring icon lift, `mobileOnly`, and Apple iOS safe-area insets)                 | Composable (`render` prop)     |
+| `@bonyad/ui/tree`              | A hierarchy that opens and closes: single or multiple selection, checkboxes with a mixed parent, children loaded from the server                             | `string \| null` or `string[]` |
+| `@bonyad/ui/listbox`           | The open list of a `Select` on the page: one or several choices, groups, icons, scrolling                                                                    | `string \| null` or `string[]` |
+| `@bonyad/ui/toolbar`           | A bar of `Button`, `Toggle`, `ToggleGroup`, `Select` and menus with one tab stop and arrow keys                                                              | Composable (`render` prop)     |
+| `@bonyad/ui/waterfall`         | A request trace: spans as bars on one time axis, nested, with the locale's digits                                                                            | `string \| null` (the span)    |
+| `@bonyad/ui/stepper`           | Multi-step flow (horizontal & vertical) with done, current, error and disabled steps, RTL connectors, and locale digits                                      | `string \| null`               |
+| `@bonyad/ui/timeline`          | Chronological event list (order history, activity log) with status dots or icons by meaning, current marker, and locale dates                                | Composable                     |
+| `@bonyad/ui/rating`            | Star rating (`1`–`5`, interactive `radiogroup` or read-only with halves/averages) filling from the inline start in RTL/LTR                                   | `number \| null`               |
+| `@bonyad/ui/meter`             | Scalar measurement in a known range (stock, quota) with `low` / `high` / `optimum` status colours; sibling of `Progress`                                     | `number`                       |
+| `@bonyad/ui/segmented-control` | Single-choice `radiogroup` with a sliding capsule indicator (for form/setting values, unlike `Tabs` navigation or `ToggleGroup` toggles)                     | `string \| null`               |
 
 All additions:
 

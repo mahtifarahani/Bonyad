@@ -575,6 +575,7 @@ return (
 | `NativeSelect`     | `NativeSelect`                 | `string \| undefined`                                |
 | `Combobox`         | `Combobox`                     | `string \| undefined`, or `string[]` with `multiple` |
 | `AsyncCombobox`    | `Combobox` + TanStack Query    | Selected id (`string \| undefined`)                  |
+| `Listbox`          | `Listbox`                      | `string \| undefined`, or `string[]` with `multiple` |
 | `Checkbox`         | `Checkbox`                     | `boolean`                                            |
 | `RadioGroup`       | `RadioGroup` in a `FieldSet`   | `string \| undefined`                                |
 | `Rating`           | `Rating`                       | `number \| null`                                     |
@@ -586,7 +587,7 @@ return (
 | `InputOTP`         | `InputOTP`                     | `string` (Latin digits)                              |
 | `FileDropzone`     | `FileDropzone`                 | `File[]`                                             |
 
-**Options:** `Select`, `NativeSelect`, `Combobox` and `RadioGroup` take a value → label record, or a list of `{ value, label, disabled }`. Use the list for numeric ids (JavaScript sorts such keys of a record) and for one disabled option.
+**Options:** `Select`, `NativeSelect`, `Combobox`, `Listbox` and `RadioGroup` take a value → label record, or a list of `{ value, label, disabled }`. Use the list for numeric ids (JavaScript sorts such keys of a record) and for one disabled option.
 
 **After a failed submit** the first invalid field gets the focus and scrolls into view, also for server field errors.
 

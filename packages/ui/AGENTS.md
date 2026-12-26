@@ -32,7 +32,7 @@
   (follow `LocaleProvider` for digits and currency), `PasswordInput`, `FileDropzone`, `Truncate`
   (`@bonyad/ui/truncate`, single-line ellipsis with a `Tooltip` only when overflowing), `BottomNavigation`
   (`@bonyad/ui/bottom-navigation`, mobile bar with `mobileOnly`, `floating`/`docked` variants, sliding active indicator,
-  and Apple safe-area spacing). Format numbers/money/dates with `useLocale()` or `@bonyad/ui/lib/locale`
+  and Apple safe-area spacing), `Tree`, `Listbox`, `Toolbar` and `Waterfall` (a request trace). Format numbers/money/dates with `useLocale()` or `@bonyad/ui/lib/locale`
   (`@bonyad/ui/lib/persian` for Persian-only helpers like `numberToWords` and `parseJalaliDate`). In Persian text,
   format every digit (`formatNumber(65)`, `formatDigits('13:30')` / `toPersianDigits('13:30')`).
 - Don't edit `node_modules/@bonyad/ui`. To change a component for this app, copy it with
