@@ -72,6 +72,13 @@ for (const [name, story, trigger] of OVERLAYS.filter(([overlay]) =>
   test(`${name}: a short pull goes back, a long one closes it`, async ({
     page,
   }) => {
+    // Playwright's WebKit counts `timeStamp` from another moment than `performance.now()`, and the
+    // sheet waits for a time that never comes. Browsers use one clock for both.
+    await page.addInitScript(() => {
+      Object.defineProperty(Event.prototype, 'timeStamp', {
+        get: () => performance.now(),
+      })
+    })
     await page.setViewportSize({ width: 390, height: 844 })
     await openStory(page, story, 'light')
     await page.locator(trigger).first().click()

@@ -35,17 +35,21 @@ const tabsListVariants = tv({
   }
 )
 
-// UI SDK scrolls to a tab when it gets selected, not to the one selected at first.
+// UI SDK scrolls to a tab when it gets selected, not to the one selected at first. The observer runs
+// before the first paint, and again when a web font changes the width of the tabs.
 function showSelectedTab(indicator: HTMLElement | null) {
   const list = indicator?.parentElement
-  if (!list) return
-  void document.fonts?.ready.then(() => {
-    const tab = list.querySelector('[role="tab"][aria-selected="true"]')
-    if (!tab || list.scrollWidth <= list.clientWidth) return
+  const tab = list?.querySelector('[role="tab"][aria-selected="true"]')
+  if (!list || !tab || typeof ResizeObserver === "undefined") return
+  const observer = new ResizeObserver(() => {
+    if (tab.ariaSelected !== "true") return observer.disconnect()
+    if (list.scrollWidth <= list.clientWidth) return
     const { left, width } = tab.getBoundingClientRect()
     const box = list.getBoundingClientRect()
     list.scrollLeft += left + width / 2 - (box.left + box.width / 2)
   })
+  observer.observe(tab)
+  return () => observer.disconnect()
 }
 
 function TabsList({
