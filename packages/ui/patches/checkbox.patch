@@ -3,14 +3,11 @@ Bonyad's is 18px with a 3:1 --control-border-strong edge, a primary fill and a m
 indeterminate, and a 1.5px tick (Tabler's default is a 1.2px hairline at 14px). It passes a
 function, so it is a client component.
 
+diff --git a/packages/ui/src/components/ui/checkbox.tsx b/packages/ui/src/components/ui/checkbox.tsx
+index 263083a..33fa868 100644
 --- a/packages/ui/src/components/ui/checkbox.tsx
 +++ b/packages/ui/src/components/ui/checkbox.tsx
-@@ -1,10 +1,12 @@
-+"use client"
-+
- import * as React from "react"
- import {
-   CheckboxIndicator,
+@@ -6,7 +6,7 @@ import {
    Checkbox as CheckboxPrimitive,
  } from "@ui-sdk/react/checkbox"
  import { cn } from "tailwind-variants"
@@ -19,7 +16,7 @@ function, so it is a client component.
  
  function Checkbox({
    className,
-@@ -13,14 +15,19 @@
+@@ -15,14 +15,19 @@ function Checkbox({
    return (
      <CheckboxPrimitive
        className={cn(

@@ -5,9 +5,12 @@ Why:
 3. In a disabled group UI SDK keeps the toggles focusable, with no `disabled` attribute, so
    `disabled:` alone left them looking active.
 
+diff --git a/packages/ui/src/components/ui/toggle.tsx b/packages/ui/src/components/ui/toggle.tsx
+index e9e1bb1..b652d55 100644
 --- a/packages/ui/src/components/ui/toggle.tsx
 +++ b/packages/ui/src/components/ui/toggle.tsx
-@@ -1,19 +1,19 @@
+@@ -2,20 +2,20 @@
+ 
  import * as React from "react"
  import { Toggle as TogglePrimitive } from "@ui-sdk/react/toggle"
 -import { cn, tv, type VariantProps } from "tailwind-variants"
@@ -33,7 +36,7 @@ Why:
        },
      },
      defaultVariants: {
-@@ -32,7 +32,12 @@
+@@ -34,7 +34,12 @@ function Toggle({
    VariantProps<typeof toggleVariants>) {
    return (
      <TogglePrimitive

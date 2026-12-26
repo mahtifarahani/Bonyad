@@ -1,5 +1,8 @@
 "use client"
 
+import { PhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
+import { useIsMobile } from "@/hooks/use-mobile"
+import { isToastDismiss } from "@/components/bonyad/shared/toast-dismiss"
 import * as React from "react"
 import * as NavigationMenuPrimitive from "@ui-sdk/react/navigation-menu"
 import { cn, tv } from "tailwind-variants"
@@ -7,6 +10,8 @@ import { IconChevronDown } from "@tabler/icons-react"
 
 function NavigationMenu({
   align = "start",
+  openOnHover = true,
+  onValueChange,
   className,
   children,
   ...props
@@ -19,8 +24,14 @@ function NavigationMenu({
     React.ComponentProps<typeof NavigationMenuPrimitive.NavigationMenuViewport>,
     "align"
   >) {
+  const phone = useIsMobile()
   return (
     <NavigationMenuPrimitive.NavigationMenu
+      openOnHover={!phone && openOnHover}
+      onValueChange={(value, details) => {
+        if (value === null && isToastDismiss(details)) details.cancel()
+        else onValueChange?.(value, details)
+      }}
       className={cn(
         "group/navigation-menu relative flex max-w-max flex-1 items-center justify-center",
         className
@@ -90,7 +101,7 @@ function NavigationMenuContent({
   return (
     <NavigationMenuPrimitive.NavigationMenuContent
       className={cn(
-        "h-full w-auto p-2 pe-2.5 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[viewport=false]/navigation-menu:rounded-md group-data-[viewport=false]/navigation-menu:bg-popover group-data-[viewport=false]/navigation-menu:text-popover-foreground group-data-[viewport=false]/navigation-menu:shadow group-data-[viewport=false]/navigation-menu:ring-1 group-data-[viewport=false]/navigation-menu:ring-foreground/10 group-data-[viewport=false]/navigation-menu:duration-300 data-[motion=from-end]:slide-in-from-right-52 data-[motion=from-start]:slide-in-from-left-52 data-[motion=to-end]:slide-out-to-right-52 data-[motion=to-start]:slide-out-to-left-52 data-[motion^=from-]:animate-in data-[motion^=from-]:fade-in data-[motion^=to-]:animate-out data-[motion^=to-]:fade-out **:data-[slot=navigation-menu-link]:focus:ring-0 **:data-[slot=navigation-menu-link]:focus:outline-none group-data-[viewport=false]/navigation-menu:data-open:animate-in group-data-[viewport=false]/navigation-menu:data-open:fade-in-0 group-data-[viewport=false]/navigation-menu:data-open:zoom-in-95 group-data-[viewport=false]/navigation-menu:data-closed:animate-out group-data-[viewport=false]/navigation-menu:data-closed:fade-out-0 group-data-[viewport=false]/navigation-menu:data-closed:zoom-out-95",
+        "h-full w-auto p-2 pe-2.5 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[viewport=false]/navigation-menu:rounded-md group-data-[viewport=false]/navigation-menu:bg-popover group-data-[viewport=false]/navigation-menu:text-popover-foreground group-data-[viewport=false]/navigation-menu:shadow group-data-[viewport=false]/navigation-menu:ring-1 group-data-[viewport=false]/navigation-menu:ring-border group-data-[viewport=false]/navigation-menu:duration-300 ltr:data-[motion=from-end]:slide-in-from-right-52 rtl:data-[motion=from-end]:slide-in-from-left-52 ltr:data-[motion=from-start]:slide-in-from-left-52 rtl:data-[motion=from-start]:slide-in-from-right-52 ltr:data-[motion=to-end]:slide-out-to-right-52 rtl:data-[motion=to-end]:slide-out-to-left-52 ltr:data-[motion=to-start]:slide-out-to-left-52 rtl:data-[motion=to-start]:slide-out-to-right-52 data-[motion^=from-]:animate-in data-[motion^=from-]:fade-in data-[motion^=to-]:animate-out data-[motion^=to-]:fade-out **:data-[slot=navigation-menu-link]:focus:ring-0 **:data-[slot=navigation-menu-link]:focus:outline-none group-data-[viewport=false]/navigation-menu:data-open:animate-in group-data-[viewport=false]/navigation-menu:data-open:fade-in-0 group-data-[viewport=false]/navigation-menu:data-open:zoom-in-95 group-data-[viewport=false]/navigation-menu:data-closed:animate-out group-data-[viewport=false]/navigation-menu:data-closed:fade-out-0 group-data-[viewport=false]/navigation-menu:data-closed:zoom-out-95",
         className
       )}
       {...props}
@@ -102,26 +113,49 @@ function NavigationMenuContent({
 // trigger and takes the content's size.
 function NavigationMenuPositioner({
   className,
+  children,
+  onClick,
   side = "bottom",
   sideOffset = 8,
   align = "start",
   alignOffset = 0,
   ...props
-}: React.ComponentProps<
-  typeof NavigationMenuPrimitive.NavigationMenuViewport
->) {
+}: React.ComponentProps<typeof NavigationMenuPrimitive.NavigationMenuViewport>) {
+  const phone = useIsMobile()
   return (
     <NavigationMenuPrimitive.NavigationMenuViewport
+      data-slot="navigation-menu-viewport"
       side={side}
+      onClick={(event) => {
+        onClick?.(event)
+        if (event.defaultPrevented || event.target !== event.currentTarget) return
+        const { top } = event.currentTarget.getBoundingClientRect()
+        if (phone && event.clientY < top) {
+          event.currentTarget.dispatchEvent(
+            new KeyboardEvent("keydown", {
+              key: "Escape",
+              bubbles: true,
+              cancelable: true,
+            })
+          )
+        }
+      }}
       sideOffset={sideOffset}
       align={align}
       alignOffset={alignOffset}
       className={cn(
-        "relative h-(--viewport-height) w-(--viewport-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow ring-1 ring-foreground/10 transition-[opacity,transform,width,height,scale,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] outline-none data-ending-style:scale-90 data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-90 data-starting-style:opacity-0",
+        "max-md:fixed! max-md:inset-[auto_0_var(--keyboard-inset,0px)]! max-md:backdrop:pointer-events-auto max-md:backdrop:bg-(--overlay-scrim) relative h-(--viewport-height) w-(--viewport-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow ring-1 ring-border transition-[opacity,transform,width,height,scale,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] outline-none data-ending-style:scale-90 data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-90 data-starting-style:opacity-0",
         className
       )}
       {...props}
-    />
+    >
+      {(state) => (
+        <>
+          {phone && <PhoneDrawerGrip />}
+          {typeof children === "function" ? children(state) : children}
+        </>
+      )}
+    </NavigationMenuPrimitive.NavigationMenuViewport>
   )
 }
 

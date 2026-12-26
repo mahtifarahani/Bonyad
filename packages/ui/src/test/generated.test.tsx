@@ -371,6 +371,12 @@ describe('command-dialog-title.patch', () => {
         x
       </CommandDialog>,
     )
-    expect(screen.getByRole('dialog', { name: 'Go to' })).toBeTruthy()
+    // jsdom does not open native popovers. Verify the actual dialog's title reference.
+    const dialog = screen.getByRole('dialog', { hidden: true })
+    const title = document.getElementById(
+      dialog.getAttribute('aria-labelledby')!,
+    )
+    expect(title?.textContent).toBe('Go to')
+    expect(dialog.contains(title)).toBe(true)
   })
 })
