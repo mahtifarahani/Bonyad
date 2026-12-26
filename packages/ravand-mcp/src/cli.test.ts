@@ -76,11 +76,11 @@ const featureApp = () =>
     'src/main.tsx': 'export {}\n',
     'src/modules/Users/api.ts':
       "import { request } from '@/modules/API/client'\nexport const users = () => request()\n",
-    'src/modules/Users/ListPage.tsx': 'export function UsersListPage() {}\n',
+    'src/modules/Users/Page.tsx': 'export function UsersPage() {}\n',
     'src/modules/Groups/api.ts':
       "import { request } from '@/modules/API/client'\nexport const groups = () => request()\n",
-    'src/modules/Groups/ListPage.tsx':
-      'export function GroupsListPage() { return fetch("/groups") }\n',
+    'src/modules/Groups/Page.tsx':
+      'export function GroupsPage() { return fetch("/groups") }\n',
   })
 
 describe('ravand --help', () => {
@@ -144,7 +144,7 @@ describe('ravand check', () => {
     const result = JSON.parse(stdout)
     expect(result.files).toBe(4)
     expect(result.problems).toMatchObject([
-      { rule: 'http-client', file: 'modules/Groups/ListPage.tsx' },
+      { rule: 'http-client', file: 'modules/Groups/Page.tsx' },
     ])
   })
 
@@ -154,17 +154,14 @@ describe('ravand check', () => {
       [
         'check',
         'src/modules/Users/api.ts',
-        'src/modules/Users/ListPage.tsx',
+        'src/modules/Users/Page.tsx',
         '--json',
       ],
       dir,
     )
     expect(users.code).toBe(0)
     expect(JSON.parse(users.stdout)).toMatchObject({ files: 2, problems: [] })
-    const groups = await ravand(
-      ['check', 'src/modules/Groups/ListPage.tsx'],
-      dir,
-    )
+    const groups = await ravand(['check', 'src/modules/Groups/Page.tsx'], dir)
     expect(groups.code).toBe(1)
     expect(groups.stdout).toContain('1 files, 1 problem,')
   })
@@ -205,7 +202,10 @@ describe('ravand add', () => {
     const add = await ravand(['add', 'list', 'form', 'tabs', 'Customer'], dir)
     expect(add.code).toBe(0)
     expect(
-      readFileSync(join(dir, 'src/modules/Customer/CreatePage.tsx'), 'utf8'),
+      readFileSync(
+        join(dir, 'src/modules/Customer/modules/Create/Page.tsx'),
+        'utf8',
+      ),
     ).toContain('export function CustomerCreatePage()')
     const result = await ravand(['check'], dir)
     expect(result.stdout).toMatch(/ 0 problems/)

@@ -72,22 +72,37 @@ Ravand is built on five principles that keep panels fast to ship and easy to sca
    A form is _only_ a form. Write `<OrderForm />` once and render it inside a dedicated route page **or** inside `<FormDialog>` (a `Dialog` on desktop, a `Drawer` on mobile) — `<FormActions>` automatically docks into the dialog footer.
 
 4. **A predictable folder structure any engineer or AI agent can navigate in seconds.**
-   Thin `routes/` files wire metadata and loaders; all business logic lives in self-contained `modules/<Feature>/` folders:
+   Thin `routes/` files wire metadata and loaders; all business logic lives in recursive `modules/<Feature>/` folders:
 
    ```text
    src/
-   ├── routes/                  # Thin route files: staticData, validateSearch, loader, component
-   └── modules/
-       ├── Panel/               # App-wide glue: auth.ts (router context), errors.ts (ErrorsAdapter)
-       └── Orders/              # Self-contained feature module
-           ├── api.ts           # The only file calling HTTP (queryOptions & mutationOptions)
-           ├── schemas.ts       # Zod tableSearch URL contract + form schema & defaults
-           ├── constants.ts     # Labels and Badge colours
-           ├── ListPage.tsx     # Page chrome + table composition
-           ├── CreatePage.tsx   # Page chrome + OrderForm
-           └── components/
-               └── OrderForm/
-                   └── OrderForm.tsx
+   ├── routes/                          # Thin route files: staticData, validateSearch, loader, component
+   ├── modules/
+   │   ├── API/                         # Shared HTTP client (client.ts)
+   │   ├── Panel/                       # App-wide glue: auth.ts (router context), errors.ts (ErrorsAdapter)
+   │   └── Orders/                      # Self-contained recursive feature module
+   │       ├── Page.tsx                 # Main page (OrdersPage)
+   │       ├── api.ts                   # The only file calling HTTP (queryOptions & mutationOptions)
+   │       ├── schemas.ts               # Zod tableSearch URL contract + form schema & defaults
+   │       ├── constants.ts             # Labels and Badge colours
+   │       ├── components/
+   │       │   └── OrderForm/
+   │       │       ├── OrderForm.tsx
+   │       │       └── index.ts         # Required barrel export
+   │       └── modules/                 # Recursive sub-modules for child routes
+   │           ├── Create/
+   │           │   └── Page.tsx         # OrderCreatePage
+   │           └── Detail/
+   │               ├── Page.tsx         # OrderDetailPage (TabLayout)
+   │               ├── components/
+   │               │   └── OrderSummary/{OrderSummary.tsx,index.ts}
+   │               └── modules/
+   │                   └── Edit/
+   │                       └── Page.tsx # OrderEditPage
+   ├── components/                      # Optional shared components (<Name>/<Name>.tsx + index.ts)
+   ├── hooks/                           # Optional shared hooks
+   ├── utils/                           # Optional shared utilities
+   └── assets/                          # Optional static assets
    ```
 
 5. **Enforceable in CI, scaffoldable in seconds.**
@@ -106,7 +121,7 @@ Measured directly in Bonyad's reference panel (`apps/demo`), CLI scaffolder (`@b
 | Full CRUD scaffold (`ravand add list form dialog tabs`)                                           | **18 compiling files (~430 lines) in < 1 second**                                  |
 | Route file (sidebar entry, breadcrumbs, guard, URL schema)                                        | **14–19 lines**                                                                    |
 | Cursor-paginated list with URL filters & toolbar                                                  | **41 lines** (`118 lines` for the entire `Logs` module)                            |
-| Offset-paginated list with filters, sort, & bulk actions                                          | **69 lines** (`Orders/ListPage.tsx`)                                               |
+| Offset-paginated list with filters, sort, & bulk actions                                          | **69 lines** (`Orders/Page.tsx`)                                                   |
 | Create / Edit / Detail tabbed pages                                                               | **16–20 lines** each                                                               |
 | Reuse a form in a responsive desktop `Dialog` / mobile `Drawer`                                   | **14 lines** (`FormDialog`)                                                        |
 | Full multi-screen Orders CRUD (list, filters, bulk delete, page + modal forms, tabs, permissions) | **693 lines** across 16 files — backed by **5,205 lines** of tested Ravand runtime |
@@ -410,12 +425,12 @@ export const Route = createFileRoute('/(app)/orders/')({
   staticData: { title: 'سفارش‌ها', icon: IconPackage, menu: { order: 1 } },
   validateSearch: ordersSearch,
   search: { middlewares: tableSearchMiddlewares(ordersSearch) }, // keeps defaults out of the URL
-  component: OrdersListPage,
+  component: OrdersPage,
 })
 ```
 
 ```tsx
-// modules/Orders/ListPage.tsx
+// modules/Orders/Page.tsx
 import { PageLayout } from '@bonyad/ravand/layouts'
 import { useAppTable, useTableSearch } from '@bonyad/ravand/table'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
@@ -423,7 +438,7 @@ import { getRouteApi } from '@tanstack/react-router'
 
 const route = getRouteApi('/(app)/orders/')
 
-export function OrdersListPage() {
+export function OrdersPage() {
   const search = route.useSearch()
   const orders = useQuery({
     ...ordersQuery(search),
@@ -639,7 +654,7 @@ export const CreateOrderDialog = createModal(() => {
 showModal(CreateOrderDialog)
 ```
 
-`FormDialog` renders a `Dialog` on desktop and a `Drawer` on mobile, moving `<FormActions>` into the footer automatically, always after «انصراف» ("Cancel"), so the button order is the same on both. For custom modals, spread `modalDialogProps(useModal())` onto any shadcn `Dialog`, `AlertDialog`, `Sheet`, or `Drawer`. `await showModal(…)` gives the value passed to `modal.resolve(value)`, or `undefined` when the modal just closes. Type it on the variable: `const reason: string | undefined = await showModal(CancelDialog, { order })`.
+`FormDialog` renders a `Dialog` on desktop and a `Drawer` on mobile (as every overlay of `@bonyad/ui` does), moving `<FormActions>` into the footer automatically, always after «انصراف» ("Cancel"), so the button order is the same on both. For custom modals, spread `modalDialogProps(useModal())` onto any shadcn `Dialog`, `AlertDialog`, `Sheet`, or `Drawer`. `await showModal(…)` gives the value passed to `modal.resolve(value)`, or `undefined` when the modal just closes. Type it on the variable: `const reason: string | undefined = await showModal(CancelDialog, { order })`.
 
 ---
 

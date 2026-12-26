@@ -125,17 +125,18 @@ Add `pnpm ravand check` alongside `tsc` and your linter in CI so structural rule
 
 ### What `ravand check` enforces (and why)
 
-| Rule              | What it checks                                                                                                                      | Why it matters                                                      |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `package-subpath` | Imports only `@bonyad/ravand/<app\|router\|table\|form\|layouts\|dialog>` and `@bonyad/ui/<name>`                                   | Prevents deep internal imports and accidental barrel bundling       |
-| `module-import`   | Uses `@/modules/…` across modules and relative paths inside a module; routes import modules via `@/`                                | Keeps feature boundaries obvious and refactoring safe               |
-| `route-file`      | Route files export only `Route` (no hooks, components, or helper functions)                                                         | Keeps routing declarative and prevents bloated route modules        |
-| `page-name`       | `modules/<Feature>/<Role>Page.tsx` exports `<Feature><Role>Page`, or `<Feature>Page.tsx` exports `<Feature>Page` (singular allowed) | Makes pages instantly searchable in stack traces and DevTools       |
-| `component-file`  | Feature components live in `modules/<Feature>/components/<Name>/<Name>.tsx`                                                         | Gives every component a home next to its tests                      |
-| `http-client`     | Only `modules/<Feature>/api.ts` (and `modules/API/`) call the HTTP client or `fetch`                                                | Centralizes API contracts, query keys, and invalidation in one spot |
-| `icons`           | Disallows `lucide-react`                                                                                                            | Keeps iconography consistent on `@tabler/icons-react`               |
-| `class-utils`     | Disallows `cva`, `clsx`, `tailwind-merge`, and `@/lib/utils` outside ejected `components/ui`                                        | Standardizes styling on `tailwind-variants` (`tv`, `cn`)            |
-| `escape-reason`   | Requires a reason in `// ravand-escape: <reason>` (silences its own and next line, counted in output)                               | Makes intentional rule exceptions self-documenting and auditable    |
+| Rule              | What it checks                                                                                                                                                       | Why it matters                                                      |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `package-subpath` | Imports only `@bonyad/ravand/<app\|router\|table\|form\|layouts\|dialog>` and `@bonyad/ui/<name>`                                                                    | Prevents deep internal imports and accidental barrel bundling       |
+| `module-import`   | Uses `@/…` across modules and from shared `components/`/`hooks/`/`utils/`; relative paths inside a feature module; routes import modules via `@/`                    | Keeps feature boundaries obvious and refactoring safe               |
+| `module-folder`   | Every feature and nested sub-module under `modules/` is a PascalCase folder (`modules/<Feature>/modules/<Sub>/`)                                                     | Enforces predictable recursive module trees                         |
+| `route-file`      | Route files export only `Route` (no hooks, components, or helper functions)                                                                                          | Keeps routing declarative and prevents bloated route modules        |
+| `page-name`       | Main page is `modules/<Feature>/Page.tsx` (`<Feature>Page`); child pages live in `modules/<Feature>/modules/<Sub>/Page.tsx` (`<Feature><Sub>Page`, singular allowed) | Recursive module layout with searchable page names in DevTools      |
+| `component-file`  | Every component lives in `components/<Name>/<Name>.tsx` with an `index.ts` barrel export (outside copied `components/ui`)                                            | Clean imports and co-located types, skeletons, and sub-components   |
+| `http-client`     | Only `modules/<Feature>/api.ts` (or a sub-module `api.ts`) and `modules/API/` call the HTTP client or `fetch`                                                        | Centralizes API contracts, query keys, and invalidation in one spot |
+| `icons`           | Disallows `lucide-react`                                                                                                                                             | Keeps iconography consistent on `@tabler/icons-react`               |
+| `class-utils`     | Disallows `cva`, `clsx`, `tailwind-merge`, and `@/lib/utils` outside ejected `components/ui`                                                                         | Standardizes styling on `tailwind-variants` (`tv`, `cn`)            |
+| `escape-reason`   | Requires a reason in `// ravand-escape: <reason>` (silences its own and next line, counted in output)                                                                | Makes intentional rule exceptions self-documenting and auditable    |
 
 `mocks/`, `test/`, test files, Storybook stories, and `*.gen.ts` files are skipped automatically.
 

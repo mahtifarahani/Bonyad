@@ -6,7 +6,15 @@ export { LtrCell, type LtrCellProps } from './cells/LtrCell/LtrCell'
 export { MoneyCell } from './cells/MoneyCell/MoneyCell'
 export { NumberCell } from './cells/NumberCell/NumberCell'
 export { StatusCell } from './cells/StatusCell/StatusCell'
-export { TextCell } from './cells/TextCell/TextCell'
+export { TextCell, type TextCellProps } from './cells/TextCell/TextCell'
+export {
+  actionsColumn,
+  type ActionsColumnOptions,
+  RowAction,
+  type RowActionProps,
+  RowActions,
+  type RowActionsProps,
+} from './columns/actionsColumn/actionsColumn'
 export { selectColumn } from './columns/selectColumn/selectColumn'
 export {
   DataTable,

@@ -2,6 +2,8 @@ import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { renderApp } from '../../test/renderApp'
+import { renderPage } from '../../test/renderPage'
+import { PageLayout } from './PageLayout'
 
 describe('PageLayout', () => {
   it('shows the route title, and no breadcrumb on a top-level page', async () => {
@@ -38,5 +40,25 @@ describe('PageLayout', () => {
     renderApp('/orders/7/items')
     await screen.findByText('محتوای اقلام')
     expect(screen.queryByText('اقلام این سفارش')).toBeNull()
+  })
+
+  it('uses the full width by default, and centres a page with little on it, title included', async () => {
+    renderApp('/orders')
+    const full = (
+      await screen.findByRole('heading', { name: 'سفارش‌ها' })
+    ).closest('section')
+    expect(full?.className).not.toMatch(/max-w-|mx-auto/)
+
+    renderPage({
+      component: () => (
+        <PageLayout title="حساب" width="narrow">
+          فرم
+        </PageLayout>
+      ),
+    })
+    const narrow = (
+      await screen.findByRole('heading', { name: 'حساب' })
+    ).closest('section')
+    expect(narrow?.className).toMatch(/mx-auto max-w-4xl/)
   })
 })

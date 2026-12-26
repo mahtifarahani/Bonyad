@@ -14,7 +14,7 @@ requires:
   - '@tanstack/react-hotkeys#react-hotkeys'
 sources:
   - bonyad:packages/ravand/src/app/hotkeys.ts
-  - bonyad:apps/demo/src/modules/Orders/ListPage.tsx
+  - bonyad:apps/demo/src/modules/Orders/Page.tsx
   - bonyad:apps/demo/src/modules/Panel/components/CommandPalette
 ---
 
@@ -63,6 +63,44 @@ staticData: { title: 'سفارش‌ها', menu: { order: 2 }, hotkey: ['G', 'O']
 
 `MainLayout` registers them (`useRouteHotkeys`) for routes the user may open. A route with path
 params (a tab) only while its parent page is open, so tabs of different pages can share `G 1`.
+
+Give every menu entry one (`G` then a letter) and every tab `['G', '1']`, `['G', '2']`…; people expect
+them, and `?` lists them.
+
+## Next and previous record
+
+A record's page pages through the list it was opened from: `ArrowRight` is the row below, `ArrowLeft`
+the row above (in RTL too), in the list's own sort, filters and pages. Use `useRememberList` on the
+list page and `useRecordPager` + `RecordPager` from `@bonyad/ravand/layouts` on the detail page, and
+call `clearRememberedLists()` on sign-out.
+
+```tsx
+// modules/Orders/Page.tsx: remember the search in sessionStorage.
+useRememberList('orders', search)
+
+// modules/Orders/modules/Detail/Page.tsx: reuses the list's cached query and crosses page boundaries.
+const pager = useRecordPager({
+  list: 'orders',
+  query: ordersQuery,
+  isCurrent: (order) => order.id === id,
+  onOpen: (order) =>
+    void navigate({
+      to: '/orders/$id',
+      params: { id: order.id },
+      replace: true,
+    }),
+})
+return (
+  <TabLayout
+    title={order.code}
+    pager={<RecordPager {...pager} record="سفارش" />}
+  />
+)
+```
+
+- `replace: true`, so Back returns to the list and not through every record.
+- Pass `pageParam` / `pageSizeParam` / `getItems` / `getTotal` if your API uses custom names (e.g. `per_page`, `meta.total`).
+- `RecordPager` hides itself when the record isn't in the list, and TanStack ignores arrows in text fields.
 
 ## Palette commands
 

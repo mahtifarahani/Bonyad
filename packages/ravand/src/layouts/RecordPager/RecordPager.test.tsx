@@ -1,0 +1,156 @@
+import {
+  QueryClient,
+  QueryClientProvider,
+  queryOptions,
+} from '@tanstack/react-query'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { type ReactNode, useState } from 'react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { RavandProvider } from '../../app'
+import {
+  clearRememberedLists,
+  saveRememberedList,
+  useRememberList,
+} from './listMemory'
+import { RecordPager, useRecordPager } from './RecordPager'
+
+function renderWithQuery(ui: ReactNode, locale = 'fa-IR') {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  return render(
+    <QueryClientProvider client={client}>
+      <RavandProvider locale={locale} theme={false}>
+        {ui}
+      </RavandProvider>
+    </QueryClientProvider>,
+  )
+}
+
+interface Order {
+  id: string
+  code: string
+}
+
+const ALL_ORDERS: Order[] = [
+  { id: '1', code: 'ORD-1' },
+  { id: '2', code: 'ORD-2' },
+  { id: '3', code: 'ORD-3' },
+  { id: '4', code: 'ORD-4' },
+]
+
+const ordersQuery = (search: { page?: number; pageSize?: number }) => {
+  const page = search.page ?? 1
+  const pageSize = search.pageSize ?? 2
+  const start = (page - 1) * pageSize
+  return queryOptions({
+    queryKey: ['orders', page, pageSize],
+    queryFn: async () => ({
+      items: ALL_ORDERS.slice(start, start + pageSize),
+      total: ALL_ORDERS.length,
+    }),
+  })
+}
+
+afterEach(() => {
+  clearRememberedLists()
+})
+
+describe('RecordPager', () => {
+  it('moves across records and page boundaries with buttons and ArrowRight / ArrowLeft', async () => {
+    saveRememberedList('orders', { page: 1, pageSize: 2 })
+
+    function DetailHost() {
+      const [id, setId] = useState('1')
+      const pager = useRecordPager({
+        list: 'orders',
+        query: ordersQuery,
+        isCurrent: (item) => item.id === id,
+        onOpen: (item) => setId(item.id),
+        defaultPageSize: 2,
+      })
+      return (
+        <div>
+          <span data-testid="current">{id}</span>
+          <RecordPager {...pager} record="سفارش" />
+        </div>
+      )
+    }
+
+    renderWithQuery(<DetailHost />, 'fa-IR')
+
+    expect(await screen.findByText('۱ از ۴')).toBeTruthy()
+    expect(
+      (screen.getByRole('button', { name: 'سفارش قبلی' }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true)
+
+    // ArrowRight moves from 1 -> 2 on page 1.
+    fireEvent.keyDown(document.body, { key: 'ArrowRight', code: 'ArrowRight' })
+    expect(await screen.findByText('۲ از ۴')).toBeTruthy()
+    expect(screen.getByTestId('current').textContent).toBe('2')
+
+    // Crossing from end of page 1 (id=2) to start of page 2 (id=3).
+    const nextBtn = screen.getByRole('button', { name: 'سفارش بعدی' })
+    await waitFor(() =>
+      expect((nextBtn as HTMLButtonElement).disabled).toBe(false),
+    )
+    fireEvent.click(nextBtn)
+    expect(await screen.findByText('۳ از ۴')).toBeTruthy()
+    expect(screen.getByTestId('current').textContent).toBe('3')
+
+    // ArrowLeft crosses back from page 2 (id=3) to page 1 (id=2).
+    const prevBtn = screen.getByRole('button', { name: 'سفارش قبلی' })
+    await waitFor(() =>
+      expect((prevBtn as HTMLButtonElement).disabled).toBe(false),
+    )
+    fireEvent.keyDown(document.body, { key: 'ArrowLeft', code: 'ArrowLeft' })
+    expect(await screen.findByText('۲ از ۴')).toBeTruthy()
+    expect(screen.getByTestId('current').textContent).toBe('2')
+  })
+
+  it('renders nothing when no list was remembered and no fallback is given', () => {
+    function EmptyHost() {
+      const pager = useRecordPager({
+        list: 'orders',
+        query: ordersQuery,
+        isCurrent: (item) => item.id === '1',
+        onOpen: vi.fn<(item: Order) => void>(),
+      })
+      return <RecordPager {...pager} record="order" />
+    }
+    renderWithQuery(<EmptyHost />, 'en-US')
+    expect(document.querySelector('[data-slot="record-pager"]')).toBeNull()
+  })
+
+  it('remembers list search via useRememberList and formats English counter', async () => {
+    function ListView({ onOpen }: { onOpen: () => void }) {
+      useRememberList('orders', { page: 1, pageSize: 2 })
+      return (
+        <button type="button" onClick={onOpen}>
+          Open ORD-1
+        </button>
+      )
+    }
+    function DetailView() {
+      const pager = useRecordPager({
+        list: 'orders',
+        query: ordersQuery,
+        isCurrent: (item) => item.id === '1',
+        onOpen: vi.fn<(item: Order) => void>(),
+        defaultPageSize: 2,
+      })
+      return <RecordPager {...pager} record="order" />
+    }
+    function App() {
+      const [open, setOpen] = useState(false)
+      return open ? <DetailView /> : <ListView onOpen={() => setOpen(true)} />
+    }
+    renderWithQuery(<App />, 'en-US')
+    fireEvent.click(screen.getByRole('button', { name: 'Open ORD-1' }))
+    expect(await screen.findByText('1 of 4')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Next order' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Previous order' })).toBeTruthy()
+  })
+})

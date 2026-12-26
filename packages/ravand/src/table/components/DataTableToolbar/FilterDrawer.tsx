@@ -45,7 +45,7 @@ export interface FilterDrawerProps {
 }
 
 /**
- * The mobile filter bar: a «فیلترها» ("Filters") button with the active count that opens a
+ * The mobile filter bar: a filter button (named «فیلترها», "Filters") with the active count that opens a
  * bottom drawer holding every filter, full width. Changes apply live, like on desktop; the footer
  * clears them or closes the drawer.
  */
@@ -67,14 +67,15 @@ export function FilterDrawer({
         render={
           <Button
             variant="outline"
+            size={activeCount > 0 ? 'default' : 'icon'}
             aria-label={
               activeCount > 0 ? t.filtersWithCount(activeCount) : t.filters
             }
           />
         }
       >
-        <IconFilter data-icon="inline-start" />
-        {t.filters}
+        {/* The icon alone, so the search box beside it keeps its room; the label names it. */}
+        <IconFilter />
         {activeCount > 0 && (
           <Badge className="min-w-5 rounded-full px-1.5 tabular-nums">
             {t.formatNumber(activeCount)}
@@ -82,7 +83,7 @@ export function FilterDrawer({
         )}
       </DrawerTrigger>
       <DrawerContent className="max-h-[85svh]">
-        <DrawerHeader className="border-b pb-3 text-start">
+        <DrawerHeader className="border-b pb-4">
           <DrawerTitle>{t.filters}</DrawerTitle>
         </DrawerHeader>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
@@ -114,7 +115,7 @@ interface DrawerFilterProps {
   onValueChange: (value: unknown) => void
 }
 
-/** One filter in the drawer: toggles for short option lists, checkboxes for multi-select. */
+/** One filter in the drawer: toggles for short option lists, checkboxes side by side for multi-select. */
 function DrawerFilter({ filter, value, onValueChange }: DrawerFilterProps) {
   const t = useRavandStrings()
   const id = useId()
@@ -161,20 +162,22 @@ function DrawerFilter({ filter, value, onValueChange }: DrawerFilterProps) {
     return (
       <FieldSet>
         <FieldLegend variant="label">{filter.label}</FieldLegend>
-        <FieldGroup className="gap-3">
+        <div className="flex flex-wrap gap-2">
           {Object.entries(filter.options ?? {}).map(([key, label]) => (
-            <Field key={key} orientation="horizontal">
+            <FieldLabel
+              key={key}
+              htmlFor={`${id}-${key}`}
+              className="h-10 w-auto cursor-pointer rounded-md border bg-card px-3 has-data-checked:border-primary/40 has-data-checked:bg-primary/5 dark:has-data-checked:bg-primary/10"
+            >
               <Checkbox
                 id={`${id}-${key}`}
                 checked={selected.has(key)}
                 onCheckedChange={(checked) => toggle(key, checked === true)}
               />
-              <FieldLabel htmlFor={`${id}-${key}`} className="font-normal">
-                {label}
-              </FieldLabel>
-            </Field>
+              {label}
+            </FieldLabel>
           ))}
-        </FieldGroup>
+        </div>
       </FieldSet>
     )
   }

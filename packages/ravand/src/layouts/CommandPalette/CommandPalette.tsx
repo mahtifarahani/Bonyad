@@ -9,6 +9,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandShortcut,
 } from '@bonyad/ui/command'
 import { IconMoon, IconSearch, IconSun } from '@tabler/icons-react'
 import {
@@ -82,7 +83,7 @@ export function CommandPalette({ children }: CommandPaletteProps) {
         type="button"
         variant="outline"
         size="sm"
-        className="h-9 gap-2 px-3 text-muted-foreground hover:text-foreground max-sm:size-9 max-sm:border-transparent max-sm:bg-transparent max-sm:px-0 max-sm:shadow-none sm:min-w-52 md:min-w-64"
+        className="h-9 gap-2 px-3 text-muted-foreground hover:text-foreground max-sm:size-9 max-sm:border-transparent max-sm:bg-transparent max-sm:px-0 max-sm:shadow-none sm:w-52 sm:min-w-0 sm:shrink lg:w-64"
         aria-keyshortcuts={formatForAria(ravandHotkeys.commandPalette)}
         onClick={() => setOpen(true)}
       >
@@ -162,7 +163,9 @@ function PaletteBody({
                 {Icon && <Icon aria-hidden />}
                 <span>{title}</span>
                 {hotkey && (
-                  <HotkeyKbd hotkey={hotkey} aria-hidden className="ms-auto" />
+                  <CommandShortcut>
+                    <HotkeyKbd hotkey={hotkey} aria-hidden />
+                  </CommandShortcut>
                 )}
               </CommandItem>
             ))}
@@ -176,11 +179,9 @@ function PaletteBody({
               onSelect={() => run(() => command.trigger())}
             >
               <span>{command.name}</span>
-              <HotkeyKbd
-                hotkey={command.hotkey}
-                aria-hidden
-                className="ms-auto"
-              />
+              <CommandShortcut>
+                <HotkeyKbd hotkey={command.hotkey} aria-hidden />
+              </CommandShortcut>
             </CommandItem>
           ))}
           <CommandItem

@@ -2,9 +2,10 @@
 name: ravand-routes
 description: >-
   Ravand route files and modules: thin file routes with staticData (title, icon, permission, menu,
-  tab), the module folder layout, page naming (<Feature><Role>Page in <Role>Page.tsx), layout routes
-  (__layout.tsx), PageLayout and TabLayout, and the ravand check rules. Use when adding a page,
-  a section, a tab or a menu entry.
+  tab), the recursive module folder layout (`modules/<Feature>/Page.tsx` and
+  `modules/<Feature>/modules/<Sub>/Page.tsx`), component barrels (`components/<Name>/index.ts`),
+  layout routes (__layout.tsx), PageLayout and TabLayout, and the ravand check rules. Use when adding
+  a page, a section, a tab or a menu entry.
 metadata:
   type: core
   library: '@bonyad/ravand'
@@ -28,7 +29,7 @@ export const Route = createFileRoute('/(app)/orders/')({
   staticData: { title: 'سفارش‌ها', icon: IconPackage, menu: { order: 1 } },
   validateSearch: ordersSearch,
   search: { middlewares: tableSearchMiddlewares(ordersSearch) },
-  component: OrdersListPage,
+  component: OrdersPage,
 })
 ```
 
@@ -52,22 +53,56 @@ src/modules/Customers/
   schemas.ts    tableSearch + form schema + defaults
   constants.ts  labels, Badge colours
   types.ts
-  ListPage.tsx      export function CustomersListPage()
-  CreatePage.tsx    export function CustomerCreatePage()
-  DetailPage.tsx    export function CustomerDetailPage()   (TabLayout)
-  components/CustomerForm/CustomerForm.tsx
+  Page.tsx      export function CustomersPage()
+  components/
+    CustomerForm/
+      CustomerForm.tsx
+      index.ts  barrel export (required)
+  hooks/        optional feature-local hooks
+  utils/        optional feature-local helpers
+  modules/      recursive sub-modules for child routes
+    Create/
+      Page.tsx  export function CustomerCreatePage()
+    Detail/
+      Page.tsx  export function CustomerDetailPage()   (TabLayout)
+      components/CustomerSummary/{CustomerSummary.tsx,index.ts}
+      modules/
+        Edit/
+          Page.tsx  export function CustomerEditPage()
 ```
 
 - Pages read route data with `getRouteApi('/(app)/customers/')` (no import of the route file).
 - `PageLayout` (title from staticData, breadcrumbs, `actions`) wraps a page;
   `component: TabLayout` (title and description from its staticData; or
   `() => <TabLayout title={entityName} />`) is the parent route of tab children.
-- Across modules: `@/modules/X/...`; inside a module: relative imports.
+- Across modules (and shared `@/components`, `@/hooks`, `@/utils`): use `@/...`; inside a feature module (including its nested `modules/<Sub>/`): use relative imports.
+
+## Width
+
+| Page                                                | `PageLayout` / `TabLayout` |
+| --------------------------------------------------- | -------------------------- |
+| A lot of data: list, dashboard, report, record      | nothing (`full`)           |
+| A page-long form                                    | `width="wide"`, centred    |
+| Little on it: settings, account, search, short form | `width="narrow"`, centred  |
+
+Never put your own `max-w-*` on the content: the page then sits at one side while its title spans the
+screen.
+
+Give all tabs of a `TabLayout` one width, the one its widest tab needs, and put a notice that only some
+tabs have below the tabs (in `children`, above `<Outlet />`): nothing may move when the tab changes.
+
+## Link what has a page
+
+Where a page names another record (the customer of an order, the file a row came from) and that record
+already has a page the user may open (`useCan`), make its name a `Link`, with a small link icon beside
+it outside tables. Don't create a page only to have something to link to, and leave plain text when
+the API gives no id.
 
 ## Check
 
 `pnpm ravand check` (or `ravand_check`) enforces: route-file contents, subpath-only package imports,
-`@/` across modules, page names, `components/<Name>/<Name>.tsx`, the HTTP client only in `api.ts`.
+`@/…` across modules, PascalCase recursive `modules/<Feature>/modules/<Sub>/`, `Page.tsx` exports,
+`components/<Name>/<Name>.tsx` + `index.ts` barrel exports, and the HTTP client only in `api.ts`.
 Mark an intended exception with `// ravand-escape: <reason>` on the line above.
 
 Scaffold a feature: `pnpm ravand add list form tabs Customers` (or `ravand_scaffold`).

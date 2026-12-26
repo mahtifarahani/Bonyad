@@ -22,10 +22,10 @@ function app() {
     'src/modules/API/client.ts': 'export const request = () => fetch("/")\n',
     'src/modules/Users/api.ts':
       "import { request } from '@/modules/API/client'\nexport const users = () => request()\n",
-    'src/modules/Users/ListPage.tsx': 'export function UsersListPage() {}\n',
+    'src/modules/Users/Page.tsx': 'export function UsersPage() {}\n',
     'src/modules/Groups/api.ts':
       "import { request } from '@/modules/API/client'\nexport const groups = () => request()\n",
-    'src/modules/Groups/ListPage.tsx': 'export function GroupsListPage() {}\n',
+    'src/modules/Groups/Page.tsx': 'export function GroupsPage() {}\n',
   }
   for (const [path, code] of Object.entries(files)) {
     mkdirSync(dirname(join(dir, path)), { recursive: true })
@@ -80,25 +80,25 @@ describe('resolveCheckTargets', () => {
   it('accepts individual files', () => {
     const dir = app()
     const result = run(
-      ['src/modules/Users/api.ts', 'src/modules/Groups/ListPage.tsx'],
+      ['src/modules/Users/api.ts', 'src/modules/Groups/Page.tsx'],
       dir,
     )
     expect(result.files).toBe(2)
     expect(result.problems).toEqual([])
-    expect(run(['ListPage.tsx'], join(dir, 'src/modules/Users')).files).toBe(1)
+    expect(run(['Page.tsx'], join(dir, 'src/modules/Users')).files).toBe(1)
   })
 
   it('still reports problems in the selected files', () => {
     const dir = app()
     writeFileSync(
-      join(dir, 'src/modules/Groups/ListPage.tsx'),
-      'export function GroupsListPage() { return fetch("/x") }\n',
+      join(dir, 'src/modules/Groups/Page.tsx'),
+      'export function GroupsPage() { return fetch("/x") }\n',
     )
     expect(
       run(['src/modules/Users', 'src/modules/Groups'], dir).problems.map(
         (p) => `${p.rule} ${p.file}`,
       ),
-    ).toEqual(['http-client modules/Groups/ListPage.tsx'])
+    ).toEqual(['http-client modules/Groups/Page.tsx'])
     expect(run(['src/modules/Users'], dir).problems).toEqual([])
   })
 

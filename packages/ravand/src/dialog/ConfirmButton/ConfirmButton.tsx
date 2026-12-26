@@ -13,6 +13,7 @@ import {
 } from '@bonyad/ui/alert-dialog'
 import { Button } from '@bonyad/ui/button'
 import { Spinner } from '@bonyad/ui/spinner'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@bonyad/ui/tooltip'
 
 import { markErrorHandled, useErrors, useRavandStrings } from '../../app'
 import { ModalHotkeysScope } from '../modal/modal'
@@ -33,6 +34,11 @@ export type ConfirmButtonProps = Omit<
   confirmVariant?: 'default' | 'destructive'
   /** The confirm button's colour, e.g. `success` to approve. @default the variant's own */
   confirmColor?: ComponentProps<typeof Button>['color']
+  /**
+   * Tooltip label for icon-only trigger buttons (e.g. inside `RowActions`). When a string is
+   * passed and `aria-label` is omitted, it is also used as the button's `aria-label`.
+   */
+  tooltip?: ReactNode
   /**
    * The action. The dialog shows a pending state until it settles, closes when it resolves, and
    * shows the error (through the app's errors adapter) when it throws.
@@ -65,6 +71,7 @@ export function ConfirmButton({
   confirmLabel,
   confirmVariant = 'default',
   confirmColor,
+  tooltip,
   onConfirm,
   ...props
 }: ConfirmButtonProps) {
@@ -89,6 +96,14 @@ export function ConfirmButton({
     }
   }
 
+  const ariaLabel =
+    props['aria-label'] ?? (typeof tooltip === 'string' ? tooltip : undefined)
+  const trigger = (
+    <AlertDialogTrigger
+      render={<Button type="button" {...props} aria-label={ariaLabel} />}
+    />
+  )
+
   return (
     <AlertDialog
       open={open}
@@ -98,7 +113,14 @@ export function ConfirmButton({
         if (next) setError(undefined)
       }}
     >
-      <AlertDialogTrigger render={<Button type="button" {...props} />} />
+      {tooltip ? (
+        <Tooltip>
+          <TooltipTrigger render={trigger} />
+          <TooltipContent>{tooltip}</TooltipContent>
+        </Tooltip>
+      ) : (
+        trigger
+      )}
       <AlertDialogContent>
         <ModalHotkeysScope>
           <AlertDialogHeader>

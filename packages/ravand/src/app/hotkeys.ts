@@ -12,6 +12,7 @@ import { hotkey } from '@tanstack/react-hotkeys'
  * - `focusSearch` (`/`): `DataTableToolbar`'s search box.
  * - `nextRow` / `previousRow` (`J` / `K`), `toggleRow` (`X`), `openRow` (`Enter`),
  *   `clearSelection` (`Escape`): `DataTable`.
+ * - `nextRecord` / `previousRecord` (`ArrowRight` / `ArrowLeft`): `RecordPager`.
  * - `create` (`C`): the app's "new" button.
  *
  * @example
@@ -38,6 +39,8 @@ export const ravandHotkeys = {
   toggleRow: hotkey('X'),
   openRow: hotkey('Enter'),
   clearSelection: hotkey('Escape'),
+  nextRecord: hotkey('ArrowRight'),
+  previousRecord: hotkey('ArrowLeft'),
   create: hotkey('C'),
 } as const
 

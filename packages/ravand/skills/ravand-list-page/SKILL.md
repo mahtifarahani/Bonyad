@@ -58,7 +58,7 @@ export const Route = createFileRoute('/(app)/orders/')({
   staticData: { title: 'سفارش‌ها', icon: IconPackage, menu: { order: 1 } },
   validateSearch: ordersSearch,
   search: { middlewares: tableSearchMiddlewares(ordersSearch) },
-  component: OrdersListPage,
+  component: OrdersPage,
 })
 ```
 
@@ -123,12 +123,21 @@ export const orderColumns = col.columns([
 
 Cells: `TextCell`, `NumberCell`, `MoneyCell`, `DateCell`, `StatusCell`, `BooleanCell`, `LtrCell`.
 
+Text that may be long (an address, a file's title) uses `<cell.TextCell truncate />` (or
+`truncate="max-w-48"`) — or `<Truncate className="max-w-48">` from `@bonyad/ui/truncate` for custom
+cells and links — which opens a `Tooltip` only when the text actually overflows
+(`scrollWidth > clientWidth`).
+
+The actions column uses `actionsColumn((row) => …)` as the last column, with `<RowAction label="…" />`
+(one `label` drives both `Tooltip` and `aria-label`) and `ConfirmButton`'s `tooltip` prop for
+destructive actions.
+
 ## 5. The page
 
 ```tsx
 const route = getRouteApi('/(app)/orders/')
 
-export function OrdersListPage() {
+export function OrdersPage() {
   const search = route.useSearch()
   const orders = useQuery({ ...ordersQuery(search), placeholderData: keepPreviousData })
   const table = useAppTable({

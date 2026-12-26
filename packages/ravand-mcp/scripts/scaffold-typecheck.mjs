@@ -72,6 +72,15 @@ try {
       `| 'reports.read'\n  | ${permissions.join('\n  | ')}`,
     ),
   )
+  // The demo's roles page names every permission; its type asks for the new ones too.
+  const labels = join(tmp, 'src/modules/Settings/messages.ts')
+  writeFileSync(
+    labels,
+    readFileSync(labels, 'utf8').replaceAll(
+      '} satisfies Record<Permission, string>',
+      `${permissions.map((name) => `${name}: ${name},`).join('\n')}\n} satisfies Record<Permission, string>`,
+    ),
+  )
 
   // The route tree, as the Vite plugin would write it.
   const require = createRequire(join(demo, 'package.json'))

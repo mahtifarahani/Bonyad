@@ -17,6 +17,7 @@ export const RAVAND_MODULES = [
 export type RuleId =
   | 'package-subpath'
   | 'module-import'
+  | 'module-folder'
   | 'route-file'
   | 'flat-route'
   | 'page-name'
@@ -30,22 +31,25 @@ export type RuleId =
   | 'escape-reason'
   | 'keyboard-listener'
   | 'column-label'
+  | 'actions-column'
 
 export const RULES: Record<RuleId, string> = {
   'package-subpath':
     'Packages are imported by subpath: @bonyad/ravand/<app|router|table|form|layouts|dialog>, @bonyad/ui/<name>.',
   'module-import':
-    'Across modules import with @/modules/…; inside a module use relative paths.',
+    'Across modules (and from shared components/hooks/utils) import with @/…; inside a feature module use relative paths.',
+  'module-folder':
+    'Every feature and nested sub-module under modules/ is a PascalCase folder (modules/<Feature>/modules/<Sub>/).',
   'route-file':
     'Route files hold only route options: export Route, no hooks, no components, no fetching.',
   'flat-route':
     'Keep nested route files in folders (e.g. routes/(app)/orders/new.tsx) instead of flat dotted files without a sibling layout.',
   'page-name':
-    'A page lives in modules/<Feature>/<Role>Page.tsx (exporting <Feature><Role>Page) or modules/<Feature>/<Feature>Page.tsx (exporting <Feature>Page); the feature name can be singular.',
+    'Main pages live in modules/<Feature>/Page.tsx (exporting <Feature>Page); child pages live in recursive sub-modules modules/<Feature>/modules/<Sub>/Page.tsx (exporting <Feature><Sub>Page, singular allowed).',
   'component-file':
-    'A module component lives in components/<Name>/<Name>.tsx (helpers next to it in the same folder).',
+    'Every component lives in components/<Name>/<Name>.tsx with an index.ts barrel export (outside copied components/ui).',
   'http-client':
-    'Only modules/<Feature>/api.ts calls the HTTP client (or fetch).',
+    'Only modules/<Feature>/api.ts (or a sub-module api.ts) calls the HTTP client (or fetch).',
   icons: 'Icons come from @tabler/icons-react.',
   'class-utils':
     'cn and tv come from tailwind-variants (no cva, clsx, tailwind-merge or @/lib/utils) outside copied components/ui.',
@@ -60,6 +64,8 @@ export const RULES: Record<RuleId, string> = {
     'Keyboard shortcuts use useHotkey from @tanstack/react-hotkeys, not keydown / keyup listeners.',
   'column-label':
     'Use a plain string header (DataTable renders DataTableColumnHeader automatically for fields in tableSearch.sort), or set meta: { label } when rendering DataTableColumnHeader in a header function.',
+  'actions-column':
+    "Use actionsColumn() from @bonyad/ravand/table instead of a hand-made col.display({ id: 'actions', … }) so every table shares the same header, alignment and row actions.",
 }
 
 export interface Problem {
@@ -117,19 +123,71 @@ function imports(text: string): ImportStatement[] {
 const lineOf = (text: string, index: number) =>
   text.slice(0, index).split('\n').length
 
-/** Target filename for a misplaced `*Page` export inside `modules/<Feature>/`. */
-function targetPageFile(module: string, exportName: string): string {
-  const prefixes = [module, singular(module)].sort(
+const PASCAL_CASE = /^[A-Z][A-Za-z0-9]*$/
+
+interface ModulePath {
+  /** Top-level feature module name (e.g. 'Orders'). */
+  top: string
+  /** Full recursive chain of module names (e.g. ['Orders', 'Detail', 'Edit']). */
+  chain: string[]
+  /** Deepest enclosing module directory (e.g. 'modules/Orders/modules/Detail/modules/Edit'). */
+  dir: string
+  /** Path of the file inside `dir` (e.g. 'Page.tsx' or 'components/OrderForm/OrderForm.tsx'). */
+  rest: string
+  /** True when the file sits directly inside a `modules/` folder without a module subfolder. */
+  looseInModules: boolean
+}
+
+function parseModulePath(file: string): ModulePath | null {
+  if (!file.startsWith('modules/')) return null
+  const segments = file.split('/')
+  if (segments.length < 3) {
+    return {
+      top: '',
+      chain: [],
+      dir: 'modules',
+      rest: segments.slice(1).join('/'),
+      looseInModules: true,
+    }
+  }
+  const chain: string[] = [segments[1]]
+  let i = 2
+  while (segments[i] === 'modules') {
+    if (i + 1 === segments.length - 1) {
+      return {
+        top: chain[0],
+        chain,
+        dir: segments.slice(0, i + 1).join('/'),
+        rest: segments[i + 1],
+        looseInModules: true,
+      }
+    }
+    chain.push(segments[i + 1])
+    i += 2
+  }
+  return {
+    top: chain[0],
+    chain,
+    dir: segments.slice(0, i).join('/'),
+    rest: segments.slice(i).join('/'),
+    looseInModules: false,
+  }
+}
+
+/** Target path for a misplaced `*Page` export inside a module directory. */
+function targetPagePath(mod: ModulePath, exportName: string): string {
+  const prefixes = [mod.top, singular(mod.top)].sort(
     (a, b) => b.length - a.length,
   )
   for (const prefix of prefixes) {
     if (exportName.startsWith(prefix)) {
       const rest = exportName.slice(prefix.length)
-      if (rest === 'Page') return `${exportName}.tsx`
-      if (/^[A-Z]\w*Page$/.test(rest)) return `${rest}.tsx`
+      if (rest === 'Page' || rest === 'ListPage') return `${mod.dir}/Page.tsx`
+      const role = /^([A-Z]\w*)Page$/.exec(rest)?.[1]
+      if (role) return `${mod.dir}/modules/${role}/Page.tsx`
     }
   }
-  return `${exportName}.tsx`
+  return `${mod.dir}/Page.tsx`
 }
 
 /** `modules/Orders/...` → `Orders`. */
@@ -235,6 +293,7 @@ export function check(srcDir: string, only?: string[]): CheckResult {
   }
   const problems: Problem[] = []
   const escapes: Escape[] = []
+  const reportedMissingBarrel = new Set<string>()
 
   for (const file of files) {
     const text = readText(join(srcDir, file))
@@ -274,9 +333,11 @@ export function check(srcDir: string, only?: string[]): CheckResult {
     }
 
     const stripped = stripComments(text)
-    const module = moduleOf(file)
+    const mod = parseModulePath(file)
+    const module = mod?.top || undefined
     const isRoute = file.startsWith('routes/')
-    const isFeatureApi = /^modules\/[^/]+\/api\.tsx?$/.test(file)
+    const isFeatureApi =
+      /^modules\/[^/]+(?:\/modules\/[^/]+)*\/api\.tsx?$/.test(file)
     const isApi = isFeatureApi || file.startsWith('modules/API/')
     const isCopiedUi = file.startsWith('components/ui/')
 
@@ -511,6 +572,21 @@ export function check(srcDir: string, only?: string[]): CheckResult {
       }
     }
 
+    // actions-column: use actionsColumn() instead of hand-made id: 'actions' columns.
+    if (file.endsWith('.tsx') || file.endsWith('.ts')) {
+      for (const match of stripped.matchAll(
+        /\bdisplay\s*\(\s*\{[\s\S]{0,200}?\bid\s*:\s*['"]actions['"]/g,
+      )) {
+        report(
+          'actions-column',
+          lineOf(stripped, match.index),
+          "hand-made actions column: use actionsColumn() from '@bonyad/ravand/table'",
+          "Replace col.display({ id: 'actions', … }) with actionsColumn((row) => <RowAction label=\"…\" … />) from '@bonyad/ravand/table'.",
+          'offset-list',
+        )
+      }
+    }
+
     if (isRoute) {
       // flat-route
       const base = posix.basename(file)
@@ -599,73 +675,136 @@ export function check(srcDir: string, only?: string[]): CheckResult {
       }
     }
 
-    if (module && module !== 'API') {
-      const rest = file.slice(`modules/${module}/`.length)
+    // component-file: applies to any components/ folder (top-level, module, sub-module, or nested) outside components/ui/
+    if (!isCopiedUi) {
+      const segments = file.split('/')
+      for (let i = 0; i < segments.length; i++) {
+        if (segments[i] !== 'components') continue
+        const compName = segments[i + 1]
+        if (!compName) continue
+        const prefix = segments.slice(0, i + 1).join('/')
+        if (i + 1 === segments.length - 1) {
+          report(
+            'component-file',
+            1,
+            `${prefix}/${compName}: move it to ${prefix}/<Name>/<Name>.tsx with an index.ts barrel`,
+            `Move the file into ${prefix}/<Name>/<Name>.tsx and add ${prefix}/<Name>/index.ts.`,
+          )
+          break
+        }
+        if (!PASCAL_CASE.test(compName)) {
+          report(
+            'component-file',
+            1,
+            `${prefix}/${compName}/: the folder is the component's PascalCase name`,
+            `Rename ${prefix}/${compName}/ to PascalCase.`,
+          )
+          break
+        }
+        const compDir = `${prefix}/${compName}`
+        const hasBarrel =
+          allSet.has(`${compDir}/index.ts`) ||
+          allSet.has(`${compDir}/index.tsx`)
+        if (!hasBarrel && !reportedMissingBarrel.has(compDir)) {
+          reportedMissingBarrel.add(compDir)
+          report(
+            'component-file',
+            1,
+            `${compDir}/ is missing an index.ts barrel export`,
+            `Add ${compDir}/index.ts exporting the component (e.g. export { ${compName} } from './${compName}').`,
+          )
+        }
+      }
+    }
+
+    if (mod) {
+      if (mod.looseInModules) {
+        report(
+          'module-folder',
+          1,
+          `${file}: files inside modules/ must live in a PascalCase module folder`,
+          `Move ${file} into ${mod.dir}/<Name>/Page.tsx (or a PascalCase module folder).`,
+        )
+      }
+      const badSegment = mod.chain.find((name) => !PASCAL_CASE.test(name))
+      if (badSegment) {
+        report(
+          'module-folder',
+          1,
+          `${file}: module folder "${badSegment}" must be PascalCase`,
+          `Rename the module folder "${badSegment}" to PascalCase.`,
+        )
+      }
+    }
+
+    if (mod && !mod.looseInModules && mod.top !== 'API') {
+      const { rest, top, chain, dir } = mod
+      const sing = singular(top)
       // page-name
-      const page = /^(\w*)Page\.tsx$/.exec(rest)
-      if (page) {
-        const role = page[1]
+      if (rest === 'Page.tsx') {
         const exported = [
           ...stripped.matchAll(/^export\s+(?:function|const)\s+(\w+Page)\b/gm),
         ].map((m) => m[1])
-        const sing = singular(module)
-        const isFeaturePage = role === module || role === sing
-        const allowed = [
-          ...new Set(
-            isFeaturePage
-              ? [
-                  `${module}Page`,
-                  `${sing}Page`,
-                  // <Feature><Role>Page, where the role repeats the feature: valid, not suggested.
-                  `${module}${role}Page`,
-                  `${sing}${role}Page`,
+        const allowed =
+          chain.length === 1
+            ? [...new Set([`${top}Page`, `${sing}Page`])]
+            : (() => {
+                const leaf = chain[chain.length - 1]
+                const subChain = chain.slice(1).join('')
+                return [
+                  ...new Set([
+                    `${top}${leaf}Page`,
+                    `${sing}${leaf}Page`,
+                    `${top}${subChain}Page`,
+                    `${sing}${subChain}Page`,
+                  ]),
                 ]
-              : [`${module}${role}Page`, `${sing}${role}Page`],
-          ),
-        ]
+              })()
         if (!exported.some((name) => allowed.includes(name))) {
           const expected =
-            module === sing ? allowed[0] : `${allowed[0]} (or ${allowed[1]})`
+            allowed.length === 1
+              ? allowed[0]
+              : `${allowed[0]} (or ${allowed[1]})`
           report(
             'page-name',
             1,
-            `${rest} should export ${expected}`,
-            `Export ${expected} from modules/${module}/${rest}.`,
+            `${dir}/Page.tsx should export ${expected}`,
+            `Export ${expected} from ${dir}/Page.tsx.`,
             'offset-list',
           )
         }
-      } else if (!rest.includes('/')) {
+      } else if (/^(\w+)Page\.tsx$/.test(rest)) {
+        const role = /^(\w+)Page\.tsx$/.exec(rest)![1]
+        if (role === 'List' || role === top || role === sing) {
+          report(
+            'page-name',
+            1,
+            `${rest}: put the module's main page in Page.tsx`,
+            `Rename ${dir}/${rest} to ${dir}/Page.tsx (exporting ${top}Page).`,
+            'offset-list',
+          )
+        } else {
+          report(
+            'page-name',
+            1,
+            `${rest}: put child pages in modules/${role}/Page.tsx`,
+            `Move ${dir}/${rest} to ${dir}/modules/${role}/Page.tsx (exporting ${sing}${role}Page).`,
+            'offset-list',
+          )
+        }
+      } else if (!rest.includes('/') && rest !== 'Layout.tsx') {
         for (const match of stripped.matchAll(
           /^export\s+(?:function|const)\s+(\w+Page)\b/gm,
         )) {
-          const target = targetPageFile(module, match[1])
+          const target = targetPagePath(mod, match[1])
           report(
             'page-name',
             lineOf(stripped, match.index),
             `${match[1]} is a page: put it in ${target}`,
-            `Move ${match[1]} into modules/${module}/${target}.`,
+            `Move ${match[1]} into ${target}.`,
             'offset-list',
           )
         }
-      }
-      // component-file
-      const component = /^components\/(.+)$/.exec(rest)
-      if (component) {
-        const parts = component[1].split('/')
-        if (parts.length === 1)
-          report(
-            'component-file',
-            1,
-            `components/${parts[0]}: move it to components/<Name>/<Name>.tsx`,
-            `Move the file into modules/${module}/components/<Name>/<Name>.tsx.`,
-          )
-        else if (!/^[A-Z][A-Za-z0-9]*$/.test(parts[0]))
-          report(
-            'component-file',
-            1,
-            `components/${parts[0]}/: the folder is the component's PascalCase name`,
-            `Rename modules/${module}/components/${parts[0]}/ to PascalCase.`,
-          )
       }
     }
   }

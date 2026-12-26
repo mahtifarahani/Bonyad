@@ -4,9 +4,11 @@
 
 - TanStack's API, shadcn's names. Import from module subpaths only:
   `@bonyad/ravand/{app,router,table,form,layouts,dialog}`; components from `@bonyad/ui/<name>`.
-- Layout: `src/routes/` (thin route files) + `src/modules/<Feature>/` (`api.ts`, `schemas.ts`,
-  `constants.ts`, `types.ts`, `<Role>Page.tsx` exporting `<Feature><Role>Page`,
-  `components/<Name>/<Name>.tsx`) + `src/modules/Panel/` (`auth.ts`, `errors.ts`).
+- Layout: `src/routes/` (thin route files) + recursive PascalCase `src/modules/<Feature>/`
+  (`Page.tsx` exporting `<Feature>Page`, `modules/<Sub>/Page.tsx` exporting `<Feature><Sub>Page`,
+  optional `Layout.tsx`, `api.ts`, `schemas.ts`, `constants.ts`, `types.ts`, `hooks/`, `utils/`,
+  `components/<Name>/<Name>.tsx` + `index.ts` barrel) + `src/modules/Panel/` (`auth.ts`, `errors.ts`)
+  - optional shared `src/components/<Name>/`, `src/hooks/`, `src/utils/`, `src/assets/`.
 - Route files hold only route options: `staticData` (title, icon, permission, menu, tab),
   `beforeLoad`, `validateSearch`, `search.middlewares`, `loader`, `component`.
 - Only `api.ts` calls the HTTP client (`queryOptions` / `mutationOptions`); mutations declare
@@ -23,6 +25,26 @@
 - Keyboard: TanStack's `useHotkey` (never a raw `keydown` listener), with `meta: { name }` so it
   shows in `?` and `CommandPalette`; reuse `ravandHotkeys` (`create` for "new"); route shortcuts are
   `staticData.hotkey: ['G', 'X']`.
+- Every page, without being asked:
+  - **Width:** pages with a lot of data (lists, dashboards, a record's page) use the full width. A page
+    with little on it is centred with `<PageLayout width="narrow">` (settings, a search box, a short
+    form) or `width="wide"` (a page-long form). Never your own `max-w-*` on the content: it leaves the
+    page stuck to one side.
+  - **Phones:** every overlay opens as a drawer at the bottom by itself below 768px; never swap a component for `Drawer` with `useIsMobile`.
+  - **Long forms:** `<FormActions sticky>` keeps the buttons in view on a solid `bg-card` bar, on a phone in place of the bottom navigation (automatically ignored inside `FormDialog`).
+  - **Keys:** every menu entry has `staticData.hotkey: ['G', '…']`, every tab `['G', '1'…]`, every
+    list's "new" button `ravandHotkeys.create` with its `HotkeyKbd`.
+  - **Next and previous:** call `useRememberList('name', search)` on the list page, and pass
+    `pager={<RecordPager {...useRecordPager({ ... })} record="…" />}` to `PageLayout` / `TabLayout`
+    on the detail page for buttons + `ArrowRight` / `ArrowLeft` across the list's sort, filters and
+    pages (skill `ravand-hotkeys`). Call `clearRememberedLists()` on sign-out.
+  - **Links:** wherever a record is mentioned (an order's customer, a row's file) and that record already
+    has a page the user may open, its name links there. Don't create a page only to have a target.
+  - **Cut text:** use `<cell.TextCell truncate />` (or `truncate="max-w-48"`) in tables and
+    `<Truncate>` from `@bonyad/ui/truncate` elsewhere so overflowing text shows in full in a `Tooltip`.
+  - **Row actions:** use `actionsColumn((row) => …)` with `<RowAction label="…" />` (and
+    `ConfirmButton`'s `tooltip` prop) so every table shares the same pinned last column, button size,
+    `aria-label` and `Tooltip`.
 - A deliberate exception is marked `// ravand-escape: <reason>`.
 - Check: `pnpm ravand check` (from `@bonyad/ravand-mcp`). Scaffold: `pnpm ravand add list|form|dialog|tabs <Feature>`.
 - Reference: `node_modules/@bonyad/ravand/dist/llms.txt`, `dist/docs/recipes/*.md` (real demo files),

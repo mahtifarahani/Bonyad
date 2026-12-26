@@ -469,6 +469,10 @@ describe('DataTable string sortable headers', () => {
       )
       expect(header?.className).toContain('flex-wrap')
       expect(actions?.className).toContain('ms-auto')
+      const badges = document.querySelector(
+        '[data-slot="data-table-card-badges"]',
+      )
+      expect(badges?.className).toContain('basis-full')
       expect(screen.getByRole('button', { name: 'Inspect' })).toBeTruthy()
       expect(screen.getByRole('button', { name: 'Refund' })).toBeTruthy()
       view.unmount()

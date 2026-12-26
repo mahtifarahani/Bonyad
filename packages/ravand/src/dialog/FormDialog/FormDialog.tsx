@@ -71,7 +71,7 @@ export function FormDialog({
     return (
       <Drawer showSwipeHandle {...modalDialogProps(modal)}>
         <DrawerContent className="max-h-[88dvh]">
-          <DrawerHeader className="border-b pb-3 text-start">
+          <DrawerHeader className="border-b pb-4">
             <DrawerTitle>{title}</DrawerTitle>
             {description && (
               <DrawerDescription>{description}</DrawerDescription>

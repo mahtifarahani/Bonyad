@@ -98,6 +98,8 @@ export declare const ravandHotkeys: {
     readonly toggleRow: "X";
     readonly openRow: "Enter";
     readonly clearSelection: "Escape";
+    readonly nextRecord: "ArrowRight";
+    readonly previousRecord: "ArrowLeft";
     readonly create: "C";
 };
 export declare const outsideOverlay: () => boolean;
@@ -140,6 +142,10 @@ export interface RavandStrings {
     bottomNavigation: string;
     moreMenu: string;
     pageSections: string;
+    recordNavigation: string;
+    recordOf: (index: number, total: number) => string;
+    nextRecord: (record?: string) => string;
+    previousRecord: (record?: string) => string;
     emptyList: string;
     listLoadFailed: string;
     noResultsTitle: string;
@@ -167,6 +173,7 @@ export interface RavandStrings {
     sortOption: (title: string, direction: 'asc' | 'desc') => string;
     selectAllRows: string;
     selectRow: string;
+    actions: string;
     bulkActions: string;
     rowsSelected: (count: number) => string;
     clearSelection: string;
@@ -244,9 +251,10 @@ export type ConfirmButtonProps = Omit<ComponentProps<typeof Button>, 'onClick' |
     confirmLabel?: string;
     confirmVariant?: 'default' | 'destructive';
     confirmColor?: ComponentProps<typeof Button>['color'];
+    tooltip?: ReactNode;
     onConfirm: () => unknown;
 };
-export declare function ConfirmButton({ title, description, details, confirmLabel, confirmVariant, confirmColor, onConfirm, ...props }: ConfirmButtonProps): import("react").JSX.Element;
+export declare function ConfirmButton({ title, description, details, confirmLabel, confirmVariant, confirmColor, tooltip, onConfirm, ...props }: ConfirmButtonProps): import("react").JSX.Element;
 
 === dialog/FormDialog/FormDialog.d.ts
 import { type ReactNode } from 'react';
@@ -327,9 +335,10 @@ export declare const FormElementIdContext: import("react").Context<string | unde
 import { type ReactNode } from 'react';
 export interface FormActionsProps {
     children: ReactNode;
+    sticky?: boolean;
     className?: string;
 }
-export declare function FormActions({ children, className }: FormActionsProps): import("react").JSX.Element | null;
+export declare function FormActions({ children, sticky, className, }: FormActionsProps): import("react").JSX.Element | null;
 
 === form/components/SubmitButton/SubmitButton.d.ts
 import { type ComponentProps } from 'react';
@@ -2881,26 +2890,78 @@ export interface PageLayoutProps {
     title?: ReactNode;
     description?: ReactNode;
     actions?: ReactNode;
+    pager?: ReactNode;
+    width?: 'full' | 'wide' | 'narrow';
     children: ReactNode;
 }
-export declare function PageLayout({ title, description, actions, children, }: PageLayoutProps): import("react").JSX.Element;
+export declare function PageLayout({ title, description, actions, pager, width, children, }: PageLayoutProps): import("react").JSX.Element;
+
+=== layouts/RecordPager/RecordPager.d.ts
+import { type UseQueryOptions } from '@tanstack/react-query';
+export interface RecordPagerProps {
+    index?: number;
+    total?: number;
+    onNext?: () => void;
+    onPrevious?: () => void;
+    record?: string;
+    nextLabel?: string;
+    previousLabel?: string;
+    pending?: boolean;
+    className?: string;
+}
+export declare function RecordPager({ index, total, onNext, onPrevious, record, nextLabel, previousLabel, pending, className, }: RecordPagerProps): import("react").JSX.Element | null;
+export type RecordPagerItem<TData> = TData extends {
+    items: readonly (infer TItem)[];
+} ? TItem : unknown;
+export interface UseRecordPagerOptions<TSearch extends Record<string, unknown>, TData, TItem = RecordPagerItem<TData>> {
+    list: string;
+    fallback?: TSearch;
+    query: (search: TSearch) => UseQueryOptions<any, Error, TData, any>;
+    getItems?: (data: TData) => readonly TItem[];
+    getTotal?: (data: TData) => number;
+    isCurrent: (item: NoInfer<TItem>) => boolean;
+    canOpen?: (item: NoInfer<TItem>) => boolean;
+    onOpen: (item: NoInfer<TItem>) => void;
+    pageParam?: keyof TSearch & string;
+    pageSizeParam?: keyof TSearch & string;
+    defaultPageSize?: number;
+}
+export interface UseRecordPagerResult {
+    index?: number;
+    total?: number;
+    onNext?: () => void;
+    onPrevious?: () => void;
+    pending: boolean;
+}
+export declare function useRecordPager<TSearch extends Record<string, unknown>, TData, TItem = RecordPagerItem<TData>>({ list, fallback, query, getItems, getTotal, isCurrent, canOpen, onOpen, pageParam, pageSizeParam, defaultPageSize, }: UseRecordPagerOptions<TSearch, TData, TItem>): UseRecordPagerResult;
+
+=== layouts/RecordPager/listMemory.d.ts
+export declare function saveRememberedList(name: string, search: Record<string, unknown>): void;
+export declare function useRememberList(name: string, search: Record<string, unknown>): void;
+export declare function readRememberedList<TSearch extends Record<string, unknown> = Record<string, unknown>>(name: string): TSearch | undefined;
+export declare function clearRememberedLists(): void;
 
 === layouts/TabLayout/TabLayout.d.ts
 import type { ReactNode } from 'react';
+import { type PageLayoutProps } from '../PageLayout/PageLayout';
 export interface TabLayoutProps {
     title?: ReactNode;
     description?: ReactNode;
     actions?: ReactNode;
+    pager?: ReactNode;
+    width?: PageLayoutProps['width'];
     beforeTabs?: ReactNode;
     children?: ReactNode;
 }
-export declare function TabLayout({ title, description, actions, beforeTabs, children, }: TabLayoutProps): import("react").JSX.Element;
+export declare function TabLayout({ title, description, actions, pager, width, beforeTabs, children, }: TabLayoutProps): import("react").JSX.Element;
 
 === layouts/index.d.ts
 export { CommandPalette, type CommandPaletteProps, } from './CommandPalette/CommandPalette';
 export { MainLayout, type MainLayoutBottomNavOptions, type MainLayoutProps, } from './MainLayout/MainLayout';
 export { MainLayoutError, type MainLayoutErrorProps, } from './MainLayoutError/MainLayoutError';
 export { PageLayout, type PageLayoutProps } from './PageLayout/PageLayout';
+export { clearRememberedLists, readRememberedList, saveRememberedList, useRememberList, } from './RecordPager/listMemory';
+export { RecordPager, type RecordPagerItem, type RecordPagerProps, useRecordPager, type UseRecordPagerOptions, type UseRecordPagerResult, } from './RecordPager/RecordPager';
 export { TabLayout, type TabLayoutProps } from './TabLayout/TabLayout';
 
 === router/components/ErrorPage/ErrorPage.d.ts
@@ -3062,7 +3123,32 @@ export {};
 === table/cells/TextCell/TextCell.d.ts
 export declare const isEmptyValue: (value: unknown) => value is "" | null | undefined;
 export declare const EMPTY_CELL = "\u2014";
-export declare function TextCell(): import("react").JSX.Element;
+export interface TextCellProps {
+    truncate?: boolean | string;
+    className?: string;
+}
+export declare function TextCell({ truncate, className }?: TextCellProps): import("react").JSX.Element;
+
+=== table/columns/actionsColumn/actionsColumn.d.ts
+import { type ComponentProps, type ReactNode } from 'react';
+import { Button } from '@bonyad/ui/button';
+import { TooltipContent } from '@bonyad/ui/tooltip';
+import type { ColumnDef, RowData } from '@tanstack/react-table';
+import type { RavandTableFeatures } from '../../tableContexts';
+export interface RowActionsProps {
+    children: ReactNode;
+    className?: string;
+}
+export declare function RowActions({ children, className }: RowActionsProps): import("react").JSX.Element;
+export type RowActionProps = Omit<ComponentProps<typeof Button>, 'aria-label'> & {
+    label: string;
+    tooltipSide?: ComponentProps<typeof TooltipContent>['side'];
+};
+export declare function RowAction({ label, tooltipSide, variant, size, render, nativeButton, type, children, ...props }: RowActionProps): import("react").JSX.Element;
+export interface ActionsColumnOptions {
+    label?: string;
+}
+export declare function actionsColumn<TData extends RowData>(render: (row: TData) => ReactNode, options?: ActionsColumnOptions): ColumnDef<RavandTableFeatures, TData, unknown>;
 
 === table/columns/columnLabel.d.ts
 import type { RavandColumnMeta } from '../tableContexts';
@@ -3224,7 +3310,8 @@ export { LtrCell, type LtrCellProps } from './cells/LtrCell/LtrCell';
 export { MoneyCell } from './cells/MoneyCell/MoneyCell';
 export { NumberCell } from './cells/NumberCell/NumberCell';
 export { StatusCell } from './cells/StatusCell/StatusCell';
-export { TextCell } from './cells/TextCell/TextCell';
+export { TextCell, type TextCellProps } from './cells/TextCell/TextCell';
+export { actionsColumn, type ActionsColumnOptions, RowAction, type RowActionProps, RowActions, type RowActionsProps, } from './columns/actionsColumn/actionsColumn';
 export { selectColumn } from './columns/selectColumn/selectColumn';
 export { DataTable, type DataTableLayout, type DataTableProps, type DataTableQuery, } from './components/DataTable/DataTable';
 export { type DataTableCursors, DataTablePagination, type DataTablePaginationProps, } from './components/DataTablePagination/DataTablePagination';

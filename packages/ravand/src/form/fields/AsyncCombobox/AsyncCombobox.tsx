@@ -8,6 +8,7 @@ import {
   ComboboxList,
   Combobox as UiCombobox,
 } from '@bonyad/ui/combobox'
+import { useIsMobile } from '@bonyad/ui/hooks/use-mobile'
 import { Spinner } from '@bonyad/ui/spinner'
 import {
   keepPreviousData,
@@ -81,6 +82,8 @@ export function AsyncCombobox<TItem, TQueryKey extends QueryKey = QueryKey>({
     required,
     emptyValue: undefined,
   })
+  // On phones the search field is inside the drawer and starts empty, not with the picked label.
+  const isMobile = useIsMobile()
   const [search, setSearch] = useState(initialLabel)
   const text = useDebouncedValue(search, DEBOUNCE_MS)
   const options = useQuery({
@@ -116,7 +119,10 @@ export function AsyncCombobox<TItem, TQueryKey extends QueryKey = QueryKey>({
         onValueChange={(id: string | null) => field.onChange(id ?? undefined)}
         inputValue={search}
         onInputValueChange={setSearch}
-        onOpenChange={(open) => !open && field.onBlur()}
+        onOpenChange={(open) => {
+          if (!open) field.onBlur()
+          else if (isMobile) setSearch('')
+        }}
         disabled={disabled}
       >
         <ComboboxInput

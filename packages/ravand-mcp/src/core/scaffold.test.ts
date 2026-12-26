@@ -73,19 +73,28 @@ describe('scaffold', () => {
       'routes/(app)/customers/__layout.tsx',
       'modules/Customers/schemas.ts',
       'modules/Customers/components/CustomersTable/columns.tsx',
-      'modules/Customers/ListPage.tsx',
+      'modules/Customers/components/CustomersTable/index.ts',
+      'modules/Customers/Page.tsx',
       'routes/(app)/customers/index.tsx',
     ])
     expect(paths(['dialog'])).toContain(
       'modules/Customers/components/CreateCustomerDialog/CreateCustomerDialog.tsx',
     )
     expect(paths(['dialog'])).toContain(
+      'modules/Customers/components/CreateCustomerDialog/index.ts',
+    )
+    expect(paths(['dialog'])).toContain(
       'modules/Customers/components/CustomerForm/CustomerForm.tsx',
     )
-    expect(paths(['dialog'])).not.toContain('modules/Customers/CreatePage.tsx')
+    expect(paths(['dialog'])).toContain(
+      'modules/Customers/components/CustomerForm/index.ts',
+    )
+    expect(paths(['dialog'])).not.toContain(
+      'modules/Customers/modules/Create/Page.tsx',
+    )
     expect(paths(['tabs', 'form'])).toEqual(
       expect.arrayContaining([
-        'modules/Customers/EditPage.tsx',
+        'modules/Customers/modules/Detail/modules/Edit/Page.tsx',
         'routes/(app)/customers/$id/edit.tsx',
       ]),
     )
@@ -184,10 +193,11 @@ describe('scaffold', () => {
       'customerDetailRoute.addChildren([customerSummaryRoute, customerEditRoute])',
     )
     expect(source).toContain('validateSearch: customersSearch')
-    expect(source).toContain("from './ListPage'")
+    expect(source).toContain("from './Page'")
     expect(result.notes.join(' ')).toContain("trailingSlash: 'preserve'")
     expect(
-      result.files.find((file) => file.path.endsWith('/ListPage.tsx'))?.code,
+      result.files.find((file) => file.path === 'modules/Customers/Page.tsx')
+        ?.code,
     ).toContain("getRouteApi('/protected/customers/')")
     expect(
       result.files.find((file) => file.path.endsWith('/api.ts'))?.code,
@@ -202,18 +212,19 @@ describe('scaffold', () => {
         kinds: ['list', 'form', 'dialog', 'tabs'],
       })
       expect(problems).toEqual([])
-      expect(fileCode(result, '/CreatePage.tsx')).toContain(
+      expect(fileCode(result, '/modules/Create/Page.tsx')).toContain(
         `export function ${feature}CreatePage()`,
       )
-      expect(fileCode(result, '/DetailPage.tsx')).toContain(
+      expect(fileCode(result, '/modules/Detail/Page.tsx')).toContain(
         `export function ${feature}DetailPage()`,
       )
-      expect(fileCode(result, '/EditPage.tsx')).toContain(
+      expect(fileCode(result, '/modules/Edit/Page.tsx')).toContain(
         `export function ${feature}EditPage()`,
       )
-      expect(fileCode(result, '/ListPage.tsx')).toContain(
-        `export function ${feature}ListPage()`,
-      )
+      expect(
+        result.files.find((f) => f.path === `modules/${feature}/Page.tsx`)!
+          .code,
+      ).toContain(`export function ${feature}Page()`)
       expect(fileCode(result, '/$id/edit.tsx')).toContain(
         `component: ${feature}EditPage,`,
       )
@@ -231,7 +242,7 @@ describe('scaffold', () => {
       kinds: ['list', 'form', 'dialog', 'tabs'],
     })
     expect(problems).toEqual([])
-    expect(fileCode(result, '/CreatePage.tsx')).toContain(
+    expect(fileCode(result, '/modules/Create/Page.tsx')).toContain(
       `export function ${page}CreatePage()`,
     )
   })

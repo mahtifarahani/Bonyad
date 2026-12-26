@@ -12,8 +12,8 @@ import type { RavandRouterContext } from '../types'
 
 /**
  * Registers each route's `staticData.hotkey`: pressing it opens that route. Only routes the user
- * may open (`auth.can`); a route with path params only while its parent is open, with the
- * current params: `/orders/$id/items` works on `/orders/7` (a sibling tab), not on `/orders` or
+ * may open (`auth.can`); a tab, or a route with path params, only while its parent is open, with
+ * the current params: `/orders/$id/items` works on `/orders/7` (a sibling tab), not on `/orders` or
  * `/customers/7`, so tabs of different pages can share keys. Off while focus is in a dialog or a
  * menu. `MainLayout` calls
  * it; call it yourself in a panel without `MainLayout`.
@@ -45,8 +45,8 @@ export function useRouteHotkeys(): void {
       if (!data?.hotkey) return []
       if (!hasPermission(auth.can, data.permission)) return []
       const parent = route.parentRoute?.id
-      if (route.fullPath.includes('$') && !(parent && open.includes(parent)))
-        return []
+      const onlyBesideParent = data.tab || route.fullPath.includes('$')
+      if (onlyBesideParent && !(parent && open.includes(parent))) return []
       const title = data.title ?? route.fullPath
       return [
         {

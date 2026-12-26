@@ -70,7 +70,13 @@ function ShortcutsBody() {
           {t.keyboardShortcuts}
         </DialogDescription>
       </DialogHeader>
-      <div className="-mx-1 flex min-h-0 flex-col gap-5 overflow-y-auto px-1">
+      {/* Focusable, so the keyboard can scroll a long list. */}
+      <section
+        aria-label={t.keyboardShortcuts}
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+        className="-mx-1 flex min-h-0 flex-col gap-5 overflow-y-auto rounded-md px-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/20"
+      >
         {groups.length === 0 && (
           <p className="text-sm text-muted-foreground">{t.noShortcuts}</p>
         )}
@@ -96,7 +102,7 @@ function ShortcutsBody() {
             </dl>
           </section>
         ))}
-      </div>
+      </section>
       <Field orientation="horizontal" className="border-t pt-4">
         <FieldContent>
           <FieldLabel htmlFor={switchId}>{t.singleKeyShortcuts}</FieldLabel>

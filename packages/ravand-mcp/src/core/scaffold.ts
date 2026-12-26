@@ -312,9 +312,9 @@ function listPage(c: Context) {
   const local = [
     `import { ${c.feature}Query } from './api'`,
     has(c, 'dialog')
-      ? `import { Create${c.Item}Dialog } from './components/Create${c.Item}Dialog/Create${c.Item}Dialog'`
+      ? `import { Create${c.Item}Dialog } from './components/Create${c.Item}Dialog'`
       : '',
-    `import { ${c.item}Columns } from './components/${c.Feature}Table/columns'`,
+    `import { ${c.item}Columns } from './components/${c.Feature}Table'`,
     `import { ${c.feature}Search } from './schemas'`,
   ].filter(Boolean)
   const actions: string[] = []
@@ -345,7 +345,7 @@ ${local.join('\n')}
 
 const route = getRouteApi('${routeId(c, '/')}')
 
-export function ${c.Feature}ListPage() {${hasForm(c) ? '\n  const can = useCan()' : ''}
+export function ${c.Feature}Page() {${hasForm(c) ? '\n  const can = useCan()' : ''}
   const search = route.useSearch()
   const ${c.feature} = useQuery({
     ...${c.feature}Query(search),
@@ -436,14 +436,14 @@ function createPage(c: Context) {
   return `import { PageLayout } from '@bonyad/ravand/layouts'
 import { useNavigate } from '@tanstack/react-router'
 
-import { ${c.Item}Form } from './components/${c.Item}Form/${c.Item}Form'
+import { ${c.Item}Form } from '../../components/${c.Item}Form'
 
 export function ${c.Page}CreatePage() {
   const navigate = useNavigate()
   const back = () => navigate({ to: '/${c.path}' })
 
   return (
-    <PageLayout>
+    <PageLayout width="narrow">
       <${c.Item}Form onSuccess={back} onCancel={back} />
     </PageLayout>
   )
@@ -454,7 +454,7 @@ export function ${c.Page}CreatePage() {
 function dialog(c: Context) {
   return `import { createModal, FormDialog, useModal } from '@bonyad/ravand/dialog'
 
-import { ${c.Item}Form } from '../${c.Item}Form/${c.Item}Form'
+import { ${c.Item}Form } from '../${c.Item}Form'
 
 /** The same ${c.Item}Form the pages use, in a dialog. Open it with \`showModal(Create${c.Item}Dialog)\`. */
 export const Create${c.Item}Dialog = createModal(() => {
@@ -473,7 +473,7 @@ function detailPage(c: Context) {
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 
-import { ${c.item}Query } from './api'
+import { ${c.item}Query } from '../../api'
 
 const route = getRouteApi('${routeId(c, '/$id')}')
 
@@ -494,8 +494,8 @@ import { useLocale } from '@bonyad/ui/locale'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 
-import { ${c.item}Query } from '../../api'
-import { ${C}_STATUS_LABELS, ${C}_STATUS_COLORS } from '../../constants'
+import { ${c.item}Query } from '../../../../api'
+import { ${C}_STATUS_LABELS, ${C}_STATUS_COLORS } from '../../../../constants'
 
 const route = getRouteApi('${routeId(c, '/$id/')}')
 
@@ -536,8 +536,8 @@ function editPage(c: Context) {
   return `import { useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 
-import { ${c.item}Query } from './api'
-import { ${c.Item}Form } from './components/${c.Item}Form/${c.Item}Form'
+import { ${c.item}Query } from '../../../../api'
+import { ${c.Item}Form } from '../../../../components/${c.Item}Form'
 
 const route = getRouteApi('${routeId(c, '/$id/edit')}')
 
@@ -570,20 +570,20 @@ function listRoute(c: Context) {
     imports: `import { tableSearchMiddlewares } from '@bonyad/ravand/table'
 import { IconList } from '@tabler/icons-react'
 
-import { ${c.Feature}ListPage } from '@/modules/${c.Feature}/ListPage'
+import { ${c.Feature}Page } from '@/modules/${c.Feature}/Page'
 import { ${c.feature}Search } from '@/modules/${c.Feature}/schemas'`,
     suffix: '/',
     options: `  staticData: { title: ${quote(c.title)}, icon: IconList, menu: { order: 10 } },
   validateSearch: ${c.feature}Search,
   search: { middlewares: tableSearchMiddlewares(${c.feature}Search) },
-  component: ${c.Feature}ListPage,
+  component: ${c.Feature}Page,
 `,
   }
 }
 
 function newRoute(c: Context) {
   return {
-    imports: `import { ${c.Page}CreatePage } from '@/modules/${c.Feature}/CreatePage'`,
+    imports: `import { ${c.Page}CreatePage } from '@/modules/${c.Feature}/modules/Create/Page'`,
     suffix: '/new',
     options: `  staticData: { title: ${quote(newItem(c))}, permission: '${c.path}.write' },
   component: ${c.Page}CreatePage,
@@ -594,7 +594,7 @@ function newRoute(c: Context) {
 function detailRoute(c: Context) {
   return {
     imports: `import { ${c.item}Query } from '@/modules/${c.Feature}/api'
-import { ${c.Page}DetailPage } from '@/modules/${c.Feature}/DetailPage'`,
+import { ${c.Page}DetailPage } from '@/modules/${c.Feature}/modules/Detail/Page'`,
     suffix: '/$id',
     options: `  staticData: { title: ${quote(c.itemTitle)} },
   loader: ({ context, params }) =>
@@ -606,7 +606,7 @@ import { ${c.Page}DetailPage } from '@/modules/${c.Feature}/DetailPage'`,
 
 function summaryRoute(c: Context) {
   return {
-    imports: `import { ${c.Item}Summary } from '@/modules/${c.Feature}/components/${c.Item}Summary/${c.Item}Summary'`,
+    imports: `import { ${c.Item}Summary } from '@/modules/${c.Feature}/modules/Detail/components/${c.Item}Summary'`,
     suffix: '/$id/',
     options: `  staticData: { title: '${label(c, 'خلاصه', 'Summary')}', tab: { order: 1 } },
   component: ${c.Item}Summary,
@@ -616,7 +616,7 @@ function summaryRoute(c: Context) {
 
 function editRoute(c: Context) {
   return {
-    imports: `import { ${c.Page}EditPage } from '@/modules/${c.Feature}/EditPage'`,
+    imports: `import { ${c.Page}EditPage } from '@/modules/${c.Feature}/modules/Detail/modules/Edit/Page'`,
     suffix: '/$id/edit',
     options: `  staticData: { title: '${label(c, 'ویرایش', 'Edit')}', tab: { order: 2 }, permission: '${c.path}.write' },
   component: ${c.Page}EditPage,
@@ -780,36 +780,62 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
         path: `${m}/components/${c.Feature}Table/columns.tsx`,
         code: columns(c),
       },
-      { path: `${m}/ListPage.tsx`, code: listPage(c) },
+      {
+        path: `${m}/components/${c.Feature}Table/index.ts`,
+        code: `export { ${c.item}Columns } from './columns'\n`,
+      },
+      { path: `${m}/Page.tsx`, code: listPage(c) },
     )
     addRoute('index.tsx', `${c.feature}IndexRoute`, listRoute(c))
   }
   if (hasForm(c))
-    files.push({
-      path: `${m}/components/${c.Item}Form/${c.Item}Form.tsx`,
-      code: form(c),
-    })
+    files.push(
+      {
+        path: `${m}/components/${c.Item}Form/${c.Item}Form.tsx`,
+        code: form(c),
+      },
+      {
+        path: `${m}/components/${c.Item}Form/index.ts`,
+        code: `export { ${c.Item}Form } from './${c.Item}Form'\n`,
+      },
+    )
   if (has(c, 'form')) {
-    files.push({ path: `${m}/CreatePage.tsx`, code: createPage(c) })
+    files.push({
+      path: `${m}/modules/Create/Page.tsx`,
+      code: createPage(c),
+    })
     addRoute('new.tsx', `${c.item}NewRoute`, newRoute(c))
   }
   if (has(c, 'dialog'))
-    files.push({
-      path: `${m}/components/Create${c.Item}Dialog/Create${c.Item}Dialog.tsx`,
-      code: dialog(c),
-    })
+    files.push(
+      {
+        path: `${m}/components/Create${c.Item}Dialog/Create${c.Item}Dialog.tsx`,
+        code: dialog(c),
+      },
+      {
+        path: `${m}/components/Create${c.Item}Dialog/index.ts`,
+        code: `export { Create${c.Item}Dialog } from './Create${c.Item}Dialog'\n`,
+      },
+    )
   if (has(c, 'tabs')) {
     files.push(
-      { path: `${m}/DetailPage.tsx`, code: detailPage(c) },
+      { path: `${m}/modules/Detail/Page.tsx`, code: detailPage(c) },
       {
-        path: `${m}/components/${c.Item}Summary/${c.Item}Summary.tsx`,
+        path: `${m}/modules/Detail/components/${c.Item}Summary/${c.Item}Summary.tsx`,
         code: summary(c),
+      },
+      {
+        path: `${m}/modules/Detail/components/${c.Item}Summary/index.ts`,
+        code: `export { ${c.Item}Summary } from './${c.Item}Summary'\n`,
       },
     )
     addRoute('$id/__layout.tsx', `${c.item}DetailRoute`, detailRoute(c))
     addRoute('$id/index.tsx', `${c.item}SummaryRoute`, summaryRoute(c))
     if (hasForm(c)) {
-      files.push({ path: `${m}/EditPage.tsx`, code: editPage(c) })
+      files.push({
+        path: `${m}/modules/Detail/modules/Edit/Page.tsx`,
+        code: editPage(c),
+      })
       addRoute('$id/edit.tsx', `${c.item}EditRoute`, editRoute(c))
     }
   }

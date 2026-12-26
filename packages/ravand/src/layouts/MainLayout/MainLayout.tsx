@@ -62,7 +62,8 @@ export interface MainLayoutProps {
   /**
    * Opt-in mobile bottom navigation (`< md`), built from `useMenu()` with
    * `@bonyad/ui/bottom-navigation` and Apple safe-area spacing. Pass `true` for defaults
-   * (`floating`), or an options object.
+   * (`floating`), or an options object. The header's sidebar toggle then hides on phones, since the
+   * bar's "More" button opens the whole menu (it stays with `showMore: false`).
    */
   bottomNavigation?: boolean | MainLayoutBottomNavOptions
   /** Replaces the default `<Outlet />`. */
@@ -106,6 +107,7 @@ export function MainLayout({
         : undefined
   const bottomNavVariant = bottomNavOptions?.variant ?? 'floating'
   const showBottomNav = Boolean(bottomNavOptions && menu.length > 0)
+  const menuIsInBar = showBottomNav && bottomNavOptions?.showMore !== false
   const insetStyle = showBottomNav
     ? ({
         '--ravand-bottom-nav-offset':
@@ -141,13 +143,19 @@ export function MainLayout({
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
-      <SidebarInset className="min-h-0 overflow-hidden" style={insetStyle}>
+      <SidebarInset
+        className="group/main min-h-0 overflow-hidden"
+        style={insetStyle}
+      >
         <header
           data-slot="main-header"
           className="flex h-14 min-w-0 shrink-0 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur-sm md:px-4"
         >
           <div className="flex min-w-0 shrink-0 items-center gap-2">
-            <SidebarTrigger className="shrink-0" />
+            {/* On a phone the bar's "More" drawer has the whole menu. */}
+            <SidebarTrigger
+              className={cn('shrink-0', menuIsInBar && 'max-md:hidden')}
+            />
             {brand && (
               <div
                 data-slot="main-header-brand"
@@ -185,6 +193,8 @@ export function MainLayout({
             showBottomNav &&
               bottomNavVariant === 'floating' &&
               'max-md:pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))]',
+            // Room for a long form's `FormActions sticky`, which takes the bottom edge.
+            'max-md:has-[[data-slot=form-actions][data-sticky]]:pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))]',
           )}
         >
           {children ?? <Outlet />}
@@ -235,7 +245,11 @@ function MainLayoutMobileNav({
       position={variant === 'floating' ? 'fixed' : 'static'}
       labelVisibility={options.labelVisibility ?? 'always'}
       aria-label={t.bottomNavigation}
-      className={variant === 'docked' ? 'shrink-0' : undefined}
+      className={cn(
+        // A long form's `FormActions sticky` takes its place.
+        'group-has-[[data-slot=form-actions][data-sticky]]/main:hidden',
+        variant === 'docked' && 'shrink-0',
+      )}
     >
       <BottomNavigationList>
         {visibleItems.map(({ to, title, shortTitle, icon: Icon }) => (
@@ -287,12 +301,12 @@ function MenuDrawer({
         {children}
       </DrawerTrigger>
       <DrawerContent>
-        <DrawerHeader className="pb-1">
+        <DrawerHeader className="pb-4">
           <DrawerTitle>{t.mainMenu}</DrawerTitle>
         </DrawerHeader>
         <nav
           aria-label={t.mainMenu}
-          className="grid min-h-0 grid-cols-3 gap-2 overflow-y-auto p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]"
+          className="grid min-h-0 grid-cols-3 gap-2 overflow-y-auto px-4 pt-0.5 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]"
         >
           {menu.map(({ to, title, icon: Icon }) => (
             <MenuLink

@@ -1,6 +1,6 @@
 import { Button } from '@bonyad/ui/button'
+import { Truncate } from '@bonyad/ui/truncate'
 import { IconX } from '@tabler/icons-react'
-import { cn } from 'tailwind-variants'
 
 import { useRavandStrings } from '../../../app'
 import { activeFilterChips } from '../../search/filterValues/filterValues'
@@ -38,11 +38,13 @@ export function FilterChips({ search, custom = false }: FilterChipsProps) {
           onClick={() => search.setFilter(chip.key, chip.removeValue)}
         >
           <span className="text-muted-foreground">{chip.label}:</span>
-          <span
-            className={cn('font-medium', chip.isText && 'max-w-48 truncate')}
-          >
-            {chip.valueText}
-          </span>
+          {chip.isText ? (
+            <Truncate className="max-w-48 font-medium">
+              {chip.valueText}
+            </Truncate>
+          ) : (
+            <span className="font-medium">{chip.valueText}</span>
+          )}
           <IconX data-icon="inline-end" />
         </Button>
       ))}

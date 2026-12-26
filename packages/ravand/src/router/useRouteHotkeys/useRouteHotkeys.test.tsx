@@ -61,6 +61,11 @@ function renderRoutes(url: string) {
     path: '/customers/$id',
     component: () => <Outlet />,
   })
+  const settings = createRoute({
+    getParentRoute: () => root,
+    path: '/settings',
+    component: () => <Outlet />,
+  })
   const routeTree = root.addChildren([
     createRoute({
       getParentRoute: () => root,
@@ -75,6 +80,15 @@ function renderRoutes(url: string) {
         path: 'notes',
         staticData: { title: 'یادداشت‌ها', hotkey: ['G', 'I'] },
         component: page('notes'),
+      }),
+    ]),
+    // Same keys again, on a tab whose path has no params: still only while its page is open.
+    settings.addChildren([
+      createRoute({
+        getParentRoute: () => settings,
+        path: 'alerts',
+        staticData: { title: 'اعلان‌ها', tab: {}, hotkey: ['G', 'I'] },
+        component: page('alerts'),
       }),
     ]),
     createRoute({

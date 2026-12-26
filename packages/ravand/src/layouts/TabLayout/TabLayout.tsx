@@ -12,7 +12,7 @@ import {
 
 import { useRavandStrings } from '../../app'
 import { useCan } from '../../router'
-import { PageLayout } from '../PageLayout/PageLayout'
+import { PageLayout, type PageLayoutProps } from '../PageLayout/PageLayout'
 
 export interface TabLayoutProps {
   /** Defaults to this route's `staticData.title`. Pass it for entity names. */
@@ -20,7 +20,17 @@ export interface TabLayoutProps {
   /** Text under the title. Defaults to this route's `staticData.description`. */
   description?: ReactNode
   actions?: ReactNode
-  /** Shown between the page header and the tabs, e.g. the steps of an import or a summary strip. */
+  /** Previous / next record navigation (`RecordPager`), shown in the header beside breadcrumbs. */
+  pager?: ReactNode
+  /**
+   * The page's width, as in `PageLayout`: `narrow` for settings tabs, `full` for a record. One width
+   * for every tab, picked for the widest one: a width that depends on the tab makes the page jump.
+   */
+  width?: PageLayoutProps['width']
+  /**
+   * Shown between the page header and the tabs, e.g. the steps of an import or a summary strip. Only
+   * for what every tab shows; a notice of some tabs goes below the tabs, so they don't move.
+   */
   beforeTabs?: ReactNode
   /** Replaces the default `<Outlet />`. */
   children?: ReactNode
@@ -55,7 +65,7 @@ export interface TabLayoutProps {
  *
  * @example
  * // Dynamic title and actions from loaded data — wrap TabLayout in a DetailPage:
- * // modules/Orders/DetailPage.tsx
+ * // modules/Orders/modules/Detail/Page.tsx
  * export function OrderDetailPage() {
  *   const { id } = route.useParams()
  *   const { data: order } = useSuspenseQuery(orderQuery(id))
@@ -72,6 +82,8 @@ export function TabLayout({
   title,
   description,
   actions,
+  pager,
+  width,
   beforeTabs,
   children,
 }: TabLayoutProps) {
@@ -105,6 +117,8 @@ export function TabLayout({
       title={title ?? self.staticData?.title}
       description={description ?? self.staticData?.description}
       actions={actions}
+      pager={pager}
+      width={width}
     >
       {beforeTabs}
       <Tabs value={active}>

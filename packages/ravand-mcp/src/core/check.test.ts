@@ -38,23 +38,24 @@ describe('ravand check', () => {
 
   it('flags package imports that are not module subpaths', () => {
     const dir = app({
-      'modules/Orders/ListPage.tsx': `import { DataTable } from '@bonyad/ravand'\nimport { Button } from '@bonyad/ui'\nimport { x } from '@bonyad/ravand/src/table'\nexport function OrdersListPage() {}\n`,
+      'modules/Orders/Page.tsx': `import { DataTable } from '@bonyad/ravand'\nimport { Button } from '@bonyad/ui'\nimport { x } from '@bonyad/ravand/src/table'\nexport function OrdersPage() {}\n`,
     })
     expect(rules(dir)).toEqual([
-      'package-subpath modules/Orders/ListPage.tsx:1',
-      'package-subpath modules/Orders/ListPage.tsx:2',
-      'package-subpath modules/Orders/ListPage.tsx:3',
+      'package-subpath modules/Orders/Page.tsx:1',
+      'package-subpath modules/Orders/Page.tsx:2',
+      'package-subpath modules/Orders/Page.tsx:3',
     ])
   })
 
-  it('flags relative imports across modules and @/ inside a module', () => {
+  it('flags relative imports across modules and @/ inside a module (including nested sub-modules)', () => {
     const dir = app({
-      'modules/Orders/ListPage.tsx': `import { auth } from '../Panel/auth'\nimport { ordersQuery } from '@/modules/Orders/api'\nexport function OrdersListPage() {}\n`,
-      'routes/orders.tsx': `import { OrdersListPage } from '../modules/Orders/ListPage'\nexport const Route = createFileRoute('/orders')({ component: OrdersListPage })\n`,
+      'modules/Orders/Page.tsx': `import { auth } from '../Panel/auth'\nimport { ordersQuery } from '@/modules/Orders/api'\nexport function OrdersPage() {}\n`,
+      'modules/Orders/modules/Create/Page.tsx': `import { saveOrder } from '../../api'\nimport { auth } from '@/modules/Panel/auth'\nexport function OrderCreatePage() {}\n`,
+      'routes/orders.tsx': `import { OrdersPage } from '../modules/Orders/Page'\nexport const Route = createFileRoute('/orders')({ component: OrdersPage })\n`,
     })
     expect(rules(dir)).toEqual([
-      'module-import modules/Orders/ListPage.tsx:1',
-      'module-import modules/Orders/ListPage.tsx:2',
+      'module-import modules/Orders/Page.tsx:1',
+      'module-import modules/Orders/Page.tsx:2',
       'module-import routes/orders.tsx:1',
     ])
   })
@@ -78,36 +79,49 @@ describe('ravand check', () => {
     ])
   })
 
-  it('checks page names and component folders', () => {
+  it('enforces recursive module pages, PascalCase module folders, and component barrels', () => {
     const dir = app({
-      'modules/Orders/ListPage.tsx': 'export function OrderList() {}\n',
+      'modules/Orders/Page.tsx': 'export function OrderList() {}\n',
+      'modules/Orders/ListPage.tsx': 'export function OrdersListPage() {}\n',
       'modules/Orders/DetailPage.tsx': 'export function OrderDetailPage() {}\n',
+      'modules/Orders/modules/Detail/Page.tsx':
+        'export function OrderDetailPage() {}\n',
+      'modules/Orders/modules/Detail/modules/Edit/Page.tsx':
+        'export function OrderEditPage() {}\n',
+      'modules/Orders/modules/badName/Page.tsx':
+        'export function OrdersBadNamePage() {}\n',
+      'modules/Orders/modules/Loose.tsx': 'export const x = 1\n',
       'modules/Orders/Other.tsx': 'export function OrdersReportPage() {}\n',
       'modules/Orders/components/Thing.tsx': 'export const Thing = 1\n',
       'modules/Orders/components/thing/Thing.tsx': 'export const Thing = 1\n',
-      'modules/Orders/components/OrderForm/OrderItems.tsx':
-        'export const OrderItems = 1\n',
+      'modules/Orders/components/NoBarrel/NoBarrel.tsx':
+        'export const NoBarrel = 1\n',
+      'modules/Orders/components/OrderForm/OrderForm.tsx':
+        'export const OrderForm = 1\n',
+      'modules/Orders/components/OrderForm/index.ts':
+        "export { OrderForm } from './OrderForm'\n",
+      'components/SharedCard/SharedCard.tsx': 'export const SharedCard = 1\n',
     })
     expect(rules(dir)).toEqual([
+      'component-file components/SharedCard/SharedCard.tsx:1',
+      'page-name modules/Orders/DetailPage.tsx:1',
       'page-name modules/Orders/ListPage.tsx:1',
       'page-name modules/Orders/Other.tsx:1',
+      'page-name modules/Orders/Page.tsx:1',
+      'component-file modules/Orders/components/NoBarrel/NoBarrel.tsx:1',
       'component-file modules/Orders/components/Thing.tsx:1',
       'component-file modules/Orders/components/thing/Thing.tsx:1',
+      'module-folder modules/Orders/modules/Loose.tsx:1',
+      'module-folder modules/Orders/modules/badName/Page.tsx:1',
+      'page-name modules/Orders/modules/badName/Page.tsx:1',
     ])
   })
 
-  it('accepts <Feature>Page.tsx exporting <Feature>Page and names exact target files for misplaced pages', () => {
+  it('names exact target paths for misplaced pages', () => {
     const dir = app({
-      'modules/Dashboard/DashboardPage.tsx':
-        'export function DashboardPage() {}\n',
-      // The older name for the same file stays valid.
-      'modules/Settings/SettingsPage.tsx':
-        'export function SettingsSettingsPage() {}\n',
-      'modules/Attendance/AttendancePage.tsx':
-        'export function AttendancePage() {}\n',
-      'modules/Grades/GradesPage.tsx': 'export function GradesPage() {}\n',
-      'modules/Grades/GradePage.tsx': 'export function GradePage() {}\n',
-      'modules/Reports/ReportsPage.tsx': 'export function WrongPage() {}\n',
+      'modules/Dashboard/Page.tsx': 'export function DashboardPage() {}\n',
+      'modules/Grades/Page.tsx': 'export function GradesPage() {}\n',
+      'modules/Reports/Page.tsx': 'export function WrongPage() {}\n',
       'modules/Courses/SummaryTab.tsx':
         'export function CoursesSummaryPage() {}\n',
     })
@@ -116,13 +130,15 @@ describe('ravand check', () => {
       {
         rule: 'page-name',
         file: 'modules/Courses/SummaryTab.tsx',
-        message: 'CoursesSummaryPage is a page: put it in SummaryPage.tsx',
-        fix: 'Move CoursesSummaryPage into modules/Courses/SummaryPage.tsx.',
+        message:
+          'CoursesSummaryPage is a page: put it in modules/Courses/modules/Summary/Page.tsx',
+        fix: 'Move CoursesSummaryPage into modules/Courses/modules/Summary/Page.tsx.',
       },
       {
         rule: 'page-name',
-        file: 'modules/Reports/ReportsPage.tsx',
-        message: 'ReportsPage.tsx should export ReportsPage (or ReportPage)',
+        file: 'modules/Reports/Page.tsx',
+        message:
+          'modules/Reports/Page.tsx should export ReportsPage (or ReportPage)',
       },
     ])
   })
@@ -132,18 +148,20 @@ describe('ravand check', () => {
       'modules/API/client.ts':
         'export async function request() { return fetch("/") }\nexport class ApiError extends Error {}\n',
       'modules/Orders/api.ts': `import { request } from '@/modules/API/client'\nexport const q = () => request()\n`,
-      'modules/Orders/ListPage.tsx': `import { request } from '@/modules/API/client'\nexport function OrdersListPage() { void fetch('/x'); return request() }\n`,
+      'modules/Orders/modules/Detail/api.ts': `import { request } from '@/modules/API/client'\nexport const q = () => request()\n`,
+      'modules/Orders/Page.tsx': `import { request } from '@/modules/API/client'\nexport function OrdersPage() { void fetch('/x'); return request() }\n`,
       'modules/Panel/errors.ts': `import { ApiError } from '@/modules/API/client'\nimport type { request } from '@/modules/API/client'\nexport const e = ApiError\n`,
     })
     expect(rules(dir)).toEqual([
-      'http-client modules/Orders/ListPage.tsx:1',
-      'http-client modules/Orders/ListPage.tsx:2',
+      'http-client modules/Orders/Page.tsx:1',
+      'http-client modules/Orders/Page.tsx:2',
     ])
   })
 
   it('flags lucide and cva outside copied shadcn components', () => {
     const dir = app({
       'modules/Orders/components/A/A.tsx': `import { Plus } from 'lucide-react'\nimport { cva } from 'class-variance-authority'\n`,
+      'modules/Orders/components/A/index.ts': "export * from './A'\n",
       'components/ui/button.tsx': `import { cva } from 'class-variance-authority'\n`,
     })
     expect(rules(dir)).toEqual([
@@ -154,17 +172,17 @@ describe('ravand check', () => {
 
   it('counts ravand-escape and requires a reason', () => {
     const dir = app({
-      'modules/Orders/ListPage.tsx': [
+      'modules/Orders/Page.tsx': [
         `// ravand-escape: legacy report embeds its own fetch until the API exists`,
         `const legacy = () => fetch('/legacy')`,
         `// ravand-escape:`,
-        `export function OrdersListPage() {}`,
+        `export function OrdersPage() {}`,
       ].join('\n'),
     })
     const result = check(dir)
     expect(result.escapes).toEqual([
       {
-        file: 'modules/Orders/ListPage.tsx',
+        file: 'modules/Orders/Page.tsx',
         line: 1,
         reason: 'legacy report embeds its own fetch until the API exists',
       },
@@ -172,7 +190,7 @@ describe('ravand check', () => {
     expect(result.problems.map((p) => p.rule)).toEqual(['escape-reason'])
   })
 
-  it('flags export const *Page outside *Page.tsx files', () => {
+  it('flags export const *Page outside Page.tsx files', () => {
     const dir = app({
       'modules/Orders/Other.tsx':
         'export const OrdersSummaryPage = () => null\n',
@@ -182,17 +200,17 @@ describe('ravand check', () => {
 
   it('normalizes the files filter and errors when 0 files match', () => {
     const dir = app({
-      'modules/Orders/ListPage.tsx': 'export function OrdersListPage() {}\n',
-      'modules/Logs/ListPage.tsx': 'export function LogsListPage() {}\n',
+      'modules/Orders/Page.tsx': 'export function OrdersPage() {}\n',
+      'modules/Logs/Page.tsx': 'export function LogsPage() {}\n',
     })
 
-    expect(check(dir, ['src/modules/Orders/ListPage.tsx']).files).toBe(1)
-    expect(check(dir, ['./modules\\Orders\\ListPage.tsx']).files).toBe(1)
-    expect(check(dir, [join(dir, 'modules/Orders/ListPage.tsx')]).files).toBe(1)
+    expect(check(dir, ['src/modules/Orders/Page.tsx']).files).toBe(1)
+    expect(check(dir, ['./modules\\Orders\\Page.tsx']).files).toBe(1)
+    expect(check(dir, [join(dir, 'modules/Orders/Page.tsx')]).files).toBe(1)
     expect(check(dir, ['src/modules/Orders/']).files).toBe(1)
 
-    expect(() => check(dir, ['modules/DoesNotExist/ListPage.tsx'])).toThrow(
-      /matched filter.*Example relative paths:.*modules\/Logs\/ListPage\.tsx/,
+    expect(() => check(dir, ['modules/DoesNotExist/Page.tsx'])).toThrow(
+      /matched filter.*Example relative paths:.*modules\/Logs\/Page\.tsx/,
     )
   })
 
@@ -255,8 +273,12 @@ describe('ravand check', () => {
         `  )`,
         `}`,
       ].join('\n'),
+      'modules/Orders/components/ActionLink/index.ts':
+        "export { ActionLink } from './ActionLink'\n",
       'modules/Orders/components/Other/Other.tsx':
         'export function Other() { return <Slot asChild /> }\n',
+      'modules/Orders/components/Other/index.ts':
+        "export { Other } from './Other'\n",
     })
 
     const result = check(dir)
@@ -279,6 +301,8 @@ describe('ravand check', () => {
         `  return null`,
         `}`,
       ].join('\n'),
+      'modules/Panel/components/Palette/index.ts':
+        "export { Palette } from './Palette'\n",
       'components/ui/sidebar.tsx': `window.addEventListener('keydown', toggle)\n`,
     })
     const result = check(dir)
@@ -295,12 +319,16 @@ describe('ravand check', () => {
         `// import { useForm } from '@tanstack/react-form'`,
         `export const f = useForm`,
       ].join('\n'),
+      'modules/Orders/components/OrderForm/index.ts':
+        "export { f } from './OrderForm'\n",
       'modules/Orders/components/SafeForm/SafeForm.tsx': [
         `import { formOptions, type AnyFormApi } from '@tanstack/react-form'`,
         `// ravand-escape: low-level adapter`,
         `import { useForm } from '@tanstack/react-form'`,
         `export const x = [formOptions, useForm]`,
       ].join('\n'),
+      'modules/Orders/components/SafeForm/index.ts':
+        "export { x } from './SafeForm'\n",
     })
 
     const result = check(dir)
@@ -322,7 +350,7 @@ describe('ravand check', () => {
         `  toast.success('Escaped')`,
         `}`,
       ].join('\n'),
-      'modules/Orders/ListPage.tsx': `export function OrdersListPage() { toast.success('ok') }\n`,
+      'modules/Orders/Page.tsx': `export function OrdersPage() { toast.success('ok') }\n`,
     })
 
     const result = check(dir)
@@ -338,10 +366,10 @@ describe('ravand check', () => {
 
   it('ignores commented-out fetch() and route hooks', () => {
     const dir = app({
-      'modules/Orders/ListPage.tsx': [
+      'modules/Orders/Page.tsx': [
         `// fetch('/commented')`,
         `/* fetch('/block-commented') */`,
-        `export function OrdersListPage() { return null }`,
+        `export function OrdersPage() { return null }`,
       ].join('\n'),
       'routes/(app)/orders/index.tsx': [
         `// const data = useQuery(q)`,
@@ -355,6 +383,7 @@ describe('ravand check', () => {
   it('renders self-healing fix and recipe hints in formatCheck', () => {
     const dir = app({
       'modules/Orders/components/OrderForm/OrderForm.tsx': `import { useForm } from '@tanstack/react-form'\nexport const f = useForm\n`,
+      'modules/Orders/components/OrderForm/index.ts': `export { f } from './OrderForm'\n`,
     })
     const result = check(dir)
     expect(result.problems.every((p) => Boolean(p.fix))).toBe(true)
@@ -388,11 +417,35 @@ describe('ravand check', () => {
         `  }),`,
         `])`,
       ].join('\n'),
+      'modules/Orders/components/OrdersTable/index.ts':
+        "export { columns } from './columns'\n",
     })
     const result = check(dir)
     expect(result.problems.map((p) => `${p.rule} ${p.file}:${p.line}`)).toEqual(
       ['column-label modules/Orders/components/OrdersTable/columns.tsx:9'],
     )
     expect(result.problems[0].fix).toContain('plain string header')
+  })
+
+  it("flags a hand-made col.display({ id: 'actions' }) and suggests actionsColumn", () => {
+    const dir = app({
+      'modules/Orders/components/OrdersTable/columns.tsx': [
+        `import { createAppColumnHelper } from '@bonyad/ravand/table'`,
+        `const col = createAppColumnHelper<{ id: string }>()`,
+        `export const columns = col.columns([`,
+        `  col.display({`,
+        `    id: 'actions',`,
+        `    cell: () => null,`,
+        `  }),`,
+        `])`,
+      ].join('\n'),
+      'modules/Orders/components/OrdersTable/index.ts':
+        "export { columns } from './columns'\n",
+    })
+    const result = check(dir)
+    expect(result.problems.map((p) => `${p.rule} ${p.file}:${p.line}`)).toEqual(
+      ['actions-column modules/Orders/components/OrdersTable/columns.tsx:4'],
+    )
+    expect(result.problems[0].fix).toContain('actionsColumn')
   })
 })

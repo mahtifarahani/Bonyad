@@ -9,8 +9,15 @@ import {
   BreadcrumbSeparator,
 } from '@bonyad/ui/breadcrumb'
 import { Link, useMatch, useMatches } from '@tanstack/react-router'
+import { cn } from 'tailwind-variants'
 
 import { useBreadcrumbs } from '../../router'
+
+const WIDTHS = {
+  full: undefined,
+  wide: 'mx-auto max-w-6xl',
+  narrow: 'mx-auto max-w-4xl',
+} as const
 
 export interface PageLayoutProps {
   /** Defaults to the current route's `staticData.title`. Pass it for entity names. */
@@ -22,6 +29,15 @@ export interface PageLayoutProps {
    * size, so headers match from page to page; `size="sm"` is for inside cards, tables and bars.
    */
   actions?: ReactNode
+  /** Previous / next record navigation (`RecordPager`), shown in the top bar beside breadcrumbs. */
+  pager?: ReactNode
+  /**
+   * How much of a wide screen the page takes, header included. `full` (default) for pages with a lot
+   * of data: a list, a dashboard, a record's page. A page with little on it is centred: `wide` for a
+   * page-long form, `narrow` for settings, a search box or one short form. Use this instead of a
+   * `max-w-*` of your own, so no page sits at one edge and the title keeps the content's edge.
+   */
+  width?: 'full' | 'wide' | 'narrow'
   children: ReactNode
 }
 
@@ -37,11 +53,19 @@ export interface PageLayoutProps {
  * <PageLayout actions={<CreateOrderButton />}>
  *   …
  * </PageLayout>
+ *
+ * @example
+ * // A page with little on it: centred, not stuck to one side.
+ * <PageLayout width="narrow">
+ *   <AccountForm />
+ * </PageLayout>
  */
 export function PageLayout({
   title,
   description,
   actions,
+  pager,
+  width = 'full',
   children,
 }: PageLayoutProps) {
   const crumbs = useBreadcrumbs()
@@ -72,27 +96,36 @@ export function PageLayout({
   }, [documentTitle])
 
   return (
-    <section data-slot="page-layout" className="flex flex-col gap-6">
+    <section
+      data-slot="page-layout"
+      data-width={width}
+      className={cn('flex w-full min-w-0 flex-col gap-6', WIDTHS[width])}
+    >
       <header data-slot="page-header" className="flex flex-col gap-2">
-        {crumbs.length > 1 && (
-          <Breadcrumb>
-            <BreadcrumbList>
-              {crumbs.map((crumb, index) => (
-                <Fragment key={crumb.pathname}>
-                  {index > 0 && <BreadcrumbSeparator />}
-                  <BreadcrumbItem>
-                    {index === crumbs.length - 1 ? (
-                      <BreadcrumbPage>{crumb.title}</BreadcrumbPage>
-                    ) : (
-                      <BreadcrumbLink render={<Link to={crumb.pathname} />}>
-                        {crumb.title}
-                      </BreadcrumbLink>
-                    )}
-                  </BreadcrumbItem>
-                </Fragment>
-              ))}
-            </BreadcrumbList>
-          </Breadcrumb>
+        {(crumbs.length > 1 || pager) && (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {crumbs.length > 1 && (
+              <Breadcrumb>
+                <BreadcrumbList>
+                  {crumbs.map((crumb, index) => (
+                    <Fragment key={crumb.pathname}>
+                      {index > 0 && <BreadcrumbSeparator />}
+                      <BreadcrumbItem>
+                        {index === crumbs.length - 1 ? (
+                          <BreadcrumbPage>{crumb.title}</BreadcrumbPage>
+                        ) : (
+                          <BreadcrumbLink render={<Link to={crumb.pathname} />}>
+                            {crumb.title}
+                          </BreadcrumbLink>
+                        )}
+                      </BreadcrumbItem>
+                    </Fragment>
+                  ))}
+                </BreadcrumbList>
+              </Breadcrumb>
+            )}
+            {pager && <div className="ms-auto shrink-0">{pager}</div>}
+          </div>
         )}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
           <div className="min-w-0 flex-1 space-y-1">

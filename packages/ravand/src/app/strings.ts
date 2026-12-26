@@ -65,6 +65,14 @@ export interface RavandStrings {
   moreMenu: string
   /** `TabLayout`'s tab list. */
   pageSections: string
+  /** `RecordPager`'s landmark label. */
+  recordNavigation: string
+  /** `RecordPager`'s counter: `۳ از ۹۴` / `3 of 94`. */
+  recordOf: (index: number, total: number) => string
+  /** `RecordPager`'s next record button and shortcut label. */
+  nextRecord: (record?: string) => string
+  /** `RecordPager`'s previous record button and shortcut label. */
+  previousRecord: (record?: string) => string
 
   // Tables
   /** `DataTable` with no rows and no filters. */
@@ -110,6 +118,8 @@ export interface RavandStrings {
   sortOption: (title: string, direction: 'asc' | 'desc') => string
   selectAllRows: string
   selectRow: string
+  /** Hidden header label of `actionsColumn()`. */
+  actions: string
   bulkActions: string
   rowsSelected: (count: number) => string
   clearSelection: string
@@ -195,6 +205,11 @@ const persian = (formatters: Formatters): RavandStrings => ({
   bottomNavigation: 'ناوبری موبایل',
   moreMenu: 'بیشتر',
   pageSections: 'بخش‌های صفحه',
+  recordNavigation: 'جابه‌جایی در فهرست',
+  recordOf: (index, total) =>
+    `${formatters.formatDigits(index)} از ${formatters.formatDigits(total)}`,
+  nextRecord: (record) => (record ? `${record} بعدی` : 'مورد بعدی'),
+  previousRecord: (record) => (record ? `${record} قبلی` : 'مورد قبلی'),
 
   emptyList: 'موردی وجود ندارد',
   listLoadFailed: 'بارگذاری فهرست ناموفق بود',
@@ -229,6 +244,7 @@ const persian = (formatters: Formatters): RavandStrings => ({
     `${title}، ${direction === 'asc' ? 'صعودی' : 'نزولی'}`,
   selectAllRows: 'انتخاب همهٔ ردیف‌های این صفحه',
   selectRow: 'انتخاب ردیف',
+  actions: 'عملیات',
   bulkActions: 'عملیات گروهی',
   rowsSelected: (count) => `${formatters.formatDigits(count)} ردیف انتخاب شده`,
   clearSelection: 'لغو انتخاب',
@@ -298,6 +314,12 @@ const english = (formatters: Formatters): RavandStrings => ({
   bottomNavigation: 'Mobile navigation',
   moreMenu: 'More',
   pageSections: 'Page sections',
+  recordNavigation: 'Record navigation',
+  recordOf: (index, total) =>
+    `${formatters.formatNumber(index)} of ${formatters.formatNumber(total)}`,
+  nextRecord: (record) => (record ? `Next ${record}` : 'Next record'),
+  previousRecord: (record) =>
+    record ? `Previous ${record}` : 'Previous record',
 
   emptyList: 'Nothing here yet',
   listLoadFailed: "Couldn't load the list",
@@ -332,6 +354,7 @@ const english = (formatters: Formatters): RavandStrings => ({
     `${title}, ${direction === 'asc' ? 'ascending' : 'descending'}`,
   selectAllRows: 'Select all rows on this page',
   selectRow: 'Select row',
+  actions: 'Actions',
   bulkActions: 'Bulk actions',
   rowsSelected: (count) =>
     `${formatters.formatNumber(count)} ${count === 1 ? 'row' : 'rows'} selected`,

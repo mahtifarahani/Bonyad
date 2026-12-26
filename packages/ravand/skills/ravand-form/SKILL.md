@@ -90,7 +90,9 @@ export function OrderForm({ order, onSuccess, onCancel }: OrderFormProps) {
 }
 ```
 
-The same component works on a page (`<PageLayout><OrderForm … /></PageLayout>`) and in `FormDialog`.
+The same component works on a page (`<PageLayout width="narrow"><OrderForm … /></PageLayout>`) and in
+`FormDialog`. A form longer than the screen takes `width="wide"` and `<FormActions sticky>` (solid
+`bg-card` bar with bottom mask; ignored inside `FormDialog`).
 
 ## Fields
 

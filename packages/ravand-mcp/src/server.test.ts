@@ -109,7 +109,7 @@ describe('@bonyad/ravand-mcp', () => {
     })
     expect(filtered.text).toContain('## src/modules/Orders/schemas.ts')
     expect(filtered.text).toContain('## src/modules/Orders/api.ts')
-    expect(filtered.text).not.toContain('## src/modules/Orders/ListPage.tsx')
+    expect(filtered.text).not.toContain('## src/modules/Orders/Page.tsx')
     const byId = await call('ravand_get_recipe', { id: 'setup' })
     expect(byId.isError).toBe(false)
     expect(byId.text).toContain('# Recipe: Panel setup')
@@ -295,7 +295,7 @@ describe('@bonyad/ravand-mcp', () => {
       feature: 'Customers',
       kinds: ['list'],
     })
-    expect(files.text).toContain('--- src/modules/Customers/ListPage.tsx')
+    expect(files.text).toContain('--- src/modules/Customers/Page.tsx')
     expect(files.text).toContain(
       '--- src/modules/Customers/types.ts\n' +
         String.fromCharCode(96).repeat(3) +
