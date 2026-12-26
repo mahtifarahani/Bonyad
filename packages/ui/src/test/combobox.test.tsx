@@ -1,11 +1,15 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import {
   Combobox,
   ComboboxChip,
   ComboboxChips,
+  ComboboxContent,
   ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
 } from '@/components/ui/combobox'
 import { LocaleProvider } from '@/components/bonyad/locale'
 
@@ -34,4 +38,28 @@ describe('combobox-button-names patch', () => {
       .map((button) => button.getAttribute('aria-label'))
     expect(names).toEqual([open, clear, remove])
   })
+})
+
+it('says how many results there are in the page’s language', async () => {
+  render(
+    <LocaleProvider locale="fa-IR">
+      <Combobox items={['تهران', 'تبریز', 'شیراز']}>
+        <ComboboxInput aria-label="شهر" />
+        <ComboboxContent>
+          <ComboboxList>
+            {(city: string) => (
+              <ComboboxItem key={city} value={city}>
+                {city}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </LocaleProvider>,
+  )
+  await userEvent.type(screen.getByRole('combobox'), 'ت')
+  await waitFor(
+    () => expect(document.body.textContent).toContain('نتیجه‌ها: ۲'),
+    { timeout: 4_000 },
+  )
 })

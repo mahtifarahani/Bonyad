@@ -4,6 +4,7 @@ import { UiStringsContext } from "@/lib/ui-strings"
 import * as React from "react"
 import * as ComboboxPrimitive from "@ui-sdk/react/combobox"
 import { cn } from "tailwind-variants"
+import { useListAnnouncement } from "@/components/bonyad/shared/list-data"
 import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
 
 import { Button } from "@/components/ui/button"
@@ -24,6 +25,7 @@ function Combobox<T = string, Multiple extends boolean | undefined = false>({
   onValueChange,
   ...props
 }: ComboboxPrimitive.ComboboxProps<T, Multiple>) {
+  const announcement = useListAnnouncement()
   const phone = usePhoneDrawer()
   const [ownController] = React.useState(() =>
     ComboboxPrimitive.createComboboxController<T, Multiple>()
@@ -75,6 +77,7 @@ function Combobox<T = string, Multiple extends boolean | undefined = false>({
   return (
     <ComboboxPrimitive.Combobox<T, Multiple>
       {...({
+        announcement,
         presentation: phone ? "sheet" : "popover",
         ...props,
         controller: combobox,

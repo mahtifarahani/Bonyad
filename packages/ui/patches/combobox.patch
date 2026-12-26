@@ -12,28 +12,31 @@ Why:
   opened the list. UI SDK leaves these to the app. On touch the drawer opens without the keyboard.
 - Opening the list selects the field's text, so typing searches anew instead of adding to the
   chosen label.
+- Screen readers hear the number of results and a removed chip in the page's language: UI SDK's own
+  words are English.
 
 --- a/packages/ui/src/components/ui/combobox.tsx
 +++ b/packages/ui/src/components/ui/combobox.tsx
-@@ -1,8 +1,10 @@
+@@ -1,8 +1,11 @@
  "use client"
  
 +import { UiStringsContext } from "@/lib/ui-strings"
  import * as React from "react"
  import * as ComboboxPrimitive from "@ui-sdk/react/combobox"
  import { cn } from "tailwind-variants"
++import { useListAnnouncement } from "@/components/bonyad/shared/list-data"
 +import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
  
  import { Button } from "@/components/ui/button"
  import {
-@@ -12,8 +14,78 @@
+@@ -12,8 +15,80 @@
  } from "@/components/ui/input-group"
  import { IconChevronDown, IconX, IconCheck } from "@tabler/icons-react"
  
 -const Combobox = ComboboxPrimitive.Combobox
 +/** Whether a ComboboxInput sits in the popup, under a ComboboxTrigger, and not on the page. */
 +const InPopupContext = React.createContext(false)
-+
+ 
 +function Combobox<T = string, Multiple extends boolean | undefined = false>({
 +  controller,
 +  onOpenChange,
@@ -41,6 +44,7 @@ Why:
 +  onValueChange,
 +  ...props
 +}: ComboboxPrimitive.ComboboxProps<T, Multiple>) {
++  const announcement = useListAnnouncement()
 +  const phone = usePhoneDrawer()
 +  const [ownController] = React.useState(() =>
 +    ComboboxPrimitive.createComboboxController<T, Multiple>()
@@ -88,10 +92,11 @@ Why:
 +    else
 +      (onValueChange as typeof changeValue | undefined)?.(value, details)
 +  }
- 
++
 +  return (
 +    <ComboboxPrimitive.Combobox<T, Multiple>
 +      {...({
++        announcement,
 +        presentation: phone ? "sheet" : "popover",
 +        ...props,
 +        controller: combobox,
@@ -106,7 +111,7 @@ Why:
  function ComboboxValue({
    children,
    ...props
-@@ -45,6 +117,7 @@
+@@ -45,6 +120,7 @@
  }) {
    return (
      <ComboboxPrimitive.ComboboxTrigger
@@ -114,7 +119,7 @@ Why:
        className={cn("[&_svg:not([class*='size-'])]:size-4", className)}
        {...props}
      >
-@@ -60,6 +133,7 @@
+@@ -60,6 +136,7 @@
  }: React.ComponentProps<typeof ComboboxPrimitive.ComboboxClear>) {
    return (
      <ComboboxPrimitive.ComboboxClear
@@ -122,7 +127,7 @@ Why:
        render={<InputGroupButton variant="ghost" size="icon-xs" />}
        className={cn(className)}
        {...props}
-@@ -75,20 +149,28 @@
+@@ -75,20 +152,28 @@
    disabled = false,
    showTrigger = true,
    showClear = false,
@@ -153,7 +158,7 @@ Why:
            />
          }
          {...props}
-@@ -96,6 +178,7 @@
+@@ -96,6 +181,7 @@
        <InputGroupAddon align="inline-end">
          {showTrigger && (
            <ComboboxPrimitive.ComboboxTrigger
@@ -161,7 +166,7 @@ Why:
              render={<InputGroupButton size="icon-xs" variant="ghost" />}
              className="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent [&_svg:not([class*='size-'])]:size-4"
              disabled={disabled}
-@@ -117,11 +200,13 @@
+@@ -117,11 +203,13 @@
    align = "start",
    alignOffset = 0,
    anchor,
@@ -176,7 +181,7 @@ Why:
    anchor?:
      | React.ComponentProps<typeof ComboboxPrimitive.ComboboxContent>["anchor"]
      | React.RefObject<HTMLElement | null>
-@@ -138,9 +223,11 @@
+@@ -138,9 +226,11 @@
            : anchor
        }
        data-chips={!!anchor}
@@ -190,7 +195,7 @@ Why:
    )
  }
  
-@@ -157,8 +244,9 @@
+@@ -157,8 +247,9 @@
  }) {
    return (
      <ComboboxPrimitive.ComboboxList
@@ -201,7 +206,7 @@ Why:
          className
        )}
        {...props}
-@@ -183,7 +271,7 @@
+@@ -183,7 +274,7 @@
    return (
      <ComboboxPrimitive.ComboboxItem
        className={cn(
@@ -210,7 +215,7 @@ Why:
          className
        )}
        {...props}
-@@ -251,7 +339,7 @@
+@@ -251,7 +342,7 @@
    return (
      <ComboboxPrimitive.ComboboxChips
        className={cn(
@@ -219,7 +224,7 @@ Why:
          className
        )}
        {...props}
-@@ -285,7 +373,7 @@
+@@ -285,7 +376,7 @@
          <ComboboxPrimitive.ComboboxChipRemove
            render={<Button variant="ghost" size="icon-xs" />}
            className="-ms-1 opacity-50 hover:opacity-100"
