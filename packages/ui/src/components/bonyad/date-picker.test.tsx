@@ -115,6 +115,27 @@ describe('DatePicker', () => {
       'انتخاب تاریخ',
     )
   })
+
+  it('treats malformed or non-ISO strings as empty instead of throwing and truncates the trigger label', () => {
+    const { rerender } = renderPersian(
+      <DatePicker aria-label="تاریخ" value="not-a-date" />,
+    )
+    const trigger = screen.getByRole('button', { name: 'تاریخ' })
+    expect(trigger.textContent).toContain('انتخاب تاریخ')
+    expect(trigger.hasAttribute('data-empty')).toBe(true)
+
+    rerender(<DatePicker aria-label="تاریخ" value="2026-12-01T10:00:00Z" />)
+    expect(trigger.hasAttribute('data-empty')).toBe(true)
+
+    rerender(<DatePicker aria-label="تاریخ" value="2026-13-45" />)
+    expect(trigger.hasAttribute('data-empty')).toBe(true)
+
+    rerender(<DatePicker aria-label="تاریخ" value="2026-12-01" />)
+    const label = trigger.querySelector('span')
+    expect(label?.textContent).toBe('۱۰ آذر ۱۴۰۵')
+    expect(label?.className).toContain('truncate')
+    expect(label?.className).toContain('min-w-0')
+  })
 })
 
 describe('DateRangePicker', () => {

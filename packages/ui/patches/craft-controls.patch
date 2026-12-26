@@ -1,10 +1,11 @@
 Why: shadcn's base-vega controls are small and low-contrast (an 18px switch, a
-16px checkbox with an --input border, a 20px badge). Bonyad's controls are
-tactile: a 24×44 switch with a white elevated thumb on --control-track, 18px
-checkboxes and radios with a 3:1 --control-border-strong edge, a 1.5px checkbox
-tick (Tabler's default is a 1.2px hairline at 14px), a 2px-bordered slider
-thumb, an 8px progress track, 24px pill badges with soft tinted variants, and
-tabs whose list is a 40px inset capsule with a sliding Base UI indicator and
+16px checkbox with an --input border and no indeterminate style, a 20px badge).
+Bonyad's controls are tactile: a 24×44 switch with a white elevated thumb on
+--control-track, 18px checkboxes (with primary fill and a minus glyph when
+indeterminate) and radios with a 3:1 --control-border-strong edge, a 1.5px
+checkbox tick (Tabler's default is a 1.2px hairline at 14px), a 2px-bordered
+slider thumb, an 8px progress track, 24px pill badges with soft tinted variants,
+and tabs whose list is a 40px inset capsule with a sliding Base UI indicator and
 whose line variant glides a primary bar. Remove when the theme can express these
 through tokens alone.
 
@@ -29,24 +30,44 @@ through tokens alone.
    )
 --- a/packages/ui/src/components/ui/checkbox.tsx
 +++ b/packages/ui/src/components/ui/checkbox.tsx
-@@ -9,7 +9,7 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
+@@ -2,24 +2,30 @@
+ 
+ import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox"
+ import { cn } from "tailwind-variants"
+-import { IconCheck } from "@tabler/icons-react"
++import { IconCheck, IconMinus } from "@tabler/icons-react"
+ 
+ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
+   return (
      <CheckboxPrimitive.Root
        data-slot="checkbox"
        className={cn(
 -        "peer relative flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input shadow-xs transition-shadow outline-none group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary dark:data-checked:bg-primary",
-+        "peer relative flex size-4.5 shrink-0 items-center justify-center rounded-[6px] border border-(--control-border-strong) bg-(--field-surface) shadow-xs transition-[background-color,border-color,box-shadow] outline-none group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-(--control-border-strong) after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary dark:data-checked:bg-primary",
++        "peer relative flex size-4.5 shrink-0 items-center justify-center rounded-[6px] border border-(--control-border-strong) bg-(--field-surface) shadow-xs transition-[background-color,border-color,box-shadow] outline-none group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:not-data-indeterminate:border-(--control-border-strong) after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground data-indeterminate:border-primary data-indeterminate:bg-primary data-indeterminate:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary group-has-[:focus-visible]/field-label:data-indeterminate:border-primary dark:data-checked:bg-primary dark:data-indeterminate:bg-primary",
          className
        )}
        {...props}
-@@ -18,7 +18,8 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
+     >
+       <CheckboxPrimitive.Indicator
          data-slot="checkbox-indicator"
          className="grid place-content-center text-current transition-none [&>svg]:size-3.5"
-       >
-         <IconCheck
-+          stroke={2.5}
-         />
-       </CheckboxPrimitive.Indicator>
+-      >
+-        <IconCheck
+-        />
+-      </CheckboxPrimitive.Indicator>
++        render={(indicatorProps, state) => (
++          <span {...indicatorProps}>
++            {state.indeterminate ? (
++              <IconMinus stroke={2.5} />
++            ) : (
++              <IconCheck stroke={2.5} />
++            )}
++          </span>
++        )}
++      />
      </CheckboxPrimitive.Root>
+   )
+ }
 --- a/packages/ui/src/components/ui/radio-group.tsx
 +++ b/packages/ui/src/components/ui/radio-group.tsx
 @@ -17,7 +17,7 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {

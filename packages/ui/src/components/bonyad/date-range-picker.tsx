@@ -7,6 +7,7 @@ import { cn } from 'tailwind-variants'
 
 import { useLocale } from '@/components/bonyad/locale'
 import { PickerCalendar } from '@/components/bonyad/shared/picker-calendar'
+import { parseValidISODate } from '@/components/bonyad/shared/valid-date'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { Button } from '@/components/ui/button'
 import {
@@ -14,7 +15,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { parseISODate, toISODate } from '@/lib/locale'
+import { toISODate } from '@/lib/locale'
 import { useUiStrings } from '@/lib/ui-strings'
 
 /** A date range as ISO dates (`yyyy-MM-dd`); `to` is missing until the second click. */
@@ -57,13 +58,13 @@ type DateRangePickerProps = Omit<
   > & { min?: number; max?: number }
 }
 
-const toRange = (value: DateRangeValue | null): DateRange | undefined =>
-  value
-    ? {
-        from: parseISODate(value.from),
-        to: value.to ? parseISODate(value.to) : undefined,
-      }
-    : undefined
+const toRange = (value: DateRangeValue | null): DateRange | undefined => {
+  if (!value) return undefined
+  const from = parseValidISODate(value.from)
+  if (!from) return undefined
+  const to = value.to ? parseValidISODate(value.to) : undefined
+  return { from, to }
+}
 
 /**
  * A date-range picker: shadcn's range date-picker recipe. Like `DatePicker`, it
@@ -149,7 +150,7 @@ function DateRangePicker({
         {children ?? (
           <>
             <IconCalendar data-icon="inline-start" />
-            {label ?? <span>{placeholder}</span>}
+            <span className="min-w-0 truncate">{label ?? placeholder}</span>
           </>
         )}
       </PopoverTrigger>

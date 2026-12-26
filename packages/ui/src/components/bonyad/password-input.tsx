@@ -41,7 +41,12 @@ function PasswordInput({
   const strings = useUiStrings()
 
   return (
-    <InputGroup data-slot="password-input" dir={dir} className={className}>
+    <InputGroup
+      data-slot="password-input"
+      data-disabled={disabled ? 'true' : undefined}
+      dir={dir}
+      className={className}
+    >
       <InputGroupInput
         type={visible ? 'text' : 'password'}
         dir={dir}

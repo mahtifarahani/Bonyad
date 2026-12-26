@@ -95,4 +95,25 @@ describe('DateRangePicker', () => {
     await userEvent.click(screen.getByRole('button', { name: /بازه/ }))
     expect(await screen.findAllByRole('grid')).toHaveLength(2)
   })
+
+  it('ignores invalid ISO strings without throwing and truncates the trigger label', () => {
+    const { rerender } = renderPersian(
+      <DateRangePicker aria-label="بازه" value={{ from: '' }} />,
+    )
+    const trigger = screen.getByRole('button', { name: /بازه/ })
+    expect(trigger.hasAttribute('data-empty')).toBe(true)
+    expect(trigger.textContent).toContain('انتخاب بازهٔ تاریخ')
+
+    rerender(
+      <DateRangePicker
+        aria-label="بازه"
+        value={{ from: '2026-12-01', to: 'invalid' }}
+      />,
+    )
+    expect(trigger.hasAttribute('data-empty')).toBe(false)
+    const label = trigger.querySelector('span')
+    expect(label?.textContent).toBe('۱۰ آذر ۱۴۰۵')
+    expect(label?.className).toContain('truncate')
+    expect(label?.className).toContain('min-w-0')
+  })
 })

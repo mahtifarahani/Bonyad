@@ -76,7 +76,7 @@ function ComboboxPhoneTrigger({
       aria-describedby={describedBy}
       aria-invalid={invalid}
       className={cn(
-        "h-full min-w-0 flex-1 cursor-default truncate text-start text-base outline-none data-placeholder:text-muted-foreground",
+        "h-full min-w-0 flex-1 cursor-default truncate text-start text-base outline-none data-placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-50",
         className
       )}
     >
@@ -133,7 +133,10 @@ function ComboboxInput({
 }) {
   const opensDrawer = useOpensPhoneDrawer()
   return (
-    <InputGroup className={cn("w-auto", className)}>
+    <InputGroup
+      data-disabled={disabled ? "true" : undefined}
+      className={cn("w-auto", className)}
+    >
       {opensDrawer ? (
         <ComboboxPhoneTrigger {...props} disabled={disabled} className="ps-3.5">
           <ComboboxPrimitive.Value placeholder={props.placeholder} />

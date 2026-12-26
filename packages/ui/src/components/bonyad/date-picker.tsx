@@ -6,13 +6,14 @@ import { cn } from 'tailwind-variants'
 
 import { useLocale } from '@/components/bonyad/locale'
 import { PickerCalendar } from '@/components/bonyad/shared/picker-calendar'
+import { parseValidISODate } from '@/components/bonyad/shared/valid-date'
 import { Button } from '@/components/ui/button'
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { parseISODate, toISODate } from '@/lib/locale'
+import { toISODate } from '@/lib/locale'
 import { useUiStrings } from '@/lib/ui-strings'
 
 type DatePickerProps = Omit<
@@ -93,7 +94,7 @@ function DatePicker({
   const contentRef = React.useRef<HTMLDivElement>(null)
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue)
   const current = value !== undefined ? value : uncontrolled
-  const selected = current ? parseISODate(current) : undefined
+  const selected = current ? parseValidISODate(current) : undefined
 
   const select = (date: Date | undefined) => {
     const next = date ? toISODate(date) : null
@@ -120,7 +121,9 @@ function DatePicker({
         }
       >
         <IconCalendar data-icon="inline-start" />
-        {selected ? formatDate(selected) : <span>{placeholder}</span>}
+        <span className="min-w-0 truncate">
+          {selected ? formatDate(selected) : placeholder}
+        </span>
       </PopoverTrigger>
       <PopoverContent
         ref={contentRef}

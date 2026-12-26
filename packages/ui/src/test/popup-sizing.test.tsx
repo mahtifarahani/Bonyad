@@ -107,4 +107,25 @@ describe('Select positioning and sizing', () => {
     const content = document.querySelector('[data-slot="select-content"]')
     expect(content?.getAttribute('data-align-trigger')).toBe('true')
   })
+
+  it('truncates long plain text values with ellipsis instead of hard-clipping in a flex container', () => {
+    render(
+      <Select defaultValue="created_desc">
+        <SelectTrigger className="max-w-44">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="created_desc">Date created, descending</SelectItem>
+        </SelectContent>
+      </Select>,
+    )
+
+    const trigger = document.querySelector('[data-slot="select-trigger"]')!
+    const value = document.querySelector('[data-slot="select-value"]')!
+    expect(value.className).toContain('block')
+    expect(value.className).toContain('min-w-0')
+    expect(value.className).toContain('truncate')
+    expect(value.className).toContain('has-[>*]:flex')
+    expect(trigger.className).not.toContain('*:data-[slot=select-value]:flex')
+  })
 })

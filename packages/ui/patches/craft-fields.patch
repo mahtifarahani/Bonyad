@@ -2,11 +2,14 @@ Why: shadcn's base-vega fields are 36px, transparent and tight (px-2.5), with a
 50% ring on focus. Bonyad's fields are 40px with px-3.5, sit on --field-surface
 (white in light, a 3.5% white lift in dark) with a hover border (--input-hover),
 and focus to a primary border with a soft 20% halo. Select and combobox popups
-get the overlay treatment of craft-overlays.patch. SelectContent opens below the
-trigger by default (alignItemWithTrigger = false, align = "start") and sizes to
-its options (w-auto, min-w at least 9rem and the anchor width, capped at
-available-width) so long labels never clip. Remove when the theme can express
-these through tokens alone.
+get the overlay treatment of craft-overlays.patch. SelectValue stays a block
+with min-w-0 truncate for plain text (switching to flex only when it has child
+elements via has-[>*]:flex) so long labels truncate with an ellipsis instead of
+hard-clipping in a flex container. SelectContent opens below the trigger by
+default (alignItemWithTrigger = false, align = "start") and sizes to its options
+(w-auto, min-w at least 9rem and the anchor width, capped at available-width) so
+long labels never clip. Remove when the theme can express these through tokens
+alone.
 
 --- a/packages/ui/src/components/ui/input.tsx
 +++ b/packages/ui/src/components/ui/input.tsx
@@ -56,12 +59,21 @@ these through tokens alone.
        {...props}
      />
    )
+@@ -22,7 +22,7 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
+   return (
+     <SelectPrimitive.Value
+       data-slot="select-value"
+-      className={cn("flex flex-1 text-start", className)}
++      className={cn("block min-w-0 flex-1 truncate text-start has-[>*]:flex has-[>*]:items-center has-[>*]:gap-1.5", className)}
+       {...props}
+     />
+   )
 @@ -40,7 +40,7 @@ function SelectTrigger({
        data-slot="select-trigger"
        data-size={size}
        className={cn(
 -        "flex w-fit items-center justify-between gap-1.5 rounded-md border border-input bg-transparent py-2 pe-2 ps-2.5 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-+        "flex w-fit items-center justify-between gap-1.5 rounded-md border border-input bg-(--field-surface) py-2 pe-2.5 ps-3.5 text-sm whitespace-nowrap shadow-xs transition-[color,background-color,border-color,box-shadow] outline-none hover:border-(--input-hover) focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-10 data-[size=sm]:h-8.5 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
++        "flex w-fit items-center justify-between gap-1.5 rounded-md border border-input bg-(--field-surface) py-2 pe-2.5 ps-3.5 text-sm whitespace-nowrap shadow-xs transition-[color,background-color,border-color,box-shadow] outline-none hover:border-(--input-hover) focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-10 data-[size=sm]:h-8.5 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
          className
        )}
        {...props}

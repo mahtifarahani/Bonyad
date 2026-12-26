@@ -44,4 +44,15 @@ describe('PasswordInput', () => {
     )
     expect(screen.getByRole('button', { name: 'Show password' })).toBeDefined()
   })
+
+  it('marks its InputGroup as disabled when disabled', () => {
+    const { container } = render(
+      <PasswordInput aria-label="Password" defaultValue="secret" disabled />,
+    )
+    expect(
+      container
+        .querySelector('[data-slot="password-input"]')
+        ?.getAttribute('data-disabled'),
+    ).toBe('true')
+  })
 })

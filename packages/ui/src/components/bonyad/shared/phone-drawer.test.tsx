@@ -127,4 +127,30 @@ describe('Combobox on a phone', () => {
     expect(onValueChange).toHaveBeenLastCalledWith('تهران')
     expect(trigger.textContent).toBe('تهران')
   })
+
+  it('marks disabled ComboboxInput group and trigger on a phone', () => {
+    setWidth(390)
+    const { container } = render(
+      <Combobox items={cities} defaultValue="شیراز">
+        <ComboboxInput aria-label="شهر" disabled />
+        <ComboboxContent>
+          <ComboboxList>
+            {(city: string) => (
+              <ComboboxItem key={city} value={city}>
+                {city}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    )
+    const trigger = screen.getByRole('combobox', { name: 'شهر' })
+    expect(trigger).toHaveProperty('disabled', true)
+    expect(trigger.className).toContain('disabled:opacity-50')
+    expect(
+      container
+        .querySelector('[data-slot="input-group"]')
+        ?.getAttribute('data-disabled'),
+    ).toBe('true')
+  })
 })
