@@ -2,6 +2,10 @@
 
 **2026-12-26** · Tested `@ui-sdk/react` and `@ui-sdk/core` at `0.1.0-beta.26`.
 
+> **Superseded on 2026-12-27.** The owner moved `@bonyad/ui` to UI SDK. Shadcn's CLI now has an
+> official `ui-sdk` base, so the generation pipeline needs no port of its own. The findings about the
+> calendar, the beta releases and the agent bridge below still hold.
+
 Keep shadcn on Base UI as the foundation of `@bonyad/ui`. If Sketch needs richer component state,
 compare the UI SDK bridge with Sketch's existing accessibility snapshot on one screen before
 considering a change to the UI package.

@@ -1,0 +1,45 @@
+Why: UI SDK Drawer snapPoints needs literal SnapPoint entries and uses closeOnOutsidePress instead of disablePointerDismissal.
+diff --git a/apps/storybook/src/examples/drawer-example.tsx b/apps/storybook/src/examples/drawer-example.tsx
+index 6c0e06f..992419d 100644
+--- a/apps/storybook/src/examples/drawer-example.tsx
++++ b/apps/storybook/src/examples/drawer-example.tsx
+@@ -352,7 +352,7 @@ function DrawerScrollable() {
+   )
+ }
+ 
+-const SNAP_POINTS = ["31rem", 1]
++const SNAP_POINTS = ["31rem" as const, 1]
+ 
+ function DrawerSnapPoints() {
+   return (
+@@ -458,7 +458,7 @@ function DrawerNested() {
+ function DrawerNonModal() {
+   return (
+     <Example title="غیرمودال">
+-      <Drawer modal={false} disablePointerDismissal swipeDirection="right">
++      <Drawer modal={false} closeOnOutsidePress={false} swipeDirection="right">
+         <DrawerTrigger render={<Button variant="outline" />}>
+           غیرمودال
+         </DrawerTrigger>
+diff --git a/apps/landing/src/docs/examples/drawer-example.tsx b/apps/landing/src/docs/examples/drawer-example.tsx
+index 5dfbe3a..a845ea4 100644
+--- a/apps/landing/src/docs/examples/drawer-example.tsx
++++ b/apps/landing/src/docs/examples/drawer-example.tsx
+@@ -354,7 +354,7 @@ function DrawerScrollable() {
+   )
+ }
+ 
+-const SNAP_POINTS = ["31rem", 1]
++const SNAP_POINTS = ["31rem" as const, 1]
+ 
+ function DrawerSnapPoints() {
+   return (
+@@ -461,7 +461,7 @@ function DrawerNested() {
+ function DrawerNonModal() {
+   return (
+     <Example title="Non Modal">
+-      <Drawer modal={false} disablePointerDismissal swipeDirection="right">
++      <Drawer modal={false} closeOnOutsidePress={false} swipeDirection="right">
+         <DrawerTrigger render={<Button variant="outline" />}>
+           Non Modal
+         </DrawerTrigger>

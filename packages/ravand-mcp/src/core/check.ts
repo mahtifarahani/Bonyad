@@ -25,7 +25,7 @@ export type RuleId =
   | 'http-client'
   | 'icons'
   | 'class-utils'
-  | 'base-ui-as-child'
+  | 'as-child'
   | 'ravand-form'
   | 'mutation-toast'
   | 'escape-reason'
@@ -54,8 +54,7 @@ export const RULES: Record<RuleId, string> = {
   icons: 'Icons come from @tabler/icons-react.',
   'class-utils':
     'cn and tv come from tailwind-variants (no cva, clsx, tailwind-merge or @/lib/utils) outside copied components/ui.',
-  'base-ui-as-child':
-    '@bonyad/ui uses Base UI (render prop), not Radix asChild.',
+  'as-child': '@bonyad/ui uses UI SDK (render prop), not Radix asChild.',
   'ravand-form':
     'Use useAppForm from @bonyad/ravand/form instead of useForm from @tanstack/react-form.',
   'mutation-toast':
@@ -554,10 +553,10 @@ export function check(srcDir: string, only?: string[]): CheckResult {
     if (file.endsWith('.tsx') && importsBonyadUi) {
       for (const match of stripped.matchAll(/\basChild\b/g)) {
         report(
-          'base-ui-as-child',
+          'as-child',
           lineOf(stripped, match.index),
-          'asChild is a Radix prop; @bonyad/ui uses Base UI',
-          '@bonyad/ui uses Base UI, not Radix: replace asChild with the render prop, e.g. render={<Link ... />}',
+          'asChild is a Radix prop; @bonyad/ui uses UI SDK',
+          '@bonyad/ui uses UI SDK, not Radix: replace asChild with the render prop, e.g. render={<Link ... />}',
         )
       }
     }

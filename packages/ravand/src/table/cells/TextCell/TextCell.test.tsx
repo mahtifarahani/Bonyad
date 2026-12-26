@@ -41,7 +41,7 @@ describe('TextCell', () => {
       columns,
       data: [{ id: '1', note: 'تهران، خیابان ولیعصر' }],
     })
-    const el = screen.getByText('تهران، خیابان ولیعصر')
+    const el = screen.getByText('تهران، خیابان ولیعصر', { selector: 'span' })
     expect(el.dataset.slot).toBe('truncate')
     expect(el.className).toContain('truncate')
     expect(el.className).toContain('max-w-40')

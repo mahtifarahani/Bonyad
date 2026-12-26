@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import * as ResizablePrimitive from "@ui-sdk/react/resizable"
 import { cn } from "tailwind-variants"

@@ -64,7 +64,9 @@ export const InAForm: Story = {
             <ComboboxValue>
               {(chosen: string[]) =>
                 chosen.map((city) => (
-                  <ComboboxChip key={city}>{city}</ComboboxChip>
+                  <ComboboxChip key={city} value={city}>
+                    {city}
+                  </ComboboxChip>
                 ))
               }
             </ComboboxValue>

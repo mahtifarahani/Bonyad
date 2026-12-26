@@ -6,6 +6,7 @@ import { cn } from "tailwind-variants"
 
 import { Button } from "@/components/ui/button"
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react"
+import { useLocale } from "@/components/bonyad/locale"
 import { UiStringsContext } from "@/lib/ui-strings"
 
 type CarouselLayout = {
@@ -81,9 +82,21 @@ function CarouselItem({
   ...props
 }: React.ComponentProps<typeof CarouselPrimitive.CarouselItem>) {
   const { orientation, align } = React.useContext(CarouselLayoutContext)
+  const { locale, formatNumber } = useLocale()
 
   return (
     <CarouselPrimitive.CarouselItem
+      // UI SDK names a slide "2 of 5", in English only.
+      render={(itemProps, { index }) => (
+        <div
+          aria-label={
+            index < 0 || locale.startsWith("en")
+              ? undefined
+              : formatNumber(index + 1)
+          }
+          {...itemProps}
+        />
+      )}
       className={cn(
         "min-w-0 shrink-0 grow-0 basis-full",
         carouselGutters[orientation][align][1],
@@ -115,7 +128,9 @@ function CarouselPrevious({
       )}
       {...props}
     >
-      <IconChevronLeft className="rtl:rotate-180" />
+      <IconChevronLeft
+        className={orientation === "horizontal" ? "rtl:rotate-180" : undefined}
+      />
       <span className="sr-only">{React.use(UiStringsContext)["Previous slide"]}</span>
     </CarouselPrimitive.CarouselPrevious>
   )
@@ -142,7 +157,9 @@ function CarouselNext({
       )}
       {...props}
     >
-      <IconChevronRight className="rtl:rotate-180" />
+      <IconChevronRight
+        className={orientation === "horizontal" ? "rtl:rotate-180" : undefined}
+      />
       <span className="sr-only">{React.use(UiStringsContext)["Next slide"]}</span>
     </CarouselPrimitive.CarouselNext>
   )

@@ -52,7 +52,7 @@ function TabsBasic() {
 
 function TabsLine() {
   return (
-    <Example title="Line">
+    <Example title="خطی">
       <Tabs defaultValue="overview">
         <TabsList variant="line">
           <TabsTrigger value="overview">نمای کلی</TabsTrigger>

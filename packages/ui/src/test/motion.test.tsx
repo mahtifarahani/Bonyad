@@ -1,4 +1,4 @@
-// Motion system guarantees: sliding Base UI tab indicator, rotating accordion
+// Motion system guarantees: sliding tab indicator, rotating accordion
 // chevron, interruptible transition stylesheet, reduced-motion fallbacks, and
 // zero-delay keyboard command palettes.
 import { readFileSync } from 'node:fs'
@@ -39,7 +39,7 @@ describe('motion system', () => {
     expect(motionCss).toContain('@media (prefers-reduced-motion: reduce)')
   })
 
-  it('renders a Base UI sliding indicator inside TabsList', () => {
+  it('renders a sliding indicator inside TabsList', () => {
     const { container } = render(
       <Tabs defaultValue="a">
         <TabsList>

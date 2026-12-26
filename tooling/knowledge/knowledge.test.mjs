@@ -638,26 +638,18 @@ test('the examples show Persian digits and rules describe LocaleProvider', () =>
   assert.match(ui.rules.join('\n'), /Components follow `LocaleProvider`/)
 })
 
-test('Base UI components carry notes about render and nativeButton', () => {
+test('UI SDK components carry notes about render', () => {
+  assert.match(uiComponent('button').notes.join('\n'), /UI SDK.*`render`/)
   assert.ok(
-    uiComponent('button').baseUiNotes.some((note) =>
-      note.includes('nativeButton={false}'),
-    ),
-  )
-  assert.ok(
-    uiComponent('dialog').baseUiNotes.some(
+    uiComponent('dialog').notes.some(
       (note) => /render/.test(note) && /asChild/.test(note),
     ),
   )
+  assert.ok(uiComponent('select').notes.some((note) => note.includes('items')))
   assert.ok(
-    uiComponent('select').baseUiNotes.some((note) => note.includes('items')),
+    uiComponent('progress').notes.some((note) => note.includes('aria-label')),
   )
-  assert.ok(
-    uiComponent('progress').baseUiNotes.some((note) =>
-      note.includes('aria-label'),
-    ),
-  )
-  assert.doesNotMatch(uiComponent('table').baseUiNotes.join('\n'), /Base UI/)
+  assert.doesNotMatch(uiComponent('table').notes.join('\n'), /UI SDK/)
 })
 
 test('every shadcn component has synonyms', () => {
@@ -754,7 +746,8 @@ test('rules agree with the code and with each other', () => {
   )
   for (const label of ['ui rules', 'packages/ui/AGENTS.md']) {
     assert.match(texts[label], /asChild/, label)
-    assert.match(texts[label], /nativeButton=\{false\}/, label)
+    assert.match(texts[label], /UI SDK/, label)
+    assert.doesNotMatch(texts[label], /nativeButton=/, label)
     assert.match(texts[label], /soft neutral/, label)
   }
 })

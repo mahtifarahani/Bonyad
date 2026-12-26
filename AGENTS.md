@@ -4,7 +4,7 @@ Bonyad is an open-source UI and admin panel foundation for React apps in any lan
 Language and reading direction are set separately; English and Persian texts are built in, and
 Persian gets extra care (Jalali calendar, numbers in words, YekanBakh). Its packages:
 
-- `@bonyad/ui`: shadcn on Base UI with a HeroUI-inspired theme.
+- `@bonyad/ui`: shadcn on UI SDK (`@ui-sdk/react`) with a HeroUI-inspired theme.
 - `@bonyad/ravand`: the TanStack panel layer.
 - An MCP server for each package.
 

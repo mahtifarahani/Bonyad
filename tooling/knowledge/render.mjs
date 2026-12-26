@@ -64,11 +64,11 @@ export function uiComponentDoc(component) {
       component.dataSlots.map((slot) => `\`${slot}\``).join(', '),
       '',
     )
-  if (component.baseUiNotes?.length)
+  if (component.notes?.length)
     lines.push(
       '## Notes',
       '',
-      ...component.baseUiNotes.map((note) => `- ${note}`),
+      ...component.notes.map((note) => `- ${note}`),
       '',
     )
   if (component.props)
@@ -303,7 +303,7 @@ export function renderUi(manifest) {
   const index = [
     `# ${manifest.package}`,
     '',
-    `> Bonyad's HeroUI-inspired shadcn/ui kit for any language, RTL or LTR (Base UI, base-vega style, Tabler icons, YekanBakh for Arabic-script languages) plus Bonyad additions. One import path per component.`,
+    `> Bonyad's HeroUI-inspired shadcn/ui kit for any language, RTL or LTR (UI SDK, ui-sdk-vega style, Tabler icons, YekanBakh for Arabic-script languages) plus Bonyad additions. One import path per component.`,
     '',
     '## Rules',
     '',

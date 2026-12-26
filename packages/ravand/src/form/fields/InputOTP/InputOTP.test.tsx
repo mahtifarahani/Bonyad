@@ -14,7 +14,7 @@ describe('InputOTP', () => {
       name: 'کد تأیید',
     })
     expect(input.value).toBe('12')
-    fireEvent.change(input, { target: { value: '۱۲۳' } })
+    fireEvent.input(input, { target: { value: '۱۲۳' } })
     submit()
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith('123'))
   })
@@ -27,7 +27,7 @@ describe('InputOTP', () => {
     const input = screen.getByRole<HTMLInputElement>('textbox', {
       name: 'کد تأیید',
     })
-    fireEvent.change(input, { target: { value: '١٢٤٥' } })
+    fireEvent.input(input, { target: { value: '١٢٤٥' } })
     submit()
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith('1245'))
   })
@@ -49,9 +49,9 @@ describe('InputOTP', () => {
       name: 'کد تأیید',
     })
     expect(document.activeElement).toBe(input)
-    fireEvent.change(input, { target: { value: '۱۲۳' } })
+    fireEvent.input(input, { target: { value: '۱۲۳' } })
     expect(onSubmit).not.toHaveBeenCalled()
-    fireEvent.change(input, { target: { value: '۱۲۳۴' } })
+    fireEvent.input(input, { target: { value: '۱۲۳۴' } })
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith('1234'))
     expect(onSubmit).toHaveBeenCalledTimes(1)
   })

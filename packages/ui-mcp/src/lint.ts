@@ -428,7 +428,7 @@ export function classText(code: string): string {
 }
 
 /**
- * Bonyad's source rules for one file: `@bonyad/ui` imports, Base UI's `render` prop, Tabler
+ * Bonyad's source rules for one file: `@bonyad/ui` imports, UI SDK's `render` prop, Tabler
  * icons, `tailwind-variants` helpers, logical (RTL/LTR) classes and theme colours. Comments
  * never report, and physical classes report only in a styling context (`className`, `class`,
  * `tv(…)`, `cn(…)`…), never in copy or other strings; every issue has its line and a fix.
@@ -511,10 +511,10 @@ export function lintUiSource(
     for (const m of code.matchAll(AS_CHILD))
       add(
         'error',
-        'base-ui',
+        'as-child',
         m.index,
-        'asChild is a Radix prop; @bonyad/ui components are built on Base UI.',
-        '@bonyad/ui uses Base UI, not Radix: replace asChild with the render prop, e.g. render={<Link ... />}',
+        'asChild is a Radix prop; @bonyad/ui components are built on UI SDK.',
+        '@bonyad/ui uses UI SDK, not Radix: replace asChild with the render prop, e.g. render={<Link ... />}',
       )
 
   for (const m of code.matchAll(LUCIDE_IMPORT))

@@ -5,6 +5,7 @@ import {
   ExampleWrapper,
 } from "./example"
 import { Button } from "@bonyad/ui/button"
+import { Checkbox } from "@bonyad/ui/checkbox"
 import {
   Dialog,
   DialogClose,
@@ -16,6 +17,28 @@ import {
   DialogTrigger,
 } from "@bonyad/ui/dialog"
 import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldSeparator,
+  FieldSet,
+  FieldTitle,
+} from "@bonyad/ui/field"
+import { Input } from "@bonyad/ui/input"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@bonyad/ui/input-group"
+import { Kbd } from "@bonyad/ui/kbd"
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@bonyad/ui/native-select"
+import {
   Select,
   SelectContent,
   SelectGroup,
@@ -24,25 +47,72 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@bonyad/ui/select"
+import { Switch } from "@bonyad/ui/switch"
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
 } from "@bonyad/ui/tabs"
+import { Textarea } from "@bonyad/ui/textarea"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@bonyad/ui/tooltip"
+import { IconInfoCircle } from "@tabler/icons-react"
 
 export default function DialogExample() {
   return (
     <ExampleWrapper>
+      <DialogWithForm />
       <DialogScrollableContent />
       <DialogWithStickyFooter />
       <DialogNoCloseButton />
+      <DialogChatSettings />
     </ExampleWrapper>
+  )
+}
+
+function DialogWithForm() {
+  return (
+    <Example title="با فرم" className="items-center justify-center">
+      <Dialog>
+        <form>
+          <DialogTrigger render={<Button variant="outline" />}>
+            ویرایش نمایه
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>ویرایش نمایه</DialogTitle>
+              <DialogDescription>
+                نمایه‌تان را اینجا ویرایش کنید و در پایان «ذخیره» را بزنید. نمایه بلافاصله به‌روز می‌شود.
+              </DialogDescription>
+            </DialogHeader>
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="name-1">نام</FieldLabel>
+                <Input id="name-1" name="name" defaultValue="Pedro Duarte" />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="username-1">نام کاربری</FieldLabel>
+                <Input
+                  id="username-1"
+                  name="username"
+                  defaultValue="@peduarte"
+                />
+              </Field>
+            </FieldGroup>
+            <DialogFooter>
+              <DialogClose render={<Button variant="outline" />}>
+                انصراف
+              </DialogClose>
+              <Button type="submit">ذخیرهٔ تغییرات</Button>
+            </DialogFooter>
+          </DialogContent>
+        </form>
+      </Dialog>
+    </Example>
   )
 }
 
@@ -182,3 +252,317 @@ const accents = [
   { label: "بنفش", value: "purple" },
   { label: "صورتی", value: "pink" },
 ]
+
+function DialogChatSettings() {
+  const [tab, setTab] = React.useState("general")
+  const [theme, setTheme] = React.useState("system")
+  const [accentColor, setAccentColor] = React.useState("default")
+  const [spokenLanguage, setSpokenLanguage] = React.useState("en")
+  const [voice, setVoice] = React.useState("samantha")
+
+  return (
+    <Example title="تنظیمات گفتگو" className="items-center justify-center">
+      <Dialog>
+        <DialogTrigger render={<Button variant="outline" />}>
+          تنظیمات گفتگو
+        </DialogTrigger>
+        <DialogContent className="min-w-md">
+          <DialogHeader>
+            <DialogTitle>تنظیمات گفتگو</DialogTitle>
+            <DialogDescription>
+              تنظیمات گفتگو را شخصی کنید: پوسته، رنگ تأکیدی، زبان گفتار، صدا، شخصیت و دستورهای سفارشی.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-4">
+            <NativeSelect
+              value={tab}
+              onChange={(e) => setTab(e.target.value)}
+              className="w-full md:hidden"
+            >
+              <NativeSelectOption value="general">عمومی</NativeSelectOption>
+              <NativeSelectOption value="notifications">
+                اعلان‌ها
+              </NativeSelectOption>
+              <NativeSelectOption value="personalization">
+                شخصی‌سازی
+              </NativeSelectOption>
+              <NativeSelectOption value="security">امنیت</NativeSelectOption>
+            </NativeSelect>
+            <Tabs value={tab} onValueChange={(value) => value && setTab(value)}>
+              <TabsList className="hidden w-full md:flex">
+                <TabsTrigger value="general">عمومی</TabsTrigger>
+                <TabsTrigger value="notifications">اعلان‌ها</TabsTrigger>
+                <TabsTrigger value="personalization">
+                  شخصی‌سازی
+                </TabsTrigger>
+                <TabsTrigger value="security">امنیت</TabsTrigger>
+              </TabsList>
+              <div className="border **:data-[slot=select-trigger]:min-w-[125px] style-vega:min-h-[550px] style-vega:rounded-lg style-vega:p-6 style-nova:min-h-[460px] style-nova:rounded-lg style-nova:p-4 style-lyra:min-h-[450px] style-lyra:rounded-none style-lyra:p-4 style-maia:min-h-[550px] style-maia:rounded-xl style-maia:p-6 style-mira:min-h-[450px] style-mira:rounded-md style-mira:p-4 style-luma:min-h-[550px] style-luma:rounded-xl style-luma:p-6 style-rhea:min-h-[480px] style-rhea:rounded-2xl style-rhea:p-6">
+                <TabsContent value="general">
+                  <FieldSet>
+                    <FieldGroup>
+                      <Field orientation="horizontal">
+                        <FieldLabel htmlFor="theme">پوسته</FieldLabel>
+                        <Select
+                          items={themes}
+                          value={theme}
+                          onValueChange={(value) => setTheme(value as string)}
+                        >
+                          <SelectTrigger id="theme">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent align="end">
+                            <SelectGroup>
+                              {themes.map((theme) => (
+                                <SelectItem
+                                  key={theme.value}
+                                  value={theme.value}
+                                >
+                                  {theme.label}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
+                          </SelectContent>
+                        </Select>
+                      </Field>
+                      <FieldSeparator />
+                      <Field orientation="horizontal">
+                        <FieldLabel htmlFor="accent-color">
+                          رنگ تأکیدی
+                        </FieldLabel>
+                        <Select
+                          items={accents}
+                          value={accentColor}
+                          onValueChange={(value) =>
+                            setAccentColor(value as string)
+                          }
+                        >
+                          <SelectTrigger id="accent-color">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent align="end">
+                            <SelectGroup>
+                              {accents.map((accent) => (
+                                <SelectItem
+                                  key={accent.value}
+                                  value={accent.value}
+                                >
+                                  {accent.label}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
+                          </SelectContent>
+                        </Select>
+                      </Field>
+                      <FieldSeparator />
+                      <Field orientation="responsive">
+                        <FieldContent>
+                          <FieldLabel htmlFor="spoken-language">
+                            زبان گفتار
+                          </FieldLabel>
+                          <FieldDescription>
+                            برای بهترین نتیجه، زبانی را که بیشتر با آن صحبت می‌کنید انتخاب کنید. اگر در فهرست نیست، شاید با تشخیص خودکار پشتیبانی شود.
+                          </FieldDescription>
+                        </FieldContent>
+                        <Select
+                          items={spokenLanguages}
+                          value={spokenLanguage}
+                          onValueChange={(value) =>
+                            setSpokenLanguage(value as string)
+                          }
+                        >
+                          <SelectTrigger id="spoken-language">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent align="end">
+                            <SelectGroup>
+                              {spokenLanguages.map((language) => (
+                                <SelectItem
+                                  key={language.value}
+                                  value={language.value}
+                                >
+                                  {language.label}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
+                          </SelectContent>
+                        </Select>
+                      </Field>
+                      <FieldSeparator />
+                      <Field orientation="horizontal">
+                        <FieldLabel htmlFor="voice">صدا</FieldLabel>
+                        <Select
+                          items={voices}
+                          value={voice}
+                          onValueChange={(value) => setVoice(value as string)}
+                        >
+                          <SelectTrigger id="voice">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent align="end">
+                            <SelectGroup>
+                              {voices.map((voice) => (
+                                <SelectItem
+                                  key={voice.value}
+                                  value={voice.value}
+                                >
+                                  {voice.label}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
+                          </SelectContent>
+                        </Select>
+                      </Field>
+                    </FieldGroup>
+                  </FieldSet>
+                </TabsContent>
+                <TabsContent value="notifications">
+                  <FieldGroup>
+                    <FieldSet>
+                      <FieldLabel>پاسخ‌ها</FieldLabel>
+                      <FieldDescription>
+                        وقتی دستیار به درخواست‌های زمان‌بر مثل پژوهش یا ساخت تصویر پاسخ داد، باخبر شوید.
+                      </FieldDescription>
+                      <FieldGroup data-slot="checkbox-group">
+                        <Field orientation="horizontal">
+                          <Checkbox id="push" defaultChecked disabled />
+                          <FieldLabel htmlFor="push" className="font-normal">
+                            اعلان‌های فوری
+                          </FieldLabel>
+                        </Field>
+                      </FieldGroup>
+                    </FieldSet>
+                    <FieldSeparator />
+                    <FieldSet>
+                      <FieldLabel>کارها</FieldLabel>
+                      <FieldDescription>
+                        وقتی کارهایی که ساخته‌اید به‌روز شدند، باخبر شوید. <a href="#">مدیریت کارها</a>
+                      </FieldDescription>
+                      <FieldGroup data-slot="checkbox-group">
+                        <Field orientation="horizontal">
+                          <Checkbox id="push-tasks" />
+                          <FieldLabel
+                            htmlFor="push-tasks"
+                            className="font-normal"
+                          >
+                            اعلان‌های فوری
+                          </FieldLabel>
+                        </Field>
+                        <Field orientation="horizontal">
+                          <Checkbox id="email-tasks" />
+                          <FieldLabel
+                            htmlFor="email-tasks"
+                            className="font-normal"
+                          >
+                            اعلان‌های ایمیلی
+                          </FieldLabel>
+                        </Field>
+                      </FieldGroup>
+                    </FieldSet>
+                  </FieldGroup>
+                </TabsContent>
+                <TabsContent value="personalization">
+                  <FieldGroup>
+                    <Field orientation="responsive">
+                      <FieldLabel htmlFor="nickname">نام مستعار</FieldLabel>
+                      <InputGroup>
+                        <InputGroupInput
+                          id="nickname"
+                          placeholder="بردیا"
+                          className="@md/field-group:max-w-[200px]"
+                        />
+                        <InputGroupAddon align="inline-end">
+                          <Tooltip>
+                            <TooltipTrigger
+                              render={<InputGroupButton size="icon-xs" />}
+                            >
+                              <IconInfoCircle
+                              />
+                            </TooltipTrigger>
+                            <TooltipContent className="flex items-center gap-2">
+                              برای شناختن شما در گفتگو به کار می‌رود. <Kbd>N</Kbd>
+                            </TooltipContent>
+                          </Tooltip>
+                        </InputGroupAddon>
+                      </InputGroup>
+                    </Field>
+                    <FieldSeparator />
+                    <Field
+                      orientation="responsive"
+                      className="@md/field-group:flex-col @2xl/field-group:flex-row"
+                    >
+                      <FieldContent>
+                        <FieldLabel htmlFor="about">بیشتر دربارهٔ شما</FieldLabel>
+                        <FieldDescription>
+                          بیشتر از خودتان بگویید تا تجربه‌تان را شخصی کنیم.
+                        </FieldDescription>
+                      </FieldContent>
+                      <Textarea
+                        id="about"
+                        placeholder="من مهندس نرم‌افزارم..."
+                        className="min-h-[120px] @md/field-group:min-w-full @2xl/field-group:min-w-[300px]"
+                      />
+                    </Field>
+                    <FieldSeparator />
+                    <FieldLabel>
+                      <Field orientation="horizontal">
+                        <FieldContent>
+                          <FieldLabel htmlFor="customization">
+                            فعال کردن شخصی‌سازی
+                          </FieldLabel>
+                          <FieldDescription>
+                            شخصی‌سازی را فعال کنید تا دستیار به شما نزدیک‌تر شود.
+                          </FieldDescription>
+                        </FieldContent>
+                        <Switch id="customization" defaultChecked />
+                      </Field>
+                    </FieldLabel>
+                  </FieldGroup>
+                </TabsContent>
+                <TabsContent value="security">
+                  <FieldGroup>
+                    <Field orientation="horizontal">
+                      <FieldContent>
+                        <FieldLabel htmlFor="2fa">
+                          احراز هویت چندمرحله‌ای
+                        </FieldLabel>
+                        <FieldDescription>
+                          برای امنیت حساب، احراز هویت چندمرحله‌ای را فعال کنید. اگر دستگاه احراز دومرحله‌ای ندارید، از کد یک‌بارمصرفی که به ایمیلتان می‌آید استفاده کنید.
+                        </FieldDescription>
+                      </FieldContent>
+                      <Switch id="2fa" />
+                    </Field>
+                    <FieldSeparator />
+                    <Field orientation="horizontal">
+                      <FieldContent>
+                        <FieldTitle>خروج</FieldTitle>
+                        <FieldDescription>
+                          از حسابتان در این دستگاه خارج شوید.
+                        </FieldDescription>
+                      </FieldContent>
+                      <Button variant="outline" size="sm">
+                        خروج
+                      </Button>
+                    </Field>
+                    <FieldSeparator />
+                    <Field orientation="horizontal">
+                      <FieldContent>
+                        <FieldTitle>خروج از همهٔ دستگاه‌ها</FieldTitle>
+                        <FieldDescription>
+                          با این کار از همهٔ دستگاه‌ها، از جمله نشست فعلی، خارج می‌شوید. اعمال تغییرات ممکن است تا ۳۰ دقیقه طول بکشد.
+                        </FieldDescription>
+                      </FieldContent>
+                      <Button variant="outline" size="sm">
+                        خروج از همه
+                      </Button>
+                    </Field>
+                  </FieldGroup>
+                </TabsContent>
+              </div>
+            </Tabs>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </Example>
+  )
+}

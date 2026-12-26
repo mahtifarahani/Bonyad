@@ -1,18 +1,21 @@
 Why: CardTitle was always a <div>, so a page or a section titled by a card had no
-heading for screen readers. It takes Base UI's `render` prop, like Badge:
+heading for screen readers. It takes the `render` prop, like Badge:
 <CardTitle render={<h2 />}>. The default stays a <div>, so nothing else changes.
 Remove when shadcn's CardTitle can render a heading.
 
 --- a/packages/ui/src/components/ui/card.tsx
 +++ b/packages/ui/src/components/ui/card.tsx
-@@ -1,4 +1,6 @@
+@@ -1,4 +1,9 @@
  import * as React from "react"
-+import { mergeProps } from "@base-ui/react/merge-props"
-+import { useRender } from "@base-ui/react/use-render"
++import {
++  mergeProps,
++  renderElement,
++  type RenderProp,
++} from "@ui-sdk/react/primitive"
  import { cn } from "tailwind-variants"
  
  function Card({
-@@ -32,17 +34,27 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -32,16 +37,24 @@
    )
  }
  
@@ -26,15 +29,15 @@ Remove when shadcn's CardTitle can render a heading.
 -      )}
 -      {...props}
 -    />
--  )
 +function CardTitle({
 +  className,
 +  render,
 +  ...props
-+}: useRender.ComponentProps<"div">) {
-+  return useRender({
-+    defaultTagName: "div",
-+    props: mergeProps<"div">(
++}: React.ComponentProps<"div"> & { render?: RenderProp }) {
++  return renderElement(
++    "div",
++    mergeProps(
++      { "data-slot": "card-title" },
 +      {
 +        className: cn(
 +          "font-heading text-[15px] leading-snug font-semibold group-data-[size=sm]/card:text-sm",
@@ -43,11 +46,7 @@ Remove when shadcn's CardTitle can render a heading.
 +      },
 +      props
 +    ),
-+    render,
-+    state: {
-+      slot: "card-title",
-+    },
-+  })
++    render
+   )
  }
  
- function CardDescription({ className, ...props }: React.ComponentProps<"div">) {

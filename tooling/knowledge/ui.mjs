@@ -281,7 +281,7 @@ const RULES = [
   'Language and direction are set separately: `<html lang="…" dir="rtl|ltr">`, `<DirectionProvider direction="rtl|ltr">` (layout and arrow keys), and `<LocaleProvider locale="fa-IR">` (texts, digits, calendar, currency; default `en-US`, LTR; other languages pass `strings`). In a Ravand app, `<RavandProvider locale="…">` mounts both and picks `dir` from the locale.',
   'Use logical classes (`ms-`, `ps-`, `start-`, `end-`, `text-start`), never `ml-` / `left-` / `text-left`.',
   'Brand colours are only `primary` (electric blue) and `secondary` (a soft neutral surface, for quiet buttons and badges). `success`, `warning`, `info` and `destructive` are for meaning, never decoration: `Button`, `Badge` and `Alert` take them as `color`, apart from the shape in `variant`: `<Badge variant="secondary" color="success">`, `<Button variant="outline" color="warning">`. Always with a text or an icon too. What each is for, with its hex: the `theme` page.',
-  '`@bonyad/ui` is built on Base UI, not Radix: there is no `asChild`. Compose with the `render` prop (`<DialogTrigger render={<Button variant="outline" />}>`, `<Button render={<Link to="/orders" />}>`), and add `nativeButton={false}` when `render` swaps a button for a non-button element (a link, `a`, `span`).',
+  '`@bonyad/ui` is built on UI SDK (`@ui-sdk/react`), not Radix or Base UI: there is no `asChild` and no `nativeButton`. Compose with the `render` prop (`<DialogTrigger render={<Button variant="outline" />}>`, `<Button render={<Link to="/orders" />}>`).',
   'Numbers, money and dates on screen: use `useLocale()` from `@bonyad/ui/locale` (or `createFormatters` from `@bonyad/ui/lib/locale` outside React). In a Persian-only UI `@bonyad/ui/lib/persian` also has `fa-IR` formatters and Persian-only helpers (`numberToWords`, `parseJalaliDate`). Values stay machine-friendly (number, ISO date).',
   'Components follow `LocaleProvider` for texts, digits, calendar and currency (`DatePicker`, `DateRangePicker`, `NumberInput`, `MoneyInput`, `NumberStepper`, `PasswordInput`, `FileDropzone`, `InputOTP`, `Progress`). `DirectionProvider` only controls layout and arrow keys. Default money unit is toman only in Persian; else `currency` or `unit`.',
   'The text in the examples is Persian sample copy: keep the markup and write the text in the language of the app.',
@@ -293,35 +293,6 @@ const RULES = [
  * description, props, notes and example, shown on the component's page.
  */
 const HAND_WRITTEN = {
-  direction: {
-    description:
-      'Sets the reading direction, `rtl` or `ltr`, for Base UI layout and arrow keys. It does not change texts, digits, calendar or currency: those belong to `LocaleProvider` (`@bonyad/ui/locale`). Wrap the app in it once.',
-    props: `type DirectionProviderProps = {
-  /** The same value as <html dir>. */
-  direction?: 'rtl' | 'ltr' // default 'ltr'
-  children?: React.ReactNode
-}`,
-    notes: [
-      '`useDirection()` returns the current direction, `rtl` or `ltr`.',
-      'The prop is `direction`, not `dir`. It does not set `dir` in the document: write that on `<html>` too, with the same value.',
-      'Direction is separate from language: pair it with `<LocaleProvider locale="…">` from `@bonyad/ui/locale` (or use `localeDirection(locale)` from `@bonyad/ui/lib/locale` when switching languages).',
-    ],
-    example: `// src/main.tsx, with <html lang="en" dir="ltr"> in index.html
-import { DirectionProvider } from '@bonyad/ui/direction'
-
-createRoot(document.getElementById('root')!).render(
-  <DirectionProvider direction="ltr">
-    <App />
-  </DirectionProvider>,
-)
-
-// A Persian app: <html lang="fa" dir="rtl"> and
-// <DirectionProvider direction="rtl">
-//   <LocaleProvider locale="fa-IR">
-//     <App />
-//   </LocaleProvider>
-// </DirectionProvider>`,
-  },
   command: {
     props: `type CommandDialogProps = React.ComponentProps<typeof Dialog> & {
   /** Read by screen readers, not shown (default 'Command Palette', or «پالت دستورها» in fa-IR; follows LocaleProvider). */
@@ -808,15 +779,14 @@ const sampleLine = (example, pattern) =>
     .find((line) => pattern.test(line) && line.length <= 110)
 
 /**
- * Notes for components built on Base UI (`@base-ui/react`): how its API differs from the Radix
- * shadcn examples people (and models) remember.
+ * Notes for components built on UI SDK (`@ui-sdk/react`): how its API differs from the Radix and
+ * Base UI shadcn examples people (and models) remember.
  */
-function baseUiNotes(name, text, exports, example) {
+function uiSdkNotes(name, text, exports, example) {
   const primitive = [
-    ...text.matchAll(/from\s+["']@base-ui\/react\/([\w-]+)["']/g),
+    ...text.matchAll(/from\s+["']@ui-sdk\/react\/([\w-]+)["']/g),
   ].map((match) => match[1])
-  if (!primitive.length || primitive.every((p) => /^direction/.test(p)))
-    return []
+  if (!primitive.length) return []
   const notes = []
   const parts = exports.filter((e) => /^[A-Z]/.test(e)).join('|')
   // A line of this component's own example that uses `render` on one of its parts.
@@ -824,12 +794,8 @@ function baseUiNotes(name, text, exports, example) {
     example,
     new RegExp(`<(?:${parts})\\b[^>]*\\brender=\\{<`),
   )
-  // A part that is a `<button>` until `render` changes it.
-  const isButton =
-    exports.some((e) => /Trigger$/.test(e)) ||
-    primitive.some((p) => /^(button|toggle)$/.test(p))
   notes.push(
-    `Base UI, not Radix: compose with \`render\`, never \`asChild\`${renderLine ? `, e.g. \`${renderLine}\`` : ''}.${isButton ? ' A non-button in `render` (`Link`, `a`, `span`) also needs `nativeButton={false}`.' : ''}`,
+    `UI SDK, not Radix or Base UI: compose with \`render\`, never \`asChild\` or \`nativeButton\`${renderLine ? `, e.g. \`${renderLine}\`` : ''}.`,
   )
   const main = pascal(name)
   if (example && new RegExp(`<${main}\\b[^>]*\\bitems=`).test(example)) {
@@ -839,8 +805,8 @@ function baseUiNotes(name, text, exports, example) {
     )
     notes.push(
       name === 'combobox'
-        ? `Pass the options as \`items\` on the root (${itemsLine ? `\`${itemsLine}\`` : '`<Combobox items={frameworks}>`'}): Base UI filters them and renders each through \`ComboboxList\`'s child function.`
-        : `Pass \`items\` (\`{ label, value }[]\` or a value → label record) on the root (${itemsLine ? `\`${itemsLine}\`` : `\`<${main} items={items}>\``}) so \`${main}Value\` shows the selected item's label instead of its raw value.`,
+        ? `Pass the options as \`items\` on the root (${itemsLine ? `\`${itemsLine}\`` : '`<Combobox items={frameworks}>`'}): it filters them and renders each through \`ComboboxList\`'s child function.`
+        : `Pass \`items\` (\`{ label, value }[]\`, or a list of strings) on the root (${itemsLine ? `\`${itemsLine}\`` : `\`<${main} items={items}>\``}) so \`${main}Value\` shows the selected item's label instead of its raw value.`,
     )
   }
   if (primitive.some((p) => /^(progress|meter)$/.test(p)))
@@ -1026,9 +992,9 @@ export function buildUiManifest(
       story: lock.noExample?.includes(name)
         ? undefined
         : `ui-${name}--all-states`,
-      baseUiNotes: [
+      notes: [
         ...(written?.notes ?? []),
-        ...baseUiNotes(name, text, exports, rawExample),
+        ...uiSdkNotes(name, text, exports, rawExample),
       ],
       props: written?.props,
       compactExample: written?.example,
@@ -1065,7 +1031,7 @@ export function buildUiManifest(
       additionalExports: details.additionalExports,
       examples: details.examples,
       compactExample: details.examples[0]?.replace(/^```\w*\n?|```$/g, ''),
-      baseUiNotes: baseUiNotes(name, text, exports, details.examples[0]),
+      notes: uiSdkNotes(name, text, exports, details.examples[0]),
       ravandField: fieldLinks[name],
       stories: storiesFor(
         root,

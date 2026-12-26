@@ -6,7 +6,6 @@ import { localeDirection } from '@bonyad/ui/lib/locale'
 import type { UiStrings } from '@bonyad/ui/lib/ui-strings'
 import { LocaleProvider } from '@bonyad/ui/locale'
 import { Toaster } from '@bonyad/ui/sonner'
-import { TooltipProvider } from '@bonyad/ui/tooltip'
 import {
   HotkeysProvider,
   type HotkeysProviderProps,
@@ -34,7 +33,7 @@ export interface RavandProviderProps {
   locale?: string
   /**
    * The reading direction, apart from the language: any `locale` works in either. Defaults to the
-   * one the language is written in. It sets Base UI's behaviour and the toasts' side (bottom left
+   * one the language is written in. It sets the reading direction and the toasts' side (bottom left
    * in RTL, bottom right in LTR; at the top on a phone, clear of a drawer's buttons and the bottom
    * navigation). Set the same `<html dir>`.
    */
@@ -81,7 +80,7 @@ const THEME_DEFAULTS: ThemeConfig = {
 /**
  * Mounts what every Ravand panel needs once: the language (`locale`: texts, digits, calendar), the
  * reading direction (`dir`, by default the one the language is written in), light / dark mode
- * (`next-themes`), the tooltip provider, the modal provider (`showModal`), sonner's `Toaster`, the
+ * (`next-themes`), the modal provider (`showModal`), sonner's `Toaster`, the
  * errors adapter, and keyboard shortcuts: TanStack Hotkeys' `HotkeysProvider` (use `useHotkey`
  * anywhere) and the shortcuts dialog, which `?` opens.
  *
@@ -170,24 +169,22 @@ export function RavandProvider({
       <DirectionProvider direction={dir}>
         <LocaleProvider locale={locale} currency={currency} strings={uiStrings}>
           <RavandStringsContext value={value}>
-            <TooltipProvider delay={250}>
-              <ErrorsContext value={adapter}>
-                <ModalProvider>
-                  {children}
-                  <KeyboardShortcuts />
-                  <Toaster
-                    dir={dir}
-                    position={
-                      isMobile
-                        ? 'top-center'
-                        : dir === 'rtl'
-                          ? 'bottom-left'
-                          : 'bottom-right'
-                    }
-                  />
-                </ModalProvider>
-              </ErrorsContext>
-            </TooltipProvider>
+            <ErrorsContext value={adapter}>
+              <ModalProvider>
+                {children}
+                <KeyboardShortcuts />
+                <Toaster
+                  dir={dir}
+                  position={
+                    isMobile
+                      ? 'top-center'
+                      : dir === 'rtl'
+                        ? 'bottom-left'
+                        : 'bottom-right'
+                  }
+                />
+              </ModalProvider>
+            </ErrorsContext>
           </RavandStringsContext>
         </LocaleProvider>
       </DirectionProvider>

@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import * as AlertDialogPrimitive from "@ui-sdk/react/alert-dialog"
 import { cn } from "tailwind-variants"

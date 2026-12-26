@@ -136,7 +136,6 @@ function DateRangePicker({
         render={
           <Button
             variant="outline"
-            data-slot="date-range-picker"
             data-empty={!label || undefined}
             data-active={label ? '' : undefined}
             className={cn(
@@ -163,7 +162,7 @@ function DateRangePicker({
         initialFocus={() =>
           contentRef.current?.querySelector<HTMLElement>(
             '[role="grid"] button[tabindex="0"]',
-          ) ?? true
+          )
         }
       >
         <PickerCalendar

@@ -1,17 +1,10 @@
-import { TooltipProvider } from '@bonyad/ui/tooltip'
 import { Truncate } from '@bonyad/ui/truncate'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 const meta = {
   title: 'Bonyad/Truncate',
   component: Truncate,
-  decorators: [
-    (Story) => (
-      <TooltipProvider>
-        <div className="w-72 p-6">{Story()}</div>
-      </TooltipProvider>
-    ),
-  ],
+  decorators: [(Story) => <div className="w-72 p-6">{Story()}</div>],
 } satisfies Meta<typeof Truncate>
 
 export default meta

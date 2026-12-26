@@ -1,6 +1,9 @@
 import * as React from "react"
-import { mergeProps } from "@base-ui/react/merge-props"
-import { useRender } from "@base-ui/react/use-render"
+import {
+  mergeProps,
+  renderElement,
+  type RenderProp,
+} from "@ui-sdk/react/primitive"
 import { cn } from "tailwind-variants"
 
 function Card({
@@ -38,10 +41,11 @@ function CardTitle({
   className,
   render,
   ...props
-}: useRender.ComponentProps<"div">) {
-  return useRender({
-    defaultTagName: "div",
-    props: mergeProps<"div">(
+}: React.ComponentProps<"div"> & { render?: RenderProp }) {
+  return renderElement(
+    "div",
+    mergeProps(
+      { "data-slot": "card-title" },
       {
         className: cn(
           "font-heading text-[15px] leading-snug font-semibold group-data-[size=sm]/card:text-sm",
@@ -50,11 +54,8 @@ function CardTitle({
       },
       props
     ),
-    render,
-    state: {
-      slot: "card-title",
-    },
-  })
+    render
+  )
 }
 
 function CardDescription({ className, ...props }: React.ComponentProps<"div">) {

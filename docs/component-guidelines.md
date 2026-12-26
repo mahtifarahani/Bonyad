@@ -76,7 +76,7 @@ Make it look and behave like the raw components:
 - **File and markup:** one file in `src/components/bonyad/<name>.tsx`; function components;
   `data-slot` on the root; `cn()` and `tv()` from `tailwind-variants`; logical classes only
   (`ms-`, `ps-`, `start-`).
-- **Building blocks:** use only `@/components/ui/*`, Base UI, `@/components/bonyad/locale`
+- **Building blocks:** use only `@/components/ui/*`, UI SDK, `@/components/bonyad/locale`
   (`useLocale`), `@/lib/locale`, `@/lib/ui-strings`, and (only for Persian-specific components)
   `@/lib/persian`.
 - **Language and direction stay separate:** never choose text, digits, currency, or calendar from
