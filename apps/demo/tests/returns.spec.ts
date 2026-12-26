@@ -42,7 +42,8 @@ test('returns work queue: three panes, hotkeys, approve and reject flow', async 
   await approveDialog
     .getByRole('button', { name: /تأیید و ثبت بازگشت وجه/ })
     .click()
-  await expect(approveDialog).toBeHidden()
+  // Out of the page: a dialog that is still fading keeps the page's hotkeys off.
+  await expect(page.locator('[role="dialog"]')).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'RET-402' })).toBeVisible()
 
   // Reject via R hotkey with a reason and move to the next item
