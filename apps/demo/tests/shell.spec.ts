@@ -103,7 +103,9 @@ test('on a phone a drawer has a centred title and no close button, except the ac
     for (const button of await drawer.locator('.overlay-close').all())
       expect((await button.boundingBox())!.width).toBeLessThanOrEqual(1)
     await page.mouse.click(20, 20)
-    await expect(drawer).toBeHidden()
+    // Gone from the page, not only from the accessibility tree: UI SDK takes a press on the scrim
+    // while it fades.
+    await expect(page.locator('[role="dialog"]')).toHaveCount(0)
   }
 })
 

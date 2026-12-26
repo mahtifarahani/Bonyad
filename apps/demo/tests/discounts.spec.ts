@@ -44,5 +44,7 @@ test('discounts list: status, progress, optimistic toggle and create form with u
 
   await page.getByRole('button', { name: 'ساخت کد تخفیف' }).click()
   await expect(page).toHaveURL(/\/discounts$/)
-  await expect(page.getByText(generatedCode)).toBeVisible()
+  await expect(
+    page.getByRole('link', { name: generatedCode, exact: true }),
+  ).toBeVisible()
 })

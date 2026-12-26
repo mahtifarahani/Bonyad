@@ -341,9 +341,11 @@ export interface FormActionsProps {
 export declare function FormActions({ children, sticky, className, }: FormActionsProps): import("react").JSX.Element | null;
 
 === form/components/SubmitButton/SubmitButton.d.ts
-import { type ComponentProps } from 'react';
+import { type ComponentProps, type ReactNode } from 'react';
 import { Button } from '@bonyad/ui/button';
-export type SubmitButtonProps = Omit<ComponentProps<typeof Button>, 'type' | 'form'>;
+export type SubmitButtonProps = Omit<ComponentProps<typeof Button>, 'type' | 'form' | 'children'> & {
+    children?: ReactNode;
+};
 export declare function SubmitButton({ children, disabled, ...props }: SubmitButtonProps): import("react").JSX.Element;
 
 === form/fields/AsyncCombobox/AsyncCombobox.d.ts
@@ -3131,7 +3133,7 @@ export interface TextCellProps {
 export declare function TextCell({ truncate, className }?: TextCellProps): import("react").JSX.Element;
 
 === table/columns/actionsColumn/actionsColumn.d.ts
-import { type ComponentProps, type ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Button } from '@bonyad/ui/button';
 import { TooltipContent } from '@bonyad/ui/tooltip';
 import type { ColumnDef, RowData } from '@tanstack/react-table';
@@ -3145,7 +3147,7 @@ export type RowActionProps = Omit<ComponentProps<typeof Button>, 'aria-label'> &
     label: string;
     tooltipSide?: ComponentProps<typeof TooltipContent>['side'];
 };
-export declare function RowAction({ label, tooltipSide, variant, size, render, nativeButton, type, children, ...props }: RowActionProps): import("react").JSX.Element;
+export declare function RowAction({ label, tooltipSide, variant, size, render, type, children, ...props }: RowActionProps): import("react").JSX.Element;
 export interface ActionsColumnOptions {
     label?: string;
 }

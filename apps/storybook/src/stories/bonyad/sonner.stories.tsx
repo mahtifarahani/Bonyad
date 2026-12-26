@@ -150,8 +150,7 @@ function OverlayWithToast() {
       </DropdownMenu>
 
       <Select
-        items={{ tehran: 'تهران', shiraz: 'شیراز' }}
-        defaultValue="tehran"
+        defaultValue="تهران"
         onOpenChange={(open) => {
           if (open) showToast()
         }}
@@ -160,8 +159,8 @@ function OverlayWithToast() {
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="tehran">تهران</SelectItem>
-          <SelectItem value="shiraz">شیراز</SelectItem>
+          <SelectItem value="تهران">تهران</SelectItem>
+          <SelectItem value="شیراز">شیراز</SelectItem>
         </SelectContent>
       </Select>
 
