@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import { Toggle as TogglePrimitive } from "@ui-sdk/react/toggle"
 import { cn, tv, type VariantProps } from "tailwind-variants"

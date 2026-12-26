@@ -551,7 +551,7 @@ describe('ui_doctor', () => {
         fix: 'Did you mean @bonyad/ui/button?',
       }),
       expect.objectContaining({
-        check: 'base-ui',
+        check: 'as-child',
         file: 'src/Page.tsx',
         line: 2,
       }),

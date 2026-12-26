@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import * as NavigationMenuPrimitive from "@ui-sdk/react/navigation-menu"
 import { cn, tv } from "tailwind-variants"

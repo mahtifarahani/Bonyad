@@ -598,7 +598,7 @@ export function createServer(): McpServer {
     {
       title: "Check an app's @bonyad/ui setup",
       description:
-        'Checks an app folder (its source in src/ or app/, or srcDir): dependency, stylesheet import (no extra tailwindcss), <html lang dir>, matching DirectionProvider/LocaleProvider/RavandProvider direction and locale (plus missing strings warning for non-fa/en locales), valid @bonyad/ui/<name> subpaths, Base UI render vs asChild, Tabler icons, tailwind-variants, logical RTL/LTR classes, theme tokens (no hex or palette colours), Latin digits inside Persian text, copied shadcn components.',
+        'Checks an app folder (its source in src/ or app/, or srcDir): dependency, stylesheet import (no extra tailwindcss), <html lang dir>, matching DirectionProvider/LocaleProvider/RavandProvider direction and locale (plus missing strings warning for non-fa/en locales), valid @bonyad/ui/<name> subpaths, render vs asChild, Tabler icons, tailwind-variants, logical RTL/LTR classes, theme tokens (no hex or palette colours), Latin digits inside Persian text, copied shadcn components.',
       inputSchema: {
         appDir: z
           .string()

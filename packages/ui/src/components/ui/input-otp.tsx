@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import * as OTPInputPrimitive from "@ui-sdk/react/otp-input"
 import { cn } from "tailwind-variants"

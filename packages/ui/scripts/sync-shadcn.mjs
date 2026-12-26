@@ -115,17 +115,19 @@ if (!reuse) {
     ],
     tmp,
   )
+  // `rsc: true` keeps the registry's own "use client" lines. With `false` the CLI drops them from
+  // some files and not from others, a different set in every run.
   const generatedConfig = JSON.parse(
     readFileSync(join(tmp, 'components.json'), 'utf8'),
   )
   writeFileSync(
     join(tmp, 'components.json'),
-    `${JSON.stringify({ ...generatedConfig, iconLibrary: config.iconLibrary }, null, 2)}\n`,
+    `${JSON.stringify({ ...generatedConfig, iconLibrary: config.iconLibrary, rsc: config.rsc }, null, 2)}\n`,
   )
   // shadcn's UI SDK base has no `sonner` (it has its own toast) and examples for only a few
-  // components, and its calendar draws Persian dates in the Gregorian calendar. Those come from the
-  // Base UI registry of the same preset, which for them imports nothing from Base UI: only
-  // `@/components/ui/*`, which the CLI resolves to the files added first.
+  // components (its dialog one has no form), and its calendar draws Persian dates in the Gregorian
+  // calendar. Those come from the Base UI registry of the same preset, which for them imports
+  // nothing from Base UI: only `@/components/ui/*`, which the CLI resolves to the files added first.
   const examples = lock.components
     .filter((name) => !lock.noExample?.includes(name))
     .map((name) => `${name}-example`)
@@ -356,7 +358,10 @@ for (const entry of readdirSync(join(tmp, 'src', 'components'), {
     const english = toUiImports(
       mirrorArrows(
         toTailwindVariants(
-          readFileSync(join(tmp, 'src', 'components', entry.name), 'utf8'),
+          readFileSync(
+            join(tmp, 'src', 'components', entry.name),
+            'utf8',
+          ).replace(/^"use client"\n+/, ''),
           entry.name,
         ),
       ),

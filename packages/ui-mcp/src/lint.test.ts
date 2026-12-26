@@ -87,7 +87,7 @@ describe('lintUiSource', () => {
     expect(issues).toEqual([
       expect.objectContaining({
         level: 'error',
-        check: 'base-ui',
+        check: 'as-child',
         line: 2,
         fix: expect.stringContaining('render={<Link ... />}'),
       }),
