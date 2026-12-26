@@ -46,8 +46,7 @@ for (const direction of ['rtl', 'ltr'] as const) {
     // Navigating to the last tab via keyboard activates it and scrolls it into view.
     await firstTab.focus()
     await page.keyboard.press('End')
-    await page.keyboard.press('Enter')
-    await expect(lastTab).toHaveAttribute('data-active', '')
+    await expect(lastTab).toHaveAttribute('aria-selected', 'true')
 
     await expect
       .poll(async () => {
@@ -58,8 +57,7 @@ for (const direction of ['rtl', 'ltr'] as const) {
 
     // Navigating back to the first tab brings it back into view.
     await page.keyboard.press('Home')
-    await page.keyboard.press('Enter')
-    await expect(firstTab).toHaveAttribute('data-active', '')
+    await expect(firstTab).toHaveAttribute('aria-selected', 'true')
 
     await expect
       .poll(async () => {
@@ -77,7 +75,7 @@ for (const direction of ['rtl', 'ltr'] as const) {
 
     const list = page.locator('[data-slot="tabs-list"]')
     const lastTab = page.getByRole('tab', { name: 'دسر' })
-    await expect(lastTab).toHaveAttribute('data-active', '')
+    await expect(lastTab).toHaveAttribute('aria-selected', 'true')
 
     const listBox = await rect(list)
     await expect
@@ -119,7 +117,7 @@ for (const direction of ['rtl', 'ltr'] as const) {
       const listBox = await rect(list)
       expect(listBox.height).toBeGreaterThan(60)
 
-      const triggers = list.locator('[data-slot="tabs-trigger"]')
+      const triggers = list.getByRole('tab')
       const count = await triggers.count()
       for (let j = 0; j < count; j++) {
         const box = await rect(triggers.nth(j))

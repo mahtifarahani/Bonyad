@@ -35,6 +35,19 @@ const tabsListVariants = tv({
   }
 )
 
+// UI SDK scrolls to a tab when it gets selected, not to the one selected at first.
+function showSelectedTab(indicator: HTMLElement | null) {
+  const list = indicator?.parentElement
+  if (!list) return
+  void document.fonts?.ready.then(() => {
+    const tab = list.querySelector('[role="tab"][aria-selected="true"]')
+    if (!tab || list.scrollWidth <= list.clientWidth) return
+    const { left, width } = tab.getBoundingClientRect()
+    const box = list.getBoundingClientRect()
+    list.scrollLeft += left + width / 2 - (box.left + box.width / 2)
+  })
+}
+
 function TabsList({
   className,
   variant = "default",
@@ -51,7 +64,7 @@ function TabsList({
       {...props}
     >
       {children}
-      <TabsPrimitive.TabsIndicator />
+      <TabsPrimitive.TabsIndicator ref={showSelectedTab} />
     </TabsPrimitive.TabsList>
   )
 }
