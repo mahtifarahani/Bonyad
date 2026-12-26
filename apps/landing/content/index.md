@@ -11,12 +11,12 @@ Bonyad gives teams across an organization a shared way to build admin panels. A 
 
 ## How the packages fit together
 
-| Package              | What it supplies                                                                 | Start here                                                                                     |
-| -------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `@bonyad/ui`         | Base UI components, a shared theme, locale-aware inputs and formatting utilities | [Button](/docs/ui/button), [Date Picker](/docs/ui/date-picker), [theme tokens](/docs/ui/theme) |
-| `@bonyad/ravand`     | TanStack integration for routing, data, forms and dialogs                        | [App](/docs/ravand/app), [Router](/docs/ravand/router), [Layouts](/docs/ravand/layouts)        |
-| `@bonyad/ui-mcp`     | Component lookup, examples and UI checks                                         | [UI tools](/docs/agents)                                                                       |
-| `@bonyad/ravand-mcp` | Panel recipes, scaffolding and structure checks                                  | [Ravand tools](/docs/agents)                                                                   |
+| Package              | What it supplies                                                                | Start here                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `@bonyad/ui`         | UI SDK components, a shared theme, locale-aware inputs and formatting utilities | [Button](/docs/ui/button), [Date Picker](/docs/ui/date-picker), [theme tokens](/docs/ui/theme) |
+| `@bonyad/ravand`     | TanStack integration for routing, data, forms and dialogs                       | [App](/docs/ravand/app), [Router](/docs/ravand/router), [Layouts](/docs/ravand/layouts)        |
+| `@bonyad/ui-mcp`     | Component lookup, examples and UI checks                                        | [UI tools](/docs/agents)                                                                       |
+| `@bonyad/ravand-mcp` | Panel recipes, scaffolding and structure checks                                 | [Ravand tools](/docs/agents)                                                                   |
 
 ## Find a layer
 

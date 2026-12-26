@@ -69,13 +69,13 @@ Bonyad 支持任意语言，无论 RTL 还是 LTR。阅读方向（`<html dir>` 
 
 如果是波斯语 RTL 应用，请改为 `<html lang="fa" dir="rtl">`。
 
-接着在 `src/main.tsx` 中，用 [`DirectionProvider`](/docs/ui/direction)、`LocaleProvider`、[`TooltipProvider`](/docs/ui/tooltip) 和 [`Toaster`](/docs/ui/sonner) 包裹应用：
+接着在 `src/main.tsx` 中，用 [`DirectionProvider`](/docs/ui/direction)、`LocaleProvider` 和 [`Toaster`](/docs/ui/sonner) 包裹应用：
 
 <!-- code 7 -->
 
-`DirectionProvider` 用于配置 Base UI 的阅读方向，让方向敏感组件（如 [`Calendar`](/docs/ui/calendar)、[`Carousel`](/docs/ui/carousel)、[`Sidebar`](/docs/ui/sidebar)、[`Sheet`](/docs/ui/sheet) 和 [`Toaster`](/docs/ui/sonner)）保持一致。`LocaleProvider` 则独立控制内置组件标签、数字、日历和货币（波斯语、德语及其他语言的用法参见[语言与方向](/docs/persian)）。
+`DirectionProvider` 让方向敏感组件（如 [`Calendar`](/docs/ui/calendar)、[`Carousel`](/docs/ui/carousel)、[`Sidebar`](/docs/ui/sidebar)、[`Sheet`](/docs/ui/sheet) 和 [`Toaster`](/docs/ui/sonner)）保持一致。`LocaleProvider` 则独立控制内置组件标签、数字、日历和货币（波斯语、德语及其他语言的用法参见[语言与方向](/docs/persian)）。
 
-> 如果你正在使用 `@bonyad/ravand` 构建管理后台，`RavandProvider` 会自动为你挂载 `DirectionProvider`、`LocaleProvider`、`TooltipProvider` 和 `Toaster`。参见[构建管理后台](/docs/panel)。
+> 如果你正在使用 `@bonyad/ravand` 构建管理后台，`RavandProvider` 会自动为你挂载 `DirectionProvider`、`LocaleProvider` 和 `Toaster`。参见[构建管理后台](/docs/panel)。
 
 ## 6. 构建你的第一个表单
 
@@ -109,13 +109,13 @@ Bonyad 支持任意语言，无论 RTL 还是 LTR。阅读方向（`<html dir>` 
 | 来自 `@/lib/utils` 的 `cn`               | 来自 `tailwind-variants` 的 `cn` |
 | 来自 `class-variance-authority` 的 `cva` | 来自 `tailwind-variants` 的 `tv` |
 
-### 2. 使用 Base UI 的 `render` prop，而非 `asChild`
+### 2. 使用 UI SDK 的 `render` prop，而非 `asChild`
 
-`@bonyad/ui` 基于 Base UI 原语，而非 Radix UI，因此没有 `asChild` prop。组合触发器与多态元素时请使用 `render` prop：
+`@bonyad/ui` 基于 UI SDK 原语，而非 Radix UI，因此没有 `asChild` prop。组合触发器与多态元素时请使用 `render` prop：
 
 <!-- code 10 -->
 
-每当 `render` 将 [`Button`](/docs/ui/button) 替换为非按钮元素（`a`、`span` 或路由 `Link`）时，请务必传入 `nativeButton={false}`，确保 Base UI 的键盘交互和 ARIA 语义正确。
+每当需要将 [`Button`](/docs/ui/button) 或触发器渲染为链接（`a` 或路由 `Link`）或其他元素时，都请使用 `render`。
 
 ### 3. 使用 Tabler 图标并标注 `data-icon`
 
@@ -140,7 +140,7 @@ Bonyad 支持任意语言，无论 RTL 还是 LTR。阅读方向（`<html dir>` 
 - **直接从 `@bonyad/ui` 导入：** `@bonyad/ui` 没有根入口，必须从 `@bonyad/ui/<name>` 导入（例如 `@bonyad/ui/button`）。
 - **重复导入 `tailwindcss`：** `@bonyad/ui/styles.css` 已经包含 `@import "tailwindcss"`。删掉多余的 `@import "tailwindcss"`，以免打乱工具类顺序或导致主题覆盖失效。
 - **`dir` 与 `DirectionProvider` 不一致，或缺少 `LocaleProvider`：** `DirectionProvider` 的 `direction` 默认值为 `"ltr"`，且只负责布局和方向键。如果设置了 `<html dir="rtl">` 却没有配 `<DirectionProvider direction="rtl">`，菜单、抽屉、侧边栏和日历都会在错误的一侧展开。要将内置文案、数字、货币和日历切换到波斯语或其他语言，必须同时挂载 `LocaleProvider`。
-- **使用 `asChild`：** Base UI 会忽略 `asChild` 或报错，请改用 `render={<... />}`。
+- **使用 `asChild`：** UI SDK 会忽略 `asChild` 或报错，请改用 `render={<... />}`。
 - **使用 `lucide-react`、`cva`、`clsx` 或 `tailwind-merge`：** 统一使用 `@tabler/icons-react` 以及 `tailwind-variants` 提供的 `cn` / `tv`。
 - **硬编码十六进制色值或色板颜色（`text-emerald-600`）：** 状态展示应使用 [`Badge`](/docs/ui/badge) 的 `color`（`success`、`warning`、`info`、`destructive`），普通界面元素则使用 `bg-card`、`text-muted-foreground` 等语义化 Token。
 

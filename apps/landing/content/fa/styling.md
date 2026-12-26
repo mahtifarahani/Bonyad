@@ -132,7 +132,7 @@
 
 <!-- code 6 -->
 
-[`Button`](/docs/ui/button) و [`Toggle`](/docs/ui/toggle) شکل تابعی `className={(state) => ...}` در Base UI را هم می‌پذیرند؛ بنیاد اول تابع را اجرا می‌کند و نتیجه را به `tv` می‌دهد.
+[`Button`](/docs/ui/button) و [`Toggle`](/docs/ui/toggle) شکل تابعی `className={(state) => ...}` در UI SDK را هم می‌پذیرند؛ بنیاد اول تابع را اجرا می‌کند و نتیجه را به `tv` می‌دهد.
 
 ## چیدمان دوجهته با کلاس‌های منطقی
 

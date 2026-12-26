@@ -45,7 +45,7 @@
       "Skip to Content(skip link)": "Zum Inhalt springen"
     }
   },
-  "intro": "# Bonyad\n\n> UI-Komponenten (@bonyad/ui: shadcn auf Base UI) und eine Admin-Panel-Schicht (@bonyad/ravand: TanStack Router, Query, Table und Form) für React-Apps in jeder Sprache, rechts-nach-links oder links-nach-rechts.\n\nAlle Seiten in einer Datei: [/docs/de/llms-full.txt](/docs/de/llms-full.txt). Englische Dokumentation: [/llms.txt](/llms.txt).",
+  "intro": "# Bonyad\n\n> UI-Komponenten (@bonyad/ui: shadcn auf UI SDK) und eine Admin-Panel-Schicht (@bonyad/ravand: TanStack Router, Query, Table und Form) für React-Apps in jeder Sprache, rechts-nach-links oder links-nach-rechts.\n\nAlle Seiten in einer Datei: [/docs/de/llms-full.txt](/docs/de/llms-full.txt). Englische Dokumentation: [/llms.txt](/llms.txt).",
   "patterns": [
     [
       "Base UI, not Radix: compose with `render`, never `asChild`\\.",

@@ -45,7 +45,7 @@
       "Skip to Content(skip link)": "رفتن به محتوا"
     }
   },
-  "intro": "# بنیاد\n\n> کامپوننت‌های رابط کاربری (@bonyad/ui: shadcn روی Base UI) و لایهٔ پنل ادمین (@bonyad/ravand: TanStack Router، Query، Table و Form) برای اپ‌های React به هر زبان، راست‌به‌چپ یا چپ‌به‌راست.\n\nمستندات انگلیسی: [/llms.txt](/llms.txt). همهٔ صفحه‌ها در یک فایل: [/docs/fa/llms-full.txt](/docs/fa/llms-full.txt).",
+  "intro": "# بنیاد\n\n> کامپوننت‌های رابط کاربری (@bonyad/ui: shadcn روی UI SDK) و لایهٔ پنل ادمین (@bonyad/ravand: TanStack Router، Query، Table و Form) برای اپ‌های React به هر زبان، راست‌به‌چپ یا چپ‌به‌راست.\n\nمستندات انگلیسی: [/llms.txt](/llms.txt). همهٔ صفحه‌ها در یک فایل: [/docs/fa/llms-full.txt](/docs/fa/llms-full.txt).",
   "patterns": [
     [
       "Base UI, not Radix: compose with `render`, never `asChild`\\.",

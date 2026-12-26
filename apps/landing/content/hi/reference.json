@@ -45,7 +45,7 @@
       "Skip to Content(skip link)": "सीधे सामग्री पर जाएं"
     }
   },
-  "intro": "# Bonyad\n\n> किसी भी भाषा (दाएं से बाएं या बाएं से दाएं) के React ऐप्स के लिए UI कंपोनेंट्स (@bonyad/ui: Base UI पर shadcn) और एडमिन पैनल लेयर (@bonyad/ravand: TanStack Router, Query, Table और Form)।\n\nसभी पेज एक फाइल में: [/docs/hi/llms-full.txt](/docs/hi/llms-full.txt)। अंग्रेजी दस्तावेज: [/llms.txt](/llms.txt)।",
+  "intro": "# Bonyad\n\n> किसी भी भाषा (दाएं से बाएं या बाएं से दाएं) के React ऐप्स के लिए UI कंपोनेंट्स (@bonyad/ui: UI SDK पर shadcn) और एडमिन पैनल लेयर (@bonyad/ravand: TanStack Router, Query, Table और Form)।\n\nसभी पेज एक फाइल में: [/docs/hi/llms-full.txt](/docs/hi/llms-full.txt)। अंग्रेजी दस्तावेज: [/llms.txt](/llms.txt)।",
   "patterns": [
     [
       "Base UI, not Radix: compose with `render`, never `asChild`\\.",

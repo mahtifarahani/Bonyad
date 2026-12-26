@@ -11,12 +11,12 @@ Bonyad ofrece a los equipos de una organización una forma compartida de constru
 
 ## Cómo encajan los paquetes
 
-| Paquete              | Qué aporta                                                                       | Empieza aquí                                                                                     |
-| -------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `@bonyad/ui`         | Componentes de Base UI, tema compartido, campos adaptados al idioma y utilidades | [Button](/docs/ui/button), [Date Picker](/docs/ui/date-picker), [tokens de tema](/docs/ui/theme) |
-| `@bonyad/ravand`     | Integración de TanStack para rutas, datos, formularios y diálogos                | [App](/docs/ravand/app), [Router](/docs/ravand/router), [Layouts](/docs/ravand/layouts)          |
-| `@bonyad/ui-mcp`     | Búsqueda de componentes, ejemplos y comprobaciones de UI                         | [Herramientas de UI](/docs/agents)                                                               |
-| `@bonyad/ravand-mcp` | Recetas de panel, generación de estructura y comprobaciones de arquitectura      | [Herramientas de Ravand](/docs/agents)                                                           |
+| Paquete              | Qué aporta                                                                      | Empieza aquí                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `@bonyad/ui`         | Componentes de UI SDK, tema compartido, campos adaptados al idioma y utilidades | [Button](/docs/ui/button), [Date Picker](/docs/ui/date-picker), [tokens de tema](/docs/ui/theme) |
+| `@bonyad/ravand`     | Integración de TanStack para rutas, datos, formularios y diálogos               | [App](/docs/ravand/app), [Router](/docs/ravand/router), [Layouts](/docs/ravand/layouts)          |
+| `@bonyad/ui-mcp`     | Búsqueda de componentes, ejemplos y comprobaciones de UI                        | [Herramientas de UI](/docs/agents)                                                               |
+| `@bonyad/ravand-mcp` | Recetas de panel, generación de estructura y comprobaciones de arquitectura     | [Herramientas de Ravand](/docs/agents)                                                           |
 
 ## Encuentra una capa
 

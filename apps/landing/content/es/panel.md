@@ -70,7 +70,7 @@ Monta `RavandProvider` en `src/routes/__root.tsx`, dentro del router. Así los m
 
 <!-- code 10 -->
 
-`RavandProvider` monta `DirectionProvider`, `LocaleProvider`, `TooltipProvider`, `ThemeProvider`, `HotkeysProvider`, `ErrorsContext`, `ModalProvider` y `Toaster` de Sonner en un solo sitio; no vuelvas a montarlos por separado. Por defecto usa `locale="en-US"` y `dir={localeDirection(locale)}` (`"ltr"`). Para un panel en persa y RTL, pon `<html lang="fa" dir="rtl">` y pasa `locale="fa-IR"`. Para cualquier otro idioma (como alemán), pasa `locale="de-DE"`, `currency="EUR"`, `strings` (los textos de Ravand) y `uiStrings` (los textos de `@bonyad/ui`); las claves omitidas recurren al inglés. Consulta [Idiomas y dirección](/docs/persian).
+`RavandProvider` monta `DirectionProvider`, `LocaleProvider`, `ThemeProvider`, `HotkeysProvider`, `ErrorsContext`, `ModalProvider` y `Toaster` de Sonner en un solo sitio; no vuelvas a montarlos por separado. Por defecto usa `locale="en-US"` y `dir={localeDirection(locale)}` (`"ltr"`). Para un panel en persa y RTL, pon `<html lang="fa" dir="rtl">` y pasa `locale="fa-IR"`. Para cualquier otro idioma (como alemán), pasa `locale="de-DE"`, `currency="EUR"`, `strings` (los textos de Ravand) y `uiStrings` (los textos de `@bonyad/ui`); las claves omitidas recurren al inglés. Consulta [Idiomas y dirección](/docs/persian).
 
 ## Layout protegido y guards
 

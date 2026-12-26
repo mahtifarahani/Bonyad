@@ -1,6 +1,6 @@
 # Accessibility
 
-`@bonyad/ui` targets **WCAG 2.2 AA** across both RTL and LTR layouts, in light and dark themes, with full keyboard navigation. Every component builds on [Base UI](https://base-ui.com) primitives and is verified with automated `axe-core` audits in light and dark modes, unit tests for ARIA roles and names, and real-browser Chromium keyboard tests.
+`@bonyad/ui` targets **WCAG 2.2 AA** across both RTL and LTR layouts, in light and dark themes, with full keyboard navigation. Every component builds on [UI SDK](https://ui-sdk.dev) primitives and is verified with automated `axe-core` audits in light and dark modes, unit tests for ARIA roles and names, and real-browser Chromium keyboard tests.
 
 ## What `@bonyad/ui` handles for you
 
@@ -46,19 +46,17 @@ Bonyad patches upstream primitives where RTL keyboard behavior would otherwise b
 
 Accessible primitives still rely on correct semantics in application code. Follow these patterns—each comes directly from real accessibility audits.
 
-### 1. Pass `nativeButton={false}` when rendering links inside `Button`
+### 1. Compose links inside `Button` with `render`
 
-Base UI's [`Button`](/docs/ui/button) defaults to native `<button>` semantics. Whenever you use the `render` prop to render a non-button element such as `<a>`, `<span>`, or a router `<Link>`, add `nativeButton={false}`:
+UI SDK's [`Button`](/docs/ui/button) defaults to a `<button>` element. When you want link semantics—such as `<a>` or a router `<Link>`—pass it through the `render` prop:
 
 ```tsx
 import { Button } from '@bonyad/ui/button'
 
-;<Button render={<a href="/orders" />} nativeButton={false}>
-  View orders
-</Button>
+;<Button render={<a href="/orders" />}>View orders</Button>
 ```
 
-Omitting `nativeButton={false}` causes mismatched native button attributes on a link element.
+Never nest an `<a>` inside a `<button>`, or use Radix's `asChild` prop.
 
 ### 2. Wire labels, descriptions, and errors with `Field`
 

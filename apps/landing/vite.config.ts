@@ -126,7 +126,7 @@ export default defineConfig({
         replacement: resolve(storybookDir, 'src/shims/next-link.tsx'),
       },
     ],
-    dedupe: ['react', 'react-dom', '@base-ui/react'],
+    dedupe: ['react', 'react-dom', '@ui-sdk/react', '@ui-sdk/core'],
   },
   // The prerender build reads the packages' source too: a deploy has no built packages.
   ssr: {

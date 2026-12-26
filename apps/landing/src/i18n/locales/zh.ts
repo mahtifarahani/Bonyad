@@ -285,7 +285,7 @@ const zh: LandingCopy = {
     packages: {
       '@bonyad/ui': {
         role: '应用依赖',
-        what: '基于 Base UI 的 shadcn/ui 组件库、主题 Token 与适配任意语言（RTL 或 LTR）的输入控件。',
+        what: '基于 UI SDK 的 shadcn/ui 组件库、主题 Token 与适配任意语言（RTL 或 LTR）的输入控件。',
         when: '始终需要——从这里开始。',
         goesWith: '使用 AI 助手时，同时配置 @bonyad/ui-mcp。',
       },
@@ -436,7 +436,7 @@ const zh: LandingCopy = {
       {
         question: 'Bonyad 是什么？',
         answer:
-          'Bonyad 是面向 React 应用和管理后台的开源基础，采用 MIT 许可证。@bonyad/ui 将基于 Base UI 的 shadcn/ui 组件、主题以及跟随语言环境的输入控件打包在一起。@bonyad/ravand 在 TanStack 之上提供后台层：路由、权限、表格、表单、布局和对话框。',
+          'Bonyad 是面向 React 应用和管理后台的开源基础，采用 MIT 许可证。@bonyad/ui 将基于 UI SDK 的 shadcn/ui 组件、主题以及跟随语言环境的输入控件打包在一起。@bonyad/ravand 在 TanStack 之上提供后台层：路由、权限、表格、表单、布局和对话框。',
       },
       {
         question: '它和把 shadcn/ui 复制到项目里有什么不同？',
