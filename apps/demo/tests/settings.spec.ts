@@ -70,6 +70,44 @@ test('settings team & roles editable for admin role', async ({ page }) => {
   await expectNoAxeViolations(page)
 })
 
+test('the header of the permission matrix stays in place while its rows scroll', async ({
+  page,
+}) => {
+  await page.goto('/settings/roles')
+  const matrix = page.getByRole('region', { name: 'ماتریس دسترسی‌ها' })
+  const header = matrix.locator('thead')
+  await expect(header).toBeVisible()
+  const before = await header.boundingBox()
+
+  const scrolled = await matrix.evaluate((element) => {
+    element.scrollTop = 200
+    return element.scrollTop
+  })
+  expect(scrolled).toBeGreaterThan(0)
+  expect((await header.boundingBox())?.y).toBeCloseTo(before!.y, 0)
+})
+
+test('a highlighted menu item keeps the colours of its avatar and badge', async ({
+  page,
+}) => {
+  await page.goto('/dashboard')
+  await page.getByRole('button', { name: /نیما کاظمی/ }).click()
+  const item = page.getByRole('menuitemradio', { name: /مهدی فراهانی/ })
+  const colours = () =>
+    item.evaluate((element) =>
+      [
+        ...element.querySelectorAll(
+          '[data-slot=avatar-fallback], [data-slot=badge]',
+        ),
+      ].map((child) => getComputedStyle(child).color),
+    )
+  const before = await colours()
+  expect(before).toHaveLength(2)
+  await item.focus()
+  await expect(item).toBeFocused()
+  expect(await colours()).toEqual(before)
+})
+
 test('on a phone the roles page shows one role at a time, with no inner scroll', async ({
   page,
 }) => {

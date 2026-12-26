@@ -1,3 +1,10 @@
+## [1.2.1](https://github.com/mahtifarahani/Bonyad/compare/1.2.0...1.2.1) (2026-12-26)
+
+### Bug Fixes
+
+* **demo:** keep the permission matrix header in place while its rows scroll ([11354a9](https://github.com/mahtifarahani/Bonyad/commit/11354a9b8fd54347b35b887f7a89862844a423c8))
+* **ui:** keep the colours of an avatar or badge in a highlighted menu item ([73e4e2f](https://github.com/mahtifarahani/Bonyad/commit/73e4e2f8b419e66ad7e49b6d259739070310655d))
+
 ## [1.2.0](https://github.com/mahtifarahani/Bonyad/compare/1.1.0...1.2.0) (2026-12-26)
 
 ### Features
