@@ -41,6 +41,10 @@ import { useFormatUnit } from './use-format-unit'
 // Charts are most of the weight, and most answers have none.
 const MetricChart = React.lazy(() => import('./metric-chart'))
 
+/** A table's lines reach the card's edges, and its text starts under the card's title. */
+const EDGE_TO_EDGE =
+  'px-0 [&_:is(th,td):first-child]:ps-4 [&_:is(th,td):last-child]:pe-4'
+
 export type UiViewProps = {
   tool: UiTool
   view: UiViewState
@@ -59,11 +63,18 @@ export type UiViewProps = {
  * <UiView tool={showUi} view={message.view} />
  */
 export function UiView({ tool, view, className }: UiViewProps) {
-  const { locale, currency, strings, actions } = tool.options
+  const { locale, currency, strings, actions, sources } = tool.options
   const buttons = view.actions.flatMap((name) => {
     const action = actions[name]
     return action && (action.allowed?.() ?? true) ? [{ name, ...action }] : []
   })
+  // A record or a plain list is the same in any period: naming one would say something false.
+  const range = view.blocks.some(({ source }) => {
+    const shown = source ? sources[source] : undefined
+    return shown?.type === 'metric' || (shown?.type === 'list' && shown.ofRange)
+  })
+    ? view.range
+    : undefined
   return (
     <LocaleProvider locale={locale} currency={currency}>
       <section
@@ -74,14 +85,13 @@ export function UiView({ tool, view, className }: UiViewProps) {
         className={cn('bonyad-view', className)}
       >
         <div className="@container flex flex-col gap-3 text-start text-sm text-foreground">
-          {(view.title || view.range) && (
+          {(view.title || range) && (
             <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
               {view.title && (
-                <h3 className="text-base font-semibold">{view.title}</h3>
+                // Not a heading: the page around it decides the levels. The region has the name.
+                <p className="text-base font-semibold">{view.title}</p>
               )}
-              {view.range && (
-                <Period range={view.range} label={strings[view.range.name]} />
-              )}
+              {range && <Period range={range} label={strings[range.name]} />}
             </header>
           )}
           <div className="grid grid-cols-1 gap-3 @sm:grid-cols-2">
@@ -195,7 +205,7 @@ function DataBlock({
       </CardHeader>
       <CardContent
         className={cn(
-          block.kind === 'list' && block.status === 'ready' && 'px-0',
+          block.kind === 'list' && block.status === 'ready' && EDGE_TO_EDGE,
         )}
       >
         <DataBody tool={tool} block={block} source={source} title={title} />
@@ -243,7 +253,7 @@ function DataBody({
       data={data}
       unit={source.unit}
       better={source.better}
-      compared={strings['than the period before']}
+      compared={strings['vs. the period before']}
     />
   )
 }
@@ -393,7 +403,7 @@ function TextBlock({ block }: { block: UiBlock }) {
           <CardTitle>{title}</CardTitle>
         </CardHeader>
       )}
-      <CardContent className={cn(kind === 'table' && 'px-0')}>
+      <CardContent className={cn(kind === 'table' && EDGE_TO_EDGE)}>
         {kind === 'steps' && (
           <ol className="flex flex-col gap-3">
             {lines.map(([step, ...detail], index) => (

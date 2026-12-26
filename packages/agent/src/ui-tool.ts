@@ -57,7 +57,7 @@ export type UiBlock = {
 /** What `<UiView>` draws. */
 export type UiViewState = {
   title?: string
-  /** The period of the figures. Not set when no block has one. */
+  /** The period the sources were asked for. Not set when no block has a source. */
   range?: Range
   blocks: UiBlock[]
   /** The names of the actions offered. */
@@ -449,7 +449,9 @@ function describe({ sources, actions, guide }: UiTool['options']): string {
             : ''
         const id =
           source.type === 'card' && source.id ? `, id = ${source.id}` : ''
-        return `- ${name} (${kind}${by}${id}): ${source.about}`
+        const ofRange =
+          source.type === 'list' && source.ofRange ? ' of the range' : ''
+        return `- ${name} (${kind}${ofRange}${by}${id}): ${source.about}`
       }),
       'If no source has what was asked, say so.',
     )
@@ -496,7 +498,7 @@ function schema(
       ...(names.length && {
         range: choice(
           RANGES,
-          'The period of every figure. lastMonth is the calendar month before this one. Default: thisMonth.',
+          'The period of every figure and of the lists that say so. lastMonth is the calendar month before this one. Default: thisMonth.',
         ),
       }),
       blocks: {

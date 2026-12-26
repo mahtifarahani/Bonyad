@@ -189,3 +189,23 @@ describe('pageTool', () => {
     })
   })
 })
+
+it('names the period only when something on screen is of it', async () => {
+  const rows = {
+    title: 'Waiting',
+    about: 'orders waiting for payment',
+    columns: [{ key: 'code', label: 'Code' }],
+    load: async () => ({ rows: [{ code: 'A-1' }] }),
+  }
+  const tool = createUiTool({
+    sources: { waiting: list(rows), recent: list({ ...rows, ofRange: true }) },
+  })
+  expect(tool.description).toContain('- recent (list of the range): ')
+  const { unmount } = await show(tool, {
+    blocks: [{ kind: 'list', source: 'waiting' }],
+  })
+  expect(screen.queryByText(/This month/)).toBeNull()
+  unmount()
+  await show(tool, { blocks: [{ kind: 'list', source: 'recent' }] })
+  expect(screen.getByText(/This month/)).toBeInTheDocument()
+})

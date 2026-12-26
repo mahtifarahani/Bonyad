@@ -6,7 +6,7 @@ export type AgentStrings = Record<RangeName, string> & {
   "Couldn't load this": string
   'You have no access to this': string
   'See all': string
-  'than the period before': string
+  'vs. the period before': string
   Loading: string
 }
 
@@ -21,7 +21,7 @@ export const enStrings: AgentStrings = {
   "Couldn't load this": "Couldn't load this",
   'You have no access to this': 'You have no access to this',
   'See all': 'See all',
-  'than the period before': 'than the period before',
+  'vs. the period before': 'vs. the period before',
   Loading: 'Loading',
 }
 
@@ -36,6 +36,6 @@ export const faStrings: AgentStrings = {
   "Couldn't load this": 'این بخش بارگذاری نشد',
   'You have no access to this': 'به این بخش دسترسی ندارید',
   'See all': 'دیدن همه',
-  'than the period before': 'نسبت به دوره‌ی قبل',
+  'vs. the period before': 'نسبت به دورهٔ قبل',
   Loading: 'در حال بارگذاری',
 }

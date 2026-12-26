@@ -69,6 +69,8 @@ export type ListSource = Common & {
   columns: readonly ListColumn[]
   /** Lets the model read how many there are. It never reads the rows. */
   tell?: boolean
+  /** The rows are of the period asked for, so the view names it. Off: the list is the same in any. */
+  ofRange?: boolean
   load: (context: LoadContext) => Promise<ListData>
 }
 

@@ -37,11 +37,11 @@ export default function MetricChart({
   const definition = React.useMemo(() => {
     const overTime = points.every((point) => isISODate(point.x))
     const encoding = { x: 'x', y: 'y' } as const
-    // At most six labels: a chat is narrow.
-    const every = Math.ceil(points.length / 6)
-    const labelled = new Set(
-      points.filter((_, index) => index % every === 0).map((point) => point.x),
-    )
+    // At most six dates: a chat is narrow.
+    const every = overTime ? Math.ceil(points.length / 6) : 1
+    const labelled = points
+      .filter((_, index) => index % every === 0)
+      .map((point) => point.x)
     return defineChart({
       marks: overTime
         ? [
@@ -67,10 +67,8 @@ export default function MetricChart({
             line: false,
             ticks: {
               size: 0,
-              format: (value) =>
-                !overTime || labelled.has(String(value))
-                  ? label(String(value))
-                  : '',
+              values: labelled,
+              format: (value) => label(String(value)),
             },
           },
         },
