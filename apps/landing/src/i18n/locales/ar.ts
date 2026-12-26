@@ -32,6 +32,8 @@ const arUiStrings: UiStrings = {
   'Pick a date': 'اختر تاريخاً',
   'Pick a date range': 'اختر نطاقاً زمنياً',
   Remove: 'إزالة',
+  Options: 'الخيارات',
+  'Search options': 'البحث في الخيارات',
   Selected: 'محدد',
   'Show options': 'عرض الخيارات',
   'Show password': 'إظهار كلمة المرور',
@@ -78,6 +80,7 @@ const ar: LandingCopy = {
     titleAccent: 'لوحة تحكم.',
     subtitle:
       'ابدأ مع التوجيه والصلاحيات والنماذج والجداول الجاهزة. يعمل بأي لغة، RTL أو LTR، مع ضبط اللغة والاتجاه بشكل مستقل. يضم نصوص الإنجليزية والفارسية مدمجة، وفحوصات آلية للفرق ومساعدي البرمجة.',
+    demoCta: 'افتح اللوحة التجريبية',
     secondaryCta: 'استكشف ضوابط الذكاء',
     preview: 'معاينة حية',
     example: 'مثال',

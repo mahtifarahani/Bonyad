@@ -22,6 +22,7 @@ import {
 import { GITHUB_URL } from '../content/copy'
 import { useI18n } from '../i18n/context'
 import { LANGUAGES, type LanguageCode } from '../i18n/languages'
+import { DocsLink } from './DocsLink'
 import { BonyadLogo } from './BonyadLogo'
 
 export function Navbar() {
@@ -48,9 +49,9 @@ export function Navbar() {
       <Link onClick={close} to="/sketch">
         {nav.sketch}
       </Link>
-      <Link onClick={close} to="/docs">
+      <DocsLink onClick={close} to="/docs">
         {nav.docs}
-      </Link>
+      </DocsLink>
     </>
   )
 

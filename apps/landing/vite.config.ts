@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import tailwindcss from '@tailwindcss/vite'
@@ -7,20 +7,61 @@ import { defaultClientConditions, defineConfig, type Connect } from 'vite'
 
 const root = resolve(import.meta.dirname, '../..')
 const uiSrc = resolve(root, 'packages/ui/src')
+const storybookDir = resolve(root, 'apps/storybook')
+// shadcn's examples: English ones for the docs, Persian ones from Storybook.
+const exampleDirs = [
+  resolve(import.meta.dirname, 'src/docs/examples'),
+  resolve(storybookDir, 'src/examples'),
+].map((dir) => dir.replaceAll('\\', '/') + '/')
+const isExample = (id: string) =>
+  exampleDirs.some((dir) => id.replaceAll('\\', '/').startsWith(dir))
+const storybookImporter = resolve(storybookDir, 'src/examples/example.tsx')
+const exampleFrame = resolve(import.meta.dirname, 'src/docs/example-frame.tsx')
 
-const docsRoutes: Connect.NextHandleFunction = (req, _res, next) => {
+const docsRoutes: Connect.NextHandleFunction = (req, res, next) => {
   const pathname = req.url?.split('?')[0]
+  if (pathname && /\.(md|txt)$/.test(pathname))
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8')
   if (pathname && /^\/docs(\/[\w-]+)*\/?$/.test(pathname)) {
     req.url = pathname.replace(/\/$/, '') + '/index.html'
   }
   next()
 }
-const pages: { url: string }[] = JSON.parse(
-  readFileSync(resolve(import.meta.dirname, 'src/docs/generated.json'), 'utf8'),
+const generated = resolve(import.meta.dirname, 'src/docs/generated')
+const pages = readdirSync(generated).flatMap<{ url: string }>(
+  (file) => JSON.parse(readFileSync(resolve(generated, file), 'utf8')).pages,
 )
 
 export default defineConfig({
   plugins: [
+    {
+      name: 'bonyad-docs-examples',
+      enforce: 'pre',
+      resolveId(source, importer, options) {
+        if (!importer || !isExample(importer)) return null
+        if (source === './example') return exampleFrame
+        // Storybook has the libraries shadcn's examples import; this app doesn't.
+        if (/^(?!\.|@\/|@bonyad\/|next\/)/.test(source))
+          return this.resolve(source, storybookImporter, options)
+        return null
+      },
+      transform(code, id) {
+        const cleanId = id.split('?')[0]
+        if (!isExample(cleanId) || !cleanId.endsWith('-example.tsx'))
+          return null
+        const names = [...code.matchAll(/^function\s+(\w+)\s*\(/gm)].map(
+          (match) => match[1],
+        )
+        if (names.length === 0) {
+          const defaultName = code.match(
+            /^export\s+default\s+function\s+(\w+)\s*\(/m,
+          )?.[1]
+          if (!defaultName) return null
+          return { code: `${code}\nexport { ${defaultName} }\n`, map: null }
+        }
+        return { code: `${code}\nexport { ${names.join(', ')} }\n`, map: null }
+      },
+    },
     react(),
     tailwindcss(),
     {
@@ -60,6 +101,14 @@ export default defineConfig({
         replacement: resolve(uiSrc, 'styles/index.css'),
       },
       { find: /^@\/(.*)$/, replacement: `${uiSrc}/$1` },
+      {
+        find: 'next/image',
+        replacement: resolve(storybookDir, 'src/shims/next-image.tsx'),
+      },
+      {
+        find: 'next/link',
+        replacement: resolve(storybookDir, 'src/shims/next-link.tsx'),
+      },
     ],
     dedupe: ['react', 'react-dom', '@base-ui/react'],
   },

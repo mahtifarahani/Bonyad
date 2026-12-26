@@ -32,6 +32,8 @@ const hiUiStrings: UiStrings = {
   'Pick a date': 'तारीख चुनें',
   'Pick a date range': 'तारीख की अवधि चुनें',
   Remove: 'हटाएं',
+  Options: 'विकल्प',
+  'Search options': 'विकल्प खोजें',
   Selected: 'चयनित',
   'Show options': 'विकल्प दिखाएं',
   'Show password': 'पासवर्ड दिखाएं',
@@ -78,6 +80,7 @@ const hi: LandingCopy = {
     titleAccent: 'एक मजबूत आधार।',
     subtitle:
       'राउटिंग, अनुमतियाँ, फॉर्म और टेबल शुरुआत से तैयार मिलते हैं। किसी भी भाषा में RTL या LTR काम करता है, जहाँ भाषा और दिशा अलग से तय होती हैं। अंग्रेजी और फारसी टेक्स्ट बिल्ट-इन हैं, साथ ही टीम और AI एजेंटों के लिए स्वचालित जांच।',
+    demoCta: 'डेमो पैनल खोलें',
     secondaryCta: 'AI नियम देखें',
     preview: 'लाइव प्रीव्यू',
     example: 'उदाहरण',

@@ -32,6 +32,8 @@ const esUiStrings: UiStrings = {
   'Pick a date': 'Elegir una fecha',
   'Pick a date range': 'Elegir un rango de fechas',
   Remove: 'Quitar',
+  Options: 'Opciones',
+  'Search options': 'Buscar opciones',
   Selected: 'Seleccionado',
   'Show options': 'Mostrar opciones',
   'Show password': 'Mostrar contraseña',
@@ -79,6 +81,7 @@ const es: LandingCopy = {
     titleAccent: 'cada panel de control.',
     subtitle:
       'Empieza con rutas, permisos, formularios y tablas listos. Funciona en cualquier idioma, RTL o LTR, con idioma y dirección independientes. Incluye textos en inglés y persa, además de comprobaciones automáticas para equipos y agentes IA.',
+    demoCta: 'Abrir el panel demo',
     secondaryCta: 'Ver reglas de IA',
     preview: 'Vista previa',
     example: 'Ejemplo',

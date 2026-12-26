@@ -9,7 +9,7 @@ Every server-backed list follows one four-step flow:
 1. **Declare the URL contract** in `schemas.ts` with `tableSearch(...)`.
 2. **Validate and clean search params** on the route with `validateSearch` and `search: { middlewares: tableSearchMiddlewares(schema) }`.
 3. **Map search params to API arguments** in `api.ts` using `queryOptions`.
-4. **Bind the route to the table** in `ListPage.tsx` by spreading `useTableSearch(route, schema)` into `useAppTable(...)`.
+4. **Bind the route to the table** in `Page.tsx` by spreading `useTableSearch(route, schema)` into `useAppTable(...)`.
 
 Never store filters, sort order or page numbers in React `useState`.
 
@@ -76,14 +76,14 @@ import { tableSearchMiddlewares } from '@bonyad/ravand/table'
 import { IconPackage } from '@tabler/icons-react'
 import { createFileRoute } from '@tanstack/react-router'
 
-import { OrdersListPage } from '@/modules/Orders/ListPage'
+import { OrdersPage } from '@/modules/Orders/Page'
 import { ordersSearch } from '@/modules/Orders/schemas'
 
 export const Route = createFileRoute('/(app)/orders/')({
   staticData: { title: 'سفارش‌ها', icon: IconPackage, menu: { order: 1 } },
   validateSearch: ordersSearch,
   search: { middlewares: tableSearchMiddlewares(ordersSearch) },
-  component: OrdersListPage,
+  component: OrdersPage,
 })
 ```
 
@@ -205,7 +205,7 @@ Built-in cell components (all render `—` for `null`, `undefined` or `''`):
 Spread `useTableSearch(route, schema)` into `useAppTable`. Pass `placeholderData: keepPreviousData` on `useQuery` so previous rows stay visible with a corner spinner while the next page or filter loads.
 
 ```tsx
-// src/modules/Orders/ListPage.tsx
+// src/modules/Orders/Page.tsx
 import { showModal } from '@bonyad/ravand/dialog'
 import { PageLayout } from '@bonyad/ravand/layouts'
 import { useCan } from '@bonyad/ravand/router'
@@ -216,15 +216,15 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { getRouteApi, Link } from '@tanstack/react-router'
 
 import { ordersQuery } from './api'
-import { BulkDeleteButton } from './components/BulkDeleteButton/BulkDeleteButton'
-import { CreateOrderDialog } from './components/CreateOrderDialog/CreateOrderDialog'
-import { orderColumns } from './components/OrdersTable/columns'
+import { BulkDeleteButton } from './components/BulkDeleteButton'
+import { CreateOrderDialog } from './components/CreateOrderDialog'
+import { orderColumns } from './components/OrdersTable'
 import { ordersSearch } from './schemas'
 import type { Order } from './types'
 
 const route = getRouteApi('/(app)/orders/')
 
-export function OrdersListPage() {
+export function OrdersPage() {
   const can = useCan()
   const search = route.useSearch()
   const orders = useQuery({
@@ -327,7 +327,7 @@ export const logsSearch = tableSearch({
 On the page, omit `rowCount` and pass the API's cursors to `table.DataTablePagination`:
 
 ```tsx
-// src/modules/Logs/ListPage.tsx
+// src/modules/Logs/Page.tsx
 const table = useAppTable({
   ...useTableSearch(route, logsSearch),
   columns: logColumns,

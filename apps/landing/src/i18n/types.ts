@@ -98,6 +98,7 @@ export interface LandingCopy {
     titleMain: string
     titleAccent: string
     subtitle: string
+    demoCta: string
     secondaryCta: string
     preview: string
     example: string

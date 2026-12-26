@@ -33,6 +33,8 @@ const frUiStrings: UiStrings = {
   'Pick a date': 'Choisir une date',
   'Pick a date range': 'Choisir une période',
   Remove: 'Retirer',
+  Options: 'Options',
+  'Search options': 'Rechercher une option',
   Selected: 'Sélectionné',
   'Show options': 'Afficher les options',
   'Show password': 'Afficher le mot de passe',
@@ -79,6 +81,7 @@ const fr: LandingCopy = {
     titleAccent: 'chaque panneau d’admin.',
     subtitle:
       'Routage, permissions, formulaires et tableaux prêts dès le départ. Fonctionne dans toute langue, RTL ou LTR, avec langue et direction configurées séparément. Textes anglais et persan intégrés, plus des contrôles automatiques pour vos équipes et agents IA.',
+    demoCta: 'Ouvrir le panneau de démo',
     secondaryCta: 'Voir les garde-fous IA',
     preview: 'Aperçu en direct',
     example: 'Exemple',

@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from '@tanstack/react-router'
 import { Badge } from '@bonyad/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@bonyad/ui/tabs'
 import {
@@ -24,6 +23,7 @@ import {
 import { useI18n } from '../i18n/context'
 import type { PackageName } from '../i18n/types'
 import { trackPointer } from '../pointer'
+import { DocsLink } from './DocsLink'
 import { BidiText } from './BidiText'
 import { CopyButton } from './CopyButton'
 import { Foundation } from './Foundation'
@@ -62,13 +62,13 @@ export function PackagesBento() {
             <p className="mt-3 text-sm text-muted-foreground">
               {stack.versionNote}
             </p>
-            <Link
+            <DocsLink
               to="/docs/adoption"
               className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
             >
               {stack.rolloutLink}
               <IconArrowRight size={16} className="rtl:rotate-180" />
-            </Link>
+            </DocsLink>
           </div>
           <div
             className="mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-md"

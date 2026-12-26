@@ -32,6 +32,8 @@ const zhUiStrings: UiStrings = {
   'Pick a date': '选择日期',
   'Pick a date range': '选择日期范围',
   Remove: '移除',
+  Options: '选项',
+  'Search options': '搜索选项',
   Selected: '已选中',
   'Show options': '显示选项',
   'Show password': '显示密码',
@@ -78,6 +80,7 @@ const zh: LandingCopy = {
     titleAccent: '支撑每个管理后台。',
     subtitle:
       '路由、权限、表单与表格开箱即用。支持任意语言、RTL 或 LTR，语言与方向独立设置；内置英语与波斯语文案，并为团队与 AI 助手提供自动化校验。',
+    demoCta: '打开演示后台',
     secondaryCta: '了解 AI 规范检查',
     preview: '实时预览',
     example: '示例',

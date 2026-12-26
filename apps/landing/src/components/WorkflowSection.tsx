@@ -1,5 +1,4 @@
 import { useId, useState } from 'react'
-import { Link } from '@tanstack/react-router'
 import { Badge } from '@bonyad/ui/badge'
 import { Button } from '@bonyad/ui/button'
 import { DatePicker } from '@bonyad/ui/date-picker'
@@ -26,6 +25,7 @@ import {
 import { cn } from 'tailwind-variants'
 
 import { useI18n } from '../i18n/context'
+import { DocsLink } from './DocsLink'
 
 type OrderStatus = 'all' | 'paid' | 'pending' | 'cancelled'
 
@@ -486,13 +486,13 @@ export function WorkflowSection() {
                 )}
               </div>
             </div>
-            <Link
+            <DocsLink
               to={guide}
               className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
             >
               {wf.viewImplementation}
               <IconArrowRight size={16} className="rtl:rotate-180" />
-            </Link>
+            </DocsLink>
           </div>
         </div>
       </div>

@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react'
-import { Link } from '@tanstack/react-router'
 import { Button, buttonVariants } from '@bonyad/ui/button'
 import { DirectionProvider } from '@bonyad/ui/direction'
 import {
@@ -17,6 +16,7 @@ import {
   IconCode,
   IconEye,
   IconLanguage,
+  IconLayoutDashboard,
   IconPalette,
   IconPlugConnected,
   IconReceipt,
@@ -26,9 +26,11 @@ import {
 } from '@tabler/icons-react'
 import { cn } from 'tailwind-variants'
 
+import { DEMO_URL } from '../content/copy'
 import { useI18n, useLoadedCopy } from '../i18n/context'
 import { getLanguage, LANGUAGES, type LanguageCode } from '../i18n/languages'
 import type { LandingCopy } from '../i18n/types'
+import { DocsLink } from './DocsLink'
 import { CopyButton } from './CopyButton'
 import { DesignExample } from './DesignExample'
 import { OrderForm } from './OrderForm'
@@ -79,13 +81,27 @@ export function HeroShowcase() {
             {hero.subtitle}
           </p>
           <div className="hero-actions mt-7 flex flex-wrap items-center justify-center gap-3">
-            <Link to="/docs/start" className={buttonVariants({ size: 'lg' })}>
+            <DocsLink
+              to="/docs/start"
+              className={buttonVariants({ size: 'lg' })}
+            >
               {nav.getStarted}
               <IconArrowRight
                 className="rtl:rotate-180"
                 data-icon="inline-end"
               />
-            </Link>
+            </DocsLink>
+            {DEMO_URL && (
+              <a
+                href={DEMO_URL}
+                target="_blank"
+                rel="noreferrer"
+                className={buttonVariants({ variant: 'outline', size: 'lg' })}
+              >
+                <IconLayoutDashboard data-icon="inline-start" />
+                {hero.demoCta}
+              </a>
+            )}
             <a
               href="#agents"
               className={buttonVariants({ variant: 'outline', size: 'lg' })}
@@ -102,14 +118,14 @@ export function HeroShowcase() {
         <Playground />
         <div className="metrics grid grid-cols-2 gap-y-7 py-12 sm:grid-cols-4 sm:py-16">
           {stats.map(([count, label, to]) => (
-            <Link key={to} to={to} className="group px-2 text-center">
+            <DocsLink key={to} to={to} className="group px-2 text-center">
               <strong className="block text-4xl font-semibold tracking-tight transition-colors group-hover:text-primary sm:text-5xl">
                 {formatNumber(count)}
               </strong>
               <span className="mt-2 inline-block text-sm text-muted-foreground group-hover:text-foreground">
                 {label}
               </span>
-            </Link>
+            </DocsLink>
           ))}
         </div>
       </div>
@@ -386,18 +402,18 @@ function McpExample({ labels }: { labels: LandingCopy['playground']['mcp'] }) {
         className="space-y-2 rounded-md bg-muted/60 p-4 font-mono text-xs leading-6 wrap-anywhere"
       >
         <p className="text-destructive">
-          {ui ? '− @/components/ui/button' : '− modules/Orders/ListPage.tsx'}
+          {ui ? '− @/components/ui/button' : '− modules/Orders/Page.tsx'}
         </p>
         <p className="text-primary">
           {ui ? '+ @bonyad/ui/button' : '+ modules/Orders/api.ts'}
         </p>
       </div>
-      <Link
+      <DocsLink
         to="/docs/agents"
         className="inline-flex items-center gap-2 text-sm font-medium text-primary"
       >
         {labels.connect} <IconArrowRight size={16} className="rtl:rotate-180" />
-      </Link>
+      </DocsLink>
     </div>
   )
 }

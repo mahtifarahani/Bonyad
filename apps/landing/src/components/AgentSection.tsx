@@ -9,6 +9,7 @@ import {
 } from '@tabler/icons-react'
 
 import { useI18n } from '../i18n/context'
+import { DocsLink } from './DocsLink'
 import { BidiText } from './BidiText'
 import { CopyButton } from './CopyButton'
 
@@ -44,13 +45,13 @@ export function AgentSection() {
             </p>
           </div>
           <div className="mt-7 flex flex-wrap gap-x-6 gap-y-4 text-sm font-medium">
-            <Link
+            <DocsLink
               to="/docs/agents"
               className="inline-flex items-center gap-2 text-primary hover:underline"
             >
               {t.connect}
               <IconArrowRight size={16} className="rtl:rotate-180" />
-            </Link>
+            </DocsLink>
             <Link
               to="/sketch"
               className="inline-flex items-center gap-2 hover:underline"
@@ -98,12 +99,13 @@ export function AgentSection() {
             </div>
             <ul className="ms-2.5 mt-2 space-y-3 border-s ps-5 text-muted-foreground">
               {[
+                'Page.tsx',
                 'api.ts',
                 'schemas.ts',
-                'ListPage.tsx',
-                'CreatePage.tsx',
-                'EditPage.tsx',
-                `components/${name}Form/${name}Form.tsx`,
+                `components/${name}Form/{${name}Form.tsx,index.ts}`,
+                'modules/Create/Page.tsx',
+                'modules/Detail/Page.tsx',
+                'modules/Detail/modules/Edit/Page.tsx',
               ].map((path) => (
                 <li
                   key={path}

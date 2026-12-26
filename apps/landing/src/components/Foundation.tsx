@@ -1,7 +1,7 @@
-import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react'
 import { useI18n } from '../i18n/context'
+import { DocsLink } from './DocsLink'
 import { logoPath } from './BonyadLogo'
 
 const layers = [
@@ -253,12 +253,11 @@ export function Foundation() {
       </svg>
       {layers.flatMap((pair, i) =>
         pair.map(([name, href]) => (
-          <Link
+          <DocsLink
             key={name}
             className="layer-link"
             data-active={active === i}
-            to={href.split('#')[0]}
-            hash={href.split('#')[1]}
+            to={href}
             style={{ insetBlockStart: `${((layerY(i) - 5) / 560) * 100}%` }}
             onFocus={() => setActive(i)}
             onBlur={() => setActive(undefined)}
@@ -266,7 +265,7 @@ export function Foundation() {
             onPointerLeave={() => setActive(undefined)}
           >
             {name}
-          </Link>
+          </DocsLink>
         )),
       )}
       <button

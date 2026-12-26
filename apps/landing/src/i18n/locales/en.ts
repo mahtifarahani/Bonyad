@@ -39,6 +39,7 @@ const en: LandingCopy = {
     titleAccent: 'every admin panel.',
     subtitle:
       'Start with routing, permissions, forms, and tables in place. Works in any language, RTL or LTR, with language and direction set separately. Built-in English and Persian texts, plus automated checks for teams and AI agents.',
+    demoCta: 'Open the demo panel',
     secondaryCta: 'Explore AI guardrails',
     preview: 'Live preview',
     example: 'Example',

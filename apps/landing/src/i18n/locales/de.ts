@@ -33,6 +33,8 @@ const deUiStrings: UiStrings = {
   'Pick a date': 'Datum wählen',
   'Pick a date range': 'Zeitraum wählen',
   Remove: 'Entfernen',
+  Options: 'Optionen',
+  'Search options': 'Optionen durchsuchen',
   Selected: 'Ausgewählt',
   'Show options': 'Optionen anzeigen',
   'Show password': 'Passwort anzeigen',
@@ -79,6 +81,7 @@ const de: LandingCopy = {
     titleAccent: 'jedes Admin-Panel.',
     subtitle:
       'Routing, Berechtigungen, Formulare und Tabellen sind direkt bereit. Läuft in jeder Sprache, RTL oder LTR, mit getrennt einstellbarer Sprache und Richtung. Englisch und Persisch sind enthalten, plus automatische Prüfungen für Teams und KI-Agenten.',
+    demoCta: 'Demo-Panel öffnen',
     secondaryCta: 'KI-Leitplanken ansehen',
     preview: 'Live-Vorschau',
     example: 'Beispiel',

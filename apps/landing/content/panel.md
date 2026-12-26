@@ -312,7 +312,7 @@ Use `TabLayout` as the component of a parent route whose child routes declare `s
 // src/routes/(app)/orders/$id/__layout.tsx
 import { createFileRoute } from '@tanstack/react-router'
 import { orderQuery } from '@/modules/Orders/api'
-import { OrderDetailPage } from '@/modules/Orders/DetailPage'
+import { OrderDetailPage } from '@/modules/Orders/modules/Detail/Page'
 
 export const Route = createFileRoute('/(app)/orders/$id')({
   staticData: { title: 'سفارش' },
@@ -323,11 +323,11 @@ export const Route = createFileRoute('/(app)/orders/$id')({
 ```
 
 ```tsx
-// src/modules/Orders/DetailPage.tsx
+// src/modules/Orders/modules/Detail/Page.tsx
 import { TabLayout } from '@bonyad/ravand/layouts'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
-import { orderQuery } from './api'
+import { orderQuery } from '../../api'
 
 const route = getRouteApi('/(app)/orders/$id')
 
@@ -345,7 +345,7 @@ Child routes declare `staticData.tab` and render only their tab content (without
 ```tsx
 // src/routes/(app)/orders/$id/edit.tsx
 import { createFileRoute } from '@tanstack/react-router'
-import { OrderEditPage } from '@/modules/Orders/EditPage'
+import { OrderEditPage } from '@/modules/Orders/modules/Detail/modules/Edit/Page'
 
 export const Route = createFileRoute('/(app)/orders/$id/edit')({
   staticData: {
@@ -361,7 +361,7 @@ See the [tabs recipe](/docs/recipes/tabs) for a full working detail view.
 
 ## Recommended project structure
 
-Ravand panels keep routing files thin and place feature logic under `src/modules/<Feature>/`:
+Ravand panels keep routing files thin and place feature logic in recursive `src/modules/<Feature>/` folders:
 
 ```text
 src/
@@ -388,27 +388,42 @@ src/
       auth.ts
       errors.ts
     Orders/
+      Page.tsx
       api.ts
       schemas.ts
       constants.ts
       types.ts
-      ListPage.tsx
-      CreatePage.tsx
-      DetailPage.tsx
-      EditPage.tsx
       components/
-        OrdersTable/columns.tsx
-        OrderForm/OrderForm.tsx
-        OrderRowActions/OrderRowActions.tsx
+        OrdersTable/{columns.tsx,index.ts}
+        OrderForm/{OrderForm.tsx,index.ts}
+        OrderRowActions/{OrderRowActions.tsx,index.ts}
+      hooks/
+      utils/
+      modules/
+        Create/
+          Page.tsx
+        Detail/
+          Page.tsx
+          components/
+            OrderSummary/{OrderSummary.tsx,index.ts}
+            OrderStatusAction/{OrderStatusAction.tsx,index.ts}
+          modules/
+            Edit/
+              Page.tsx
+  components/    # optional shared components (<Name>/<Name>.tsx + index.ts)
+  hooks/         # optional shared hooks
+  utils/         # optional shared utilities
+  assets/        # optional static assets
 ```
 
 Key conventions enforced by [`ravand check`](/docs/agents):
 
 - Route files export only `Route`—no hooks, components or data-fetching functions.
 - Pages read params and search via `getRouteApi(...)` instead of importing route files.
-- `<Role>Page.tsx` exports `<Feature><Role>Page` (for example `ListPage.tsx` exports `OrdersListPage`).
-- Only `modules/<Feature>/api.ts` (and `modules/API/`) calls the HTTP client or `fetch`.
-- Import across modules via `@/modules/...` and within a module via relative paths.
+- Main feature pages live in `modules/<Feature>/Page.tsx` (exporting `<Feature>Page`); child pages live in recursive PascalCase sub-modules `modules/<Feature>/modules/<Sub>/Page.tsx` (exporting `<Feature><Sub>Page`, singular allowed).
+- Every component lives in `components/<Name>/<Name>.tsx` with an `index.ts` barrel export (outside copied `components/ui`).
+- Only `modules/<Feature>/api.ts` (or a sub-module `api.ts`) and `modules/API/` call the HTTP client or `fetch`.
+- Import across modules (and shared `@/components`, `@/hooks`, `@/utils`) via `@/...` and within a feature module via relative paths.
 
 ## Next steps
 

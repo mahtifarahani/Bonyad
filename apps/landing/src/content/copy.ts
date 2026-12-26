@@ -3,6 +3,11 @@ import type { PackageName } from '../i18n/types'
 export const GITHUB_URL = 'https://github.com/mahtifarahani/Bonyad'
 export const NPM_UI_URL = 'https://www.npmjs.com/package/@bonyad/ui'
 
+/** The demo panel (apps/demo). A build without VITE_DEMO_URL shows no link to it. */
+export const DEMO_URL: string | undefined =
+  import.meta.env.VITE_DEMO_URL ||
+  (import.meta.env.DEV ? 'http://localhost:5190' : undefined)
+
 export const PACKAGE_HREFS: Record<PackageName, string> = {
   '@bonyad/ui': NPM_UI_URL,
   '@bonyad/ravand': 'https://www.npmjs.com/package/@bonyad/ravand',

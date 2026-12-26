@@ -343,10 +343,10 @@ export const { useAppForm, withForm, withFieldGroup } = ravandForm.extendForm({
 Because `OrderForm` only renders the form itself, a route page wraps it in `PageLayout` while a modal wraps the exact same component in `FormDialog`:
 
 ```tsx
-// src/modules/Orders/CreatePage.tsx
+// src/modules/Orders/modules/Create/Page.tsx
 import { PageLayout } from '@bonyad/ravand/layouts'
 import { useNavigate } from '@tanstack/react-router'
-import { OrderForm } from './components/OrderForm/OrderForm'
+import { OrderForm } from '../../components/OrderForm'
 
 export function OrderCreatePage() {
   const navigate = useNavigate()
@@ -363,7 +363,7 @@ export function OrderCreatePage() {
 ```tsx
 // src/modules/Orders/components/CreateOrderDialog/CreateOrderDialog.tsx
 import { createModal, FormDialog, useModal } from '@bonyad/ravand/dialog'
-import { OrderForm } from '../OrderForm/OrderForm'
+import { OrderForm } from '../OrderForm'
 
 export const CreateOrderDialog = createModal(() => {
   const modal = useModal()

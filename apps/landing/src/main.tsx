@@ -10,9 +10,26 @@ import {
 } from '@tanstack/react-router'
 
 import { loadArticle } from './docs/article'
+import { DOCS_LANGUAGES, loadDocs, toDocs } from './docs/language'
 import { I18nProvider } from './i18n/context'
-import { detectInitialLanguage, loadCopy } from './i18n/languages'
+import {
+  detectInitialLanguage,
+  loadCopy,
+  type LanguageCode,
+} from './i18n/languages'
 import './styles.css'
+
+const initialCode = detectInitialLanguage()
+// A docs address without a language opens in the visitor's, as the landing page does.
+if (/^\/docs(\/|$)/.test(location.pathname)) {
+  const isEnglish = toDocs('en', location.pathname) === location.pathname
+  if (isEnglish)
+    history.replaceState(
+      history.state,
+      '',
+      toDocs(initialCode, location.pathname) + location.search + location.hash,
+    )
+}
 
 const root = createRootRoute()
 const landing = createRoute({
@@ -25,30 +42,37 @@ const sketch = createRoute({
   path: 'sketch',
   component: lazyRouteComponent(() => import('./SketchPage'), 'SketchPage'),
 })
-const docs = createRoute({
-  getParentRoute: () => root,
-  path: 'docs',
-  component: lazyRouteComponent(() => import('./docs/main'), 'DocsShell'),
-})
+const docsShell = lazyRouteComponent(() => import('./docs/main'), 'DocsShell')
 const article = lazyRouteComponent(() => import('./docs/main'), 'Article')
-const overview = createRoute({
-  getParentRoute: () => docs,
-  path: '/',
-  loader: ({ abortController }) => loadArticle('/docs', abortController.signal),
-  component: article,
-})
-const page = createRoute({
-  getParentRoute: () => docs,
-  path: '$',
-  loader: ({ location, abortController }) =>
-    loadArticle(location.pathname, abortController.signal),
-  component: article,
-})
+const docsRoutes = (lang: LanguageCode) => {
+  const path = lang === 'en' ? 'docs' : 'docs/' + lang
+  const docs = createRoute({
+    getParentRoute: () => root,
+    path,
+    loader: () => loadDocs(lang),
+    component: docsShell,
+  })
+  const overview = createRoute({
+    getParentRoute: () => docs,
+    path: '/',
+    loader: ({ abortController }) =>
+      loadArticle('/' + path, abortController.signal),
+    component: article,
+  })
+  const page = createRoute({
+    getParentRoute: () => docs,
+    path: '$',
+    loader: ({ location, abortController }) =>
+      loadArticle(location.pathname, abortController.signal),
+    component: article,
+  })
+  return docs.addChildren([overview, page])
+}
 const router = createRouter({
   routeTree: root.addChildren([
     landing,
     sketch,
-    docs.addChildren([overview, page]),
+    ...DOCS_LANGUAGES.map(({ code }) => docsRoutes(code)),
   ]),
   defaultPreload: 'intent',
   defaultStaleTime: Infinity,
@@ -61,8 +85,6 @@ const router = createRouter({
     </main>
   ),
 })
-
-const initialCode = detectInitialLanguage()
 
 void Promise.all([
   router.load(),

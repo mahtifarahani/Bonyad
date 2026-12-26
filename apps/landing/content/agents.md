@@ -113,19 +113,20 @@ When using `--routing code` with `tabs`, set `trailingSlash: 'preserve'` in `cre
 
 ### `ravand check` rules
 
-`ravand check [dir]` skips `mocks/`, `test/`, test/story files and `*.gen.ts`, and enforces nine rules:
+`ravand check [dir]` skips `mocks/`, `test/`, test/story files and `*.gen.ts`, and enforces strict architectural rules:
 
-| Rule              | Enforces                                                                                        |
-| ----------------- | ----------------------------------------------------------------------------------------------- |
-| `package-subpath` | Imports only `@bonyad/ravand/{app,router,table,form,layouts,dialog}` and `@bonyad/ui/<name>`    |
-| `module-import`   | Cross-module and route-to-module imports use `@/modules/...`; intra-module imports are relative |
-| `route-file`      | Route files export only `Route` (no hooks, components or helper functions)                      |
-| `page-name`       | `modules/<Feature>/<Role>Page.tsx` exports `<Feature><Role>Page` (or the singular feature name) |
-| `component-file`  | Feature components live at `modules/<Feature>/components/<Name>/<Name>.tsx`                     |
-| `http-client`     | Only `modules/<Feature>/api.ts` (and `modules/API/`) call the HTTP client or `fetch`            |
-| `icons`           | No `lucide-react` imports (use `@tabler/icons-react`)                                           |
-| `class-utils`     | No `cva`, `clsx`, `tailwind-merge` or `@/lib/utils` outside copied `components/ui`              |
-| `escape-reason`   | Deliberate exceptions must include a reason                                                     |
+| Rule              | Enforces                                                                                                                               |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `package-subpath` | Imports only `@bonyad/ravand/{app,router,table,form,layouts,dialog}` and `@bonyad/ui/<name>`                                           |
+| `module-import`   | Cross-module, shared (`@/components`, `@/hooks`, `@/utils`) and route-to-module imports use `@/...`; intra-module imports are relative |
+| `module-folder`   | Every feature and nested sub-module under `modules/` is a PascalCase folder (`modules/<Feature>/modules/<Sub>/`)                       |
+| `route-file`      | Route files export only `Route` (no hooks, components or helper functions)                                                             |
+| `page-name`       | Main page is `modules/<Feature>/Page.tsx` (`<Feature>Page`); child pages live in `modules/<Feature>/modules/<Sub>/Page.tsx`            |
+| `component-file`  | Every component lives in `components/<Name>/<Name>.tsx` with an `index.ts` barrel export (outside copied `components/ui`)              |
+| `http-client`     | Only `modules/<Feature>/api.ts` (or a sub-module `api.ts`) and `modules/API/` call the HTTP client or `fetch`                          |
+| `icons`           | No `lucide-react` imports (use `@tabler/icons-react`)                                                                                  |
+| `class-utils`     | No `cva`, `clsx`, `tailwind-merge` or `@/lib/utils` outside copied `components/ui`                                                     |
+| `escape-reason`   | Deliberate exceptions must include a reason                                                                                            |
 
 To document an intentional exception, add a comment on the line above (or the same line):
 
