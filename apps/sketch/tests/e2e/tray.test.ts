@@ -105,7 +105,7 @@ test('select mode picks into the tray with a PM label and draws a marker', async
     .toBe('این ستون را تغییر بده')
   await chips().first().hover()
   await expect
-    .poll(() => page.locator('[data-slot="tooltip-content"]').innerText())
+    .poll(() => page.getByRole('tooltip').innerText())
     .toContain('این ستون را تغییر بده')
 })
 

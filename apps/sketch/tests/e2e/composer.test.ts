@@ -4,7 +4,6 @@ import type * as ComposerModule from '../../src/chat/Composer'
 import type * as AttachbuttonModule from '../../src/chat/AttachButton'
 import type * as UseAttachmentsModule from '../../src/chat/use-attachments'
 import type * as _ReactModule from 'motion/react'
-import type * as TooltipModule from '@bonyad/ui/tooltip'
 import type { Browser, Page } from 'playwright'
 
 import {
@@ -53,10 +52,6 @@ async function mount(variant: 'start' | 'docked') {
     const { LazyMotion, MotionConfig, domMax } = await load<
       typeof _ReactModule
     >(dependency('motion_react'))
-    // @bonyad/ui runs from source: reuse the URL the app loaded, so both share one module.
-    const { TooltipProvider } = await load<typeof TooltipModule>(
-      resources.find((url) => url.includes('/components/ui/tooltip.tsx'))!,
-    )
     function Harness() {
       const [value, onValueChange] = React.useState('')
       const [id, setId] = React.useState<string | null>(null)
@@ -104,11 +99,7 @@ async function mount(variant: 'start' | 'docked') {
         React.createElement(
           LazyMotion,
           { features: domMax, strict: true },
-          React.createElement(
-            TooltipProvider,
-            null,
-            React.createElement(Harness),
-          ),
+          React.createElement(Harness),
         ),
       ),
     )

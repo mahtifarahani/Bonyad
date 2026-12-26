@@ -136,7 +136,7 @@ export function TurnFiles({
               size="sm"
               label={tx('لیست فایل‌ها', 'List files')}
               tooltip={false}
-              className="[&_svg]:transition-transform [&[data-panel-open]_svg]:rotate-180"
+              className="[&_svg]:transition-transform [&[data-open]_svg]:rotate-180"
             />
           }
         />

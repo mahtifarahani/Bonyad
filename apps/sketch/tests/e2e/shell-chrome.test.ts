@@ -444,7 +444,7 @@ test('settings uses effective defaults, writes effort and opens submenus to the 
   const model = data.models.find((m) => m.id === data.default)!
   await page.getByTestId('settings-menu-trigger').click()
   await page.getByRole('menuitem', { name: /^میزان استدلال / }).click()
-  const sub = page.locator('[data-slot="dropdown-menu-sub-content"]')
+  const sub = page.getByRole('menu', { name: /^میزان استدلال/ })
   await sub.waitFor()
   await expect
     .poll(() => sub.getByRole('menuitemradio', { checked: true }).textContent())

@@ -221,22 +221,16 @@ html[data-sidebar-snap]
   clip-path: inset(50%);
   white-space: nowrap;
 }
-[data-slot='collapsible-content'] {
+[data-slot='collapsible-panel'] {
   height: var(--collapsible-panel-height);
   overflow: hidden;
   transition:
     height var(--dur-base) var(--ease-out),
     opacity var(--dur-fast) ease;
 }
-[data-slot='collapsible-content']:is(
-  [data-starting-style],
-  [data-ending-style]
-) {
+[data-slot='collapsible-panel']:is([data-starting-style], [data-ending-style]) {
   height: 0;
   opacity: 0;
-}
-[data-group]:has([data-separator='active']) iframe {
-  pointer-events: none;
 }
 html[data-modality='keyboard'] :is([data-starting-style], [data-ending-style]) {
   transition: none !important;
@@ -466,8 +460,7 @@ html[data-modality='keyboard'] :is([data-open], [data-closed]) {
   .press:active:not([aria-expanded='true']) {
     transform: none;
   }
-  [data-slot='dropdown-menu-content'],
-  [data-slot='dropdown-menu-sub-content'],
+  [data-slot='menu-content'],
   [data-slot='popover-content'],
   [data-slot='tooltip-content'],
   [data-slot='dialog-content'],
