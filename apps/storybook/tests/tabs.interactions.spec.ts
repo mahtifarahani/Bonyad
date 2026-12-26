@@ -128,3 +128,45 @@ for (const direction of ['rtl', 'ltr'] as const) {
     }
   })
 }
+
+for (const [name, story] of [
+  ['capsule', 'bonyad-tabs--scroll-default'],
+  ['line', 'bonyad-tabs--scroll-line'],
+] as const) {
+  test(`Tabs (${name}): the indicator starts on its tab, it does not slide in`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const moves: string[] = []
+      Object.assign(window, { moves })
+      addEventListener(
+        'transitionrun',
+        (event) => {
+          if (
+            (event.target as Element).matches('[data-slot="tabs-indicator"]')
+          ) {
+            moves.push(event.propertyName)
+          }
+        },
+        true,
+      )
+    })
+    // A web font that arrives late changes the width of the tabs, and the indicator follows.
+    await page.route(/\.woff2/, (route) => route.abort())
+    // Not openStory(): it turns transitions off.
+    await page.goto(
+      `/iframe.html?id=${story}&viewMode=story&globals=direction:rtl;locale:fa-IR`,
+    )
+    const moves = () =>
+      page.evaluate(() => (window as unknown as { moves: string[] }).moves)
+
+    const indicator = page.locator('[data-slot="tabs-indicator"]').first()
+    await expect(indicator).toHaveAttribute('data-visible')
+    await expect(indicator).toBeVisible()
+    expect(await moves()).toEqual([])
+
+    // It still slides from one tab to the next.
+    await page.getByRole('tab').nth(1).click()
+    await expect.poll(moves).toContain('transform')
+  })
+}

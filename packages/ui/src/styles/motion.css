@@ -304,6 +304,12 @@
     height 220ms var(--ease-out);
 }
 
+/* UI SDK renders it before it knows the place of the tab. Shown then, it would slide in from the
+   corner of the list. */
+[data-slot='tabs-indicator']:not([data-visible]) {
+  display: none;
+}
+
 [data-slot='tabs-list'][data-variant='default'] > [data-slot='tabs-indicator'] {
   top: 0;
   left: 0;
