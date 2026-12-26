@@ -5,18 +5,21 @@ import * as React from "react"
 import * as SheetPrimitive from "@ui-sdk/react/dialog"
 import { cn } from "tailwind-variants"
 import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
+import { keepToastInteractive } from "@/components/bonyad/shared/toast-dismiss"
 
 import { Button } from "@/components/ui/button"
 import { IconX } from "@tabler/icons-react"
 import { UiStringsContext } from "@/lib/ui-strings"
 
 function Sheet({
+  persistentElements,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Dialog>) {
   const phone = usePhoneDrawer()
   return (
     <SheetPrimitive.Dialog
       presentation={phone ? "sheet" : "dialog"}
+      persistentElements={keepToastInteractive(persistentElements)}
       {...props}
     />
   )

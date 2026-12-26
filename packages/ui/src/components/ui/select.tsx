@@ -4,16 +4,21 @@ import * as React from "react"
 import * as SelectPrimitive from "@ui-sdk/react/select"
 import { cn } from "tailwind-variants"
 import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
+import { ignoreToastDismiss } from "@/components/bonyad/shared/toast-dismiss"
 import { IconSelector, IconCheck } from "@tabler/icons-react"
 
 function Select<T = string, Multiple extends boolean | undefined = false>({
+  onOpenChange,
   ...props
 }: SelectPrimitive.SelectProps<T, Multiple>) {
   const phone = usePhoneDrawer()
   return (
     <SelectPrimitive.Select<T, Multiple>
-      presentation={phone ? "sheet" : "popover"}
-      {...props}
+      {...({
+        presentation: phone ? "sheet" : "popover",
+        onOpenChange: ignoreToastDismiss(onOpenChange),
+        ...props,
+      } as SelectPrimitive.SelectProps<T, Multiple>)}
     />
   )
 }

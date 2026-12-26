@@ -5,19 +5,23 @@ Why:
   `showCloseButton` is passed (a pull or a press beside it closes it; screen readers keep it).
 - The theme's scrim (--overlay-scrim) with a stronger blur, the 2xl radius, a hairline ring-border
   edge and a semibold title: a dialog reads as one layer above the page in light and dark.
+- A press on a toast never closes it: `keepToastInteractive` (shared/toast-dismiss.ts).
 
 --- a/packages/ui/src/components/ui/dialog.tsx
 +++ b/packages/ui/src/components/ui/dialog.tsx
-@@ -3,6 +3,7 @@
+@@ -3,15 +3,25 @@
  import * as React from "react"
  import * as DialogPrimitive from "@ui-sdk/react/dialog"
  import { cn } from "tailwind-variants"
 +import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
++import { keepToastInteractive } from "@/components/bonyad/shared/toast-dismiss"
  
  import { Button } from "@/components/ui/button"
  import { IconX } from "@tabler/icons-react"
-@@ -11,7 +12,13 @@
+ import { UiStringsContext } from "@/lib/ui-strings"
+ 
  function Dialog({
++  persistentElements,
    ...props
  }: React.ComponentProps<typeof DialogPrimitive.Dialog>) {
 -  return <DialogPrimitive.Dialog {...props} />
@@ -25,13 +29,14 @@ Why:
 +  return (
 +    <DialogPrimitive.Dialog
 +      presentation={phone ? "sheet" : "dialog"}
++      persistentElements={keepToastInteractive(persistentElements)}
 +      {...props}
 +    />
 +  )
  }
  
  function DialogTrigger({
-@@ -33,7 +40,7 @@
+@@ -33,7 +43,7 @@
    return (
      <DialogPrimitive.DialogBackdrop
        className={cn(
@@ -40,7 +45,7 @@ Why:
          className
        )}
        {...props}
-@@ -44,7 +51,7 @@
+@@ -44,7 +54,7 @@
  function DialogContent({
    className,
    children,
@@ -49,7 +54,7 @@ Why:
    ...props
  }: Omit<
    React.ComponentProps<typeof DialogPrimitive.DialogContent>,
-@@ -58,18 +65,19 @@
+@@ -58,18 +68,19 @@
        <DialogOverlay />
        <DialogPrimitive.DialogContent
          className={cn(
@@ -72,7 +77,7 @@ Why:
                  size="icon-sm"
                />
              }
-@@ -127,7 +135,7 @@
+@@ -127,7 +138,7 @@
  }: React.ComponentProps<typeof DialogPrimitive.DialogTitle>) {
    return (
      <DialogPrimitive.DialogTitle

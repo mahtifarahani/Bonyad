@@ -7,32 +7,38 @@ Why:
 - The list opens below the trigger and sizes to its options (at least the trigger's width), so long
   labels never clip. `alignItemWithTrigger` still works.
 - The popup looks like dropdown-menu.patch's, and a highlighted option does not repaint its content.
+- A press on a toast never closes it: `ignoreToastDismiss` (shared/toast-dismiss.ts).
 
 --- a/packages/ui/src/components/ui/select.tsx
 +++ b/packages/ui/src/components/ui/select.tsx
-@@ -1,9 +1,20 @@
+@@ -3,9 +3,25 @@
  import * as React from "react"
  import * as SelectPrimitive from "@ui-sdk/react/select"
  import { cn } from "tailwind-variants"
 +import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
++import { ignoreToastDismiss } from "@/components/bonyad/shared/toast-dismiss"
  import { IconSelector, IconCheck } from "@tabler/icons-react"
  
 -const Select = SelectPrimitive.Select
 +function Select<T = string, Multiple extends boolean | undefined = false>({
++  onOpenChange,
 +  ...props
 +}: SelectPrimitive.SelectProps<T, Multiple>) {
 +  const phone = usePhoneDrawer()
 +  return (
 +    <SelectPrimitive.Select<T, Multiple>
-+      presentation={phone ? "sheet" : "popover"}
-+      {...props}
++      {...({
++        presentation: phone ? "sheet" : "popover",
++        onOpenChange: ignoreToastDismiss(onOpenChange),
++        ...props,
++      } as SelectPrimitive.SelectProps<T, Multiple>)}
 +    />
 +  )
 +}
  
  function SelectGroup({
    className,
-@@ -11,7 +22,7 @@
+@@ -13,7 +29,7 @@
  }: React.ComponentProps<typeof SelectPrimitive.SelectGroup>) {
    return (
      <SelectPrimitive.SelectGroup
@@ -41,7 +47,7 @@ Why:
        {...props}
      />
    )
-@@ -23,7 +34,7 @@
+@@ -25,7 +41,7 @@
  }: React.ComponentProps<typeof SelectPrimitive.SelectValue>) {
    return (
      <SelectPrimitive.SelectValue
@@ -50,7 +56,7 @@ Why:
        {...props}
      />
    )
-@@ -45,7 +56,7 @@
+@@ -47,7 +63,7 @@
      <SelectPrimitive.SelectTrigger
        data-size={size}
        className={cn(
@@ -59,7 +65,7 @@ Why:
          className
        )}
        {...props}
-@@ -60,9 +71,9 @@
+@@ -62,9 +78,9 @@
    className,
    side = "bottom",
    sideOffset = 4,
@@ -71,7 +77,7 @@ Why:
    ...props
  }: React.ComponentProps<typeof SelectPrimitive.SelectContent>) {
    return (
-@@ -73,7 +84,7 @@
+@@ -75,7 +91,7 @@
        alignOffset={alignOffset}
        alignItemWithTrigger={alignItemWithTrigger}
        data-align-trigger={alignItemWithTrigger}
@@ -80,7 +86,7 @@ Why:
        {...props}
      />
    )
-@@ -101,7 +112,7 @@
+@@ -103,7 +119,7 @@
    return (
      <SelectPrimitive.SelectItem
        className={cn(

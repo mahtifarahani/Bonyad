@@ -8,10 +8,11 @@ Why:
   menu on a narrow icon button does not wrap.
 - A highlighted item no longer paints every descendant in the accent colour: an avatar, a badge or a
   status in a row keeps its own.
+- A press on a toast never closes it: `ignoreToastDismiss` (shared/toast-dismiss.ts).
 
 --- a/packages/ui/src/components/ui/dropdown-menu.tsx
 +++ b/packages/ui/src/components/ui/dropdown-menu.tsx
-@@ -3,12 +3,23 @@
+@@ -3,12 +3,26 @@
  import * as React from "react"
  import * as MenuPrimitive from "@ui-sdk/react/menu"
  import { cn } from "tailwind-variants"
@@ -20,9 +21,11 @@ Why:
 +  useSubmenuPress,
 +  withPhoneDrawerGrip,
 +} from "@/components/bonyad/shared/phone-drawer"
++import { ignoreToastDismiss } from "@/components/bonyad/shared/toast-dismiss"
  import { IconChevronRight, IconCheck } from "@tabler/icons-react"
  
  function DropdownMenu({
++  onOpenChange,
    ...props
  }: React.ComponentProps<typeof MenuPrimitive.Menu>) {
 -  return <MenuPrimitive.Menu {...props} />
@@ -30,13 +33,14 @@ Why:
 +  return (
 +    <MenuPrimitive.Menu
 +      presentation={phone ? "sheet" : "popover"}
++      onOpenChange={ignoreToastDismiss(onOpenChange)}
 +      {...props}
 +    />
 +  )
  }
  
  function DropdownMenuTrigger({
-@@ -23,6 +34,7 @@
+@@ -23,6 +37,7 @@
    side = "bottom",
    sideOffset = 4,
    className,
@@ -44,7 +48,7 @@ Why:
    ...props
  }: React.ComponentProps<typeof MenuPrimitive.MenuContent>) {
    return (
-@@ -31,9 +43,11 @@
+@@ -31,9 +46,11 @@
        alignOffset={alignOffset}
        side={side}
        sideOffset={sideOffset}
@@ -58,7 +62,7 @@ Why:
    )
  }
  
-@@ -54,7 +68,7 @@
+@@ -54,7 +71,7 @@
      <MenuPrimitive.MenuGroupLabel
        data-inset={inset}
        className={cn(
@@ -67,7 +71,7 @@ Why:
          className
        )}
        {...props}
-@@ -76,7 +90,7 @@
+@@ -76,7 +93,7 @@
        data-inset={inset}
        data-variant={variant}
        className={cn(
@@ -76,7 +80,7 @@ Why:
          className
        )}
        {...props}
-@@ -85,9 +99,15 @@
+@@ -85,9 +102,15 @@
  }
  
  function DropdownMenuSub({
@@ -93,7 +97,7 @@ Why:
  }
  
  function DropdownMenuSubTrigger({
-@@ -106,7 +126,7 @@
+@@ -106,7 +129,7 @@
      <MenuPrimitive.MenuSubTrigger
        data-inset={inset}
        className={cn(
@@ -102,7 +106,7 @@ Why:
          className
        )}
        {...props}
-@@ -123,6 +143,7 @@
+@@ -123,6 +146,7 @@
    side = "end",
    sideOffset = 0,
    className,
@@ -110,7 +114,7 @@ Why:
    ...props
  }: React.ComponentProps<typeof MenuPrimitive.MenuSubContent>) {
    return (
-@@ -131,9 +152,11 @@
+@@ -131,9 +155,11 @@
        alignOffset={alignOffset}
        side={side}
        sideOffset={sideOffset}
@@ -124,7 +128,7 @@ Why:
    )
  }
  
-@@ -159,7 +182,7 @@
+@@ -159,7 +185,7 @@
        value={value ?? id}
        data-inset={inset}
        className={cn(
@@ -133,7 +137,7 @@ Why:
          className
        )}
        checked={checked}
-@@ -198,7 +221,7 @@
+@@ -198,7 +224,7 @@
      <MenuPrimitive.MenuRadioItem
        data-inset={inset}
        className={cn(

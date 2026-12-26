@@ -119,7 +119,9 @@
   }
 
   /* The place and motion of a drawer that is not a UI SDK sheet. */
-  :has(> [data-slot='phone-drawer-grip']):not([data-presentation='sheet'], #_) {
+  :has(> [data-slot='phone-drawer-grip']):not([data-presentation='sheet']):not(
+      #_
+    ) {
     position: fixed !important;
     inset: auto 0 var(--keyboard-inset, 0px) !important;
     max-height: min(85dvh, calc(100dvh - var(--keyboard-inset, 0px) - 1.5rem));
@@ -306,7 +308,9 @@
 }
 
 @media (width < 48rem) and (prefers-reduced-motion: reduce) {
-  :has(> [data-slot='phone-drawer-grip']):not([data-presentation='sheet'], #_) {
+  :has(> [data-slot='phone-drawer-grip']):not([data-presentation='sheet']):not(
+      #_
+    ) {
     transition: opacity 120ms linear;
 
     &:is([data-starting-style], [data-ending-style]) {

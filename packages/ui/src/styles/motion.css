@@ -235,7 +235,7 @@
 /* --------------------------------------------------------------------------
  * 6. Accordion & Collapsible — interruptible height + opacity on UI SDK's variables.
  * -------------------------------------------------------------------------- */
-[data-slot='accordion-content'] {
+[data-slot='accordion-panel'] {
   animation: none;
   height: var(--accordion-panel-height);
   opacity: 1;
@@ -245,16 +245,16 @@
     opacity 180ms var(--ease-out);
 }
 
-[data-slot='accordion-content']:is([data-starting-style], [data-ending-style]) {
+[data-slot='accordion-panel']:is([data-starting-style], [data-ending-style]) {
   height: 0;
   opacity: 0;
 }
 
-[data-slot='accordion-content'] > div {
+[data-slot='accordion-panel'] > div {
   height: auto;
 }
 
-[data-slot='collapsible-content'] {
+[data-slot='collapsible-panel'] {
   height: var(--collapsible-panel-height);
   opacity: 1;
   overflow: hidden;
@@ -263,10 +263,7 @@
     opacity 180ms var(--ease-out);
 }
 
-[data-slot='collapsible-content']:is(
-  [data-starting-style],
-  [data-ending-style]
-) {
+[data-slot='collapsible-panel']:is([data-starting-style], [data-ending-style]) {
   height: 0;
   opacity: 0;
 }
@@ -274,21 +271,26 @@
 /* --------------------------------------------------------------------------
  * 7. Tabs — GPU-driven sliding indicator (capsule pill & primary underline).
  *    Progressively takes over from TabsTrigger's static active styles once
- *    UI SDK measures the active tab (`:not([hidden])`).
+ *    UI SDK measures the active tab (`data-visible`).
  * -------------------------------------------------------------------------- */
 [data-slot='tabs-list'] {
   position: relative;
 }
 
-[data-slot='tabs-list']:has(> [data-slot='tabs-indicator']:not([hidden]))
-  > [data-slot='tabs-trigger'][data-active] {
+[data-slot='tabs-list']:has(> [data-slot='tabs-indicator'][data-visible])
+  > [data-slot='tabs-tab'][data-selected] {
   background-color: transparent;
+}
+
+/* Not while focused: that would hide the focus ring. */
+[data-slot='tabs-list']:has(> [data-slot='tabs-indicator'][data-visible])
+  > [data-slot='tabs-tab'][data-selected]:not(:focus-visible) {
   border-color: transparent;
   box-shadow: none;
 }
 
-[data-slot='tabs-list']:has(> [data-slot='tabs-indicator']:not([hidden]))
-  > [data-slot='tabs-trigger']::after {
+[data-slot='tabs-list']:has(> [data-slot='tabs-indicator'][data-visible])
+  > [data-slot='tabs-tab']::after {
   opacity: 0;
 }
 
@@ -394,7 +396,7 @@
 }
 
 [data-slot='checkbox'],
-[data-slot='radio-group-item'] {
+[data-slot='radio'] {
   transition:
     background-color var(--duration-press) var(--ease-out),
     border-color var(--duration-press) var(--ease-out),
@@ -403,7 +405,7 @@
 }
 
 [data-slot='checkbox-indicator'],
-[data-slot='radio-group-indicator'] {
+[data-slot='radio-indicator'] {
   opacity: 1;
   transform: scale(1);
   transition:
@@ -411,7 +413,7 @@
     opacity 110ms var(--ease-out);
 }
 
-:is([data-slot='checkbox-indicator'], [data-slot='radio-group-indicator']):is(
+:is([data-slot='checkbox-indicator'], [data-slot='radio-indicator']):is(
   [data-starting-style],
   [data-ending-style]
 ) {
@@ -465,7 +467,7 @@
     box-shadow 150ms var(--ease-out);
 }
 
-[data-slot='tabs-trigger'] {
+[data-slot='tabs-tab'] {
   z-index: 1;
   transition:
     color 150ms var(--ease-out),
@@ -480,7 +482,7 @@
     box-shadow 150ms var(--ease-out);
 }
 
-[data-slot='input-otp-slot'] {
+[data-slot='otp-input-slot'] {
   transition:
     border-color 150ms var(--ease-out),
     box-shadow 150ms var(--ease-out),
@@ -696,9 +698,9 @@
     scale: var(--ui-press-scale);
   }
 
-  :where([data-slot='checkbox'], [data-slot='radio-group-item']):active:not(
-      :disabled
-    ):not([aria-disabled='true']):not([data-disabled]) {
+  :where([data-slot='checkbox'], [data-slot='radio']):active:not(:disabled):not(
+      [aria-disabled='true']
+    ):not([data-disabled]) {
     scale: 0.93;
   }
 }
@@ -725,8 +727,8 @@
     }
   }
 
-  [data-slot='accordion-content'],
-  [data-slot='collapsible-content'] {
+  [data-slot='accordion-panel'],
+  [data-slot='collapsible-panel'] {
     transition: opacity 140ms ease;
   }
 
@@ -740,7 +742,7 @@
   [data-slot='switch-thumb'],
   [data-slot='slider-thumb'],
   [data-slot='checkbox-indicator'],
-  [data-slot='radio-group-indicator'] {
+  [data-slot='radio-indicator'] {
     transition-duration: 0.01ms;
   }
 
@@ -759,7 +761,7 @@
   [data-slot='toggle']:active,
   [data-slot='pagination-link']:active,
   [data-slot='checkbox']:active,
-  [data-slot='radio-group-item']:active,
+  [data-slot='radio']:active,
   [data-slot='sidebar-menu-button']:active,
   [data-slot='bottom-navigation-item']:active,
   [data-slot='switch']:active [data-slot='switch-thumb'],

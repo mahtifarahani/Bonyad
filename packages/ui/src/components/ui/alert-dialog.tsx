@@ -4,13 +4,20 @@ import * as React from "react"
 import * as AlertDialogPrimitive from "@ui-sdk/react/alert-dialog"
 import { cn } from "tailwind-variants"
 import { withPhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
+import { keepToastInteractive } from "@/components/bonyad/shared/toast-dismiss"
 
 import { Button } from "@/components/ui/button"
 
 function AlertDialog({
+  persistentElements,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.AlertDialog>) {
-  return <AlertDialogPrimitive.AlertDialog {...props} />
+  return (
+    <AlertDialogPrimitive.AlertDialog
+      persistentElements={keepToastInteractive(persistentElements)}
+      {...props}
+    />
+  )
 }
 
 function AlertDialogTrigger({

@@ -33,7 +33,7 @@ export function usePhoneDrawer() {
 
 /** The strip at the top that shows the grip, in px: the top border in `phone-drawer.css`. */
 const GRIP_HEIGHT = 20
-/** How far down a pull must go to close the drawer, in px, or how fast, in px per ms. */
+/** How far a pull must go to close the drawer, in px (at most half of it), or how fast, in px/ms. */
 const CLOSE_DISTANCE = 96
 const CLOSE_SPEED = 0.6
 
@@ -104,7 +104,7 @@ function useDragToClose(ref: RefObject<HTMLSpanElement | null>) {
 
     const begin = (x: number, y: number, target: EventTarget | null) => {
       if (!window.matchMedia?.(PHONE).matches) return
-      if (!(target instanceof Element) || !popup.contains(target)) return
+      if (!(target instanceof Element) || drawerOf(target) !== popup) return
       const onGrip = y - popup.getBoundingClientRect().top <= GRIP_HEIGHT
       if (!onGrip && !canPullFrom(target, popup)) return
       start = { x, y, time: performance.now() }
@@ -133,7 +133,8 @@ function useDragToClose(ref: RefObject<HTMLSpanElement | null>) {
       const speed = pulled / Math.max(1, performance.now() - start.time)
       const close =
         !cancelled &&
-        (pulled > CLOSE_DISTANCE || (pulled > 24 && speed > CLOSE_SPEED))
+        (pulled > Math.min(CLOSE_DISTANCE, popup.offsetHeight / 2) ||
+          (pulled > 24 && speed > CLOSE_SPEED))
       start = null
       if (close) dismiss()
       delete popup.dataset.pulling
@@ -165,14 +166,15 @@ function useDragToClose(ref: RefObject<HTMLSpanElement | null>) {
     }
 
     // A confirm ignores a press outside it, but a drawer that stays open under a tap feels stuck.
+    // UI SDK keeps the click of such a press to itself; its pointer events still arrive.
     const overlay = popup.parentElement?.querySelector(
       ':scope > [data-slot="alert-dialog-backdrop"]',
     )
-    const onOverlayClick = () => {
+    const onOverlayPress = () => {
       if (window.matchMedia?.(PHONE).matches) dismiss()
     }
 
-    overlay?.addEventListener('click', onOverlayClick)
+    overlay?.addEventListener('pointerup', onOverlayPress)
     popup.addEventListener('touchstart', onTouchStart, { passive: true })
     popup.addEventListener('touchmove', onTouchMove, { passive: false })
     popup.addEventListener('touchend', onTouchEnd)
@@ -181,7 +183,7 @@ function useDragToClose(ref: RefObject<HTMLSpanElement | null>) {
     window.addEventListener('mousemove', onMouseMove)
     window.addEventListener('mouseup', onTouchEnd)
     return () => {
-      overlay?.removeEventListener('click', onOverlayClick)
+      overlay?.removeEventListener('pointerup', onOverlayPress)
       popup.removeEventListener('touchstart', onTouchStart)
       popup.removeEventListener('touchmove', onTouchMove)
       popup.removeEventListener('touchend', onTouchEnd)
@@ -191,6 +193,14 @@ function useDragToClose(ref: RefObject<HTMLSpanElement | null>) {
       window.removeEventListener('mouseup', onTouchEnd)
     }
   }, [ref])
+}
+
+/** The nearest drawer around an element: a submenu's popup is inside its parent menu's. */
+function drawerOf(target: Element): Element | null {
+  for (let node: Element | null = target; node; node = node.parentElement)
+    if (node.querySelector(':scope > [data-slot="phone-drawer-grip"]'))
+      return node
+  return null
 }
 
 /** A pull that starts on something with its own drag, or on a list that is scrolled, is not ours. */

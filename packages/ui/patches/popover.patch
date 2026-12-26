@@ -2,30 +2,37 @@ Why:
 - Phones: every overlay is a drawer (AGENTS.md). UI SDK does it with `presentation="sheet"`;
   `usePhoneDrawer` picks it by width alone, where its own "auto" also asks for a touch screen.
 - rounded-lg with a hairline ring-border edge, like dropdown-menu.patch.
+- A press on a toast never closes it: `ignoreToastDismiss` (shared/toast-dismiss.ts).
 
 --- a/packages/ui/src/components/ui/popover.tsx
 +++ b/packages/ui/src/components/ui/popover.tsx
-@@ -9,9 +9,17 @@
+@@ -9,9 +9,23 @@
    PopoverTrigger as PopoverTriggerPrimitive,
  } from "@ui-sdk/react/popover"
  import { cn } from "tailwind-variants"
++import { ignoreToastDismiss } from "@/components/bonyad/shared/toast-dismiss"
 +import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
  
 -function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive>) {
 -  return <PopoverPrimitive {...props} />
-+function Popover({ openOnHover, ...props }: React.ComponentProps<typeof PopoverPrimitive>) {
++function Popover({
++  onOpenChange,
++  openOnHover,
++  ...props
++}: React.ComponentProps<typeof PopoverPrimitive>) {
 +  const phone = usePhoneDrawer()
 +  return (
 +    <PopoverPrimitive
 +      presentation={phone ? "sheet" : "popover"}
 +      openOnHover={!phone && openOnHover}
++      onOpenChange={ignoreToastDismiss(onOpenChange)}
 +      {...props}
 +    />
 +  )
  }
  
  function PopoverTrigger({
-@@ -35,7 +43,7 @@
+@@ -35,7 +49,7 @@
        side={side}
        sideOffset={sideOffset}
        className={cn(

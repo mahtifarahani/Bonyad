@@ -2,10 +2,11 @@ Why:
 - Phones: every overlay is a drawer (AGENTS.md). UI SDK never presents a context menu as a sheet, so
   it gets `PhoneDrawerGrip` and phone-drawer.css; submenus open on a tap only (`useSubmenuPress`).
 - rounded-lg popups with a hairline ring-border edge, p-1.5 and px-2.5 items, like dropdown-menu.patch.
+- A press on a toast never closes it: `ignoreToastDismiss` (shared/toast-dismiss.ts).
 
 --- a/packages/ui/src/components/ui/context-menu.tsx
 +++ b/packages/ui/src/components/ui/context-menu.tsx
-@@ -3,6 +3,10 @@
+@@ -3,12 +3,23 @@
  import * as React from "react"
  import * as MenuPrimitive from "@ui-sdk/react/menu"
  import { cn } from "tailwind-variants"
@@ -13,10 +14,24 @@ Why:
 +  useSubmenuPress,
 +  withPhoneDrawerGrip,
 +} from "@/components/bonyad/shared/phone-drawer"
++import { ignoreToastDismiss } from "@/components/bonyad/shared/toast-dismiss"
  import { IconChevronRight, IconCheck } from "@tabler/icons-react"
  
  function ContextMenu({
-@@ -29,6 +33,7 @@
++  onOpenChange,
+   ...props
+ }: React.ComponentProps<typeof MenuPrimitive.Menu>) {
+-  return <MenuPrimitive.Menu {...props} />
++  return (
++    <MenuPrimitive.Menu
++      onOpenChange={ignoreToastDismiss(onOpenChange)}
++      {...props}
++    />
++  )
+ }
+ 
+ function ContextMenuTrigger({
+@@ -29,6 +40,7 @@
    side = "end",
    sideOffset = 0,
    className,
@@ -24,7 +39,7 @@ Why:
    ...props
  }: React.ComponentProps<typeof MenuPrimitive.MenuContent>) {
    return (
-@@ -37,9 +42,11 @@
+@@ -37,9 +49,11 @@
        alignOffset={alignOffset}
        side={side}
        sideOffset={sideOffset}
@@ -38,7 +53,7 @@ Why:
    )
  }
  
-@@ -60,7 +67,7 @@
+@@ -60,7 +74,7 @@
      <MenuPrimitive.MenuGroupLabel
        data-inset={inset}
        className={cn(
@@ -47,7 +62,7 @@ Why:
          className
        )}
        {...props}
-@@ -82,7 +89,7 @@
+@@ -82,7 +96,7 @@
        data-inset={inset}
        data-variant={variant}
        className={cn(
@@ -56,7 +71,7 @@ Why:
          className
        )}
        {...props}
-@@ -91,9 +98,15 @@
+@@ -91,9 +105,15 @@
  }
  
  function ContextMenuSub({
@@ -73,7 +88,7 @@ Why:
  }
  
  function ContextMenuSubTrigger({
-@@ -112,7 +125,7 @@
+@@ -112,7 +132,7 @@
      <MenuPrimitive.MenuSubTrigger
        data-inset={inset}
        className={cn(
@@ -82,7 +97,7 @@ Why:
          className
        )}
        {...props}
-@@ -129,6 +142,7 @@
+@@ -129,6 +149,7 @@
    side = "end",
    sideOffset = 0,
    className,
@@ -90,7 +105,7 @@ Why:
    ...props
  }: React.ComponentProps<typeof MenuPrimitive.MenuSubContent>) {
    return (
-@@ -137,9 +151,11 @@
+@@ -137,9 +158,11 @@
        alignOffset={alignOffset}
        side={side}
        sideOffset={sideOffset}
@@ -104,7 +119,7 @@ Why:
    )
  }
  
-@@ -165,7 +181,7 @@
+@@ -165,7 +188,7 @@
        value={value ?? id}
        data-inset={inset}
        className={cn(
@@ -113,7 +128,7 @@ Why:
          className
        )}
        checked={checked}
-@@ -204,7 +220,7 @@
+@@ -204,7 +227,7 @@
      <MenuPrimitive.MenuRadioItem
        data-inset={inset}
        className={cn(

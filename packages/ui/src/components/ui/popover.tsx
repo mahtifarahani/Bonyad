@@ -9,14 +9,20 @@ import {
   PopoverTrigger as PopoverTriggerPrimitive,
 } from "@ui-sdk/react/popover"
 import { cn } from "tailwind-variants"
+import { ignoreToastDismiss } from "@/components/bonyad/shared/toast-dismiss"
 import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
 
-function Popover({ openOnHover, ...props }: React.ComponentProps<typeof PopoverPrimitive>) {
+function Popover({
+  onOpenChange,
+  openOnHover,
+  ...props
+}: React.ComponentProps<typeof PopoverPrimitive>) {
   const phone = usePhoneDrawer()
   return (
     <PopoverPrimitive
       presentation={phone ? "sheet" : "popover"}
       openOnHover={!phone && openOnHover}
+      onOpenChange={ignoreToastDismiss(onOpenChange)}
       {...props}
     />
   )
