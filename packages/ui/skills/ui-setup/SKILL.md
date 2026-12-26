@@ -2,7 +2,7 @@
 name: ui-setup
 description: >-
   Set up @bonyad/ui in a Vite + React app: packages, the one stylesheet import, direction
-  (html dir matching DirectionProvider), language (html lang matching LocaleProvider), TooltipProvider
+  (html dir matching DirectionProvider), language (html lang matching LocaleProvider)
   and Toaster. Use when starting an app, when styles or fonts don't load, or when locale or direction
   is misconfigured.
 metadata:
@@ -59,15 +59,12 @@ Without providers, components default to English (`en-US`), LTR.
 import { DirectionProvider } from '@bonyad/ui/direction'
 import { LocaleProvider } from '@bonyad/ui/locale'
 import { Toaster } from '@bonyad/ui/sonner'
-import { TooltipProvider } from '@bonyad/ui/tooltip'
 
 createRoot(document.getElementById('root')!).render(
   <DirectionProvider direction="rtl">
     <LocaleProvider locale="fa-IR">
-      <TooltipProvider>
-        <App />
-        <Toaster />
-      </TooltipProvider>
+      <App />
+      <Toaster />
     </LocaleProvider>
   </DirectionProvider>,
 )
@@ -76,7 +73,7 @@ createRoot(document.getElementById('root')!).render(
 - **Other languages:** pass `locale`, `currency` (e.g. `locale="de-DE" currency="EUR"`), and your own `strings` (`Partial<UiStrings>`; missing keys fall back to English).
 - **Runtime switching:** derive direction with `localeDirection(locale)` from `@bonyad/ui/lib/locale` and update `document.documentElement.lang` and `.dir`.
 - **Override calendar or digits:** use BCP 47 extensions in `locale`, e.g. `fa-IR-u-ca-gregory-nu-latn`. Date pickers show Jalali or Gregorian-month grids (Hijri/Hebrew fall back to Gregorian).
-- **Ravand panels:** use `RavandProvider` from `@bonyad/ravand/app` instead — it mounts `DirectionProvider`, `LocaleProvider`, `TooltipProvider`, and `Toaster`.
+- **Ravand panels:** use `RavandProvider` from `@bonyad/ravand/app` instead — it mounts `DirectionProvider`, `LocaleProvider` and `Toaster`.
 
 ## Check it
 

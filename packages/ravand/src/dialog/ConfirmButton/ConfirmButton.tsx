@@ -114,7 +114,7 @@ export function ConfirmButton({
       }}
     >
       {tooltip ? (
-        <Tooltip delay={250}>
+        <Tooltip>
           <TooltipTrigger render={trigger} />
           <TooltipContent>{tooltip}</TooltipContent>
         </Tooltip>
