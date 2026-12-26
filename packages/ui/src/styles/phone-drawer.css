@@ -89,6 +89,14 @@
     animation: none;
   }
 
+  /*
+   * UI SDK renders a list as the finger goes down, before it opens. Its empty wrapper must not take a
+   * gap in a grid or flex form: the trigger would move away from under the finger and lose the tap.
+   */
+  [data-slot$='-viewport']:has(> [data-slot$='-content'][hidden]) {
+    position: absolute;
+  }
+
   /* UI SDK dims the page itself, with the finger. */
   :is([data-slot='dialog-backdrop'], [data-slot='drawer-backdrop']):has(
     + [data-slot$='-viewport']

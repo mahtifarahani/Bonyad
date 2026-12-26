@@ -1,5 +1,5 @@
-// DropdownMenu single-line items + auto width (patches/submenu-slide-rtl.patch)
-// and Select below-trigger default + auto width (patches/craft-fields.patch).
+// DropdownMenu single-line items + auto width (patches/dropdown-menu.patch)
+// and Select below-trigger default + auto width (patches/select.patch).
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
@@ -42,9 +42,7 @@ describe('DropdownMenu sizing and single-line items', () => {
       </DropdownMenu>,
     )
 
-    const content = document.querySelector(
-      '[data-slot="dropdown-menu-content"]',
-    )
+    const content = document.querySelector('[data-slot="menu-content"]')
     expect(content).not.toBeNull()
     expect(content!.className).toContain('w-auto')
     expect(content!.className).toContain(
@@ -54,12 +52,12 @@ describe('DropdownMenu sizing and single-line items', () => {
     expect(content!.className).not.toContain('w-(--anchor-width)')
 
     for (const slot of [
-      'dropdown-menu-item',
-      'dropdown-menu-checkbox-item',
-      'dropdown-menu-radio-item',
-      'dropdown-menu-sub-trigger',
+      'menu-item',
+      'menu-checkbox-item',
+      'menu-radio-item',
+      'menu-trigger',
     ]) {
-      const el = document.querySelector(`[data-slot="${slot}"]`)
+      const el = content!.querySelector(`[data-slot="${slot}"]`)
       expect(el).not.toBeNull()
       expect(el!.className).toContain('whitespace-nowrap')
     }

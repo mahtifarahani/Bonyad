@@ -33,6 +33,7 @@ const deUiStrings: UiStrings = {
   'Pick a date': 'Datum wählen',
   'Pick a date range': 'Zeitraum wählen',
   Remove: 'Entfernen',
+  Resize: 'Größe ändern',
   Options: 'Optionen',
   'Search options': 'Optionen durchsuchen',
   Selected: 'Ausgewählt',

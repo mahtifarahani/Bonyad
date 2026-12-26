@@ -32,6 +32,7 @@ const hiUiStrings: UiStrings = {
   'Pick a date': 'तारीख चुनें',
   'Pick a date range': 'तारीख की अवधि चुनें',
   Remove: 'हटाएं',
+  Resize: 'आकार बदलें',
   Options: 'विकल्प',
   'Search options': 'विकल्प खोजें',
   Selected: 'चयनित',

@@ -32,6 +32,7 @@ const arUiStrings: UiStrings = {
   'Pick a date': 'اختر تاريخاً',
   'Pick a date range': 'اختر نطاقاً زمنياً',
   Remove: 'إزالة',
+  Resize: 'تغيير الحجم',
   Options: 'الخيارات',
   'Search options': 'البحث في الخيارات',
   Selected: 'محدد',

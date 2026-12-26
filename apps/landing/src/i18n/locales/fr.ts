@@ -33,6 +33,7 @@ const frUiStrings: UiStrings = {
   'Pick a date': 'Choisir une date',
   'Pick a date range': 'Choisir une période',
   Remove: 'Retirer',
+  Resize: 'Redimensionner',
   Options: 'Options',
   'Search options': 'Rechercher une option',
   Selected: 'Sélectionné',

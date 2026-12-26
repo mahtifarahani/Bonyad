@@ -65,7 +65,7 @@ function OverlayWithToast() {
         </SheetContent>
       </Sheet>
 
-      <Sheet modal={false}>
+      <Sheet modal={false} closeOnOutsidePress>
         <SheetTrigger render={<Button variant="outline" />}>
           شیت غیرمودال
         </SheetTrigger>
