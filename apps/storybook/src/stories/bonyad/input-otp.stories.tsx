@@ -42,8 +42,8 @@ function ControlledDigitsDemo() {
           maxLength={6}
           pattern={REGEXP_ONLY_DIGITS}
           value={value}
-          onChange={setValue}
-          onComplete={setCompleted}
+          onValueChange={setValue}
+          onValueCommit={setCompleted}
         >
           <InputOTPGroup>
             <InputOTPSlot index={0} />
@@ -80,7 +80,7 @@ function AlphanumericDemo() {
         maxLength={6}
         pattern={REGEXP_ONLY_DIGITS_AND_CHARS}
         value={value}
-        onChange={setValue}
+        onValueChange={setValue}
       >
         <InputOTPGroup>
           <InputOTPSlot index={0} />
