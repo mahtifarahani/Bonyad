@@ -818,6 +818,22 @@
     "Long Content": "محتوى طويل",
     "With Keyboard Shortcut": "مع اختصار لوحة مفاتيح",
     "On Link": "على رابط",
-    "Formatted Content": "محتوى منسّق"
+    "Formatted Content": "محتوى منسّق",
+    "`@/modules/Panel/components/MocksUnavailable`: the demo's message for a browser without service workers; a panel with a real API doesn't need it": "`@/modules/Panel/components/MocksUnavailable`: رسالة التطبيق التجريبي لمتصفح لا يدعم service worker؛ لا تحتاجها لوحة لها API حقيقية",
+    "`@/modules/Customers/components/CustomerHoverCard`: optional preview card on the customer's name; show plain text or a Link instead": "`@/modules/Customers/components/CustomerHoverCard`: بطاقة معاينة اختيارية على اسم العميل؛ اعرض نصاً عادياً أو Link بدلاً منها",
+    "`@/modules/Orders/components/OrdersBoard`: optional board view of the same orders; omit it and the view switch if a table is enough": "`@/modules/Orders/components/OrdersBoard`: عرض لوحي اختياري للطلبات نفسها؛ احذفه مع مبدّل العرض إذا كان الجدول كافياً",
+    "`@/modules/Logs/components/LogDetailSheet`: optional sheet with one log's details; omit it if the row says everything": "`@/modules/Logs/components/LogDetailSheet`: لوحة جانبية اختيارية بتفاصيل سجل واحد؛ احذفها إذا كان الصف يوضح كل شيء",
+    "`@/modules/Logs/messages`: demo copy dictionary; replace with plain strings in a single-language panel": "`@/modules/Logs/messages`: قاموس نصوص العرض التجريبي؛ استبدله بنصوص عادية في لوحة بلغة واحدة",
+    "`@/modules/Returns/api`: query and mutation options, written like the ones in `offset-list`": "`@/modules/Returns/api`: خيارات query و mutation، مكتوبة بطريقة `offset-list` نفسها",
+    "`@/modules/Returns/components/ApproveReturnDialog`: barrel export of ApproveReturnDialog.tsx": "`@/modules/Returns/components/ApproveReturnDialog`: ملف index يصدّر ApproveReturnDialog.tsx",
+    "`@/modules/Returns/components/RejectReturnDialog`: the same kind of FormDialog as ApproveReturnDialog, asking for a reason": "`@/modules/Returns/components/RejectReturnDialog`: FormDialog من نوع ApproveReturnDialog نفسه، يطلب السبب",
+    "`@/modules/Returns/components/ReturnContextPane`: your own pane with what helps to decide (the customer, the order)": "`@/modules/Returns/components/ReturnContextPane`: جزء خاص بك يعرض ما يساعد على القرار (العميل والطلب)",
+    "`@/modules/Returns/components/ReturnDetailPane`: your own pane with the open request and its Approve and Reject buttons": "`@/modules/Returns/components/ReturnDetailPane`: جزء خاص بك يعرض الطلب المفتوح مع زرّي الموافقة والرفض",
+    "`@/modules/Returns/components/ReturnQueuePane`: barrel export of ReturnQueuePane.tsx": "`@/modules/Returns/components/ReturnQueuePane`: ملف index يصدّر ReturnQueuePane.tsx",
+    "`@/modules/Returns/constants`: status and reason labels with their badge colours": "`@/modules/Returns/constants`: تسميات الحالات والأسباب مع ألوان شاراتها",
+    "`@/modules/Returns/messages`: demo copy dictionary; replace with plain strings in a single-language panel": "`@/modules/Returns/messages`: قاموس نصوص العرض التجريبي؛ استبدله بنصوص عادية في لوحة بلغة واحدة",
+    "`@/modules/Returns/types`: the types of a return request; write your own record's": "`@/modules/Returns/types`: أنواع طلب الإرجاع؛ اكتب أنواع سجلّك الخاص",
+    "`@/modules/Returns/utils/waitTime`: how long a request has waited, as text": "`@/modules/Returns/utils/waitTime`: مدة انتظار الطلب، كنص",
+    "`@/modules/Reports/schemas`: the report page's own search schema (its date range)": "`@/modules/Reports/schemas`: مخطط البحث الخاص بصفحة التقارير (نطاقها الزمني)"
   }
 }

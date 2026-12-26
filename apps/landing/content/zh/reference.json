@@ -818,6 +818,22 @@
     "Long Content": "长内容",
     "With Keyboard Shortcut": "带键盘快捷键",
     "On Link": "用于链接",
-    "Formatted Content": "富文本内容"
+    "Formatted Content": "富文本内容",
+    "`@/modules/Panel/components/MocksUnavailable`: the demo's message for a browser without service workers; a panel with a real API doesn't need it": "`@/modules/Panel/components/MocksUnavailable`：演示应用为不支持 service worker 的浏览器显示的提示；接入真实 API 的后台不需要它",
+    "`@/modules/Customers/components/CustomerHoverCard`: optional preview card on the customer's name; show plain text or a Link instead": "`@/modules/Customers/components/CustomerHoverCard`：客户名称上可选的预览卡片；也可以改为显示纯文本或 Link",
+    "`@/modules/Orders/components/OrdersBoard`: optional board view of the same orders; omit it and the view switch if a table is enough": "`@/modules/Orders/components/OrdersBoard`：同一批订单的可选看板视图；如果表格已够用，可连同视图切换一起省略",
+    "`@/modules/Logs/components/LogDetailSheet`: optional sheet with one log's details; omit it if the row says everything": "`@/modules/Logs/components/LogDetailSheet`：显示单条日志详情的可选侧边面板；如果行内信息已完整，可省略",
+    "`@/modules/Logs/messages`: demo copy dictionary; replace with plain strings in a single-language panel": "`@/modules/Logs/messages`：演示应用的文案词典；单语言后台中替换为纯字符串即可",
+    "`@/modules/Returns/api`: query and mutation options, written like the ones in `offset-list`": "`@/modules/Returns/api`：query 和 mutation 选项，写法与 `offset-list` 中的相同",
+    "`@/modules/Returns/components/ApproveReturnDialog`: barrel export of ApproveReturnDialog.tsx": "`@/modules/Returns/components/ApproveReturnDialog`：导出 ApproveReturnDialog.tsx 的 index 文件",
+    "`@/modules/Returns/components/RejectReturnDialog`: the same kind of FormDialog as ApproveReturnDialog, asking for a reason": "`@/modules/Returns/components/RejectReturnDialog`：与 ApproveReturnDialog 同类的 FormDialog，用于询问原因",
+    "`@/modules/Returns/components/ReturnContextPane`: your own pane with what helps to decide (the customer, the order)": "`@/modules/Returns/components/ReturnContextPane`：你自己的窗格，展示有助于决策的信息（客户、订单）",
+    "`@/modules/Returns/components/ReturnDetailPane`: your own pane with the open request and its Approve and Reject buttons": "`@/modules/Returns/components/ReturnDetailPane`：你自己的窗格，展示当前打开的申请及其批准和拒绝按钮",
+    "`@/modules/Returns/components/ReturnQueuePane`: barrel export of ReturnQueuePane.tsx": "`@/modules/Returns/components/ReturnQueuePane`：导出 ReturnQueuePane.tsx 的 index 文件",
+    "`@/modules/Returns/constants`: status and reason labels with their badge colours": "`@/modules/Returns/constants`：状态和原因的标签及其徽章颜色",
+    "`@/modules/Returns/messages`: demo copy dictionary; replace with plain strings in a single-language panel": "`@/modules/Returns/messages`：演示应用的文案词典；单语言后台中替换为纯字符串即可",
+    "`@/modules/Returns/types`: the types of a return request; write your own record's": "`@/modules/Returns/types`：退货申请的类型；请编写你自己记录的类型",
+    "`@/modules/Returns/utils/waitTime`: how long a request has waited, as text": "`@/modules/Returns/utils/waitTime`：申请已等待的时长，以文本表示",
+    "`@/modules/Reports/schemas`: the report page's own search schema (its date range)": "`@/modules/Reports/schemas`：报表页面自己的搜索 schema（其日期范围）"
   }
 }

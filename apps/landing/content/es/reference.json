@@ -818,6 +818,22 @@
     "Long Content": "Contenido largo",
     "With Keyboard Shortcut": "Con atajo de teclado",
     "On Link": "En enlace",
-    "Formatted Content": "Contenido con formato"
+    "Formatted Content": "Contenido con formato",
+    "`@/modules/Panel/components/MocksUnavailable`: the demo's message for a browser without service workers; a panel with a real API doesn't need it": "`@/modules/Panel/components/MocksUnavailable`: el mensaje de la demo para un navegador sin service workers; un panel con una API real no lo necesita",
+    "`@/modules/Customers/components/CustomerHoverCard`: optional preview card on the customer's name; show plain text or a Link instead": "`@/modules/Customers/components/CustomerHoverCard`: tarjeta de vista previa opcional en el nombre del cliente; muestra texto plano o un Link en su lugar",
+    "`@/modules/Orders/components/OrdersBoard`: optional board view of the same orders; omit it and the view switch if a table is enough": "`@/modules/Orders/components/OrdersBoard`: vista de tablero opcional de los mismos pedidos; omítela junto con el selector de vista si basta con una tabla",
+    "`@/modules/Logs/components/LogDetailSheet`: optional sheet with one log's details; omit it if the row says everything": "`@/modules/Logs/components/LogDetailSheet`: panel lateral opcional con los detalles de un registro; omítelo si la fila ya lo dice todo",
+    "`@/modules/Logs/messages`: demo copy dictionary; replace with plain strings in a single-language panel": "`@/modules/Logs/messages`: diccionario de textos de la demo; reemplázalo por cadenas planas en un panel de un solo idioma",
+    "`@/modules/Returns/api`: query and mutation options, written like the ones in `offset-list`": "`@/modules/Returns/api`: opciones de query y mutation, escritas como las de `offset-list`",
+    "`@/modules/Returns/components/ApproveReturnDialog`: barrel export of ApproveReturnDialog.tsx": "`@/modules/Returns/components/ApproveReturnDialog`: archivo index que exporta ApproveReturnDialog.tsx",
+    "`@/modules/Returns/components/RejectReturnDialog`: the same kind of FormDialog as ApproveReturnDialog, asking for a reason": "`@/modules/Returns/components/RejectReturnDialog`: un FormDialog del mismo tipo que ApproveReturnDialog, que pide un motivo",
+    "`@/modules/Returns/components/ReturnContextPane`: your own pane with what helps to decide (the customer, the order)": "`@/modules/Returns/components/ReturnContextPane`: tu propio panel con lo que ayuda a decidir (el cliente, el pedido)",
+    "`@/modules/Returns/components/ReturnDetailPane`: your own pane with the open request and its Approve and Reject buttons": "`@/modules/Returns/components/ReturnDetailPane`: tu propio panel con la solicitud abierta y sus botones para aprobar y rechazar",
+    "`@/modules/Returns/components/ReturnQueuePane`: barrel export of ReturnQueuePane.tsx": "`@/modules/Returns/components/ReturnQueuePane`: archivo index que exporta ReturnQueuePane.tsx",
+    "`@/modules/Returns/constants`: status and reason labels with their badge colours": "`@/modules/Returns/constants`: etiquetas de estados y motivos con los colores de sus insignias",
+    "`@/modules/Returns/messages`: demo copy dictionary; replace with plain strings in a single-language panel": "`@/modules/Returns/messages`: diccionario de textos de la demo; reemplázalo por cadenas planas en un panel de un solo idioma",
+    "`@/modules/Returns/types`: the types of a return request; write your own record's": "`@/modules/Returns/types`: los tipos de una solicitud de devolución; escribe los de tu propio registro",
+    "`@/modules/Returns/utils/waitTime`: how long a request has waited, as text": "`@/modules/Returns/utils/waitTime`: cuánto tiempo lleva esperando una solicitud, como texto",
+    "`@/modules/Reports/schemas`: the report page's own search schema (its date range)": "`@/modules/Reports/schemas`: el esquema de búsqueda propio de la página de informes (su rango de fechas)"
   }
 }

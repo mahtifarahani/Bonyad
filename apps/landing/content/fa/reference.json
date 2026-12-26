@@ -621,6 +621,22 @@
     "With samp": "با samp",
     "A status: `<Badge variant=\"secondary\" color=\"success\">` (soft). `success` paid, active; `warning` waiting; `info` in transit; `destructive` failed; `secondary` no meaning.": "وضعیت: `<Badge variant=\"secondary\" color=\"success\">` (ملایم). `success` پرداخت‌شده، فعال؛ `warning` منتظر؛ `info` در حال ارسال؛ `destructive` ناموفق؛ `secondary` بدون معنا.",
     "Route `staticData`": "‏`staticData` روت",
-    "`@bonyad/ui` input": "ورودی `@bonyad/ui`"
+    "`@bonyad/ui` input": "ورودی `@bonyad/ui`",
+    "`@/modules/Panel/components/MocksUnavailable`: the demo's message for a browser without service workers; a panel with a real API doesn't need it": "`@/modules/Panel/components/MocksUnavailable`: پیام دمو برای مرورگری که service worker ندارد؛ پنلی با API واقعی به آن نیاز ندارد",
+    "`@/modules/Customers/components/CustomerHoverCard`: optional preview card on the customer's name; show plain text or a Link instead": "`@/modules/Customers/components/CustomerHoverCard`: کارت پیش‌نمایش اختیاری روی نام مشتری؛ به‌جایش متن ساده یا Link بگذارید",
+    "`@/modules/Orders/components/OrdersBoard`: optional board view of the same orders; omit it and the view switch if a table is enough": "`@/modules/Orders/components/OrdersBoard`: نمای تخته‌ای اختیاری از همان سفارش‌ها؛ اگر جدول کافی است، آن و دکمهٔ تغییر نما را بردارید",
+    "`@/modules/Logs/components/LogDetailSheet`: optional sheet with one log's details; omit it if the row says everything": "`@/modules/Logs/components/LogDetailSheet`: پنل کناری اختیاری با جزئیات یک لاگ؛ اگر خود ردیف همه‌چیز را می‌گوید برش دارید",
+    "`@/modules/Logs/messages`: demo copy dictionary; replace with plain strings in a single-language panel": "`@/modules/Logs/messages`: واژه‌نامهٔ متن‌های دمو؛ در پنل تک‌زبانه متن ساده بگذارید",
+    "`@/modules/Returns/api`: query and mutation options, written like the ones in `offset-list`": "`@/modules/Returns/api`: گزینه‌های query و mutation، به همان شیوهٔ `offset-list`",
+    "`@/modules/Returns/components/ApproveReturnDialog`: barrel export of ApproveReturnDialog.tsx": "`@/modules/Returns/components/ApproveReturnDialog`: خروجی index از ApproveReturnDialog.tsx",
+    "`@/modules/Returns/components/RejectReturnDialog`: the same kind of FormDialog as ApproveReturnDialog, asking for a reason": "`@/modules/Returns/components/RejectReturnDialog`: FormDialog دیگری از همان نوعِ ApproveReturnDialog که دلیل را می‌پرسد",
+    "`@/modules/Returns/components/ReturnContextPane`: your own pane with what helps to decide (the customer, the order)": "`@/modules/Returns/components/ReturnContextPane`: بخشی از خودتان با آنچه به تصمیم‌گیری کمک می‌کند (مشتری، سفارش)",
+    "`@/modules/Returns/components/ReturnDetailPane`: your own pane with the open request and its Approve and Reject buttons": "`@/modules/Returns/components/ReturnDetailPane`: بخشی از خودتان با درخواستِ باز و دکمه‌های تأیید و رد آن",
+    "`@/modules/Returns/components/ReturnQueuePane`: barrel export of ReturnQueuePane.tsx": "`@/modules/Returns/components/ReturnQueuePane`: خروجی index از ReturnQueuePane.tsx",
+    "`@/modules/Returns/constants`: status and reason labels with their badge colours": "`@/modules/Returns/constants`: برچسب‌های وضعیت و دلیل، با رنگ نشانشان",
+    "`@/modules/Returns/messages`: demo copy dictionary; replace with plain strings in a single-language panel": "`@/modules/Returns/messages`: واژه‌نامهٔ متن‌های دمو؛ در پنل تک‌زبانه متن ساده بگذارید",
+    "`@/modules/Returns/types`: the types of a return request; write your own record's": "`@/modules/Returns/types`: تایپ‌های درخواست مرجوعی؛ تایپ‌های رکورد خودتان را بنویسید",
+    "`@/modules/Returns/utils/waitTime`: how long a request has waited, as text": "`@/modules/Returns/utils/waitTime`: مدتی که درخواست منتظر مانده، به‌صورت متن",
+    "`@/modules/Reports/schemas`: the report page's own search schema (its date range)": "`@/modules/Reports/schemas`: schema جست‌وجوی خود صفحهٔ گزارش (بازهٔ تاریخ آن)"
   }
 }
