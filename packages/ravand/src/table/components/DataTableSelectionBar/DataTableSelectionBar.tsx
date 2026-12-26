@@ -15,9 +15,10 @@ export interface DataTableSelectionBarProps<TData extends RowData> {
 }
 
 /**
- * A bar shown while rows are selected (add `selectColumn()` to the columns): the count, «لغو
- * انتخاب» (also `Escape`), and your bulk actions. `clear` resets the selection, e.g. after the
- * action succeeds.
+ * A bar shown while rows are selected (add `selectColumn<Row>()` to the columns): the count, «لغو
+ * انتخاب» (also `Escape`), and your bulk actions. `children` gets the selected rows' data and
+ * `clear`, which resets the selection. Rows are told apart by their `id`, so a selection survives
+ * paging.
  *
  * @example
  * <table.DataTableSelectionBar>

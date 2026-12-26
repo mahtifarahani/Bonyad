@@ -1,6 +1,6 @@
 import type { AnyRoute } from '@tanstack/react-router'
 
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { renderApp } from '../../test/renderApp'
@@ -40,6 +40,19 @@ describe('TabLayout', () => {
     expect(screen.getByText('پروندهٔ مشتری')).toBeTruthy()
     expect(screen.getByRole('tab', { name: 'نمایه' })).toBeTruthy()
     expect(screen.getByText('محتوای نمایه')).toBeTruthy()
+  })
+
+  it('shows no empty tab bar when the route has no tabs to show', async () => {
+    const router = renderApp('/orders')
+    await waitFor(() => expect(router.state.status).toBe('idle'))
+    const routes: Record<string, AnyRoute> = router.routesById
+    const id = router.state.matches.at(-1)!.routeId
+    routes[id].update({
+      component: () => <TabLayout title="بدون تب">محتوا</TabLayout>,
+    })
+    await router.invalidate()
+    expect(await screen.findByRole('heading', { name: 'بدون تب' })).toBeTruthy()
+    expect(screen.queryByRole('tablist')).toBeNull()
   })
 
   it('shows beforeTabs between the header and the tabs', async () => {

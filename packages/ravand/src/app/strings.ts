@@ -25,7 +25,11 @@ export interface RavandStrings {
   // Numbers and dates
   /** A number with the locale's digits and separators: `۱٬۲۵۰` / `1,250`. */
   formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string
-  /** An amount with its unit or the panel's currency: `۱٬۲۵۰٬۰۰۰ تومان` / `$1,250,000.00`. */
+  /**
+   * An amount with `unit` (a text suffix) or the panel's `currency` (`$1,250,000.00` when
+   * `currency="USD"` is set on `RavandProvider`; `۱٬۲۵۰٬۰۰۰ تومان` in Persian). Without `currency`
+   * or `unit`, non-Persian locales format a bare number.
+   */
   formatMoney: (value: number, unit?: string) => string
   /** A date: Jalali `۱۰ آذر ۱۴۰۵` / Gregorian `Dec 1, 2026`. */
   formatDate: (

@@ -39,7 +39,11 @@ export interface RavandProviderProps {
    * navigation). Set the same `<html dir>`.
    */
   dir?: 'rtl' | 'ltr'
-  /** The ISO 4217 currency of money cells and inputs: `'EUR'`. In Persian the default is toman. */
+  /**
+   * The ISO 4217 currency of money cells, inputs and `formatMoney`: e.g. `'USD'`, `'EUR'`.
+   * Required for currency formatting in non-Persian locales (`en-US`, …): without it, `MoneyCell`
+   * and `formatMoney` format bare numbers. In Persian (`fa-IR`) the default is toman.
+   */
   currency?: string
   /**
    * Ravand's texts (or its number and date formatting) in the panel's language. Persian and English

@@ -60,7 +60,8 @@ export function DataTableColumnHeader({ title }: { title: ReactNode }) {
           <Button
             variant="ghost"
             size="sm"
-            className="-ms-2 h-8 data-popup-open:bg-accent"
+            // The padding equals the negative margin, so the title lines up with the cells.
+            className="-ms-2 h-8 px-2 text-xs data-popup-open:bg-accent"
             aria-label={
               typeof title === 'string'
                 ? t.sortButtonLabel(title, sorted)

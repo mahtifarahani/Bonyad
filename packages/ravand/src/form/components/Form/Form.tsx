@@ -18,6 +18,7 @@ export interface FormProps {
   /** The form from `useAppForm`. */
   form: AnyFormApi
   children: ReactNode
+  /** Replaces the default stack (`flex flex-col gap-6`). */
   className?: string
 }
 
@@ -63,10 +64,11 @@ export function Form({ form, children, className }: FormProps) {
       // Shown here (on fields or as the alert), so createQueryClient doesn't toast it too.
       markErrorHandled(error)
       const fields = errors.toFieldErrors(error)
+      const hasFieldErrors = Boolean(fields && Object.keys(fields).length > 0)
       form.setErrorMap({
         onServer: {
-          form: fields ? undefined : errors.toMessage(error),
-          fields: fields ?? {},
+          form: hasFieldErrors ? undefined : errors.toMessage(error),
+          fields: hasFieldErrors ? fields! : {},
         },
       })
       setFailures((n) => n + 1)
@@ -80,7 +82,7 @@ export function Form({ form, children, className }: FormProps) {
           ref={ref}
           id={id}
           noValidate
-          className={className}
+          className={className ?? 'flex flex-col gap-6'}
           onSubmit={(e) => {
             e.preventDefault()
             // React events pass through portals: a form in a dialog opened inside this one must not

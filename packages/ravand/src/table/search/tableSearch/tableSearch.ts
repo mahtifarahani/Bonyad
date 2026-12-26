@@ -360,7 +360,12 @@ export type TableSearchSchema<
 /**
  * A list's URL contract as one zod schema: filters, sort and paging. Pass it to the route as
  * `validateSearch` and to `useTableSearch`. Invalid URL values fall back to their defaults, so a
- * bad link never breaks the page. `page` is 1-based; `sort` is always set when `defaultSort` is.
+ * bad link never breaks the page. `page` is 1-based; `sort` is always set when `defaultSort` is;
+ * defaults are `pageSize: 20` and `pageSizes: [10, 20, 50, 100]`.
+ *
+ * `DataTableToolbar` picks each filter's control from its zod type, whatever its name: `z.string()` →
+ * a search box, `z.enum` → a select, `z.array` → a multi-select, `z.boolean()` → yes / no,
+ * `z.number()` → a number, `dateRange()` → dates.
  *
  * @example
  * export const ordersSearch = tableSearch({

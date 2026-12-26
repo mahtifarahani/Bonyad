@@ -153,7 +153,7 @@ export interface UseRecordPagerOptions<
   /** The same query-options factory the list page passes to `useQuery`. */
   // oxlint-disable-next-line typescript/no-explicit-any -- query key & raw response are the caller's own
   query: (search: TSearch) => UseQueryOptions<any, Error, TData, any>
-  /** Extracts the page's items from the query data (default: `data.items`). */
+  /** Extracts the page's items from the query data (default: `data.items ?? data.data`). */
   getItems?: (data: TData) => readonly TItem[]
   /** Extracts the total count from the query data (default: `data.total ?? data.meta?.total`). */
   getTotal?: (data: TData) => number
@@ -179,10 +179,12 @@ export interface UseRecordPagerResult {
   pending: boolean
 }
 
-const defaultGetItems = <TItem,>(data: unknown): readonly TItem[] =>
-  Array.isArray((data as { items?: unknown } | undefined)?.items)
-    ? ((data as { items: TItem[] }).items ?? [])
-    : []
+const defaultGetItems = <TItem,>(data: unknown): readonly TItem[] => {
+  const value = data as { items?: unknown; data?: unknown } | undefined
+  if (Array.isArray(value?.items)) return value.items as TItem[]
+  if (Array.isArray(value?.data)) return value.data as TItem[]
+  return []
+}
 
 const defaultGetTotal = (data: unknown): number => {
   const value = data as
@@ -232,10 +234,17 @@ export function useRecordPager<
   const pageSize =
     Number.isFinite(rawSize) && rawSize > 0 ? rawSize : defaultPageSize
 
-  const current = useQuery({
-    ...query(search),
-    enabled: Boolean(saved),
+  const disabledQuery = (
+    slot: string,
+  ): UseQueryOptions<TData, Error, TData> => ({
+    queryKey: ['ravand:record-pager:disabled', list, slot],
+    queryFn: () => Promise.resolve(undefined as unknown as TData),
+    enabled: false,
   })
+
+  const current = useQuery(
+    saved ? { ...query(saved), enabled: true } : disabledQuery('current'),
+  )
   const items = current.data ? getItems(current.data) : []
   const total = current.data ? getTotal(current.data) : 0
   const pos = items.findIndex(isCurrent)
@@ -246,14 +255,19 @@ export function useRecordPager<
     ? items.slice(0, Math.max(pos, 0)).findLast(canOpen)
     : undefined
 
-  const nextPage = useQuery({
-    ...query({ ...search, [pageParam]: page + 1 }),
-    enabled: found && !after && page * pageSize < total,
-  })
-  const previousPage = useQuery({
-    ...query({ ...search, [pageParam]: page - 1 }),
-    enabled: found && !before && page > 1,
-  })
+  const needNext = Boolean(saved && found && !after && page * pageSize < total)
+  const needPrevious = Boolean(saved && found && !before && page > 1)
+
+  const nextPage = useQuery(
+    needNext
+      ? { ...query({ ...saved!, [pageParam]: page + 1 }), enabled: true }
+      : disabledQuery('next'),
+  )
+  const previousPage = useQuery(
+    needPrevious
+      ? { ...query({ ...saved!, [pageParam]: page - 1 }), enabled: true }
+      : disabledQuery('previous'),
+  )
 
   const next =
     after ?? (nextPage.data ? getItems(nextPage.data).find(canOpen) : undefined)

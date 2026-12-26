@@ -111,10 +111,20 @@ describe('RecordPager', () => {
   })
 
   it('renders nothing when no list was remembered and no fallback is given', () => {
+    const strictQuery = vi.fn<
+      (search: { page: number; sort: string }) => ReturnType<typeof ordersQuery>
+    >((search) => {
+      // Would throw if called with `{}` when no list is remembered.
+      const dir = search.sort.startsWith('-') ? 'desc' : 'asc'
+      return queryOptions({
+        queryKey: ['orders', search.page, dir],
+        queryFn: async () => ({ items: ALL_ORDERS, total: ALL_ORDERS.length }),
+      })
+    })
     function EmptyHost() {
       const pager = useRecordPager({
         list: 'orders',
-        query: ordersQuery,
+        query: strictQuery,
         isCurrent: (item) => item.id === '1',
         onOpen: vi.fn<(item: Order) => void>(),
       })
@@ -122,6 +132,40 @@ describe('RecordPager', () => {
     }
     renderWithQuery(<EmptyHost />, 'en-US')
     expect(document.querySelector('[data-slot="record-pager"]')).toBeNull()
+    expect(strictQuery).not.toHaveBeenCalled()
+  })
+
+  it('does not invoke query with page 0 on the first page and reads { data, meta } envelopes', async () => {
+    saveRememberedList('orders', { page: 1, pageSize: 2 })
+    const pages: number[] = []
+    const envelopeQuery = (search: { page?: number; pageSize?: number }) => {
+      const page = search.page ?? 1
+      pages.push(page)
+      const pageSize = search.pageSize ?? 2
+      const start = (page - 1) * pageSize
+      return queryOptions({
+        queryKey: ['orders-envelope', page, pageSize],
+        queryFn: async () => ({
+          data: ALL_ORDERS.slice(start, start + pageSize),
+          meta: { total: ALL_ORDERS.length },
+        }),
+      })
+    }
+
+    function EnvelopeHost() {
+      const pager = useRecordPager({
+        list: 'orders',
+        query: envelopeQuery,
+        isCurrent: (item) => (item as Order).id === '1',
+        onOpen: vi.fn<(item: unknown) => void>(),
+        defaultPageSize: 2,
+      })
+      return <RecordPager {...pager} record="order" />
+    }
+
+    renderWithQuery(<EnvelopeHost />, 'en-US')
+    expect(await screen.findByText('1 of 4')).toBeTruthy()
+    expect(pages).not.toContain(0)
   })
 
   it('remembers list search via useRememberList and formats English counter', async () => {

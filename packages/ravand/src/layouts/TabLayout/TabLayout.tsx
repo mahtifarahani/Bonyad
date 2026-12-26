@@ -121,25 +121,27 @@ export function TabLayout({
       width={width}
     >
       {beforeTabs}
-      <Tabs value={active}>
-        <TabsList variant="line" aria-label={t.pageSections}>
-          {tabs.map((route) => {
-            const Badge = route.options.staticData?.tab?.badge
-            return (
-              <TabsTrigger
-                key={route.id}
-                value={route.id}
-                nativeButton={false}
-                // Child routes are only known at runtime: untyped `to` / `params`.
-                render={<Link to={route.fullPath} params={params as never} />}
-              >
-                {route.options.staticData?.title}
-                {Badge && <Badge />}
-              </TabsTrigger>
-            )
-          })}
-        </TabsList>
-      </Tabs>
+      {tabs.length > 0 && (
+        <Tabs value={active}>
+          <TabsList variant="line" aria-label={t.pageSections}>
+            {tabs.map((route) => {
+              const Badge = route.options.staticData?.tab?.badge
+              return (
+                <TabsTrigger
+                  key={route.id}
+                  value={route.id}
+                  nativeButton={false}
+                  // Child routes are only known at runtime: untyped `to` / `params`.
+                  render={<Link to={route.fullPath} params={params as never} />}
+                >
+                  {route.options.staticData?.title}
+                  {Badge && <Badge />}
+                </TabsTrigger>
+              )
+            })}
+          </TabsList>
+        </Tabs>
+      )}
       {children ?? <Outlet />}
     </PageLayout>
   )

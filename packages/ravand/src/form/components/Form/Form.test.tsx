@@ -132,6 +132,21 @@ describe('Form', () => {
     )
   })
 
+  it('shows a form alert when toFieldErrors returns an empty object', async () => {
+    renderInRouter(() => (
+      <TitleForm
+        save={async () => {
+          throw new FieldsError({})
+        }}
+      />
+    ))
+    fireEvent.change(await screen.findByRole('textbox', { name: 'عنوان' }), {
+      target: { value: 'سفارش' },
+    })
+    await submit()
+    expect((await screen.findByRole('alert')).textContent).toBe('invalid')
+  })
+
   it('focuses the first invalid field after a failed submit, client or server', async () => {
     function TwoFields({ fail }: { fail: () => void }) {
       const form = useAppForm({
