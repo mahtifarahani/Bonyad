@@ -40,6 +40,7 @@ const deUiStrings: UiStrings = {
   'Show options': 'Optionen anzeigen',
   'Show password': 'Passwort anzeigen',
   Today: 'Heute',
+  '{value} of {max} stars': '{value} von {max} Sternen',
 }
 
 const de: LandingCopy = {

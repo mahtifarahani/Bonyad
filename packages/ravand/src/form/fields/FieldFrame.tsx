@@ -70,7 +70,9 @@ export function FieldFrame({ field, description, children }: FieldFrameProps) {
   return (
     <Field data-invalid={field.invalid || undefined}>
       {field.label != null && (
-        <FieldLabel htmlFor={field.id}>{field.label}</FieldLabel>
+        <FieldLabel id={`${field.id}-label`} htmlFor={field.id}>
+          {field.label}
+        </FieldLabel>
       )}
       {children}
       {description && <FieldDescription>{description}</FieldDescription>}

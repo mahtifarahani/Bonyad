@@ -40,6 +40,7 @@ const frUiStrings: UiStrings = {
   'Show options': 'Afficher les options',
   'Show password': 'Afficher le mot de passe',
   Today: 'Aujourd’hui',
+  '{value} of {max} stars': '{value} sur {max} étoiles',
 }
 
 const fr: LandingCopy = {

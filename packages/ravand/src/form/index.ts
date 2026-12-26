@@ -67,6 +67,11 @@ export {
   RadioGroup as RadioGroupField,
   type RadioGroupProps,
 } from './fields/RadioGroup/RadioGroup'
+export { Rating as RatingField, type RatingProps } from './fields/Rating/Rating'
+export {
+  SegmentedControl as SegmentedControlField,
+  type SegmentedControlProps,
+} from './fields/SegmentedControl/SegmentedControl'
 export { Select as SelectField, type SelectProps } from './fields/Select/Select'
 export { Slider as SliderField, type SliderProps } from './fields/Slider/Slider'
 export { Switch as SwitchField, type SwitchProps } from './fields/Switch/Switch'

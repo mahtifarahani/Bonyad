@@ -39,6 +39,7 @@ const hiUiStrings: UiStrings = {
   'Show options': 'विकल्प दिखाएं',
   'Show password': 'पासवर्ड दिखाएं',
   Today: 'आज',
+  '{value} of {max} stars': '{max} में से {value} स्टार',
 }
 
 const hi: LandingCopy = {

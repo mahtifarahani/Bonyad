@@ -39,6 +39,7 @@ const zhUiStrings: UiStrings = {
   'Show options': '显示选项',
   'Show password': '显示密码',
   Today: '今天',
+  '{value} of {max} stars': '{value} / {max} 星',
 }
 
 const zh: LandingCopy = {
