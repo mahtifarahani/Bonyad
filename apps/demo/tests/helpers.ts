@@ -20,10 +20,7 @@ export async function expectNoAxeViolations(page: Page) {
     page: page as unknown as ConstructorParameters<
       typeof AxeBuilder
     >[0]['page'],
-  })
-    // Base UI's invisible focus guards: in Safari it gives them a role and no name.
-    .exclude('[data-base-ui-focus-guard]')
-    .analyze()
+  }).analyze()
   expect(
     violations.map(
       (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`,

@@ -108,6 +108,7 @@ export function DashboardPage() {
             value={[range]}
             variant="outline"
             spacing={0}
+            deselectable={false}
             aria-label={copy.rangeLabel}
             onValueChange={(values) => {
               const next = values[0]

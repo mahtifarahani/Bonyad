@@ -71,7 +71,7 @@ export function getLogColumns(locale: Locale) {
     actionsColumn<LogRecord>(
       (log) => (
         <RowAction
-          label={t.viewDetails}
+          label={t.viewDetails(log.id)}
           render={
             <Link
               to="/logs"

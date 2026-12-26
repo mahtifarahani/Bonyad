@@ -66,6 +66,7 @@ export function RankedBarsCard({
             variant="outline"
             size="sm"
             spacing={0}
+            deselectable={false}
             aria-label={copy.ranking.modeLabel}
             onValueChange={(values) => {
               const next = values[0]

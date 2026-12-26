@@ -25,7 +25,7 @@ test('login: credentials to OTP flow, safe redirect, and one-press role sign-in'
   await expectNoAxeViolations(page)
 
   // Enter any 6-digit code -> redirects safely to /orders
-  await page.locator('input[data-slot="input-otp"]').fill('123456')
+  await page.getByRole('textbox', { name: 'کد تأیید ۶ رقمی' }).fill('123456')
   await expect(page).toHaveURL(/\/orders$/)
 })
 

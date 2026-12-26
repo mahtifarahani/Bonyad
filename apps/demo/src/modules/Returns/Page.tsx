@@ -214,7 +214,7 @@ export function ReturnsPage() {
               onRetry={() => void query.refetch()}
             />
           </ResizablePanel>
-          <ResizableHandle withHandle />
+          <ResizableHandle withHandle aria-label={t.resizeQueue} />
           <ResizablePanel defaultSize="44%" minSize="30%">
             <ReturnDetailPane
               request={selectedItem}
@@ -224,7 +224,7 @@ export function ReturnsPage() {
               onReject={openReject}
             />
           </ResizablePanel>
-          <ResizableHandle withHandle />
+          <ResizableHandle withHandle aria-label={t.resizeContext} />
           <ResizablePanel defaultSize="28%" minSize="20%">
             <ReturnContextPane
               request={selectedItem}

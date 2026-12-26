@@ -90,7 +90,7 @@ function BoardCard({ order, canWrite }: BoardCardProps) {
                       variant={
                         status === 'cancelled' ? 'destructive' : 'default'
                       }
-                      onClick={() => handleMove(status)}
+                      onSelect={() => handleMove(status)}
                     >
                       {labels[status]}
                     </DropdownMenuItem>

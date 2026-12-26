@@ -92,6 +92,7 @@ export function ActiveSessionsCard({ readOnly }: { readOnly: boolean }) {
               variant="outline"
               size="sm"
               color="destructive"
+              aria-label={`${t.revokeSession}: ${device}`}
               title={t.revokeSessionTitle}
               description={t.revokeSessionDesc(device)}
               confirmLabel={t.revokeSession}
