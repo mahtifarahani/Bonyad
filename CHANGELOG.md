@@ -1,3 +1,13 @@
+## [1.2.0](https://github.com/mahtifarahani/Bonyad/compare/1.1.0...1.2.0) (2026-12-26)
+
+### Features
+
+* **landing:** redesign benchmark page, unify labels, and show file tree ([b58f97f](https://github.com/mahtifarahani/Bonyad/commit/b58f97f82e8d2f67d4e68ef7fbecd4f066e57116))
+
+### Bug Fixes
+
+* **ravand:** center loading spinner in viewport and layout containers ([cd5d8f1](https://github.com/mahtifarahani/Bonyad/commit/cd5d8f12060e4661454a35aef94fcfb8281bc6ad))
+
 ## [1.1.0](https://github.com/mahtifarahani/Bonyad/compare/1.0.0...1.1.0) (2026-12-26)
 
 ### Features
