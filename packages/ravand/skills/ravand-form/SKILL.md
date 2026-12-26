@@ -102,7 +102,7 @@ The same component works on a page (`<PageLayout width="narrow"><OrderForm … /
 
 `Input`, `Textarea`, `PasswordInput`, `NumberInput`, `MoneyInput`, `Select`, `NativeSelect`,
 `Combobox`, `AsyncCombobox`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `DatePicker`,
-`DateRangePicker`, `InputOTP`, `FileDropzone`. Each takes `label`, `description`, `required`
+`DateRangePicker`, `DateInput`, `TimeInput`, `ColorPicker`, `InputOTP`, `FileDropzone`. Each takes `label`, `description`, `required`
 (read from the schema by default) plus its `@bonyad/ui` component's props. `options` is a
 value → label record, or a list of `{ value, label, disabled }`: use the list for numeric ids (a
 record sorts them) and for one disabled option.

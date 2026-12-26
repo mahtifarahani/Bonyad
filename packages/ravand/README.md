@@ -146,7 +146,7 @@ Import only the layer you need — dependencies point one way (`form → dialog 
 | `@bonyad/ravand/app`     | `RavandProvider` (any language via `locale`, independent `dir`, `currency`, `strings`/`uiStrings`, light/dark theme, tooltips, modals, sonner toasts, TanStack Hotkeys + the `?` shortcuts dialog), `ThemeToggle`, `useRavandStrings`, `createRavandStrings`, `createQueryClient`, `ErrorsAdapter`, `ravandHotkeys`, `HotkeyKbd`, `useShortcuts` |
 | `@bonyad/ravand/router`  | Typed route `staticData` (`title`, `icon`, `permission`, `menu`, `tab`, `hotkey`), `guard()`, `useCan`, `useMenu`, `useRouteHotkeys`, default pending / error / not-found pages                                                                                                                                                                  |
 | `@bonyad/ravand/table`   | `useAppTable`, `tableSearch` / `useTableSearch` (URL filters, sort, offset & cursor paging), shadcn `DataTable*` parts, locale-aware cells, `selectColumn`                                                                                                                                                                                       |
-| `@bonyad/ravand/form`    | `useAppForm` with 17 bound `@bonyad/ui` fields (`field.Input`, `field.DatePicker`, …), each also exported (`InputField`, …) for lighter hooks, `Form`, `FormActions`, `useLeaveGuard`                                                                                                                                                            |
+| `@bonyad/ravand/form`    | `useAppForm` with 20 bound `@bonyad/ui` fields (`field.Input`, `field.DatePicker`, …), each also exported (`InputField`, …) for lighter hooks, `Form`, `FormActions`, `useLeaveGuard`                                                                                                                                                            |
 | `@bonyad/ravand/layouts` | `MainLayout` (sidebar from route metadata), `MainLayoutError` (keeps sidebar on 403), `PageLayout` (breadcrumbs + title + actions), `TabLayout`, `CommandPalette` (`Mod+K`)                                                                                                                                                                      |
 | `@bonyad/ravand/dialog`  | Imperative modals (`createModal`, `showModal`, `useModal`), `showConfirm`, `ConfirmButton`, responsive `FormDialog`, `ModalHotkeysScope`                                                                                                                                                                                                         |
 
@@ -581,6 +581,9 @@ return (
 | `Slider`          | `Slider`                       | `number`                                             |
 | `DatePicker`      | `DatePicker` (locale calendar) | ISO `"yyyy-MM-dd"` (`''` when empty)                 |
 | `DateRangePicker` | `DateRangePicker`              | `{ from, to? }` ISO \| `undefined`                   |
+| `DateInput`       | `DateInput` (typed)            | ISO `"yyyy-MM-dd"` (`''` when empty)                 |
+| `TimeInput`       | `TimeInput`                    | `"HH:mm"` (`''` when empty)                          |
+| `ColorPicker`     | `ColorPicker`                  | hex `string` (`"#0ea5e9"`)                           |
 | `InputOTP`        | `InputOTP`                     | `string` (Latin digits)                              |
 | `FileDropzone`    | `FileDropzone`                 | `File[]`                                             |
 
@@ -592,7 +595,7 @@ return (
 
 ### A lighter form hook
 
-`useAppForm` registers all 17 fields, so a panel that uses it bundles every one of them, the
+`useAppForm` registers all 20 fields, so a panel that uses it bundles every one of them, the
 date pickers and the `raqam` number inputs included. Importing anything else from
 `@bonyad/ravand/form` (`Form`, `FormActions`, `fieldContext`, …) pulls in no field. When a panel
 uses only a few fields, register just those with TanStack's own `createFormHook`; each field is

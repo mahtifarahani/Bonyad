@@ -70,7 +70,7 @@ Across **6 recorded [Sketch](apps/sketch/README.md) panel builds** running exclu
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Any-language RTL &amp; LTR UI | 54 shadcn/ui components on UI SDK, RTL/LTR theme, script-aware fonts, locale date &amp; range pickers (Gregorian &amp; Jalali), and number/money inputs |
 | URL-driven data panels        | Shareable filters, sorting, and offset/cursor pagination in the URL, with bulk selection, skeletons, empty states, and retry                            |
-| Reusable forms &amp; modals   | 17 TanStack Form fields wired to `@bonyad/ui`, Zod validation, backend error mapping, and one form shared across page and dialog                        |
+| Reusable forms &amp; modals   | 20 TanStack Form fields wired to `@bonyad/ui`, Zod validation, backend error mapping, and one form shared across page and dialog                        |
 | Navigation &amp; access       | Sidebars, breadcrumbs, document titles, and permission-guarded routes/tabs generated directly from route `staticData`                                   |
 | Chat-driven prototypes        | Describe a screen in Persian, review a live Ravand preview, and capture the agreed design in [Sketch](apps/sketch/README.md)                            |
 | Agent &amp; CI tooling        | English/Persian component search, `ui_doctor` setup checks, real demo recipes via MCP, feature scaffolding, and `ravand check` in CI                    |
