@@ -5,7 +5,7 @@ import type * as React from 'react'
 import { useLocale } from '@/components/bonyad/locale'
 import {
   useNumberInput,
-  type NumberInputOptions,
+  type NumberInputProps,
 } from '@/components/bonyad/number-input'
 import {
   InputGroup,
@@ -15,16 +15,12 @@ import {
 } from '@/components/ui/input-group'
 import { moneyUnit } from '@/lib/locale'
 
-type MoneyInputProps = Omit<
-  React.ComponentProps<typeof InputGroupInput>,
-  'value' | 'defaultValue' | 'onChange' | 'type' | 'min' | 'max' | 'step'
-> &
-  Omit<NumberInputOptions, 'grouping'> & {
-    /** The ISO 4217 currency of this amount (default: `LocaleProvider`'s `currency`). */
-    currency?: string
-    /** The unit shown after the amount (default: the symbol of `currency`; without one «تومان» in Persian, else none). */
-    unit?: React.ReactNode
-  }
+type MoneyInputProps = Omit<NumberInputProps, 'grouping'> & {
+  /** The ISO 4217 currency of this amount (default: `LocaleProvider`'s `currency`). */
+  currency?: string
+  /** The unit shown after the amount (default: the symbol of `currency`; without one «تومان» in Persian, else none). */
+  unit?: React.ReactNode
+}
 
 const hasCents = (currency: string | undefined) =>
   currency !== undefined &&

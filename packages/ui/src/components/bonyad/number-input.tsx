@@ -1,8 +1,9 @@
 'use client'
 
-import type * as React from 'react'
-
-import { useNumberFieldParts } from '@/components/bonyad/shared/use-number-field-parts'
+import {
+  type NumberFieldInputProps,
+  useNumberFieldParts,
+} from '@/components/bonyad/shared/use-number-field-parts'
 import { Input } from '@/components/ui/input'
 
 type NumberInputOptions = {
@@ -32,16 +33,7 @@ type NumberInputOptions = {
   locale?: string
 }
 
-type InputProps = Omit<
-  React.ComponentProps<'input'>,
-  'value' | 'defaultValue' | 'onChange' | 'type' | 'min' | 'max' | 'step'
->
-
-type NumberInputProps = Omit<
-  React.ComponentProps<typeof Input>,
-  'value' | 'defaultValue' | 'onChange' | 'type' | 'min' | 'max' | 'step'
-> &
-  NumberInputOptions
+type NumberInputProps = NumberFieldInputProps & NumberInputOptions
 
 /**
  * The number-typing behaviour of `NumberInput`, built on raqam's `useNumberField`, for inputs that
@@ -53,7 +45,7 @@ type NumberInputProps = Omit<
  * const numberProps = useNumberInput({ grouping: true, value, onValueChange, id: 'total' })
  * return <InputGroupInput {...numberProps} />
  */
-function useNumberInput(props: NumberInputOptions & InputProps) {
+function useNumberInput(props: NumberInputProps) {
   return useNumberFieldParts(props).inputProps
 }
 
@@ -67,7 +59,7 @@ function useNumberInput(props: NumberInputOptions & InputProps) {
  * <NumberInput id="weight" decimal value={weight} onValueChange={setWeight} />
  */
 function NumberInput(props: NumberInputProps) {
-  return <Input data-slot="number-input" {...useNumberInput(props)} />
+  return <Input {...useNumberInput(props)} />
 }
 
 export { NumberInput, useNumberInput }

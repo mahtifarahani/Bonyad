@@ -1,0 +1,49 @@
+Why:
+1. UI SDK's className may be a function of the state; tailwind-variants takes only strings, so it is
+   resolved first, and passed on as a function only when the app gives one (see button.patch).
+2. The button's sizes (40px default, 34/44 for sm/lg) and its raised card surface for `outline`.
+3. In a disabled group UI SDK keeps the toggles focusable, with no `disabled` attribute, so
+   `disabled:` alone left them looking active.
+
+--- a/packages/ui/src/components/ui/toggle.tsx
++++ b/packages/ui/src/components/ui/toggle.tsx
+@@ -1,19 +1,19 @@
+ import * as React from "react"
+ import { Toggle as TogglePrimitive } from "@ui-sdk/react/toggle"
+-import { cn, tv, type VariantProps } from "tailwind-variants"
++import { tv, type VariantProps } from "tailwind-variants"
+ 
+ const toggleVariants = tv({
+-  base: "group/toggle inline-flex items-center justify-center gap-1 rounded-md text-sm font-medium whitespace-nowrap transition-[color,box-shadow] outline-none hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-pressed:bg-muted dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
++  base: "group/toggle inline-flex items-center justify-center gap-1 rounded-md text-sm font-medium whitespace-nowrap transition-[color,box-shadow] outline-none hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-pressed:bg-muted dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+     variants: {
+       variant: {
+         default: "bg-transparent",
+-        outline: "border border-input bg-transparent shadow-xs hover:bg-muted",
++        outline: "border border-border bg-card shadow-xs hover:bg-accent",
+       },
+       size: {
+         default:
+-          "h-9 min-w-9 px-2.5 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2",
+-        sm: "h-8 min-w-8 px-2.5 has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5",
+-        lg: "h-10 min-w-10 px-2.5 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2",
++          "h-10 min-w-10 px-3 has-data-[icon=inline-end]:pe-2.5 has-data-[icon=inline-start]:ps-2.5",
++        sm: "h-8.5 min-w-8.5 px-2.5 has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5",
++        lg: "h-11 min-w-11 px-3.5 has-data-[icon=inline-end]:pe-3 has-data-[icon=inline-start]:ps-3",
+       },
+     },
+     defaultVariants: {
+@@ -32,7 +32,12 @@
+   VariantProps<typeof toggleVariants>) {
+   return (
+     <TogglePrimitive
+-      className={cn(toggleVariants({ variant, size, className }))}
++      // A string unless the app passes a function: a server component can't pass functions on.
++      className={
++        typeof className === "function"
++          ? (state) => toggleVariants({ variant, size, className: className(state) })
++          : toggleVariants({ variant, size, className })
++      }
+       {...props}
+     />
+   )

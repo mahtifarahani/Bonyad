@@ -110,7 +110,6 @@ function DatePicker({
         render={
           <Button
             variant="outline"
-            data-slot="date-picker"
             data-empty={!selected || undefined}
             className={cn(
               'justify-start border-input bg-(--field-surface) px-2.5 font-normal hover:bg-(--field-surface) data-empty:text-muted-foreground dark:hover:bg-(--field-surface)',
@@ -134,7 +133,7 @@ function DatePicker({
         initialFocus={() =>
           contentRef.current?.querySelector<HTMLElement>(
             '[role="grid"] button[tabindex="0"]',
-          ) ?? true
+          )
         }
       >
         <PickerCalendar
