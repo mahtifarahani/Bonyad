@@ -3,7 +3,12 @@ import { resolve } from 'node:path'
 
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defaultClientConditions, defineConfig, type Connect } from 'vite'
+import {
+  defaultClientConditions,
+  defaultServerConditions,
+  defineConfig,
+  type Connect,
+} from 'vite'
 
 const root = resolve(import.meta.dirname, '../..')
 const uiSrc = resolve(root, 'packages/ui/src')
@@ -122,6 +127,10 @@ export default defineConfig({
       },
     ],
     dedupe: ['react', 'react-dom', '@base-ui/react'],
+  },
+  // The prerender build reads the packages' source too: a deploy has no built packages.
+  ssr: {
+    resolve: { conditions: ['bonyad-source', ...defaultServerConditions] },
   },
   server: { port: 5185, fs: { allow: [root] } },
   preview: { port: 5185 },
