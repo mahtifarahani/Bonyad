@@ -31,10 +31,12 @@ for (const [name, story, trigger] of OVERLAYS) {
       .poll(() =>
         drawer.evaluate((el) => {
           const box = el.getBoundingClientRect()
+          // Firefox leaves fractions of a pixel (0.00003) after a slide. `+ 0` turns -0 into 0.
+          const px = (value: number) => Math.round(value) + 0
           return {
-            left: box.left,
-            right: window.document.documentElement.clientWidth - box.right,
-            bottom: window.innerHeight - box.bottom,
+            left: px(box.left),
+            right: px(window.document.documentElement.clientWidth - box.right),
+            bottom: px(window.innerHeight - box.bottom),
             belowTheTop: box.top > 0,
             bottomRadius: getComputedStyle(el).borderBottomLeftRadius,
           }
