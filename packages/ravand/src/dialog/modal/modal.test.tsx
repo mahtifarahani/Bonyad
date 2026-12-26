@@ -143,4 +143,24 @@ describe('showModal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'برداشتن' }))
     await waitFor(() => expect(second).toHaveBeenCalledWith('picked'))
   })
+
+  it('returns focus to the trigger element after closing', async () => {
+    render(
+      <StrictMode>
+        <RavandProvider locale="fa-IR">
+          <button type="button" onClick={() => void showModal(PickDialog)}>
+            باز کردن
+          </button>
+        </RavandProvider>
+      </StrictMode>,
+    )
+    const trigger = screen.getByRole('button', { name: 'باز کردن' })
+    trigger.focus()
+    expect(document.activeElement).toBe(trigger)
+    fireEvent.click(trigger)
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.keyDown(dialog, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await waitFor(() => expect(document.activeElement).toBe(trigger))
+  })
 })

@@ -89,7 +89,7 @@ export function RecordPager({
         className,
       )}
     >
-      <Tooltip>
+      <Tooltip delay={250}>
         <TooltipTrigger
           render={
             <Button
@@ -113,7 +113,7 @@ export function RecordPager({
       >
         {t.recordOf(index, total)}
       </span>
-      <Tooltip>
+      <Tooltip delay={250}>
         <TooltipTrigger
           render={
             <Button
