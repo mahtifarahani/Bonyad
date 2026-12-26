@@ -45,23 +45,15 @@
       "Skip to Content(skip link)": "सीधे सामग्री पर जाएं"
     }
   },
-  "intro": "# Bonyad\n\n> किसी भी भाषा (दाएं से बाएं या बाएं से दाएं) के React ऐप्स के लिए UI कंपोनेंट्स (@bonyad/ui: Base UI पर shadcn) और एडमिन पैनल लेयर (@bonyad/ravand: TanStack Router, Query, Table और Form)।\n\nसभी पेज एक फाइल में: [/docs/hi/llms-full.txt](/docs/hi/llms-full.txt)। अंग्रेजी दस्तावेज: [/llms.txt](/llms.txt)।",
+  "intro": "# Bonyad\n\n> किसी भी भाषा (दाएं से बाएं या बाएं से दाएं) के React ऐप्स के लिए UI कंपोनेंट्स (@bonyad/ui: UI SDK पर shadcn) और एडमिन पैनल लेयर (@bonyad/ravand: TanStack Router, Query, Table और Form)।\n\nसभी पेज एक फाइल में: [/docs/hi/llms-full.txt](/docs/hi/llms-full.txt)। अंग्रेजी दस्तावेज: [/llms.txt](/llms.txt)।",
   "patterns": [
     [
-      "Base UI, not Radix: compose with `render`, never `asChild`\\.",
-      "Base UI है, Radix नहीं: `render` से कंपोज़ करें, `asChild` कभी नहीं।"
+      "UI SDK, not Radix or Base UI: compose with `render`, never `asChild` or `nativeButton`\\.",
+      "UI SDK है, Radix या Base UI नहीं: `render` से कंपोज़ करें, कभी `asChild` या `nativeButton` नहीं।"
     ],
     [
-      "Base UI, not Radix: compose with `render`, never `asChild`\\. A non-button in `render` \\(`Link`, `a`, `span`\\) also needs `nativeButton=\\{false\\}`\\.",
-      "Base UI है, Radix नहीं: `render` से कंपोज़ करें, `asChild` कभी नहीं। `render` में नॉन-बटन एलिमेंट (`Link`, `a`, `span`) के साथ `nativeButton={false}` भी ज़रूरी है।"
-    ],
-    [
-      "Base UI, not Radix: compose with `render`, never `asChild`, e\\.g\\. (`[^`]+`)\\. A non-button in `render` \\(`Link`, `a`, `span`\\) also needs `nativeButton=\\{false\\}`\\.",
-      "Base UI है, Radix नहीं: `render` से कंपोज़ करें, `asChild` कभी नहीं, जैसे $1। `render` में नॉन-बटन एलिमेंट (`Link`, `a`, `span`) के साथ `nativeButton={false}` भी ज़रूरी है।"
-    ],
-    [
-      "Base UI, not Radix: compose with `render`, never `asChild`, e\\.g\\. (`[^`]+`)\\.",
-      "Base UI है, Radix नहीं: `render` से कंपोज़ करें, `asChild` कभी नहीं, जैसे $1।"
+      "UI SDK, not Radix or Base UI: compose with `render`, never `asChild` or `nativeButton`, e\\.g\\. (`[^`]+`)\\.",
+      "UI SDK है, Radix या Base UI नहीं: `render` से कंपोज़ करें, कभी `asChild` या `nativeButton` नहीं, जैसे $1।"
     ],
     ["Import: (.*)", "इम्पोर्ट: $1"],
     ["Type import: (.*)", "टाइप इम्पोर्ट: $1"],
@@ -835,6 +827,15 @@
     "`@/modules/Returns/messages`: demo copy dictionary; replace with plain strings in a single-language panel": "`@/modules/Returns/messages`: डेमो कॉपी डिक्शनरी; एक-भाषा पैनल में इसे सादे स्ट्रिंग से बदल दें",
     "`@/modules/Returns/types`: the types of a return request; write your own record's": "`@/modules/Returns/types`: रिटर्न अनुरोध के टाइप; अपने रिकॉर्ड के टाइप लिखें",
     "`@/modules/Returns/utils/waitTime`: how long a request has waited, as text": "`@/modules/Returns/utils/waitTime`: अनुरोध कितने समय से प्रतीक्षा में है, टेक्स्ट के रूप में",
-    "`@/modules/Reports/schemas`: the report page's own search schema (its date range)": "`@/modules/Reports/schemas`: रिपोर्ट पेज का अपना सर्च स्कीमा (उसकी तारीख़ सीमा)"
+    "`@/modules/Reports/schemas`: the report page's own search schema (its date range)": "`@/modules/Reports/schemas`: रिपोर्ट पेज का अपना सर्च स्कीमा (उसकी तारीख़ सीमा)",
+    "Mounts what every Ravand panel needs once: the language (`locale`: texts, digits, calendar), the reading direction (`dir`, by default the one the language is written in), light / dark mode (`next-themes`), the modal provider (`showModal`), sonner's `Toaster`, the errors adapter, and keyboard shortcuts: TanStack Hotkeys' `HotkeysProvider` (use `useHotkey` anywhere) and the shortcuts dialog, which `?` opens.": "हर Ravand पैनल की ज़रूरतें एक ही बार माउंट करता है: भाषा (`locale`: टेक्स्ट, अंक, कैलेंडर), पढ़ने की दिशा (`dir`, डिफ़ॉल्ट रूप से भाषा की दिशा), लाइट/डार्क मोड (`next-themes`), मोडल प्रोवाइडर (`showModal`), sonner का `Toaster`, एरर एडैप्टर, और कीबोर्ड शॉर्टकट्स: TanStack Hotkeys का `HotkeysProvider` (कहीं भी `useHotkey` उपयोग करें) और `?` से खुलने वाला शॉर्टकट डायलॉग।",
+    "Sidebar items: routes with `staticData.menu`, filtered by `auth.can` across the whole route branch (matching `guard()`), sorted by `menu.order`. Routes with path params never appear.": "साइडबार आइटम्स: `staticData.menu` वाले रूट्स, जिन्हें पूरी रूट शाखा में `auth.can` से फ़िल्टर (`guard()` के समान) और `menu.order` से क्रमबद्ध किया जाता है। पाथ पैराम वाले रूट कभी नहीं दिखते।",
+    "An icon-only row action button (`variant=\"ghost\"`, `size=\"icon-sm\"`) with a `Tooltip` and `aria-label` driven by one `label` prop. Supports `render={<Link … />}` and `color=\"destructive\"` for dangerous actions.": "केवल आइकन वाला पंक्ति एक्शन बटन (`variant=\"ghost\"`, `size=\"icon-sm\"`) जिसका `Tooltip` और `aria-label` एक ही `label` prop से आता है। `render={<Link … />}` और जोखिम भरे कार्यों के लिए `color=\"destructive\"` सपोर्ट करता है।",
+    "One interactive destination (or center primary `action`) inside `BottomNavigationList`. Renders a `<button>` by default; the `render` prop composes it with router links (`render={<Link to=\"/orders\" />}`).": "`BottomNavigationList` के भीतर एक इंटरैक्टिव गंतव्य (या बीच का मुख्य `action`)। डिफ़ॉल्ट रूप से `<button>` रेंडर करता है; `render` prop इसे राउटर लिंक्स (`render={<Link to=\"/orders\" />}`) के साथ जोड़ता है।",
+    "Pass the options as `items` on the root (`<Combobox items={frameworks}>`): it filters them and renders each through `ComboboxList`'s child function.": "रूट पर विकल्प `items` के रूप में पास करें (`<Combobox items={frameworks}>`): यह उन्हें फ़िल्टर करता है और `ComboboxList` के चाइल्ड फ़ंक्शन से हर आइटम रेंडर करता है।",
+    "Tells components the reading direction, `rtl` or `ltr`. Wrap the app in it once, and write the same value on `<html dir>`: menus, tabs, sliders and popups read it from the page.": "कंपोनेंट्स को पढ़ने की दिशा (`rtl` या `ltr`) बताता है। ऐप को इसमें एक बार रैप करें और वही मान `<html dir>` पर लिखें: मेनू, टैब, स्लाइडर और पॉपअप इसे पेज से पढ़ते हैं।",
+    "It does not change texts, digits, calendar or currency: those belong to `LocaleProvider` (`@bonyad/ui/locale`). When switching languages, `localeDirection(locale)` from `@bonyad/ui/lib/locale` gives the direction of a language.": "यह टेक्स्ट, अंक, कैलेंडर या करेंसी नहीं बदलता: वे `LocaleProvider` (`@bonyad/ui/locale`) के अधीन हैं। भाषा बदलते समय `@bonyad/ui/lib/locale` से `localeDirection(locale)` भाषा की दिशा देता है।",
+    "Pass `items` (`{ label, value }[]`, or a list of strings) on the root (`<Select items={items}>`) so `SelectValue` shows the selected item's label instead of its raw value.": "रूट पर `items` (`{ label, value }[]` या स्ट्रिंग्स की सूची) पास करें (`<Select items={items}>`) ताकि `SelectValue` कच्चे मान की जगह चयनित आइटम का लेबल दिखाए।",
+    "The reading direction of the nearest `DirectionProvider`, `'ltr'` without one.": "निकटतम `DirectionProvider` की पढ़ने की दिशा, और न होने पर `'ltr'`।"
   }
 }

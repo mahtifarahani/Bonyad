@@ -26,7 +26,7 @@ export function AppShell({
 }
 ```
 
-`DirectionProvider` sets Base UI's reading direction and keeps direction-aware components—such as [`Calendar`](/docs/ui/calendar), [`Carousel`](/docs/ui/carousel), [`Sidebar`](/docs/ui/sidebar), [`Sheet`](/docs/ui/sheet), and [`Toaster`](/docs/ui/sonner)—in sync:
+`DirectionProvider` keeps direction-aware components—such as [`Calendar`](/docs/ui/calendar), [`Carousel`](/docs/ui/carousel), [`Sidebar`](/docs/ui/sidebar), [`Sheet`](/docs/ui/sheet), and [`Toaster`](/docs/ui/sonner)—in sync:
 
 - **[`Calendar`](/docs/ui/calendar):** maps keyboard arrow keys to the active reading direction (`ArrowLeft` advances to the next day in RTL).
 - **[`Carousel`](/docs/ui/carousel):** configures scroll direction, keyboard arrows, and chevron orientation.

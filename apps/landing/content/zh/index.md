@@ -11,12 +11,12 @@ Bonyad 为组织内的多个团队提供统一的管理后台开发方式。当�
 
 ## 各个包如何协同工作
 
-| 包                   | 提供的能力                                           | 从这里开始                                                                                   |
-| -------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `@bonyad/ui`         | Base UI 组件、共享主题、语言感知输入控件与格式化工具 | [Button](/docs/ui/button)、[Date Picker](/docs/ui/date-picker)、[主题 Token](/docs/ui/theme) |
-| `@bonyad/ravand`     | 面向路由、数据、表单和弹窗的 TanStack 集成           | [App](/docs/ravand/app)、[Router](/docs/ravand/router)、[Layouts](/docs/ravand/layouts)      |
-| `@bonyad/ui-mcp`     | 组件查询、示例与 UI 检查                             | [UI 工具](/docs/agents)                                                                      |
-| `@bonyad/ravand-mcp` | 后台实战示例、脚手架生成与结构检查                   | [Ravand 工具](/docs/agents)                                                                  |
+| 包                   | 提供的能力                                          | 从这里开始                                                                                   |
+| -------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `@bonyad/ui`         | UI SDK 组件、共享主题、语言感知输入控件与格式化工具 | [Button](/docs/ui/button)、[Date Picker](/docs/ui/date-picker)、[主题 Token](/docs/ui/theme) |
+| `@bonyad/ravand`     | 面向路由、数据、表单和弹窗的 TanStack 集成          | [App](/docs/ravand/app)、[Router](/docs/ravand/router)、[Layouts](/docs/ravand/layouts)      |
+| `@bonyad/ui-mcp`     | 组件查询、示例与 UI 检查                            | [UI 工具](/docs/agents)                                                                      |
+| `@bonyad/ravand-mcp` | 后台实战示例、脚手架生成与结构检查                  | [Ravand 工具](/docs/agents)                                                                  |
 
 ## 查找各层能力
 

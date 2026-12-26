@@ -38,10 +38,11 @@ export function PermissionMatrix({
       // Keyboard users scroll the read-only permission matrix with arrow keys.
       // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
-      className="max-h-[65vh] overflow-auto rounded-xl border outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      // The header sticks to the nearest scroller, so this section scrolls and Table's own container doesn't.
+      className="max-h-[65vh] overflow-auto rounded-xl border outline-none focus-visible:ring-2 focus-visible:ring-ring *:data-[slot=table-container]:overflow-visible"
     >
       <Table>
-        <TableHeader className="sticky top-0 z-20 bg-card shadow-[inset_0_-1px_0_var(--border)]">
+        <TableHeader className="sticky top-0 z-20 bg-card after:absolute after:inset-x-0 after:bottom-0 after:z-40 after:h-px after:bg-border">
           <TableRow className="hover:bg-transparent">
             <TableHead className="sticky start-0 z-30 min-w-36 bg-card shadow-[inset_-1px_0_0_var(--border)] sm:min-w-48 rtl:shadow-[inset_1px_0_0_var(--border)]">
               {t.rolesUi.permissionCol}

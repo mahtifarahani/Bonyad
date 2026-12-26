@@ -12,8 +12,8 @@
     story;
   - controlled examples as named components (`function ControlledDatePicker()`), not hooks
     inside `render`.
-- **The preview.** Every story renders inside `DirectionProvider`, `LocaleProvider` and
-  `TooltipProvider`, with separate Direction and Locale toolbars and a light/dark switch, matching
+- **The preview.** Every story renders inside `DirectionProvider` and
+  `LocaleProvider`, with separate Direction and Locale toolbars and a light/dark switch, matching
   how a Bonyad app separates direction and language.
 
 ## Tests against the static build

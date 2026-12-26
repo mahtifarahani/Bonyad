@@ -55,7 +55,7 @@ function Slider({
             index={index}
             aria-label={getAriaLabel?.(index) ?? ariaLabel}
             aria-labelledby={getAriaLabel ? undefined : ariaLabelledby}
-            className="block size-4.5 shrink-0 rounded-full border-2 border-primary bg-white shadow-sm ring-ring/25 transition-[color,box-shadow] select-none hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
+            className="block size-4.5 shrink-0 rounded-full border-2 border-primary bg-white shadow-sm ring-ring/25 transition-[color,box-shadow] select-none hover:ring-4 has-focus-visible:ring-4 disabled:pointer-events-none disabled:opacity-50"
           />
         ))}
       </SliderControl>

@@ -4,26 +4,35 @@ import { openStory } from './stories'
 
 /** The rule: below 768px every overlay is a full-width drawer at the bottom. */
 const OVERLAYS = [
-  ['AlertDialog', 'ui-alert-dialog--all-states', 'alert-dialog-trigger'],
-  ['Dialog', 'ui-dialog--all-states', 'dialog-trigger'],
-  ['Sheet', 'ui-sheet--all-states', 'sheet-trigger'],
-  ['DropdownMenu', 'ui-dropdown-menu--all-states', 'dropdown-menu-trigger'],
-  ['Menubar', 'ui-menubar--all-states', 'menubar-trigger'],
-  ['Popover', 'ui-popover--all-states', 'popover-trigger'],
-  ['Select', 'ui-select--all-states', 'select-trigger'],
-  ['Sidebar', 'ui-sidebar--all-states', 'sidebar-trigger'],
-  ['Combobox', 'bonyad-combobox--in-a-form', 'input-group-control'],
-  ['DatePicker', 'bonyad-date-picker--with-value', 'date-picker'],
-  ['DateRangePicker', 'bonyad-date-picker--range', 'date-range-picker'],
+  ['AlertDialog', 'ui-alert-dialog--all-states', '[aria-haspopup="dialog"]'],
+  ['Dialog', 'ui-dialog--all-states', '[aria-haspopup="dialog"]'],
+  ['Sheet', 'ui-sheet--all-states', '[aria-haspopup="dialog"]'],
+  ['DropdownMenu', 'ui-dropdown-menu--all-states', '[aria-haspopup="menu"]'],
+  ['Menubar', 'ui-menubar--all-states', '[role="menubar"] [role="menuitem"]'],
+  [
+    'NavigationMenu',
+    'ui-navigation-menu--all-states',
+    '[data-slot="navigation-menu-trigger"]',
+  ],
+  ['Popover', 'ui-popover--all-states', '[aria-haspopup="dialog"]'],
+  ['Select', 'ui-select--all-states', '[data-slot="select-trigger"]'],
+  ['Sidebar', 'ui-sidebar--all-states', '[data-sidebar="trigger"]'],
+  ['Combobox', 'bonyad-combobox--in-a-form', 'input[role="combobox"]'],
+  ['DatePicker', 'bonyad-date-picker--with-value', '[aria-haspopup="dialog"]'],
+  ['DateRangePicker', 'bonyad-date-picker--range', '[aria-haspopup="dialog"]'],
 ] as const
 
-const popup = ':has(> [data-slot="phone-drawer-grip"])'
+/** A UI SDK sheet, or a popup that is a drawer through Bonyad's grip. */
+const popup = [
+  '[data-presentation="sheet"]:not([data-slot$="-viewport"])',
+  ':has(> [data-slot="phone-drawer-grip"])',
+].join(', ')
 
 for (const [name, story, trigger] of OVERLAYS) {
   test(`${name}: a drawer at the bottom of a phone`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await openStory(page, story, 'light')
-    await page.locator(`[data-slot="${trigger}"]`).first().click()
+    await page.locator(trigger).first().click()
 
     const drawer = page.locator(popup)
     await expect(drawer).toBeVisible()
@@ -52,7 +61,46 @@ for (const [name, story, trigger] of OVERLAYS) {
 
     // A press beside it closes every one, a confirm too.
     await page.mouse.click(20, 20)
-    // Select stays mounted, hidden, after its first opening.
+    await expect(drawer).toBeHidden()
+  })
+}
+
+// One UI SDK sheet, and one popup that Bonyad's grip moves.
+for (const [name, story, trigger] of OVERLAYS.filter(([overlay]) =>
+  ['DropdownMenu', 'AlertDialog'].includes(overlay),
+)) {
+  test(`${name}: a short pull goes back, a long one closes it`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await openStory(page, story, 'light')
+    await page.locator(trigger).first().click()
+    const drawer = page.locator(popup)
+    await expect(drawer).toBeVisible()
+    const top = () => drawer.evaluate((el) => el.getBoundingClientRect().top)
+    await expect
+      .poll(() =>
+        drawer.evaluate(
+          (el) => window.innerHeight - el.getBoundingClientRect().bottom,
+        ),
+      )
+      .toBeCloseTo(0, 0)
+    const rest = await top()
+
+    const pull = async (distance: number) => {
+      await page.mouse.move(195, rest + 8)
+      await page.mouse.down()
+      await page.mouse.move(195, rest + 8 + distance, { steps: 10 })
+      // Held still, so that the distance decides and not the speed.
+      await page.waitForTimeout(250)
+    }
+    await pull(24)
+    expect(await top()).toBeGreaterThan(rest + 10)
+    await page.mouse.up()
+    await expect.poll(top).toBeCloseTo(rest, 0)
+
+    await pull(200)
+    await page.mouse.up()
     await expect(drawer).toBeHidden()
   })
 }
@@ -62,9 +110,15 @@ test('DropdownMenu: stays a menu beside its button on a wide screen', async ({
 }) => {
   await page.setViewportSize({ width: 1024, height: 768 })
   await openStory(page, 'ui-dropdown-menu--all-states', 'light')
-  await page.locator('[data-slot="dropdown-menu-trigger"]').first().click()
+  await page.locator('[aria-haspopup="menu"]').first().click()
   const menu = page.getByRole('menu')
   await expect(menu).toBeVisible()
   expect((await menu.boundingBox())!.width).toBeLessThan(400)
-  await expect(page.locator('[data-slot="phone-drawer-scrim"]')).toBeHidden()
+  // The page behind it is not dimmed.
+  await expect(menu).toHaveAttribute('data-presentation', 'popover')
+  expect(
+    await menu.evaluate(
+      (el) => getComputedStyle(el, '::backdrop').backgroundColor,
+    ),
+  ).toBe('rgba(0, 0, 0, 0)')
 })

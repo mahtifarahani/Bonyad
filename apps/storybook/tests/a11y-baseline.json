@@ -21,14 +21,6 @@
   "ui-card--all-states/light": ["scrollable-region-focusable"],
   "ui-carousel--all-states/dark": ["landmark-unique"],
   "ui-carousel--all-states/light": ["landmark-unique"],
-  "ui-checkbox--all-states/dark": [
-    "aria-toggle-field-name",
-    "empty-table-header"
-  ],
-  "ui-checkbox--all-states/light": [
-    "aria-toggle-field-name",
-    "empty-table-header"
-  ],
   "ui-collapsible--all-states/dark": ["button-name"],
   "ui-collapsible--all-states/light": ["button-name"],
   "ui-combobox--all-states/dark": ["button-name", "label"],
@@ -39,22 +31,12 @@
   "ui-field--all-states/light": ["color-contrast", "label"],
   "ui-input--all-states/dark": ["button-name", "select-name"],
   "ui-input--all-states/light": ["button-name", "select-name"],
-  "ui-input-group--all-states/dark": [
-    "aria-command-name",
-    "button-name",
-    "label",
-    "nested-interactive"
-  ],
-  "ui-input-group--all-states/light": [
-    "aria-command-name",
-    "button-name",
-    "label",
-    "nested-interactive"
-  ],
+  "ui-input-group--all-states/dark": ["button-name", "label"],
+  "ui-input-group--all-states/light": ["button-name", "label"],
   "ui-item--all-states/dark": ["aria-required-children"],
   "ui-item--all-states/light": ["aria-required-children"],
-  "ui-kbd--all-states/dark": ["button-name", "label"],
-  "ui-kbd--all-states/light": ["button-name", "label"],
+  "ui-kbd--all-states/dark": ["label"],
+  "ui-kbd--all-states/light": ["label"],
   "ui-native-select--all-states/dark": ["select-name"],
   "ui-native-select--all-states/light": ["select-name"],
   "ui-pagination--all-states/dark": ["landmark-unique"],
@@ -69,8 +51,8 @@
     "aria-required-children",
     "label"
   ],
-  "ui-select--all-states/dark": ["button-name", "select-name"],
-  "ui-select--all-states/light": ["button-name", "select-name"],
+  "ui-select--all-states/dark": ["button-name"],
+  "ui-select--all-states/light": ["button-name"],
   "ui-slider--all-states/dark": ["label"],
   "ui-slider--all-states/light": ["label"],
   "ui-table--all-states/dark": ["button-name", "label"],
@@ -80,7 +62,5 @@
   "ui-toggle--all-states/dark": ["button-name"],
   "ui-toggle--all-states/light": ["button-name"],
   "ui-toggle-group--all-states/dark": ["button-name"],
-  "ui-toggle-group--all-states/light": ["button-name"],
-  "ui-tooltip--all-states/dark": ["button-name"],
-  "ui-tooltip--all-states/light": ["button-name"]
+  "ui-toggle-group--all-states/light": ["button-name"]
 }

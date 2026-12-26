@@ -1,17 +1,28 @@
 "use client"
 
+import { useDirection } from "@/components/bonyad/direction"
 import * as React from "react"
 import * as SheetPrimitive from "@ui-sdk/react/dialog"
 import { cn } from "tailwind-variants"
+import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
+import { keepToastInteractive } from "@/components/bonyad/shared/toast-dismiss"
 
 import { Button } from "@/components/ui/button"
 import { IconX } from "@tabler/icons-react"
 import { UiStringsContext } from "@/lib/ui-strings"
 
 function Sheet({
+  persistentElements,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Dialog>) {
-  return <SheetPrimitive.Dialog {...props} />
+  const phone = usePhoneDrawer()
+  return (
+    <SheetPrimitive.Dialog
+      presentation={phone ? "sheet" : "dialog"}
+      persistentElements={keepToastInteractive(persistentElements)}
+      {...props}
+    />
+  )
 }
 
 function SheetTrigger({
@@ -33,7 +44,7 @@ function SheetOverlay({
   return (
     <SheetPrimitive.DialogBackdrop
       className={cn(
-        "fixed inset-0 z-50 bg-black/10 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-xs",
+        "fixed inset-0 z-50 bg-(--overlay-scrim) transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-sm",
         className
       )}
       {...props}
@@ -44,8 +55,8 @@ function SheetOverlay({
 function SheetContent({
   className,
   children,
-  side = "right",
-  showCloseButton = true,
+  side: sideProp,
+  showCloseButton,
   ...props
 }: Omit<
   React.ComponentProps<typeof SheetPrimitive.DialogContent>,
@@ -56,24 +67,28 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
 }) {
+  // The inline end by default: the left side in RTL.
+  const direction = useDirection()
+  const side = sideProp ?? (direction === "rtl" ? "left" : "right")
   return (
     <>
       <SheetOverlay />
       <SheetPrimitive.DialogContent
         data-side={side}
         className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg transition duration-200 ease-in-out data-ending-style:opacity-0 data-starting-style:opacity-0 data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=bottom]:data-ending-style:translate-y-[2.5rem] data-[side=bottom]:data-starting-style:translate-y-[2.5rem] data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-e data-[side=left]:data-ending-style:translate-x-[-2.5rem] rtl:data-[side=left]:data-ending-style:-translate-x-[-2.5rem] data-[side=left]:data-starting-style:translate-x-[-2.5rem] rtl:data-[side=left]:data-starting-style:-translate-x-[-2.5rem] data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-s data-[side=right]:data-ending-style:translate-x-[2.5rem] rtl:data-[side=right]:data-ending-style:-translate-x-[2.5rem] data-[side=right]:data-starting-style:translate-x-[2.5rem] rtl:data-[side=right]:data-starting-style:-translate-x-[2.5rem] data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=top]:data-ending-style:translate-y-[-2.5rem] data-[side=top]:data-starting-style:translate-y-[-2.5rem] data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm",
+          "fixed z-50 flex flex-col gap-4 bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg transition duration-200 ease-in-out data-ending-style:opacity-0 data-starting-style:opacity-0 data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=bottom]:data-ending-style:translate-y-[2.5rem] data-[side=bottom]:data-starting-style:translate-y-[2.5rem] data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=left]:data-ending-style:translate-x-[-2.5rem] data-[side=left]:data-starting-style:translate-x-[-2.5rem] data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=right]:data-ending-style:translate-x-[2.5rem] data-[side=right]:data-starting-style:translate-x-[2.5rem] data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=top]:data-ending-style:translate-y-[-2.5rem] data-[side=top]:data-starting-style:translate-y-[-2.5rem] data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm",
           className
         )}
         {...props}
       >
         {children}
-        {showCloseButton && (
+        {showCloseButton !== false && (
           <SheetPrimitive.DialogClose
+            data-wide-only={showCloseButton ? undefined : ""}
             render={
               <Button
                 variant="ghost"
-                className="absolute top-4 end-4"
+                className={cn("overlay-close absolute top-4 end-4 rounded-full text-muted-foreground", !showCloseButton && "max-md:sr-only")}
                 size="icon-sm"
               />
             }

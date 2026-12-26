@@ -28,10 +28,10 @@ for (const direction of ['rtl', 'ltr'] as const) {
     )
 
     const label = page.locator('[data-slot="field-label"]')
-    const input = page.locator('input[data-input-otp]')
-    const slots = page.locator('[data-slot="input-otp-slot"]')
-    const groups = page.locator('[data-slot="input-otp-group"]')
-    const separator = page.locator('[data-slot="input-otp-separator"]')
+    const input = page.getByRole('textbox')
+    const slots = page.locator('[data-slot="otp-input-slot"]')
+    const groups = page.locator('[data-slot="otp-input-group"]')
+    const separator = page.locator('[data-slot="otp-input-separator"]')
 
     await expect(slots).toHaveCount(6)
 
@@ -118,8 +118,6 @@ for (const direction of ['rtl', 'ltr'] as const) {
     // 5. ArrowLeft / ArrowRight / Backspace match visual LTR order.
     await input.focus()
     await expect(slots.nth(5)).toHaveAttribute('data-active', 'true')
-    // input-otp settles the selection for 50 ms after focus; no person presses a key sooner.
-    await page.waitForTimeout(100)
     await page.keyboard.press('ArrowLeft')
     await expect(slots.nth(4)).toHaveAttribute('data-active', 'true')
     await page.keyboard.press('ArrowRight')
@@ -159,7 +157,7 @@ for (const direction of ['rtl', 'ltr'] as const) {
     page,
   }) => {
     await openStory(page, 'bonyad-inputotp--alphanumeric', 'light', direction)
-    const input = page.locator('input[data-input-otp]')
+    const input = page.getByRole('textbox')
     await input.click()
     await page.keyboard.type('A۱b۲C٣')
     await expect(page.getByTestId('otp-alpha-value')).toHaveText('A1b2C3')

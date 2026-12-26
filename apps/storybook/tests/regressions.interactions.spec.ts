@@ -89,13 +89,13 @@ for (const overlay of [
     name: 'Sheet',
     trigger: 'باز کردن شیت',
     action: 'حذف آیتم (شیت)',
-    popup: '[data-slot="sheet-content"]',
+    popup: '[data-slot="dialog-content"][data-side]',
   },
   {
     name: 'non-modal Sheet',
     trigger: 'شیت غیرمودال',
     action: 'حذف آیتم (غیرمودال)',
-    popup: '[data-slot="sheet-content"]',
+    popup: '[data-slot="dialog-content"][data-side]',
   },
   {
     name: 'Dialog',
@@ -107,14 +107,14 @@ for (const overlay of [
     name: 'Drawer',
     trigger: 'باز کردن کشو',
     action: 'حذف آیتم (کشو)',
-    popup: '[data-slot="drawer-popup"]',
+    popup: '[data-slot="drawer-content"]',
   },
 ]) {
   test(`Sonner over ${overlay.name}: clicking toast body or action keeps overlay open even with isolated root, outside click closes it`, async ({
     page,
   }) => {
     await openStory(page, 'bonyad-sonner--over-overlays', 'light')
-    // Simulate Base UI's recommended `#root { isolation: isolate }` stacking context.
+    // An app may give its root a stacking context of its own.
     await page.evaluate(() => {
       document.getElementById('storybook-root')!.style.isolation = 'isolate'
     })

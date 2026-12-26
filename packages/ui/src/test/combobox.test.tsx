@@ -24,7 +24,7 @@ describe('combobox-button-names patch', () => {
         </Combobox>
         <Combobox items={['a', 'b']} multiple defaultValue={['a']}>
           <ComboboxChips>
-            <ComboboxChip>a</ComboboxChip>
+            <ComboboxChip value="a">a</ComboboxChip>
           </ComboboxChips>
         </Combobox>
       </LocaleProvider>,

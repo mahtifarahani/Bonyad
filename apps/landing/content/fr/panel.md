@@ -70,7 +70,7 @@ Montez `RavandProvider` dans `src/routes/__root.tsx`, à l’intérieur du route
 
 <!-- code 10 -->
 
-`RavandProvider` monte en une seule fois `DirectionProvider`, `LocaleProvider`, `TooltipProvider`, `ThemeProvider`, `HotkeysProvider`, `ErrorsContext`, `ModalProvider` et le `Toaster` de Sonner : ne les remontez pas séparément. Il utilise par défaut `locale="en-US"` et `dir={localeDirection(locale)}` (`"ltr"`). Pour un panneau persan RTL, définissez `<html lang="fa" dir="rtl">` et passez `locale="fa-IR"`. Pour toute autre langue (comme l’allemand), passez `locale="de-DE"`, `currency="EUR"`, `strings` (textes de Ravand) et `uiStrings` (textes de `@bonyad/ui`) ; les clés absentes retombent sur l’anglais. Voir [Langues et sens de lecture](/docs/persian).
+`RavandProvider` monte en une seule fois `DirectionProvider`, `LocaleProvider`, `ThemeProvider`, `HotkeysProvider`, `ErrorsContext`, `ModalProvider` et le `Toaster` de Sonner : ne les remontez pas séparément. Il utilise par défaut `locale="en-US"` et `dir={localeDirection(locale)}` (`"ltr"`). Pour un panneau persan RTL, définissez `<html lang="fa" dir="rtl">` et passez `locale="fa-IR"`. Pour toute autre langue (comme l’allemand), passez `locale="de-DE"`, `currency="EUR"`, `strings` (textes de Ravand) et `uiStrings` (textes de `@bonyad/ui`) ; les clés absentes retombent sur l’anglais. Voir [Langues et sens de lecture](/docs/persian).
 
 ## Mise en page protégée et gardes
 

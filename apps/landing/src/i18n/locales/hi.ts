@@ -32,6 +32,7 @@ const hiUiStrings: UiStrings = {
   'Pick a date': 'तारीख चुनें',
   'Pick a date range': 'तारीख की अवधि चुनें',
   Remove: 'हटाएं',
+  Resize: 'आकार बदलें',
   Options: 'विकल्प',
   'Search options': 'विकल्प खोजें',
   Selected: 'चयनित',
@@ -286,7 +287,7 @@ const hi: LandingCopy = {
     packages: {
       '@bonyad/ui': {
         role: 'ऐप पैकेज',
-        what: 'Base UI पर shadcn/ui कंपोनेंट्स, थीम टोकन और किसी भी भाषा (RTL या LTR) के लिए लोकेल-आधारित इनपुट।',
+        what: 'UI SDK पर shadcn/ui कंपोनेंट्स, थीम टोकन और किसी भी भाषा (RTL या LTR) के लिए लोकेल-आधारित इनपुट।',
         when: 'हमेशा — यहीं से शुरू करें।',
         goesWith: 'AI असिस्टेंट उपयोग करते हैं तो @bonyad/ui-mcp साथ जोड़ें।',
       },
@@ -436,7 +437,7 @@ const hi: LandingCopy = {
       {
         question: 'Bonyad क्या है?',
         answer:
-          'Bonyad, React ऐप्स और एडमिन पैनल के लिए MIT लाइसेंस वाला एक ओपन सोर्स आधार है। @bonyad/ui में Base UI पर बने shadcn/ui कंपोनेंट, थीम और भाषा के अनुसार चलने वाले इनपुट एक ही पैकेज में मिलते हैं। @bonyad/ravand, TanStack पर पैनल की परत जोड़ता है: रूट, अनुमतियां, टेबल, फ़ॉर्म, लेआउट और डायलॉग।',
+          'Bonyad, React ऐप्स और एडमिन पैनल के लिए MIT लाइसेंस वाला एक ओपन सोर्स आधार है। @bonyad/ui में UI SDK पर बने shadcn/ui कंपोनेंट, थीम और भाषा के अनुसार चलने वाले इनपुट एक ही पैकेज में मिलते हैं। @bonyad/ravand, TanStack पर पैनल की परत जोड़ता है: रूट, अनुमतियां, टेबल, फ़ॉर्म, लेआउट और डायलॉग।',
       },
       {
         question: 'यह shadcn/ui को अपने प्रोजेक्ट में कॉपी करने से कैसे अलग है?',

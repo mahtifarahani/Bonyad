@@ -5,7 +5,7 @@ import * as TooltipPrimitive from "@ui-sdk/react/tooltip"
 import { cn } from "tailwind-variants"
 
 function Tooltip({
-  delay = 0,
+  delay = 250,
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Tooltip>) {
   return <TooltipPrimitive.Tooltip delay={delay} {...props} />

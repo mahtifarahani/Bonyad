@@ -1,19 +1,48 @@
 'use client'
 
-import { type RefObject, useEffect, useRef } from 'react'
+import type { MenuOpenChangeReason } from '@ui-sdk/react/menu'
+import {
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+} from 'react'
 
 /** Below this width every overlay is a drawer at the bottom; the same line as `useIsMobile`. */
 const PHONE = '(max-width: 767px)'
+
+const subscribe = (onChange: () => void) => {
+  const query = window.matchMedia(PHONE)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
+}
+
+/**
+ * Whether an overlay opens as a drawer: UI SDK's `presentation="sheet"`. Its own `"auto"` also asks
+ * for a touch screen; Bonyad's rule is the width alone. Right from the first render, for an overlay
+ * that mounts open (`useIsMobile` learns it one render later).
+ */
+export function usePhoneDrawer() {
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(PHONE).matches,
+    () => false,
+  )
+}
+
 /** The strip at the top that shows the grip, in px: the top border in `phone-drawer.css`. */
 const GRIP_HEIGHT = 20
-/** How far down a pull must go to close the drawer, in px, or how fast, in px per ms. */
+/** How far a pull must go to close the drawer, in px (at most half of it), or how fast, in px/ms. */
 const CLOSE_DISTANCE = 96
 const CLOSE_SPEED = 0.6
 
 /**
- * Put first inside an overlay's popup. On phones the popup is a drawer (`phone-drawer.css`); this
- * lets a finger pull it down (or tap beside a confirm) to close it, and keeps it above the on-screen keyboard. It renders
- * nothing visible: the grip itself is painted by the stylesheet.
+ * For a popup UI SDK never presents as a sheet: a confirm, a context menu, a menubar's menu, a
+ * navigation menu. Put first inside it: on phones the popup is a drawer (`phone-drawer.css`), and
+ * this lets a finger pull it down (or tap beside a confirm) to close it, and keeps it above the
+ * on-screen keyboard. It renders nothing visible: the stylesheet paints the grip. Inside a UI SDK
+ * sheet it does nothing.
  */
 export function PhoneDrawerGrip() {
   const ref = useRef<HTMLSpanElement>(null)
@@ -22,10 +51,43 @@ export function PhoneDrawerGrip() {
   return <span ref={ref} hidden data-slot="phone-drawer-grip" />
 }
 
+/** Puts the grip before a part's `children`, which may be a function of its state. */
+export function withPhoneDrawerGrip<State>(
+  children: ReactNode | ((state: State) => ReactNode),
+) {
+  const grip = <PhoneDrawerGrip />
+  if (typeof children !== 'function')
+    return (
+      <>
+        {grip}
+        {children}
+      </>
+    )
+  return (state: State) => (
+    <>
+      {grip}
+      {children(state)}
+    </>
+  )
+}
+
+type SubmenuChange = { reason: MenuOpenChangeReason; cancel: () => void }
+
+/** A submenu's drawer opens on a tap, never because the pointer passed over its row. */
+export function useSubmenuPress<Details extends SubmenuChange>(
+  onOpenChange: ((open: boolean, details: Details) => void) | undefined,
+) {
+  const phone = usePhoneDrawer()
+  return (open: boolean, details: Details) => {
+    if (phone && details.reason === 'trigger-hover') details.cancel()
+    else onOpenChange?.(open, details)
+  }
+}
+
 function useDragToClose(ref: RefObject<HTMLSpanElement | null>) {
   useEffect(() => {
     const popup = ref.current?.parentElement
-    if (!popup) return
+    if (!popup || popup.dataset.presentation === 'sheet') return
 
     // Escape is the one way every overlay closes by itself, with its own guards and focus.
     const dismiss = () =>
@@ -42,7 +104,7 @@ function useDragToClose(ref: RefObject<HTMLSpanElement | null>) {
 
     const begin = (x: number, y: number, target: EventTarget | null) => {
       if (!window.matchMedia?.(PHONE).matches) return
-      if (!(target instanceof Element) || !popup.contains(target)) return
+      if (!(target instanceof Element) || drawerOf(target) !== popup) return
       const onGrip = y - popup.getBoundingClientRect().top <= GRIP_HEIGHT
       if (!onGrip && !canPullFrom(target, popup)) return
       start = { x, y, time: performance.now() }
@@ -71,7 +133,8 @@ function useDragToClose(ref: RefObject<HTMLSpanElement | null>) {
       const speed = pulled / Math.max(1, performance.now() - start.time)
       const close =
         !cancelled &&
-        (pulled > CLOSE_DISTANCE || (pulled > 24 && speed > CLOSE_SPEED))
+        (pulled > Math.min(CLOSE_DISTANCE, popup.offsetHeight / 2) ||
+          (pulled > 24 && speed > CLOSE_SPEED))
       start = null
       if (close) dismiss()
       delete popup.dataset.pulling
@@ -103,14 +166,15 @@ function useDragToClose(ref: RefObject<HTMLSpanElement | null>) {
     }
 
     // A confirm ignores a press outside it, but a drawer that stays open under a tap feels stuck.
+    // UI SDK keeps the click of such a press to itself; its pointer events still arrive.
     const overlay = popup.parentElement?.querySelector(
-      ':scope > [data-slot="alert-dialog-overlay"]',
+      ':scope > [data-slot="alert-dialog-backdrop"]',
     )
-    const onOverlayClick = () => {
+    const onOverlayPress = () => {
       if (window.matchMedia?.(PHONE).matches) dismiss()
     }
 
-    overlay?.addEventListener('click', onOverlayClick)
+    overlay?.addEventListener('pointerup', onOverlayPress)
     popup.addEventListener('touchstart', onTouchStart, { passive: true })
     popup.addEventListener('touchmove', onTouchMove, { passive: false })
     popup.addEventListener('touchend', onTouchEnd)
@@ -119,7 +183,7 @@ function useDragToClose(ref: RefObject<HTMLSpanElement | null>) {
     window.addEventListener('mousemove', onMouseMove)
     window.addEventListener('mouseup', onTouchEnd)
     return () => {
-      overlay?.removeEventListener('click', onOverlayClick)
+      overlay?.removeEventListener('pointerup', onOverlayPress)
       popup.removeEventListener('touchstart', onTouchStart)
       popup.removeEventListener('touchmove', onTouchMove)
       popup.removeEventListener('touchend', onTouchEnd)
@@ -129,6 +193,14 @@ function useDragToClose(ref: RefObject<HTMLSpanElement | null>) {
       window.removeEventListener('mouseup', onTouchEnd)
     }
   }, [ref])
+}
+
+/** The nearest drawer around an element: a submenu's popup is inside its parent menu's. */
+function drawerOf(target: Element): Element | null {
+  for (let node: Element | null = target; node; node = node.parentElement)
+    if (node.querySelector(':scope > [data-slot="phone-drawer-grip"]'))
+      return node
+  return null
 }
 
 /** A pull that starts on something with its own drag, or on a list that is scrolled, is not ours. */

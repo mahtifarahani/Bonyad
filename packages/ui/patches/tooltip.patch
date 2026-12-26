@@ -1,7 +1,17 @@
-Why: Keep the Bonyad floating surface and contrast tokens.
+Why: Bonyad's floating surface and contrast tokens. A tooltip waits 250ms, so moving the pointer
+across a toolbar shows none; UI SDK has no provider to set that once, so it is the default here.
 
 --- a/packages/ui/src/components/ui/tooltip.tsx
 +++ b/packages/ui/src/components/ui/tooltip.tsx
+@@ -5,7 +5,7 @@
+ import { cn } from "tailwind-variants"
+ 
+ function Tooltip({
+-  delay = 0,
++  delay = 250,
+   ...props
+ }: React.ComponentProps<typeof TooltipPrimitive.Tooltip>) {
+   return <TooltipPrimitive.Tooltip delay={delay} {...props} />
 @@ -38,7 +38,7 @@
        align={align}
        alignOffset={alignOffset}

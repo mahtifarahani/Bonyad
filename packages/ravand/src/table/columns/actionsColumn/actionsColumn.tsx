@@ -74,7 +74,7 @@ export function RowAction({
   ...props
 }: RowActionProps) {
   return (
-    <Tooltip delay={250}>
+    <Tooltip>
       <TooltipTrigger
         render={
           <Button

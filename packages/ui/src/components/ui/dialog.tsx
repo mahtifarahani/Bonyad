@@ -3,15 +3,25 @@
 import * as React from "react"
 import * as DialogPrimitive from "@ui-sdk/react/dialog"
 import { cn } from "tailwind-variants"
+import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
+import { keepToastInteractive } from "@/components/bonyad/shared/toast-dismiss"
 
 import { Button } from "@/components/ui/button"
 import { IconX } from "@tabler/icons-react"
 import { UiStringsContext } from "@/lib/ui-strings"
 
 function Dialog({
+  persistentElements,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Dialog>) {
-  return <DialogPrimitive.Dialog {...props} />
+  const phone = usePhoneDrawer()
+  return (
+    <DialogPrimitive.Dialog
+      presentation={phone ? "sheet" : "dialog"}
+      persistentElements={keepToastInteractive(persistentElements)}
+      {...props}
+    />
+  )
 }
 
 function DialogTrigger({
@@ -33,7 +43,7 @@ function DialogOverlay({
   return (
     <DialogPrimitive.DialogBackdrop
       className={cn(
-        "fixed inset-0 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 data-closed:fill-mode-forwards",
+        "fixed inset-0 bg-(--overlay-scrim) duration-100 supports-backdrop-filter:backdrop-blur-sm data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 data-closed:fill-mode-forwards",
         className
       )}
       {...props}
@@ -44,7 +54,7 @@ function DialogOverlay({
 function DialogContent({
   className,
   children,
-  showCloseButton = true,
+  showCloseButton,
   ...props
 }: Omit<
   React.ComponentProps<typeof DialogPrimitive.DialogContent>,
@@ -58,18 +68,19 @@ function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.DialogContent
         className={cn(
-          "fixed top-1/2 start-1/2 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 gap-6 rounded-xl bg-popover p-6 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-md data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:fill-mode-forwards data-closed:zoom-out-95",
+          "fixed top-1/2 start-1/2 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 gap-6 rounded-2xl bg-popover p-6 text-sm text-popover-foreground ring-1 ring-border duration-100 outline-none sm:max-w-md data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:fill-mode-forwards data-closed:zoom-out-95",
           className
         )}
         {...props}
       >
         {children}
-        {showCloseButton && (
+        {showCloseButton !== false && (
           <DialogPrimitive.DialogClose
+            data-wide-only={showCloseButton ? undefined : ""}
             render={
               <Button
                 variant="ghost"
-                className="absolute top-4 end-4"
+                className={cn("overlay-close absolute top-4 end-4 rounded-full text-muted-foreground", !showCloseButton && "max-md:sr-only")}
                 size="icon-sm"
               />
             }
@@ -127,7 +138,7 @@ function DialogTitle({
 }: React.ComponentProps<typeof DialogPrimitive.DialogTitle>) {
   return (
     <DialogPrimitive.DialogTitle
-      className={cn("font-heading leading-none font-medium", className)}
+      className={cn("font-heading text-lg leading-snug font-semibold", className)}
       {...props}
     />
   )

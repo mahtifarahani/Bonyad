@@ -2,6 +2,11 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
+import {
   Combobox,
   ComboboxContent,
   ComboboxInput,
@@ -25,14 +30,29 @@ const setWidth = (width: number) => {
   }))
 }
 
-function Menu({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
+/** jsdom has neither of these, and a UI SDK sheet measures and dims with them. */
+const stubSheetApis = () => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  )
+  Element.prototype.animate ??= () =>
+    ({ pause() {}, cancel() {}, currentTime: 0 }) as unknown as Animation
+}
+
+// A confirm is never a UI SDK sheet, so Bonyad's own grip moves it. The sheets are UI SDK's, which
+// needs a real layout: apps/storybook/tests/phone-drawer.interactions.spec.ts pulls those.
+function Confirm({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
   return (
-    <DropdownMenu defaultOpen onOpenChange={(open) => onOpenChange(open)}>
-      <DropdownMenuTrigger>منو</DropdownMenuTrigger>
-      <DropdownMenuContent>
-        <DropdownMenuItem>خروج</DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <AlertDialog defaultOpen onOpenChange={(open) => onOpenChange(open)}>
+      <AlertDialogContent>
+        <AlertDialogTitle>حذف شود؟</AlertDialogTitle>
+      </AlertDialogContent>
+    </AlertDialog>
   )
 }
 
@@ -44,7 +64,13 @@ const pull = (element: HTMLElement, distance: number) => {
 }
 
 describe('phone drawer', () => {
-  beforeEach(() => vi.spyOn(performance, 'now').mockReturnValue(0))
+  const height = vi.fn<() => number>()
+  beforeEach(() => {
+    vi.spyOn(performance, 'now').mockReturnValue(0)
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(
+      height.mockReturnValue(400),
+    )
+  })
   afterEach(() => {
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
@@ -53,100 +79,130 @@ describe('phone drawer', () => {
     vi.spyOn(performance, 'now').mockReturnValue(1000)
     fireEvent.touchEnd(element, { touches: [] })
   }
+  const open = async (width: number) => {
+    setWidth(width)
+    const onOpenChange = vi.fn<(open: boolean) => void>()
+    render(<Confirm onOpenChange={onOpenChange} />)
+    const drawer = await screen.findByRole('alertdialog', { hidden: true })
+    return { drawer, onOpenChange }
+  }
 
   it('follows the finger and closes on a long pull', async () => {
-    setWidth(390)
-    const onOpenChange = vi.fn<(open: boolean) => void>()
-    render(<Menu onOpenChange={onOpenChange} />)
-    const menu = await screen.findByRole('menu')
-
-    pull(menu, 200)
-    expect(menu.style.getPropertyValue('--drawer-pull')).toBe('200px')
-    release(menu)
+    const { drawer, onOpenChange } = await open(390)
+    pull(drawer, 200)
+    expect(drawer.style.getPropertyValue('--drawer-pull')).toBe('200px')
+    release(drawer)
     expect(onOpenChange).toHaveBeenLastCalledWith(false)
   })
 
   it('goes back after a short pull', async () => {
-    setWidth(390)
-    const onOpenChange = vi.fn<(open: boolean) => void>()
-    render(<Menu onOpenChange={onOpenChange} />)
-    const menu = await screen.findByRole('menu')
-
-    pull(menu, 40)
-    release(menu)
-    expect(menu.style.getPropertyValue('--drawer-pull')).toBe('')
+    const { drawer, onOpenChange } = await open(390)
+    pull(drawer, 40)
+    release(drawer)
+    expect(drawer.style.getPropertyValue('--drawer-pull')).toBe('')
     expect(onOpenChange).not.toHaveBeenCalled()
   })
 
-  it('does not move on a wide screen', async () => {
-    setWidth(1280)
-    render(<Menu onOpenChange={() => {}} />)
-    const menu = await screen.findByRole('menu')
+  it('closes a low drawer after half its height', async () => {
+    const { drawer, onOpenChange } = await open(390)
+    height.mockReturnValue(70)
+    pull(drawer, 40)
+    release(drawer)
+    expect(onOpenChange).toHaveBeenLastCalledWith(false)
+  })
 
-    pull(menu, 200)
-    expect(menu.style.getPropertyValue('--drawer-pull')).toBe('')
+  it('does not move on a wide screen', async () => {
+    const { drawer } = await open(1280)
+    pull(drawer, 200)
+    expect(drawer.style.getPropertyValue('--drawer-pull')).toBe('')
+  })
+
+  it.each([
+    [390, 'sheet'],
+    [1280, 'popover'],
+  ])('at %ipx a menu is a UI SDK %s', async (width, presentation) => {
+    setWidth(width)
+    stubSheetApis()
+    render(
+      <DropdownMenu defaultOpen>
+        <DropdownMenuTrigger>منو</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>خروج</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    )
+    const menu = await screen.findByRole('menu', { hidden: true })
+    expect(menu.dataset.presentation).toBe(presentation)
   })
 })
 
 describe('Combobox on a phone', () => {
+  beforeEach(() => {
+    setWidth(390)
+    stubSheetApis()
+  })
   afterEach(() => vi.unstubAllGlobals())
   const cities = ['تهران', 'شیراز']
+  const combobox = (
+    onValueChange?: (value: string | null) => void,
+    disabled = false,
+  ) => (
+    <Combobox
+      items={cities}
+      defaultValue="شیراز"
+      onValueChange={(value: string | null) => onValueChange?.(value)}
+    >
+      <ComboboxInput aria-label="شهر" disabled={disabled} />
+      <ComboboxContent>
+        <ComboboxList>
+          {(city: string) => (
+            <ComboboxItem key={city} value={city}>
+              {city}
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  )
+  const field = () =>
+    screen.getByRole<HTMLInputElement>('combobox', {
+      name: 'شهر',
+      hidden: true,
+    })
+  const type = (value: string) =>
+    act(async () => fireEvent.change(field(), { target: { value } }))
 
-  it('is a button with the value, and searches inside the drawer', async () => {
-    setWidth(390)
+  it('shows the value, and searches from empty inside the drawer', async () => {
     const onValueChange = vi.fn<(value: string | null) => void>()
-    render(
-      <Combobox
-        items={cities}
-        defaultValue="شیراز"
-        onValueChange={(value: string | null) => onValueChange(value)}
-      >
-        <ComboboxInput aria-label="شهر" />
-        <ComboboxContent>
-          <ComboboxList>
-            {(city: string) => (
-              <ComboboxItem key={city} value={city}>
-                {city}
-              </ComboboxItem>
-            )}
-          </ComboboxList>
-        </ComboboxContent>
-      </Combobox>,
-    )
-    const trigger = screen.getByRole('combobox', { name: 'شهر' })
-    expect(trigger.tagName).toBe('BUTTON')
-    expect(trigger.textContent).toBe('شیراز')
+    render(combobox(onValueChange))
+    expect(field().value).toBe('شیراز')
 
-    await act(async () => fireEvent.click(trigger))
-    const search = await screen.findByPlaceholderText('Search options')
-    expect((search as HTMLInputElement).value).toBe('')
-    fireEvent.change(search, { target: { value: 'تهر' } })
-    const options = await screen.findAllByRole('option')
-    expect(options).toHaveLength(1)
+    await act(async () => fireEvent.click(field()))
+    expect(field().value).toBe('')
+    expect(field().placeholder).toBe('Search options')
+    expect(field().closest('[data-slot=combobox-content]')).not.toBeNull()
+
+    await type('تهر')
+    const options = await screen.findAllByRole('option', { hidden: true })
+    expect(options.map((option) => option.textContent)).toEqual(['تهران'])
     await act(async () => fireEvent.click(options[0]!))
     expect(onValueChange).toHaveBeenLastCalledWith('تهران')
-    expect(trigger.textContent).toBe('تهران')
+    expect(field().value).toBe('تهران')
   })
 
-  it('marks disabled ComboboxInput group and trigger on a phone', () => {
-    setWidth(390)
-    const { container } = render(
-      <Combobox items={cities} defaultValue="شیراز">
-        <ComboboxInput aria-label="شهر" disabled />
-        <ComboboxContent>
-          <ComboboxList>
-            {(city: string) => (
-              <ComboboxItem key={city} value={city}>
-                {city}
-              </ComboboxItem>
-            )}
-          </ComboboxList>
-        </ComboboxContent>
-      </Combobox>,
-    )
-    const trigger = screen.getByRole('combobox', { name: 'شهر' })
-    expect(trigger).toHaveProperty('disabled', true)
-    expect(trigger.className).toContain('disabled:opacity-50')
+  it('keeps the value when the search is emptied', async () => {
+    const onValueChange = vi.fn<(value: string | null) => void>()
+    render(combobox(onValueChange))
+    await act(async () => fireEvent.click(field()))
+    await type('تهر')
+    await type('')
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  it('marks a disabled ComboboxInput and its group', () => {
+    const { container } = render(combobox(undefined, true))
+    expect(field().disabled).toBe(true)
+    expect(field().className).toContain('disabled:opacity-50')
     expect(
       container
         .querySelector('[data-slot="input-group"]')

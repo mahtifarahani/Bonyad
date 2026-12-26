@@ -70,7 +70,7 @@
 
 <!-- code 10 -->
 
-يوفّر `RavandProvider` كلاً من `DirectionProvider` و`LocaleProvider` و`TooltipProvider` و`ThemeProvider` و`HotkeysProvider` و`ErrorsContext` و`ModalProvider` و`Toaster` من Sonner في مكان واحد، فلا تضفها منفصلةً مرة أخرى. يعتمد افتراضياً `locale="en-US"` و`dir={localeDirection(locale)}` (`"ltr"`). وللوحة فارسية RTL، اضبط `<html lang="fa" dir="rtl">` ومرّر `locale="fa-IR"`. ولأي لغة أخرى (مثل الألمانية)، مرّر `locale="de-DE"` و`currency="EUR"` و`strings` (نصوص Ravand) و`uiStrings` (نصوص `@bonyad/ui`)؛ وتعود المفاتيح الناقصة إلى الإنجليزية. راجع [اللغات والاتجاه](/docs/persian).
+يوفّر `RavandProvider` كلاً من `DirectionProvider` و`LocaleProvider` و`ThemeProvider` و`HotkeysProvider` و`ErrorsContext` و`ModalProvider` و`Toaster` من Sonner في مكان واحد، فلا تضفها منفصلةً مرة أخرى. يعتمد افتراضياً `locale="en-US"` و`dir={localeDirection(locale)}` (`"ltr"`). وللوحة فارسية RTL، اضبط `<html lang="fa" dir="rtl">` ومرّر `locale="fa-IR"`. ولأي لغة أخرى (مثل الألمانية)، مرّر `locale="de-DE"` و`currency="EUR"` و`strings` (نصوص Ravand) و`uiStrings` (نصوص `@bonyad/ui`)؛ وتعود المفاتيح الناقصة إلى الإنجليزية. راجع [اللغات والاتجاه](/docs/persian).
 
 ## التخطيط المحمي والحراس
 

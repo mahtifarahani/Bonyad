@@ -33,6 +33,7 @@ const deUiStrings: UiStrings = {
   'Pick a date': 'Datum wählen',
   'Pick a date range': 'Zeitraum wählen',
   Remove: 'Entfernen',
+  Resize: 'Größe ändern',
   Options: 'Optionen',
   'Search options': 'Optionen durchsuchen',
   Selected: 'Ausgewählt',
@@ -291,7 +292,7 @@ const de: LandingCopy = {
     packages: {
       '@bonyad/ui': {
         role: 'App-Abhängigkeit',
-        what: 'shadcn/ui-Komponenten auf Base UI, Theme-Tokens und locale-bewusste Eingaben für jede Sprache, RTL oder LTR.',
+        what: 'shadcn/ui-Komponenten auf UI SDK, Theme-Tokens und locale-bewusste Eingaben für jede Sprache, RTL oder LTR.',
         when: 'Immer – hier anfangen.',
         goesWith: 'Ergänze @bonyad/ui-mcp, wenn du einen KI-Assistenten nutzt.',
       },
@@ -446,7 +447,7 @@ const de: LandingCopy = {
       {
         question: 'Was ist Bonyad?',
         answer:
-          'Bonyad ist eine quelloffene Grundlage unter MIT-Lizenz für React-Apps und Admin-Panels. @bonyad/ui liefert die shadcn/ui-Komponenten auf Base UI als Paket, mit Theme und Eingabefeldern, die sich nach der Sprache richten. @bonyad/ravand ergänzt die Panel-Ebene auf TanStack: Routen, Berechtigungen, Tabellen, Formulare, Layouts und Dialoge.',
+          'Bonyad ist eine quelloffene Grundlage unter MIT-Lizenz für React-Apps und Admin-Panels. @bonyad/ui liefert die shadcn/ui-Komponenten auf UI SDK als Paket, mit Theme und Eingabefeldern, die sich nach der Sprache richten. @bonyad/ravand ergänzt die Panel-Ebene auf TanStack: Routen, Berechtigungen, Tabellen, Formulare, Layouts und Dialoge.',
       },
       {
         question:

@@ -134,14 +134,11 @@ Without a `LocaleProvider` or `DirectionProvider`, components default to English
 ```tsx
 import { DirectionProvider } from '@bonyad/ui/direction'
 import { LocaleProvider } from '@bonyad/ui/locale'
-import { TooltipProvider } from '@bonyad/ui/tooltip'
 
 createRoot(root).render(
   <DirectionProvider direction="rtl">
     <LocaleProvider locale="fa-IR">
-      <TooltipProvider>
-        <App />
-      </TooltipProvider>
+      <App />
     </LocaleProvider>
   </DirectionProvider>,
 )
@@ -157,7 +154,6 @@ import './globals.css' // @import '@bonyad/ui/styles.css';
 
 import { DirectionProvider } from '@bonyad/ui/direction'
 import { LocaleProvider } from '@bonyad/ui/locale'
-import { TooltipProvider } from '@bonyad/ui/tooltip'
 
 export default function RootLayout({
   children,
@@ -168,9 +164,7 @@ export default function RootLayout({
     <html lang="fa" dir="rtl">
       <body>
         <DirectionProvider direction="rtl">
-          <LocaleProvider locale="fa-IR">
-            <TooltipProvider>{children}</TooltipProvider>
-          </LocaleProvider>
+          <LocaleProvider locale="fa-IR">{children}</LocaleProvider>
         </DirectionProvider>
       </body>
     </html>
