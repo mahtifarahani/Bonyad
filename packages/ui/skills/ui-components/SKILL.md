@@ -82,6 +82,10 @@ In a Ravand form, use `field.Input` etc. from `@bonyad/ravand/form` instead (the
 | a password                     | `PasswordInput` from `@bonyad/ui/password-input`                              | `string`                     |
 | files                          | `FileDropzone` from `@bonyad/ui/file-dropzone`                                | `File[]`                     |
 | mobile bottom bar              | `BottomNavigation` from `@bonyad/ui/bottom-navigation`                        | Composable (`render` prop)   |
+| nested items, permissions      | `Tree` from `@bonyad/ui/tree`                                                 | `string`, or `string[]`      |
+| an always-open list            | `Listbox` from `@bonyad/ui/listbox`                                           | `string`, or `string[]`      |
+| a bar of controls              | `Toolbar` from `@bonyad/ui/toolbar` (`ToolbarButton render={…}`)              | Composable (`render` prop)   |
+| a request trace                | `Waterfall` from `@bonyad/ui/waterfall`                                       | the selected span            |
 
 They take `value` / `onValueChange` (PasswordInput: `value` / `onChange`) and pass `id`,
 `aria-invalid` and `disabled` to the focusable element. `NumberInput`, `NumberStepper`, and

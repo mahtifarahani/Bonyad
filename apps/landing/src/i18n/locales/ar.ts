@@ -23,8 +23,11 @@ const arUiStrings: UiStrings = {
   'Choose the month': 'اختيار الشهر',
   'Choose the year': 'اختيار السنة',
   Clear: 'مسح',
+  Collapsed: 'مطوي',
+  "Couldn't load. Try again.": 'تعذّر التحميل. حاول مرة أخرى.',
   Decrease: 'إنقاص',
   'Drop a file here': 'أفلت ملفاً هنا',
+  Expanded: 'موسّع',
   'Go to next month': 'الانتقال إلى الشهر التالي',
   'Go to previous month': 'الانتقال إلى الشهر السابق',
   Increase: 'زيادة',
@@ -38,6 +41,7 @@ const arUiStrings: UiStrings = {
   Selected: 'محدد',
   'Show options': 'عرض الخيارات',
   'Show password': 'إظهار كلمة المرور',
+  'Starts at {start}, lasts {duration}': 'يبدأ عند {start}، ويستمر {duration}',
   Today: 'اليوم',
 }
 

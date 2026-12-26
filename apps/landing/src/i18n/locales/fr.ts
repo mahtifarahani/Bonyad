@@ -23,8 +23,11 @@ const frUiStrings: UiStrings = {
   'Choose the month': 'Choisir le mois',
   'Choose the year': 'Choisir l’année',
   Clear: 'Effacer',
+  Collapsed: 'Réduit',
+  "Couldn't load. Try again.": 'Échec du chargement. Réessayez.',
   Decrease: 'Diminuer',
   'Drop a file here': 'Déposez un fichier ici',
+  Expanded: 'Développé',
   'Go to next month': 'Aller au mois suivant',
   'Go to previous month': 'Aller au mois précédent',
   Increase: 'Augmenter',
@@ -39,6 +42,7 @@ const frUiStrings: UiStrings = {
   Selected: 'Sélectionné',
   'Show options': 'Afficher les options',
   'Show password': 'Afficher le mot de passe',
+  'Starts at {start}, lasts {duration}': 'Commence à {start}, dure {duration}',
   Today: 'Aujourd’hui',
 }
 

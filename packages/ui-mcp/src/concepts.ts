@@ -12,12 +12,6 @@ export interface Concept {
 export const CONCEPTS: Concept[] = [
   // No component
   {
-    missing: 'tree view',
-    aliases:
-      'tree|treeview|tree view|hierarchy|nested list|org chart|organization chart|درخت|درختی|سلسله مراتب|چارت سازمانی|نمودار سازمانی',
-    targets: ['collapsible', 'accordion'],
-  },
-  {
     missing: 'kanban board',
     aliases: 'kanban|kanban board|board|task board|کانبان|برد',
     targets: ['card', 'badge', 'scroll-area'],
@@ -248,6 +242,11 @@ export const CONCEPTS: Concept[] = [
   },
 
   // Other words for a component
+  {
+    aliases:
+      'tree|treeview|tree view|hierarchy|nested list|org chart|organization chart|درخت|درختی|سلسله مراتب|چارت سازمانی|نمودار سازمانی',
+    targets: ['tree'],
+  },
   {
     aliases:
       'avatar upload|upload avatar|profile photo upload|profile picture upload|آپلود عکس پروفایل|آپلود آواتار',

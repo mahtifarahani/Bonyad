@@ -34,8 +34,11 @@ export type UiStrings = {
   'Choose the month': string
   'Choose the year': string
   Clear: string
+  Collapsed: string
+  "Couldn't load. Try again.": string
   Decrease: string
   'Drop a file here': string
+  Expanded: string
   'Go to next month': string
   'Go to previous month': string
   Increase: string
@@ -49,6 +52,8 @@ export type UiStrings = {
   Selected: string
   'Show options': string
   'Show password': string
+  /** A bar of `Waterfall`. The times replace `{start}` and `{duration}`. */
+  'Starts at {start}, lasts {duration}': string
   Today: string
 }
 
@@ -79,8 +84,11 @@ export const faUiStrings: UiStrings = {
   'Choose the month': 'انتخاب ماه',
   'Choose the year': 'انتخاب سال',
   Clear: 'پاک کردن',
+  Collapsed: 'بسته شد',
+  "Couldn't load. Try again.": 'بارگذاری نشد. دوباره امتحان کنید.',
   Decrease: 'کاهش',
   'Drop a file here': 'فایل را اینجا رها کنید',
+  Expanded: 'باز شد',
   'Go to next month': 'رفتن به ماه بعد',
   'Go to previous month': 'رفتن به ماه قبل',
   Increase: 'افزایش',
@@ -94,6 +102,7 @@ export const faUiStrings: UiStrings = {
   Selected: 'انتخاب‌شده',
   'Show options': 'نمایش گزینه‌ها',
   'Show password': 'نمایش رمز عبور',
+  'Starts at {start}, lasts {duration}': 'شروع در {start}، مدت {duration}',
   Today: 'امروز',
 }
 

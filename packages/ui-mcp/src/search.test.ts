@@ -134,9 +134,6 @@ describe('ui_find_component search', () => {
   })
 
   it.each([
-    ['tree view nested departments', 'collapsible, accordion'],
-    ['درخت سازمانی', 'collapsible, accordion'],
-    ['org chart', 'collapsible, accordion'],
     ['kanban board', 'card, badge, scroll-area'],
     ['برد کانبان', 'card, badge, scroll-area'],
     ['activity timeline of an order', 'item, separator, badge'],
@@ -181,6 +178,15 @@ describe('ui_find_component search', () => {
   })
 
   it.each([
+    ['tree view nested departments', 'tree'],
+    ['درخت سازمانی', 'tree'],
+    ['org chart', 'tree'],
+    ['permission tree with checkboxes', 'tree'],
+    ['editor toolbar', 'toolbar'],
+    ['نوار ابزار', 'toolbar'],
+    ['request trace', 'waterfall'],
+    ['ردیابی درخواست', 'waterfall'],
+    ['always open list of options', 'listbox'],
     ['avatar upload', 'file-dropzone'],
     ['آپلود عکس پروفایل', 'file-dropzone'],
     ['search box', 'input-group'],

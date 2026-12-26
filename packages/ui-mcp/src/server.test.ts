@@ -207,23 +207,25 @@ describe('@bonyad/ui-mcp', () => {
   })
 
   it('says when there is no such component and names the building blocks', async () => {
-    const tree = await call('ui_find_component', {
-      needs: ['tree view nested departments'],
+    const board = await call('ui_find_component', {
+      needs: ['kanban board'],
     })
-    expect(tree.text).toContain(
-      'There is no tree view component in @bonyad/ui. Nearest building blocks: collapsible, accordion.',
+    expect(board.text).toContain(
+      'There is no kanban board component in @bonyad/ui. Nearest building blocks: card, badge, scroll-area.',
     )
-    expect(tree.text).not.toContain('theme')
-    expect(tree.structuredContent?.results).toEqual([
+    expect(board.text).not.toContain('theme')
+    expect(board.structuredContent?.results).toEqual([
       {
-        need: 'tree view nested departments',
+        need: 'kanban board',
         matches: [],
         missing: {
-          name: 'tree view',
+          name: 'kanban board',
           buildingBlocks: [
-            { name: 'collapsible', importPath: '@bonyad/ui/collapsible' },
-            { name: 'accordion', importPath: '@bonyad/ui/accordion' },
+            { name: 'card', importPath: '@bonyad/ui/card' },
+            { name: 'badge', importPath: '@bonyad/ui/badge' },
+            { name: 'scroll-area', importPath: '@bonyad/ui/scroll-area' },
           ],
+          note: 'Dragging cards needs a drag-and-drop library.',
         },
       },
     ])
@@ -236,9 +238,9 @@ describe('@bonyad/ui-mcp', () => {
     const cn = await call('ui_get_component', { name: 'cn' })
     expect(cn.text).toContain("import { cn } from 'tailwind-variants'")
 
-    const got = await call('ui_get_component', { name: 'TreeView' })
+    const got = await call('ui_get_component', { name: 'KanbanBoard' })
     expect(got.isError).toBe(true)
-    expect(got.text).toContain('collapsible, accordion')
+    expect(got.text).toContain('card, badge, scroll-area')
     expect(got.text).not.toContain('Did you mean')
   })
 

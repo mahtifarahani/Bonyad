@@ -23,8 +23,11 @@ const deUiStrings: UiStrings = {
   'Choose the month': 'Monat wählen',
   'Choose the year': 'Jahr wählen',
   Clear: 'Leeren',
+  Collapsed: 'Eingeklappt',
+  "Couldn't load. Try again.": 'Laden fehlgeschlagen. Bitte erneut versuchen.',
   Decrease: 'Verringern',
   'Drop a file here': 'Datei hier ablegen',
+  Expanded: 'Ausgeklappt',
   'Go to next month': 'Zum nächsten Monat',
   'Go to previous month': 'Zum vorherigen Monat',
   Increase: 'Erhöhen',
@@ -39,6 +42,8 @@ const deUiStrings: UiStrings = {
   Selected: 'Ausgewählt',
   'Show options': 'Optionen anzeigen',
   'Show password': 'Passwort anzeigen',
+  'Starts at {start}, lasts {duration}':
+    'Beginnt bei {start}, dauert {duration}',
   Today: 'Heute',
 }
 

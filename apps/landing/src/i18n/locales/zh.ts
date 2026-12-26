@@ -23,8 +23,11 @@ const zhUiStrings: UiStrings = {
   'Choose the month': '选择月份',
   'Choose the year': '选择年份',
   Clear: '清除',
+  Collapsed: '已折叠',
+  "Couldn't load. Try again.": '加载失败，请重试。',
   Decrease: '减少',
   'Drop a file here': '将文件拖放到此处',
+  Expanded: '已展开',
   'Go to next month': '前往下个月',
   'Go to previous month': '前往上个月',
   Increase: '增加',
@@ -38,6 +41,7 @@ const zhUiStrings: UiStrings = {
   Selected: '已选中',
   'Show options': '显示选项',
   'Show password': '显示密码',
+  'Starts at {start}, lasts {duration}': '开始于 {start}，持续 {duration}',
   Today: '今天',
 }
 

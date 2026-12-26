@@ -48,6 +48,10 @@ export {
   type InputOTPProps,
 } from './fields/InputOTP/InputOTP'
 export {
+  Listbox as ListboxField,
+  type ListboxProps,
+} from './fields/Listbox/Listbox'
+export {
   MoneyInput as MoneyInputField,
   type MoneyInputProps,
 } from './fields/MoneyInput/MoneyInput'

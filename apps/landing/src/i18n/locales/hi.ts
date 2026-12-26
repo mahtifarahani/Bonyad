@@ -23,8 +23,11 @@ const hiUiStrings: UiStrings = {
   'Choose the month': 'महीना चुनें',
   'Choose the year': 'वर्ष चुनें',
   Clear: 'साफ करें',
+  Collapsed: 'समेटा गया',
+  "Couldn't load. Try again.": 'लोड नहीं हो सका। फिर से कोशिश करें।',
   Decrease: 'घटाएं',
   'Drop a file here': 'फाइल यहाँ छोड़ें',
+  Expanded: 'फैलाया गया',
   'Go to next month': 'अगले महीने जाएं',
   'Go to previous month': 'पिछले महीने जाएं',
   Increase: 'बढ़ाएं',
@@ -38,6 +41,7 @@ const hiUiStrings: UiStrings = {
   Selected: 'चयनित',
   'Show options': 'विकल्प दिखाएं',
   'Show password': 'पासवर्ड दिखाएं',
+  'Starts at {start}, lasts {duration}': '{start} पर शुरू, अवधि {duration}',
   Today: 'आज',
 }
 
