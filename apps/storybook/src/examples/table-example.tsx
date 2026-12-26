@@ -382,12 +382,7 @@ function TableWithSelect() {
               <TableCell>
                 <Select
                   items={people}
-                  defaultValue={people.find(
-                    (person) => person.value === item.assignee
-                  )}
-                  itemToStringValue={(item) => {
-                    return item.value
-                  }}
+                  defaultValue={item.assignee}
                 >
                   <SelectTrigger className="w-40" size="sm">
                     <SelectValue />
@@ -395,7 +390,7 @@ function TableWithSelect() {
                   <SelectContent>
                     <SelectGroup>
                       {people.map((person) => (
-                        <SelectItem key={person.value} value={person}>
+                        <SelectItem key={person.value} value={person.value}>
                           {person.label}
                         </SelectItem>
                       ))}

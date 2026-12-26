@@ -50,9 +50,7 @@ function CarouselMultiple() {
     <Example title="Multiple">
       <Carousel
         className="mx-auto max-w-xs sm:max-w-sm"
-        opts={{
-          align: "start",
-        }}
+        align="start"
       >
         <CarouselContent>
           {Array.from({ length: 5 }).map((_, index) => (

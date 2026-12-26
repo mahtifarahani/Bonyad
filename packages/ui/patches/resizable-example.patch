@@ -1,0 +1,79 @@
+Why: UI SDK Resizable onLayoutChange passes number[] instead of react-resizable-panels Layout.
+diff --git a/apps/storybook/src/examples/resizable-example.tsx b/apps/storybook/src/examples/resizable-example.tsx
+index c066595..a720645 100644
+--- a/apps/storybook/src/examples/resizable-example.tsx
++++ b/apps/storybook/src/examples/resizable-example.tsx
+@@ -1,7 +1,6 @@
+ "use client"
+ 
+ import * as React from "react"
+-import type { Layout } from "react-resizable-panels"
+ 
+ import {
+   Example,
+@@ -128,7 +127,7 @@ function ResizableNested() {
+ }
+ 
+ function ResizableControlled() {
+-  const [layout, setLayout] = React.useState<Layout>({})
++  const [layout, setLayout] = React.useState<number[]>([30, 70])
+ 
+   return (
+     <Example title="کنترل‌شده">
+@@ -140,7 +139,7 @@ function ResizableControlled() {
+         <ResizablePanel defaultSize="30%" id="left" minSize="20%">
+           <div className="flex h-full flex-col items-center justify-center gap-2 p-6">
+             <span className="font-semibold">
+-              {Math.round(layout.left ?? 30)}%
++              {Math.round(layout[0] ?? 30)}%
+             </span>
+           </div>
+         </ResizablePanel>
+@@ -148,7 +147,7 @@ function ResizableControlled() {
+         <ResizablePanel defaultSize="70%" id="right" minSize="30%">
+           <div className="flex h-full flex-col items-center justify-center gap-2 p-6">
+             <span className="font-semibold">
+-              {Math.round(layout.right ?? 70)}%
++              {Math.round(layout[1] ?? 70)}%
+             </span>
+           </div>
+         </ResizablePanel>
+diff --git a/apps/landing/src/docs/examples/resizable-example.tsx b/apps/landing/src/docs/examples/resizable-example.tsx
+index 8329abc..b73e6f5 100644
+--- a/apps/landing/src/docs/examples/resizable-example.tsx
++++ b/apps/landing/src/docs/examples/resizable-example.tsx
+@@ -1,7 +1,6 @@
+ "use client"
+ 
+ import * as React from "react"
+-import type { Layout } from "react-resizable-panels"
+ 
+ import {
+   Example,
+@@ -128,7 +127,7 @@ function ResizableNested() {
+ }
+ 
+ function ResizableControlled() {
+-  const [layout, setLayout] = React.useState<Layout>({})
++  const [layout, setLayout] = React.useState<number[]>([30, 70])
+ 
+   return (
+     <Example title="Controlled">
+@@ -140,7 +139,7 @@ function ResizableControlled() {
+         <ResizablePanel defaultSize="30%" id="left" minSize="20%">
+           <div className="flex h-full flex-col items-center justify-center gap-2 p-6">
+             <span className="font-semibold">
+-              {Math.round(layout.left ?? 30)}%
++              {Math.round(layout[0] ?? 30)}%
+             </span>
+           </div>
+         </ResizablePanel>
+@@ -148,7 +147,7 @@ function ResizableControlled() {
+         <ResizablePanel defaultSize="70%" id="right" minSize="30%">
+           <div className="flex h-full flex-col items-center justify-center gap-2 p-6">
+             <span className="font-semibold">
+-              {Math.round(layout.right ?? 70)}%
++              {Math.round(layout[1] ?? 70)}%
+             </span>
+           </div>
+         </ResizablePanel>

@@ -280,7 +280,7 @@ function ToggleGroupWithInputAndSelect() {
     <Example title="با Input و Select">
       <div className="flex items-center gap-2">
         <Input type="search" placeholder="جستجو..." className="flex-1" />
-        <Select items={items} defaultValue={items[0]}>
+        <Select items={items} defaultValue={items[0].value}>
           <SelectTrigger className="w-32">
             <SelectValue />
           </SelectTrigger>

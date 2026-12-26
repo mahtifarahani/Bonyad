@@ -40,10 +40,8 @@ function HoverCardSides() {
     <Example title="Sides" containerClassName="col-span-2">
       <div className="flex flex-wrap items-center justify-center gap-2">
         {HOVER_CARD_SIDES.map((side) => (
-          <HoverCard key={side}>
+          <HoverCard key={side} delay={100} closeDelay={100}>
             <HoverCardTrigger
-              delay={100}
-              closeDelay={100}
               render={<Button variant="outline" className="capitalize" />}
             >
               {side.replace("-", " ")}
@@ -78,10 +76,8 @@ function HoverCardInDialog() {
               Hover over the button below to see the hover card.
             </DialogDescription>
           </DialogHeader>
-          <HoverCard>
+          <HoverCard delay={100} closeDelay={100}>
             <HoverCardTrigger
-              delay={100}
-              closeDelay={100}
               render={<Button variant="outline" className="w-fit" />}
             >
               Hover me

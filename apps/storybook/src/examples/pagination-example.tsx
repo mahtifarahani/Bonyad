@@ -100,7 +100,12 @@ function PaginationIconsOnly() {
           <FieldLabel htmlFor="select-rows-per-page">ردیف در هر صفحه</FieldLabel>
           <Select
             defaultValue="25"
-            items={{ 10: "۱۰", 25: "۲۵", 50: "۵۰", 100: "۱۰۰" }}
+            items={[
+              { value: "10", label: "۱۰" },
+              { value: "25", label: "۲۵" },
+              { value: "50", label: "۵۰" },
+              { value: "100", label: "۱۰۰" },
+            ]}
           >
             <SelectTrigger className="w-20" id="select-rows-per-page">
               <SelectValue />

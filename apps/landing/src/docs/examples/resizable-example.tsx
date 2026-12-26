@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import type { Layout } from "react-resizable-panels"
 
 import {
   Example,
@@ -128,7 +127,7 @@ function ResizableNested() {
 }
 
 function ResizableControlled() {
-  const [layout, setLayout] = React.useState<Layout>({})
+  const [layout, setLayout] = React.useState<number[]>([30, 70])
 
   return (
     <Example title="Controlled">
@@ -140,7 +139,7 @@ function ResizableControlled() {
         <ResizablePanel defaultSize="30%" id="left" minSize="20%">
           <div className="flex h-full flex-col items-center justify-center gap-2 p-6">
             <span className="font-semibold">
-              {Math.round(layout.left ?? 30)}%
+              {Math.round(layout[0] ?? 30)}%
             </span>
           </div>
         </ResizablePanel>
@@ -148,7 +147,7 @@ function ResizableControlled() {
         <ResizablePanel defaultSize="70%" id="right" minSize="30%">
           <div className="flex h-full flex-col items-center justify-center gap-2 p-6">
             <span className="font-semibold">
-              {Math.round(layout.right ?? 70)}%
+              {Math.round(layout[1] ?? 70)}%
             </span>
           </div>
         </ResizablePanel>

@@ -152,8 +152,8 @@ function CheckboxInTable() {
 
   const selectAll = selectedRows.size === tableData.length
 
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
+  const handleSelectAll = (checked: boolean | "indeterminate") => {
+    if (checked === true) {
       setSelectedRows(new Set(tableData.map((row) => row.id)))
     } else {
       setSelectedRows(new Set())
