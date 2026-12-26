@@ -1,22 +1,31 @@
-Why: two reasons, both on button.tsx.
-1. tailwind-variants types className as a string, while Base UI also allows
-   (state) => string. Resolve the function before calling buttonVariants so a
-   state-based className works (cva silently dropped it). Exists only because of
-   the tailwind-variants codemod in scripts/sync-shadcn.mjs.
-2. Bonyad's button craft: 40px default height (36/44 for sm/lg) with roomier
-   padding, a solid primary with a soft coloured shadow (--shadow-primary) and a
-   darker hover (--primary-hover) instead of a washed-out bg-primary/80, a raised
-   card-coloured outline, a soft-tinted destructive with a hairline border, and
-   no translate on press (surfaces.css scales instead, and honours reduced motion).
-   Remove when the theme can express these through tokens alone.
+Why:
+1. Bonyad's button craft: 40px default height (36/44 for sm/lg) with roomier padding, a solid
+   primary with a soft coloured shadow (--shadow-primary) and a darker hover (--primary-hover)
+   instead of a washed-out bg-primary/80, a raised card-coloured outline, a soft-tinted
+   destructive with a hairline border, and no translate on press (motion.css scales instead, and
+   honours reduced motion).
+2. shadcn's variant is shape and colour in one (`destructive` is a colour, `outline` a shape), so
+   a green outline button needed its own classes. `color` is separate, like Material's: any
+   variant with primary, secondary, success, warning, info or destructive, through the tone-*
+   utilities of theme.css (`tone` is the solid fill, `tone-soft` the shade for tints). Without
+   `color` every variant looks as before.
+3. UI SDK's className may be a function of the state; tailwind-variants takes only strings, so
+   it is resolved first. It is passed on as a function only when the app gives one: a React Server
+   Component can't pass a function to a client component.
+4. A press whose handler returns a Promise is announced after a second. shadcn leaves UI SDK's
+   English "Loading"; shared/button-base.tsx says it in the app's language. It is apart so that
+   this file needs no "use client" and `buttonVariants()` can be called on the server.
 
 --- a/packages/ui/src/components/ui/button.tsx
 +++ b/packages/ui/src/components/ui/button.tsx
-@@ -1,33 +1,34 @@
- import { Button as ButtonPrimitive } from "@base-ui/react/button"
+@@ -1,36 +1,78 @@
+ import * as React from "react"
+-import { Button as ButtonPrimitive } from "@ui-sdk/react/button"
 -import { cn, tv, type VariantProps } from "tailwind-variants"
 +import { tv, type VariantProps } from "tailwind-variants"
  
++import { ButtonBase } from "@/components/bonyad/shared/button-base"
++
  const buttonVariants = tv({
 -  base: "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 +  base: "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,scale] duration-150 outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/35 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -38,6 +47,14 @@ Why: two reasons, both on button.tsx.
 +          "border-destructive-soft/50 bg-destructive-soft/16 text-destructive hover:border-destructive-soft/80 hover:bg-destructive-soft/24 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:border-destructive-soft/30 dark:focus-visible:ring-destructive/40",
          link: "text-primary underline-offset-4 hover:underline",
        },
++      color: {
++        primary: "tone-primary",
++        secondary: "tone-secondary",
++        success: "tone-success",
++        warning: "tone-warning",
++        info: "tone-info",
++        destructive: "tone-destructive",
++      },
        size: {
          default:
 -          "h-9 gap-1.5 px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2",
@@ -60,18 +77,61 @@ Why: two reasons, both on button.tsx.
 +        "icon-lg": "size-11",
        },
      },
++    compoundVariants: [
++      {
++        variant: "default",
++        color: ["secondary", "success", "warning", "info", "destructive"],
++        class:
++          "bg-tone text-tone-foreground shadow-none hover:bg-tone/90 aria-expanded:bg-tone/90 focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
++      },
++      {
++        variant: "secondary",
++        color: ["primary", "success", "warning", "info", "destructive"],
++        class:
++          "border-tone-soft/50 bg-tone-soft/16 text-tone-text hover:border-tone-soft/80 hover:bg-tone-soft/24 aria-expanded:bg-tone-soft/24 aria-expanded:text-tone-text dark:border-tone-soft/30 focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
++      },
++      {
++        variant: "outline",
++        color: ["primary", "secondary", "success", "warning", "info", "destructive"],
++        class:
++          "border-tone-text/30 text-tone-text hover:border-tone-text/50 hover:bg-tone-soft/16 aria-expanded:bg-tone-soft/16 aria-expanded:text-tone-text focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
++      },
++      {
++        variant: "ghost",
++        color: ["primary", "secondary", "success", "warning", "info", "destructive"],
++        class:
++          "text-tone-text hover:bg-tone-soft/16 hover:text-tone-text aria-expanded:bg-tone-soft/16 aria-expanded:text-tone-text focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
++      },
++      {
++        variant: "link",
++        color: ["primary", "secondary", "success", "warning", "info", "destructive"],
++        class:
++          "text-tone-text",
++      },
++    ],
      defaultVariants: {
-@@ -46,7 +47,13 @@ function Button({
+       variant: "default",
+       size: "default",
+@@ -41,13 +83,20 @@
+ function Button({
+   className,
+   variant = "default",
++  color,
+   size = "default",
+   ...props
+-}: React.ComponentProps<typeof ButtonPrimitive> &
++}: React.ComponentProps<typeof ButtonBase> &
+   VariantProps<typeof buttonVariants>) {
    return (
-     <ButtonPrimitive
-       data-slot="button"
+-    <ButtonPrimitive
 -      className={cn(buttonVariants({ variant, size, className }))}
-+      className={(state) =>
-+        buttonVariants({
-+          variant,
-+          size,
-+          className: typeof className === "function" ? className(state) : className,
-+        })
++    <ButtonBase
++      // A string unless the app passes a function: a server component can't pass functions on.
++      className={
++        typeof className === "function"
++          ? (state) =>
++              buttonVariants({ variant, color, size, className: className(state) })
++          : buttonVariants({ variant, color, size, className })
 +      }
        {...props}
      />
