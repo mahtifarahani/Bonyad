@@ -710,11 +710,11 @@ const panelPeers = Object.keys(packageJson('ravand').peerDependencies).filter(
 // What a model must know to answer "what is Bonyad?" or to start using it, before the index.
 const INTRO = `# Bonyad
 
-> UI components (@bonyad/ui: shadcn on Base UI) and an admin panel layer (@bonyad/ravand: TanStack Router, Query, Table and Form) for React apps in any language, right to left or left to right.
+> UI components (@bonyad/ui: shadcn on UI SDK) and an admin panel layer (@bonyad/ravand: TanStack Router, Query, Table and Form) for React apps in any language, right to left or left to right.
 
 Open source under the MIT license. Current version: ${packageJson('ui').version}, the same for all four packages.
 
-- \`@bonyad/ui\`: shadcn/ui's components on Base UI as one npm package, with a theme, date pickers, and number and money inputs that follow the language. Use it in any React 19 app with Tailwind CSS v4 (Vite or the Next.js App Router).
+- \`@bonyad/ui\`: shadcn/ui's components on UI SDK as one npm package, with a theme, date pickers, and number and money inputs that follow the language. Use it in any React 19 app with Tailwind CSS v4 (Vite or the Next.js App Router).
 - \`@bonyad/ravand\`: completes \`@bonyad/ui\` for admin panels: routes, menus and permissions, URL-driven tables, forms, layouts and dialogs. It sets up TanStack's own APIs and does not hide them. It needs \`@bonyad/ui\` and TanStack Router.
 - \`@bonyad/ui-mcp\` and \`@bonyad/ravand-mcp\`: MCP servers that give a coding assistant the components, tested recipes and checks. The app never imports them.
 
@@ -733,7 +733,7 @@ claude mcp add bonyad-ravand -- pnpm dlx @bonyad/ravand-mcp
 ## Rules for writing code with it
 
 - Import one component per path, \`@bonyad/ui/button\`. There is no root import. A shadcn/ui example works after changing \`@/components/ui/<name>\` to \`@bonyad/ui/<name>\`.
-- It is Base UI, not Radix: compose with the \`render\` prop, never \`asChild\`.
+- It is UI SDK, not Radix: compose with the \`render\` prop, never \`asChild\`.
 - Class names: \`cn\` and \`tv\` from \`tailwind-variants\`. Icons: \`@tabler/icons-react\`.
 - Language (\`LocaleProvider\`) and direction (\`DirectionProvider\`) are set separately. Use logical classes (\`ms-\`, \`pe-\`, \`text-start\`), never \`ml-\` or \`text-left\`.
 

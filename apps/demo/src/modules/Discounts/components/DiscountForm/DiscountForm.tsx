@@ -281,11 +281,7 @@ export function DiscountForm({ discount, onSuccess }: DiscountFormProps) {
         </Card>
 
         <FormActions sticky>
-          <Button
-            variant="outline"
-            nativeButton={false}
-            render={<Link to="/discounts" />}
-          >
+          <Button variant="outline" render={<Link to="/discounts" />}>
             {t.cancel}
           </Button>
           <form.SubmitButton>

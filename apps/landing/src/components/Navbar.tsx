@@ -116,7 +116,7 @@ export function Navbar() {
                     key={item.code}
                     value={item.code}
                     lang={item.locale}
-                    closeOnClick
+                    closeOnSelect
                   >
                     {item.nativeName}
                   </DropdownMenuRadioItem>

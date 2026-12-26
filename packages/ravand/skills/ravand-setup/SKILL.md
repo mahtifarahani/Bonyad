@@ -108,7 +108,7 @@ export const errors = {
 
 ## Rules
 
-- `RavandProvider` replaces DirectionProvider/LocaleProvider/TooltipProvider/Toaster and next-themes'
+- `RavandProvider` replaces DirectionProvider/LocaleProvider/Toaster and next-themes'
   ThemeProvider; don't add them again (`theme={false}` if the app keeps its own). `ThemeToggle`
   from `@bonyad/ravand/app` switches light / dark.
 - Language and direction are separate: `RavandProvider` defaults to `locale="en-US"` (`dir="ltr"`).

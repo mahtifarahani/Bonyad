@@ -434,7 +434,7 @@ recipe's.
 </RavandProvider>
 ```
 
-- **`RavandProvider`** mounts ui's `DirectionProvider` and `LocaleProvider`, `TooltipProvider`,
+- **`RavandProvider`** mounts ui's `DirectionProvider` and `LocaleProvider`,
   `ThemeProvider` (`next-themes`), `HotkeysProvider`, the modal provider and sonner's `Toaster`.
   It defaults to `locale="en-US"` and `dir={localeDirection(locale)}` (`dir` can be set
   independently of `locale`). It also accepts `currency`, `strings` (Ravand texts), `uiStrings`

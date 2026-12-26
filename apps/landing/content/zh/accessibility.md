@@ -1,6 +1,6 @@
 # 无障碍
 
-`@bonyad/ui` 以 **WCAG 2.2 AA** 为目标，在 RTL 和 LTR 布局、浅色和深色主题下均提供完整的键盘导航支持。所有组件均基于 [Base UI](https://base-ui.com) 原语构建，并通过了浅色与深色模式下的自动化 `axe-core` 审计、ARIA 角色与名称单元测试，以及真实 Chromium 浏览器中的键盘交互测试。
+`@bonyad/ui` 以 **WCAG 2.2 AA** 为目标，在 RTL 和 LTR 布局、浅色和深色主题下均提供完整的键盘导航支持。所有组件均基于 [UI SDK](https://ui-sdk.dev) 原语构建，并通过了浅色与深色模式下的自动化 `axe-core` 审计、ARIA 角色与名称单元测试，以及真实 Chromium 浏览器中的键盘交互测试。
 
 ## `@bonyad/ui` 已为你处理的能力
 
@@ -46,13 +46,13 @@ Bonyad 对上游原语中在 RTL 模式下会失效的键盘行为做了补丁�
 
 即使底层原语具备无障碍能力，应用代码仍需提供正确的语义。以下模式均直接来自真实的无障碍审计结果。
 
-### 1. 在 `Button` 内渲染链接时传入 `nativeButton={false}`
+### 1. 使用 `render` 在 `Button` 内组合链接
 
-Base UI 的 [`Button`](/docs/ui/button) 默认具备原生 `<button>` 语义。每当你通过 `render` prop 渲染非按钮元素（如 `<a>`、`<span>` 或路由 `<Link>`）时，请务必加上 `nativeButton={false}`：
+UI SDK 的 [`Button`](/docs/ui/button) 默认渲染为 `<button>` 元素。需要链接语义（如 `<a>` 或路由 `<Link>`）时，请通过 `render` prop 传入：
 
 <!-- code 1 -->
 
-省略 `nativeButton={false}` 会导致链接元素上出现不匹配的原生按钮属性。
+切勿在 `<button>` 内嵌套 `<a>`，也不要使用 Radix 的 `asChild` prop。
 
 ### 2. 使用 `Field` 关联标签、说明与错误提示
 

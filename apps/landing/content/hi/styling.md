@@ -132,7 +132,7 @@ Bonyad `:root` पर दो बिल्ट-इन फॉन्ट स्टै
 
 <!-- code 6 -->
 
-[`Button`](/docs/ui/button) और [`Toggle`](/docs/ui/toggle) Base UI के फंक्शनल `className={(state) => ...}` सिग्नेचर को भी सपोर्ट करते हैं; Bonyad परिणाम को `tv` में भेजने से पहले फंक्शन को रिज़ॉल्व करता है।
+[`Button`](/docs/ui/button) और [`Toggle`](/docs/ui/toggle) UI SDK के फंक्शनल `className={(state) => ...}` सिग्नेचर को भी सपोर्ट करते हैं; Bonyad परिणाम को `tv` में भेजने से पहले फंक्शन को रिज़ॉल्व करता है।
 
 ## लॉजिकल यूटिलिटीज़ से RTL और LTR लेआउट
 

@@ -421,7 +421,7 @@ const referencedTypes = (source, self) =>
 function typeDeclaration(root, file, text, name) {
   const local = findDeclaration(text, name)
   if (local && (local.kind === 'type' || local.kind === 'interface'))
-    return local
+    return { ...local, file, text }
   const imported = new RegExp(
     `import\\s+(?:type\\s+)?\\{[^}]*\\b${name}\\b[^}]*\\}\\s+from\\s+['"]([^'"]+)['"]`,
   ).exec(text)
@@ -436,9 +436,10 @@ function typeDeclaration(root, file, text, name) {
       ? resolveImport(file, specifier)
       : undefined
   if (!target) return undefined
-  const found = findDeclaration(read(target), name)
+  const targetText = read(target)
+  const found = findDeclaration(targetText, name)
   return found && (found.kind === 'type' || found.kind === 'interface')
-    ? found
+    ? { ...found, file: target, text: targetText }
     : undefined
 }
 
@@ -453,10 +454,17 @@ function additionDetails(root, file, text, name, entries) {
   // The props type, followed by the option types it is built from, so `onValueChange` & co. show.
   let propsSource = props?.source
   if (propsSource) {
-    for (const used of referencedTypes(propsSource, `${main}Props`)) {
-      const declaration = typeDeclaration(root, file, text, used)
-      if (declaration) propsSource += `\n\n${declaration.source}`
-    }
+    const seen = new Set([`${main}Props`])
+    const queue = [{ source: propsSource, name: `${main}Props`, file, text }]
+    for (const from of queue)
+      for (const used of referencedTypes(from.source, from.name)) {
+        if (seen.has(used)) continue
+        seen.add(used)
+        const declaration = typeDeclaration(root, from.file, from.text, used)
+        if (!declaration) continue
+        propsSource += `\n\n${declaration.source}`
+        queue.push({ ...declaration, name: used })
+      }
   }
   const additionalExports = entries
     .filter((entry) => entry.name !== main && entry.name !== `${main}Props`)
@@ -782,9 +790,18 @@ const sampleLine = (example, pattern) =>
  * Notes for components built on UI SDK (`@ui-sdk/react`): how its API differs from the Radix and
  * Base UI shadcn examples people (and models) remember.
  */
-function uiSdkNotes(name, text, exports, example) {
+function uiSdkNotes(root, name, text, exports, example) {
+  // A patched component may reach its UI SDK part through Bonyad's own shared file.
+  const shared = [
+    ...text.matchAll(/from\s+["']@\/(components\/bonyad\/shared\/[\w-]+)["']/g),
+  ]
+    .map((match) => join(root, 'packages/ui/src', `${match[1]}.tsx`))
+    .filter((file) => existsSync(file))
+    .map(read)
   const primitive = [
-    ...text.matchAll(/from\s+["']@ui-sdk\/react\/([\w-]+)["']/g),
+    ...[text, ...shared]
+      .join('\n')
+      .matchAll(/from\s+["']@ui-sdk\/react\/([\w-]+)["']/g),
   ].map((match) => match[1])
   if (!primitive.length) return []
   const notes = []
@@ -994,7 +1011,7 @@ export function buildUiManifest(
         : `ui-${name}--all-states`,
       notes: [
         ...(written?.notes ?? []),
-        ...uiSdkNotes(name, text, exports, rawExample),
+        ...uiSdkNotes(root, name, text, exports, rawExample),
       ],
       props: written?.props,
       compactExample: written?.example,
@@ -1031,7 +1048,7 @@ export function buildUiManifest(
       additionalExports: details.additionalExports,
       examples: details.examples,
       compactExample: details.examples[0]?.replace(/^```\w*\n?|```$/g, ''),
-      notes: uiSdkNotes(name, text, exports, details.examples[0]),
+      notes: uiSdkNotes(root, name, text, exports, details.examples[0]),
       ravandField: fieldLinks[name],
       stories: storiesFor(
         root,

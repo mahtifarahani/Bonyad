@@ -1,7 +1,13 @@
 import type { ReactNode } from 'react'
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useDefaultLayout, usePanelRef } from 'react-resizable-panels'
+import { createResizableController } from '@ui-sdk/react/resizable'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 
 import { readPref, writePref } from '@/lib/prefs'
 import { cn } from 'tailwind-variants'
@@ -12,12 +18,19 @@ import {
 } from '@bonyad/ui/resizable'
 
 import { useSidePanel } from './side-panel-state'
-import { IS_FA, DIR, tx } from '@/lib/i18n'
+import { tx } from '@/lib/i18n'
 
 const DEFAULT_CHAT_WIDTH = 420
-const panelIds = ['side', 'main']
-const storage = { getItem: readPref, setItem: writePref }
+const WIDTH_PREF = 'sketch.chat-width'
+const CHAT = 'split-chat'
+const SIDE = 'split-side'
 
+const savedWidth = () => {
+  const width = Number(readPref(WIDTH_PREF))
+  return width > 0 ? width : DEFAULT_CHAT_WIDTH
+}
+
+/** The chat, a pixel width the person chose, beside the side panel, which takes the rest. */
 export function ChatSplit({
   main,
   panel,
@@ -26,196 +39,86 @@ export function ChatSplit({
   panel: ReactNode
 }) {
   const { open, instant, setOpen } = useSidePanel()
-  const sideRef = usePanelRef()
-  const mainRef = usePanelRef()
-  const [collapsed, setCollapsed] = useState(!open)
-  const [dragging, setDragging] = useState(false)
-  const resetting = useRef(false)
-  const openRef = useRef(open)
-  useLayoutEffect(() => {
-    openRef.current = open
-  })
-  const { defaultLayout, onLayoutChanged } = useDefaultLayout({
-    id: 'sketch.split',
-    storage,
-    panelIds,
-    onlySaveAfterUserInteractions: true,
-  })
+  const [split] = useState(createResizableController)
+  const [initialWidth] = useState(savedWidth)
+  const chatWidth = useRef(initialWidth)
+  const group = useRef<HTMLDivElement>(null)
+  const chat = useRef<HTMLDivElement>(null)
 
-  const [collapsedFor, setCollapsedFor] = useState(open)
-  if (collapsedFor !== open) {
-    setCollapsedFor(open)
-    setCollapsed(!open)
-  }
-  useLayoutEffect(() => {
-    if (open) sideRef.current?.expand()
-    else sideRef.current?.collapse()
-  }, [open, sideRef])
-
+  const fit = useCallback(() => {
+    if (open) {
+      split.expand(SIDE)
+      split.resize(CHAT, `${chatWidth.current}px`)
+    } else split.collapse(SIDE)
+  }, [open, split])
+  useLayoutEffect(fit, [fit])
+  // Panels keep their share of a resized window; the chat keeps its pixels instead.
   useEffect(() => {
-    if (!dragging) return
-    const stop = () => setDragging(false)
-    window.addEventListener('pointerup', stop)
-    window.addEventListener('pointercancel', stop)
-    window.addEventListener('blur', stop)
-    return () => {
-      window.removeEventListener('pointerup', stop)
-      window.removeEventListener('pointercancel', stop)
-      window.removeEventListener('blur', stop)
-    }
-  }, [dragging])
+    const observer = new ResizeObserver(fit)
+    observer.observe(group.current!)
+    return () => observer.disconnect()
+  }, [fit])
+
+  const saveWidth = (width: number) => {
+    chatWidth.current = width
+    writePref(WIDTH_PREF, String(width))
+  }
 
   return (
     <ResizablePanelGroup
-      orientation="horizontal"
-      dir="ltr"
-      defaultLayout={defaultLayout}
-      onLayoutChanged={(layout, meta) => {
-        onLayoutChanged(
-          layout,
-          resetting.current ? { ...meta, isUserInteraction: true } : meta,
-        )
-        resetting.current = false
+      ref={group}
+      controller={split}
+      onLayoutChange={([, side], details) => {
+        if (details.reason === 'imperative' || details.reason === 'resize')
+          return
+        // Dragged or stepped shut: it stays shut until it is opened again.
+        if (!open) details.cancel()
+        else if (side === 0) setOpen(false, { instant: true })
       }}
-      className={
-        dragging || collapsed ? '[&_iframe]:pointer-events-none' : undefined
-      }
+      onLayoutCommit={([, side]) => {
+        if (open && side > 0)
+          saveWidth(chat.current!.getBoundingClientRect().width)
+      }}
+      className={open ? undefined : '[&_iframe]:pointer-events-none'}
     >
-      {IS_FA ? (
-        <>
-          <ResizablePanel
-            id="side"
-            panelRef={sideRef}
-            minSize="400px"
-            collapsible
-            collapsedSize="0%"
-            onResize={(size) => {
-              if (!openRef.current && size.asPercentage > 0) {
-                sideRef.current?.collapse()
-                return
-              }
-              setCollapsed(size.asPercentage === 0)
-              if (size.asPercentage === 0 && dragging)
-                setOpen(false, { instant: true })
-            }}
-          >
-            <div
-              dir={DIR}
-              data-slot="split-pane"
-              inert={collapsed}
-              className={cn(
-                'h-full min-w-0',
-                open && !instant && 'animate-in fade-in duration-150',
-              )}
-              style={{ visibility: collapsed ? 'hidden' : 'visible' }}
-            >
-              {panel}
-            </div>
-          </ResizablePanel>
-          <ResizableHandle
-            aria-label={tx('تغییر اندازهٔ پیش‌نمایش', 'Resize the preview')}
-            data-testid="split-handle"
-            disabled={collapsed}
-            disableDoubleClick
-            className={collapsed ? 'invisible w-0' : 'z-10'}
-            onPointerDownCapture={() => setDragging(true)}
-            onDoubleClick={() => {
-              if (
-                !mainRef.current ||
-                Math.abs(
-                  mainRef.current.getSize().inPixels - DEFAULT_CHAT_WIDTH,
-                ) < 0.5
-              )
-                return
-              // The imperative resize is still a user-driven reset.
-              resetting.current = true
-              mainRef.current.resize(`${DEFAULT_CHAT_WIDTH}px`)
-            }}
-          />
-          <ResizablePanel
-            id="main"
-            panelRef={mainRef}
-            defaultSize={`${DEFAULT_CHAT_WIDTH}px`}
-            minSize="360px"
-            groupResizeBehavior="preserve-pixel-size"
-          >
-            <div
-              dir={DIR}
-              data-side-panel={open ? 'open' : 'closed'}
-              className="h-full w-full min-w-0"
-            >
-              {main}
-            </div>
-          </ResizablePanel>
-        </>
-      ) : (
-        <>
-          <ResizablePanel
-            id="main"
-            panelRef={mainRef}
-            defaultSize={`${DEFAULT_CHAT_WIDTH}px`}
-            minSize="360px"
-            groupResizeBehavior="preserve-pixel-size"
-          >
-            <div
-              dir={DIR}
-              data-side-panel={open ? 'open' : 'closed'}
-              className="h-full w-full min-w-0"
-            >
-              {main}
-            </div>
-          </ResizablePanel>
-          <ResizableHandle
-            aria-label={tx('تغییر اندازهٔ پیش‌نمایش', 'Resize the preview')}
-            data-testid="split-handle"
-            disabled={collapsed}
-            disableDoubleClick
-            className={collapsed ? 'invisible w-0' : 'z-10'}
-            onPointerDownCapture={() => setDragging(true)}
-            onDoubleClick={() => {
-              if (
-                !mainRef.current ||
-                Math.abs(
-                  mainRef.current.getSize().inPixels - DEFAULT_CHAT_WIDTH,
-                ) < 0.5
-              )
-                return
-              // The imperative resize is still a user-driven reset.
-              resetting.current = true
-              mainRef.current.resize(`${DEFAULT_CHAT_WIDTH}px`)
-            }}
-          />
-          <ResizablePanel
-            id="side"
-            panelRef={sideRef}
-            minSize="400px"
-            collapsible
-            collapsedSize="0%"
-            onResize={(size) => {
-              if (!openRef.current && size.asPercentage > 0) {
-                sideRef.current?.collapse()
-                return
-              }
-              setCollapsed(size.asPercentage === 0)
-              if (size.asPercentage === 0 && dragging)
-                setOpen(false, { instant: true })
-            }}
-          >
-            <div
-              dir={DIR}
-              data-slot="split-pane"
-              inert={collapsed}
-              className={cn(
-                'h-full min-w-0',
-                open && !instant && 'animate-in fade-in duration-150',
-              )}
-              style={{ visibility: collapsed ? 'hidden' : 'visible' }}
-            >
-              {panel}
-            </div>
-          </ResizablePanel>
-        </>
-      )}
+      <ResizablePanel
+        id={CHAT}
+        defaultSize={`${initialWidth}px`}
+        minSize="360px"
+      >
+        <div
+          ref={chat}
+          data-side-panel={open ? 'open' : 'closed'}
+          className="h-full w-full min-w-0"
+        >
+          {main}
+        </div>
+      </ResizablePanel>
+      <ResizableHandle
+        aria-label={tx('تغییر اندازهٔ پیش‌نمایش', 'Resize the preview')}
+        data-testid="split-handle"
+        disabled={!open}
+        className={open ? 'z-10' : 'invisible w-0'}
+        onDoubleClick={(event) => {
+          // A double-click resets the width; UI SDK's own would close the panel.
+          event.preventDefault()
+          saveWidth(DEFAULT_CHAT_WIDTH)
+          fit()
+        }}
+      />
+      <ResizablePanel id={SIDE} minSize="400px" collapsible>
+        <div
+          data-slot="split-pane"
+          inert={!open}
+          className={cn(
+            'h-full min-w-0',
+            open && !instant && 'animate-in fade-in duration-150',
+          )}
+          style={{ visibility: open ? 'visible' : 'hidden' }}
+        >
+          {panel}
+        </div>
+      </ResizablePanel>
     </ResizablePanelGroup>
   )
 }

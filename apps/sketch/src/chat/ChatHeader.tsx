@@ -106,9 +106,8 @@ export function ChatHeader({
           <div className="flex h-[22px] min-w-0 items-center gap-2">
             {session ? (
               <h1 className="flex min-w-0 flex-1 text-sm font-medium">
-                <Tooltip>
+                <Tooltip delay={600}>
                   <TooltipTrigger
-                    delay={600}
                     // While editing it holds the title input, so it cannot be a button then.
                     render={
                       editing ? (
@@ -239,19 +238,19 @@ export function ChatHeader({
             <DropdownMenuContent align="end">
               <DropdownMenuItem
                 disabled={!session}
-                onClick={() => setEditing(true)}
+                onSelect={() => setEditing(true)}
               >
                 <Icon name="pencil" />
                 {tx('تغییر نام', 'Rename')}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => panel.show('versions')}>
+              <DropdownMenuItem onSelect={() => panel.show('versions')}>
                 <Icon name="history" />
                 {tx('نسخه‌ها', 'Versions')}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 disabled={!session}
-                onClick={() =>
+                onSelect={() =>
                   session && navigate({ to: '/metrics/' + session.id })
                 }
               >

@@ -69,13 +69,13 @@ Mettez à jour `index.html` :
 
 Pour une application persane en RTL, utilisez plutôt `<html lang="fa" dir="rtl">`.
 
-Enveloppez ensuite votre application dans [`DirectionProvider`](/docs/ui/direction), `LocaleProvider`, [`TooltipProvider`](/docs/ui/tooltip) et [`Toaster`](/docs/ui/sonner) dans `src/main.tsx` :
+Enveloppez ensuite votre application dans [`DirectionProvider`](/docs/ui/direction), `LocaleProvider` et [`Toaster`](/docs/ui/sonner) dans `src/main.tsx` :
 
 <!-- code 7 -->
 
-`DirectionProvider` définit le sens de lecture de Base UI et synchronise les composants sensibles à la direction, comme [`Calendar`](/docs/ui/calendar), [`Carousel`](/docs/ui/carousel), [`Sidebar`](/docs/ui/sidebar), [`Sheet`](/docs/ui/sheet) et [`Toaster`](/docs/ui/sonner). `LocaleProvider` règle séparément les libellés intégrés, les chiffres, le calendrier et la devise (voir [Langues et sens de lecture](/docs/persian) pour le persan, l’allemand et d’autres langues).
+`DirectionProvider` synchronise les composants sensibles à la direction, comme [`Calendar`](/docs/ui/calendar), [`Carousel`](/docs/ui/carousel), [`Sidebar`](/docs/ui/sidebar), [`Sheet`](/docs/ui/sheet) et [`Toaster`](/docs/ui/sonner). `LocaleProvider` règle séparément les libellés intégrés, les chiffres, le calendrier et la devise (voir [Langues et sens de lecture](/docs/persian) pour le persan, l’allemand et d’autres langues).
 
-> Si vous construisez un panneau d’administration avec `@bonyad/ravand`, `RavandProvider` monte automatiquement `DirectionProvider`, `LocaleProvider`, `TooltipProvider` et `Toaster`. Voir [Construire un panneau d’administration](/docs/panel).
+> Si vous construisez un panneau d’administration avec `@bonyad/ravand`, `RavandProvider` monte automatiquement `DirectionProvider`, `LocaleProvider` et `Toaster`. Voir [Construire un panneau d’administration](/docs/panel).
 
 ## 6. Construire votre premier formulaire
 
@@ -109,13 +109,13 @@ Il n’existe pas d’export racine `@bonyad/ui`. Importez chaque composant depu
 | `cn` de `@/lib/utils`               | `cn` de `tailwind-variants`   |
 | `cva` de `class-variance-authority` | `tv` de `tailwind-variants`   |
 
-### 2. La prop `render` de Base UI au lieu de `asChild`
+### 2. La prop `render` d’UI SDK au lieu de `asChild`
 
-`@bonyad/ui` repose sur les primitives de Base UI, pas sur Radix UI. Il n’y a pas de prop `asChild`. Composez les déclencheurs et les éléments polymorphes avec la prop `render` :
+`@bonyad/ui` repose sur les primitives d’UI SDK, pas sur Radix UI. Il n’y a pas de prop `asChild`. Composez les déclencheurs et les éléments polymorphes avec la prop `render` :
 
 <!-- code 10 -->
 
-Passez toujours `nativeButton={false}` lorsque `render` remplace un [`Button`](/docs/ui/button) par un autre élément (`a`, `span` ou un `Link` de routeur) afin que Base UI préserve la sémantique clavier et ARIA.
+Utilisez `render` chaque fois que vous voulez rendre un [`Button`](/docs/ui/button) ou un déclencheur comme un lien (`a` ou `Link` de routeur) ou un autre élément.
 
 ### 3. Icônes Tabler avec `data-icon`
 
@@ -140,7 +140,7 @@ Modifiez ensuite votre copie locale tout en continuant d’importer tous les aut
 - **Importer directement depuis `@bonyad/ui` :** `@bonyad/ui` n’a pas d’entrée racine. Importez toujours `@bonyad/ui/<name>` (par exemple `@bonyad/ui/button`).
 - **Importer `tailwindcss` deux fois :** `@bonyad/ui/styles.css` contient déjà `@import "tailwindcss"`. Supprimez tout `@import "tailwindcss"` en double pour éviter de casser l’ordre des utilitaires et les surcharges de thème.
 - **Décalage entre `dir` et `DirectionProvider`, ou absence de `LocaleProvider` :** la prop `direction` de `DirectionProvider` vaut `"ltr"` par défaut et ne contrôle que la mise en page et les touches fléchées. Si `<html dir="rtl">` est défini sans `<DirectionProvider direction="rtl">`, les menus, panneaux latéraux, barres latérales et calendriers s’ouvrent du mauvais côté. Pour basculer les textes intégrés, les chiffres, la devise et le calendrier en persan ou dans une autre langue, montez `LocaleProvider` à côté.
-- **Utiliser `asChild` :** Base UI ignore ou rejette `asChild`. Utilisez `render={<... />}` à la place.
+- **Utiliser `asChild` :** UI SDK ignore ou rejette `asChild`. Utilisez `render={<... />}` à la place.
 - **Utiliser `lucide-react`, `cva`, `clsx` ou `tailwind-merge` :** utilisez plutôt `@tabler/icons-react` et `cn` / `tv` de `tailwind-variants`.
 - **Utiliser des codes hexadécimaux ou des couleurs de palette brutes (`text-emerald-600`) :** représentez un statut avec la prop `color` d’un [`Badge`](/docs/ui/badge) (`success`, `warning`, `info`, `destructive`) et employez des jetons sémantiques comme `bg-card` et `text-muted-foreground`.
 

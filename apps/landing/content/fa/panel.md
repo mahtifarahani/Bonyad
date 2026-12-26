@@ -70,7 +70,7 @@ Query client و روتر را در `src/router.ts` بسازید، `{ queryClient
 
 <!-- code 10 -->
 
-`RavandProvider` همهٔ این‌ها را یک‌جا می‌گذارد: `DirectionProvider`، ‏`LocaleProvider`، ‏`TooltipProvider`، ‏`ThemeProvider`، ‏`HotkeysProvider`، ‏`ErrorsContext`، ‏`ModalProvider` و `Toaster` از Sonner؛ آن‌ها را جداگانه نگذارید. پیش‌فرضش `locale="en-US"` و `dir={localeDirection(locale)}` (یعنی `"ltr"`) است. برای پنل فارسی `<html lang="fa" dir="rtl">` و `locale="fa-IR"` بدهید. برای زبان‌های دیگر (مثلاً آلمانی) `locale="de-DE"`، ‏`currency="EUR"`، ‏`strings` (متن‌های روند) و `uiStrings` (متن‌های `@bonyad/ui`) را بدهید؛ کلیدهای نداده انگلیسی می‌مانند. [زبان و جهت](/docs/persian) را ببینید.
+`RavandProvider` همهٔ این‌ها را یک‌جا می‌گذارد: `DirectionProvider`، ‏`LocaleProvider`، ‏`ThemeProvider`، ‏`HotkeysProvider`، ‏`ErrorsContext`، ‏`ModalProvider` و `Toaster` از Sonner؛ آن‌ها را جداگانه نگذارید. پیش‌فرضش `locale="en-US"` و `dir={localeDirection(locale)}` (یعنی `"ltr"`) است. برای پنل فارسی `<html lang="fa" dir="rtl">` و `locale="fa-IR"` بدهید. برای زبان‌های دیگر (مثلاً آلمانی) `locale="de-DE"`، ‏`currency="EUR"`، ‏`strings` (متن‌های روند) و `uiStrings` (متن‌های `@bonyad/ui`) را بدهید؛ کلیدهای نداده انگلیسی می‌مانند. [زبان و جهت](/docs/persian) را ببینید.
 
 ## لایهٔ محافظت‌شده و گارد
 

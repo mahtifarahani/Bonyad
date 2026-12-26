@@ -45,23 +45,15 @@
       "Skip to Content(skip link)": "跳至正文"
     }
   },
-  "intro": "# Bonyad\n\n> 适用于任意语言（从右到左或从左到右）React 应用的 UI 组件库（@bonyad/ui：基于 Base UI 的 shadcn）与管理后台层（@bonyad/ravand：TanStack Router、Query、Table 与 Form）。\n\n所有页面合集：[/docs/zh/llms-full.txt](/docs/zh/llms-full.txt)。英文文档：[/llms.txt](/llms.txt)。",
+  "intro": "# Bonyad\n\n> 适用于任意语言（从右到左或从左到右）React 应用的 UI 组件库（@bonyad/ui：基于 UI SDK 的 shadcn）与管理后台层（@bonyad/ravand：TanStack Router、Query、Table 与 Form）。\n\n所有页面合集：[/docs/zh/llms-full.txt](/docs/zh/llms-full.txt)。英文文档：[/llms.txt](/llms.txt)。",
   "patterns": [
     [
-      "Base UI, not Radix: compose with `render`, never `asChild`\\.",
-      "基于 Base UI 而非 Radix：请使用 `render` 组合，切勿使用 `asChild`。"
+      "UI SDK, not Radix or Base UI: compose with `render`, never `asChild` or `nativeButton`\\.",
+      "基于 UI SDK，而非 Radix 或 Base UI：请使用 `render` 组合，切勿使用 `asChild` 或 `nativeButton`。"
     ],
     [
-      "Base UI, not Radix: compose with `render`, never `asChild`\\. A non-button in `render` \\(`Link`, `a`, `span`\\) also needs `nativeButton=\\{false\\}`\\.",
-      "基于 Base UI 而非 Radix：请使用 `render` 组合，切勿使用 `asChild`。在 `render` 中渲染非按钮元素（`Link`、`a`、`span`）时还需传入 `nativeButton={false}`。"
-    ],
-    [
-      "Base UI, not Radix: compose with `render`, never `asChild`, e\\.g\\. (`[^`]+`)\\. A non-button in `render` \\(`Link`, `a`, `span`\\) also needs `nativeButton=\\{false\\}`\\.",
-      "基于 Base UI 而非 Radix：请使用 `render` 组合，切勿使用 `asChild`，例如 $1。在 `render` 中渲染非按钮元素（`Link`、`a`、`span`）时还需传入 `nativeButton={false}`。"
-    ],
-    [
-      "Base UI, not Radix: compose with `render`, never `asChild`, e\\.g\\. (`[^`]+`)\\.",
-      "基于 Base UI 而非 Radix：请使用 `render` 组合，切勿使用 `asChild`，例如 $1。"
+      "UI SDK, not Radix or Base UI: compose with `render`, never `asChild` or `nativeButton`, e\\.g\\. (`[^`]+`)\\.",
+      "基于 UI SDK，而非 Radix 或 Base UI：请使用 `render` 组合，切勿使用 `asChild` 或 `nativeButton`，例如 $1。"
     ],
     ["Import: (.*)", "导入：$1"],
     ["Type import: (.*)", "类型导入：$1"],
@@ -835,6 +827,15 @@
     "`@/modules/Returns/messages`: demo copy dictionary; replace with plain strings in a single-language panel": "`@/modules/Returns/messages`：演示应用的文案词典；单语言后台中替换为纯字符串即可",
     "`@/modules/Returns/types`: the types of a return request; write your own record's": "`@/modules/Returns/types`：退货申请的类型；请编写你自己记录的类型",
     "`@/modules/Returns/utils/waitTime`: how long a request has waited, as text": "`@/modules/Returns/utils/waitTime`：申请已等待的时长，以文本表示",
-    "`@/modules/Reports/schemas`: the report page's own search schema (its date range)": "`@/modules/Reports/schemas`：报表页面自己的搜索 schema（其日期范围）"
+    "`@/modules/Reports/schemas`: the report page's own search schema (its date range)": "`@/modules/Reports/schemas`：报表页面自己的搜索 schema（其日期范围）",
+    "Mounts what every Ravand panel needs once: the language (`locale`: texts, digits, calendar), the reading direction (`dir`, by default the one the language is written in), light / dark mode (`next-themes`), the modal provider (`showModal`), sonner's `Toaster`, the errors adapter, and keyboard shortcuts: TanStack Hotkeys' `HotkeysProvider` (use `useHotkey` anywhere) and the shortcuts dialog, which `?` opens.": "一次性挂载每个 Ravand 后台所需的基础能力：语言（`locale`：文案、数字、日历）、阅读方向（`dir`，默认为该语言的书写方向）、浅色/深色模式（`next-themes`）、弹窗提供器（`showModal`）、sonner 的 `Toaster`、错误适配器，以及键盘快捷键：TanStack Hotkeys 的 `HotkeysProvider`（随处可用 `useHotkey`）和按 `?` 打开的快捷键对话框。",
+    "Sidebar items: routes with `staticData.menu`, filtered by `auth.can` across the whole route branch (matching `guard()`), sorted by `menu.order`. Routes with path params never appear.": "侧边栏项：带有 `staticData.menu` 的路由，按整条路由分支上的 `auth.can` 过滤（与 `guard()` 一致），并按 `menu.order` 排序。带路径参数的路由不会显示。",
+    "An icon-only row action button (`variant=\"ghost\"`, `size=\"icon-sm\"`) with a `Tooltip` and `aria-label` driven by one `label` prop. Supports `render={<Link … />}` and `color=\"destructive\"` for dangerous actions.": "仅含图标的行操作按钮（`variant=\"ghost\"`、`size=\"icon-sm\"`），由单个 `label` prop 同时驱动 `Tooltip` 与 `aria-label`。支持 `render={<Link … />}`，以及用于危险操作的 `color=\"destructive\"`。",
+    "One interactive destination (or center primary `action`) inside `BottomNavigationList`. Renders a `<button>` by default; the `render` prop composes it with router links (`render={<Link to=\"/orders\" />}`).": "`BottomNavigationList` 中的单个可交互导航目标（或居中的主操作 `action`）。默认渲染 `<button>`；可通过 `render` prop 与路由链接组合（`render={<Link to=\"/orders\" />}`）。",
+    "Pass the options as `items` on the root (`<Combobox items={frameworks}>`): it filters them and renders each through `ComboboxList`'s child function.": "在根组件上通过 `items` 传入选项（`<Combobox items={frameworks}>`）：组件会自动过滤，并通过 `ComboboxList` 的子函数渲染每一项。",
+    "Tells components the reading direction, `rtl` or `ltr`. Wrap the app in it once, and write the same value on `<html dir>`: menus, tabs, sliders and popups read it from the page.": "告知组件阅读方向（`rtl` 或 `ltr`）。在应用外层包裹一次，并在 `<html dir>` 上写入相同的值：菜单、标签页、滑块和弹层都会从页面读取它。",
+    "It does not change texts, digits, calendar or currency: those belong to `LocaleProvider` (`@bonyad/ui/locale`). When switching languages, `localeDirection(locale)` from `@bonyad/ui/lib/locale` gives the direction of a language.": "它不会改变文案、数字、日历或货币，这些由 `LocaleProvider`（`@bonyad/ui/locale`）控制。切换语言时，可用 `@bonyad/ui/lib/locale` 中的 `localeDirection(locale)` 获取语言方向。",
+    "Pass `items` (`{ label, value }[]`, or a list of strings) on the root (`<Select items={items}>`) so `SelectValue` shows the selected item's label instead of its raw value.": "在根组件上传入 `items`（`{ label, value }[]` 或字符串列表，如 `<Select items={items}>`），让 `SelectValue` 显示所选项的标签而非原始值。",
+    "The reading direction of the nearest `DirectionProvider`, `'ltr'` without one.": "最近 `DirectionProvider` 的阅读方向；若无则为 `'ltr'`。"
   }
 }

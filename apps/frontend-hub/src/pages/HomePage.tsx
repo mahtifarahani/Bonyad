@@ -28,7 +28,7 @@ const packages = [
   {
     name: '@bonyad/ui',
     summary:
-      'shadcn/ui on Base UI, unchanged apart from tailwind-variants, with a HeroUI-inspired theme, YekanBakh, and locale-aware inputs (date pickers, number and money inputs). Works in any language, RTL or LTR, with language and direction set separately.',
+      'shadcn/ui on UI SDK, with tailwind-variants, a HeroUI-inspired theme, YekanBakh, and locale-aware inputs (date pickers, number and money inputs). Works in any language, RTL or LTR, with language and direction set separately.',
     install:
       'pnpm add @bonyad/ui @tabler/icons-react\n# src/index.css\n@import "@bonyad/ui/styles.css";',
     docs: 'ui',

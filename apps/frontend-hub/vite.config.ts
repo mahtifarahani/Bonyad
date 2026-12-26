@@ -20,7 +20,7 @@ export default defineConfig({
       // Imports inside the ui source use shadcn's `@/`; the hub itself never does.
       { find: /^@\/(.*)$/, replacement: `${uiSrc}/$1` },
     ],
-    dedupe: ['react', 'react-dom', '@base-ui/react'],
+    dedupe: ['react', 'react-dom', '@ui-sdk/react', '@ui-sdk/core'],
   },
   // The hub shows files from the whole repo (READMEs, docs/, the demo's recipes).
   server: { port: 5180, fs: { allow: [root] } },

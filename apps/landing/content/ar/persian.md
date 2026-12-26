@@ -14,7 +14,7 @@
 
 <!-- code 1 -->
 
-يضبط `DirectionProvider` اتجاه القراءة في Base UI ويبقي المكونات الحساسة للاتجاه، مثل [`Calendar`](/docs/ui/calendar) و[`Carousel`](/docs/ui/carousel) و[`Sidebar`](/docs/ui/sidebar) و[`Sheet`](/docs/ui/sheet) و[`Toaster`](/docs/ui/sonner)، متزامنة:
+يبقي `DirectionProvider` المكونات الحساسة للاتجاه، مثل [`Calendar`](/docs/ui/calendar) و[`Carousel`](/docs/ui/carousel) و[`Sidebar`](/docs/ui/sidebar) و[`Sheet`](/docs/ui/sheet) و[`Toaster`](/docs/ui/sonner)، متزامنة:
 
 - **[`Calendar`](/docs/ui/calendar):** يربط أسهم لوحة المفاتيح باتجاه القراءة النشط (`ArrowLeft` ينتقل إلى اليوم التالي في RTL).
 - **[`Carousel`](/docs/ui/carousel):** يضبط اتجاه التمرير وأسهم لوحة المفاتيح واتجاه أسهم التنقل.

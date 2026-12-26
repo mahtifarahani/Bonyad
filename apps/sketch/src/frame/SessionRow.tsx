@@ -126,7 +126,7 @@ export function SessionRow({
           <span
             id={metaId}
             aria-hidden
-            className="flex shrink-0 items-center gap-1 pe-2 text-xs text-muted-foreground group-hover/row:invisible group-focus-within/row:invisible group-has-data-popup-open/row:invisible"
+            className="flex shrink-0 items-center gap-1 pe-2 text-xs text-muted-foreground group-hover/row:invisible group-focus-within/row:invisible group-has-data-open/row:invisible"
           >
             {s.running && (
               <span
@@ -150,18 +150,18 @@ export function SessionRow({
                   label={tx('گزینه‌های گفتگو', 'Chat options')}
                   size="sm"
                   tooltip={false}
-                  className="absolute end-1 size-6 opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100 data-popup-open:opacity-100"
+                  className="absolute end-1 size-6 opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100 data-open:opacity-100"
                 />
               }
             />
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => setEditing(true)}>
+              <DropdownMenuItem onSelect={() => setEditing(true)}>
                 <Icon name="pencil" />
                 {tx('تغییر نام', 'Rename')}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                onClick={() => navigate({ to: '/metrics/' + s.id })}
+                onSelect={() => navigate({ to: '/metrics/' + s.id })}
               >
                 <Icon name="metrics" />
                 {tx('معیارهای این گفتگو', 'Chat metrics')}
@@ -169,7 +169,7 @@ export function SessionRow({
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 variant="destructive"
-                onClick={() => void remove()}
+                onSelect={() => void remove()}
               >
                 <Icon name="trash" />
                 {tx('حذف گفتگو', 'Delete chat')}

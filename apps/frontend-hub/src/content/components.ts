@@ -15,11 +15,13 @@ const title = (name: string) =>
     .map((part) => part[0].toUpperCase() + part.slice(1))
     .join(' ')
 
+const withoutExample: string[] = lock.noExample
+
 export const shadcnComponents: ComponentEntry[] = lock.components.map(
   (name) => ({
     name,
     kind: 'shadcn',
-    story: lock.noExample.includes(name) ? undefined : `ui-${name}--all-states`,
+    story: withoutExample.includes(name) ? undefined : `ui-${name}--all-states`,
   }),
 )
 

@@ -54,7 +54,7 @@ export function SettingsMenu() {
               <SidebarMenuButton
                 aria-label={label}
                 tooltip={label}
-                className="h-10 gap-2.5 rounded-lg px-3 text-sm data-popup-open:bg-sidebar-accent [&_svg]:size-[18px]"
+                className="h-10 gap-2.5 rounded-lg px-3 text-sm data-open:bg-sidebar-accent [&_svg]:size-[18px]"
               />
             }
           >
@@ -76,11 +76,11 @@ export function SettingsMenu() {
                   setLocale(value === 'fa' ? 'fa' : 'en')
                 }
               >
-                <DropdownMenuRadioItem value="en" closeOnClick={false}>
+                <DropdownMenuRadioItem value="en">
                   <Icon name="language" />
                   English
                 </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="fa" closeOnClick={false}>
+                <DropdownMenuRadioItem value="fa">
                   <Icon name="language" />
                   فارسی
                 </DropdownMenuRadioItem>
@@ -93,11 +93,11 @@ export function SettingsMenu() {
                 value={resolvedTheme}
                 onValueChange={(value) => setTheme(value)}
               >
-                <DropdownMenuRadioItem value="light" closeOnClick={false}>
+                <DropdownMenuRadioItem value="light">
                   <Icon name="sun" />
                   {tx('پوستهٔ روشن', 'Light')}
                 </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="dark" closeOnClick={false}>
+                <DropdownMenuRadioItem value="dark">
                   <Icon name="moon" />
                   {tx('پوستهٔ تیره', 'Dark')}
                 </DropdownMenuRadioItem>
@@ -146,11 +146,7 @@ export function SettingsMenu() {
                         }}
                       >
                         {models?.map((m) => (
-                          <DropdownMenuRadioItem
-                            key={m.id}
-                            value={m.id}
-                            closeOnClick={false}
-                          >
+                          <DropdownMenuRadioItem key={m.id} value={m.id}>
                             {modelLabel(m)}
                           </DropdownMenuRadioItem>
                         ))}
@@ -180,11 +176,7 @@ export function SettingsMenu() {
                           }}
                         >
                           {model.efforts.map((effort) => (
-                            <DropdownMenuRadioItem
-                              key={effort}
-                              value={effort}
-                              closeOnClick={false}
-                            >
+                            <DropdownMenuRadioItem key={effort} value={effort}>
                               {EFFORT_LABELS[effort]}
                             </DropdownMenuRadioItem>
                           ))}
@@ -196,7 +188,7 @@ export function SettingsMenu() {
               )}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => setConnectionOpen(true)}>
+            <DropdownMenuItem onSelect={() => setConnectionOpen(true)}>
               <Icon name="key" />
               {tx('اتصال هوش مصنوعی', 'AI connection')}
               <span
@@ -206,7 +198,7 @@ export function SettingsMenu() {
                 {connection ? hostOf(connection.baseUrl) : tx('سرور', 'Server')}
               </span>
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => palette.open()}>
+            <DropdownMenuItem onSelect={() => palette.open()}>
               <Icon name="search" />
               {tx('جستجو و فرمان‌ها', 'Search and commands')}
               <DropdownMenuShortcut dir="ltr">
@@ -219,7 +211,7 @@ export function SettingsMenu() {
             <DropdownMenuItem
               dir="ltr"
               className="flex-col items-start gap-0.5 text-start whitespace-normal"
-              onClick={() =>
+              onSelect={() =>
                 window.open('https://47vigen.com', '_blank', 'noopener')
               }
             >

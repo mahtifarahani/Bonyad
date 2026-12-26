@@ -103,7 +103,7 @@ Update `index.html`:
 
 For a Persian RTL app, use `<html lang="fa" dir="rtl">` instead.
 
-Next, wrap your app in [`DirectionProvider`](/docs/ui/direction), `LocaleProvider`, [`TooltipProvider`](/docs/ui/tooltip), and [`Toaster`](/docs/ui/sonner) in `src/main.tsx`:
+Next, wrap your app in [`DirectionProvider`](/docs/ui/direction), `LocaleProvider`, and [`Toaster`](/docs/ui/sonner) in `src/main.tsx`:
 
 ```tsx
 import { StrictMode } from 'react'
@@ -111,7 +111,6 @@ import { createRoot } from 'react-dom/client'
 import { DirectionProvider } from '@bonyad/ui/direction'
 import { LocaleProvider } from '@bonyad/ui/locale'
 import { Toaster } from '@bonyad/ui/sonner'
-import { TooltipProvider } from '@bonyad/ui/tooltip'
 
 import './index.css'
 import App from './App'
@@ -121,19 +120,17 @@ createRoot(document.getElementById('root')!).render(
     {/* Keep DirectionProvider aligned with <html dir> and LocaleProvider with <html lang> */}
     <DirectionProvider direction="ltr">
       <LocaleProvider locale="en-US" currency="USD">
-        <TooltipProvider>
-          <App />
-          <Toaster />
-        </TooltipProvider>
+        <App />
+        <Toaster />
       </LocaleProvider>
     </DirectionProvider>
   </StrictMode>,
 )
 ```
 
-`DirectionProvider` configures Base UI's reading direction and keeps direction-aware components—like [`Calendar`](/docs/ui/calendar), [`Carousel`](/docs/ui/carousel), [`Sidebar`](/docs/ui/sidebar), [`Sheet`](/docs/ui/sheet), and [`Toaster`](/docs/ui/sonner)—in sync. `LocaleProvider` sets built-in component labels, digits, calendar, and currency independently (see [Languages and direction](/docs/persian) for Persian, German, and other languages).
+`DirectionProvider` keeps direction-aware components—like [`Calendar`](/docs/ui/calendar), [`Carousel`](/docs/ui/carousel), [`Sidebar`](/docs/ui/sidebar), [`Sheet`](/docs/ui/sheet), and [`Toaster`](/docs/ui/sonner)—in sync. `LocaleProvider` sets built-in component labels, digits, calendar, and currency independently (see [Languages and direction](/docs/persian) for Persian, German, and other languages).
 
-> If you are building an admin panel with `@bonyad/ravand`, `RavandProvider` renders `DirectionProvider`, `LocaleProvider`, `TooltipProvider`, and `Toaster` for you. See [Build an admin panel](/docs/panel).
+> If you are building an admin panel with `@bonyad/ravand`, `RavandProvider` renders `DirectionProvider`, `LocaleProvider`, and `Toaster` for you. See [Build an admin panel](/docs/panel).
 
 ## 6. Build your first form
 
@@ -462,9 +459,9 @@ There is no root `@bonyad/ui` barrel export. Import each component from its own 
 | `cn` from `@/lib/utils`               | `cn` from `tailwind-variants` |
 | `cva` from `class-variance-authority` | `tv` from `tailwind-variants` |
 
-### 2. Base UI `render` prop instead of `asChild`
+### 2. UI SDK `render` prop instead of `asChild`
 
-`@bonyad/ui` uses Base UI primitives, not Radix UI. There is no `asChild` prop. Compose triggers and polymorphic elements with the `render` prop:
+`@bonyad/ui` uses UI SDK primitives, not Radix UI. There is no `asChild` prop. Compose triggers and polymorphic elements with the `render` prop:
 
 ```tsx
 import { Button } from '@bonyad/ui/button'
@@ -473,13 +470,13 @@ import { DialogTrigger } from '@bonyad/ui/dialog'
 // Trigger rendered as a Button
 <DialogTrigger render={<Button variant="outline" />}>Edit</DialogTrigger>
 
-// Button rendered as a non-button element (anchor or router Link): add nativeButton={false}
-<Button render={<a href="/docs/ui/button" />} nativeButton={false}>
+// Button rendered as a link
+<Button render={<a href="/docs/ui/button" />}>
   Read Button docs
 </Button>
 ```
 
-Always pass `nativeButton={false}` when `render` replaces a [`Button`](/docs/ui/button) with a non-button element (`a`, `span`, or a router `Link`) so Base UI keeps keyboard and ARIA semantics valid.
+Use `render` whenever you want a [`Button`](/docs/ui/button) or trigger to render as a link (`a` or router `Link`) or another element.
 
 ### 3. Tabler icons with `data-icon`
 
@@ -519,7 +516,7 @@ Then edit your local copy while importing all other components from `@bonyad/ui/
 - **Importing from `@bonyad/ui` directly:** `@bonyad/ui` has no root entry. Always import `@bonyad/ui/<name>` (for example, `@bonyad/ui/button`).
 - **Importing `tailwindcss` twice:** `@bonyad/ui/styles.css` already contains `@import "tailwindcss"`. Removing any duplicate `@import "tailwindcss"` prevents broken utility ordering and theme overrides.
 - **Mismatched `dir` and `DirectionProvider`, or missing `LocaleProvider`:** `DirectionProvider`'s `direction` prop defaults to `"ltr"`, and it controls layout and arrow keys only. If `<html dir="rtl">` is set without `<DirectionProvider direction="rtl">`, menus, sheets, sidebars, and calendars will open on the wrong side. To switch built-in strings, digits, currency, and calendar to Persian or another language, mount `LocaleProvider` alongside it.
-- **Using `asChild`:** Base UI ignores or errors on `asChild`. Use `render={<... />}` instead.
+- **Using `asChild`:** UI SDK ignores or errors on `asChild`. Use `render={<... />}` instead.
 - **Using `lucide-react`, `cva`, `clsx`, or `tailwind-merge`:** Standardize on `@tabler/icons-react` and `cn` / `tv` from `tailwind-variants`.
 - **Using raw hex or palette colors (`text-emerald-600`):** Represent status with a [`Badge`](/docs/ui/badge) `color` (`success`, `warning`, `info`, `destructive`), and use semantic tokens like `bg-card` and `text-muted-foreground`.
 

@@ -14,7 +14,7 @@
 
 <!-- code 1 -->
 
-`DirectionProvider` جهت خواندن Base UI را تعیین می‌کند و کامپوننت‌های وابسته به جهت مثل [`Calendar`](/docs/ui/calendar)، ‏[`Carousel`](/docs/ui/carousel)، ‏[`Sidebar`](/docs/ui/sidebar)، ‏[`Sheet`](/docs/ui/sheet) و [`Toaster`](/docs/ui/sonner) را هماهنگ نگه می‌دارد:
+`DirectionProvider` کامپوننت‌های وابسته به جهت مثل [`Calendar`](/docs/ui/calendar)، ‏[`Carousel`](/docs/ui/carousel)، ‏[`Sidebar`](/docs/ui/sidebar)، ‏[`Sheet`](/docs/ui/sheet) و [`Toaster`](/docs/ui/sonner) را هماهنگ نگه می‌دارد:
 
 - **[`Calendar`](/docs/ui/calendar):** کلیدهای جهت‌نما از جهت خواندن پیروی می‌کنند (در راست‌به‌چپ، `ArrowLeft` به روز بعد می‌رود).
 - **[`Carousel`](/docs/ui/carousel):** جهت اسکرول، کلیدها و جهت فلش‌ها تنظیم می‌شود.

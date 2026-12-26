@@ -231,7 +231,7 @@ export function inspectPreviewContent() {
   }
   const outsideDialog = (element: Element) =>
     !element.closest(
-      '[role="dialog"], [data-slot="sheet-content"], [data-slot="drawer-content"], [data-slot="popover-content"]',
+      '[role="dialog"], [data-slot="dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"]',
     )
   const emptyText =
     /^(?:داده ای (?:برای نمایش )?وجود ندارد|اطلاعاتی (?:برای نمایش )?وجود ندارد|موردی (?:برای نمایش )?(?:وجود ندارد|یافت نشد|نمی ?باشد)|بدون داده|No data(?: to display)?)[.!؟]?$/

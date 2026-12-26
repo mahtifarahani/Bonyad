@@ -22,7 +22,7 @@ export function DiscountRowActions({ discount }: { discount: Discount }) {
   return (
     <>
       <RowAction
-        label={t.edit}
+        label={t.edit(discount.code)}
         render={<Link to="/discounts/$id/edit" params={{ id: discount.id }} />}
       >
         <IconPencil />
@@ -31,7 +31,7 @@ export function DiscountRowActions({ discount }: { discount: Discount }) {
         variant="ghost"
         size="icon-sm"
         color="destructive"
-        tooltip={t.delete}
+        tooltip={t.deleteCode(discount.code)}
         title={t.deleteTitle}
         description={t.deleteDesc(discount.code)}
         confirmLabel={t.delete}

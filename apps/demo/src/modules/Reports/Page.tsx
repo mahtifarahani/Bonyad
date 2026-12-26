@@ -240,6 +240,7 @@ export function ReportsPage() {
             value={activePreset ? [activePreset] : []}
             variant="outline"
             spacing={0}
+            deselectable={false}
             aria-label={copy.presetLabel}
             onValueChange={(values) => {
               const next = values[0]

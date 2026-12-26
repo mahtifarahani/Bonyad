@@ -18,7 +18,8 @@ export const logsMessages = {
       actor: 'عامل',
       time: 'زمان',
       actions: 'عملیات',
-      viewDetails: 'جزئیات رویداد',
+      viewDetails: (id: number) =>
+        `جزئیات رویداد ${id.toLocaleString('fa-IR')}`,
     },
     sheet: {
       title: (id: string) => `رویداد ${id}`,
@@ -53,7 +54,8 @@ export const logsMessages = {
       actor: 'Actor',
       time: 'Time',
       actions: 'Actions',
-      viewDetails: 'Event details',
+      viewDetails: (id: number) =>
+        `Details of event ${id.toLocaleString('en-US')}`,
     },
     sheet: {
       title: (id: string) => `Event #${id}`,

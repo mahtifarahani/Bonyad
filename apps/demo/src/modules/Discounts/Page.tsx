@@ -55,11 +55,7 @@ export function DiscountsPage() {
       description={t.description}
       actions={
         can('discounts.write') && (
-          <Button
-            nativeButton={false}
-            aria-keyshortcuts="C"
-            render={<Link to="/discounts/new" />}
-          >
+          <Button aria-keyshortcuts="C" render={<Link to="/discounts/new" />}>
             <IconPlus data-icon="inline-start" />
             {t.newDiscount}
             <HotkeyKbd hotkey={ravandHotkeys.create} aria-hidden />

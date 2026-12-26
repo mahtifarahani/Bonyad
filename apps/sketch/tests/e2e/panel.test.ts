@@ -171,7 +171,7 @@ test('panel slides can reverse without losing the iframe and disable its pointer
     .poll(async () => {
       const box = (await main().boundingBox())!
       const group = (await page
-        .locator('[data-slot="resizable-panel-group"]')
+        .locator('[data-slot="resizable"]')
         .boundingBox())!
       return Math.round(group.width - box.width)
     })

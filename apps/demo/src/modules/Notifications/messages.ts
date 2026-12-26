@@ -8,6 +8,9 @@ export const notificationsMessages = {
     buttonLabelUnread: (count: string) => `اعلان‌ها (${count} خوانده‌نشده)`,
     markAllRead: 'همه خوانده شد',
     markOneRead: 'علامت‌گذاری به‌عنوان خوانده‌شده',
+    markOneReadItem: (title: string) =>
+      `علامت‌گذاری «${title}» به‌عنوان خوانده‌شده`,
+    filterLabel: 'فیلتر اعلان‌ها',
     filterAll: 'همه',
     filterUnread: 'خوانده‌نشده',
     groups: {
@@ -28,6 +31,8 @@ export const notificationsMessages = {
     buttonLabelUnread: (count: string) => `Notifications (${count} unread)`,
     markAllRead: 'Mark all read',
     markOneRead: 'Mark as read',
+    markOneReadItem: (title: string) => `Mark “${title}” as read`,
+    filterLabel: 'Filter notifications',
     filterAll: 'All',
     filterUnread: 'Unread',
     groups: {
