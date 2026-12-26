@@ -44,3 +44,31 @@ test('a customer gets any city and a typed birthday, which the profile shows', a
   await expect(page.getByText('یزد')).toBeVisible()
   await expect(page.getByText('۱۵ اردیبهشت ۱۳۷۰')).toBeVisible()
 })
+
+test('a birthday with a part cleared is not lost by saving', async ({
+  page,
+}) => {
+  await page.goto('/customers')
+  await page.getByRole('button', { name: 'مشتری جدید' }).click()
+  const dialog = page.getByRole('dialog', { name: 'مشتری جدید' })
+  await dialog.getByRole('textbox', { name: 'نام (فارسی)' }).fill('لیلا نمونه')
+  await dialog
+    .getByRole('textbox', { name: 'نام (انگلیسی)' })
+    .fill('Leila Sample')
+  await dialog.getByRole('textbox', { name: 'ایمیل' }).fill('leila@example.com')
+  await dialog.getByRole('textbox', { name: 'تلفن' }).fill('+98 912 000 0000')
+  await dialog.getByRole('combobox', { name: 'شهر' }).fill('یزد')
+  const birthday = dialog.getByRole('group', { name: 'تاریخ تولد' })
+  await birthday.getByRole('spinbutton', { name: 'سال' }).click()
+  await page.keyboard.type('13700215')
+
+  await birthday.getByRole('spinbutton', { name: 'روز' }).click()
+  await page.keyboard.press('Backspace')
+  await dialog.getByRole('button', { name: 'ذخیره' }).click()
+  await expect(dialog.getByText('تاریخ را کامل وارد کنید')).toBeVisible()
+
+  await birthday.getByRole('spinbutton', { name: 'روز' }).click()
+  await page.keyboard.type('16')
+  await dialog.getByRole('button', { name: 'ذخیره' }).click()
+  await expect(dialog).toBeHidden()
+})

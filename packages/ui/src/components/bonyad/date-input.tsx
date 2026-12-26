@@ -12,17 +12,21 @@ import {
   JalaliDateInput,
   JalaliDateInputSegment,
 } from '@/components/bonyad/shared/jalali-date-input'
-import { useSegmentedInput } from '@/components/bonyad/shared/segmented-input'
+import {
+  type ProblemProps,
+  useSegmentedInput,
+} from '@/components/bonyad/shared/segmented-input'
 import { resolveLocale } from '@/lib/locale'
 import { useUiStrings } from '@/lib/ui-strings'
 
 type DateInputProps = Omit<
   React.ComponentProps<typeof UiSdkDateInput>,
   'granularity' | 'hourCycle' | 'children' | 'className' | 'style' | 'render'
-> & {
-  className?: string
-  style?: React.CSSProperties
-}
+> &
+  ProblemProps & {
+    className?: string
+    style?: React.CSSProperties
+  }
 
 /**
  * A date typed part by part: UI SDK's Date Input, for a date people know by heart (a birthday, an
@@ -33,7 +37,8 @@ type DateInputProps = Omit<
  * The value is an ISO date (`yyyy-MM-dd`) in every language, or `null` until every part is filled.
  * `min` and `max` are ISO dates too: a date outside them is shown as invalid, not changed. `id` and
  * `aria-invalid` go to the parts, so `FieldLabel htmlFor` names the group and focuses its first part.
- * To pick from a calendar use `DatePicker`.
+ * `onProblemChange` says when it is half typed or out of range: don't save then. To pick from a calendar
+ * use `DatePicker`.
  *
  * @example
  * <Field>
@@ -55,12 +60,18 @@ function DateInput({
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledby,
   'aria-invalid': ariaInvalid,
+  readOnly,
+  onProblemChange,
   ...props
 }: DateInputProps) {
   const strings = useUiStrings()
   const { locale: appLocale } = useLocale()
   const locale = localeProp ?? appLocale
   const jalali = resolveLocale(locale).calendar === 'persian'
+  const messages = {
+    incomplete: strings['Enter a whole date'],
+    unavailable: strings['This date is not available'],
+  }
   const root = useSegmentedInput(
     {
       id,
@@ -72,21 +83,22 @@ function DateInput({
       'aria-label': ariaLabel,
       'aria-labelledby': ariaLabelledby,
       'aria-invalid': ariaInvalid,
+      readOnly,
+      onProblemChange,
     },
     jalali ? JalaliDateInputSegment : DateInputSegment,
+    messages,
   )
 
   return jalali ? (
     <JalaliDateInput
       {...props}
       {...root}
-      messages={{
-        incomplete: strings['Enter a whole date'],
-        unavailable: strings['This date is not available'],
-      }}
+      readOnly={readOnly}
+      messages={messages}
     />
   ) : (
-    <UiSdkDateInput {...props} {...root} />
+    <UiSdkDateInput {...props} {...root} readOnly={readOnly} />
   )
 }
 

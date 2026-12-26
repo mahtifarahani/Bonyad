@@ -2,16 +2,19 @@ import type { ComponentProps } from 'react'
 
 import { DateInput as UiDateInput } from '@bonyad/ui/date-input'
 
-import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import { type Bound, FieldFrame, type FieldOptions } from '../FieldFrame'
+import { useTypedField } from '../useTypedField'
 
-export type DateInputProps = Bound<ComponentProps<typeof UiDateInput>> &
+export type DateInputProps = Omit<
+  Bound<ComponentProps<typeof UiDateInput>>,
+  'onProblemChange'
+> &
   FieldOptions
 
 /**
  * `DateInput`, a date typed part by part, as a form field → ISO date `"yyyy-MM-dd"`, `''` until every
  * part is filled. Jalali in a Persian panel; the value is the same. To pick from a calendar use
- * `field.DatePicker`.
+ * `field.DatePicker`. A half-typed date, or one outside `min` and `max`, stops the submit with a message.
  *
  * @example
  * <form.AppField name="birthDate">
@@ -24,7 +27,7 @@ export function DateInput({
   required,
   ...props
 }: DateInputProps) {
-  const field = useFieldProps<string>({ label, required, emptyValue: '' })
+  const field = useTypedField({ label, required })
   return (
     <FieldFrame field={field} description={description}>
       <UiDateInput
@@ -33,6 +36,7 @@ export function DateInput({
         name={field.name}
         value={field.value || null}
         onValueChange={(value) => field.onChange(value ?? '')}
+        onProblemChange={field.onProblemChange}
         onBlur={field.onBlur}
         aria-invalid={field.invalid || undefined}
       />

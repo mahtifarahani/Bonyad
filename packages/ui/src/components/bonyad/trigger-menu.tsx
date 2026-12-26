@@ -26,7 +26,8 @@ const QUERY_LETTERS = /[\p{L}\p{N}\p{M}_\-.\u200c]/u
  * after it with `@name ` (or with what the trigger's `insert` returns). The value stays plain text.
  *
  * Each of the `triggers` has a `char` and its `items`: texts, `{ value, label, keywords }`, or a
- * loader `(query, { signal }) => Promise`. `boundary: 'start'` opens only at the start of the text.
+ * loader `(query, { signal }) => Promise`. A list is read once, when its `char` is typed, so give one the
+ * app is still loading as a loader. `boundary: 'start'` opens only at the start of the text.
  * `onSelect` hears each choice. The list stays at the caret on a phone too, not in a drawer: the
  * keyboard is open, and a drawer would cover the text.
  *

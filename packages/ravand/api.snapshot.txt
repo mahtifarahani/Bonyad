@@ -397,7 +397,7 @@ export declare function Combobox({ label, description, required, options, multip
 import type { ComponentProps } from 'react';
 import { DateInput as UiDateInput } from '@bonyad/ui/date-input';
 import { type Bound, type FieldOptions } from '../FieldFrame';
-export type DateInputProps = Bound<ComponentProps<typeof UiDateInput>> & FieldOptions;
+export type DateInputProps = Omit<Bound<ComponentProps<typeof UiDateInput>>, 'onProblemChange'> & FieldOptions;
 export declare function DateInput({ label, description, required, ...props }: DateInputProps): import("react").JSX.Element;
 
 === form/fields/DatePicker/DatePicker.d.ts
@@ -563,7 +563,7 @@ export declare function Textarea({ label, description, required, ...props }: Tex
 import type { ComponentProps } from 'react';
 import { TimeInput as UiTimeInput } from '@bonyad/ui/time-input';
 import { type Bound, type FieldOptions } from '../FieldFrame';
-export type TimeInputProps = Bound<ComponentProps<typeof UiTimeInput>> & FieldOptions;
+export type TimeInputProps = Omit<Bound<ComponentProps<typeof UiTimeInput>>, 'onProblemChange'> & FieldOptions;
 export declare function TimeInput({ label, description, required, ...props }: TimeInputProps): import("react").JSX.Element;
 
 === form/fields/TokenInput/TokenInput.d.ts
@@ -581,6 +581,16 @@ export interface SelectOption {
 }
 export type SelectOptions = Record<string, string> | readonly SelectOption[];
 export declare function toOptionList(options: SelectOptions): readonly SelectOption[];
+
+=== form/fields/useTypedField.d.ts
+import { type ReactNode } from 'react';
+import { type FieldProps } from '../hooks/useFieldProps/useFieldProps';
+export declare function useTypedField(options: {
+    label?: ReactNode;
+    required?: boolean;
+}): FieldProps<string> & {
+    onProblemChange: (problem: string | null) => void;
+};
 
 === form/formContext.d.ts
 export declare const fieldContext: import("react").Context<import("@tanstack/react-form").AnyFieldApi>, formContext: import("react").Context<import("@tanstack/react-form").AnyFormApi>, useFieldContext: <TData>() => import("@tanstack/react-form").FieldApi<any, string, TData, any, any, any, any, any, any, any, any, any, any, any, any, any, any, any, any, any, any, any, any>, useFormContext: () => import("@tanstack/react-form").ReactFormExtendedApi<Record<string, never>, any, any, any, any, any, any, any, any, any, any, any>;

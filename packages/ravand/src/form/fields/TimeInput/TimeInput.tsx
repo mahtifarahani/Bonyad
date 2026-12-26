@@ -2,15 +2,19 @@ import type { ComponentProps } from 'react'
 
 import { TimeInput as UiTimeInput } from '@bonyad/ui/time-input'
 
-import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import { type Bound, FieldFrame, type FieldOptions } from '../FieldFrame'
+import { useTypedField } from '../useTypedField'
 
-export type TimeInputProps = Bound<ComponentProps<typeof UiTimeInput>> &
+export type TimeInputProps = Omit<
+  Bound<ComponentProps<typeof UiTimeInput>>,
+  'onProblemChange'
+> &
   FieldOptions
 
 /**
  * `TimeInput` as a form field → `"HH:mm"`, `''` until every part is filled. 24 or 12 hours by the
- * panel's language; the value is the same.
+ * panel's language; the value is the same. A half-typed time, or one outside `min` and `max`, stops the
+ * submit with a message.
  *
  * @example
  * <form.AppField name="opensAt">
@@ -23,7 +27,7 @@ export function TimeInput({
   required,
   ...props
 }: TimeInputProps) {
-  const field = useFieldProps<string>({ label, required, emptyValue: '' })
+  const field = useTypedField({ label, required })
   return (
     <FieldFrame field={field} description={description}>
       <UiTimeInput
@@ -32,6 +36,7 @@ export function TimeInput({
         name={field.name}
         value={field.value || null}
         onValueChange={(value) => field.onChange(value ?? '')}
+        onProblemChange={field.onProblemChange}
         onBlur={field.onBlur}
         aria-invalid={field.invalid || undefined}
       />

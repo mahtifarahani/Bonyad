@@ -17,6 +17,19 @@ describe('TimeInput', () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith('13:30'))
   })
 
+  it('never saves a half-typed time as none', async () => {
+    const { submit, onSubmit } = renderField({
+      defaultValue: '13:30',
+      schema: z.string(),
+      field: (f) => <f.TimeInput label="ساعت شروع" />,
+    })
+    await userEvent.click(screen.getAllByRole('spinbutton')[1])
+    await userEvent.keyboard('{Delete}')
+    submit()
+    expect(await screen.findByText('ساعت را کامل وارد کنید')).toBeTruthy()
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
   it('shows the error of an empty time', async () => {
     const { submit } = renderField({
       defaultValue: '',

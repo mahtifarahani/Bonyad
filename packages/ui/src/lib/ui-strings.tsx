@@ -50,6 +50,7 @@ export type UiStrings = {
   'Crop area': string
   Empty: string
   'Enter a whole date': string
+  'Enter a whole time': string
   Flip: string
   'Go to next month': string
   'Go to previous month': string
@@ -83,6 +84,7 @@ export type UiStrings = {
   Today: string
   '{value} of {max} stars': string
   'This date is not available': string
+  'This time is not available': string
   'Top edge': string
   'Top left corner': string
   'Top right corner': string
@@ -132,6 +134,7 @@ export const faUiStrings: UiStrings = {
   'Crop area': 'بخش برش',
   Empty: 'خالی',
   'Enter a whole date': 'تاریخ را کامل وارد کنید',
+  'Enter a whole time': 'ساعت را کامل وارد کنید',
   Flip: 'قرینه کردن',
   'Go to next month': 'رفتن به ماه بعد',
   'Go to previous month': 'رفتن به ماه قبل',
@@ -164,6 +167,7 @@ export const faUiStrings: UiStrings = {
   Today: 'امروز',
   '{value} of {max} stars': '{value} از {max} ستاره',
   'This date is not available': 'این تاریخ قابل انتخاب نیست',
+  'This time is not available': 'این ساعت قابل انتخاب نیست',
   'Top edge': 'لبهٔ بالا',
   'Top left corner': 'گوشهٔ بالا چپ',
   'Top right corner': 'گوشهٔ بالا راست',

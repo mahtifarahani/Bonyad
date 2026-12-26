@@ -280,11 +280,12 @@ export type { ColorPickerProps };
 === components/bonyad/date-input.d.ts
 import * as React from 'react';
 import { createDateInputController as createController, DateInput as UiSdkDateInput } from '@ui-sdk/react/date-input';
-type DateInputProps = Omit<React.ComponentProps<typeof UiSdkDateInput>, 'granularity' | 'hourCycle' | 'children' | 'className' | 'style' | 'render'> & {
+import { type ProblemProps } from './shared/segmented-input';
+type DateInputProps = Omit<React.ComponentProps<typeof UiSdkDateInput>, 'granularity' | 'hourCycle' | 'children' | 'className' | 'style' | 'render'> & ProblemProps & {
     className?: string;
     style?: React.CSSProperties;
 };
-declare function DateInput({ id, className, ref, locale: localeProp, onBlur, disabled, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby, 'aria-invalid': ariaInvalid, ...props }: DateInputProps): React.JSX.Element;
+declare function DateInput({ id, className, ref, locale: localeProp, onBlur, disabled, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby, 'aria-invalid': ariaInvalid, readOnly, onProblemChange, ...props }: DateInputProps): React.JSX.Element;
 declare const createDateInputController: typeof createController;
 export { createDateInputController, DateInput };
 export type { DateInputProps };
@@ -683,6 +684,9 @@ type RootProps = {
     'aria-labelledby'?: string;
     'aria-invalid'?: boolean | 'true' | 'false' | 'grammar' | 'spelling';
 };
+export type ProblemProps = {
+    onProblemChange?: (problem: string | null) => void;
+};
 type SegmentProps = {
     segment: DateInputSegmentData;
     id?: string;
@@ -691,7 +695,12 @@ type SegmentProps = {
     'aria-valuetext'?: string;
     'aria-invalid'?: RootProps['aria-invalid'];
 };
-export declare function useSegmentedInput({ id, className, locale: localeProp, ref, onBlur, disabled, 'aria-label': label, 'aria-labelledby': labelledby, 'aria-invalid': invalid, }: RootProps, Segment: ComponentType<SegmentProps>): {
+export declare function useSegmentedInput({ id, className, locale: localeProp, ref, onBlur, disabled, 'aria-label': label, 'aria-labelledby': labelledby, 'aria-invalid': invalid, readOnly, onProblemChange, }: RootProps & ProblemProps & {
+    readOnly?: boolean;
+}, Segment: ComponentType<SegmentProps>, messages: {
+    incomplete: string;
+    unavailable: string;
+}): {
     ref: import("react").RefCallback<HTMLDivElement>;
     locale: string;
     'aria-label': string | undefined;
@@ -700,8 +709,10 @@ export declare function useSegmentedInput({ id, className, locale: localeProp, r
     'aria-disabled': true | undefined;
     className: string;
     onBlur: (event: FocusEvent<HTMLDivElement>) => void;
-    children: ({ segments }: {
+    children: ({ value, segments, invalid: isUnavailable, }: {
+        value: string | null;
         segments: DateInputSegmentData[];
+        invalid: boolean;
     }) => import("react").JSX.Element;
 };
 export {};
@@ -779,11 +790,12 @@ export type { StepperDescriptionProps, StepperIndicatorProps, StepperItemProps, 
 === components/bonyad/time-input.d.ts
 import * as React from 'react';
 import { createTimeInputController as createController, TimeInput as UiSdkTimeInput } from '@ui-sdk/react/time-input';
-type TimeInputProps = Omit<React.ComponentProps<typeof UiSdkTimeInput>, 'children' | 'className' | 'style' | 'render'> & {
+import { type ProblemProps } from './shared/segmented-input';
+type TimeInputProps = Omit<React.ComponentProps<typeof UiSdkTimeInput>, 'children' | 'className' | 'style' | 'render'> & ProblemProps & {
     className?: string;
     style?: React.CSSProperties;
 };
-declare function TimeInput({ id, className, ref, locale, onBlur, disabled, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby, 'aria-invalid': ariaInvalid, ...props }: TimeInputProps): React.JSX.Element;
+declare function TimeInput({ id, className, ref, locale, onBlur, disabled, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby, 'aria-invalid': ariaInvalid, readOnly, onProblemChange, ...props }: TimeInputProps): React.JSX.Element;
 declare const createTimeInputController: typeof createController;
 export { createTimeInputController, TimeInput };
 export type { TimeInputProps };
@@ -1932,6 +1944,7 @@ export type UiStrings = {
     'Crop area': string;
     Empty: string;
     'Enter a whole date': string;
+    'Enter a whole time': string;
     Flip: string;
     'Go to next month': string;
     'Go to previous month': string;
@@ -1964,6 +1977,7 @@ export type UiStrings = {
     Today: string;
     '{value} of {max} stars': string;
     'This date is not available': string;
+    'This time is not available': string;
     'Top edge': string;
     'Top left corner': string;
     'Top right corner': string;

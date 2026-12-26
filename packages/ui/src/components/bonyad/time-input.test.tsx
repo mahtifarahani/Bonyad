@@ -51,6 +51,46 @@ describe('TimeInput', () => {
     expect(onValueChange.mock.lastCall?.[0]).toBe('02:30')
   })
 
+  it('says a half-typed time in the page’s language', async () => {
+    const onProblemChange = vi.fn<OnChange>()
+    renderPersian(
+      <TimeInput
+        aria-label="ساعت"
+        max="18:00"
+        onProblemChange={onProblemChange}
+      />,
+    )
+    expect(onProblemChange).toHaveBeenLastCalledWith(null)
+    await userEvent.click(part('ساعت'))
+    await userEvent.keyboard('14')
+    expect(onProblemChange).toHaveBeenLastCalledWith('ساعت را کامل وارد کنید')
+    await userEvent.keyboard('30')
+    expect(onProblemChange).toHaveBeenLastCalledWith(null)
+    await userEvent.click(part('ساعت'))
+    await userEvent.keyboard('20')
+    expect(onProblemChange).toHaveBeenLastCalledWith(
+      'این ساعت قابل انتخاب نیست',
+    )
+  })
+
+  it('has no problem while it is empty or read-only', () => {
+    const onProblemChange = vi.fn<OnChange>()
+    renderIn(
+      'en-US',
+      <>
+        <TimeInput aria-label="Start" onProblemChange={onProblemChange} />
+        <TimeInput
+          aria-label="End"
+          readOnly
+          max="10:00"
+          defaultValue="12:00"
+          onProblemChange={onProblemChange}
+        />
+      </>,
+    )
+    expect(onProblemChange.mock.calls).toEqual([[null], [null]])
+  })
+
   it('takes a 12-hour clock in Persian, numbers left to right', () => {
     renderPersian(
       <TimeInput aria-label="ساعت" hourCycle={12} defaultValue="14:30" />,

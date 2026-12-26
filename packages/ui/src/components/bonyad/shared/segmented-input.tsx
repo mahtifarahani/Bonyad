@@ -6,7 +6,9 @@ import {
   type FocusEvent,
   type ReactNode,
   type Ref,
+  useEffect,
   useLayoutEffect,
+  useRef,
 } from 'react'
 import { cn } from 'tailwind-variants'
 
@@ -36,6 +38,17 @@ type RootProps = {
   'aria-invalid'?: boolean | 'true' | 'false' | 'grammar' | 'spelling'
 }
 
+/** What `DateInput` and `TimeInput` add to the primitive's own options. */
+export type ProblemProps = {
+  /**
+   * What is wrong with what is typed, in the page's language: some parts are still empty, or the
+   * value is outside `min` and `max`. `null` when all is well. The value is `null` for an empty input
+   * and for a half-typed one, and only this (or the browser's own validation, without `noValidate`)
+   * tells them apart: don't save while there is a problem.
+   */
+  onProblemChange?: (problem: string | null) => void
+}
+
 type SegmentProps = {
   segment: DateInputSegmentData
   id?: string
@@ -60,8 +73,11 @@ export function useSegmentedInput(
     'aria-label': label,
     'aria-labelledby': labelledby,
     'aria-invalid': invalid,
-  }: RootProps,
+    readOnly,
+    onProblemChange,
+  }: RootProps & ProblemProps & { readOnly?: boolean },
   Segment: ComponentType<SegmentProps>,
+  messages: { incomplete: string; unavailable: string },
 ) {
   const { locale: appLocale } = useLocale()
   const locale = localeProp ?? appLocale
@@ -81,16 +97,57 @@ export function useSegmentedInput(
     onBlur: (event: FocusEvent<HTMLDivElement>) => {
       if (!event.currentTarget.contains(event.relatedTarget)) onBlur?.(event)
     },
-    children: ({ segments }: { segments: DateInputSegmentData[] }) => (
-      <Segments
-        id={id}
-        invalid={invalid}
-        locale={locale}
-        segments={segments}
-        Segment={Segment}
-      />
-    ),
+    children: ({
+      value,
+      segments,
+      invalid: isUnavailable,
+    }: {
+      value: string | null
+      segments: DateInputSegmentData[]
+      invalid: boolean
+    }) => {
+      const isHalfTyped =
+        value === null &&
+        segments.some(({ editable, empty }) => editable && !empty)
+      const problem = readOnly
+        ? null
+        : isHalfTyped
+          ? messages.incomplete
+          : isUnavailable
+            ? messages.unavailable
+            : null
+      return (
+        <>
+          <Segments
+            id={id}
+            invalid={invalid}
+            locale={locale}
+            segments={segments}
+            Segment={Segment}
+          />
+          {onProblemChange && (
+            <Problem problem={problem} onChange={onProblemChange} />
+          )}
+        </>
+      )
+    },
   }
+}
+
+/** Reports a problem when it starts, changes or ends. */
+function Problem({
+  problem,
+  onChange,
+}: {
+  problem: string | null
+  onChange: (problem: string | null) => void
+}) {
+  const latest = useRef(onChange)
+  useEffect(() => {
+    latest.current = onChange
+  })
+  useEffect(() => latest.current(problem), [problem])
+  return null
 }
 
 /** The primitives read Latin digits only: digits of any script are turned into them on the way in. */

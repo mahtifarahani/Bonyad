@@ -22,6 +22,54 @@ describe('DateInput', () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith('2026-12-27'))
   })
 
+  it('never saves a half-typed date as none', async () => {
+    const { submit, onSubmit } = renderField({
+      defaultValue: '1992-03-20',
+      schema: z.string(),
+      field: (f) => <f.DateInput label="تاریخ تولد" />,
+    })
+    const day = screen.getAllByRole('spinbutton')[2]
+    await userEvent.click(day)
+    await userEvent.keyboard('{Delete}')
+    submit()
+    expect(await screen.findByText('تاریخ را کامل وارد کنید')).toBeTruthy()
+    submit()
+    submit()
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(onSubmit).not.toHaveBeenCalled()
+
+    await userEvent.type(day, '۳۰')
+    await waitFor(() =>
+      expect(screen.queryByText('تاریخ را کامل وارد کنید')).toBeNull(),
+    )
+    submit()
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith('1992-03-20'))
+  })
+
+  it('saves an optional date that is cleared whole', async () => {
+    const { submit, onSubmit } = renderField({
+      defaultValue: '1992-03-20',
+      schema: z.string(),
+      field: (f) => <f.DateInput label="تاریخ تولد" />,
+    })
+    for (const part of screen.getAllByRole('spinbutton')) {
+      await userEvent.click(part)
+      await userEvent.keyboard('{Delete}')
+    }
+    submit()
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(''))
+  })
+
+  it('stops a date outside its bounds, in the schema’s words when it has some', async () => {
+    const { submit, onSubmit } = renderField({
+      defaultValue: '2026-12-28',
+      field: (f) => <f.DateInput label="تاریخ" max="2026-12-27" />,
+    })
+    submit()
+    expect(await screen.findByText('این تاریخ قابل انتخاب نیست')).toBeTruthy()
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
   it('stays empty until every part is filled, and shows the error', async () => {
     const { submit } = renderField({
       defaultValue: '',
@@ -31,7 +79,7 @@ describe('DateInput', () => {
     expect(screen.getByText('*')).toBeTruthy()
     await userEvent.type(screen.getAllByRole('spinbutton')[0], '۱۳۷۰')
     submit()
-    expect(await screen.findByText('تاریخ تولد را بنویسید')).toBeTruthy()
+    expect(await screen.findByText('تاریخ را کامل وارد کنید')).toBeTruthy()
     expect(
       screen.getAllByRole('spinbutton')[0].getAttribute('aria-valuenow'),
     ).toBe('1370')

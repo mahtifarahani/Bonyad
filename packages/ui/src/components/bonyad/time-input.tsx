@@ -7,15 +7,20 @@ import {
   TimeInput as UiSdkTimeInput,
 } from '@ui-sdk/react/time-input'
 
-import { useSegmentedInput } from '@/components/bonyad/shared/segmented-input'
+import {
+  type ProblemProps,
+  useSegmentedInput,
+} from '@/components/bonyad/shared/segmented-input'
+import { useUiStrings } from '@/lib/ui-strings'
 
 type TimeInputProps = Omit<
   React.ComponentProps<typeof UiSdkTimeInput>,
   'children' | 'className' | 'style' | 'render'
-> & {
-  className?: string
-  style?: React.CSSProperties
-}
+> &
+  ProblemProps & {
+    className?: string
+    style?: React.CSSProperties
+  }
 
 /**
  * A time typed part by part: UI SDK's Time Input. The clock and the digits follow `LocaleProvider`:
@@ -24,7 +29,8 @@ type TimeInputProps = Omit<
  *
  * The value is a 24-hour time (`"14:30"`) in every language, or `null` until every part is filled.
  * A time before `min` or after `max` is shown as invalid, not changed. `id` and `aria-invalid` go to
- * the parts, so `FieldLabel htmlFor` names the group and focuses its first part.
+ * the parts, so `FieldLabel htmlFor` names the group and focuses its first part. `onProblemChange`
+ * says when it is half typed or out of range: don't save then.
  *
  * @example
  * <Field>
@@ -46,8 +52,11 @@ function TimeInput({
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledby,
   'aria-invalid': ariaInvalid,
+  readOnly,
+  onProblemChange,
   ...props
 }: TimeInputProps) {
+  const strings = useUiStrings()
   const root = useSegmentedInput(
     {
       id,
@@ -59,10 +68,16 @@ function TimeInput({
       'aria-label': ariaLabel,
       'aria-labelledby': ariaLabelledby,
       'aria-invalid': ariaInvalid,
+      readOnly,
+      onProblemChange,
     },
     TimeInputSegment,
+    {
+      incomplete: strings['Enter a whole time'],
+      unavailable: strings['This time is not available'],
+    },
   )
-  return <UiSdkTimeInput {...props} {...root} />
+  return <UiSdkTimeInput {...props} {...root} readOnly={readOnly} />
 }
 
 /**
