@@ -19,21 +19,24 @@ const lines = Array.from({ length: 64 }, (_, index) => {
   )
 })
 
+const REDUCED = '(prefers-reduced-motion: reduce)'
+
 export function Waves() {
   const { copy } = useI18n()
-  const [preference] = useState(() =>
-    window.matchMedia('(prefers-reduced-motion: reduce)'),
-  )
+  // No window while the page is prerendered; the browser renders it afresh.
   const [motion, setMotion] = useState<'still' | 'running' | 'paused'>(() =>
-    preference.matches ? 'still' : 'running',
+    typeof window !== 'undefined' && window.matchMedia(REDUCED).matches
+      ? 'still'
+      : 'running',
   )
   useEffect(() => {
+    const preference = window.matchMedia(REDUCED)
     function onChange() {
       setMotion(preference.matches ? 'still' : 'running')
     }
     preference.addEventListener('change', onChange)
     return () => preference.removeEventListener('change', onChange)
-  }, [preference])
+  }, [])
 
   const paused = motion !== 'running'
   const label = paused ? copy.common.resumeWaves : copy.common.pauseWaves

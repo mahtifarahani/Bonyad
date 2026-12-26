@@ -195,15 +195,6 @@ export function persistLanguage(code: LanguageCode): void {
   } catch {
     /* Storage may be blocked. */
   }
-  try {
-    const url = new URL(window.location.href)
-    if (url.searchParams.has('lang')) {
-      url.searchParams.set('lang', code)
-      window.history.replaceState(window.history.state, '', url.toString())
-    }
-  } catch {
-    /* History API may be restricted. */
-  }
 }
 
 export { en as defaultCopy }

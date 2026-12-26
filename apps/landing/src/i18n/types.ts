@@ -1,5 +1,7 @@
 import type { UiStrings } from '@bonyad/ui/lib/ui-strings'
 
+import type { Metric, View } from '../content/benchmark'
+
 export type PackageName =
   | '@bonyad/ui'
   | '@bonyad/ravand'
@@ -66,6 +68,8 @@ export interface LandingCopy {
     description: string
     sketchTitle: string
     sketchDescription: string
+    benchmarkTitle: string
+    benchmarkDescription: string
   }
   brand: string
   /** UI component strings for languages not built into @bonyad/ui (en and fa are built in). */
@@ -77,6 +81,7 @@ export interface LandingCopy {
     agents: string
     packages: string
     sketch: string
+    benchmark: string
     docs: string
     quickstart: string
     github: string
@@ -288,6 +293,111 @@ export interface LandingCopy {
     runSubtitle: string
     credit: string
     demo: SketchDemoCopy
+  }
+  faq: {
+    title: string
+    items: readonly { question: string; answer: string }[]
+  }
+  /** `{name}` marks a value from the results, so no number or winner is written here. */
+  benchmark: {
+    badge: string
+    sampleTitle: string
+    sampleBody: string
+    /** `ahead` shows only while Bonyad alone finishes the largest share of runs. */
+    /** `ahead`: finishes the most runs; `looks`: first with the judges; else `neutral`. */
+    headline: Record<
+      'ahead' | 'looks' | 'neutral',
+      { main: string; accent: string }
+    >
+    /** {models} {rivals} */
+    subtitle: string
+    seeResults: string
+    seeMethod: string
+    tilesTitle: string
+    /** {runs} */
+    tilesNote: string
+    /** {models}: the ones that ran free */
+    freeNote: string
+    metrics: Record<
+      Metric,
+      {
+        label: string
+        /** {max}: the most prompts a run could take */
+        hint: string
+        /** The mark of the stack that is alone in front. */
+        best: string
+      }
+    >
+    longerIsBetter: string
+    shorterIsBetter: string
+    tied: string
+    noPrice: string
+    noRuns: string
+    /** {finished} {runs} */
+    ofRuns: string
+    /** Bonyad against the best other stack: {gap} {rival} */
+    versus: Record<
+      'pointsAhead' | 'pointsBehind' | 'less' | 'more' | 'level',
+      string
+    >
+    tasks: Record<'customers' | 'orders' | 'persian', string>
+    prompt: {
+      title: string
+      subtitle: string
+      choose: string
+      /** {count} */
+      words: string
+      copy: string
+      /** {count} */
+      checksTitle: string
+      checksNote: string
+    }
+    looks: {
+      title: string
+      /** When most judges put Bonyad first. */
+      titleAhead: string
+      /** {model}: whose panels the pictures show */
+      subtitle: string
+      view: string
+      views: Record<View, string>
+      missing: string
+      /** {votes}, {judges} */
+      note: string
+    }
+    compare: {
+      title: string
+      subtitle: string
+      metric: string
+      model: string
+      allModels: string
+      /** {won} {total} {model} */
+      score: string
+      /** {model} */
+      table: string
+    }
+    models: {
+      /** `titleAhead` shows only while Bonyad finishes most with every model. */
+      titleAhead: string
+      title: string
+      subtitle: string
+      onBonyad: string
+    }
+    persian: { kicker: string; title: string; body: string; note: string }
+    method: {
+      title: string
+      /** {runs} {date} */
+      subtitle: string
+      /** {max} in the fourth */
+      items: readonly { title: string; body: string }[]
+      versions: string
+      authors: string
+      source: string
+    }
+    teaser: {
+      /** {runs} {rivals}; shows when Bonyad leads in fewer than two headline numbers. */
+      neutral: string
+      link: string
+    }
   }
   cta: {
     title: string

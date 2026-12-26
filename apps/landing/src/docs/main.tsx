@@ -37,6 +37,7 @@ import { getLanguage } from '../i18n/languages'
 import {
   DOCS_LOCALES,
   toDocs,
+  toLanguage,
   type DocsPageEntry,
   type loadDocs,
 } from './language'
@@ -166,7 +167,7 @@ export function DocsShell() {
           tree={tree}
           githubUrl={GITHUB_URL}
           nav={{
-            url: '/',
+            url: toLanguage(lang, '/'),
             title: (
               <span className="flex items-center gap-2 text-lg font-semibold">
                 <BonyadLogo className="size-7" />

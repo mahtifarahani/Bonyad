@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from '@tanstack/react-router'
 import { Button } from '@bonyad/ui/button'
 import {
   IconArrowRight,
@@ -9,7 +8,7 @@ import {
 } from '@tabler/icons-react'
 
 import { useI18n } from '../i18n/context'
-import { DocsLink } from './DocsLink'
+import { SiteLink } from './SiteLink'
 import { BidiText } from './BidiText'
 import { CopyButton } from './CopyButton'
 
@@ -45,20 +44,20 @@ export function AgentSection() {
             </p>
           </div>
           <div className="mt-7 flex flex-wrap gap-x-6 gap-y-4 text-sm font-medium">
-            <DocsLink
+            <SiteLink
               to="/docs/agents"
               className="inline-flex items-center gap-2 text-primary hover:underline"
             >
               {t.connect}
               <IconArrowRight size={16} className="rtl:rotate-180" />
-            </DocsLink>
-            <Link
+            </SiteLink>
+            <SiteLink
               to="/sketch"
               className="inline-flex items-center gap-2 hover:underline"
             >
               {t.prototype}
               <IconArrowRight size={16} className="rtl:rotate-180" />
-            </Link>
+            </SiteLink>
           </div>
         </div>
         <div className="min-w-0 rounded-xl border bg-card shadow-md">

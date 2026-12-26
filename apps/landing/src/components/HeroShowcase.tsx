@@ -30,7 +30,7 @@ import { DEMO_URL } from '../content/copy'
 import { useI18n, useLoadedCopy } from '../i18n/context'
 import { getLanguage, LANGUAGES, type LanguageCode } from '../i18n/languages'
 import type { LandingCopy } from '../i18n/types'
-import { DocsLink } from './DocsLink'
+import { SiteLink } from './SiteLink'
 import { CopyButton } from './CopyButton'
 import { DesignExample } from './DesignExample'
 import { OrderForm } from './OrderForm'
@@ -81,7 +81,7 @@ export function HeroShowcase() {
             {hero.subtitle}
           </p>
           <div className="hero-actions mt-7 flex flex-wrap items-center justify-center gap-3">
-            <DocsLink
+            <SiteLink
               to="/docs/start"
               className={buttonVariants({ size: 'lg' })}
             >
@@ -90,7 +90,7 @@ export function HeroShowcase() {
                 className="rtl:rotate-180"
                 data-icon="inline-end"
               />
-            </DocsLink>
+            </SiteLink>
             {DEMO_URL && (
               <a
                 href={DEMO_URL}
@@ -118,14 +118,14 @@ export function HeroShowcase() {
         <Playground />
         <div className="metrics grid grid-cols-2 gap-y-7 py-12 sm:grid-cols-4 sm:py-16">
           {stats.map(([count, label, to]) => (
-            <DocsLink key={to} to={to} className="group px-2 text-center">
+            <SiteLink key={to} to={to} className="group px-2 text-center">
               <strong className="block text-4xl font-semibold tracking-tight transition-colors group-hover:text-primary sm:text-5xl">
                 {formatNumber(count)}
               </strong>
               <span className="mt-2 inline-block text-sm text-muted-foreground group-hover:text-foreground">
                 {label}
               </span>
-            </DocsLink>
+            </SiteLink>
           ))}
         </div>
       </div>
@@ -408,12 +408,12 @@ function McpExample({ labels }: { labels: LandingCopy['playground']['mcp'] }) {
           {ui ? '+ @bonyad/ui/button' : '+ modules/Orders/api.ts'}
         </p>
       </div>
-      <DocsLink
+      <SiteLink
         to="/docs/agents"
         className="inline-flex items-center gap-2 text-sm font-medium text-primary"
       >
         {labels.connect} <IconArrowRight size={16} className="rtl:rotate-180" />
-      </DocsLink>
+      </SiteLink>
     </div>
   )
 }

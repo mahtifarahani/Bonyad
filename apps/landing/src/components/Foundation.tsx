@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react'
 import { useI18n } from '../i18n/context'
-import { DocsLink } from './DocsLink'
+import { SiteLink } from './SiteLink'
 import { logoPath } from './BonyadLogo'
 
 const layers = [
@@ -253,7 +253,7 @@ export function Foundation() {
       </svg>
       {layers.flatMap((pair, i) =>
         pair.map(([name, href]) => (
-          <DocsLink
+          <SiteLink
             key={name}
             className="layer-link"
             data-active={active === i}
@@ -265,7 +265,7 @@ export function Foundation() {
             onPointerLeave={() => setActive(undefined)}
           >
             {name}
-          </DocsLink>
+          </SiteLink>
         )),
       )}
       <button

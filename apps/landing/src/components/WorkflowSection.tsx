@@ -25,7 +25,7 @@ import {
 import { cn } from 'tailwind-variants'
 
 import { useI18n } from '../i18n/context'
-import { DocsLink } from './DocsLink'
+import { SiteLink } from './SiteLink'
 
 type OrderStatus = 'all' | 'paid' | 'pending' | 'cancelled'
 
@@ -486,13 +486,13 @@ export function WorkflowSection() {
                 )}
               </div>
             </div>
-            <DocsLink
+            <SiteLink
               to={guide}
               className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
             >
               {wf.viewImplementation}
               <IconArrowRight size={16} className="rtl:rotate-180" />
-            </DocsLink>
+            </SiteLink>
           </div>
         </div>
       </div>

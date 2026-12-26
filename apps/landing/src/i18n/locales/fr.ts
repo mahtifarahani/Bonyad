@@ -49,6 +49,10 @@ const fr: LandingCopy = {
     sketchTitle: 'Sketch · Prototypez des panneaux d’admin par chat',
     sketchDescription:
       'Sketch est un outil de prototypage par chat basé sur Bonyad. Décrivez une page simplement ; un agent construit un vrai panneau Ravand avec des données fictives à côté du chat.',
+    benchmarkTitle:
+      'Benchmark · Créer des panneaux d’admin avec l’IA sur Bonyad',
+    benchmarkDescription:
+      'Les mêmes prompts courts, donnés aux mêmes modèles d’IA, sur Bonyad, react-admin, Refine et shadcn/ui. Puis un vrai navigateur utilise chaque panneau. Découvrez le temps, le coût et les résultats.',
   },
   brand: 'Bonyad',
   uiStrings: frUiStrings,
@@ -59,6 +63,7 @@ const fr: LandingCopy = {
     agents: 'Agents IA',
     packages: 'Paquets',
     sketch: 'Sketch',
+    benchmark: 'Benchmark',
     docs: 'Docs',
     quickstart: 'Installer',
     github: 'GitHub',
@@ -434,6 +439,221 @@ const fr: LandingCopy = {
           },
         ],
       },
+    },
+  },
+  faq: {
+    title: 'Questions fréquentes',
+    items: [
+      {
+        question: 'Qu’est-ce que Bonyad ?',
+        answer:
+          'Bonyad est une base open source, sous licence MIT, pour les applications React et les panneaux d’administration. @bonyad/ui réunit dans un paquet les composants shadcn/ui sur Base UI, avec un thème et des champs adaptés à la langue. @bonyad/ravand ajoute la couche panneau sur TanStack : routes, permissions, tableaux, formulaires, mises en page et boîtes de dialogue.',
+      },
+      {
+        question:
+          'Quelle différence avec la copie de shadcn/ui dans mon projet ?',
+        answer:
+          'Les noms, les props et le balisage des composants sont ceux de shadcn/ui, mais ils viennent d’un seul paquet npm et non de fichiers copiés dans chaque dépôt. Importez @bonyad/ui/button au lieu de @/components/ui/button, et les correctifs arrivent avec une mise à jour de version. Bonyad ajoute aussi des sélecteurs de date et des champs de nombre et de montant prêts à l’emploi.',
+      },
+      {
+        question: 'Ravand est-il un framework CRUD fermé ?',
+        answer:
+          'Non. @bonyad/ravand configure TanStack Router, Query, Table et Form et vous laisse leurs propres API. Vous pouvez écrire du code TanStack ou shadcn/ui ordinaire sur n’importe quelle page.',
+      },
+      {
+        question:
+          'Prend-il en charge les langues de droite à gauche comme le persan et l’arabe ?',
+        answer:
+          'Oui. Les composants fonctionnent en RTL et en LTR, et la langue et la direction se règlent séparément. Les textes anglais et persans sont intégrés ; pour toute autre langue, vous fournissez les vôtres. Le persan dispose aussi du calendrier jalali, des chiffres persans et des nombres en toutes lettres.',
+      },
+      {
+        question: 'Quels assistants IA fonctionnent avec Bonyad ?',
+        answer:
+          'Tout assistant compatible MCP, dont Claude Code, Cursor et Codex. @bonyad/ui-mcp lui apprend les composants, et @bonyad/ravand-mcp ajoute des recettes de panneaux et des contrôles de structure. La documentation est aussi publiée en Markdown pour les modèles de langage, à partir de /llms.txt.',
+      },
+      {
+        question: 'De quoi ai-je besoin et combien ça coûte ?',
+        answer:
+          'Il vous faut React 19 et Tailwind CSS v4. @bonyad/ui fonctionne avec Vite et l’App Router de Next.js ; @bonyad/ravand repose sur TanStack Router. Les quatre paquets sont gratuits, sous licence MIT.',
+      },
+    ],
+  },
+  benchmark: {
+    badge: 'Benchmark Bonyad',
+    sampleTitle: 'Données fictives',
+    sampleBody:
+      'Ces chiffres sont inventés pour concevoir la page. Les vraies mesures les remplaceront à la fin des essais.',
+    headline: {
+      ahead: {
+        main: 'Les modèles pas chers',
+        accent: 'vont plus loin avec Bonyad.',
+      },
+      looks: {
+        main: 'Le même prompt,',
+        accent: 'un plus beau panneau avec Bonyad.',
+      },
+      neutral: {
+        main: 'Le même prompt pour tous.',
+        accent: 'Le navigateur tranche.',
+      },
+    },
+    subtitle:
+      'Nous avons donné à {models} les mêmes prompts courts, sur Bonyad et sur {rivals}. Puis un vrai navigateur a utilisé chaque panneau.',
+    seeResults: 'Voir les résultats',
+    seeMethod: 'Notre méthode',
+    tilesTitle: 'Bonyad face au meilleur des autres',
+    tilesNote:
+      'Sur {runs} essais avec Bonyad : les tâches Clients et Commandes, tous modèles confondus. La tâche en persan a sa propre section.',
+    freeNote:
+      '{models} a tourné gratuitement : sans prix, il ne compte pas dans le coût.',
+    metrics: {
+      finished: {
+        label: 'Essais réussis',
+        hint: 'Essais où tous les contrôles passent en {max} prompts au plus.',
+        best: 'Le plus de réussites',
+      },
+      firstScore: {
+        label: 'Score au premier prompt',
+        hint: 'Part moyenne des contrôles réussis après le seul premier prompt.',
+        best: 'Meilleur départ',
+      },
+      prompts: {
+        label: 'Prompts nécessaires',
+        hint: 'Nombre moyen de prompts. Un essai jamais abouti compte pour {max}.',
+        best: 'Le moins de prompts',
+      },
+      seconds: {
+        label: 'Temps par section',
+        hint: 'Temps de travail médian de l’agent, tous prompts compris.',
+        best: 'Le plus rapide',
+      },
+      costUsd: {
+        label: 'Coût par section',
+        hint: 'Coût médian d’un essai au tarif public, tous prompts compris.',
+        best: 'Le moins cher',
+      },
+      lines: {
+        label: 'Lignes de code',
+        hint: 'Nombre médian de lignes ajoutées, à relire et à maintenir.',
+        best: 'Le moins de lignes',
+      },
+      bestLooking: {
+        label: 'Favori du jury',
+        hint: 'Part des votes à l’aveugle qui ont classé le design de ce panneau premier.',
+        best: 'Favori',
+      },
+      barriers: {
+        label: 'Erreurs d’accessibilité',
+        hint: 'Nombre moyen d’éléments par écran qui échouent aux critères WCAG A ou AA, comptés par axe.',
+        best: 'Le moins d’erreurs',
+      },
+      fitsPhone: {
+        label: 'Tient sur un téléphone',
+        hint: 'Part des panneaux dont la liste se lit sur un téléphone sans défilement latéral.',
+        best: 'Le mieux adapté',
+      },
+    },
+    longerIsBetter: 'Plus c’est long, mieux c’est.',
+    shorterIsBetter: 'Plus c’est court, mieux c’est.',
+    tied: 'Premier ex æquo',
+    noPrice: 'Sans prix',
+    noRuns: 'Aucun essai',
+    ofRuns: '{finished} essais sur {runs}',
+    versus: {
+      pointsAhead: '{gap} points devant {rival}',
+      pointsBehind: '{gap} points derrière {rival}',
+      less: '{gap} de moins que {rival}',
+      more: '{gap} de plus que {rival}',
+      level: 'À égalité avec {rival}',
+    },
+    tasks: { customers: 'Clients', orders: 'Commandes', persian: 'Persan' },
+    prompt: {
+      title: 'Voici le prompt, en entier',
+      subtitle:
+        'C’est ce que vous écririez à un collègue. Il ne cite ni bibliothèque ni composant ; l’API est décrite dans un fichier à côté, le même pour tous.',
+      choose: 'Choisir une tâche',
+      words: '{count} mots',
+      copy: 'Copier le prompt',
+      checksTitle: 'Puis un navigateur a vérifié {count} points',
+      checksNote:
+        'Chaque contrôle clique, saisit et lit comme une personne, puis regarde ce qui est arrivé au serveur.',
+    },
+    looks: {
+      title: 'Le même prompt, côte à côte',
+      titleAhead: 'Le même prompt est plus beau avec Bonyad',
+      subtitle:
+        'De vraies captures de ce qu’a construit {model}, le modèle le moins cher du test. Elles viennent du premier essai où les quatre panneaux se sont ouverts : personne n’a choisi les plus belles.',
+      view: 'Choisir un écran',
+      views: {
+        list: 'Liste',
+        second: 'Formulaire ou détail',
+        phone: 'Téléphone',
+      },
+      missing: 'Ce panneau n’avait pas cet écran.',
+      note: '{votes} votes de {judges}. Ils ont comparé les quatre panneaux d’un essai pour chaque tâche et chaque modèle, sans les noms et dans un ordre aléatoire. Nous avons aussi masqué la bannière du modèle Refine qui demande une étoile GitHub.',
+    },
+    compare: {
+      title: 'Tous côte à côte',
+      subtitle:
+        'Choisissez une mesure et un modèle. Le trophée va au meilleur, et ce n’est pas toujours nous.',
+      metric: 'Mesure',
+      model: 'Modèle',
+      allModels: 'Tous les modèles',
+      score: 'Bonyad est en tête sur {won} mesures sur {total} ({model}).',
+      table: 'Toutes les mesures par solution, {model}',
+    },
+    models: {
+      titleAhead: 'Chaque modèle réussit mieux avec Bonyad',
+      title: 'Ce que chaque modèle arrive à faire',
+      subtitle:
+        'Un panneau qui marche ne devrait pas exiger le modèle le plus cher. Voici chacun d’eux, avec les mêmes prompts partout.',
+      onBonyad: 'Avec Bonyad',
+    },
+    persian: {
+      kicker: 'Persan et RTL',
+      title: 'Ici, on joue à domicile',
+      body: 'Le panneau doit passer entièrement en persan, de droite à gauche, avec dates jalali, chiffres persans et montants en tomans. Bonyad a été pensé pour cela et part avec une avance. C’est pourquoi cette tâche ne compte dans aucun chiffre ci-dessus.',
+      note: 'Tous les modèles, tâche en persan uniquement.',
+    },
+    method: {
+      title: 'Notre méthode',
+      subtitle:
+        '{runs} essais, au {date}. Personne n’a lu le code pour noter : un panneau marche dans le navigateur, ou il ne marche pas.',
+      items: [
+        {
+          title: 'Même prompt, mêmes modèles',
+          body: 'Chaque solution reçoit le même texte, la même API et les mêmes modèles. Le format de l’API n’est celui de personne par défaut, pas même le nôtre.',
+        },
+        {
+          title: 'Un départ officiel pour chacun',
+          body: 'Chaque solution part de son modèle de projet officiel, avec l’aide pour agents IA que sa documentation recommande. Bonyad vient de npm, comme chez vous.',
+        },
+        {
+          title: 'Jugé à l’usage',
+          body: 'Playwright ouvre le panneau dans un vrai navigateur et cherche des rôles, des libellés et du texte. Page ou boîte de dialogue, menu ou onglet : tout choix raisonnable passe.',
+        },
+        {
+          title: '{max} prompts au plus',
+          body: 'En cas d’échec, l’agent reçoit un message qui liste les contrôles ratés en mots simples. Après {max} prompts, l’essai s’arrête en l’état.',
+        },
+        {
+          title: 'Tous les essais comptent',
+          body: 'Les essais ratés ou lents restent dans les résultats. Nous n’avons écarté que ceux qui sont restés bloqués ou que le fournisseur d’IA a coupés, et un lot, pour toutes les solutions, qu’un autre travail sur notre ordinateur avait ralenti.',
+        },
+        {
+          title: 'Le temps de l’agent, rien d’autre',
+          body: 'L’installation, le build et les contrôles ne sont pas comptés. Le coût suit le tarif public, et les lignes excluent les fichiers de verrouillage et générés.',
+        },
+      ],
+      versions: 'Versions testées',
+      authors:
+        'Ce benchmark a été réalisé par les auteurs de Bonyad : ne nous croyez pas sur parole. Les prompts, les contrôles et le lanceur sont open source. Lisez-les, lancez-les et dites-nous où nous nous trompons.',
+      source: 'Code source du benchmark',
+    },
+    teaser: {
+      neutral:
+        '{runs} essais avec les mêmes prompts, sur Bonyad et sur {rivals}.',
+      link: 'Voir le benchmark',
     },
   },
   cta: {

@@ -48,6 +48,9 @@ const zh: LandingCopy = {
     sketchTitle: 'Sketch · 通过对话构建管理后台原型',
     sketchDescription:
       'Sketch 是基于 Bonyad 构建的对话式原型工具。用自然语言描述页面，Agent 会在对话旁实时生成带模拟数据的真实 Ravand 管理后台。',
+    benchmarkTitle: '基准测试 · 用 AI 在 Bonyad 上构建管理后台',
+    benchmarkDescription:
+      '同样的简短提示词、同样的 AI 模型，分别用于 Bonyad、react-admin、Refine 和 shadcn/ui，再由真实浏览器逐一使用成品后台。查看耗时、成本与结果。',
   },
   brand: 'Bonyad',
   uiStrings: zhUiStrings,
@@ -58,6 +61,7 @@ const zh: LandingCopy = {
     agents: 'AI Agent',
     packages: '包说明',
     sketch: 'Sketch',
+    benchmark: '基准测试',
     docs: '文档',
     quickstart: '安装',
     github: 'GitHub',
@@ -424,6 +428,202 @@ const zh: LandingCopy = {
           },
         ],
       },
+    },
+  },
+  faq: {
+    title: '常见问题',
+    items: [
+      {
+        question: 'Bonyad 是什么？',
+        answer:
+          'Bonyad 是面向 React 应用和管理后台的开源基础，采用 MIT 许可证。@bonyad/ui 将基于 Base UI 的 shadcn/ui 组件、主题以及跟随语言环境的输入控件打包在一起。@bonyad/ravand 在 TanStack 之上提供后台层：路由、权限、表格、表单、布局和对话框。',
+      },
+      {
+        question: '它和把 shadcn/ui 复制到项目里有什么不同？',
+        answer:
+          '组件的名称、属性和标记都与 shadcn/ui 相同，但它们来自一个 npm 包，而不是复制到每个仓库的文件。只需导入 @bonyad/ui/button 而不是 @/components/ui/button，修复就会随版本更新送达。Bonyad 还提供现成的日期选择器以及数字和金额输入控件。',
+      },
+      {
+        question: 'Ravand 是封闭的 CRUD 框架吗？',
+        answer:
+          '不是。@bonyad/ravand 负责配置 TanStack Router、Query、Table 和 Form，并把它们原有的 API 完整交给你。任何页面都可以直接编写普通的 TanStack 或 shadcn/ui 代码。',
+      },
+      {
+        question: '它支持波斯语、阿拉伯语等从右到左的语言吗？',
+        answer:
+          '支持。组件同时适用于 RTL 和 LTR，语言和方向可以分别设置。英语和波斯语文本已内置，其他语言由你传入文本。波斯语还提供波斯历、波斯数字以及数字转文字。',
+      },
+      {
+        question: '哪些 AI 助手可以配合 Bonyad 使用？',
+        answer:
+          '任何支持 MCP 的助手都可以，包括 Claude Code、Cursor 和 Codex。@bonyad/ui-mcp 让助手了解组件，@bonyad/ravand-mcp 则提供后台示例和结构检查。文档也以 Markdown 形式提供给语言模型，入口是 /llms.txt。',
+      },
+      {
+        question: '使用它需要什么，费用是多少？',
+        answer:
+          '需要 React 19 和 Tailwind CSS v4。@bonyad/ui 可用于 Vite 和 Next.js App Router；@bonyad/ravand 基于 TanStack Router。四个包均采用 MIT 许可证，免费使用。',
+      },
+    ],
+  },
+  benchmark: {
+    badge: 'Bonyad 基准测试',
+    sampleTitle: '示例数据',
+    sampleBody: '这些数字是为设计页面而编造的，测试完成后会换成实测数据。',
+    headline: {
+      ahead: { main: '便宜的 AI 模型，', accent: '在 Bonyad 上完成得更多。' },
+      looks: { main: '同一条提示词，', accent: '用 Bonyad 做出更好看的面板。' },
+      neutral: { main: '同样的提示词，', accent: '由浏览器来打分。' },
+    },
+    subtitle:
+      '我们把同样的简短提示词交给 {models}，分别在 Bonyad 以及 {rivals} 上构建，再用真实浏览器逐一使用做出来的后台。',
+    seeResults: '查看结果',
+    seeMethod: '测试方法',
+    tilesTitle: 'Bonyad 与其他方案中的最佳者',
+    tilesNote:
+      '数据来自 Bonyad 上的 {runs} 次运行：客户和订单两项任务，包含所有模型。波斯语任务单独列出。',
+    freeNote: '{models} 使用免费额度运行，没有价格，因此不计入成本。',
+    metrics: {
+      finished: {
+        label: '完成率',
+        hint: '在最多 {max} 条提示词内通过全部检查的运行。',
+        best: '完成最多',
+      },
+      firstScore: {
+        label: '首条提示词得分',
+        hint: '仅凭第一条提示词就通过的检查所占的平均比例。',
+        best: '开局最佳',
+      },
+      prompts: {
+        label: '所需提示词',
+        hint: '提示词的平均条数。始终未完成的运行按 {max} 条计。',
+        best: '提示词最少',
+      },
+      seconds: {
+        label: '每个模块耗时',
+        hint: 'Agent 工作时间的中位数，包含该次运行的所有提示词。',
+        best: '最快',
+      },
+      costUsd: {
+        label: '每个模块成本',
+        hint: '按官方标价计算的单次运行成本中位数，包含所有提示词。',
+        best: '最便宜',
+      },
+      lines: {
+        label: '代码行数',
+        hint: '每次运行新增行数的中位数，这些代码都要由你审阅和维护。',
+        best: '代码最少',
+      },
+      bestLooking: {
+        label: '评审首选',
+        hint: '盲评中把该面板设计排在第一的票数占比。',
+        best: '最受青睐',
+      },
+      barriers: {
+        label: '无障碍错误',
+        hint: '平均每个界面未达到 WCAG A 或 AA 的元素数量，由 axe 统计。',
+        best: '错误最少',
+      },
+      fitsPhone: {
+        label: '适配手机',
+        hint: '列表在手机上无需左右滑动即可读完的面板占比。',
+        best: '适配最佳',
+      },
+    },
+    longerIsBetter: '越长越好。',
+    shorterIsBetter: '越短越好。',
+    tied: '并列最佳',
+    noPrice: '无价格',
+    noRuns: '无运行',
+    ofRuns: '{runs} 次中完成 {finished} 次',
+    versus: {
+      pointsAhead: '领先 {rival} {gap} 个百分点',
+      pointsBehind: '落后 {rival} {gap} 个百分点',
+      less: '比 {rival} 少 {gap}',
+      more: '比 {rival} 多 {gap}',
+      level: '与 {rival} 持平',
+    },
+    tasks: { customers: '客户', orders: '订单', persian: '波斯语' },
+    prompt: {
+      title: '这就是完整的提示词',
+      subtitle:
+        '就像你写给同事的一段话，不提任何库或组件。API 写在旁边的一个文件里，所有方案用的都是同一份。',
+      choose: '选择任务',
+      words: '{count} 个词',
+      copy: '复制提示词',
+      checksTitle: '随后浏览器检查了 {count} 项',
+      checksNote:
+        '每项检查都像真人一样在成品后台里点击、输入和阅读，再核对服务器收到了什么。',
+    },
+    looks: {
+      title: '同一条提示词，并排对比',
+      titleAhead: '同一条提示词，用 Bonyad 更好看',
+      subtitle:
+        '这些是 {model} 所建面板的真实截图，它是我们测试中最便宜的模型。截图取自四个面板都能打开的第一次运行，没有人挑选好看的。',
+      view: '选择界面',
+      views: { list: '列表', second: '表单或详情', phone: '手机' },
+      missing: '该面板没有可截图的对应界面。',
+      note: '共 {votes} 票，来自 {judges}。他们针对每个任务和每个模型比较一次运行中的四个面板，名称已隐去，顺序随机。我们还隐藏了 Refine 模板中请求 GitHub 星标的横幅。',
+    },
+    compare: {
+      title: '放在一起比',
+      subtitle: '选择指标和模型。奖杯归该项最佳者，而那并不总是我们。',
+      metric: '指标',
+      model: '模型',
+      allModels: '所有模型',
+      score: '{model}：Bonyad 在 {total} 项指标中有 {won} 项领先。',
+      table: '各方案的全部指标，{model}',
+    },
+    models: {
+      titleAhead: '每个模型在 Bonyad 上都完成得更多',
+      title: '每个模型能做到什么程度',
+      subtitle:
+        '想要一个能用的后台，不该非得用最贵的模型。这里是每个模型用同样的提示词在各方案上的表现。',
+      onBonyad: '在 Bonyad 上',
+    },
+    persian: {
+      kicker: '波斯语与 RTL',
+      title: '这是我们的主场',
+      body: '把后台完全改成波斯语、从右到左，并使用波斯历日期、波斯数字和以土曼计的金额。Bonyad 从一开始就考虑了这些，在这里本就占先，所以上面的所有数字都不包含这项任务。',
+      note: '所有模型，仅波斯语任务。',
+    },
+    method: {
+      title: '测试方法',
+      subtitle:
+        '共 {runs} 次运行，截至 {date}。没有人靠读代码打分：后台在浏览器里要么能用，要么不能用。',
+      items: [
+        {
+          title: '同样的提示词和模型',
+          body: '每个方案拿到的文字、API 和模型完全相同。API 的格式不是任何一家的默认格式，也包括我们。',
+        },
+        {
+          title: '都从官方起点开始',
+          body: '每个方案都从自己的官方模板起步，并配上其文档推荐的 AI Agent 辅助工具。Bonyad 从 npm 安装，和你使用时一样。',
+        },
+        {
+          title: '以实际使用评判',
+          body: 'Playwright 在真实浏览器中打开后台，按角色、标签和文字查找内容。页面或对话框、菜单或标签页，合理的设计都算通过。',
+        },
+        {
+          title: '最多 {max} 条提示词',
+          body: '如有检查未通过，Agent 会收到一条用大白话列出问题的消息。满 {max} 条提示词后，运行按当时的状态结束。',
+        },
+        {
+          title: '每次运行都算数',
+          body: '失败的和慢的运行都保留在结果中。我们只剔除了两类：卡死或被 AI 服务商中断的运行，以及因我们电脑上的其他任务而变慢的一批运行（所有方案一并剔除）。',
+        },
+        {
+          title: '只计 Agent 的时间',
+          body: '耗时不含安装、构建和检查。成本按服务商官方标价计算，行数不含锁文件和生成的文件。',
+        },
+      ],
+      versions: '测试版本',
+      authors:
+        '这项测试由 Bonyad 的作者进行，所以不必只听我们说。提示词、检查项和运行程序全部开源：欢迎阅读、自己运行，并指出我们的错误。',
+      source: '查看测试源码',
+    },
+    teaser: {
+      neutral: '同样的提示词，在 Bonyad 以及 {rivals} 上共运行 {runs} 次。',
+      link: '查看基准测试',
     },
   },
   cta: {

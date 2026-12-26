@@ -24,6 +24,7 @@ import { createHighlighter } from 'shiki'
 import { buildUiManifest } from '../../../tooling/knowledge/ui.mjs'
 import { buildRavandManifest } from '../../../tooling/knowledge/ravand.mjs'
 import { renderUi, renderRavand } from '../../../tooling/knowledge/render.mjs'
+import { escape, headTags, SITE_URL, WEBSITE } from './site.mjs'
 
 const root = resolve(import.meta.dirname, '../../..')
 const checked = process.argv.includes('--check')
@@ -454,12 +455,6 @@ for (const lang of LANGUAGES) {
   addUiPages(lang)
 }
 
-const escape = (text) =>
-  text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
 const copyText = (lang) =>
   references[lang]?.ui ?? { copy: 'Copy', copyLabel: 'Copy code' }
 // In a right-to-left page, a block that is still English reads left to right.
@@ -488,6 +483,21 @@ function highlight(syntax, text) {
         }),
     )
   return highlighted.get(key)
+}
+/** The page's first paragraph as plain text, cut at a word: what a search result shows. */
+function description(body) {
+  const paragraph = body
+    .replace(CODE_BLOCK, '')
+    .split(/\n{2,}/)
+    .find((block) => block.trim() && !/^\s*([-#|<>]|\d+\.)/.test(block))
+  const text = (paragraph ?? '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[`*]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return text.length <= 180
+    ? text
+    : text.slice(0, 180).replace(/[\s،,;:.]*\S*$/, '') + '…'
 }
 // Heading ids of the English pages, by slug: every language has the same ones, so a link
 // to a section works in all of them.
@@ -603,6 +613,7 @@ for (const { lang, slug, title, url, body, group } of pages) {
       throw new Error(url + ' links to missing ' + link)
   }
   if (checked) continue
+  const about = description(body)
   const dir = '.' + url
   mkdirSync(dir, { recursive: true })
   writeFileSync(
@@ -610,10 +621,27 @@ for (const { lang, slug, title, url, body, group } of pages) {
     `<!doctype html>
 <html lang="${lang}" dir="${RTL.includes(lang) ? 'rtl' : 'ltr'}"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="/favicon.svg"><title>${escape(title)} · Bonyad Docs</title>
-<link vite-ignore rel="alternate" type="text/markdown" href="${url}.md">
-${LANGUAGES.map((code) => `<link vite-ignore rel="alternate" hreflang="${code}" href="${pageUrl(code, slug)}">`).join('')}
-<meta name="description" content="${escape(body.split('\n\n')[0].replaceAll('`', '').slice(0, 180))}">
+<link rel="icon" href="/favicon.svg">
+${headTags({
+  path: url,
+  title: title + ' · Bonyad Docs',
+  description: about,
+  type: 'article',
+  alternates: LANGUAGES.map((code) => [code, pageUrl(code, slug)]),
+  markdown: url + '.md',
+  jsonLd: [
+    WEBSITE,
+    {
+      '@type': 'TechArticle',
+      '@id': SITE_URL + url,
+      url: SITE_URL + url,
+      headline: title,
+      description: about,
+      inLanguage: lang,
+      isPartOf: { '@id': WEBSITE['@id'] },
+    },
+  ],
+})}
 </head><body><div id="root"><article class="static-article"><h1 class="text-[1.75em] font-semibold">${escape(title)}</h1><div id="content" class="prose">${html}</div></article></div>
 <script id="toc" type="application/json">${JSON.stringify(toc).replaceAll('<', '\\u003c')}</script>
 <script type="module" src="/src/main.tsx"></script></body></html>`,
@@ -661,22 +689,64 @@ const write = (path, text) => {
   mkdirSync(dirname('public' + path), { recursive: true })
   writeFileSync('public' + path, text)
 }
-const markdown = ({ title, body }) =>
-  `# ${title}\n\n${body
-    .replace(/^(```\w+) preview=\S+$/gm, '$1')
-    .replaceAll(
-      /\]\((\/docs(?:\/[\w/-]+)?)(#[^)]*)?\)/g,
-      (_, path, hash = '') => `](${path}.md${hash})`,
-    )}\n`
-const INTRO =
-  '# Bonyad\n\n> UI components (@bonyad/ui: shadcn on Base UI) and an admin panel layer (@bonyad/ravand: TanStack Router, Query, Table and Form) for React apps in any language, right to left or left to right.\n\nAll pages in one file: [/llms-full.txt](/llms-full.txt). Other languages: ' +
-  LANGUAGES.slice(1)
-    .map((lang) => `[${lang}](/docs/${lang}/llms.txt)`)
-    .join(', ') +
-  '.'
+// Whole addresses: a model reads these files away from the site, and cites what it reads.
+const absolute = (text) => text.replaceAll(/\]\(\/(?!\/)/g, `](${SITE_URL}/`)
+const toMarkdown = (body) =>
+  absolute(
+    body
+      .replace(/^(```\w+) preview=\S+$/gm, '$1')
+      .replaceAll(
+        /\]\((\/docs(?:\/[\w/-]+)?)(#[^)]*)?\)/g,
+        (_, path, hash = '') => `](${path}.md${hash})`,
+      ),
+  )
+const markdown = ({ title, url, body }) =>
+  `# ${title}\n\nSource: ${SITE_URL}${url}\n\n${toMarkdown(body)}\n`
+const packageJson = (name) =>
+  JSON.parse(readFileSync(resolve(root, `packages/${name}/package.json`)))
+const panelPeers = Object.keys(packageJson('ravand').peerDependencies).filter(
+  (name) => !['react', 'react-dom', '@bonyad/ui'].includes(name),
+)
+// What a model must know to answer "what is Bonyad?" or to start using it, before the index.
+const INTRO = `# Bonyad
+
+> UI components (@bonyad/ui: shadcn on Base UI) and an admin panel layer (@bonyad/ravand: TanStack Router, Query, Table and Form) for React apps in any language, right to left or left to right.
+
+Open source under the MIT license. Current version: ${packageJson('ui').version}, the same for all four packages.
+
+- \`@bonyad/ui\`: shadcn/ui's components on Base UI as one npm package, with a theme, date pickers, and number and money inputs that follow the language. Use it in any React 19 app with Tailwind CSS v4 (Vite or the Next.js App Router).
+- \`@bonyad/ravand\`: completes \`@bonyad/ui\` for admin panels: routes, menus and permissions, URL-driven tables, forms, layouts and dialogs. It sets up TanStack's own APIs and does not hide them. It needs \`@bonyad/ui\` and TanStack Router.
+- \`@bonyad/ui-mcp\` and \`@bonyad/ravand-mcp\`: MCP servers that give a coding assistant the components, tested recipes and checks. The app never imports them.
+
+## Install
+
+\`\`\`bash
+# A site or app
+pnpm add @bonyad/ui @tabler/icons-react tailwind-variants
+# An admin panel
+pnpm add @bonyad/ui @bonyad/ravand ${panelPeers.join(' ')}
+# For a coding assistant (Claude Code shown; other assistants: ${SITE_URL}/docs/agents.md)
+claude mcp add bonyad-ui -- pnpm dlx @bonyad/ui-mcp
+claude mcp add bonyad-ravand -- pnpm dlx @bonyad/ravand-mcp
+\`\`\`
+
+## Rules for writing code with it
+
+- Import one component per path, \`@bonyad/ui/button\`. There is no root import. A shadcn/ui example works after changing \`@/components/ui/<name>\` to \`@bonyad/ui/<name>\`.
+- It is Base UI, not Radix: compose with the \`render\` prop, never \`asChild\`.
+- Class names: \`cn\` and \`tv\` from \`tailwind-variants\`. Icons: \`@tabler/icons-react\`.
+- Language (\`LocaleProvider\`) and direction (\`DirectionProvider\`) are set separately. Use logical classes (\`ms-\`, \`pe-\`, \`text-start\`), never \`ml-\` or \`text-left\`.
+
+## Documentation
+
+Every page of ${SITE_URL}/docs is also Markdown: add \`.md\` to its address. All pages in one file: [llms-full.txt](/llms-full.txt). Other languages: ${LANGUAGES.slice(
+  1,
+)
+  .map((lang) => `[${lang}](/docs/${lang}/llms.txt)`)
+  .join(', ')}.`
 const summary = (body) => {
   const text = body.split(/\n{2,}/)[0].replace(/\s+/g, ' ')
-  return /^[-#|`<]/.test(text) ? '' : ': ' + text
+  return /^([-#|<]|```)/.test(text) ? '' : ': ' + text
 }
 for (const lang of LANGUAGES) {
   const own = pages.filter((page) => page.lang === lang)
@@ -688,18 +758,28 @@ for (const lang of LANGUAGES) {
       ...own
         .filter((page) => page.group === group)
         .map(({ title, url, body }) => {
-          const line = markdown({ title: '', body: summary(body) })
-          return `- [${title}](${url}.md)${line.slice(3).trim()}`
+          return `- [${title}](${url}.md)${toMarkdown(summary(body))}`
         }),
     ].join('\n'),
   )
   const base = lang === 'en' ? '' : '/docs/' + lang
   write(
     base + '/llms.txt',
-    [references[lang]?.intro ?? INTRO, ...index].join('\n\n') + '\n',
+    absolute([references[lang]?.intro ?? INTRO, ...index].join('\n\n')) + '\n',
   )
   write(base + '/llms-full.txt', own.map(markdown).join('\n---\n\n'))
 }
+
+// The sitemap is written with the landing pages (prerender.mjs).
+write(
+  '/robots.txt',
+  `# Everyone may read everything, AI crawlers included. For language models: ${SITE_URL}/llms.txt
+User-agent: *
+Allow: /
+
+Sitemap: ${SITE_URL}/sitemap.xml
+`,
+)
 
 // Highlight the live examples from their source files using the docs themes.
 const agents = pages.find((page) => page.url === '/docs/agents')

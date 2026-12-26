@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import tailwindcss from '@tailwindcss/vite'
@@ -83,6 +83,16 @@ export default defineConfig({
       },
       configurePreviewServer(server) {
         server.middlewares.use(docsRoutes)
+        // The prerendered landing pages: /fa, /sketch, /fa/sketch…
+        server.middlewares.use((req, _res, next) => {
+          const pathname = req.url?.split('?')[0]
+          if (
+            pathname &&
+            existsSync(resolve('dist', '.' + pathname, 'index.html'))
+          )
+            req.url = pathname.replace(/\/$/, '') + '/index.html'
+          next()
+        })
       },
     },
   ],

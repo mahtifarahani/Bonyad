@@ -8,6 +8,9 @@ const en: LandingCopy = {
     sketchTitle: 'Sketch · Prototype admin panels by chat',
     sketchDescription:
       'Sketch is a chat-driven prototyping tool built on Bonyad. Describe a page in plain language; an agent builds a real Ravand panel with mock data beside the chat.',
+    benchmarkTitle: 'Benchmark · Building admin panels with AI on Bonyad',
+    benchmarkDescription:
+      'The same short prompts, given to the same AI models, on Bonyad, react-admin, Refine and shadcn/ui. A real browser then uses every finished panel. See the time, cost and results.',
   },
   brand: 'Bonyad',
   nav: {
@@ -17,6 +20,7 @@ const en: LandingCopy = {
     agents: 'AI agents',
     packages: 'Packages',
     sketch: 'Sketch',
+    benchmark: 'Benchmark',
     docs: 'Docs',
     quickstart: 'Install',
     github: 'GitHub',
@@ -389,6 +393,212 @@ const en: LandingCopy = {
           },
         ],
       },
+    },
+  },
+  faq: {
+    title: 'Common questions',
+    items: [
+      {
+        question: 'What is Bonyad?',
+        answer:
+          'Bonyad is an open-source, MIT-licensed foundation for React apps and admin panels. @bonyad/ui packages the shadcn/ui components on Base UI with a theme and locale-aware inputs. @bonyad/ravand adds the panel layer on TanStack: routes, permissions, tables, forms, layouts, and dialogs.',
+      },
+      {
+        question: 'How is it different from copying shadcn/ui into my project?',
+        answer:
+          'The component names, props, and markup are shadcn/ui’s, but they come from one npm package instead of files copied into each repository. Import @bonyad/ui/button instead of @/components/ui/button, and fixes arrive as a version update. Bonyad also adds ready-made date pickers and number and money inputs.',
+      },
+      {
+        question: 'Is Ravand a closed CRUD framework?',
+        answer:
+          'No. @bonyad/ravand sets up TanStack Router, Query, Table, and Form and leaves their own APIs in your hands. You can use plain TanStack or shadcn/ui code on any page.',
+      },
+      {
+        question:
+          'Does it support right-to-left languages such as Persian and Arabic?',
+        answer:
+          'Yes. The components work in RTL and LTR, and language and direction are set separately. English and Persian texts are built in; for any other language you pass your own. Persian also gets the Jalali calendar, Persian digits, and numbers in words.',
+      },
+      {
+        question: 'Which AI assistants work with Bonyad?',
+        answer:
+          'Any assistant that supports MCP, including Claude Code, Cursor, and Codex. @bonyad/ui-mcp teaches it the components, and @bonyad/ravand-mcp adds panel recipes and structure checks. The documentation is also published as Markdown for language models, starting at /llms.txt.',
+      },
+      {
+        question: 'What do I need to use it, and what does it cost?',
+        answer:
+          'You need React 19 and Tailwind CSS v4. @bonyad/ui works with Vite and the Next.js App Router; @bonyad/ravand is built on TanStack Router. All four packages are free under the MIT license.',
+      },
+    ],
+  },
+  benchmark: {
+    badge: 'Bonyad benchmark',
+    sampleTitle: 'Sample data',
+    sampleBody:
+      'These numbers are made up to design the page. The measured ones replace them when the runs are done.',
+    headline: {
+      ahead: { main: 'Cheap AI models', accent: 'finish more on Bonyad.' },
+      looks: {
+        main: 'The same prompt,',
+        accent: 'a better-looking panel on Bonyad.',
+      },
+      neutral: {
+        main: 'One prompt for all.',
+        accent: 'A browser keeps the score.',
+      },
+    },
+    subtitle:
+      'We gave {models} the same short prompts on Bonyad and on {rivals}. Then a real browser used every panel they built.',
+    seeResults: 'See the results',
+    seeMethod: 'How we measured',
+    tilesTitle: 'Bonyad next to the best of the others',
+    tilesNote:
+      'From {runs} runs on Bonyad: the Customers and Orders tasks, every model. The Persian task has its own section.',
+    freeNote:
+      '{models} ran on a free tier, so it has no price and is left out of the cost.',
+    metrics: {
+      finished: {
+        label: 'Finished runs',
+        hint: 'Runs where every check passed within {max} prompts.',
+        best: 'Most finished',
+      },
+      firstScore: {
+        label: 'First prompt score',
+        hint: 'Average share of checks that passed after the first prompt alone.',
+        best: 'Best first try',
+      },
+      prompts: {
+        label: 'Prompts needed',
+        hint: 'Average number of prompts. A run that never finished counts as {max}.',
+        best: 'Fewest prompts',
+      },
+      seconds: {
+        label: 'Time per section',
+        hint: 'Median time the agent worked, with every prompt of the run.',
+        best: 'Fastest',
+      },
+      costUsd: {
+        label: 'Cost per section',
+        hint: 'Median list price of a run, with every prompt.',
+        best: 'Cheapest',
+      },
+      lines: {
+        label: 'Lines of code',
+        hint: 'Median number of lines a run added, for you to review and keep.',
+        best: 'Fewest lines',
+      },
+      bestLooking: {
+        label: 'Judges’ favourite',
+        hint: 'Share of the blind votes that put this panel first for its design.',
+        best: 'Favourite',
+      },
+      barriers: {
+        label: 'Accessibility errors',
+        hint: 'Average number of elements per screen that fail WCAG A or AA, counted by axe.',
+        best: 'Fewest errors',
+      },
+      fitsPhone: {
+        label: 'Fits a phone',
+        hint: 'Panels whose list can be read on a phone with nothing to push sideways.',
+        best: 'Fits best',
+      },
+    },
+    longerIsBetter: 'Longer is better.',
+    shorterIsBetter: 'Shorter is better.',
+    tied: 'Tied for best',
+    noPrice: 'No price',
+    noRuns: 'No runs',
+    ofRuns: '{finished} of {runs} runs',
+    versus: {
+      pointsAhead: '{gap} points ahead of {rival}',
+      pointsBehind: '{gap} points behind {rival}',
+      less: '{gap} less than {rival}',
+      more: '{gap} more than {rival}',
+      level: 'Level with {rival}',
+    },
+    tasks: { customers: 'Customers', orders: 'Orders', persian: 'Persian' },
+    prompt: {
+      title: 'This is the whole prompt',
+      subtitle:
+        'It’s what you would type to a colleague. It names no library and no component; the API is described in a file beside it, the same file for every stack.',
+      choose: 'Choose a task',
+      words: '{count} words',
+      copy: 'Copy the prompt',
+      checksTitle: 'Then a browser checked {count} things',
+      checksNote:
+        'Each check clicks, types and reads the finished panel like a person would, then looks at what reached the server.',
+    },
+    looks: {
+      title: 'The same prompt, side by side',
+      titleAhead: 'The same prompt looks better on Bonyad',
+      subtitle:
+        'Real pictures of what {model} built, the cheapest model we tested. They are from its first run where all four panels opened, so nobody picked the pretty ones.',
+      view: 'Choose a screen',
+      views: { list: 'List', second: 'Form or details', phone: 'Phone' },
+      missing: 'This panel had no such screen to photograph.',
+      note: '{votes} votes by {judges}. They compared the four panels of one run for each task and model, with the names removed and the order shuffled. We also hid the banner in Refine’s starter that asks for a GitHub star.',
+    },
+    compare: {
+      title: 'Side by side',
+      subtitle:
+        'Pick a measure and a model. The trophy goes to whoever is best at it, and that isn’t always us.',
+      metric: 'Measure',
+      model: 'Model',
+      allModels: 'All models',
+      score: '{model}: Bonyad leads in {won} of {total} measures.',
+      table: 'Every measure for each stack, {model}',
+    },
+    models: {
+      titleAhead: 'Every model finishes more on Bonyad',
+      title: 'What each model gets done',
+      subtitle:
+        'You shouldn’t need the most expensive model to get a panel that works. Here is each one with the same prompts on every stack.',
+      onBonyad: 'On Bonyad',
+    },
+    persian: {
+      kicker: 'Persian and RTL',
+      title: 'Our home ground',
+      body: 'Turn the panel Persian and right to left, with Jalali dates, Persian digits and amounts in toman. Bonyad was made with this in mind, so it has a head start here. That’s why this task is kept out of every number above.',
+      note: 'All models, the Persian task only.',
+    },
+    method: {
+      title: 'How we measured',
+      subtitle:
+        '{runs} runs, finished on {date}. Nobody read the code to give a score: a panel works in the browser, or it doesn’t.',
+      items: [
+        {
+          title: 'Same prompt, same models',
+          body: 'Every stack gets the same text, the same API and the same models. The API’s format is nobody’s default, ours included.',
+        },
+        {
+          title: 'An official start for each',
+          body: 'Each stack begins from its own official starter, with the help for AI agents its docs recommend. Bonyad comes from npm, like it would for you.',
+        },
+        {
+          title: 'Judged by use',
+          body: 'Playwright opens the panel in a real browser and looks for roles, labels and text. A page or a dialog, a menu or a tab: any sensible design passes.',
+        },
+        {
+          title: 'Up to {max} prompts',
+          body: 'When something fails, the agent gets one message listing the failed checks in plain words. After {max} prompts the run ends as it is.',
+        },
+        {
+          title: 'Every run counts',
+          body: 'Failed and slow runs stay in. We left out only runs that hung or that the AI provider cut off, and one batch, for every stack, that other work on our computer had slowed down.',
+        },
+        {
+          title: 'Only the agent’s time',
+          body: 'Time leaves out installing, building and checking. Cost is the provider’s list price. Lines leave out lock files and generated files.',
+        },
+      ],
+      versions: 'Versions we tested',
+      authors:
+        'Bonyad’s authors ran this benchmark, so don’t take our word for it. The prompts, the checks and the runner are open source: read them, run them, and tell us what we got wrong.',
+      source: 'See the benchmark’s source',
+    },
+    teaser: {
+      neutral: '{runs} runs with the same prompts on Bonyad and on {rivals}.',
+      link: 'See the benchmark',
     },
   },
   cta: {

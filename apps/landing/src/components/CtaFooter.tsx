@@ -15,7 +15,7 @@ import {
   PANEL_PACKAGES,
 } from '../content/copy'
 import { useI18n } from '../i18n/context'
-import { DocsLink } from './DocsLink'
+import { SiteLink } from './SiteLink'
 import { BidiText } from './BidiText'
 import { BonyadLogo } from './BonyadLogo'
 import { CopyButton } from './CopyButton'
@@ -42,13 +42,13 @@ export function CtaFooter() {
               <BidiText text={cta.subtitle} />
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <DocsLink to="/docs/panel" className={buttonVariants()}>
+              <SiteLink to="/docs/panel" className={buttonVariants()}>
                 {cta.primary}
                 <IconArrowRight
                   className="rtl:rotate-180"
                   data-icon="inline-end"
                 />
-              </DocsLink>
+              </SiteLink>
               <a
                 href={NPM_UI_URL}
                 target="_blank"
@@ -106,12 +106,12 @@ export function CtaFooter() {
                   <BidiText text={cta.mcpHint} />
                 </span>
               </span>
-              <a
-                href="#packages"
+              <SiteLink
+                to="/#packages"
                 className="shrink-0 font-medium text-primary hover:underline"
               >
                 {cta.mcpLink}
-              </a>
+              </SiteLink>
             </div>
             <div
               dir="ltr"
@@ -146,6 +146,9 @@ export function CtaFooter() {
             <span>
               <BidiText text={footer.builtWith} />
             </span>
+            <SiteLink className="hover:text-foreground" to="/benchmark">
+              {nav.benchmark}
+            </SiteLink>
             <a
               className="hover:text-foreground"
               href={GITHUB_URL + '/blob/main/LICENSE'}

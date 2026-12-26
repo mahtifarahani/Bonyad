@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect } from 'react'
+import { useEffect } from 'react'
 import { useLocation } from '@tanstack/react-router'
 import { buttonVariants } from '@bonyad/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@bonyad/ui/card'
@@ -25,6 +25,7 @@ import { SketchLogo } from './components/SketchLogo'
 import { Waves } from './components/Waves'
 import { SKETCH_README, SKETCH_URL, sketchCommands } from './content/sketch'
 import { useI18n } from './i18n/context'
+import { usePageHead } from './i18n/usePageHead'
 
 const stepIcons = [IconMessage, IconWand, IconBrush, IconCircleCheck]
 const featureIcons = [
@@ -36,7 +37,7 @@ const featureIcons = [
 
 /** /sketch: what Sketch is, how it works, and where to open or run it. */
 export function SketchPage() {
-  const { language, copy, dark } = useI18n()
+  const { language, copy } = useI18n()
   const hash = useLocation({ select: (loc) => loc.hash })
 
   useEffect(() => {
@@ -53,23 +54,7 @@ export function SketchPage() {
     return () => window.cancelAnimationFrame(rafId)
   }, [hash])
 
-  useLayoutEffect(() => {
-    const root = document.documentElement
-    root.lang = language.locale
-    root.dir = language.dir
-    root.classList.toggle('dark', dark)
-    root.style.colorScheme = dark ? 'dark' : 'light'
-    document.title = copy.meta.sketchTitle
-    document
-      .querySelector('meta[name="description"]')
-      ?.setAttribute('content', copy.meta.sketchDescription)
-    document
-      .querySelector('meta[property="og:title"]')
-      ?.setAttribute('content', copy.meta.sketchTitle)
-    document
-      .querySelector('meta[property="og:description"]')
-      ?.setAttribute('content', copy.meta.sketchDescription)
-  }, [language, copy, dark])
+  usePageHead(copy.meta.sketchTitle, copy.meta.sketchDescription)
 
   return (
     <DirectionProvider direction={language.dir}>

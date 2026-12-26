@@ -10,38 +10,37 @@ import {
 } from '@tanstack/react-router'
 
 import { loadArticle } from './docs/article'
-import { DOCS_LANGUAGES, loadDocs, toDocs } from './docs/language'
+import {
+  DOCS_LANGUAGES,
+  languageInPath,
+  loadDocs,
+  toLanguage,
+} from './docs/language'
 import { I18nProvider } from './i18n/context'
 import {
   detectInitialLanguage,
   loadCopy,
   type LanguageCode,
 } from './i18n/languages'
+import { landingRoutes } from './landing-routes'
 import './styles.css'
 
-const initialCode = detectInitialLanguage()
-// A docs address without a language opens in the visitor's, as the landing page does.
-if (/^\/docs(\/|$)/.test(location.pathname)) {
-  const isEnglish = toDocs('en', location.pathname) === location.pathname
-  if (isEnglish)
-    history.replaceState(
-      history.state,
-      '',
-      toDocs(initialCode, location.pathname) + location.search + location.hash,
-    )
+// An address without a language opens in the visitor's. The others are what they say.
+const inPath = languageInPath(location.pathname)
+const initialCode = inPath ?? detectInitialLanguage()
+if (!inPath && initialCode !== 'en') {
+  const search = new URLSearchParams(location.search)
+  search.delete('lang')
+  history.replaceState(
+    history.state,
+    '',
+    toLanguage(initialCode, location.pathname) +
+      (search.size ? '?' + search : '') +
+      location.hash,
+  )
 }
 
 const root = createRootRoute()
-const landing = createRoute({
-  getParentRoute: () => root,
-  path: '/',
-  component: lazyRouteComponent(() => import('./App'), 'App'),
-})
-const sketch = createRoute({
-  getParentRoute: () => root,
-  path: 'sketch',
-  component: lazyRouteComponent(() => import('./SketchPage'), 'SketchPage'),
-})
 const docsShell = lazyRouteComponent(() => import('./docs/main'), 'DocsShell')
 const article = lazyRouteComponent(() => import('./docs/main'), 'Article')
 const docsRoutes = (lang: LanguageCode) => {
@@ -70,8 +69,7 @@ const docsRoutes = (lang: LanguageCode) => {
 }
 const router = createRouter({
   routeTree: root.addChildren([
-    landing,
-    sketch,
+    ...landingRoutes(root),
     ...DOCS_LANGUAGES.map(({ code }) => docsRoutes(code)),
   ]),
   defaultPreload: 'intent',
@@ -91,6 +89,8 @@ void Promise.all([
   // A language that fails to load must not leave the page blank: English shows instead.
   loadCopy(initialCode).catch(() => undefined),
 ]).then(() => {
+  // Hidden by the script in index.html while the page was in another language.
+  document.documentElement.style.visibility = ''
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <I18nProvider initialCode={initialCode}>

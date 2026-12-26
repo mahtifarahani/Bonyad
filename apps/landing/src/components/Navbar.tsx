@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from '@tanstack/react-router'
+import { useRouter } from '@tanstack/react-router'
 import { Button, buttonVariants } from '@bonyad/ui/button'
 import {
   DropdownMenu,
@@ -20,54 +20,58 @@ import {
 } from '@tabler/icons-react'
 
 import { GITHUB_URL } from '../content/copy'
+import { toLanguage } from '../docs/language'
 import { useI18n } from '../i18n/context'
-import { LANGUAGES, type LanguageCode } from '../i18n/languages'
-import { DocsLink } from './DocsLink'
+import { LANGUAGES } from '../i18n/languages'
+import { SiteLink } from './SiteLink'
 import { BonyadLogo } from './BonyadLogo'
 
 export function Navbar() {
-  const { code, language, copy, setLanguage, dark, toggleTheme } = useI18n()
+  const { code, language, copy, dark, toggleTheme } = useI18n()
+  const router = useRouter()
   const { brand, nav } = copy
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
 
   const links = (
     <>
-      {/* Section links go to the home page, so they also work from /sketch. */}
-      <Link onClick={close} to="/" hash="showcase">
+      {/* Section links go to the home page, so they also work from other pages. */}
+      <SiteLink onClick={close} to="/#showcase">
         {nav.showcase}
-      </Link>
-      <Link onClick={close} to="/" hash="agents">
+      </SiteLink>
+      <SiteLink onClick={close} to="/#agents">
         {nav.agents}
-      </Link>
-      <Link onClick={close} to="/" hash="workflow">
+      </SiteLink>
+      <SiteLink onClick={close} to="/#workflow">
         {nav.workflow}
-      </Link>
-      <Link onClick={close} to="/" hash="packages">
+      </SiteLink>
+      <SiteLink onClick={close} to="/#packages">
         {nav.packages}
-      </Link>
-      <Link onClick={close} to="/sketch">
+      </SiteLink>
+      <SiteLink onClick={close} to="/sketch">
         {nav.sketch}
-      </Link>
-      <DocsLink onClick={close} to="/docs">
+      </SiteLink>
+      <SiteLink onClick={close} to="/benchmark">
+        {nav.benchmark}
+      </SiteLink>
+      <SiteLink onClick={close} to="/docs">
         {nav.docs}
-      </DocsLink>
+      </SiteLink>
     </>
   )
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:h-18 sm:px-6">
-        <Link
-          to="/"
-          hash="top"
+        <SiteLink
+          to="/#top"
           className="flex shrink-0 items-center gap-2 transition-opacity hover:opacity-85 sm:gap-2.5"
         >
           <BonyadLogo className="size-7 sm:size-8" />
           <span className="text-xl font-semibold tracking-tight sm:text-2xl">
             {brand}
           </span>
-        </Link>
+        </SiteLink>
 
         <nav
           aria-label={nav.mainLabel}
@@ -100,7 +104,12 @@ export function Navbar() {
             <DropdownMenuContent align="end" className="min-w-40">
               <DropdownMenuRadioGroup
                 value={code}
-                onValueChange={(value) => setLanguage(value as LanguageCode)}
+                onValueChange={(value) => {
+                  void router.navigate({
+                    href: toLanguage(value, location.pathname),
+                    resetScroll: false,
+                  })
+                }}
               >
                 {LANGUAGES.map((item) => (
                   <DropdownMenuRadioItem
@@ -139,9 +148,8 @@ export function Navbar() {
             <IconBrandGithubFilled className="size-[18px]" />
           </a>
 
-          <Link
-            to="/"
-            hash="quickstart"
+          <SiteLink
+            to="/#quickstart"
             className={buttonVariants({
               variant: 'outline',
               size: 'sm',
@@ -150,7 +158,7 @@ export function Navbar() {
           >
             <IconTerminal2 data-icon="inline-start" />
             {nav.quickstart}
-          </Link>
+          </SiteLink>
 
           <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger
@@ -175,9 +183,9 @@ export function Navbar() {
                 className="flex flex-col [&_a]:rounded-sm [&_a]:p-3 [&_a:hover]:bg-muted"
               >
                 {links}
-                <Link onClick={close} to="/" hash="quickstart">
+                <SiteLink onClick={close} to="/#quickstart">
                   {nav.quickstart}
-                </Link>
+                </SiteLink>
                 <a
                   onClick={close}
                   href={GITHUB_URL}

@@ -49,3 +49,19 @@ export function toDocs(code: string, path: string) {
   const own = DOCS_LANGUAGES.some((item) => item.code === code && code !== 'en')
   return (own ? '/docs/' + code : '/docs') + path.replace(PREFIX, '')
 }
+
+const OTHERS = LANGUAGES.flatMap(({ code }) => (code === 'en' ? [] : [code]))
+const LANGUAGE_IN_PATH = new RegExp(
+  `^(?:/docs)?/(${OTHERS.join('|')})(?=[/#]|$)`,
+)
+/** The language in a page's address: none in an English one. */
+export function languageInPath(path: string) {
+  return LANGUAGE_IN_PATH.exec(path)?.[1] as LanguageCode | undefined
+}
+/** The same page of the site in another language: /fa, /fa/sketch, /docs/fa/start. */
+export function toLanguage(code: string, path: string) {
+  if (/^\/docs(?=[/#]|$)/.test(path)) return toDocs(code, path)
+  const page = path.replace(LANGUAGE_IN_PATH, '').replace(/^\/(?=#|$)/, '')
+  const url = (code === 'en' ? '' : '/' + code) + page
+  return url.startsWith('/') ? url : '/' + url
+}

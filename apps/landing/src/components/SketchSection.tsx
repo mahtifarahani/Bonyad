@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router'
 import { buttonVariants } from '@bonyad/ui/button'
 import { useLocale } from '@bonyad/ui/locale'
 import { IconArrowRight, IconTerminal2 } from '@tabler/icons-react'
@@ -6,6 +5,7 @@ import { IconArrowRight, IconTerminal2 } from '@tabler/icons-react'
 import { sketchCommands } from '../content/sketch'
 import { useI18n } from '../i18n/context'
 import { BidiText } from './BidiText'
+import { SiteLink } from './SiteLink'
 import { CopyButton } from './CopyButton'
 import { SketchDemo } from './SketchDemo'
 import { SketchLogo } from './SketchLogo'
@@ -42,21 +42,20 @@ export function SketchSection() {
           </ol>
 
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link to="/sketch" className={buttonVariants()}>
+            <SiteLink to="/sketch" className={buttonVariants()}>
               {sketch.seeSketch}
               <IconArrowRight
                 className="rtl:rotate-180"
                 data-icon="inline-end"
               />
-            </Link>
-            <Link
-              to="/sketch"
-              hash="run"
+            </SiteLink>
+            <SiteLink
+              to="/sketch#run"
               className={buttonVariants({ variant: 'outline' })}
             >
               <IconTerminal2 data-icon="inline-start" />
               {sketch.runLocally}
-            </Link>
+            </SiteLink>
           </div>
         </div>
 
