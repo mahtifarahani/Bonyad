@@ -22,7 +22,7 @@ function Tabs({
 }
 
 const tabsListVariants = tv({
-  base: "group/tabs-list inline-flex h-10 w-fit items-center justify-center-safe rounded-lg p-1 text-muted-foreground group-data-horizontal/tabs:max-w-full group-data-horizontal/tabs:overflow-x-auto group-data-horizontal/tabs:[scrollbar-width:none] group-data-horizontal/tabs:[&::-webkit-scrollbar]:hidden group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none",
+  base: "group/tabs-list inline-flex h-10 w-fit items-center justify-center-safe rounded-lg p-1 text-muted-foreground group-data-horizontal/tabs:max-w-full group-data-horizontal/tabs:scroll-p-1 group-data-horizontal/tabs:overflow-x-auto group-data-horizontal/tabs:[scrollbar-width:none] group-data-horizontal/tabs:[&::-webkit-scrollbar]:hidden group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none",
     variants: {
       variant: {
         default: "bg-muted ring-1 ring-border/60 ring-inset",
