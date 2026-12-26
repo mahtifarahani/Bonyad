@@ -449,6 +449,7 @@ test('settings uses effective defaults, writes effort and opens submenus to the 
   await expect
     .poll(() => sub.getByRole('menuitemradio', { checked: true }).textContent())
     .toBe(EFFORT_LABELS[model.defaultEffort!])
+  await settle(page)
   const menu = await page.getByTestId('settings-menu').boundingBox()
   const subBox = await sub.boundingBox()
   // shadcn's sub content overlaps its menu by a few pixels.

@@ -153,7 +153,8 @@ export function usePreviewSelection({
         if (
           event.key === 'Escape' &&
           !live.current.bubble &&
-          !document.querySelector('[role=alertdialog], [role=menu]')
+          !event.defaultPrevented &&
+          !document.querySelector('[role=alertdialog]')
         ) {
           event.preventDefault()
           tray.setSelecting(false)

@@ -122,10 +122,11 @@ export function CommandPalette() {
               'Type a command or a chat title…',
             )}
           />
+          {/* Messages stay outside the list: a listbox holds only its options. */}
+          <CommandEmpty className="flex items-center justify-center data-empty:h-16 data-empty:py-0">
+            {tx('نتیجه‌ای پیدا نشد.', 'No results.')}
+          </CommandEmpty>
           <CommandList>
-            <CommandEmpty className="flex h-16 items-center justify-center py-0">
-              {tx('نتیجه‌ای پیدا نشد.', 'No results.')}
-            </CommandEmpty>
             {group('actions', tx('کارها', 'Steps'))}
             <CommandGroup
               heading={
@@ -134,18 +135,6 @@ export function CommandPalette() {
                   : tx('گفتگوهای اخیر', 'Recent chats')
               }
             >
-              {status === 'loading' && (
-                <div role="presentation">
-                  <span className="sr-only">
-                    {tx('در حال دریافت گفتگوها…', 'Loading chats…')}
-                  </span>
-                  {['w-3/5', 'w-2/5'].map((width) => (
-                    <div key={width} className="flex h-8 items-center px-2.5">
-                      <Skeleton className={`h-3 animate-none ${width}`} />
-                    </div>
-                  ))}
-                </div>
-              )}
               {status === 'error' && (
                 <CommandItem
                   value={`${CHAT}retry`}
@@ -185,6 +174,18 @@ export function CommandPalette() {
             {group('view', tx('نما', 'View'))}
             {group('theme', tx('پوسته', 'Theme'))}
           </CommandList>
+          {status === 'loading' && (
+            <div className="px-1 pb-1">
+              <output className="sr-only">
+                {tx('در حال دریافت گفتگوها…', 'Loading chats…')}
+              </output>
+              {['w-3/5', 'w-2/5'].map((width) => (
+                <div key={width} className="flex h-8 items-center px-2.5">
+                  <Skeleton className={`h-3 animate-none ${width}`} />
+                </div>
+              ))}
+            </div>
+          )}
         </Command>
       </DialogContent>
     </Dialog>
