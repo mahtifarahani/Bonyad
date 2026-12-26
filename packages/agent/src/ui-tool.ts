@@ -496,7 +496,7 @@ function schema(
       ...(names.length && {
         range: choice(
           RANGES,
-          'The period of every figure. Default: thisMonth.',
+          'The period of every figure. lastMonth is the calendar month before this one. Default: thisMonth.',
         ),
       }),
       blocks: {
