@@ -24,7 +24,7 @@ export interface UiComponent {
   valueExports?: string[]
   typeExports?: string[]
   ravandField?: string
-  baseUiNotes?: string[]
+  notes?: string[]
   compactExample?: string
   exampleNames?: string[]
   exampleSections?: Record<string, string>

@@ -15,7 +15,7 @@ import {
 import { useRavandStrings } from '../../../app'
 import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import { FieldFrame, type FieldOptions } from '../FieldFrame'
-import { type SelectOptions, toOptionList } from '../options'
+import { type SelectOption, type SelectOptions, toOptionList } from '../options'
 
 export interface ComboboxProps extends FieldOptions {
   /**
@@ -48,9 +48,8 @@ export function Combobox({
   disabled,
 }: ComboboxProps) {
   const t = useRavandStrings()
-  const byValue = new Map(
-    toOptionList(options).map((option) => [option.value, option]),
-  )
+  const optionList = [...toOptionList(options)]
+  const byValue = new Map(optionList.map((option) => [option.value, option]))
   const labelOf = (value: string) => byValue.get(value)?.label ?? value
   const field = useFieldProps<string | string[] | undefined>({
     label,
@@ -63,13 +62,14 @@ export function Combobox({
     <ComboboxContent anchor={multiple ? anchor : undefined}>
       <ComboboxEmpty>{t.noMatches}</ComboboxEmpty>
       <ComboboxList>
-        {(value: string) => (
+        {(option: SelectOption) => (
           <ComboboxItem
-            key={value}
-            value={value}
-            disabled={byValue.get(value)?.disabled}
+            key={option.value}
+            value={option.value}
+            label={option.label}
+            disabled={option.disabled}
           >
-            {labelOf(value)}
+            {option.label}
           </ComboboxItem>
         )}
       </ComboboxList>
@@ -77,8 +77,8 @@ export function Combobox({
   )
   const common = {
     name: field.name,
-    items: [...byValue.keys()],
-    itemToStringLabel: labelOf,
+    items: optionList,
+    itemToLabel: labelOf,
     disabled,
     onOpenChange: (open: boolean) => !open && field.onBlur(),
   }
@@ -97,7 +97,9 @@ export function Combobox({
             <ComboboxValue>
               {(chosen: string[]) =>
                 chosen.map((value) => (
-                  <ComboboxChip key={value}>{labelOf(value)}</ComboboxChip>
+                  <ComboboxChip key={value} value={value}>
+                    {labelOf(value)}
+                  </ComboboxChip>
                 ))
               }
             </ComboboxValue>

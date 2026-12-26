@@ -49,7 +49,7 @@ function AvatarFallback({
   return (
     <AvatarFallbackPrimitive
       className={cn(
-        "flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs",
+        "flex size-full items-center justify-center overflow-hidden rounded-full bg-muted text-sm leading-none whitespace-nowrap text-muted-foreground group-data-[size=sm]/avatar:text-[10px]",
         className
       )}
       {...props}

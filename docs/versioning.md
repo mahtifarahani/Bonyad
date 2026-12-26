@@ -17,7 +17,7 @@ A few cases that are easy to misjudge:
 - **A look can change in a minor version.** The theme gets better over time. If your app has pixel tests, expect to update them.
 - **A stricter `ravand check` or `ui_doctor` rule** comes in a minor version, so CI may report something new after one.
 - **A bug fix** that makes a component do what its documentation says is a patch, even if an app relied on the bug.
-- **Types of TanStack, Base UI and Zod** show through by design. A new major version of one of them is a new major version here.
+- **Types of TanStack, UI SDK and Zod** show through by design. A new major version of one of them is a new major version here.
 
 ## What is supported
 

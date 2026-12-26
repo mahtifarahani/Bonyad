@@ -1,4 +1,4 @@
-export const INSTRUCTIONS = `@bonyad/ui is Bonyad's HeroUI-inspired shadcn UI kit for any language, RTL or LTR (Base UI, base-vega, Tabler icons) plus Bonyad additions.
+export const INSTRUCTIONS = `@bonyad/ui is Bonyad's HeroUI-inspired shadcn UI kit for any language, RTL or LTR (UI SDK, ui-sdk-vega, Tabler icons) plus Bonyad additions.
 
 Workflow (use these tools instead of reading node_modules):
 1. Call ui_find_component with needs[] (up to 10) to find all screen elements in one batch (components + locale/persian/theme helpers).
@@ -10,9 +10,9 @@ App setup (once; ui_doctor checks it):
 - Language and direction are set apart: <html lang="fa" dir="rtl"> with <DirectionProvider direction="rtl"> (@bonyad/ui/direction) and <LocaleProvider locale="fa-IR"> (@bonyad/ui/locale). Default without LocaleProvider is en-US, ltr; Persian and English texts are built in, other languages pass strings. In Ravand, <RavandProvider locale="…"> mounts both and picks dir from the locale.
 - Dark mode is the class "dark" on <html>.
 
-IMPORTANT — Base UI (NOT Radix):
+IMPORTANT — UI SDK (NOT Radix or Base UI):
 - Use the render prop (e.g. render={<Link to="/orders" />}), NEVER asChild.
-- Pass nativeButton={false} when rendering a non-button trigger element.
+- There is no nativeButton prop: render={<a … />} is enough.
 
 Ravand handoff:
 - In a Ravand app, form fields use field.<Name> from @bonyad/ravand/form. Use @bonyad/ravand-mcp for forms, tables, routes, layouts, and dialogs.

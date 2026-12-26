@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import * as SelectPrimitive from "@ui-sdk/react/select"
 import { cn } from "tailwind-variants"

@@ -1,0 +1,61 @@
+Why:
+1. The chevrons mirror in RTL only in a horizontal carousel: a vertical one turns its buttons, and
+   mirroring on top of that made both point the wrong way. (UI SDK scrolls, swipes and reads the
+   arrow keys right to left by itself.)
+2. UI SDK names each slide by its position in English ("2 of 5"). In another language the name is
+   the slide's number in the app's own digits; an `aria-label` of the slide wins.
+
+--- a/packages/ui/src/components/ui/carousel.tsx
++++ b/packages/ui/src/components/ui/carousel.tsx
+@@ -6,6 +6,7 @@
+ 
+ import { Button } from "@/components/ui/button"
+ import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react"
++import { useLocale } from "@/components/bonyad/locale"
+ import { UiStringsContext } from "@/lib/ui-strings"
+ 
+ type CarouselLayout = {
+@@ -81,9 +82,21 @@
+   ...props
+ }: React.ComponentProps<typeof CarouselPrimitive.CarouselItem>) {
+   const { orientation, align } = React.useContext(CarouselLayoutContext)
++  const { locale, formatNumber } = useLocale()
+ 
+   return (
+     <CarouselPrimitive.CarouselItem
++      // UI SDK names a slide "2 of 5", in English only.
++      render={(itemProps, { index }) => (
++        <div
++          aria-label={
++            index < 0 || locale.startsWith("en")
++              ? undefined
++              : formatNumber(index + 1)
++          }
++          {...itemProps}
++        />
++      )}
+       className={cn(
+         "min-w-0 shrink-0 grow-0 basis-full",
+         carouselGutters[orientation][align][1],
+@@ -115,7 +128,9 @@
+       )}
+       {...props}
+     >
+-      <IconChevronLeft className="rtl:rotate-180" />
++      <IconChevronLeft
++        className={orientation === "horizontal" ? "rtl:rotate-180" : undefined}
++      />
+       <span className="sr-only">{React.use(UiStringsContext)["Previous slide"]}</span>
+     </CarouselPrimitive.CarouselPrevious>
+   )
+@@ -142,7 +157,9 @@
+       )}
+       {...props}
+     >
+-      <IconChevronRight className="rtl:rotate-180" />
++      <IconChevronRight
++        className={orientation === "horizontal" ? "rtl:rotate-180" : undefined}
++      />
+       <span className="sr-only">{React.use(UiStringsContext)["Next slide"]}</span>
+     </CarouselPrimitive.CarouselNext>
+   )

@@ -1,7 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
+import { LocaleProvider } from '@/components/bonyad/locale'
 import { Button } from '@/components/ui/button'
 import { PaginationLink } from '@/components/ui/pagination'
 
@@ -22,11 +24,8 @@ describe('Button (patched)', () => {
   it('keeps the link role of an anchor, a router Link and PaginationLink', () => {
     render(
       <>
-        <Button nativeButton={false} render={<a href="/a">anchor</a>} />
-        <Button
-          nativeButton={false}
-          render={<RouterLink to="/b">router</RouterLink>}
-        />
+        <Button render={<a href="/a">anchor</a>} />
+        <Button render={<RouterLink to="/b">router</RouterLink>} />
         <PaginationLink href="?page=2">page</PaginationLink>
       </>,
     )
@@ -39,11 +38,32 @@ describe('Button (patched)', () => {
     render(
       <>
         <Button>native</Button>
-        <Button nativeButton={false} render={<span />}>
-          span
-        </Button>
+        <Button render={<span />}>span</Button>
       </>,
     )
     expect(screen.getAllByRole('button')).toHaveLength(2)
+  })
+
+  it('says in the app’s language that a press is still running, and ignores more presses', async () => {
+    let finish = () => {}
+    const save = vi.fn<() => Promise<void>>(
+      () => new Promise<void>((resolve) => (finish = resolve)),
+    )
+    render(
+      <LocaleProvider locale="fa-IR">
+        <Button onClick={save}>ذخیره</Button>
+      </LocaleProvider>,
+    )
+    const button = screen.getByRole('button', { name: 'ذخیره' })
+    await userEvent.click(button)
+    await userEvent.click(button)
+    expect(save).toHaveBeenCalledOnce()
+    expect(button.getAttribute('aria-busy')).toBe('true')
+    await waitFor(
+      () => expect(document.body.textContent).toContain('در حال بارگذاری'),
+      { timeout: 3000 },
+    )
+    await act(async () => finish())
+    expect(button.hasAttribute('aria-busy')).toBe(false)
   })
 })

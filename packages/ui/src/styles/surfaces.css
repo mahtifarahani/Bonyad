@@ -26,6 +26,11 @@
     opacity: 0.5;
   }
 
+  /* Its press returned a Promise that is still running: more presses do nothing. */
+  :where([data-slot='button'][data-pending]) {
+    cursor: progress;
+  }
+
   /* Elevated modal dialogs and alert dialogs. */
   :where([data-slot='dialog-content'], [data-slot='alert-dialog-content']) {
     --tw-shadow: var(--shadow-overlay-lg);

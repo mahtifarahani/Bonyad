@@ -66,7 +66,7 @@ export function Slider({
         onValueChange={(next) =>
           field.onChange(Array.isArray(next) ? next[0] : next)
         }
-        onValueCommitted={() => field.onBlur()}
+        onValueCommit={() => field.onBlur()}
         aria-labelledby={labelId}
         aria-invalid={field.invalid || undefined}
       />

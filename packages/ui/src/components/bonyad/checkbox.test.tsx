@@ -11,7 +11,7 @@ describe('Checkbox', () => {
     expect(checkbox.querySelector('.tabler-icon-check')).not.toBeNull()
     expect(checkbox.querySelector('.tabler-icon-minus')).toBeNull()
 
-    rerender(<Checkbox aria-label="انتخاب همه" checked={false} indeterminate />)
+    rerender(<Checkbox aria-label="انتخاب همه" checked="indeterminate" />)
     expect(checkbox.getAttribute('aria-checked')).toBe('mixed')
     expect(checkbox.hasAttribute('data-indeterminate')).toBe(true)
     expect(checkbox.className).toContain('data-indeterminate:bg-primary')

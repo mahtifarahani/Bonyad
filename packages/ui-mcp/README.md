@@ -15,7 +15,7 @@
 
 | Package                                                                  | What it is                                                                                                                                | Where                                             | When                                            |
 | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------- |
-| [`@bonyad/ui`](https://www.npmjs.com/package/@bonyad/ui)                 | The components (shadcn on Base UI), theme, languages                                                                                      | App dependency                                    | Always: start here                              |
+| [`@bonyad/ui`](https://www.npmjs.com/package/@bonyad/ui)                 | The components (shadcn on UI SDK), theme, languages                                                                                       | App dependency                                    | Always: start here                              |
 | [`@bonyad/ravand`](https://www.npmjs.com/package/@bonyad/ravand)         | Completes `@bonyad/ui` for admin panels: routes, tables, forms, layouts, dialogs on TanStack                                              | App dependency, on top of `@bonyad/ui` (required) | When you build a panel                          |
 | **`@bonyad/ui-mcp`**                                                     | Teaches an AI assistant `@bonyad/ui`, and checks its work (`ui_doctor` / `bonyad-ui doctor`)                                              | Assistant's MCP config, never imported by the app | With `@bonyad/ui`, when you use an AI assistant |
 | [`@bonyad/ravand-mcp`](https://www.npmjs.com/package/@bonyad/ravand-mcp) | Teaches an AI assistant `@bonyad/ravand` with tested recipes; also the `ravand` CLI (`ravand add`, `ravand check`), useful without AI too | MCP config; dev dependency for the CLI            | With `@bonyad/ravand`                           |
@@ -51,7 +51,7 @@ claude mcp add bonyad-ravand -- pnpm dlx @bonyad/ravand-mcp
 
 Even top coding models make predictable mistakes when building UI with `@bonyad/ui`:
 
-- Reaching for Radix's `asChild` instead of Base UI's `render` prop.
+- Reaching for Radix's `asChild` instead of the `render` prop.
 - Importing from `@/components/ui/button`, a root barrel `@bonyad/ui`, or `lucide-react` instead of `@bonyad/ui/<name>` and `@tabler/icons-react`.
 - Writing physical CSS classes (`ml-4`, `left-2`, `text-left`) that break RTL layouts instead of logical classes (`ms-4`, `start-2`, `text-start`).
 - Hand-rolling a date or currency input when `@bonyad/ui/date-picker` and `@bonyad/ui/money-input` (raqam) already exist.

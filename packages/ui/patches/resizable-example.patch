@@ -3,9 +3,7 @@ diff --git a/apps/storybook/src/examples/resizable-example.tsx b/apps/storybook/
 index c066595..a720645 100644
 --- a/apps/storybook/src/examples/resizable-example.tsx
 +++ b/apps/storybook/src/examples/resizable-example.tsx
-@@ -1,7 +1,6 @@
- "use client"
- 
+@@ -1,5 +1,4 @@
  import * as React from "react"
 -import type { Layout } from "react-resizable-panels"
  
@@ -42,9 +40,7 @@ diff --git a/apps/landing/src/docs/examples/resizable-example.tsx b/apps/landing
 index 8329abc..b73e6f5 100644
 --- a/apps/landing/src/docs/examples/resizable-example.tsx
 +++ b/apps/landing/src/docs/examples/resizable-example.tsx
-@@ -1,7 +1,6 @@
- "use client"
- 
+@@ -1,5 +1,4 @@
  import * as React from "react"
 -import type { Layout } from "react-resizable-panels"
  

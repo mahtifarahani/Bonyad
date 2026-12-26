@@ -151,9 +151,9 @@ describe('Sidebar exports', () => {
         </SidebarProvider>
       </Persian>,
     )
-    const separator = document.querySelector('[data-slot=sidebar-separator]')
+    const separator = document.querySelector('[data-sidebar=separator]')
     expect(separator).not.toBeNull()
-    expect(separator!.getAttribute('data-sidebar')).toBe('separator')
+    expect(separator!.getAttribute('data-orientation')).toBe('horizontal')
     expect(screen.getByText('سفارش‌ها')).toBeTruthy()
   })
 })

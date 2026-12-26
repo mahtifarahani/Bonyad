@@ -74,34 +74,3 @@ document.body, and the three overlays ignore a dismissal that comes from a toast
          {...props}
        />
      </DrawerContext.Provider>
---- a/packages/ui/src/components/ui/sonner.tsx
-+++ b/packages/ui/src/components/ui/sonner.tsx
-@@ -1,5 +1,6 @@
- "use client"
- 
-+import { createPortal } from "react-dom"
- import { useTheme } from "next-themes"
- import { Toaster as Sonner, type ToasterProps } from "sonner"
- import { useDirection } from "@/components/bonyad/direction"
-@@ -9,7 +10,10 @@
-   const { theme = "system" } = useTheme()
-   const direction = useDirection()
- 
--  return (
-+  // Nothing to show on the server, and a portal needs the document.
-+  if (typeof document === "undefined") return null
-+
-+  return createPortal(
-     <Sonner
-       theme={theme as ToasterProps["theme"]}
-       className="toaster group"
-@@ -45,7 +49,8 @@
-       }}
-       dir={direction}
-       {...props}
--    />
-+    />,
-+    document.body
-   )
- }
- 

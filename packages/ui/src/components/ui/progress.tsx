@@ -10,25 +10,38 @@ import {
 } from "@ui-sdk/react/progress"
 import { cn } from "tailwind-variants"
 
+import { useLocale } from "@/components/bonyad/locale"
+
 function Progress({
   className,
   children,
   value,
+  locale,
   ...props
 }: Omit<React.ComponentProps<typeof ProgressRoot>, "children"> & {
   children?: React.ReactNode
 }) {
+  // The value (and aria-valuetext) is formatted in the app's language.
+  const { locale: appLocale } = useLocale()
+  // A ProgressTrack among the children replaces the default one.
+  const hasTrack = React.Children.toArray(children).some(
+    (child) => React.isValidElement(child) && child.type === ProgressTrack
+  )
+
   return (
     <ProgressRoot
       value={value}
+      locale={locale ?? appLocale}
       data-slot="progress"
       className={cn("flex flex-wrap gap-3", className)}
       {...props}
     >
       {children}
-      <ProgressTrack>
-        <ProgressIndicator />
-      </ProgressTrack>
+      {!hasTrack && (
+        <ProgressTrack>
+          <ProgressIndicator />
+        </ProgressTrack>
+      )}
     </ProgressRoot>
   )
 }
@@ -40,7 +53,7 @@ function ProgressTrack({
   return (
     <ProgressTrackPrimitive
       className={cn(
-        "relative flex h-1.5 w-full items-center overflow-x-hidden rounded-full bg-muted",
+        "relative flex h-2 w-full items-center overflow-x-hidden rounded-full bg-foreground/8",
         className
       )}
       data-slot="progress-track"
@@ -55,7 +68,7 @@ function ProgressIndicator({
 }: React.ComponentProps<typeof ProgressIndicatorPrimitive>) {
   return (
     <ProgressIndicatorPrimitive
-      className={cn("h-full bg-primary transition-all", className)}
+      className={cn("h-full rounded-full bg-primary transition-all", className)}
       {...props}
     />
   )
