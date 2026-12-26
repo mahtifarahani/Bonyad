@@ -122,7 +122,21 @@ export function TabLayout({
     >
       {beforeTabs}
       {tabs.length > 0 && (
-        <Tabs value={active}>
+        <Tabs
+          value={active}
+          // The arrow keys only move focus: opening each tab on the way would load its page.
+          activation="manual"
+          onValueChange={(id, { event }) => {
+            // A click or Enter follows the tab's own link. This is for a change without one, like
+            // UI SDK's agent bridge.
+            const route = tabs.find((tab) => tab.id === id)
+            if (route && event?.type !== 'click')
+              void router.navigate({
+                to: route.fullPath,
+                params: params as never,
+              })
+          }}
+        >
           <TabsList variant="line" aria-label={t.pageSections}>
             {tabs.map((route) => {
               const Badge = route.options.staticData?.tab?.badge
