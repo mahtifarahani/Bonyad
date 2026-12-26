@@ -66,9 +66,8 @@ src/modules/Customers/
     Detail/
       Page.tsx  export function CustomerDetailPage()   (TabLayout)
       components/CustomerSummary/{CustomerSummary.tsx,index.ts}
-      modules/
-        Edit/
-          Page.tsx  export function CustomerEditPage()
+    Edit/
+      Page.tsx  export function CustomerEditPage()
 ```
 
 - Pages read route data with `getRouteApi('/(app)/customers/')` (no import of the route file).

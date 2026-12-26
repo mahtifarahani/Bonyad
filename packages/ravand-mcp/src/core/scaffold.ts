@@ -536,8 +536,8 @@ function editPage(c: Context) {
   return `import { useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 
-import { ${c.item}Query } from '../../../../api'
-import { ${c.Item}Form } from '../../../../components/${c.Item}Form'
+import { ${c.item}Query } from '../../api'
+import { ${c.Item}Form } from '../../components/${c.Item}Form'
 
 const route = getRouteApi('${routeId(c, '/$id/edit')}')
 
@@ -616,7 +616,7 @@ function summaryRoute(c: Context) {
 
 function editRoute(c: Context) {
   return {
-    imports: `import { ${c.Page}EditPage } from '@/modules/${c.Feature}/modules/Detail/modules/Edit/Page'`,
+    imports: `import { ${c.Page}EditPage } from '@/modules/${c.Feature}/modules/Edit/Page'`,
     suffix: '/$id/edit',
     options: `  staticData: { title: '${label(c, 'ویرایش', 'Edit')}', tab: { order: 2 }, permission: '${c.path}.write' },
   component: ${c.Page}EditPage,
@@ -833,7 +833,7 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
     addRoute('$id/index.tsx', `${c.item}SummaryRoute`, summaryRoute(c))
     if (hasForm(c)) {
       files.push({
-        path: `${m}/modules/Detail/modules/Edit/Page.tsx`,
+        path: `${m}/modules/Edit/Page.tsx`,
         code: editPage(c),
       })
       addRoute('$id/edit.tsx', `${c.item}EditRoute`, editRoute(c))

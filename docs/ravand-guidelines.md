@@ -48,7 +48,7 @@ src/
       components/<Name>/       <Name>.tsx + index.ts barrel (+ optional types.ts, components/)
       hooks/                   optional feature-local hooks
       utils/                   optional feature-local helpers
-      modules/<Sub>/           recursive sub-modules for child pages (e.g. Create/Page.tsx, Detail/Page.tsx, Detail/modules/Edit/Page.tsx)
+      modules/<Sub>/           recursive sub-modules for child pages (e.g. Create/Page.tsx, Detail/Page.tsx, Edit/Page.tsx)
         Page.tsx               exports <Feature><Sub>Page (singular allowed, e.g. OrderCreatePage)
         components/<Name>/     sub-module local components (<Name>.tsx + index.ts)
         hooks/ · utils/        optional sub-module hooks and helpers

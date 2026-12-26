@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { OrderEditPage } from '@/modules/Orders/modules/Detail/modules/Edit/Page'
+import { OrderEditPage } from '@/modules/Orders/modules/Edit/Page'
 import { routeTitle } from '@/modules/Panel/i18n'
 
 // A tab only users who may edit see; guard() also denies the URL to the others.

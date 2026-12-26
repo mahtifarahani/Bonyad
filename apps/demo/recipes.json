@@ -141,7 +141,7 @@
         "modules/Orders/modules/Detail/components/OrderItemsTable/OrderItemsTable.tsx",
         "modules/Orders/modules/Detail/components/OrderItemsTable/index.ts",
         "routes/(app)/orders/$id/edit.tsx",
-        "modules/Orders/modules/Detail/modules/Edit/Page.tsx"
+        "modules/Orders/modules/Edit/Page.tsx"
       ]
     },
     {

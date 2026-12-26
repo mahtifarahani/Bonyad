@@ -1,8 +1,8 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 
-import { orderQuery } from '../../../../api'
-import { OrderForm } from '../../../../components/OrderForm'
+import { orderQuery } from '../../api'
+import { OrderForm } from '../../components/OrderForm'
 
 const route = getRouteApi('/(app)/orders/$id/edit')
 

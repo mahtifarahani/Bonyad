@@ -110,7 +110,7 @@ files/routes.tsx last.
   description, icon, menu { order, bottom }, tab, permission, hotkey; validateSearch,
   search.middlewares, component), recursive files/modules/<Feature>/ (Page.tsx named <Feature>Page,
   child pages in modules/<Sub>/Page.tsx named <Feature><Sub>Page such as modules/Create/Page.tsx,
-  modules/Detail/Page.tsx, modules/Detail/modules/Edit/Page.tsx; api.ts, schemas.ts, constants.ts,
+  modules/Detail/Page.tsx, modules/Edit/Page.tsx; api.ts, schemas.ts, constants.ts,
   types.ts, components/<Name>/<Name>.tsx + index.ts barrel), files/mock-api.ts (the in-memory fake server, imported as
   @/mock-api; only api.ts files import it).
 - Pages, lists and forms stay separate: PageLayout (@bonyad/ravand/layouts) is the page chrome;

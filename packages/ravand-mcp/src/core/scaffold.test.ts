@@ -94,7 +94,7 @@ describe('scaffold', () => {
     )
     expect(paths(['tabs', 'form'])).toEqual(
       expect.arrayContaining([
-        'modules/Customers/modules/Detail/modules/Edit/Page.tsx',
+        'modules/Customers/modules/Edit/Page.tsx',
         'routes/(app)/customers/$id/edit.tsx',
       ]),
     )
@@ -194,6 +194,7 @@ describe('scaffold', () => {
     )
     expect(source).toContain('validateSearch: customersSearch')
     expect(source).toContain("from './Page'")
+    expect(source).toContain("from './modules/Edit/Page'")
     expect(result.notes.join(' ')).toContain("trailingSlash: 'preserve'")
     expect(
       result.files.find((file) => file.path === 'modules/Customers/Page.tsx')

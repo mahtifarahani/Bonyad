@@ -345,7 +345,7 @@ Child routes declare `staticData.tab` and render only their tab content (without
 ```tsx
 // src/routes/(app)/orders/$id/edit.tsx
 import { createFileRoute } from '@tanstack/react-router'
-import { OrderEditPage } from '@/modules/Orders/modules/Detail/modules/Edit/Page'
+import { OrderEditPage } from '@/modules/Orders/modules/Edit/Page'
 
 export const Route = createFileRoute('/(app)/orders/$id/edit')({
   staticData: {
@@ -407,9 +407,8 @@ src/
           components/
             OrderSummary/{OrderSummary.tsx,index.ts}
             OrderStatusAction/{OrderStatusAction.tsx,index.ts}
-          modules/
-            Edit/
-              Page.tsx
+        Edit/
+          Page.tsx
   components/    # optional shared components (<Name>/<Name>.tsx + index.ts)
   hooks/         # optional shared hooks
   utils/         # optional shared utilities
