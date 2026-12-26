@@ -243,7 +243,7 @@ function TurnError({
                   <Icon
                     name="chevron-down"
                     size={12}
-                    className="transition-transform group-data-[panel-open]/details:rotate-180"
+                    className="transition-transform group-data-open/details:rotate-180"
                   />
                   {tx('جزئیات', 'Details')}
                 </CollapsibleTrigger>

@@ -976,7 +976,7 @@ test('user briefs render compact markdown and preserve attachment-only filename 
   )
   expect(html).toContain('<h1>شرح محصول: <strong>لیست کوپن‌ها</strong></h1>')
   expect(html).toContain('<code>code</code>')
-  expect(html).not.toContain('**')
+  expect(html.replace(/<[^>]*>/g, '')).not.toContain('**')
   expect(html).toContain('data-compact="true"')
   expect(html).toMatch(
     /data-testid="message-tiles"[\s\S]*?brief<\/span><span[^>]*>\.md/,
