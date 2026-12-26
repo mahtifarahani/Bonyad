@@ -337,6 +337,11 @@ Components shadcn/ui doesn't ship live right alongside the base primitives and f
 | `@bonyad/ui/password-input`    | `InputGroup` with an accessible show/hide toggle (`aria-pressed`)                                                                                            | `string`                      |
 | `@bonyad/ui/file-dropzone`     | Drag-and-drop area + file picker + `Item` preview list                                                                                                       | `File[]`                      |
 | `@bonyad/ui/bottom-navigation` | Mobile bottom navigation bar (`floating` & `docked`, sliding pill indicator, spring icon lift, `mobileOnly`, and Apple iOS safe-area insets)                 | Composable (`render` prop)    |
+| `@bonyad/ui/stepper`           | Multi-step flow (horizontal & vertical) with done, current, error and disabled steps, RTL connectors, and locale digits                                      | `string \| null`              |
+| `@bonyad/ui/timeline`          | Chronological event list (order history, activity log) with status dots or icons by meaning, current marker, and locale dates                                | Composable                    |
+| `@bonyad/ui/rating`            | Star rating (`1`–`5`, interactive `radiogroup` or read-only with halves/averages) filling from the inline start in RTL/LTR                                   | `number \| null`              |
+| `@bonyad/ui/meter`             | Scalar measurement in a known range (stock, quota) with `low` / `high` / `optimum` status colours; sibling of `Progress`                                     | `number`                      |
+| `@bonyad/ui/segmented-control` | Single-choice `radiogroup` with a sliding capsule indicator (for form/setting values, unlike `Tabs` navigation or `ToggleGroup` toggles)                     | `string \| null`              |
 
 All additions:
 

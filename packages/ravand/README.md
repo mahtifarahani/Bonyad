@@ -564,25 +564,27 @@ return (
 
 ### Built-in form fields
 
-| Field             | Renders (`@bonyad/ui`)         | Value type                                           |
-| ----------------- | ------------------------------ | ---------------------------------------------------- |
-| `Input`           | `Input`                        | `string`                                             |
-| `Textarea`        | `Textarea`                     | `string`                                             |
-| `PasswordInput`   | `PasswordInput`                | `string`                                             |
-| `NumberInput`     | `NumberInput`                  | `number \| undefined`                                |
-| `MoneyInput`      | `MoneyInput`                   | `number \| undefined`                                |
-| `Select`          | `Select`                       | `string \| undefined`                                |
-| `NativeSelect`    | `NativeSelect`                 | `string \| undefined`                                |
-| `Combobox`        | `Combobox`                     | `string \| undefined`, or `string[]` with `multiple` |
-| `AsyncCombobox`   | `Combobox` + TanStack Query    | Selected id (`string \| undefined`)                  |
-| `Checkbox`        | `Checkbox`                     | `boolean`                                            |
-| `RadioGroup`      | `RadioGroup` in a `FieldSet`   | `string \| undefined`                                |
-| `Switch`          | `Switch`                       | `boolean`                                            |
-| `Slider`          | `Slider`                       | `number`                                             |
-| `DatePicker`      | `DatePicker` (locale calendar) | ISO `"yyyy-MM-dd"` (`''` when empty)                 |
-| `DateRangePicker` | `DateRangePicker`              | `{ from, to? }` ISO \| `undefined`                   |
-| `InputOTP`        | `InputOTP`                     | `string` (Latin digits)                              |
-| `FileDropzone`    | `FileDropzone`                 | `File[]`                                             |
+| Field              | Renders (`@bonyad/ui`)         | Value type                                           |
+| ------------------ | ------------------------------ | ---------------------------------------------------- |
+| `Input`            | `Input`                        | `string`                                             |
+| `Textarea`         | `Textarea`                     | `string`                                             |
+| `PasswordInput`    | `PasswordInput`                | `string`                                             |
+| `NumberInput`      | `NumberInput`                  | `number \| undefined`                                |
+| `MoneyInput`       | `MoneyInput`                   | `number \| undefined`                                |
+| `Select`           | `Select`                       | `string \| undefined`                                |
+| `NativeSelect`     | `NativeSelect`                 | `string \| undefined`                                |
+| `Combobox`         | `Combobox`                     | `string \| undefined`, or `string[]` with `multiple` |
+| `AsyncCombobox`    | `Combobox` + TanStack Query    | Selected id (`string \| undefined`)                  |
+| `Checkbox`         | `Checkbox`                     | `boolean`                                            |
+| `RadioGroup`       | `RadioGroup` in a `FieldSet`   | `string \| undefined`                                |
+| `Rating`           | `Rating`                       | `number \| null`                                     |
+| `SegmentedControl` | `SegmentedControl`             | `string \| undefined`                                |
+| `Switch`           | `Switch`                       | `boolean`                                            |
+| `Slider`           | `Slider`                       | `number`                                             |
+| `DatePicker`       | `DatePicker` (locale calendar) | ISO `"yyyy-MM-dd"` (`''` when empty)                 |
+| `DateRangePicker`  | `DateRangePicker`              | `{ from, to? }` ISO \| `undefined`                   |
+| `InputOTP`         | `InputOTP`                     | `string` (Latin digits)                              |
+| `FileDropzone`     | `FileDropzone`                 | `File[]`                                             |
 
 **Options:** `Select`, `NativeSelect`, `Combobox` and `RadioGroup` take a value → label record, or a list of `{ value, label, disabled }`. Use the list for numeric ids (JavaScript sorts such keys of a record) and for one disabled option.
 

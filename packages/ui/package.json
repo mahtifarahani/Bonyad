@@ -360,6 +360,11 @@
       "types": "./dist/components/bonyad/locale.d.ts",
       "import": "./dist/components/bonyad/locale.js"
     },
+    "./meter": {
+      "bonyad-source": "./src/components/bonyad/meter.tsx",
+      "types": "./dist/components/bonyad/meter.d.ts",
+      "import": "./dist/components/bonyad/meter.js"
+    },
     "./money-input": {
       "bonyad-source": "./src/components/bonyad/money-input.tsx",
       "types": "./dist/components/bonyad/money-input.d.ts",
@@ -379,6 +384,26 @@
       "bonyad-source": "./src/components/bonyad/password-input.tsx",
       "types": "./dist/components/bonyad/password-input.d.ts",
       "import": "./dist/components/bonyad/password-input.js"
+    },
+    "./rating": {
+      "bonyad-source": "./src/components/bonyad/rating.tsx",
+      "types": "./dist/components/bonyad/rating.d.ts",
+      "import": "./dist/components/bonyad/rating.js"
+    },
+    "./segmented-control": {
+      "bonyad-source": "./src/components/bonyad/segmented-control.tsx",
+      "types": "./dist/components/bonyad/segmented-control.d.ts",
+      "import": "./dist/components/bonyad/segmented-control.js"
+    },
+    "./stepper": {
+      "bonyad-source": "./src/components/bonyad/stepper.tsx",
+      "types": "./dist/components/bonyad/stepper.d.ts",
+      "import": "./dist/components/bonyad/stepper.js"
+    },
+    "./timeline": {
+      "bonyad-source": "./src/components/bonyad/timeline.tsx",
+      "types": "./dist/components/bonyad/timeline.d.ts",
+      "import": "./dist/components/bonyad/timeline.js"
     },
     "./truncate": {
       "bonyad-source": "./src/components/bonyad/truncate.tsx",
@@ -665,6 +690,10 @@
         "types": "./dist/components/bonyad/locale.d.ts",
         "import": "./dist/components/bonyad/locale.js"
       },
+      "./meter": {
+        "types": "./dist/components/bonyad/meter.d.ts",
+        "import": "./dist/components/bonyad/meter.js"
+      },
       "./money-input": {
         "types": "./dist/components/bonyad/money-input.d.ts",
         "import": "./dist/components/bonyad/money-input.js"
@@ -680,6 +709,22 @@
       "./password-input": {
         "types": "./dist/components/bonyad/password-input.d.ts",
         "import": "./dist/components/bonyad/password-input.js"
+      },
+      "./rating": {
+        "types": "./dist/components/bonyad/rating.d.ts",
+        "import": "./dist/components/bonyad/rating.js"
+      },
+      "./segmented-control": {
+        "types": "./dist/components/bonyad/segmented-control.d.ts",
+        "import": "./dist/components/bonyad/segmented-control.js"
+      },
+      "./stepper": {
+        "types": "./dist/components/bonyad/stepper.d.ts",
+        "import": "./dist/components/bonyad/stepper.js"
+      },
+      "./timeline": {
+        "types": "./dist/components/bonyad/timeline.d.ts",
+        "import": "./dist/components/bonyad/timeline.js"
       },
       "./truncate": {
         "types": "./dist/components/bonyad/truncate.d.ts",

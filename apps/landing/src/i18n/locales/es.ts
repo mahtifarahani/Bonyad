@@ -39,6 +39,7 @@ const esUiStrings: UiStrings = {
   'Show options': 'Mostrar opciones',
   'Show password': 'Mostrar contraseña',
   Today: 'Hoy',
+  '{value} of {max} stars': '{value} de {max} estrellas',
 }
 
 const es: LandingCopy = {

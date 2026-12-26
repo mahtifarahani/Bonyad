@@ -50,6 +50,7 @@ export type UiStrings = {
   'Show options': string
   'Show password': string
   Today: string
+  '{value} of {max} stars': string
 }
 
 /**
@@ -95,6 +96,7 @@ export const faUiStrings: UiStrings = {
   'Show options': 'نمایش گزینه‌ها',
   'Show password': 'نمایش رمز عبور',
   Today: 'امروز',
+  '{value} of {max} stars': '{value} از {max} ستاره',
 }
 
 /**

@@ -39,6 +39,7 @@ const arUiStrings: UiStrings = {
   'Show options': 'عرض الخيارات',
   'Show password': 'إظهار كلمة المرور',
   Today: 'اليوم',
+  '{value} of {max} stars': '{value} من {max} نجوم',
 }
 
 const ar: LandingCopy = {

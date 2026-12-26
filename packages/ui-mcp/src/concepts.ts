@@ -31,21 +31,9 @@ export const CONCEPTS: Concept[] = [
     note: 'Reordering needs a drag-and-drop library.',
   },
   {
-    missing: 'timeline',
-    aliases:
-      'timeline|activity feed|activity log|تایم لاین|خط زمانی|تاریخچه|تاریخچه فعالیت',
-    targets: ['item', 'separator', 'badge'],
-  },
-  {
     missing: 'audit log',
     aliases: 'audit log|audit trail',
-    targets: ['table', 'item'],
-  },
-  {
-    missing: 'stepper',
-    aliases:
-      'stepper|wizard|multi step|multistep|form step|step indicator|progress step|checkout step|مراحل|چند مرحله|چندمرحله|ویزارد|گام',
-    targets: ['progress', 'tabs', 'button'],
+    targets: ['table', 'item', 'timeline'],
   },
   {
     missing: 'rich text editor',
@@ -156,11 +144,6 @@ export const CONCEPTS: Concept[] = [
     missing: 'color picker',
     aliases: 'color picker|colour picker|color input|انتخاب رنگ',
     targets: ['popover', 'input', 'toggle-group'],
-  },
-  {
-    missing: 'rating',
-    aliases: 'rating|star rating|review star|امتیاز|امتیازدهی|ستاره',
-    targets: ['radio-group', 'toggle-group'],
   },
   {
     missing: 'chat',
@@ -306,6 +289,28 @@ export const CONCEPTS: Concept[] = [
   { aliases: 'کارت', targets: ['card'] },
   { aliases: 'آواتار|عکس پروفایل', targets: ['avatar'] },
   { aliases: 'نوار پیشرفت|پیشرفت', targets: ['progress'] },
+  {
+    aliases:
+      'timeline|activity feed|activity log|order history|تایم لاین|خط زمانی|تاریخچه|تاریخچه فعالیت|تاریخچه سفارش',
+    targets: ['timeline'],
+  },
+  {
+    aliases:
+      'stepper|wizard|multi step|multistep|form step|step indicator|checkout step|مراحل|چند مرحله|چندمرحله|ویزارد|گام',
+    targets: ['stepper'],
+  },
+  {
+    aliases: 'rating|star rating|review star|امتیاز|امتیازدهی|ستاره',
+    targets: ['rating'],
+  },
+  {
+    aliases: 'meter|gauge|quota bar|storage usage|سهمیه|ظرفیت|گیج',
+    targets: ['meter'],
+  },
+  {
+    aliases: 'segmented control|segmented|pill switch|کنترل چندبخشی|سگمنت',
+    targets: ['segmented-control'],
+  },
   { aliases: 'مسیر راهنما', targets: ['breadcrumb'] },
   { aliases: 'تولتیپ|راهنما', targets: ['tooltip'] },
   { aliases: 'چک باکس', targets: ['checkbox'] },

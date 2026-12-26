@@ -14,6 +14,8 @@ import { NativeSelect } from './fields/NativeSelect/NativeSelect'
 import { NumberInput } from './fields/NumberInput/NumberInput'
 import { PasswordInput } from './fields/PasswordInput/PasswordInput'
 import { RadioGroup } from './fields/RadioGroup/RadioGroup'
+import { Rating } from './fields/Rating/Rating'
+import { SegmentedControl } from './fields/SegmentedControl/SegmentedControl'
 import { Select } from './fields/Select/Select'
 import { Slider } from './fields/Slider/Slider'
 import { Switch } from './fields/Switch/Switch'
@@ -50,6 +52,8 @@ export const ravandFieldComponents = {
   AsyncCombobox,
   Checkbox,
   RadioGroup,
+  Rating,
+  SegmentedControl,
   Switch,
   Slider,
   DatePicker,
