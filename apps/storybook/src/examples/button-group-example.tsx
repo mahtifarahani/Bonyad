@@ -206,14 +206,14 @@ function ButtonGroupWithSelect() {
       <Field>
         <Label htmlFor="amount">مبلغ</Label>
         <ButtonGroup>
-          <Select items={currencyItems} defaultValue={currencyItems[0]}>
+          <Select items={currencyItems} defaultValue={currencyItems[0].value}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
                 {currencyItems.map((item) => (
-                  <SelectItem key={item.value} value={item}>
+                  <SelectItem key={item.value} value={item.value}>
                     {item.label}
                   </SelectItem>
                 ))}
@@ -320,7 +320,6 @@ function ButtonGroupWithLike() {
           size="icon"
           className="w-12"
           render={<span />}
-          nativeButton={false}
         >
           ۱٫۲ هزار
         </Button>
@@ -339,7 +338,7 @@ function ButtonGroupWithSelectAndInput() {
   return (
     <Example title="با Select و Input">
       <ButtonGroup>
-        <Select items={durationItems} defaultValue={durationItems[0]}>
+        <Select items={durationItems} defaultValue={durationItems[0].value}>
           <SelectTrigger id="duration">
             <SelectValue />
           </SelectTrigger>

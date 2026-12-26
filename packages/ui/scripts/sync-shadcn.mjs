@@ -349,22 +349,40 @@ const mirrorArrows = (source) =>
     /<(IconArrow(?:Right|Left)) (data-icon="inline-(?:start|end)") \/>/g,
     '<$1 $2 className="rtl:rotate-180" />',
   )
+// The borrowed Base UI examples use a few props that differ on UI SDK: drop `nativeButton`,
+// pass string values to `Select`, `value` to `ComboboxChip`, and
+// `onValueChange` to `InputOTP`.
+const toUiSdkExample = (source) =>
+  source
+    .replace(/\n[ \t]*nativeButton=\{false\}/g, '')
+    .replace(/ nativeButton=\{false\}/g, '')
+    .replace(
+      /(<Select\b[^>]*\bitems=\{(\w+)\}[^>]*\bdefaultValue=\{\2\[0\])\}/g,
+      '$1.value}',
+    )
+    .replace(
+      /<SelectItem key=\{(\w+)\.value\} value=\{\1\}>/g,
+      '<SelectItem key={$1.value} value={$1.value}>',
+    )
+    .replace(
+      /<ComboboxChip key=\{(\w+)\}(?!\s+value=)/g,
+      '<ComboboxChip key={$1} value={$1}',
+    )
+    .replace(/<InputOTP\b[\s\S]*?>/g, (tag) =>
+      tag.replace(/\bonChange=/, 'onValueChange='),
+    )
 // Examples (and their shared `example.tsx` wrapper) land outside components/ui:
 // Persian in Storybook, English in the docs (which have their own wrapper).
 for (const entry of readdirSync(join(tmp, 'src', 'components'), {
   withFileTypes: true,
 })) {
   if (entry.isFile()) {
-    const english = toUiImports(
-      mirrorArrows(
-        toTailwindVariants(
-          readFileSync(
-            join(tmp, 'src', 'components', entry.name),
-            'utf8',
-          ).replace(/^"use client"\n+/, ''),
-          entry.name,
-        ),
-      ),
+    const source = readFileSync(
+      join(tmp, 'src', 'components', entry.name),
+      'utf8',
+    ).replace(/^"use client"\n+/, '')
+    const english = toUiSdkExample(
+      toUiImports(mirrorArrows(toTailwindVariants(source, entry.name))),
     )
     outputs.set(
       join(examplesDir, entry.name),

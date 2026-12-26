@@ -107,7 +107,7 @@ function SelectSides() {
 
 function SelectWithIcons() {
   const items = [
-    { label: "Line", value: "line" },
+    { label: "خطی", value: "line" },
     { label: "میله‌ای", value: "bar" },
     { label: "دایره‌ای", value: "pie" },
   ]

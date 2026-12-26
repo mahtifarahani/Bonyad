@@ -288,7 +288,7 @@ function DialogChatSettings() {
               </NativeSelectOption>
               <NativeSelectOption value="security">امنیت</NativeSelectOption>
             </NativeSelect>
-            <Tabs value={tab} onValueChange={setTab}>
+            <Tabs value={tab} onValueChange={(value) => value && setTab(value)}>
               <TabsList className="hidden w-full md:flex">
                 <TabsTrigger value="general">عمومی</TabsTrigger>
                 <TabsTrigger value="notifications">اعلان‌ها</TabsTrigger>
