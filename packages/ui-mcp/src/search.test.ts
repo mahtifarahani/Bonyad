@@ -68,6 +68,9 @@ describe('ui_find_component search', () => {
     ['mobile bottom navigation bar', 'bottom-navigation'],
     ['نوار پایین موبایل', 'bottom-navigation'],
     ['منوی پایین', 'bottom-navigation'],
+    ['activity timeline of an order', 'timeline'],
+    ['multi step wizard', 'stepper'],
+    ['مراحل ثبت سفارش', 'stepper'],
   ])('%s → %s', (need, expected) => {
     expect(top(need)[0]).toBe(expected)
   })
@@ -136,9 +139,6 @@ describe('ui_find_component search', () => {
   it.each([
     ['kanban board', 'card, badge, scroll-area'],
     ['برد کانبان', 'card, badge, scroll-area'],
-    ['activity timeline of an order', 'item, separator, badge'],
-    ['multi step wizard', 'progress, tabs, button'],
-    ['مراحل ثبت سفارش', 'progress, tabs, button'],
     ['rich text editor', 'textarea, toggle-group'],
     ['ویرایشگر متن', 'textarea, toggle-group'],
     ['tags input', 'combobox, input, badge'],
