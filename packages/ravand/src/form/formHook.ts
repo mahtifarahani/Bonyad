@@ -2,6 +2,7 @@ import { createFormHook } from '@tanstack/react-form'
 
 import { SubmitButton } from './components/SubmitButton/SubmitButton'
 import { AsyncCombobox } from './fields/AsyncCombobox/AsyncCombobox'
+import { Autocomplete } from './fields/Autocomplete/Autocomplete'
 import { Checkbox } from './fields/Checkbox/Checkbox'
 import { Combobox } from './fields/Combobox/Combobox'
 import { DatePicker } from './fields/DatePicker/DatePicker'
@@ -18,6 +19,7 @@ import { Select } from './fields/Select/Select'
 import { Slider } from './fields/Slider/Slider'
 import { Switch } from './fields/Switch/Switch'
 import { Textarea } from './fields/Textarea/Textarea'
+import { TokenInput } from './fields/TokenInput/TokenInput'
 import { fieldContext, formContext } from './formContext'
 
 /**
@@ -48,6 +50,8 @@ export const ravandFieldComponents = {
   NativeSelect,
   Combobox,
   AsyncCombobox,
+  Autocomplete,
+  TokenInput,
   Checkbox,
   RadioGroup,
   Switch,
@@ -87,7 +91,7 @@ export const ravandForm = /*#__PURE__*/ createFormHook({
 /**
  * TanStack Form's `useAppForm`, with Ravand's fields (`field.Input`, …) and `form.SubmitButton`.
  *
- * It registers all 17 fields, so it bundles every one of them (the Jalali date pickers and
+ * It registers every field, so it bundles every one of them (the Jalali date pickers and
  * `raqam`'s number inputs too). A panel that uses a few fields can register only those with
  * TanStack's `createFormHook` and the exported fields (`InputField`, `SelectField`, …): the
  * fields keep their names (`field.Input`) and work exactly the same.
