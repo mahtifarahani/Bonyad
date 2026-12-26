@@ -216,7 +216,12 @@ test.describe('mobile card mode and filter drawer', () => {
     await page.getByRole('combobox', { name: 'مرتب‌سازی' }).click()
     await page.getByRole('option', { name: 'مبلغ، صعودی' }).click()
     await expect.poll(() => search(page)).toEqual({ sort: 'total' })
-    // The rows of the search above stay until the new ones arrive.
+    // The rows of the search above stay until the new ones arrive, and they are ten too: wait for
+    // the refresh to end, not for a count.
+    await expect(
+      page.getByRole('combobox', { name: 'مرتب‌سازی' }),
+    ).toContainText('مبلغ، صعودی')
+    await expect(table).not.toHaveAttribute('aria-busy', 'true')
     await expect(cards).toHaveCount(10)
 
     // Select-all selects every card on the page and shows the floating selection bar.
