@@ -86,4 +86,65 @@ describe('useMenu', () => {
       ).toEqual(['داشبورد', 'سفارش‌ها']),
     )
   })
+
+  it('hides menu routes when any ancestor route permission is denied', async () => {
+    const root = createRootRouteWithContext<RavandRouterContext>()()
+    const home = createRoute({
+      getParentRoute: () => root,
+      path: '/',
+      component: Menu,
+    })
+    const deniedBranch = createRoute({
+      getParentRoute: () => root,
+      path: '/admin',
+      staticData: { permission: 'admin.read' },
+    })
+    const deniedChild = createRoute({
+      getParentRoute: () => deniedBranch,
+      path: '/roles',
+      staticData: { title: 'نقش‌ها', menu: { order: 1 } },
+    })
+    const deniedGrandchild = createRoute({
+      getParentRoute: () => deniedChild,
+      path: '/audit',
+      staticData: {
+        title: 'گزارش نقش‌ها',
+        permission: 'orders.read',
+        menu: { order: 2 },
+      },
+    })
+    const allowedBranch = createRoute({
+      getParentRoute: () => root,
+      path: '/sales',
+      staticData: { permission: 'orders.read' },
+    })
+    const allowedChild = createRoute({
+      getParentRoute: () => allowedBranch,
+      path: '/orders',
+      staticData: { title: 'سفارش‌ها', menu: { order: 3 } },
+    })
+
+    const router = createRouter({
+      routeTree: root.addChildren([
+        home,
+        deniedBranch.addChildren([deniedChild.addChildren([deniedGrandchild])]),
+        allowedBranch.addChildren([allowedChild]),
+      ]),
+      history: createMemoryHistory(),
+      context: {
+        queryClient: {} as QueryClient,
+        auth: {
+          isAuthenticated: () => true,
+          can: (p) => p === 'orders.read',
+          loginPath: '/login',
+        },
+      },
+    })
+    render(<RouterProvider router={router} />)
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole('listitem').map((li) => li.textContent),
+      ).toEqual(['سفارش‌ها']),
+    )
+  })
 })

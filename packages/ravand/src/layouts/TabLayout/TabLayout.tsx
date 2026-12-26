@@ -130,7 +130,6 @@ export function TabLayout({
                 <TabsTrigger
                   key={route.id}
                   value={route.id}
-                  nativeButton={false}
                   // Child routes are only known at runtime: untyped `to` / `params`.
                   render={<Link to={route.fullPath} params={params as never} />}
                 >

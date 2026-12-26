@@ -36,9 +36,12 @@ function SelectAllCheckbox<TData extends RowData>({
   return (
     <Checkbox
       aria-label={t.selectAllRows}
-      checked={table.getIsAllPageRowsSelected()}
-      indeterminate={
-        !table.getIsAllPageRowsSelected() && table.getIsSomePageRowsSelected()
+      checked={
+        table.getIsAllPageRowsSelected()
+          ? true
+          : table.getIsSomePageRowsSelected()
+            ? 'indeterminate'
+            : false
       }
       onCheckedChange={(checked) =>
         table.toggleAllPageRowsSelected(checked === true)

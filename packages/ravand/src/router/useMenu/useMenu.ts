@@ -1,5 +1,9 @@
 import type { Hotkey } from '@tanstack/react-hotkeys'
-import { useRouter, useRouterState } from '@tanstack/react-router'
+import {
+  type AnyRoute,
+  useRouter,
+  useRouterState,
+} from '@tanstack/react-router'
 
 import { hasPermission } from '../hasPermission'
 import type { RavandRouterContext, RouteIcon } from '../types'
@@ -16,9 +20,25 @@ export interface MenuItem {
   bottom?: boolean
 }
 
+function isBranchPermitted(
+  can: RavandRouterContext['auth']['can'],
+  route: AnyRoute,
+): boolean {
+  for (
+    let current: AnyRoute | undefined = route;
+    current;
+    current = current.parentRoute
+  ) {
+    if (!hasPermission(can, current.options.staticData?.permission)) {
+      return false
+    }
+  }
+  return true
+}
+
 /**
- * Sidebar items: routes with `staticData.menu`, filtered by `auth.can`, sorted by `menu.order`.
- * Routes with path params never appear.
+ * Sidebar items: routes with `staticData.menu`, filtered by `auth.can` across the whole route
+ * branch (matching `guard()`), sorted by `menu.order`. Routes with path params never appear.
  *
  * @example
  * const items = useMenu()
@@ -35,7 +55,7 @@ export function useMenu(): MenuItem[] {
       return (
         data?.menu &&
         !route.fullPath.includes('$') &&
-        hasPermission(auth.can, data.permission)
+        isBranchPermitted(auth.can, route)
       )
     })
     .sort(

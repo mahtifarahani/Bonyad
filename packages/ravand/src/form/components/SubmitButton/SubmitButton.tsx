@@ -1,4 +1,4 @@
-import { type ComponentProps, use } from 'react'
+import { type ComponentProps, type ReactNode, use } from 'react'
 
 import { Button } from '@bonyad/ui/button'
 import { Spinner } from '@bonyad/ui/spinner'
@@ -15,8 +15,10 @@ import { FormElementIdContext } from '../Form/formElementId'
 
 export type SubmitButtonProps = Omit<
   ComponentProps<typeof Button>,
-  'type' | 'form'
->
+  'type' | 'form' | 'children'
+> & {
+  children?: ReactNode
+}
 
 /**
  * Submit button of the enclosing `Form` (text «ذخیره» / "Save" by default): a shadcn `Button` with a spinner and `aria-busy` while
