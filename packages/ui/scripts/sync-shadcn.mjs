@@ -371,10 +371,16 @@ outputs.set(
 // The examples are shown right to left, where "forward" is left: an arrow beside a
 // text (`data-icon`) mirrors, as the components' own arrows do.
 const mirrorArrows = (source) =>
-  source.replace(
-    /<(IconArrow(?:Right|Left)) (data-icon="inline-(?:start|end)") \/>/g,
-    '<$1 $2 className="rtl:rotate-180" />',
-  )
+  source
+    // shadcn forgot `data-icon` on one of them.
+    .replace(
+      /(\{" "\}\s*<IconArrowRight)\s*\/>/g,
+      '$1 data-icon="inline-end" />',
+    )
+    .replace(
+      /<(IconArrow(?:Right|Left)) (data-icon="inline-(?:start|end)") \/>/g,
+      '<$1 $2 className="rtl:rotate-180" />',
+    )
 // The borrowed Base UI examples use a few props that differ on UI SDK: drop `nativeButton`,
 // pass string values to `Select`, `value` to `ComboboxChip`, and
 // `onValueChange` to `InputOTP`.

@@ -127,8 +127,7 @@ function ButtonIconRight() {
         </Button>
         <Button size="sm" variant="outline">
           Outline{" "}
-          <IconArrowRight
-          />
+          <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button size="sm" variant="ghost">
           Ghost{" "}

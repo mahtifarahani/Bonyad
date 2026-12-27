@@ -133,8 +133,7 @@ function SpinnerInEmpty() {
             className="text-muted-foreground"
           >
             بیشتر بدانید{" "}
-            <IconArrowRight
-            />
+            <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
           </Button>
         </EmptyContent>
       </Empty>
