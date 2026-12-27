@@ -26,3 +26,6 @@ function Switch({
 }
 
 export { Switch }
+
+/** The props of `Switch`. */
+export type SwitchProps = React.ComponentProps<typeof Switch>

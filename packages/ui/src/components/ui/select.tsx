@@ -160,3 +160,6 @@ export {
   SelectTrigger,
   SelectValue,
 }
+
+/** The props of `Select`. */
+export type SelectProps<T = string, Multiple extends boolean | undefined = false> = SelectPrimitive.SelectProps<T, Multiple>

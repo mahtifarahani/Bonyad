@@ -464,6 +464,56 @@ export const AllStates: StoryObj<typeof meta> = {}
 // 5. Patches: unified diffs, applied to the generated content in the order of their names.
 applyPatches(outputs, join(pkgDir, 'patches'))
 
+// 5a. Each component's props type: `BadgeProps` from `@bonyad/ui/badge`, for the component the file is
+//     named after. shadcn's files export none, and an app needs them for a status -> colour map
+//     (`Record<Status, BadgeProps['color']>`) or a wrapper.
+const MAIN_COMPONENT = { sonner: 'Toaster', resizable: 'ResizablePanelGroup' }
+for (const [path, content] of outputs) {
+  if (dirname(path) !== join(pkgDir, 'src', 'components', 'ui')) continue
+  const file = basename(path, '.tsx')
+  const pascal = file.replace(/(?:^|-)(\w)/g, (_, letter) =>
+    letter.toUpperCase(),
+  )
+  const name = MAIN_COMPONENT[file] ?? pascal.replace(/Otp$/, 'OTP')
+  if (!new RegExp(`^(?:function|const) ${name}\\b`, 'm').test(content))
+    throw new Error(
+      `${file}.tsx: no component ${name}; add it to MAIN_COMPONENT`,
+    )
+  // Its own type, or the library's, is there already: only export it.
+  const own = new RegExp(`^type ${name}Props\\b`, 'm')
+  if (own.test(content)) {
+    outputs.set(path, content.replace(own, `export type ${name}Props`))
+    continue
+  }
+  if (new RegExp(`\\btype ${name}Props\\b`).test(content)) {
+    outputs.set(path, `${content.trimEnd()}\n\nexport type { ${name}Props }\n`)
+    continue
+  }
+  // `ComponentProps` of a generic component loses its type parameters, so UI SDK's own type is used.
+  const parameters = new RegExp(`^function ${name}<([^>]+)>`, 'm').exec(
+    content,
+  )?.[1]
+  const args = parameters
+    ?.split(',')
+    .map((parameter) => /\w+/.exec(parameter)[0])
+    .join(', ')
+  const type = parameters
+    ? `${name}Props<${parameters}> = ${name}Primitive.${name}Props<${args}>`
+    : `${name}Props = React.ComponentProps<typeof ${name}>`
+  const react = /^import (?:type )?\* as React from "react"$/m.test(content)
+    ? ''
+    : 'import type * as React from "react"\n'
+  const directive = /^["']use client["']\n+/.exec(content)?.[0] ?? ''
+  outputs.set(
+    path,
+    `${directive}${react}${content.slice(directive.length).trimEnd()}
+
+/** The props of \`${name}\`. */
+export type ${type}
+`,
+  )
+}
+
 // 5b. A file that calls a hook or creates a context is a client component. shadcn marks its own;
 //     the strings codemod and the patches bring hooks to files it leaves unmarked, and without the
 //     directive they fail in a React Server Component (Next.js App Router).

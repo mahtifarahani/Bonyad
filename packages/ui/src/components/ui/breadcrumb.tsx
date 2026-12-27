@@ -126,3 +126,6 @@ export {
   BreadcrumbSeparator,
   BreadcrumbEllipsis,
 }
+
+/** The props of `Breadcrumb`. */
+export type BreadcrumbProps = React.ComponentProps<typeof Breadcrumb>

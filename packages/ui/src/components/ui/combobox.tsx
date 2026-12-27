@@ -418,3 +418,6 @@ export {
   ComboboxValue,
   useComboboxAnchor,
 }
+
+/** The props of `Combobox`. */
+export type ComboboxProps<T = string, Multiple extends boolean | undefined = false> = ComboboxPrimitive.ComboboxProps<T, Multiple>

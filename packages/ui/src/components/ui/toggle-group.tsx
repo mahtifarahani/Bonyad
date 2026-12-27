@@ -88,3 +88,6 @@ function ToggleGroupItem({
 }
 
 export { ToggleGroup, ToggleGroupItem }
+
+/** The props of `ToggleGroup`. */
+export type ToggleGroupProps = React.ComponentProps<typeof ToggleGroup>

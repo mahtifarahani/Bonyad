@@ -44,3 +44,6 @@ function HoverCardContent({
 }
 
 export { HoverCard, HoverCardTrigger, HoverCardContent }
+
+/** The props of `HoverCard`. */
+export type HoverCardProps = React.ComponentProps<typeof HoverCard>

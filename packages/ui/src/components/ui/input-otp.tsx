@@ -109,3 +109,6 @@ export {
   REGEXP_ONLY_DIGITS,
   REGEXP_ONLY_DIGITS_AND_CHARS,
 }
+
+/** The props of `InputOTP`. */
+export type InputOTPProps = React.ComponentProps<typeof InputOTP>

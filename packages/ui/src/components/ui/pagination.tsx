@@ -130,3 +130,6 @@ export {
   PaginationNext,
   PaginationPrevious,
 }
+
+/** The props of `Pagination`. */
+export type PaginationProps = React.ComponentProps<typeof Pagination>

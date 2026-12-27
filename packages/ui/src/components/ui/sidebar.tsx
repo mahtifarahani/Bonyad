@@ -750,3 +750,6 @@ export {
   SidebarTrigger,
   useSidebar,
 }
+
+/** The props of `Sidebar`. */
+export type SidebarProps = React.ComponentProps<typeof Sidebar>

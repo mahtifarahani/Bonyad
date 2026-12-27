@@ -46,3 +46,6 @@ function ScrollBar({
 }
 
 export { ScrollArea, ScrollBar }
+
+/** The props of `ScrollArea`. */
+export type ScrollAreaProps = React.ComponentProps<typeof ScrollArea>

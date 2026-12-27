@@ -108,3 +108,6 @@ export {
   PopoverTitle,
   PopoverTrigger,
 }
+
+/** The props of `Popover`. */
+export type PopoverProps = React.ComponentProps<typeof Popover>

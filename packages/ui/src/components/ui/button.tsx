@@ -103,3 +103,6 @@ function Button({
 }
 
 export { Button, buttonVariants }
+
+/** The props of `Button`. */
+export type ButtonProps = React.ComponentProps<typeof Button>

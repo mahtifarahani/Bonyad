@@ -40,3 +40,6 @@ function RadioGroupItem({
 }
 
 export { RadioGroup, RadioGroupItem }
+
+/** The props of `RadioGroup`. */
+export type RadioGroupProps = React.ComponentProps<typeof RadioGroup>

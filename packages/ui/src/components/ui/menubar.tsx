@@ -283,3 +283,6 @@ export {
   MenubarSubTrigger,
   MenubarSubContent,
 }
+
+/** The props of `Menubar`. */
+export type MenubarProps = React.ComponentProps<typeof Menubar>

@@ -34,3 +34,6 @@ function Checkbox({
 }
 
 export { Checkbox }
+
+/** The props of `Checkbox`. */
+export type CheckboxProps = React.ComponentProps<typeof Checkbox>

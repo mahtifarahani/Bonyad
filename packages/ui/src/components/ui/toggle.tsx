@@ -46,3 +46,6 @@ function Toggle({
 }
 
 export { Toggle, toggleVariants }
+
+/** The props of `Toggle`. */
+export type ToggleProps = React.ComponentProps<typeof Toggle>

@@ -228,3 +228,6 @@ export {
   CommandShortcut,
   CommandSeparator,
 }
+
+/** The props of `Command`. */
+export type CommandProps = React.ComponentProps<typeof Command>

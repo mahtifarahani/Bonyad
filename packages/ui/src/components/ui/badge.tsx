@@ -91,3 +91,6 @@ function Badge({
 }
 
 export { Badge, badgeVariants }
+
+/** The props of `Badge`. */
+export type BadgeProps = React.ComponentProps<typeof Badge>

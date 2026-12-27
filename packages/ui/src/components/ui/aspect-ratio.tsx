@@ -1,3 +1,4 @@
+import type * as React from "react"
 import { cn } from "tailwind-variants"
 
 function AspectRatio({
@@ -20,3 +21,6 @@ function AspectRatio({
 }
 
 export { AspectRatio }
+
+/** The props of `AspectRatio`. */
+export type AspectRatioProps = React.ComponentProps<typeof AspectRatio>

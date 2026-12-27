@@ -50,3 +50,6 @@ function TooltipContent({
 }
 
 export { Tooltip, TooltipContent, TooltipTrigger }
+
+/** The props of `Tooltip`. */
+export type TooltipProps = React.ComponentProps<typeof Tooltip>

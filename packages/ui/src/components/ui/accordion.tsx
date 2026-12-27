@@ -83,3 +83,6 @@ function AccordionContent({
 }
 
 export { Accordion, AccordionItem, AccordionTrigger, AccordionContent }
+
+/** The props of `Accordion`. */
+export type AccordionProps = React.ComponentProps<typeof Accordion>

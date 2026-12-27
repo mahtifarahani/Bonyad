@@ -12,3 +12,6 @@ function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
 }
 
 export { Spinner }
+
+/** The props of `Spinner`. */
+export type SpinnerProps = React.ComponentProps<typeof Spinner>

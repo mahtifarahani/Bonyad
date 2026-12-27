@@ -110,3 +110,6 @@ export {
   ProgressLabel,
   ProgressValue,
 }
+
+/** The props of `Progress`. */
+export type ProgressProps = React.ComponentProps<typeof Progress>

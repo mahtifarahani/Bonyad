@@ -45,3 +45,6 @@ function ResizableHandle({
 }
 
 export { ResizableHandle, ResizablePanel, ResizablePanelGroup }
+
+/** The props of `ResizablePanelGroup`. */
+export type ResizablePanelGroupProps = React.ComponentProps<typeof ResizablePanelGroup>

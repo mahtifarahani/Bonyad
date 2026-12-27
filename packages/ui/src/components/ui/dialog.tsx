@@ -167,3 +167,6 @@ export {
   DialogTitle,
   DialogTrigger,
 }
+
+/** The props of `Dialog`. */
+export type DialogProps = React.ComponentProps<typeof Dialog>

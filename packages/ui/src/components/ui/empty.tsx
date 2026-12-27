@@ -1,3 +1,4 @@
+import type * as React from "react"
 import { cn, tv, type VariantProps } from "tailwind-variants"
 
 function Empty({ className, ...props }: React.ComponentProps<"div">) {
@@ -99,3 +100,6 @@ export {
   EmptyContent,
   EmptyMedia,
 }
+
+/** The props of `Empty`. */
+export type EmptyProps = React.ComponentProps<typeof Empty>

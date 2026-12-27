@@ -110,3 +110,6 @@ export {
   AvatarGroupCount,
   AvatarBadge,
 }
+
+/** The props of `Avatar`. */
+export type AvatarProps = React.ComponentProps<typeof Avatar>

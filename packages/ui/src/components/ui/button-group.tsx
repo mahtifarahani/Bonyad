@@ -85,3 +85,6 @@ export {
   ButtonGroupText,
   buttonGroupVariants,
 }
+
+/** The props of `ButtonGroup`. */
+export type ButtonGroupProps = React.ComponentProps<typeof ButtonGroup>

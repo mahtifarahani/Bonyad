@@ -280,3 +280,6 @@ export {
   ContextMenuSubTrigger,
   ContextMenuSubContent,
 }
+
+/** The props of `ContextMenu`. */
+export type ContextMenuProps = React.ComponentProps<typeof ContextMenu>

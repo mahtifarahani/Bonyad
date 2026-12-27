@@ -154,3 +154,6 @@ export {
   SheetTitle,
   SheetDescription,
 }
+
+/** The props of `Sheet`. */
+export type SheetProps = React.ComponentProps<typeof Sheet>

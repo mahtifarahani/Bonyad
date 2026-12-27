@@ -197,3 +197,6 @@ export {
   ItemHeader,
   ItemFooter,
 }
+
+/** The props of `Item`. */
+export type ItemProps = React.ComponentProps<typeof Item>

@@ -26,3 +26,6 @@ function CollapsibleContent({
 }
 
 export { Collapsible, CollapsibleTrigger, CollapsibleContent }
+
+/** The props of `Collapsible`. */
+export type CollapsibleProps = React.ComponentProps<typeof Collapsible>

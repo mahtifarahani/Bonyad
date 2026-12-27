@@ -281,3 +281,6 @@ export {
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
 }
+
+/** The props of `DropdownMenu`. */
+export type DropdownMenuProps = React.ComponentProps<typeof DropdownMenu>

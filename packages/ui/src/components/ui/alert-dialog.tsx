@@ -179,3 +179,6 @@ export {
   AlertDialogTitle,
   AlertDialogTrigger,
 }
+
+/** The props of `AlertDialog`. */
+export type AlertDialogProps = React.ComponentProps<typeof AlertDialog>

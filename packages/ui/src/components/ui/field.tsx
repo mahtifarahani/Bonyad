@@ -240,3 +240,6 @@ export {
   FieldContent,
   FieldTitle,
 }
+
+/** The props of `Field`. */
+export type FieldProps = React.ComponentProps<typeof Field>

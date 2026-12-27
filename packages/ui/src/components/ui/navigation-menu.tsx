@@ -198,3 +198,6 @@ export {
   navigationMenuTriggerStyle,
   NavigationMenuPositioner,
 }
+
+/** The props of `NavigationMenu`. */
+export type NavigationMenuProps = React.ComponentProps<typeof NavigationMenu>

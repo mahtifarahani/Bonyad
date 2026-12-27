@@ -244,3 +244,6 @@ function CalendarDayButton({
 }
 
 export { Calendar, CalendarDayButton }
+
+/** The props of `Calendar`. */
+export type CalendarProps = React.ComponentProps<typeof Calendar>

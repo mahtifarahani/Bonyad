@@ -4,7 +4,7 @@ import { IconSelector } from "@tabler/icons-react"
 
 import { NativeSelectControl } from "@/components/bonyad/shared/native-select-control"
 
-type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {
+export type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {
   size?: "sm" | "default"
 }
 

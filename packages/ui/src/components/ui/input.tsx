@@ -20,3 +20,6 @@ function Input({
 }
 
 export { Input }
+
+/** The props of `Input`. */
+export type InputProps = React.ComponentProps<typeof Input>

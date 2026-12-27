@@ -161,3 +161,6 @@ export {
   InputGroupInput,
   InputGroupTextarea,
 }
+
+/** The props of `InputGroup`. */
+export type InputGroupProps = React.ComponentProps<typeof InputGroup>

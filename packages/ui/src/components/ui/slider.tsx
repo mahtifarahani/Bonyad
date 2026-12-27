@@ -71,3 +71,6 @@ function Slider({
 }
 
 export { Slider }
+
+/** The props of `Slider`. */
+export type SliderProps = React.ComponentProps<typeof Slider>

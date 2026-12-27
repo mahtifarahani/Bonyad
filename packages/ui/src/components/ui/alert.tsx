@@ -88,3 +88,6 @@ function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 export { Alert, AlertTitle, AlertDescription, AlertAction }
+
+/** The props of `Alert`. */
+export type AlertProps = React.ComponentProps<typeof Alert>

@@ -18,3 +18,6 @@ function Textarea({
 }
 
 export { Textarea }
+
+/** The props of `Textarea`. */
+export type TextareaProps = React.ComponentProps<typeof Textarea>

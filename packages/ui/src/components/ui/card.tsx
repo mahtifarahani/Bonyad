@@ -113,3 +113,6 @@ export {
   CardDescription,
   CardContent,
 }
+
+/** The props of `Card`. */
+export type CardProps = React.ComponentProps<typeof Card>

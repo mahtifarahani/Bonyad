@@ -191,3 +191,6 @@ export {
   ToolbarLink,
   ToolbarSeparator,
 }
+
+/** The props of `Toolbar`. */
+export type ToolbarProps = React.ComponentProps<typeof Toolbar>

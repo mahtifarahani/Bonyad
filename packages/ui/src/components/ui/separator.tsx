@@ -22,3 +22,6 @@ function Separator({
 }
 
 export { Separator }
+
+/** The props of `Separator`. */
+export type SeparatorProps = React.ComponentProps<typeof Separator>

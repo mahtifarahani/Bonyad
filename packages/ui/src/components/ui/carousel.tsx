@@ -175,3 +175,6 @@ export {
   CarouselNext,
   createCarouselController,
 }
+
+/** The props of `Carousel`. */
+export type CarouselProps = React.ComponentProps<typeof Carousel>

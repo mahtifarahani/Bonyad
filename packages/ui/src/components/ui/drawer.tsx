@@ -222,3 +222,6 @@ export {
   DrawerTitle,
   DrawerDescription,
 }
+
+/** The props of `Drawer`. */
+export type DrawerProps = React.ComponentProps<typeof Drawer>
