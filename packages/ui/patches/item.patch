@@ -1,0 +1,90 @@
+Why: shadcn's `ItemGroup` is a list whose `Item`s are not its items, which axe rejects
+(`aria-required-children`) unless each one gets `role="listitem"` by hand. An `Item` in a group is a list
+item by itself; one rendered as a link or a button sits inside one, so it keeps its own role.
+`<ItemGroup role="group">` turns this off.
+
+--- a/packages/ui/src/components/ui/item.tsx
++++ b/packages/ui/src/components/ui/item.tsx
+@@ -8,10 +8,17 @@
+ 
+ import { Separator } from "@/components/ui/separator"
+ 
+-function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
+-  return (
++// Whether the nearest ItemGroup is a list, so its items are its list items.
++const ItemListContext = React.createContext(false)
++
++function ItemGroup({
++  className,
++  role = "list",
++  ...props
++}: React.ComponentProps<"div">) {
++  const group = (
+     <div
+-      role="list"
++      role={role}
+       data-slot="item-group"
+       className={cn(
+         "group/item-group flex w-full flex-col gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2",
+@@ -20,6 +27,7 @@
+       {...props}
+     />
+   )
++  return <ItemListContext value={role === "list"}>{group}</ItemListContext>
+ }
+ 
+ function ItemSeparator({
+@@ -28,6 +36,8 @@
+ }: React.ComponentProps<typeof Separator>) {
+   return (
+     <Separator
++      // A list owns only list items.
++      decorative={React.use(ItemListContext)}
+       data-slot="item-separator"
+       orientation="horizontal"
+       className={cn("my-2", className)}
+@@ -62,21 +72,42 @@
+   variant = "default",
+   size = "default",
+   render,
++  role,
+   ...props
+ }: React.ComponentProps<"div"> & { render?: RenderProp } & VariantProps<
+     typeof itemVariants
+   >) {
+-  return renderElement(
++  const listed = React.use(ItemListContext)
++  // A link or a button keeps its own role, inside a list item.
++  const wrapped = listed && role !== "listitem" && Boolean(render || role)
++  const item = renderElement(
+     "div",
+     mergeProps(
+-      { "data-slot": "item", "data-variant": variant, "data-size": size },
+       {
++        role: listed && !wrapped ? "listitem" : role,
++        "data-slot": "item",
++        "data-variant": variant,
++        "data-size": size,
++      },
++      {
+         className: cn(itemVariants({ variant, size, className })),
+       },
+       props
+     ),
+     render
+   )
++  if (!listed) return item
++  return (
++    <ItemListContext value={false}>
++      {wrapped ? (
++        <div role="listitem" className="grid w-full grid-cols-1">
++          {item}
++        </div>
++      ) : (
++        item
++      )}
++    </ItemListContext>
++  )
+ }
+ 
+ const itemMediaVariants = tv({
