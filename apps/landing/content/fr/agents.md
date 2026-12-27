@@ -88,7 +88,7 @@ Lorsque vous utilisez `--routing code` avec `tabs`, définissez `trailingSlash: 
 
 | Règle             | Ce qu’elle impose                                                                                                                                         |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `package-subpath` | Uniquement des imports `@bonyad/ravand/{app,router,table,form,layouts,dialog}` et `@bonyad/ui/<name>`                                                     |
+| `package-subpath` | Uniquement des imports `@bonyad/ravand/{app,router,table,form,layouts,dialog,agent}` et `@bonyad/ui/<name>`                                               |
 | `module-import`   | Les imports entre modules, partagés (`@/components`, `@/hooks`, `@/utils`) et route-vers-module utilisent `@/...` ; les imports internes restent relatifs |
 | `module-folder`   | Chaque fonctionnalité et sous-module imbriqué sous `modules/` est un dossier en PascalCase (`modules/<Feature>/modules/<Sub>/`)                           |
 | `route-file`      | Les fichiers de route exportent uniquement `Route` (aucun hook, composant ni fonction utilitaire)                                                         |

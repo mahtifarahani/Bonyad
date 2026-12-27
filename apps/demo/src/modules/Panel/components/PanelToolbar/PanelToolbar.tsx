@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { ThemeToggle } from '@bonyad/ravand/app'
 import { Button } from '@bonyad/ui/button'
 import { IconLanguage } from '@tabler/icons-react'
+import { useRouter } from '@tanstack/react-router'
 
 import { NotificationsButton } from '@/modules/Notifications/components/NotificationsButton'
 
@@ -14,6 +15,13 @@ import type { ToolbarSheet } from './types'
 
 /** Header toolbar rendered by `MainLayout`: command palette, demo guide, notifications, language, theme and account. */
 export function PanelToolbar() {
+  const router = useRouter()
+  useEffect(() => {
+    if (localStorage.getItem('bonyad-demo-agent') !== 'on') return
+    void import('@/modules/Assistant/panelAgent').then(({ startPanelAgent }) =>
+      startPanelAgent(router),
+    )
+  }, [router])
   const { locale, toggleLocale } = useDemoLocale()
   const [sheet, setSheet] = useState<ToolbarSheet | null>(null)
   const sheetProps = (name: ToolbarSheet) => ({

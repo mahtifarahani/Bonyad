@@ -25,10 +25,12 @@ const MODULE_SUMMARIES = {
     'MainLayout (sidebar from useMenu), PageLayout (title + breadcrumbs + actions), TabLayout, MainLayoutError.',
   dialog:
     'Modals opened from code (createModal/showModal), showConfirm, ConfirmButton and FormDialog (Dialog on desktop, Drawer on mobile).',
+  agent:
+    'createPanelAgent: the tools an app gives its own AI assistant to read and fill in the page a person is on. Saving stays with the person.',
 }
 
 export const RAVAND_RULES = [
-  'Import from module subpaths only: `@bonyad/ravand/{app,router,table,form,layouts,dialog}`. Components come from `@bonyad/ui/<name>`.',
+  'Import from module subpaths only: `@bonyad/ravand/{app,router,table,form,layouts,dialog,agent}`. Components come from `@bonyad/ui/<name>`.',
   'Route files are thin: `createFileRoute` with staticData, validateSearch, loader and `component: <Feature>Page` (or `<Feature><Sub>Page`). Logic lives in recursive `src/modules/<Feature>/`.',
   'A module has `Page.tsx` exporting `<Feature>Page`, child pages in recursive PascalCase `modules/<Sub>/Page.tsx` exporting `<Feature><Sub>Page` (e.g. `modules/Create/Page.tsx` → `OrderCreatePage`), `schemas.ts` (zod search/form schemas), `api.ts` (query options + mutations; the only file that calls the HTTP client), `constants.ts`, optional `Layout.tsx` / `hooks/` / `utils/`, and `components/<Name>/<Name>.tsx` with an `index.ts` barrel export.',
   'Cross-module and shared (`@/components`, `@/hooks`, `@/utils`) imports go through the `@/` alias (`@/modules/Panel/...`), never `../../`; inside a feature module (including its nested `modules/<Sub>/`) use relative paths.',

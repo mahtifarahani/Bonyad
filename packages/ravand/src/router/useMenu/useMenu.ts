@@ -1,6 +1,7 @@
 import type { Hotkey } from '@tanstack/react-hotkeys'
 import {
   type AnyRoute,
+  type AnyRouter,
   useRouter,
   useRouterState,
 } from '@tanstack/react-router'
@@ -36,20 +37,10 @@ function isBranchPermitted(
   return true
 }
 
-/**
- * Sidebar items: routes with `staticData.menu`, filtered by `auth.can` across the whole route
- * branch (matching `guard()`), sorted by `menu.order`. Routes with path params never appear.
- *
- * @example
- * const items = useMenu()
- */
-export function useMenu(): MenuItem[] {
-  const router = useRouter()
-  useRouterState({
-    select: (state) => state.matches.map((match) => match.updatedAt).join(','),
-  })
+/** The menu's items for the signed-in user, outside React. */
+export function menuItems(router: AnyRouter): MenuItem[] {
   const { auth } = router.options.context as RavandRouterContext
-  return Object.values(router.routesById)
+  return (Object.values(router.routesById) as AnyRoute[])
     .filter((route) => {
       const data = route.options.staticData
       return (
@@ -71,4 +62,19 @@ export function useMenu(): MenuItem[] {
       hotkey: route.options.staticData?.hotkey,
       bottom: route.options.staticData?.menu?.bottom,
     }))
+}
+
+/**
+ * Sidebar items: routes with `staticData.menu`, filtered by `auth.can` across the whole route
+ * branch (matching `guard()`), sorted by `menu.order`. Routes with path params never appear.
+ *
+ * @example
+ * const items = useMenu()
+ */
+export function useMenu(): MenuItem[] {
+  const router = useRouter()
+  useRouterState({
+    select: (state) => state.matches.map((match) => match.updatedAt).join(','),
+  })
+  return menuItems(router)
 }

@@ -88,7 +88,7 @@ POST बॉडी 1 MiB तक सीमित है (बड़े पेलो
 
 | नियम              | क्या लागू करता है                                                                                                            |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `package-subpath` | केवल `@bonyad/ravand/{app,router,table,form,layouts,dialog}` और `@bonyad/ui/<name>` इम्पोर्ट करता है                          |
+| `package-subpath` | केवल `@bonyad/ravand/{app,router,table,form,layouts,dialog,agent}` और `@bonyad/ui/<name>` इम्पोर्ट करता है                    |
 | `module-import`   | क्रॉस-मॉड्यूल, साझा (`@/components`, `@/hooks`, `@/utils`) और राउट-टू-मॉड्यूल इम्पोर्ट्स `@/...` इस्तेमाल करते हैं; मॉड्यूल के भीतर रिलेटिव |
 | `module-folder`   | `modules/` के अंदर हर फीचर और नेस्टेड सब-मॉड्यूल PascalCase फोल्डर होता है (`modules/<Feature>/modules/<Sub>/`)                    |
 | `route-file`      | राउट फाइलें केवल `Route` एक्सपोर्ट करती हैं (कोई हुक, कंपोनेंट या हेल्पर फंक्शन नहीं)                                                     |

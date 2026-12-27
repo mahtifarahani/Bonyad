@@ -30,6 +30,7 @@ export function Listbox({
   label,
   description,
   required,
+  agent,
   options,
   multiple = false,
   disabled,
@@ -59,7 +60,7 @@ export function Listbox({
     )),
   }
   return (
-    <FieldFrame field={field} description={description}>
+    <FieldFrame field={field} description={description} agent={agent}>
       {multiple ? (
         <UiListbox
           {...common}

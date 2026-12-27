@@ -6,6 +6,10 @@ import type { DateRange } from 'react-day-picker'
 import { cn } from 'tailwind-variants'
 
 import { useLocale } from '@/components/bonyad/locale'
+import {
+  DatePickerButton,
+  useDatePickerControl,
+} from '@/components/bonyad/shared/date-picker-control'
 import { PickerCalendar } from '@/components/bonyad/shared/picker-calendar'
 import { parseValidISODate } from '@/components/bonyad/shared/valid-date'
 import { useIsMobile } from '@/hooks/use-mobile'
@@ -71,7 +75,8 @@ const toRange = (value: DateRangeValue | null): DateRange | undefined => {
  * follows `LocaleProvider` (Jalali in `fa-IR`, Gregorian in `en-US`). The value is
  * `{ from, to }` in ISO dates (`yyyy-MM-dd`).
  * It shows two months side by side, one on mobile. `clearable` adds a clear
- * button under the calendar. Other props go to the trigger `Button`.
+ * button under the calendar. Other props go to the trigger `Button`. UI SDK's agent bridge reads it
+ * as a `date-picker` and sets `[from, to]` in ISO dates the calendar allows.
  *
  * @example
  * <DateRangePicker
@@ -112,16 +117,18 @@ function DateRangePicker({
   const current = value !== undefined ? value : uncontrolled
   const selected = toRange(current)
 
-  const select = (range: DateRange | undefined) => {
-    const next = range?.from
-      ? {
-          from: toISODate(range.from),
-          to: range.to ? toISODate(range.to) : undefined,
-        }
-      : null
-    if (value === undefined) setUncontrolled(next)
-    onValueChange?.(next)
-  }
+  const control = useDatePickerControl({
+    mode: 'range',
+    value: current ? [current.from, current.to ?? null] : null,
+    onValueChange: (picked) => {
+      const [from, to] = (picked ?? []) as [string?, (string | null)?]
+      const next = from ? { from, to: to ?? undefined } : null
+      if (value === undefined) setUncontrolled(next)
+      onValueChange?.(next)
+    },
+    disabled,
+    limits: calendarProps,
+  })
 
   const label = selected?.from
     ? selected.to
@@ -134,8 +141,8 @@ function DateRangePicker({
       <PopoverTrigger
         disabled={disabled}
         render={
-          <Button
-            variant="outline"
+          <DatePickerButton
+            handle={control}
             data-empty={!label || undefined}
             data-active={label ? '' : undefined}
             className={cn(
@@ -169,7 +176,14 @@ function DateRangePicker({
           mode="range"
           selected={selected}
           defaultMonth={selected?.from}
-          onSelect={select}
+          onSelect={(range, _day, _modifiers, event) =>
+            control.api.pick(
+              range?.from
+                ? [toISODate(range.from), range.to ? toISODate(range.to) : null]
+                : null,
+              event.nativeEvent,
+            )
+          }
           numberOfMonths={numberOfMonths ?? (isMobile ? 1 : 2)}
           {...calendarProps}
         />
@@ -179,8 +193,8 @@ function DateRangePicker({
               type="button"
               variant="ghost"
               size="sm"
-              onClick={() => {
-                select(undefined)
+              onClick={(event) => {
+                control.api.pick(null, event.nativeEvent)
                 setOpen(false)
               }}
             >

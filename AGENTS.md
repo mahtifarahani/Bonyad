@@ -31,8 +31,10 @@ a public API.
 - `apps/landing`: the public site and its docs, in several languages. Read `apps/landing/AGENTS.md`
   before changing it.
 - `packages/ravand`: `@bonyad/ravand`. See `packages/ravand/README.md`. One subpath per module
-  (`app`, `router`, `table`, `form`, `layouts`, `dialog`), each re-exported only through its
-  `index.ts`. Dependencies point one way: `form → dialog → app`, `layouts → router → app`.
+  (`app`, `router`, `table`, `form`, `layouts`, `dialog`, `agent`), each re-exported only through its
+  `index.ts`. Dependencies point one way: `form → dialog → app`, `layouts → router → app`, `agent → table, router, app`.
+  - `agent/createPanelAgent` lets an app's assistant work the page. A new control that saves, sends or
+    deletes carries `data-agent-confirm`; a new field passes `agent` to `FieldFrame`.
   - Every public component or hook has its own folder `<Name>/<Name>.tsx` + `<Name>.test.tsx`.
   - `form/fields/<Name>`: one field per `@bonyad/ui` input, named after it (`field.Input`,
     `field.DatePicker`), all rendering shadcn's Field markup through `FieldFrame`.

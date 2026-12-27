@@ -25,11 +25,12 @@ export function TimeInput({
   label,
   description,
   required,
+  agent,
   ...props
 }: TimeInputProps) {
   const field = useTypedField({ label, required })
   return (
-    <FieldFrame field={field} description={description}>
+    <FieldFrame field={field} description={description} agent={agent}>
       <UiTimeInput
         {...props}
         id={field.id}

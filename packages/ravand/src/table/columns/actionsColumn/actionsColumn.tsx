@@ -83,6 +83,10 @@ export function RowAction({
             variant={variant}
             size={size}
             aria-label={label}
+            // An assistant leaves a destructive action to the person.
+            data-agent-confirm={
+              props.color === 'destructive' ? label : undefined
+            }
             render={render}
             {...props}
           >

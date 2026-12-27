@@ -43,6 +43,7 @@ export function InputOTP({
   label,
   description,
   required,
+  agent,
   length,
   autoFocus,
   onComplete,
@@ -51,7 +52,7 @@ export function InputOTP({
   const field = useFieldProps<string>({ label, required, emptyValue: '' })
   const ref = useRef<HTMLDivElement>(null)
   return (
-    <FieldFrame field={field} description={description}>
+    <FieldFrame field={field} description={description} agent={agent}>
       {/* The code reads left to right in either direction; the box sits at the inline start. */}
       <div className="flex justify-start">
         <div dir="ltr">

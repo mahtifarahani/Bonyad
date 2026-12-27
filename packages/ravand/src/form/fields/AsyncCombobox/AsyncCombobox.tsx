@@ -20,6 +20,7 @@ import {
 import { useRavandStrings } from '../../../app'
 import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import { FieldFrame, type FieldOptions } from '../FieldFrame'
+import type { SelectOption } from '../options'
 
 export interface AsyncComboboxProps<
   TItem,
@@ -69,6 +70,7 @@ export function AsyncCombobox<TItem, TQueryKey extends QueryKey = QueryKey>({
   label,
   description,
   required,
+  agent,
   query,
   getLabel,
   getValue,
@@ -108,10 +110,13 @@ export function AsyncCombobox<TItem, TQueryKey extends QueryKey = QueryKey>({
   }
 
   return (
-    <FieldFrame field={field} description={description}>
+    <FieldFrame field={field} description={description} agent={agent}>
       <UiCombobox
         name={field.name}
-        items={(options.data ?? []).map(getValue)}
+        items={(options.data ?? []).map((item) => ({
+          value: getValue(item),
+          label: getLabel(item),
+        }))}
         // The server filters; show every option it returns.
         filter={false}
         itemToLabel={(id: string) => labels.get(id) ?? id}
@@ -135,9 +140,9 @@ export function AsyncCombobox<TItem, TQueryKey extends QueryKey = QueryKey>({
             {options.isFetching ? <Spinner aria-hidden /> : t.noMatches}
           </ComboboxEmpty>
           <ComboboxList>
-            {(id: string) => (
-              <ComboboxItem key={id} value={id}>
-                {labels.get(id)}
+            {({ value, label: text }: SelectOption) => (
+              <ComboboxItem key={value} value={value} label={text}>
+                {text}
               </ComboboxItem>
             )}
           </ComboboxList>

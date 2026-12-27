@@ -3,7 +3,7 @@
 ## @bonyad/ravand (admin panel)
 
 - TanStack's API, shadcn's names. Import from module subpaths only:
-  `@bonyad/ravand/{app,router,table,form,layouts,dialog}`; components from `@bonyad/ui/<name>`.
+  `@bonyad/ravand/{app,router,table,form,layouts,dialog,agent}`; components from `@bonyad/ui/<name>`.
 - Layout: `src/routes/` (thin route files) + recursive PascalCase `src/modules/<Feature>/`
   (`Page.tsx` exporting `<Feature>Page`, `modules/<Sub>/Page.tsx` exporting `<Feature><Sub>Page`,
   optional `Layout.tsx`, `api.ts`, `schemas.ts`, `constants.ts`, `types.ts`, `hooks/`, `utils/`,
@@ -49,6 +49,9 @@
   - **Row actions:** use `actionsColumn<Row>((row) => …)` with `<RowAction label="…" />` (and
     `ConfirmButton`'s `tooltip` prop) so every table shares the same pinned last column, button size,
     `aria-label` and `Tooltip`.
+- An app's own AI assistant works the page through `createPanelAgent({ router })` from
+  `@bonyad/ravand/agent`. It never saves. Mark a control that saves without a TanStack mutation
+  `data-agent-confirm="what it does"`; form fields are private unless `agent="readable"`.
 - After adding or renaming route files, run `vite build` (or the dev server) before `tsc --noEmit`
   so `@tanstack/router-plugin/vite` regenerates `src/routeTree.gen.ts`.
 - A deliberate exception is marked `// ravand-escape: <reason>`.

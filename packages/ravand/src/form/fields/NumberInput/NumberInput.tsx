@@ -25,6 +25,7 @@ export function NumberInput({
   label,
   description,
   required,
+  agent,
   ...props
 }: NumberInputProps) {
   const field = useFieldProps<number | undefined>({
@@ -33,7 +34,7 @@ export function NumberInput({
     emptyValue: undefined,
   })
   return (
-    <FieldFrame field={field} description={description}>
+    <FieldFrame field={field} description={description} agent={agent}>
       <UiNumberInput
         clamp={false}
         {...props}

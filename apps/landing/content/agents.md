@@ -117,7 +117,7 @@ When using `--routing code` with `tabs`, set `trailingSlash: 'preserve'` in `cre
 
 | Rule              | Enforces                                                                                                                               |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `package-subpath` | Imports only `@bonyad/ravand/{app,router,table,form,layouts,dialog}` and `@bonyad/ui/<name>`                                           |
+| `package-subpath` | Imports only `@bonyad/ravand/{app,router,table,form,layouts,dialog,agent}` and `@bonyad/ui/<name>`                                     |
 | `module-import`   | Cross-module, shared (`@/components`, `@/hooks`, `@/utils`) and route-to-module imports use `@/...`; intra-module imports are relative |
 | `module-folder`   | Every feature and nested sub-module under `modules/` is a PascalCase folder (`modules/<Feature>/modules/<Sub>/`)                       |
 | `route-file`      | Route files export only `Route` (no hooks, components or helper functions)                                                             |

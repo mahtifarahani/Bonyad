@@ -16,6 +16,7 @@ import { Spinner } from '@bonyad/ui/spinner'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@bonyad/ui/tooltip'
 
 import { markErrorHandled, useErrors, useRavandStrings } from '../../app'
+import { agentConfirmText } from '../../app/agentParts'
 import { ModalHotkeysScope } from '../modal/modal'
 
 export type ConfirmButtonProps = Omit<
@@ -140,6 +141,8 @@ export function ConfirmButton({
             <Button
               variant={confirmVariant}
               color={confirmColor}
+              // An assistant may open this dialog; only a person answers it.
+              data-agent-confirm={agentConfirmText(title, description)}
               aria-busy={pending || undefined}
               disabled={pending}
               focusableWhenDisabled

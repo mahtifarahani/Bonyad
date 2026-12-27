@@ -88,7 +88,7 @@
 
 | القاعدة           | ما تفرضه                                                                                                                                          |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `package-subpath` | الاستيراد فقط من `@bonyad/ravand/{app,router,table,form,layouts,dialog}` و`@bonyad/ui/<name>`                                                      |
+| `package-subpath` | الاستيراد فقط من `@bonyad/ravand/{app,router,table,form,layouts,dialog,agent}` و`@bonyad/ui/<name>`                                                |
 | `module-import`   | الاستيرادات بين الوحدات، ومن المجلدات المشتركة (`@/components`، `@/hooks`، `@/utils`)، ومن المسارات إلى الوحدات تستخدم `@/...`؛ وداخل الوحدة نسبية |
 | `module-folder`   | كل ميزة وكل وحدة فرعية متداخلة تحت `modules/` هي مجلد بنمط PascalCase (`modules/<Feature>/modules/<Sub>/`)                                        |
 | `route-file`      | لا تصدّر ملفات المسارات إلا `Route` (بلا خطافات أو مكونات أو دوال مساعدة)                                                                             |

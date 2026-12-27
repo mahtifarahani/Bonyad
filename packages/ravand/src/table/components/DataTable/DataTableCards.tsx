@@ -17,6 +17,7 @@ import type { Cell, Row, RowData } from '@tanstack/react-table'
 import { cn } from 'tailwind-variants'
 
 import { useRavandStrings } from '../../../app'
+import { agentTableRef } from '../../agentTables'
 import { columnLabel } from '../../columns/columnLabel'
 import { getTableSearch } from '../../search/useTableSearch/useTableSearch'
 import {
@@ -168,6 +169,7 @@ export function DataTableCards({
 
   return (
     <div
+      ref={agentTableRef(table, query)}
       data-slot="data-table"
       data-layout="cards"
       aria-busy={query?.isFetching || undefined}

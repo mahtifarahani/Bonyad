@@ -21,11 +21,12 @@ export function DatePicker({
   label,
   description,
   required,
+  agent,
   ...props
 }: DatePickerProps) {
   const field = useFieldProps<string>({ label, required, emptyValue: '' })
   return (
-    <FieldFrame field={field} description={description}>
+    <FieldFrame field={field} description={description} agent={agent}>
       <UiDatePicker
         {...props}
         id={field.id}

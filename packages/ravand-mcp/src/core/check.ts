@@ -12,6 +12,7 @@ export const RAVAND_MODULES = [
   'form',
   'layouts',
   'dialog',
+  'agent',
 ] as const
 
 export type RuleId =
@@ -36,7 +37,7 @@ export type RuleId =
 
 export const RULES: Record<RuleId, string> = {
   'package-subpath':
-    'Packages are imported by subpath: @bonyad/ravand/<app|router|table|form|layouts|dialog>, @bonyad/ui/<name>.',
+    'Packages are imported by subpath: @bonyad/ravand/<app|router|table|form|layouts|dialog|agent>, @bonyad/ui/<name>.',
   'module-import':
     'Across modules (and from shared components/hooks/utils) import with @/…; inside a feature module use relative paths.',
   'module-folder':
@@ -411,7 +412,7 @@ export function check(srcDir: string, only?: string[]): CheckResult {
       if (
         specifier === '@bonyad/ravand' ||
         (specifier.startsWith('@bonyad/ravand/') &&
-          !/^@bonyad\/ravand\/(app|router|table|form|layouts|dialog|styles\.css)$/.test(
+          !/^@bonyad\/ravand\/(app|router|table|form|layouts|dialog|agent|styles\.css)$/.test(
             specifier,
           ))
       ) {

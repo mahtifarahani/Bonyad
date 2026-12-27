@@ -32,6 +32,7 @@ export function NativeSelect({
   label,
   description,
   required,
+  agent,
   options,
   placeholder,
   className,
@@ -44,7 +45,7 @@ export function NativeSelect({
     emptyValue: undefined,
   })
   return (
-    <FieldFrame field={field} description={description}>
+    <FieldFrame field={field} description={description} agent={agent}>
       <UiNativeSelect
         {...props}
         className={className ?? 'w-full'}

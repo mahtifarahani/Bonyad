@@ -31,6 +31,7 @@ export function SegmentedControl({
   label,
   description,
   required,
+  agent,
   options,
   ...props
 }: SegmentedControlProps) {
@@ -40,7 +41,7 @@ export function SegmentedControl({
     emptyValue: undefined,
   })
   return (
-    <FieldFrame field={field} description={description}>
+    <FieldFrame field={field} description={description} agent={agent}>
       <UiSegmentedControl
         {...props}
         id={field.id}

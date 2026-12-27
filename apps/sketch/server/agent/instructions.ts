@@ -157,7 +157,7 @@ files/routes.tsx last.
 
 Write only inside your folder; keep MiniPanel as the frame. Real
 services, generated clients and mutators are refused. imports only @bonyad/ui/<name> (never the root),
-@bonyad/ravand/<app|router|table|form|layouts|dialog>, @tanstack/<react-router|react-query|
+@bonyad/ravand/<app|router|table|form|layouts|dialog|agent>, @tanstack/<react-router|react-query|
 react-table|react-form|react-hotkeys|charts>, @tabler/icons-react, zod, sonner, react and your own
 files; no new dependencies. Never ask for or reveal credentials.`
 

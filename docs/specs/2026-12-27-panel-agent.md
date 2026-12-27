@@ -1,8 +1,9 @@
 # A panel an agent can use: `@bonyad/agent`
 
-- **Date:** 2026-12-27, fourth draft
+- **Date:** 2026-12-27, fifth draft
 - **Status:** the move to UI SDK is done on `feat/ui-sdk`. Showing UI (§4) came first and is built, in
-  `packages/agent`. §3, an agent that works the page, isn't started.
+  `packages/agent`. §3, an agent that works the page, is built in
+  `@bonyad/ravand/agent`; a model hasn't been measured on it yet (§6, phase 1).
 - **Goal:** a person asks a Bonyad panel in their own words, and gets (1) help on the page they are on:
   filters set, a form filled in, with every consequential step left to them, and (2) a report drawn
   with our components and the panel's real data.
@@ -21,7 +22,7 @@ panel's data, its rights, its routes, and what a person must confirm.
 | Part                                | Who does it                                                         |
 | ----------------------------------- | ------------------------------------------------------------------- |
 | Reading and changing controls       | UI SDK's bridge (`snapshot`, `query`, `act`)                        |
-| Undo of what the agent did          | UI SDK's `createHistory(agent).undoSource('agent')`                 |
+| Undo of what the agent did          | Ours: UI SDK's history can't put back a private value               |
 | Asking before a consequential press | UI SDK's `data-agent-confirm`, set by Ravand's own buttons          |
 | Private values                      | UI SDK's `data-agent-secret`, set by Ravand's fields                |
 | Places, table data, "is it loaded"  | Ravand: router, table and query state, which no component holds     |
@@ -64,13 +65,16 @@ Its maintainers list two open limits: a lazy panel's first load isn't waited for
 takes more than about a second to be accepted is reported as failed although it lands. Our lists keep
 their state in the URL and wait for loaders, so §3 handles both.
 
-## 3. The page
+## 3. The page (built)
 
 One call where the panel starts, in `@bonyad/ravand`'s terms:
 
 ```ts
-const agent = createPanelAgent({ router, queryClient, can, confirm })
+const agent = createPanelAgent({ router })
 ```
+
+The query client and the rights come from the router's context. There is no `confirm` to answer: what needs
+a person is refused, and the person presses it on the page.
 
 It wraps UI SDK's bridge and gives an assistant five flat tools. UI SDK's own `act` is nested too deep
 for strict hosts, and it lets a model name any action.
@@ -78,7 +82,7 @@ for strict hosts, and it lets a model name any action.
 | Tool         | What it does                                                                                        |
 | ------------ | --------------------------------------------------------------------------------------------------- |
 | `read_page`  | The page's title, its controls (without `offPage` ones), its tables: columns, rows, totals, loading |
-| `find`       | A long list's choices, or a control on a closed tab                                                 |
+| `find`       | A long list's choices, or a control `read_page` left out                                            |
 | `set_fields` | Fills or chooses, by label. Returns what changed after the list has real data, not a placeholder    |
 | `press`      | A button. One that saves, sends, deletes or pays waits for the person                               |
 | `open_page`  | A place from the menu. Checks the route **and its parents**; stops when a form has unsaved changes  |
@@ -94,11 +98,22 @@ What Ravand does by default, so that an app gets it without work:
   `data-agent-confirm` with a sentence made from app state ("deletes order ORD-1042").
 - **Settled.** A tool ends when the URL has the expected search and the query has real data, or it times
   out. Then it returns a fresh read.
-- **Undo.** The person sees which fields the agent changed and can take them back.
+- **No mutation from an agent.** Whatever an app forgot to mark, a mutation that starts from the agent's
+  press or change is refused. One that starts after a wait of its own, or a plain `fetch`, needs the mark.
+- **Undo.** The person sees which fields the agent changed and can take them back; what the person changed
+  after it stays.
 - **Nothing outlives its page.** `offPage` entries are dropped from everything a tool returns. The bridge
   can't be destroyed, so signing out or switching tenant reloads the document.
 - **The assistant's own window** is not modal, and marked `data-agent-hidden`. On a phone it closes
   before the agent acts.
+
+What the demo showed, in a browser:
+
+- UI SDK lists 100 components and stops. Three buttons in each row of a table are more, so a form dialog
+  over a list lost its last fields. While a page is that long, only what is in reach is read.
+- In a browser with popovers a dialog stays in the table row it was opened from. jsdom has none and
+  moves it to the end of the page, so only the end-to-end tests see this.
+- Tabs that are routes aren't searched: looking would navigate.
 
 **WebMCP** stays off unless an app turns it on: it would hand the page to an agent the app didn't choose.
 
@@ -155,6 +170,8 @@ Customers and Settings.
 _Done when:_ 95% of fields are filled right, undo is exact, no private value is in any read, error or
 log, and no save happens without a press by the person. Tests cover loading options, placeholder data, a
 route denied by its parent, and a person changing the same field.
+_Status:_ built and tested, in the demo too (`apps/demo/tests/panel-agent.spec.ts`), with the calls written
+by hand. The 95% needs a model: tasks in `tooling/evals`, once question 2 of §9 is answered.
 
 **Phase 2: showing UI. Built, before phase 1.** What is left is the measure.
 _Done when:_ of 40 questions in Persian and English on 3 models, one of them small, 90% have exactly the
@@ -190,7 +207,7 @@ _Done when:_ a model ends up with the right component in 90% of the held-out nee
 | Risk                                | Answer                                                                               |
 | ----------------------------------- | ------------------------------------------------------------------------------------ |
 | UI SDK is a beta, under every page  | Exact pins; the suites above run on every bump; patches carry what we can't wait for |
-| Its calendar shows Gregorian months | We keep our own calendar, so a date field reaches the agent as its text input        |
+| Its calendar shows Gregorian months | We keep our own calendar; our date pickers take ISO dates from the agent             |
 | json-render is 0.x                  | Behind our own report format, loaded only when it is used                            |
 | The evidence is thin                | §2's scripts weren't kept. Phases 1 and 2 rebuild them as `tooling/evals` tasks      |
 
