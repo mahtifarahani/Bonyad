@@ -73,6 +73,31 @@ describe('TimeInput', () => {
     )
   })
 
+  it('puts the browser’s own message in the page’s language, and takes it back', async () => {
+    renderPersian(
+      <form aria-label="فرم">
+        <TimeInput aria-label="ساعت" max="18:00" />
+      </form>,
+    )
+    const form = screen.getByRole<HTMLFormElement>('form')
+    const message = () => {
+      const valid = form.checkValidity()
+      return valid ? null : part('ساعت').validationMessage
+    }
+    expect(message()).toBeNull()
+    await userEvent.click(part('ساعت'))
+    await userEvent.keyboard('14')
+    expect(message()).toBe('ساعت را کامل وارد کنید')
+    await userEvent.keyboard('30')
+    expect(message()).toBeNull()
+    await userEvent.click(part('ساعت'))
+    await userEvent.keyboard('20')
+    expect(message()).toBe('این ساعت قابل انتخاب نیست')
+    await userEvent.click(part('ساعت'))
+    await userEvent.keyboard('10')
+    expect(message()).toBeNull()
+  })
+
   it('has no problem while it is empty or read-only', () => {
     const onProblemChange = vi.fn<OnChange>()
     renderIn(

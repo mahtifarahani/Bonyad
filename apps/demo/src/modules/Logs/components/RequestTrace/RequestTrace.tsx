@@ -30,8 +30,6 @@ export function RequestTrace({ trace }: { trace: TraceSpan[] }) {
       <h3 className="text-sm font-medium">{t.trace}</h3>
       <Waterfall
         aria-label={t.trace}
-        // The sheet is narrow: half of it for the names, or they are cut to a few letters.
-        className="grid-cols-2"
         items={trace}
         defaultExpanded={spans.map((span) => span.value)}
       >

@@ -7,6 +7,7 @@ import * as React from 'react'
 import { cn } from 'tailwind-variants'
 
 import { useLocale } from '@/components/bonyad/locale'
+import { Truncate } from '@/components/bonyad/truncate'
 import { useUiStrings } from '@/lib/ui-strings'
 
 /** Whether any span has children, so the names leave room for the arrow. */
@@ -82,7 +83,7 @@ function Waterfall({
         className={cn(
           // `clip`: the lines of the ticks and marks end with the last row, and a header can stick to
           // a scrolling box around it.
-          'grid w-full grid-cols-[minmax(8rem,min(40%,14rem))_minmax(0,1fr)] overflow-clip rounded-lg border bg-card text-sm text-card-foreground',
+          'grid w-full grid-cols-[minmax(8rem,min(50%,14rem))_minmax(0,1fr)] overflow-clip rounded-lg border bg-card text-sm text-card-foreground',
           className,
         )}
         {...props}
@@ -300,9 +301,7 @@ function WaterfallRowHeader({
             nested && <span aria-hidden="true" className="size-4 shrink-0" />
           )}
           {/* A path such as `/orders` reads from left to right in an RTL page too. */}
-          <span dir="auto" className="min-w-0 truncate">
-            {children}
-          </span>
+          <Truncate render={<span dir="auto" />}>{children}</Truncate>
         </>
       )}
     </WaterfallPrimitive.WaterfallRowHeader>

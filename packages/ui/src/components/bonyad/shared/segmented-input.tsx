@@ -125,28 +125,48 @@ export function useSegmentedInput(
             segments={segments}
             Segment={Segment}
           />
-          {onProblemChange && (
-            <Problem problem={problem} onChange={onProblemChange} />
-          )}
+          <Problem root={root} problem={problem} onChange={onProblemChange} />
         </>
       )
     },
   }
 }
 
-/** Reports a problem when it starts, changes or ends. */
+/**
+ * Reports a problem when it starts, changes or ends, and puts it in the browser's own message: UI SDK
+ * stops the submit of a form without `noValidate`, but its words are English.
+ */
 function Problem({
+  root,
   problem,
   onChange,
 }: {
+  root: HTMLElement | null
   problem: string | null
-  onChange: (problem: string | null) => void
+  onChange: ProblemProps['onProblemChange']
 }) {
   const latest = useRef(onChange)
   useEffect(() => {
     latest.current = onChange
   })
-  useEffect(() => latest.current(problem), [problem])
+  useEffect(() => latest.current?.(problem), [problem])
+  useEffect(() => {
+    if (!root || !problem) return
+    let told: HTMLInputElement | null = null
+    // The browser reads the message after this event.
+    const translate = ({ target }: Event) => {
+      if (!(target instanceof HTMLInputElement) || !target.validity.customError)
+        return
+      target.setCustomValidity(problem)
+      told = target
+    }
+    root.addEventListener('invalid', translate, true)
+    return () => {
+      root.removeEventListener('invalid', translate, true)
+      // UI SDK clears only its own words.
+      if (told?.validationMessage === problem) told.setCustomValidity('')
+    }
+  }, [root, problem])
   return null
 }
 
