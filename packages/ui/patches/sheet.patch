@@ -5,22 +5,26 @@ Why:
   its slide, so in RTL both were on the wrong edge. They are physical again.
 - `side` defaults to the inline end (left in RTL, right in LTR); an explicit one still wins.
 - The close button and the scrim are dialog.patch's.
+- One press outside closes one overlay (popover.patch).
 
 --- a/packages/ui/src/components/ui/sheet.tsx
 +++ b/packages/ui/src/components/ui/sheet.tsx
-@@ -1,8 +1,10 @@
+@@ -1,17 +1,28 @@
  "use client"
  
 +import { useDirection } from "@/components/bonyad/direction"
  import * as React from "react"
  import * as SheetPrimitive from "@ui-sdk/react/dialog"
  import { cn } from "tailwind-variants"
++import { closeTopOnly } from "@/components/bonyad/shared/close-top-only"
 +import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
  
  import { Button } from "@/components/ui/button"
  import { IconX } from "@tabler/icons-react"
-@@ -11,7 +13,13 @@
+ import { UiStringsContext } from "@/lib/ui-strings"
+ 
  function Sheet({
++  onOpenChange,
    ...props
  }: React.ComponentProps<typeof SheetPrimitive.Dialog>) {
 -  return <SheetPrimitive.Dialog {...props} />
@@ -28,13 +32,14 @@ Why:
 +  return (
 +    <SheetPrimitive.Dialog
 +      presentation={phone ? "sheet" : "dialog"}
++      onOpenChange={closeTopOnly(onOpenChange)}
 +      {...props}
 +    />
 +  )
  }
  
  function SheetTrigger({
-@@ -33,7 +41,7 @@
+@@ -33,7 +44,7 @@
    return (
      <SheetPrimitive.DialogBackdrop
        className={cn(
@@ -43,7 +48,7 @@ Why:
          className
        )}
        {...props}
-@@ -44,8 +52,8 @@
+@@ -44,8 +55,8 @@
  function SheetContent({
    className,
    children,
@@ -54,7 +59,7 @@ Why:
    ...props
  }: Omit<
    React.ComponentProps<typeof SheetPrimitive.DialogContent>,
-@@ -56,24 +64,28 @@
+@@ -56,24 +67,28 @@
    side?: "top" | "right" | "bottom" | "left"
    showCloseButton?: boolean
  }) {

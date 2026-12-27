@@ -5,6 +5,7 @@ import * as React from "react"
 import * as ComboboxPrimitive from "@ui-sdk/react/combobox"
 import { cn } from "tailwind-variants"
 import { useListAnnouncement } from "@/components/bonyad/shared/list-data"
+import { closeTopOnly } from "@/components/bonyad/shared/close-top-only"
 import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
 
 import { Button } from "@/components/ui/button"
@@ -17,6 +18,12 @@ import { IconChevronDown, IconX, IconCheck } from "@tabler/icons-react"
 
 /** Whether a ComboboxInput sits in the popup, under a ComboboxTrigger, and not on the page. */
 const InPopupContext = React.createContext(false)
+
+/** The ComboboxTrigger that opens the popup; without one the popup belongs to the input. */
+const TriggerContext = React.createContext<{
+  trigger: HTMLElement | null
+  setTrigger: (trigger: HTMLElement | null) => void
+}>({ trigger: null, setTrigger: () => {} })
 
 function Combobox<T = string, Multiple extends boolean | undefined = false>({
   controller,
@@ -32,6 +39,11 @@ function Combobox<T = string, Multiple extends boolean | undefined = false>({
   )
   const combobox = controller ?? ownController
   const returnFocus = React.useRef<(() => void) | null>(null)
+  const [trigger, setTrigger] = React.useState<HTMLElement | null>(null)
+  const triggerContext = React.useMemo(
+    () => ({ trigger, setTrigger }),
+    [trigger]
+  )
 
   const changeOpen: typeof onOpenChange = (open, details) => {
     onOpenChange?.(open, details)
@@ -75,17 +87,19 @@ function Combobox<T = string, Multiple extends boolean | undefined = false>({
   }
 
   return (
-    <ComboboxPrimitive.Combobox<T, Multiple>
-      {...({
-        announcement,
-        presentation: phone ? "sheet" : "popover",
-        ...props,
-        controller: combobox,
-        onOpenChange: changeOpen,
-        onOpenChangeComplete: completeOpenChange,
-        onValueChange: changeValue,
-      } as ComboboxPrimitive.ComboboxProps<T, Multiple>)}
-    />
+    <TriggerContext value={triggerContext}>
+      <ComboboxPrimitive.Combobox<T, Multiple>
+        {...({
+          announcement,
+          presentation: phone ? "sheet" : "popover",
+          ...props,
+          controller: combobox,
+          onOpenChange: closeTopOnly(changeOpen),
+          onOpenChangeComplete: completeOpenChange,
+          onValueChange: changeValue,
+        } as ComboboxPrimitive.ComboboxProps<T, Multiple>)}
+      />
+    </TriggerContext>
   )
 }
 
@@ -111,6 +125,7 @@ function ComboboxValue({
 function ComboboxTrigger({
   className,
   children,
+  ref,
   ...props
 }: Omit<
   React.ComponentProps<typeof ComboboxPrimitive.ComboboxTrigger>,
@@ -118,8 +133,18 @@ function ComboboxTrigger({
 > & {
   children?: React.ReactNode
 }) {
+  const { setTrigger } = React.use(TriggerContext)
+  const shareTrigger = React.useCallback(
+    (node: HTMLButtonElement | null) => {
+      setTrigger(node)
+      if (typeof ref === "function") return ref(node)
+      if (ref) ref.current = node
+    },
+    [ref, setTrigger]
+  )
   return (
     <ComboboxPrimitive.ComboboxTrigger
+      ref={shareTrigger}
       data-combobox-popup-trigger=""
       className={cn("[&_svg:not([class*='size-'])]:size-4", className)}
       {...props}
@@ -214,6 +239,7 @@ function ComboboxContent({
     | React.ComponentProps<typeof ComboboxPrimitive.ComboboxContent>["anchor"]
     | React.RefObject<HTMLElement | null>
 }) {
+  const { trigger } = React.use(TriggerContext)
   return (
     <ComboboxPrimitive.ComboboxContent
       side={side}
@@ -223,7 +249,7 @@ function ComboboxContent({
       anchor={
         typeof anchor === "object" && anchor !== null && "current" in anchor
           ? anchor.current
-          : anchor
+          : (anchor ?? trigger ?? undefined)
       }
       data-chips={!!anchor}
       className={cn("group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-border duration-100 data-[chips=true]:min-w-(--anchor-width) data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}

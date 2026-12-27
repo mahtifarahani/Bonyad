@@ -81,12 +81,19 @@
     background-position: center 8px;
     background-repeat: no-repeat;
     background-size: 2.25rem 4px;
-    /* UI SDK moves the drawer with an inline `translate`, or by scrolling on a touch screen. */
-    translate: none;
-    scale: none;
     transform: none;
     transition: none;
     animation: none;
+  }
+
+  /*
+   * UI SDK moves the drawer with an animated `translate`, or by scrolling on a touch screen, so the
+   * popup's own (a dialog's -50%) must go. Apart from `transform` above on purpose: in one rule,
+   * Lightning CSS drops `translate` and `scale` before a `transform` (individual-transforms.test.ts).
+   */
+  [data-presentation='sheet']:not([data-slot$='-viewport']):not(#_) {
+    translate: none;
+    scale: none;
   }
 
   /*
@@ -105,7 +112,7 @@
   }
 
   /* A submenu takes the place of its menu's rows, inside the same drawer. */
-  [data-presentation='sheet'][data-nested]:not(#_) {
+  [data-slot='menu-content'][data-presentation='sheet'][data-nested]:not(#_) {
     max-height: none;
     padding: 0;
     overflow: visible;
@@ -248,6 +255,24 @@
     overflow: hidden;
   }
 
+  /*
+   * UI SDK opens a list's sheet at half its viewport and lets it grow under the finger, which leaves
+   * the last options below the screen. A viewport one screen taller, with the rest above the top,
+   * makes that half more than the drawer's height, so the drawer opens whole.
+   */
+  [data-slot$='-viewport']:has(
+    > :is([data-slot='combobox-content'], [data-slot='autocomplete-content'])
+  ) {
+    top: -100dvh !important;
+  }
+
+  :is(
+      [data-slot='combobox-content'],
+      [data-slot='autocomplete-content']
+    )[data-presentation='sheet']:not(#_) {
+    max-height: calc(var(--available-height, 200dvh) - 100dvh - 1.5rem);
+  }
+
   [data-slot='combobox-content']:not(#_),
   [data-slot='autocomplete-content'][data-presentation='sheet']:not(#_) {
     display: flex;
@@ -341,7 +366,10 @@
  */
 @layer base {
   @media (width < 48rem) {
-    [data-presentation='sheet']:not([data-nested], [data-slot$='-viewport']),
+    [data-presentation='sheet']:not(
+      [data-slot='menu-content'][data-nested],
+      [data-slot$='-viewport']
+    ),
     :has(> [data-slot='phone-drawer-grip']):not([data-presentation='sheet']) {
       border-radius: var(--radius-2xl) var(--radius-2xl) 0 0 !important;
     }

@@ -11,8 +11,8 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     // `bonyad-source` makes @bonyad/ui/<name> resolve to the package source, so
-    // stories update without rebuilding the package.
-    conditions: ['bonyad-source', ...defaultClientConditions],
+    // stories update without rebuilding the package; `ravand-source` does it for Ravand.
+    conditions: ['bonyad-source', 'ravand-source', ...defaultClientConditions],
     alias: [
       {
         find: '@bonyad/ui/styles.css',
@@ -30,7 +30,14 @@ export default defineConfig({
         replacement: resolve(import.meta.dirname, 'src/shims/next-link.tsx'),
       },
     ],
-    dedupe: ['react', 'react-dom', '@ui-sdk/react', '@ui-sdk/core'],
+    dedupe: [
+      'react',
+      'react-dom',
+      'sonner',
+      '@tanstack/react-query',
+      '@ui-sdk/react',
+      '@ui-sdk/core',
+    ],
   },
   server: { fs: { allow: [root] } },
 })

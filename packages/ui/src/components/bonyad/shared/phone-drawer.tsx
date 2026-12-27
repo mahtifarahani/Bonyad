@@ -10,6 +10,7 @@ import {
 } from 'react'
 
 import { allowBackdropAnimation } from '@/components/bonyad/shared/backdrop-animation'
+import { withFirstChild } from '@/components/bonyad/shared/with-first-child'
 
 /** Below this width every overlay is a drawer at the bottom; the same line as `useIsMobile`. */
 const PHONE = '(max-width: 767px)'
@@ -58,20 +59,7 @@ export function PhoneDrawerGrip() {
 export function withPhoneDrawerGrip<State>(
   children: ReactNode | ((state: State) => ReactNode),
 ) {
-  const grip = <PhoneDrawerGrip />
-  if (typeof children !== 'function')
-    return (
-      <>
-        {grip}
-        {children}
-      </>
-    )
-  return (state: State) => (
-    <>
-      {grip}
-      {children(state)}
-    </>
-  )
+  return withFirstChild(<PhoneDrawerGrip />, children)
 }
 
 type SubmenuChange = { reason: MenuOpenChangeReason; cancel: () => void }

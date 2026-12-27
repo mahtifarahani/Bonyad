@@ -4,6 +4,7 @@ import * as TriggerMenuPrimitive from '@ui-sdk/react/trigger-menu'
 import * as React from 'react'
 import { cn } from 'tailwind-variants'
 
+import { closeTopOnly } from '@/components/bonyad/shared/close-top-only'
 import {
   renderListData,
   useListAnnouncement,
@@ -56,12 +57,22 @@ const QUERY_LETTERS = /[\p{L}\p{N}\p{M}_\-.\u200c]/u
  *   </TriggerMenuContent>
  * </TriggerMenu>
  */
-function TriggerMenu<T = string>({ triggers, ...props }: TriggerMenuProps<T>) {
+function TriggerMenu<T = string>({
+  triggers,
+  onOpenChange,
+  ...props
+}: TriggerMenuProps<T>) {
   const withLetters = React.useMemo(
     () => triggers.map((trigger) => ({ pattern: QUERY_LETTERS, ...trigger })),
     [triggers],
   )
-  return <TriggerMenuPrimitive.TriggerMenu triggers={withLetters} {...props} />
+  return (
+    <TriggerMenuPrimitive.TriggerMenu
+      triggers={withLetters}
+      onOpenChange={closeTopOnly(onOpenChange)}
+      {...props}
+    />
+  )
 }
 
 /**
