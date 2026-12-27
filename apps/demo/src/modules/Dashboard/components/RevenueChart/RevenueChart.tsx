@@ -10,21 +10,23 @@ import {
   CardTitle,
 } from '@bonyad/ui/card'
 import {
+  areaY,
   Chart,
-  type ChartConfig,
   ChartContainer,
   ChartLegend,
   ChartTooltipContent,
+  defineChart,
+  lineY,
+  scaleLinear,
+  scalePoint,
+  tooltip,
+  type ChartConfig,
 } from '@bonyad/ui/chart'
 import {
   IconArrowDownRight,
   IconArrowUpRight,
   IconMinus,
 } from '@tabler/icons-react'
-import { areaY, defineChart, lineY } from '@tanstack/charts'
-import { scaleLinear } from '@tanstack/charts/scales/linear'
-import { scalePoint } from '@tanstack/charts/scales/point'
-import { tooltip } from '@tanstack/charts/tooltip'
 
 import { useDemoLocale } from '@/modules/Panel/i18n'
 

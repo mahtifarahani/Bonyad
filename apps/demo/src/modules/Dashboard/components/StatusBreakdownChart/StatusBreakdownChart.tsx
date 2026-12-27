@@ -10,15 +10,18 @@ import {
 } from '@bonyad/ui/card'
 import {
   Chart,
-  type ChartConfig,
   ChartContainer,
   ChartLegend,
   ChartTooltipContent,
+  defineChart,
+  pie,
+  polar,
+  radialArc,
+  radialText,
+  scaleLinear,
+  tooltip,
+  type ChartConfig,
 } from '@bonyad/ui/chart'
-import { defineChart } from '@tanstack/charts'
-import { pie, polar, radialArc, radialText } from '@tanstack/charts/polar'
-import { scaleLinear } from '@tanstack/charts/scales/linear'
-import { tooltip } from '@tanstack/charts/tooltip'
 
 import { useDemoLocale } from '@/modules/Panel/i18n'
 

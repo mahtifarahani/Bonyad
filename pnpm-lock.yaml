@@ -226,9 +226,6 @@ importers:
       '@tabler/icons-react':
         specifier: ^3.55.0
         version: 3.55.0(react@19.3.1)
-      '@tanstack/charts':
-        specifier: ^1.5.1
-        version: 1.5.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-form':
         specifier: ^1.33.5
         version: 1.33.6(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

@@ -9,16 +9,19 @@ import {
   CardTitle,
 } from '@bonyad/ui/card'
 import {
+  areaY,
+  barY,
   Chart,
-  type ChartConfig,
   ChartContainer,
   ChartTooltipContent,
+  defineChart,
+  lineY,
+  scaleBand,
+  scaleLinear,
+  scalePoint,
+  tooltip,
+  type ChartConfig,
 } from '@bonyad/ui/chart'
-import { areaY, barY, defineChart, lineY } from '@tanstack/charts'
-import { scaleBand } from '@tanstack/charts/scales/band'
-import { scaleLinear } from '@tanstack/charts/scales/linear'
-import { scalePoint } from '@tanstack/charts/scales/point'
-import { tooltip } from '@tanstack/charts/tooltip'
 
 import { useDemoLocale } from '@/modules/Panel/i18n'
 

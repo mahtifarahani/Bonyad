@@ -255,7 +255,7 @@ type ChartProps<
  *
  * There is nothing to install: this file also exports the parts of TanStack Charts that a panel's
  * charts need. `defineChart` and `tooltip`; the marks `barY`, `barX`, `lineY`, `areaY`, `dot`,
- * `cell` (a heatmap), and `polar` with `pie` and `radialArc` (a donut); the layouts `group` and
+ * `cell` (a heatmap), and `polar` with `pie`, `radialArc` and `radialText` (a donut); the layouts `group` and
  * `stack`; the scales `scaleBand`, `scalePoint`, `scaleLinear`, `scaleUtc`. Only for another one,
  * `pnpm add @tanstack/charts` and import it from there.
  *
@@ -607,7 +607,7 @@ export {
   lineY,
   stack,
 } from '@tanstack/charts'
-export { pie, polar, radialArc } from '@tanstack/charts/polar'
+export { pie, polar, radialArc, radialText } from '@tanstack/charts/polar'
 export { scaleBand } from '@tanstack/charts/scales/band'
 export { scaleLinear } from '@tanstack/charts/scales/linear'
 export { scalePoint } from '@tanstack/charts/scales/point'

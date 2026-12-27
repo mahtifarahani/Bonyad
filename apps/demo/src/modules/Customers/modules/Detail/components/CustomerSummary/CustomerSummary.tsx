@@ -13,10 +13,15 @@ import {
   CardTitle,
 } from '@bonyad/ui/card'
 import {
+  barY,
   Chart,
-  type ChartConfig,
   ChartContainer,
   ChartTooltipContent,
+  defineChart,
+  scaleBand,
+  scaleLinear,
+  tooltip,
+  type ChartConfig,
 } from '@bonyad/ui/chart'
 import { Skeleton } from '@bonyad/ui/skeleton'
 import {
@@ -29,10 +34,6 @@ import {
   IconMapPin,
   IconPhone,
 } from '@tabler/icons-react'
-import { barY, defineChart } from '@tanstack/charts'
-import { scaleBand } from '@tanstack/charts/scales/band'
-import { scaleLinear } from '@tanstack/charts/scales/linear'
-import { tooltip } from '@tanstack/charts/tooltip'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi, Link } from '@tanstack/react-router'
 

@@ -240,7 +240,7 @@ declare function ChartTooltipContent({ title, rows, indicator, hideIndicator, cl
 export { Chart, ChartContainer, ChartLegend, ChartStyle, ChartTooltipContent, chartTheme, useChart, };
 export type { ChartConfig, ChartContainerProps, ChartLegendProps, ChartProps, ChartTooltipBodyRenderContext, ChartTooltipContentProps, ChartTooltipRow, };
 export { areaY, barX, barY, cell, defineChart, dot, group, lineY, stack, } from '@tanstack/charts';
-export { pie, polar, radialArc } from '@tanstack/charts/polar';
+export { pie, polar, radialArc, radialText } from '@tanstack/charts/polar';
 export { scaleBand } from '@tanstack/charts/scales/band';
 export { scaleLinear } from '@tanstack/charts/scales/linear';
 export { scalePoint } from '@tanstack/charts/scales/point';
