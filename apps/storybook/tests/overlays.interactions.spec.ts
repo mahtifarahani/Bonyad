@@ -195,6 +195,17 @@ const isHit = (target: Locator) =>
     })
   })
 
+/** Scrolls until an element shows. Firefox scrolls a page at most for one turn of the wheel. */
+async function scrollTo(
+  page: Page,
+  popup: Locator,
+  target: Locator,
+  touch: boolean,
+) {
+  for (let turn = 0; turn < 10 && !(await isHit(target)); turn += 1)
+    await scrollDown(page, popup, touch)
+}
+
 /** Scrolls as a person does, with a finger or a wheel over the middle of the popup. */
 async function scrollDown(page: Page, popup: Locator, touch: boolean) {
   const box = (await popup.boundingBox())!
@@ -275,7 +286,7 @@ for (const device of DEVICES)
 
             const last = popup.locator(overlay.last ?? OPTION).last()
             // With nothing to scroll in the popup, the wheel would move the page under it.
-            if (!(await isHit(last))) await scrollDown(page, popup, touch)
+            await scrollTo(page, popup, last, touch)
             await expect
               .soft(last, 'its last item')
               .toBeInViewport({ ratio: 0.9 })
@@ -327,7 +338,12 @@ for (const device of DEVICES)
           await expect(menus).toHaveCount(2)
           const last = page.locator(OPTION).last()
           await settle(menus.last())
-          await scrollDown(page, phone ? menus.first() : menus.last(), touch)
+          await scrollTo(
+            page,
+            phone ? menus.first() : menus.last(),
+            last,
+            touch,
+          )
           await expect(last).toBeInViewport({ ratio: 0.9 })
           expect(await isHit(last)).toBe(true)
 
@@ -392,8 +408,8 @@ test.describe('with the on-screen keyboard', () => {
       expect.soft(box.top).toBeGreaterThanOrEqual(0)
       expect.soft(box.bottom, 'above the keyboard').toBe(KEYBOARD)
       await expect(popup.locator('input').first()).toBeInViewport({ ratio: 1 })
-      await scrollDown(page, popup, true)
       const last = popup.locator(OPTION).last()
+      await scrollTo(page, popup, last, true)
       expect.soft(await isHit(last)).toBe(true)
       expect((await boxOf(last)).bottom).toBeGreaterThanOrEqual(KEYBOARD)
 
