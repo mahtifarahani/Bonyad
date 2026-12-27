@@ -342,9 +342,8 @@ export function renderUi(manifest) {
 const anchor = (heading) =>
   heading
     .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .trim()
-    .replace(/\s+/g, '-')
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-|-$/g, '') || 'section'
 
 export function ravandExportDoc(entry) {
   const lines = [`### ${entry.name}`, '']
@@ -377,7 +376,7 @@ export function ravandModuleDoc(module, { fieldNames } = {}) {
     ? [
         '## Field components',
         '',
-        'Every `field.<Name>` is documented in [`fields.md`](fields.md). Also exported individually for custom `createFormHook` setups: ' +
+        'Every `field.<Name>` is documented in `fields.md`. Individual exports for custom `createFormHook` setups: ' +
           [...fieldNames].map((name) => `\`${name}Field\``).join(', ') +
           ' (and `<Name>Props`).',
         '',

@@ -816,7 +816,7 @@ test('ravand docs put most-used fields first, index sections, and avoid repeatin
     )
   }
   assert.match(ravandDocs.docs['form.md'], /^Index: .*\[`Form`\]\(#form\)/m)
-  assert.match(ravandDocs.docs['form.md'], /\[`fields\.md`\]\(fields\.md\)/)
+  assert.match(ravandDocs.docs['form.md'], /`fields\.md`/)
   assert.ok(
     Buffer.byteLength(ravandDocs.docs['form.md']) < 22 * 1024,
     'form.md should stay concise and not repeat fields.md',
