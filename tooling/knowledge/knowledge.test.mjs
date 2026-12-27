@@ -777,6 +777,53 @@ test('input-otp exports pattern constants and docs import them from @bonyad/ui/i
   }
 })
 
+test('UI SDK components report their runtime data-slot parts', () => {
+  const combobox = uiComponent('combobox')
+  for (const slot of [
+    'combobox-content',
+    'combobox-list',
+    'combobox-item',
+    'combobox-input',
+    'combobox-chips',
+  ]) {
+    assert.ok(combobox.dataSlots.includes(slot), `combobox misses ${slot}`)
+    assert.ok(
+      uiDocs.docs['combobox.md'].includes(`\`${slot}\``),
+      `combobox.md misses ${slot}`,
+    )
+  }
+  for (const slot of ['select-trigger', 'select-content', 'select-item']) {
+    assert.ok(uiComponent('select').dataSlots.includes(slot), slot)
+  }
+  for (const c of ui.components) {
+    assert.ok(
+      !c.dataSlots.some((slot) => slot.endsWith('-provider')),
+      `${c.name} leaked a React Context.Provider as a data-slot`,
+    )
+  }
+})
+
+test('ravand docs put most-used fields first, index sections, and avoid repeating fields in form.md', () => {
+  const fieldNames = ravand.fields.map((f) => f.name)
+  assert.ok(fieldNames.indexOf('Input') < fieldNames.indexOf('ColorPicker'))
+  assert.ok(fieldNames.indexOf('Select') < fieldNames.indexOf('Listbox'))
+  assert.ok(fieldNames.indexOf('AsyncCombobox') < fieldNames.indexOf('Rating'))
+  for (const name of ['DateInput', 'TimeInput']) {
+    assert.equal(
+      ravand.fields.find((f) => f.name === name)?.valueType,
+      'string',
+      `${name} valueType`,
+    )
+  }
+  assert.match(ravandDocs.docs['form.md'], /^Index: .*\[`Form`\]\(#form\)/m)
+  assert.match(ravandDocs.docs['form.md'], /\[`fields\.md`\]\(fields\.md\)/)
+  assert.ok(
+    Buffer.byteLength(ravandDocs.docs['form.md']) < 22 * 1024,
+    'form.md should stay concise and not repeat fields.md',
+  )
+  assert.match(ravandDocs.docs['recipes/offset-list.md'], /^Files: /m)
+})
+
 test('`pnpm dlx` and `npx` start each MCP server by its package name', () => {
   // With several bins, both run only the one named like the package (without its scope).
   for (const name of ['ui-mcp', 'ravand-mcp']) {
