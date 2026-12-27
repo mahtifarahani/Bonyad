@@ -147,7 +147,7 @@ Import only the layer you need — dependencies point one way (`form → dialog 
 | `@bonyad/ravand/router`  | Typed route `staticData` (`title`, `icon`, `permission`, `menu`, `tab`, `hotkey`), `guard()`, `useCan`, `useMenu`, `useRouteHotkeys`, default pending / error / not-found pages                                                                                                                                                                  |
 | `@bonyad/ravand/table`   | `useAppTable`, `tableSearch` / `useTableSearch` (URL filters, sort, offset & cursor paging), shadcn `DataTable*` parts, locale-aware cells, `selectColumn`                                                                                                                                                                                       |
 | `@bonyad/ravand/form`    | `useAppForm` with the bound `@bonyad/ui` fields (`field.Input`, `field.DatePicker`, …), each also exported (`InputField`, …) for lighter hooks, `Form`, `FormActions`, `useLeaveGuard`                                                                                                                                                           |
-| `@bonyad/ravand/layouts` | `MainLayout` (sidebar from route metadata), `MainLayoutError` (keeps sidebar on 403), `PageLayout` (breadcrumbs + title + actions), `TabLayout`, `CommandPalette` (`Mod+K`)                                                                                                                                                                      |
+| `@bonyad/ravand/layouts` | `MainLayout` (sidebar from route metadata), `MainLayoutError` (keeps sidebar on 403), `PageLayout` (breadcrumbs + title + actions), `CreateButton` (a list's "new" button with the `C` key), `TabLayout`, `CommandPalette` (`Mod+K`)                                                                                                             |
 | `@bonyad/ravand/dialog`  | Imperative modals (`createModal`, `showModal`, `useModal`), `showConfirm`, `ConfirmButton`, responsive `FormDialog`, `ModalHotkeysScope`                                                                                                                                                                                                         |
 | `@bonyad/ravand/agent`   | `createPanelAgent`: the tools your own AI assistant needs to read and fill in the page a person is on. Saving stays with the person                                                                                                                                                                                                              |
 
@@ -682,20 +682,27 @@ same keys (`ravandHotkeys`), so every panel feels the same:
 | `/`                     | `DataTableToolbar`               | Jump to the search box                                                                 |
 | `J` / `K`, `X`, `Enter` | `DataTable`                      | Next / previous row, select it, open its link                                          |
 | `Escape`                | `DataTableSelectionBar`          | Clear the selection                                                                    |
-| `C`                     | your list page                   | `ravandHotkeys.create`: the "new" action                                               |
+| `C`                     | `CreateButton`                   | Press the page's "new" button                                                          |
 
 While a Ravand dialog is open (`createModal`, `ConfirmButton`, the palette, `?`) the page's
 shortcuts pause. Register your own with TanStack's `useHotkey`; a `meta.name` puts it in `?` and in
 the palette:
 
 ```tsx
-import { HotkeyKbd, ravandHotkeys } from '@bonyad/ravand/app'
 import { useHotkey } from '@tanstack/react-hotkeys'
 
-useHotkey(ravandHotkeys.create, () => showModal(CreateOrderDialog), {
-  meta: { name: 'سفارش جدید' },
-})
-// <Button aria-keyshortcuts="C">سفارش جدید <HotkeyKbd hotkey={ravandHotkeys.create} aria-hidden /></Button>
+useHotkey('Mod+E', exportOrders, { meta: { name: 'خروجی اکسل' } })
+```
+
+The "new" button of every list (a table, cards, a tree or a calendar) is a `CreateButton` in
+`PageLayout`'s `actions`: `C` presses it, the key shows on it (not on a phone), and nothing renders
+without the permission:
+
+```tsx
+import { CreateButton } from '@bonyad/ravand/layouts'
+
+<CreateButton render={<Link to="/orders/new" />} permission="orders.write">سفارش جدید</CreateButton>
+<CreateButton onClick={() => void showModal(CreateOrderDialog)}>سفارش جدید</CreateButton>
 ```
 
 Pass TanStack's provider props through `RavandProvider`'s `hotkeys` (e.g. to save the single-key

@@ -1,5 +1,6 @@
 import { useErrors, useRavandStrings } from '@bonyad/ravand/app'
 import { ConfirmButton, showModal } from '@bonyad/ravand/dialog'
+import { CreateButton } from '@bonyad/ravand/layouts'
 import { useCan } from '@bonyad/ravand/router'
 import { Alert, AlertDescription, AlertTitle } from '@bonyad/ui/alert'
 import { Avatar, AvatarFallback } from '@bonyad/ui/avatar'
@@ -46,7 +47,7 @@ import {
   TableHeader,
   TableRow,
 } from '@bonyad/ui/table'
-import { IconMail, IconTrash, IconUserPlus, IconX } from '@tabler/icons-react'
+import { IconMail, IconTrash, IconX } from '@tabler/icons-react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 
 import { useDemoRole } from '@/modules/Panel/auth'
@@ -102,18 +103,15 @@ export function SettingsTeamPage() {
             )}
           </CardTitle>
           <CardDescription>{t.teamDescription}</CardDescription>
-          {canWrite && (
-            <CardAction>
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => void showModal(InviteMemberDialog)}
-              >
-                <IconUserPlus data-icon="inline-start" />
-                {t.teamUi.inviteButton}
-              </Button>
-            </CardAction>
-          )}
+          <CardAction>
+            <CreateButton
+              size="sm"
+              onClick={() => void showModal(InviteMemberDialog)}
+              permission="team.write"
+            >
+              {t.teamUi.inviteButton}
+            </CreateButton>
+          </CardAction>
         </CardHeader>
         <CardContent>
           {team.isPending && (

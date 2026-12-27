@@ -27,7 +27,7 @@
   `<html dir>` in sync.
 - Permissions live in route `staticData.permission`; `guard()` runs once on the protected layout.
 - Keyboard: TanStack's `useHotkey` (never a raw `keydown` listener), with `meta: { name }` so it
-  shows in `?` and `CommandPalette`; reuse `ravandHotkeys` (`create` for "new"); route shortcuts are
+  shows in `?` and `CommandPalette`; a "new" button is `CreateButton`; route shortcuts are
   `staticData.hotkey: ['G', 'X']`.
 - Every page, without being asked:
   - **Width:** pages with a lot of data (lists, dashboards, a record's page) use the full width. A page
@@ -37,7 +37,8 @@
   - **Phones:** every overlay opens as a drawer at the bottom by itself below 768px; never swap a component for `Drawer` with `useIsMobile`.
   - **Long forms:** `<FormActions sticky>` keeps the buttons in view on a solid `bg-card` bar, on a phone in place of the bottom navigation (automatically ignored inside `FormDialog`).
   - **Keys:** every menu entry has `staticData.hotkey: ['G', '…']`, every tab `['G', '1'…]`, every
-    list's "new" button `ravandHotkeys.create` with its `HotkeyKbd`.
+    list's "new" button (table, cards, tree or calendar; a link or a dialog) is `<CreateButton>` from
+    `@bonyad/ravand/layouts`, which has the `C` key.
   - **Next and previous:** call `useRememberList('name', search)` on the list page, and pass
     `pager={<RecordPager {...useRecordPager({ ... })} record="…" />}` to `PageLayout` / `TabLayout`
     on the detail page for buttons + `ArrowRight` / `ArrowLeft` across the list's sort, filters and

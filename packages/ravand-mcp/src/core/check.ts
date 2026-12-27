@@ -34,6 +34,7 @@ export type RuleId =
   | 'column-label'
   | 'actions-column'
   | 'money-currency'
+  | 'create-button'
 
 export const RULES: Record<RuleId, string> = {
   'package-subpath':
@@ -69,6 +70,8 @@ export const RULES: Record<RuleId, string> = {
     "Use actionsColumn() from @bonyad/ravand/table instead of a hand-made col.display({ id: 'actions', … }) so every table shares the same header, alignment and row actions.",
   'money-currency':
     'Set currency (ISO 4217, e.g. currency="USD") on <RavandProvider> when using MoneyCell or formatMoney in a non-Persian panel; otherwise amounts render as bare numbers.',
+  'create-button':
+    'The "new" button of a list (table, cards, tree or calendar) is <CreateButton> from @bonyad/ravand/layouts, so C presses it and the key shows on it.',
 }
 
 export interface Problem {
@@ -282,6 +285,42 @@ function tagAttributes(text: string, start: number): string {
     else if (text[i] === '>' && depth === 0) break
   }
   return text.slice(start, i)
+}
+
+/**
+ * Where a list page has a create button that isn't a `CreateButton`, if it has one: a plus icon, a
+ * link to `…/new` or a `showModal(Create…)` in the page's `actions`; a button with a plus anywhere on a page with a table.
+ */
+function plainCreateButton(text: string): number | undefined {
+  if (/<CreateButton\b/.test(text)) return undefined
+  // Made by hand, with its key shown.
+  if (
+    /\buseHotkeys?\([\s\S]{0,40}(?:ravandHotkeys\.create|['"]C['"])/.test(
+      text,
+    ) &&
+    /<HotkeyKbd\b/.test(text)
+  )
+    return undefined
+  for (const { index } of text.matchAll(/\sactions=\{/g)) {
+    const body = braces(text, text.indexOf('{', index))
+    const hit =
+      /<Icon\w*Plus\b|\bto=['"][^'"]*\/new['"]|\bshowModal\(\s*(?:Create|New|Add)[A-Z]/.exec(
+        body,
+      )
+    if (hit) return text.indexOf('{', index) + hit.index
+  }
+  if (!/<(?:\w+\.)?DataTable\b/.test(text)) return undefined
+  return /<(?:Button|Link)\b(?:[^<>]|=>)*>\s*<Icon\w*Plus\b/.exec(text)?.index
+}
+
+/** The `{…}` that opens at `open`, with nested ones. */
+function braces(text: string, open: number): string {
+  let depth = 0
+  for (let i = open; i < text.length; i++) {
+    if (text[i] === '{') depth++
+    else if (text[i] === '}' && --depth === 0) return text.slice(open, i + 1)
+  }
+  return text.slice(open)
 }
 
 /** Finds `RavandProvider` in `srcDir` and reports the file when a non-Persian panel has no `currency` or `strings`. */
@@ -644,6 +683,22 @@ export function check(srcDir: string, only?: string[]): CheckResult {
           'offset-list',
         )
       }
+    }
+
+    // create-button: every list's "new" button answers C. A dashboard or one record isn't a list.
+    if (
+      /^modules\/.*\/Page\.tsx$/.test(file) &&
+      !/\/(?:Dashboard|Overview|Home|Detail)\/Page\.tsx$/.test(file)
+    ) {
+      const at = plainCreateButton(stripped)
+      if (at !== undefined)
+        report(
+          'create-button',
+          lineOf(stripped, at),
+          'the page\'s "new" button has no C shortcut: use CreateButton',
+          `Import CreateButton from '@bonyad/ravand/layouts' and write <CreateButton render={<Link to="/…/new" />} permission="….write">New …</CreateButton>, or onClick={() => void showModal(…)} for a dialog. It has the plus icon, the C key and the permission check.`,
+          'offset-list',
+        )
     }
 
     // money-currency: non-Persian RavandProvider without currency renders bare numbers in MoneyCell / formatMoney.

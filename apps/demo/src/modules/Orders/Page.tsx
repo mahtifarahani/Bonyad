@@ -1,15 +1,17 @@
-import { HotkeyKbd, ravandHotkeys } from '@bonyad/ravand/app'
 import { showModal } from '@bonyad/ravand/dialog'
-import { PageLayout, useRememberList } from '@bonyad/ravand/layouts'
+import {
+  CreateButton,
+  PageLayout,
+  useRememberList,
+} from '@bonyad/ravand/layouts'
 import { useCan } from '@bonyad/ravand/router'
 import { useAppTable, useTableSearch } from '@bonyad/ravand/table'
-import { Button, buttonVariants } from '@bonyad/ui/button'
+import { Button } from '@bonyad/ui/button'
 import {
   SegmentedControl,
   SegmentedControlItem,
 } from '@bonyad/ui/segmented-control'
-import { IconLayoutKanban, IconPlus, IconTable } from '@tabler/icons-react'
-import { useHotkey } from '@tanstack/react-hotkeys'
+import { IconLayoutKanban, IconTable } from '@tabler/icons-react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { useMemo } from 'react'
@@ -19,7 +21,7 @@ import { BulkDeleteButton } from './components/BulkDeleteButton/BulkDeleteButton
 import { CreateOrderDialog } from './components/CreateOrderDialog/CreateOrderDialog'
 import { OrdersBoard } from './components/OrdersBoard'
 import { OrderStatusStrip } from './components/OrderStatusStrip/OrderStatusStrip'
-import { getOrderColumns } from './components/OrdersTable/columns'
+import { getOrderColumns } from './components/OrdersTable'
 import { useOrdersMessages } from './messages'
 import { ordersSearchByLocale, type OrderView } from './schemas'
 import type { Order, OrderStatus } from './types'
@@ -34,12 +36,6 @@ export function OrdersPage() {
   const navigate = route.useNavigate()
   const view: OrderView = search.view ?? 'table'
   useRememberList('orders', search)
-  const quickCreate = () => void showModal(CreateOrderDialog)
-  // Ravand's shared «new» key (C): listed in `?` and the command palette.
-  useHotkey(ravandHotkeys.create, quickCreate, {
-    enabled: can('orders.write'),
-    meta: { name: t.list.quickCreate },
-  })
   const orders = useQuery({
     ...ordersQuery(search),
     placeholderData: keepPreviousData,
@@ -88,16 +84,14 @@ export function OrdersPage() {
           <>
             <Button
               variant="outline"
-              onClick={quickCreate}
-              aria-keyshortcuts="C"
+              onClick={() => void showModal(CreateOrderDialog)}
             >
               {t.list.quickCreate}
-              <HotkeyKbd hotkey={ravandHotkeys.create} aria-hidden />
             </Button>
-            <Link to="/orders/new" className={buttonVariants()}>
-              <IconPlus data-icon="inline-start" />
+            {/* The page's main action: C presses it too. */}
+            <CreateButton render={<Link to="/orders/new" />}>
               {t.list.newOrder}
-            </Link>
+            </CreateButton>
           </>
         )
       }

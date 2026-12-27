@@ -71,6 +71,7 @@
         "modules/Products/types.ts",
         "modules/Orders/api.ts",
         "modules/Orders/components/OrdersTable/columns.tsx",
+        "modules/Orders/components/OrdersTable/index.ts",
         "modules/Orders/Page.tsx"
       ]
     },
@@ -103,6 +104,7 @@
         "routes/(app)/logs/index.tsx",
         "modules/Logs/api.ts",
         "modules/Logs/components/LogsTable/columns.tsx",
+        "modules/Logs/components/LogsTable/index.ts",
         "modules/Logs/Page.tsx"
       ]
     },
@@ -176,11 +178,11 @@
     {
       "slug": "keyboard-shortcuts",
       "title": "Keyboard shortcuts and the command palette",
-      "summary": "TanStack Hotkeys everywhere: route keys in staticData.hotkey, the shared «new» key on a list, and Ravand's CommandPalette with the app's own commands.",
+      "summary": "TanStack Hotkeys everywhere: route keys in staticData.hotkey, CreateButton's C key on a list, and Ravand's CommandPalette with the app's own commands.",
       "demoPath": "/orders",
       "points": [
         "staticData.hotkey: ['G', 'O'] opens a route; MainLayout registers it, and a tab's key works on its siblings.",
-        "useHotkey(ravandHotkeys.create, …, { meta: { name } }) puts the «new» key in ? and in the palette.",
+        "CreateButton is a list's «new» button: C presses it, the button shows the key, and ? and the palette list it.",
         "CommandPalette lists the menu and every named shortcut; commands without a key go in its children through run().",
         "Form submits on Mod+S, the list moves with J / K / X / Enter, / jumps to search, ? lists them all."
       ],

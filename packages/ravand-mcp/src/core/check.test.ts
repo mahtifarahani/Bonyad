@@ -447,6 +447,57 @@ describe('ravand check', () => {
     expect(result.problems[0].fix).toContain('actionsColumn')
   })
 
+  it("flags a list's create button that isn't a CreateButton", () => {
+    const page = (name: string, body: string) =>
+      `export function ${name}Page() {\n  return (\n${body}\n  )\n}\n`
+    const dir = app({
+      'modules/Orders/Page.tsx': page(
+        'Orders',
+        `<PageLayout actions={can('x') && (\n<Link to="/orders/new">New order</Link>)}>`,
+      ),
+      'modules/Trainers/Page.tsx': page(
+        'Trainers',
+        `<PageLayout actions={\n<Button onClick={() => add()}>\n<IconUserPlus /> New trainer</Button>}>`,
+      ),
+      'modules/Rooms/Page.tsx': page(
+        'Rooms',
+        `<PageLayout actions={<Button onClick={() => void showModal(CreateRoomDialog)}>New</Button>}>`,
+      ),
+      'modules/Settings/modules/Grades/Page.tsx': page(
+        'SettingsGrades',
+        `<div><Button onClick={() => void showModal(GradeDialog)}>\n<IconPlus />Grade</Button>\n<table.DataTable /></div>`,
+      ),
+      // Fine: the part itself, by hand with its key, no create button, a form's "add row".
+      'modules/Customers/Page.tsx': page(
+        'Customers',
+        `<PageLayout actions={<><Button><IconPlus /></Button><CreateButton>New</CreateButton></>}>`,
+      ),
+      'modules/Tasks/Page.tsx': page(
+        'Tasks',
+        `useHotkey(ravandHotkeys.create, add), <PageLayout actions={<Button><IconPlus /><HotkeyKbd /></Button>}>`,
+      ),
+      'modules/Logs/Page.tsx': page(
+        'Logs',
+        `<PageLayout actions={<Button>Export</Button>}><table.DataTable />`,
+      ),
+      'modules/Orders/modules/Detail/Page.tsx': page(
+        'OrderDetail',
+        `<PageLayout actions={<Button><IconPlus /> Add a note</Button>}>`,
+      ),
+      'modules/Profile/Page.tsx': page(
+        'Profile',
+        `<PageLayout><Button><IconPlus /> Add a phone</Button>`,
+      ),
+    })
+    expect(rules(dir)).toEqual([
+      'create-button modules/Orders/Page.tsx:4',
+      'create-button modules/Rooms/Page.tsx:3',
+      'create-button modules/Settings/modules/Grades/Page.tsx:3',
+      'create-button modules/Trainers/Page.tsx:5',
+    ])
+    expect(check(dir).problems[0].fix).toContain('<CreateButton render=')
+  })
+
   it('flags MoneyCell / formatMoney without currency on a non-Persian RavandProvider', () => {
     const missingCurrency = app({
       'routes/__root.tsx': [

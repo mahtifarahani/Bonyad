@@ -122,8 +122,8 @@ files/routes.tsx last.
 - Lists: tableSearch in schemas.ts, validateSearch + tableSearchMiddlewares on the route,
   useTableSearch + useAppTable on the page, DataTable parts from @bonyad/ravand/table. The table
   turns into cards on a phone and FormDialog into a drawer by themselves: no second mobile layout.
-- Keys: a list's «new» button takes ravandHotkeys.create through useHotkey
-  (@tanstack/react-hotkeys, with meta { name }) and shows HotkeyKbd; never a keydown listener.
+- Keys: a list's «new» button is CreateButton from @bonyad/ravand/layouts (it has the C key); other
+  shortcuts use useHotkey (@tanstack/react-hotkeys, with meta { name }), never a keydown listener.
   Route shortcuts (staticData.hotkey) only when asked.
 - Forms: useAppForm and field.<Component> (field.Input, field.Select, field.DatePicker…) from
   @bonyad/ravand/form; zod schemas; FormActions; mutations declare meta { successMessage,

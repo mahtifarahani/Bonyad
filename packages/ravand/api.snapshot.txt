@@ -186,7 +186,7 @@ export declare const defaultErrors: ErrorsAdapter;
 export declare const ErrorsContext: import("react").Context<ErrorsAdapter>;
 export declare function markErrorHandled(error: unknown): void;
 export declare function isErrorHandled(error: unknown): boolean;
-export declare function useErrors(): ErrorsAdapter;
+export declare function useErrors(): Required<ErrorsAdapter>;
 
 === app/hotkeys.d.ts
 export declare const ravandHotkeys: {
@@ -692,6 +692,7 @@ export interface SelectOption {
 }
 export type SelectOptions = Record<string, string> | readonly SelectOption[];
 export declare function toOptionList(options: SelectOptions): readonly SelectOption[];
+export declare const pickedOf: (value: string | undefined, options?: readonly SelectOption[]) => string | null;
 
 === form/fields/useTypedField.d.ts
 import { type ReactNode } from 'react';
@@ -3883,6 +3884,16 @@ export interface CommandPaletteProps {
 }
 export declare function CommandPalette({ children }: CommandPaletteProps): import("react").JSX.Element;
 
+=== layouts/CreateButton/CreateButton.d.ts
+import { type ComponentProps } from 'react';
+import { Button } from '@bonyad/ui/button';
+import { type Permission } from '../../router';
+export interface CreateButtonProps extends Omit<ComponentProps<typeof Button>, 'children' | 'ref'> {
+    children: string;
+    permission?: Permission | readonly Permission[];
+}
+export declare function CreateButton({ permission, ...props }: CreateButtonProps): import("react").JSX.Element | null;
+
 === layouts/MainLayout/MainLayout.d.ts
 import { type ReactNode } from 'react';
 export interface MainLayoutBottomNavOptions {
@@ -3989,6 +4000,7 @@ export declare function TabLayout({ title, description, actions, pager, width, b
 
 === layouts/index.d.ts
 export { CommandPalette, type CommandPaletteProps, } from './CommandPalette/CommandPalette';
+export { CreateButton, type CreateButtonProps, } from './CreateButton/CreateButton';
 export { MainLayout, type MainLayoutBottomNavOptions, type MainLayoutProps, } from './MainLayout/MainLayout';
 export { MainLayoutError, type MainLayoutErrorProps, } from './MainLayoutError/MainLayoutError';
 export { PageLayout, type PageLayoutProps } from './PageLayout/PageLayout';
@@ -4296,9 +4308,8 @@ export declare function DataTableToolbar({ children, actions, viewOptions, }: Da
 import type { TableSearchController } from '../../search/useTableSearch/useTableSearch';
 export interface FilterChipsProps {
     search: TableSearchController;
-    custom?: boolean;
 }
-export declare function FilterChips({ search, custom }: FilterChipsProps): import("react").JSX.Element | null;
+export declare function FilterChips({ search }: FilterChipsProps): import("react").JSX.Element | null;
 
 === table/components/DataTableToolbar/FilterControl.d.ts
 import { type RavandStrings } from '../../../app';

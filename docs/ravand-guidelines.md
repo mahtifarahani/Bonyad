@@ -96,7 +96,8 @@ src/
 - **Keyboard:**
   - every shortcut goes through TanStack's `useHotkey` (never a raw `keydown` listener), with
     `meta: { name }` so it shows in `?` and `CommandPalette`;
-  - reuse `ravandHotkeys` (`create` is the "new" key) so every panel uses the same keys;
+  - the "new" button of every list (table, cards, tree, calendar) is `CreateButton`, so `C` works and
+    shows on all of them (`ravand check`: `create-button`);
   - a route's shortcut is `staticData.hotkey`: every menu entry (`G` then a letter) and tab has one; a page shortcut that is a single character is off
     while focus is in a dialog or menu (`outsideOverlay`) and when the user turns single-key
     shortcuts off (WCAG 2.1.4);

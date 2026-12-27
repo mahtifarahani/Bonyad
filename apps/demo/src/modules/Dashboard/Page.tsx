@@ -1,6 +1,5 @@
 import { showModal } from '@bonyad/ravand/dialog'
-import { PageLayout } from '@bonyad/ravand/layouts'
-import { useCan } from '@bonyad/ravand/router'
+import { CreateButton, PageLayout } from '@bonyad/ravand/layouts'
 import { Button } from '@bonyad/ui/button'
 import { Card, CardContent, CardHeader } from '@bonyad/ui/card'
 import { Skeleton } from '@bonyad/ui/skeleton'
@@ -8,7 +7,6 @@ import {
   SegmentedControl,
   SegmentedControlItem,
 } from '@bonyad/ui/segmented-control'
-import { IconPlus } from '@tabler/icons-react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 
@@ -83,7 +81,6 @@ function DashboardSkeleton() {
 export function DashboardPage() {
   const { locale } = useDemoLocale()
   const copy = useDashboardCopy(locale)
-  const can = useCan()
   const search = route.useSearch()
   const navigate = route.useNavigate()
   const range: DashboardRange = search.range ?? '6m'
@@ -118,12 +115,12 @@ export function DashboardPage() {
               </SegmentedControlItem>
             ))}
           </SegmentedControl>
-          {can('orders.write') && (
-            <Button onClick={() => void showModal(CreateOrderDialog)}>
-              <IconPlus data-icon="inline-start" aria-hidden="true" />
-              {copy.quickOrder}
-            </Button>
-          )}
+          <CreateButton
+            onClick={() => void showModal(CreateOrderDialog)}
+            permission="orders.write"
+          >
+            {copy.quickOrder}
+          </CreateButton>
         </>
       }
     >

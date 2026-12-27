@@ -42,18 +42,16 @@ useHotkey('Mod+E', exportOrders, { meta: { name: 'خروجی اکسل' } })
 - `Mod+S` / `Mod+Enter`: `Form` submits while focus is inside it (page or `FormDialog`).
 - `/` search box (`DataTableToolbar`); `J` / `K` rows, `X` select, `Enter` open the row's first link
   (`DataTable`, table layout); `Escape` clears the selection (`DataTableSelectionBar`).
-- `create` (`C`): the list page's "new" action. Reuse it:
+- `create` (`C`): every list page's "new" button, whether the list is a table, cards, a tree or a
+  calendar. Use `CreateButton` from `@bonyad/ravand/layouts` in `PageLayout`'s `actions`; it brings the
+  plus icon, the key, its label and the permission:
 
 ```tsx
-const create = () => void showModal(CreateOrderDialog)
-useHotkey(ravandHotkeys.create, create, {
-  enabled: can('orders.write'),
-  meta: { name: 'ثبت سریع سفارش' },
-})
-<Button variant="outline" onClick={create} aria-keyshortcuts="C">
-  ثبت سریع سفارش <HotkeyKbd hotkey={ravandHotkeys.create} aria-hidden />
-</Button>
+<CreateButton render={<Link to="/orders/new" />} permission="orders.write">سفارش جدید</CreateButton>
+<CreateButton onClick={() => void showModal(CreateOrderDialog)}>سفارش جدید</CreateButton>
 ```
+
+One per page: a second action beside it is a plain `Button`.
 
 ## Route shortcuts
 

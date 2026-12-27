@@ -134,7 +134,10 @@ const route = getRouteApi('/(app)/orders/')
 
 export function OrdersPage() {
   const search = route.useSearch()
-  const orders = useQuery({ ...ordersQuery(search), placeholderData: keepPreviousData })
+  const orders = useQuery({
+    ...ordersQuery(search),
+    placeholderData: keepPreviousData,
+  })
   const table = useAppTable({
     // Pass `{ options: { assignee: assigneeLabels } }` for server-loaded select/multi-select filters.
     ...useTableSearch(route, ordersSearch),
@@ -143,12 +146,23 @@ export function OrdersPage() {
     rowCount: orders.data?.total,
   })
   return (
-    <PageLayout actions={…}>
+    <PageLayout
+      actions={
+        <CreateButton
+          render={<Link to="/orders/new" />}
+          permission="orders.write"
+        >
+          سفارش جدید
+        </CreateButton>
+      }
+    >
       <table.AppTable>
         <div className="flex flex-col gap-4">
           <table.DataTableToolbar />
           <table.DataTableSelectionBar>
-            {(rows: Order[], clear) => <BulkDeleteButton orders={rows} onDone={clear} />}
+            {(rows: Order[], clear) => (
+              <BulkDeleteButton orders={rows} onDone={clear} />
+            )}
           </table.DataTableSelectionBar>
           <table.DataTable query={orders} />
           <table.DataTablePagination />
@@ -161,6 +175,9 @@ export function OrdersPage() {
 
 Cursor list: `<table.DataTablePagination cursors={{ next: data?.next, prev: data?.prev }} />`.
 An in-memory table (a tab, a dialog): `useAppTable({ columns, data })` + `<table.DataTable />`.
+
+`CreateButton` (`@bonyad/ravand/layouts`) is the "new" button of every list, also of cards, a tree or a
+calendar: `C` presses it. For a dialog give it `onClick={() => void showModal(CreateOrderDialog)}`.
 
 ## Mistakes
 
