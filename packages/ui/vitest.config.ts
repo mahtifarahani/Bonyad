@@ -8,6 +8,8 @@ export default mergeConfig(
   defineConfig({
     test: {
       environment: 'jsdom',
+      // A calendar is slow in jsdom when every package's tests run at once (the pre-push hook).
+      testTimeout: 20_000,
       include: ['src/**/*.test.{ts,tsx}'],
       setupFiles: ['./src/test/setup.ts'],
       css: false,
