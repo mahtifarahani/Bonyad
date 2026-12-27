@@ -536,6 +536,21 @@ describe('ravand check', () => {
     ])
   })
 
+  it('finds a label record given to z.enum', () => {
+    const src = join(
+      app({
+        'src/modules/Stays/schemas.ts': [
+          'const a = {',
+          '  status: z.enum(STATUSES).optional().meta({ options: STATUS_LABELS }),',
+          "  kind: z.enum(kinds).optional().meta({ label: 'Kind', options: kinds }),",
+          '}',
+        ].join('\n'),
+      }),
+      'src',
+    )
+    expect(rules(src)).toEqual(['enum-labels modules/Stays/schemas.ts:3'])
+  })
+
   it("reads the panel's locale", () => {
     const of = (attrs: string, html = '') =>
       panelLocale(

@@ -182,6 +182,8 @@ calendar: `C` presses it. For a dialog give it `onClick={() => void showModal(Cr
 ## Mistakes
 
 - `useState` for filters/sort/page: the URL is the state.
+- `z.enum(STATUS_LABELS)`: the labels become the values and the type is only `string`. Give it the list
+  (`z.enum(STATUSES)`) and the record to `.meta({ options: STATUS_LABELS })`.
 - Missing `tableSearchMiddlewares`: defaults get written into the URL.
 - `table.getState()`: v9 uses `table.state`.
 - Building the API URL in the page: it belongs in `api.ts`.

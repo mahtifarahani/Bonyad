@@ -38,6 +38,7 @@ export type RuleId =
   | 'mock-worker'
   | 'vendor-split'
   | 'panel-strings'
+  | 'enum-labels'
 
 export const RULES: Record<RuleId, string> = {
   'package-subpath':
@@ -81,6 +82,8 @@ export const RULES: Record<RuleId, string> = {
     'Never split node_modules into chunks by size (maxSize): the parts load in the wrong order and the built page is blank.',
   'panel-strings':
     "A panel in a language other than English or Persian passes its own strings and uiStrings to <RavandProvider>: the packages' texts are English there.",
+  'enum-labels':
+    'z.enum() takes the list of values, never the value → label record: with the record, the labels become the values and the type is only string.',
 }
 
 export interface Problem {
@@ -834,6 +837,20 @@ export function check(srcDir: string, only?: string[]): CheckResult {
           )
         }
       }
+    }
+
+    // enum-labels: z.enum(LABELS).meta({ options: LABELS }) accepts the labels, not their keys.
+    for (const match of stripped.matchAll(
+      /\bz\s*\.\s*enum\(\s*(\w+)\s*\)[^;{}]*?\.meta\(\s*\{[^{}]*?\boptions\s*:\s*(\w+)/g,
+    )) {
+      if (match[1] !== match[2]) continue
+      report(
+        'enum-labels',
+        lineOf(stripped, match.index),
+        `z.enum(${match[1]}) gets the value → label record, so the labels are its values and its type is only string`,
+        `Give z.enum the list of values (e.g. export const STATUSES = ['paid', 'sent'] as const) and keep ${match[1]} in options.`,
+        'offset-list',
+      )
     }
 
     // actions-column: use actionsColumn() instead of hand-made id: 'actions' columns.
