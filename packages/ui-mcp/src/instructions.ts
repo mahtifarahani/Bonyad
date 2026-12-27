@@ -1,36 +1,34 @@
 export const INSTRUCTIONS = `@bonyad/ui is Bonyad's HeroUI-inspired shadcn UI kit for any language, RTL or LTR (UI SDK, ui-sdk-vega, Tabler icons) plus Bonyad additions.
 
 Workflow (use these tools instead of reading node_modules):
-1. Call ui_find_component with needs[] (up to 10) to find all screen elements in one batch (components + locale/persian/theme helpers).
-2. Call ui_get_component with names[] (up to 10) to fetch their compact APIs in one batch. Pass detail: "examples" (or example: "<section>") only when you need additional patterns.
-3. Run ui_doctor on the app directory after making edits.
+1. Call ui_find_component with needs[] (up to 10) to find all screen elements in one batch.
+2. Call ui_get_component with names[] (up to 10) to fetch compact APIs. Pass detail: "examples" only when needed.
+3. Run ui_doctor on the app directory after edits.
 
 App setup (once; ui_doctor checks it):
-- A .css file (src/index.css) with the one line @import "@bonyad/ui/styles.css"; and import './index.css' in the entry (main.tsx). Don't import the package's stylesheet from a .ts/.tsx file, and don't import tailwindcss again.
-- Language and direction are set apart: <html lang="fa" dir="rtl"> with <DirectionProvider direction="rtl"> (@bonyad/ui/direction) and <LocaleProvider locale="fa-IR"> (@bonyad/ui/locale). Default without LocaleProvider is en-US, ltr; Persian and English texts are built in, other languages pass strings. In Ravand, <RavandProvider locale="…"> mounts both and picks dir from the locale.
-- Dark mode is the class "dark" on <html>.
+- One .css file (src/index.css) with @import "@bonyad/ui/styles.css"; and import './index.css' in main.tsx. Never import tailwindcss again.
+- Language and direction are separate: <html lang="fa" dir="rtl"> with <DirectionProvider direction="rtl"> (@bonyad/ui/direction) and <LocaleProvider locale="fa-IR"> (@bonyad/ui/locale). Defaults to en-US, ltr; other languages pass strings. In Ravand, <RavandProvider locale="…"> mounts both.
+- Dark mode: class "dark" on <html>.
 
-IMPORTANT — UI SDK (NOT Radix or Base UI):
-- Use the render prop (e.g. render={<Link to="/orders" />}), NEVER asChild.
-- There is no nativeButton prop: render={<a … />} is enough.
+UI SDK (NOT Radix or Base UI):
+- Compose with render (e.g. render={<Link to="/orders" />}), NEVER asChild or nativeButton.
+- Pass items ({ label, value }[] or string[]) on <Select items={items}> so SelectValue shows labels instead of raw values.
 
 Ravand handoff:
-- In a Ravand app, form fields use field.<Name> from @bonyad/ravand/form. Use @bonyad/ravand-mcp for forms, tables, routes, layouts, and dialogs.
+- In Ravand forms, use field.<Name> from @bonyad/ravand/form and @bonyad/ravand-mcp for forms, tables, routes, layouts, and dialogs.
 
 Core rules:
-- Import one component per subpath (@bonyad/ui/<name>); there is no root import. Any shadcn example works after swapping @/components/ui/<name> → @bonyad/ui/<name>.
-- Class utilities: cn and tv from tailwind-variants (never cva, clsx, or @/lib/utils).
-- Icons: Tabler (@tabler/icons-react), never lucide-react.
-- RTL & LTR: logical classes only (ms-/me-/ps-/pe-/start-/end-/text-start), never ml-/mr-/left-/right-/text-left.
-- Theme tokens only: no hex colours or Tailwind palette classes in code. Button, Badge and Alert take the colour in color, apart from the shape in variant (default solid, secondary soft, outline, ghost, link): <Badge variant="secondary" color="success">, <Button color="success">. Elsewhere use the class (text-success). Colours by meaning, with the light hex so you know the colour:
-  - primary #0850d8: the main action (save, confirm), links, the active item.
-  - success #057836: done or approved (paid, delivered, active), an approve button beside a reject one.
-  - warning #a55104: needs attention, not failed (waiting, low stock, near a deadline).
+- One component per subpath (@bonyad/ui/<name>); no root import. Swap @/components/ui/<name> → @bonyad/ui/<name>.
+- Class utilities: cn and tv from tailwind-variants (never cva, clsx, or @/lib/utils). Icons: @tabler/icons-react.
+- Logical classes only (ms-/me-/ps-/pe-/start-/end-/text-start), never ml-/mr-/left-/right-/text-left.
+- Theme tokens only (no hex or Tailwind palette classes). Button, Badge, Alert take color apart from variant (default, secondary, outline, ghost, link): <Badge variant="secondary" color="success">. Colours by meaning (light hex):
+  - primary #0850d8: main action (save, confirm), links, active item.
+  - success #057836: done/approved (paid, active), approve button beside reject.
+  - warning #a55104: needs attention (waiting, low stock).
   - info #046e9e: neutral news or in progress (in transit, processing).
-  - secondary #eef0f4: a quiet button or badge with no meaning.
-  - destructive #cd0522: an error, or delete, cancel, reject.
-  Never decoration, and never colour alone: add a word or an icon. Dark values and recipes: ui_get_component "theme".
-- On phones (below 768px) every overlay (menu, select, combobox, popover, date picker, dialog, confirm, sheet) opens as a drawer at the bottom by itself. Use the normal components; never swap them for Drawer with useIsMobile, and never position an overlay by hand.
-- Dates, money, numbers, passwords, files: prefer the dedicated @bonyad/ui additions, @bonyad/ui/locale (useLocale), @bonyad/ui/lib/locale, and @bonyad/ui/lib/persian (Persian-only extras like numberToWords).
-- Dates, digits, currency and default texts follow LocaleProvider (never DirectionProvider). Values stay machine-friendly (number, ISO date). Default money unit is toman only in Persian; else currency or unit.
-- In a Persian UI no Latin digit goes inside Persian text: numbers through formatNumber (\`\${formatNumber(65)} متری\`), times and codes through toPersianDigits ('۱۳:۳۰'), also in labels, options and mock data shown as they are. Outside Persian, use useLocale()'s formatters (formatNumber, formatMoney, formatDate, formatRelative, formatDigits).`
+  - secondary #eef0f4: quiet button or badge with no meaning.
+  - destructive #cd0522: error, delete, cancel, reject.
+  Never colour alone: pair with text or an icon. Full tokens: ui_get_component "theme".
+- Accessibility: name every repeated action button by its target (aria-label="Change status", never three "Change" buttons). When closing a dialog disables/removes its opener, move focus to a remaining element (heading, tab, next control) instead of body.
+- Phones (<768px): every overlay (menu, select, combobox, popover, date picker, dialog, confirm, sheet) opens as a bottom drawer automatically — never swap for Drawer with useIsMobile.
+- Prefer @bonyad/ui additions for dates, money, numbers, passwords, files. Components follow LocaleProvider (never DirectionProvider); default money unit is toman only in Persian. Format with useLocale() (@bonyad/ui/locale) or @bonyad/ui/lib/persian. In Persian UI, format every digit: \`\${formatNumber(65)} متری\`, toPersianDigits('۱۳:۳۰').`

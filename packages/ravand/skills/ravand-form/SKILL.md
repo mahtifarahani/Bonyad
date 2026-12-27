@@ -20,7 +20,7 @@ sources:
 
 # Forms
 
-Recipe with the full files: `form` (`ravand_get_recipe({ slug: "form" })`).
+Recipe: `form` (`dist/docs/recipes/form.md`). Field reference (most-used first): `dist/docs/fields.md`.
 
 ## Schema and defaults (schemas.ts)
 
@@ -30,7 +30,7 @@ export const orderFormSchema = z.object({
   customer: z.string().min(3, 'نام مشتری حداقل ۳ حرف است'),
   status: z.enum(ORDER_STATUSES),
   total: z.number({ error: 'مبلغ را وارد کنید' }).positive(),
-  createdAt: z.string().min(1, 'تاریخ ثبت را انتخاب کنید'),
+  note: z.string().optional(),
 })
 export type OrderFormValues = Omit<z.input<typeof orderFormSchema>, 'total'> & {
   total: number | undefined
@@ -40,13 +40,12 @@ export const emptyOrderForm: OrderFormValues = {
   customer: '',
   status: 'pending',
   total: undefined,
-  createdAt: '',
+  note: '',
 }
 ```
 
-Only `Omit` and widen **required** fields that start empty (like `total: z.number()`). Keep
-`.optional()` fields as `z.input<typeof schema>` gives them (`credit?: number | undefined`) — turning
-an optional Zod key into a required `credit: number | undefined` fails `validators: { onChange }`.
+- **Match the API contract strictly:** only require fields the API requires. Keep optional API fields `.optional()` (allowing empty `''` / `undefined` to submit) and don't prefill defaults (like today's date) the user didn't pick unless asked.
+- Only `Omit` and widen **required** fields that start empty (like `total: z.number()`). Keep `.optional()` fields as `z.input<typeof schema>` gives them.
 
 ## The form component (only the form)
 
@@ -94,37 +93,22 @@ export function OrderForm({ order, onSuccess, onCancel }: OrderFormProps) {
 }
 ```
 
-The same component works on a page (`<PageLayout width="narrow"><OrderForm … /></PageLayout>`) and in
-`FormDialog`. A form longer than the screen takes `width="wide"` and `<FormActions sticky>` (solid
-`bg-card` bar with bottom mask; ignored inside `FormDialog`).
+- **Dialog vs page:** short forms (≤ ~5 fields, e.g. add/edit a record) go in `FormDialog` over the list — not a sparse full page. Put a form on its own page only when it is long/multi-section (`<PageLayout width="wide">`) or needs a shareable URL (`width="narrow"`).
+- **`FormActions`:** always wrap `<form.SubmitButton />` in `<FormActions>` (even inside `FormDialog` — never a lone button or `<div>`, which stacks Save and Cancel). Use `<FormActions sticky>` **only** on forms taller than one screen; never on short forms.
 
 ## Fields
 
-`Input`, `Textarea`, `PasswordInput`, `NumberInput`, `MoneyInput`, `Select`, `NativeSelect`,
-`Combobox`, `AsyncCombobox`, `Autocomplete`, `TokenInput`, `Listbox`, `Checkbox`, `RadioGroup`,
-`Rating`, `SegmentedControl`, `Switch`, `Slider`, `DatePicker`, `DateRangePicker`, `DateInput`,
-`TimeInput`, `ColorPicker`, `InputOTP`, `FileDropzone`. Each takes `label`, `description`, `required`
-(read from the schema by default) plus its `@bonyad/ui` component's props. `options` is a
-value → label record, or a list of `{ value, label, disabled }`: use the list for numeric ids (a
-record sorts them) and for one disabled option.
+`Input`, `Textarea`, `Select`, `Combobox`, `AsyncCombobox`, `DatePicker`, `DateRangePicker`, `NumberInput`, `MoneyInput`, `Checkbox`, `Switch`, `RadioGroup`, `PasswordInput`, `NativeSelect`, `FileDropzone`, `TokenInput`, `Autocomplete`, `SegmentedControl`, `DateInput`, `TimeInput`, `Slider`, `Rating`, `ColorPicker`, `InputOTP`, `Listbox`. Every field takes `label`, `description`, `required` (inferred from schema) plus its `@bonyad/ui` props. `options` accepts a `Record<string, string>` or `{ value, label, disabled }[]` (use an array for numeric ids or disabled items).
 
 ## Patterns
 
-- **Dependent field:** `listeners={{ onChange: ({ value }) => form.setFieldValue('note', '') }}` and
-  `<form.Subscribe selector={(s) => s.values.status}>` to show a field conditionally.
-- **Arrays:** `<form.AppField name="items" mode="array">` + `field.pushValue(...)`, then
-  `form.AppField name={`items[${i}].qty`}`.
-- **Server errors:** throw from `mutationFn`; the app's `errors.toFieldErrors` maps them onto fields
-  and other errors show above the form. No try/catch in the form. The first invalid field gets the
-  focus by itself. A mutation outside a form toasts its error, field errors included;
-  `meta: { errorMessage: false }` turns that off when your own UI always shows it.
-- **Mutations:** `mutationOptions({ mutationFn, meta: { successMessage: 'ذخیره شد.', invalidates: [keys.all] } })`.
-- **Custom field:** build it with `useFieldProps()` inside `<FieldFrame field={field}>`, then
-  `export const { useAppForm } = ravandForm.extendForm({ fieldComponents: { MobileInput } })` in
-  `src/modules/Panel/form.ts`.
+- **Dependent field:** `listeners={{ onChange: ({ value }) => form.setFieldValue('note', '') }}` + `<form.Subscribe selector={(s) => s.values.status}>`.
+- **Arrays:** `<form.AppField name="items" mode="array">` + `field.pushValue(...)`, then `name={`items[${i}].qty`}`.
+- **Server errors:** throw from `mutationFn`; `errors.toFieldErrors` puts field errors on matching field names and alerts the rest, focusing the first invalid field. No try/catch or manual toast in `onSubmit`; set `meta: { successMessage, invalidates }` on `mutationOptions` (`meta: { errorMessage: false }` suppresses toasts outside a form when your own UI shows the error).
+- **Custom field:** `useFieldProps()` inside `<FieldFrame field={field}>`, registered via `ravandForm.extendForm({ fieldComponents })`.
 
 ## Mistakes
 
-- Wiring `@bonyad/ui` inputs to TanStack Form by hand (`value={field.state.value}`…): use `field.X`.
-- `useForm` from `@tanstack/react-form`: use `useAppForm` from `@bonyad/ravand/form`.
-- Toasting in `onSubmit`: the mutation `meta.successMessage` does it.
+- Wiring `@bonyad/ui` inputs by hand or using `useForm` from `@tanstack/react-form` → use `useAppForm` + `field.<X>`.
+- Putting a short form on an empty page, adding `sticky` to a short form, or omitting `<FormActions>` inside `FormDialog`.
+- Marking optional API fields as required in the Zod schema.
