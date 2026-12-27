@@ -81,12 +81,19 @@
     background-position: center 8px;
     background-repeat: no-repeat;
     background-size: 2.25rem 4px;
-    /* UI SDK moves the drawer with an inline `translate`, or by scrolling on a touch screen. */
-    translate: none;
-    scale: none;
     transform: none;
     transition: none;
     animation: none;
+  }
+
+  /*
+   * UI SDK moves the drawer with an animated `translate`, or by scrolling on a touch screen, so the
+   * popup's own (a dialog's -50%) must go. Apart from `transform` above on purpose: in one rule,
+   * Lightning CSS drops `translate` and `scale` before a `transform` (individual-transforms.test.ts).
+   */
+  [data-presentation='sheet']:not([data-slot$='-viewport']):not(#_) {
+    translate: none;
+    scale: none;
   }
 
   /*
