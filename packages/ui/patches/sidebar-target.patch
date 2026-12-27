@@ -1,16 +1,19 @@
-Why: WCAG 2.2 Target Size (Minimum) requires at least a 24x24 px hit area on
-desktop as well as touch screens. shadcn's SidebarMenuAction is w-5 (20x20 px)
-with a mobile-only ::after expansion (md:after:hidden). Growing the button to
-w-6 (24x24 px) and shifting top and inline-end by 2 px (0.5 spacing units) keeps
-the 16x16 icon at the exact same pixel position across all button sizes (sm,
-default, lg) without overlapping adjacent items or the row's label (pe-8 = 32 px).
-On mobile, after:-inset-1.5 preserves the 36x36 px touch target without
-overlapping neighbouring default rows.
-Remove when upstream shadcn sizes SidebarMenuAction to at least 24x24 px.
+Why: WCAG 2.2 wants a target of at least 24x24 px; shadcn's sidebar actions are 20x20 on a computer.
+The button grows by 4 px and moves out by 2, so its icon stays where it was; the touch area too.
+Remove when shadcn sizes them to at least 24x24 px.
 
 --- a/packages/ui/src/components/ui/sidebar.tsx
 +++ b/packages/ui/src/components/ui/sidebar.tsx
-@@ -596,7 +596,7 @@ function SidebarMenuAction({
+@@ -451,7 +451,7 @@
+       { "data-slot": "sidebar-group-action", "data-sidebar": "group-action" },
+       {
+         className: cn(
+-          "absolute top-3.5 end-3 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground ring-sidebar-ring outline-hidden transition-transform group-data-[collapsible=icon]:hidden after:absolute after:-inset-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 md:after:hidden [&>svg]:size-4 [&>svg]:shrink-0",
++          "absolute top-3 end-2.5 flex aspect-square w-6 items-center justify-center rounded-md p-0 text-sidebar-foreground ring-sidebar-ring outline-hidden transition-transform group-data-[collapsible=icon]:hidden after:absolute after:-inset-1.5 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 md:after:hidden [&>svg]:size-4 [&>svg]:shrink-0",
+           className
+         ),
+       },
+@@ -596,7 +596,7 @@
        { "data-slot": "sidebar-menu-action", "data-sidebar": "menu-action" },
        {
          className: cn(

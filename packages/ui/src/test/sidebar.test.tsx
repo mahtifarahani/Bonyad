@@ -189,7 +189,7 @@ describe('Sidebar exports', () => {
     )
 
     const groupAction = screen.getByRole('button', { name: 'افزودن' })
-    expect(groupAction.className).toContain('end-3')
+    expect(groupAction.className).toMatch(/\btop-3 end-2\.5 .*\bw-6\b/)
     expect(groupAction.className).not.toMatch(/\bright-/)
 
     const menuAction = screen.getByRole('button', { name: 'بیشتر' })
