@@ -81,7 +81,10 @@ function Item({
   >) {
   const listed = React.use(ItemListContext)
   // A link or a button keeps its own role, inside a list item.
-  const wrapped = listed && role !== "listitem" && Boolean(render || role)
+  const isListItem =
+    role === "listitem" ||
+    (React.isValidElement(render) && render.type === "li")
+  const wrapped = listed && !isListItem && Boolean(render || role)
   const item = renderElement(
     "div",
     mergeProps(

@@ -25,12 +25,14 @@ describe('ItemGroup (patched)', () => {
         <ItemSeparator />
         <Item render={<a href="/b" />}>{title('ب')}</Item>
         <Item role="listitem">{title('پ')}</Item>
+        <Item render={<li />}>{title('ت')}</Item>
       </ItemGroup>,
     )
     const list = screen.getByRole('list')
     expect(
       [...list.children].map((child) => child.getAttribute('role')),
-    ).toEqual(['listitem', 'none', 'listitem', 'listitem'])
+    ).toEqual(['listitem', 'none', 'listitem', 'listitem', 'listitem'])
+    expect(within(list).getAllByRole('listitem')).toHaveLength(4)
     // A link stays a link, inside its list item.
     const link = within(list).getByRole('link', { name: 'ب' })
     expect(link.dataset.slot).toBe('item')

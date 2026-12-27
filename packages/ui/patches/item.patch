@@ -43,7 +43,7 @@ item by itself; one rendered as a link or a button sits inside one, so it keeps 
        data-slot="item-separator"
        orientation="horizontal"
        className={cn("my-2", className)}
-@@ -62,21 +72,42 @@
+@@ -62,21 +72,45 @@
    variant = "default",
    size = "default",
    render,
@@ -55,7 +55,10 @@ item by itself; one rendered as a link or a button sits inside one, so it keeps 
 -  return renderElement(
 +  const listed = React.use(ItemListContext)
 +  // A link or a button keeps its own role, inside a list item.
-+  const wrapped = listed && role !== "listitem" && Boolean(render || role)
++  const isListItem =
++    role === "listitem" ||
++    (React.isValidElement(render) && render.type === "li")
++  const wrapped = listed && !isListItem && Boolean(render || role)
 +  const item = renderElement(
      "div",
      mergeProps(
