@@ -85,7 +85,11 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-content"
-      className={cn("flex flex-col gap-3 px-(--card-spacing)", className)}
+      // A stack until the app gives it a layout: `flex items-center` is then a row, as written.
+      className={cn(
+        "gap-3 px-(--card-spacing) [:where(&)]:flex [:where(&:not(.flex))]:flex-col",
+        className
+      )}
       {...props}
     />
   )

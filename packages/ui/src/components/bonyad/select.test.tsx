@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -43,6 +44,16 @@ describe('Select', () => {
     const trigger = screen.getByRole('combobox')
     expect(trigger.textContent).toBe('Select a fruit')
     expect(trigger.hasAttribute('data-placeholder')).toBe(true)
+  })
+
+  it('pads items that are in no SelectGroup, as a group does', async () => {
+    render(<Fruit />)
+    await userEvent.click(screen.getByRole('combobox'))
+    const popup = document.querySelector('[data-slot="select-content"]')!
+    expect(
+      popup.querySelector(':scope > [data-slot="select-item"]'),
+    ).toBeTruthy()
+    expect(popup.className).toContain('has-[>[data-slot=select-item]]:p-1.5')
   })
 
   it('lets a placeholder win, and shows the picked item', () => {
