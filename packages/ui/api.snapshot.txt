@@ -720,6 +720,9 @@ export declare function useSegmentedInput({ id, className, locale: localeProp, r
 };
 export {};
 
+=== components/bonyad/shared/toast-layer.d.ts
+export declare function useToastLayer(): import("react").RefObject<HTMLDivElement | null>;
+
 === components/bonyad/shared/tokens.d.ts
 export declare const TOKEN_SEPARATOR: RegExp;
 export declare function foldToken(token: string): string;

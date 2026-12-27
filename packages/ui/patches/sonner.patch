@@ -1,17 +1,17 @@
 Why:
 - Follow Bonyad's reading direction.
-- Keep Sonner in the top layer and bind it with UI SDK's `bindPersistentLayer`: a toast stays above
-  every overlay, its buttons work over a modal one, and a press on it closes nothing.
+- Put Sonner in the top layer while it has toasts (`useToastLayer`) and bind it with UI SDK's
+  `bindPersistentLayer`: a toast stays above every overlay, its buttons work over a modal one, and a
+  press on it closes nothing.
 
 --- a/packages/ui/src/components/ui/sonner.tsx
 +++ b/packages/ui/src/components/ui/sonner.tsx
-@@ -1,48 +1,68 @@
+@@ -1,48 +1,61 @@
  "use client"
  
 +import { useDirection } from "@/components/bonyad/direction"
 +import { createPortal } from "react-dom"
-+import { useRef, useEffect } from "react"
-+import { bindPersistentLayer } from "@ui-sdk/core"
++import { useToastLayer } from "@/components/bonyad/shared/toast-layer"
  import { useTheme } from "next-themes"
  import { Toaster as Sonner, type ToasterProps } from "sonner"
 -import { IconCircleCheck, IconInfoCircle, IconAlertTriangle, IconAlertOctagon, IconLoader } from "@tabler/icons-react"
@@ -63,13 +63,7 @@ Why:
 -      }}
 -      {...props}
 -    />
-+  const layer = useRef<HTMLDivElement>(null)
-+  useEffect(() => {
-+    const element = layer.current
-+    if (!element) return
-+    element.showPopover?.()
-+    return bindPersistentLayer(element)
-+  }, [])
++  const layer = useToastLayer()
 +
 +  if (typeof document === "undefined") return null
 +
@@ -78,7 +72,7 @@ Why:
 +      ref={layer}
 +      data-bonyad-toast-layer=""
 +      popover="manual"
-+      className="pointer-events-none fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible border-0 bg-transparent [&_[data-sonner-toast]]:pointer-events-auto"
++      className="pointer-events-none fixed inset-0 m-0 block size-full max-h-none max-w-none overflow-visible border-0 bg-transparent [&_[data-sonner-toast]]:pointer-events-auto"
 +    >
 +      <Sonner
 +        dir={direction}
