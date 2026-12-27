@@ -275,7 +275,8 @@
     "Fields are named after the @bonyad/ui component they render: field.Input, field.MoneyInput, field.DatePicker.": "表单字段按所渲染的 @bonyad/ui 组件命名：field.Input、field.MoneyInput、field.DatePicker。",
     "A dependent field (the cancel reason) is TanStack Form’s own listeners + form.Subscribe.": "联动字段（取消原因）直接使用 TanStack Form 原生的 listeners + form.Subscribe。",
     "FormActions renders in place on a page and moves into the dialog footer by itself.": "FormActions 在页面中原地渲染，在弹窗中自动移入底部栏。",
-    "Type the form's values from the schema, `z.input<typeof schema>`, and loosen only the keys that start empty (`total: number | undefined`). A hand-written `city: string | undefined` doesn't fit `z.string().optional()`, whose key is optional.": "从 Schema 推导表单值类型（`z.input<typeof schema>`），仅对初始为空的键放宽类型（`total: number | undefined`）。手写 `city: string | undefined` 与键本身为可选的 `z.string().optional()` 并不匹配。",
+    "Starts empty, required on submit: a text, a date and a picked id start as `''` with `z.string({ error }).min(1, error)`; a number and an enum start as `undefined` with `z.number({ error })` / `z.enum(X, { error })`. Type the values as `z.input<typeof schema>` and loosen only those numbers and enums.": "初始为空、提交时必填：文本、日期和选中的 id 以 `''` 开始，使用 `z.string({ error }).min(1, error)`；数字和枚举以 `undefined` 开始，使用 `z.number({ error })` / `z.enum(X, { error })`。值的类型用 `z.input<typeof schema>`，只放宽这些数字和枚举。",
+    "Create and edit with different rules: one `createSchema(isEdit)` whose field differs (`password: isEdit ? z.string() : z.string().min(8)`), not a ternary of two schemas of different shapes, which doesn't type.": "新建与编辑规则不同时：用一个 `createSchema(isEdit)`，只让该字段不同（`password: isEdit ? z.string() : z.string().min(8)`），不要用三元表达式在两个形状不同的 schema 之间选择，那样会出现类型错误。",
     "A failed submit focuses the first invalid field, also for server field errors.": "提交失败后会自动聚焦第一个无效字段，服务端返回的字段错误同样适用。",
     "TabLayout turns child routes with staticData.tab into tabs that are links.": "TabLayout 会将声明了 staticData.tab 的子路由渲染为链接标签页。",
     "A tab with a permission is hidden from users without it, and guard() denies its URL.": "带权限声明的标签页会对无权用户隐藏，同时 guard() 会拦截直接访问其 URL。",
@@ -459,7 +460,6 @@
     "Footer with Border (Small)": "带边框底部（小号）",
     "Carousel component.": "轮播组件。",
     "A themed TanStack Charts (`@tanstack/charts`) component for Bonyad. Renders any `defineChart()` definition inside a container wired to Bonyad's light and dark `--chart-1..5`, border, typography, and popover tooltip tokens. Charts stay LTR by default so axes read left to right in every app. Numbers and dates on the axes follow `LocaleProvider` (Persian digits and Jalali dates in `fa-IR`); a tick `format` of your own wins.": "面向 Bonyad 主题化的 TanStack Charts（`@tanstack/charts`）组件。将任意 `defineChart()` 定义渲染在绑定了 Bonyad 浅色/深色 `--chart-1..5`、边框、排版与浮层提示 Token 的容器中。图表默认保持 LTR，确保坐标轴在所有应用中均从左到右阅读。坐标轴数字和日期跟随 `LocaleProvider`（`fa-IR` 下为波斯数字和波斯历日期）；自定义的刻度 `format` 优先级更高。",
-    "The marks and scales come from `@tanstack/charts`, so install it in the app too: `pnpm add @tanstack/charts`.": "图形标记和比例尺来自 `@tanstack/charts`，因此应用内也需要安装它：`pnpm add @tanstack/charts`。",
     "The marks are `barY`, `lineY`, `areaY`… from `@tanstack/charts` (there is no `line` or `bar`). `color: '<field>'` splits the data into series and colours them; `fill` / `stroke` take a CSS colour, never a field name. The examples below: stacked bars with a tooltip and an axis `format`, lines with a legend.": "图形标记使用来自 `@tanstack/charts` 的 `barY`、`lineY`、`areaY` 等（不存在 `line` 或 `bar`）。`color: '<field>'` 按字段拆分数据系列并着色；`fill` / `stroke` 接收 CSS 颜色值，而非字段名。下方示例包含带提示框和坐标轴 `format` 的堆叠柱状图，以及带图例的折线图。",
     "Area": "面积图",
     "Line": "折线图",
@@ -626,6 +626,7 @@
     "Recipe: Row actions and bulk delete": "行级操作与批量删除",
     "Recipe: Cursor list": "游标分页列表",
     "Recipe: Form page and form dialog": "表单页面与表单弹窗",
+    "Recipe: Form in steps": "分步表单",
     "Recipe: Detail page with tabs": "带标签页的详情页",
     "Recipe: A queue worked one item at a time": "逐条处理的工作队列",
     "Recipe: A route the user may not open": "无权访问的路由",
@@ -988,6 +989,11 @@
     "The span's name, after the arrow that opens it. A long name is cut; make its column wider with `grid-cols-*` on `Waterfall`.": "位于展开箭头后的 span 名称。过长时会被截断，可在 `Waterfall` 上通过 `grid-cols-*` 加宽该列。",
     "`@/modules/Returns/components/NoteField`: a note whose `@` suggests teammates (`@bonyad/ui/trigger-menu`); `field.Textarea` if you don't need it": "`@/modules/Returns/components/NoteField`：输入 `@` 会提示团队成员的备注（`@bonyad/ui/trigger-menu`）；不需要时用 `field.Textarea`",
     "`@/mocks/orderHistory`: when each demo order reached its statuses; a real API sends the history": "`@/mocks/orderHistory`：每个演示订单到达各状态的时间；真实 API 会返回历史记录",
-    "`@/mocks/traces`: made-up steps of the request behind each demo log entry": "`@/mocks/traces`：每条演示日志背后请求的虚构步骤"
+    "`@/mocks/traces`: made-up steps of the request behind each demo log entry": "`@/mocks/traces`：每条演示日志背后请求的虚构步骤",
+    "One form and one schema over three steps: «next» checks only its own step, and a server error opens the step it belongs to.": "一个表单、一个 schema、三个步骤：“下一步”只检查当前步骤，服务器错误会打开它所属的步骤。",
+    "Keep one useAppForm and one schema, and list each step's fields next to it (RETURN_STEP_FIELDS). Values stay when a step leaves the page.": "只保留一个 useAppForm 和一个 schema，并在旁边列出每一步的字段（RETURN_STEP_FIELDS）。步骤离开页面后，值仍会保留。",
+    "«Next» runs form.validateField(name, 'change') for its fields, then reads form.getFieldMeta(name)?.errors: validateField doesn't return the errors of the form's own schema.": "“下一步”对本步字段运行 form.validateField(name, 'change')，然后读取 form.getFieldMeta(name)?.errors：validateField 不会返回表单自身 schema 的错误。",
+    "The Stepper only shows the way: steps ahead are disabled, finished ones open with a click.": "Stepper 只显示进度：后面的步骤被禁用，已完成的步骤可点击打开。",
+    "Split a form into steps only when a later step depends on an earlier one or it is truly long. Otherwise use the form recipe with FieldSets.": "只有当某一步依赖前一步，或表单确实很长时，才拆分成步骤。否则请使用 form 配方配合 FieldSet。"
   }
 }

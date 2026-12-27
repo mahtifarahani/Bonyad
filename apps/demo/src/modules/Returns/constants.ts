@@ -1,9 +1,8 @@
+import type { BadgeProps } from '@bonyad/ui/badge'
+
 import type { ReturnReasonCategory, ReturnStatus } from './types'
 
-export const RETURN_STATUS_COLORS: Record<
-  ReturnStatus,
-  'warning' | 'success' | 'destructive'
-> = {
+export const RETURN_STATUS_COLORS: Record<ReturnStatus, BadgeProps['color']> = {
   pending: 'warning',
   approved: 'success',
   rejected: 'destructive',
@@ -21,6 +20,13 @@ export const RETURN_STATUS_LABELS = {
     rejected: 'Rejected',
   },
 } as const satisfies Record<'fa' | 'en', Record<ReturnStatus, string>>
+
+export const RETURN_REASONS = [
+  'damaged',
+  'wrong_item',
+  'not_as_described',
+  'changed_mind',
+] as const satisfies ReturnReasonCategory[]
 
 export const RETURN_REASON_LABELS = {
   fa: {

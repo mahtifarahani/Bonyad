@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 
 import { outsideOverlay } from '@bonyad/ravand/app'
 import { showModal } from '@bonyad/ravand/dialog'
-import { PageLayout } from '@bonyad/ravand/layouts'
+import { CreateButton, PageLayout } from '@bonyad/ravand/layouts'
 import { useCan } from '@bonyad/ravand/router'
 import { useIsMobile } from '@bonyad/ui/hooks/use-mobile'
 import {
@@ -12,7 +12,7 @@ import {
 } from '@bonyad/ui/resizable'
 import { useHotkey } from '@tanstack/react-hotkeys'
 import { useQuery } from '@tanstack/react-query'
-import { getRouteApi } from '@tanstack/react-router'
+import { getRouteApi, Link } from '@tanstack/react-router'
 
 import { useDemoRole } from '@/modules/Panel/auth'
 import { useDemoLocale } from '@/modules/Panel/i18n'
@@ -157,9 +157,15 @@ export function ReturnsPage() {
     },
   )
 
+  const newReturn = canWrite && (
+    <CreateButton render={<Link to="/returns/new" />}>
+      {t.newReturn}
+    </CreateButton>
+  )
+
   if (isMobile) {
     return (
-      <PageLayout description={t.description}>
+      <PageLayout description={t.description} actions={newReturn}>
         <div className="flex h-[calc(100dvh-16rem)] min-h-[460px] flex-col overflow-hidden rounded-xl border bg-card shadow-sm">
           {!selectedItem ? (
             <ReturnQueuePane
@@ -197,7 +203,7 @@ export function ReturnsPage() {
   }
 
   return (
-    <PageLayout description={t.description}>
+    <PageLayout description={t.description} actions={newReturn}>
       <div className="h-[calc(100dvh-13.5rem)] min-h-[540px] overflow-hidden rounded-xl border bg-card shadow-sm">
         <ResizablePanelGroup orientation="horizontal" aria-label={t.panes}>
           <ResizablePanel defaultSize="28%" minSize="20%">

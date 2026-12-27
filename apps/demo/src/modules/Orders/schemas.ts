@@ -87,18 +87,20 @@ export function createOrderFormSchema(locale: Locale) {
 /** Persian messages: the default. */
 export const orderFormSchema = createOrderFormSchema('fa')
 
-/** Form state: `customerId`, `shippingFee`, and each item's `productId`/`qty` may be empty before input. */
+/**
+ * Form state. A text, a date and a picked id are empty as `''`, which the schema's `.min(1, …)`
+ * refuses. A number has no empty value, so only the numbers may be `undefined`.
+ */
 export type OrderFormValues = Omit<
   z.input<typeof orderFormSchema>,
-  'customerId' | 'shippingFee' | 'items'
+  'shippingFee' | 'items'
 > & {
-  customerId: string | undefined
   shippingFee: number | undefined
-  items: { productId: string | undefined; qty: number | undefined }[]
+  items: { productId: string; qty: number | undefined }[]
 }
 
 export const emptyOrderItem: OrderFormValues['items'][number] = {
-  productId: undefined,
+  productId: '',
   qty: 1,
 }
 
@@ -106,7 +108,7 @@ export const DEFAULT_SHIPPING_FEE = 90_000
 
 export const createEmptyOrderForm = (code = ''): OrderFormValues => ({
   code,
-  customerId: undefined,
+  customerId: '',
   status: 'pending',
   paymentMethod: 'online',
   shippingFee: DEFAULT_SHIPPING_FEE,

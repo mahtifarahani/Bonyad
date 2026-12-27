@@ -29,6 +29,7 @@ import { Route as appOrdersNewRouteImport } from './routes/(app)/orders/new'
 import { Route as appProductsIndexRouteImport } from './routes/(app)/products/index'
 import { Route as appReportsIndexRouteImport } from './routes/(app)/reports/index'
 import { Route as appReturnsIndexRouteImport } from './routes/(app)/returns/index'
+import { Route as appReturnsNewRouteImport } from './routes/(app)/returns/new'
 import { Route as appSettingsIndexRouteImport } from './routes/(app)/settings/index'
 import { Route as appSettingsNotificationsRouteImport } from './routes/(app)/settings/notifications'
 import { Route as appSettingsRolesRouteImport } from './routes/(app)/settings/roles'
@@ -140,6 +141,11 @@ const appReturnsIndexRoute = appReturnsIndexRouteImport.update({
   path: '/returns/',
   getParentRoute: () => app_layoutRoute,
 } as any)
+const appReturnsNewRoute = appReturnsNewRouteImport.update({
+  id: '/returns/new',
+  path: '/returns/new',
+  getParentRoute: () => app_layoutRoute,
+} as any)
 const appSettingsIndexRoute = appSettingsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -208,6 +214,7 @@ export interface FileRoutesByFullPath {
   '/orders/$id': typeof appOrdersId_layoutRouteWithChildren
   '/discounts/new': typeof appDiscountsNewRoute
   '/orders/new': typeof appOrdersNewRoute
+  '/returns/new': typeof appReturnsNewRoute
   '/settings/notifications': typeof appSettingsNotificationsRoute
   '/settings/roles': typeof appSettingsRolesRoute
   '/settings/security': typeof appSettingsSecurityRoute
@@ -234,6 +241,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginIndexRoute
   '/discounts/new': typeof appDiscountsNewRoute
   '/orders/new': typeof appOrdersNewRoute
+  '/returns/new': typeof appReturnsNewRoute
   '/settings/notifications': typeof appSettingsNotificationsRoute
   '/settings/roles': typeof appSettingsRolesRoute
   '/settings/security': typeof appSettingsSecurityRoute
@@ -268,6 +276,7 @@ export interface FileRoutesById {
   '/(app)/orders/$id': typeof appOrdersId_layoutRouteWithChildren
   '/(app)/discounts/new': typeof appDiscountsNewRoute
   '/(app)/orders/new': typeof appOrdersNewRoute
+  '/(app)/returns/new': typeof appReturnsNewRoute
   '/(app)/settings/notifications': typeof appSettingsNotificationsRoute
   '/(app)/settings/roles': typeof appSettingsRolesRoute
   '/(app)/settings/security': typeof appSettingsSecurityRoute
@@ -302,6 +311,7 @@ export interface FileRouteTypes {
     | '/orders/$id'
     | '/discounts/new'
     | '/orders/new'
+    | '/returns/new'
     | '/settings/notifications'
     | '/settings/roles'
     | '/settings/security'
@@ -328,6 +338,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/discounts/new'
     | '/orders/new'
+    | '/returns/new'
     | '/settings/notifications'
     | '/settings/roles'
     | '/settings/security'
@@ -361,6 +372,7 @@ export interface FileRouteTypes {
     | '/(app)/orders/$id'
     | '/(app)/discounts/new'
     | '/(app)/orders/new'
+    | '/(app)/returns/new'
     | '/(app)/settings/notifications'
     | '/(app)/settings/roles'
     | '/(app)/settings/security'
@@ -529,6 +541,13 @@ declare module '@tanstack/react-router' {
       path: '/returns'
       fullPath: '/returns/'
       preLoaderRoute: typeof appReturnsIndexRouteImport
+      parentRoute: typeof app_layoutRoute
+    }
+    '/(app)/returns/new': {
+      id: '/(app)/returns/new'
+      path: '/returns/new'
+      fullPath: '/returns/new'
+      preLoaderRoute: typeof appReturnsNewRouteImport
       parentRoute: typeof app_layoutRoute
     }
     '/(app)/settings/': {
@@ -708,6 +727,7 @@ interface app_layoutRouteChildren {
   appDiscounts_layoutRoute: typeof appDiscounts_layoutRouteWithChildren
   appOrders_layoutRoute: typeof appOrders_layoutRouteWithChildren
   appSettings_layoutRoute: typeof appSettings_layoutRouteWithChildren
+  appReturnsNewRoute: typeof appReturnsNewRoute
   appAssistantIndexRoute: typeof appAssistantIndexRoute
   appDashboardIndexRoute: typeof appDashboardIndexRoute
   appLogsIndexRoute: typeof appLogsIndexRoute
@@ -721,6 +741,7 @@ const app_layoutRouteChildren: app_layoutRouteChildren = {
   appDiscounts_layoutRoute: appDiscounts_layoutRouteWithChildren,
   appOrders_layoutRoute: appOrders_layoutRouteWithChildren,
   appSettings_layoutRoute: appSettings_layoutRouteWithChildren,
+  appReturnsNewRoute: appReturnsNewRoute,
   appAssistantIndexRoute: appAssistantIndexRoute,
   appDashboardIndexRoute: appDashboardIndexRoute,
   appLogsIndexRoute: appLogsIndexRoute,

@@ -119,3 +119,56 @@ test.describe('on a phone', () => {
     await expect.poll(() => search(page).id).toBeUndefined()
   })
 })
+
+test('a return is registered in steps, each checked before the next', async ({
+  page,
+}) => {
+  await page.goto('/returns')
+  // The queue's own «new» button answers C too.
+  await page.getByRole('heading', { name: 'RET-401' }).waitFor()
+  await page.keyboard.press('c')
+  await expect(page).toHaveURL(/\/returns\/new/)
+  const next = page.getByRole('button', { name: 'مرحلهٔ بعد' })
+  const order = page.getByLabel('سفارش ارسال‌شده')
+
+  // An empty step stays, shows its own error and focuses the field.
+  await next.click()
+  await expect(page.getByText('سفارش را انتخاب کنید.')).toBeVisible()
+  await expect(order).toBeFocused()
+  await expectNoAxeViolations(page)
+
+  const fill = async () => {
+    await order.click()
+    await page.getByRole('option').first().click()
+    await next.click()
+    // The next step starts without errors.
+    await expect(page.getByLabel('تعداد')).toBeVisible()
+    await expect(page.getByText('کالا را انتخاب کنید.')).toHaveCount(0)
+    await page.getByLabel('کالای مرجوعی').click()
+    await page.getByRole('option').first().click()
+    await next.click()
+    await page.getByLabel('علت').click()
+    await page.getByRole('option', { name: 'انصراف از خرید' }).click()
+    await page.getByLabel('توضیح مشتری').fill('رنگ دیگری می‌خواست.')
+  }
+  await fill()
+  await expectNoAxeViolations(page)
+
+  // Back keeps what was filled in.
+  await page.getByRole('button', { name: 'مرحلهٔ قبل' }).click()
+  await expect(page.getByLabel('تعداد')).toHaveValue('۱')
+  await next.click()
+  await expect(page.getByLabel('توضیح مشتری')).toHaveValue('رنگ دیگری می‌خواست.')
+  await page.getByRole('button', { name: 'ثبت مرجوعی' }).click()
+  await expect(page).toHaveURL(/\/returns\?id=ret-10/)
+  await expect(page.getByRole('heading', { name: 'RET-410' })).toBeVisible()
+
+  // The same item again: the server refuses it, and the form opens the step it belongs to.
+  await page.getByRole('link', { name: /ثبت مرجوعی/ }).click()
+  await fill()
+  await page.getByRole('button', { name: 'ثبت مرجوعی' }).click()
+  await expect(
+    page.getByText('برای این کالا یک مرجوعی در صف است.'),
+  ).toBeVisible()
+  await expect(page.getByLabel('کالای مرجوعی')).toBeVisible()
+})

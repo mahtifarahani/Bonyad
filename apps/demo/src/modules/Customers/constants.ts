@@ -1,3 +1,6 @@
+import type { BadgeProps } from '@bonyad/ui/badge'
+
+import type { OrderStatus } from '@/modules/Orders/types'
 import type { Locale } from '@/modules/Panel/i18n'
 
 import type { CustomerTier } from './types'
@@ -50,9 +53,12 @@ export const CUSTOMER_ORDER_STATUS_LABELS: Record<
   },
 }
 
-export const CUSTOMER_ORDER_STATUS_COLORS = {
+export const CUSTOMER_ORDER_STATUS_COLORS: Record<
+  OrderStatus,
+  BadgeProps['color']
+> = {
   pending: 'warning',
   paid: 'success',
   shipped: 'info',
   cancelled: 'destructive',
-} as const
+}

@@ -44,7 +44,15 @@ export const emptyOrderForm: OrderFormValues = {
 }
 ```
 
-Only `Omit` and widen **required** fields that start empty (like `total: z.number()`). Keep
+**Starts empty, required on submit** has one way per kind of value:
+
+| Field                                      | Schema                              | Empty value |
+| ------------------------------------------ | ----------------------------------- | ----------- |
+| text, date, a picked id (select, combobox) | `z.string({ error }).min(1, error)` | `''`        |
+| number, money                              | `z.number({ error })`               | `undefined` |
+| select over an enum                        | `z.enum(PLANS, { error })`          | `undefined` |
+
+So only `Omit` and widen **required** numbers and enums that start empty (like `total`). Keep
 `.optional()` fields as `z.input<typeof schema>` gives them (`credit?: number | undefined`) — turning
 an optional Zod key into a required `credit: number | undefined` fails `validators: { onChange }`.
 
@@ -114,6 +122,11 @@ record sorts them) and for one disabled option.
   `<form.Subscribe selector={(s) => s.values.status}>` to show a field conditionally.
 - **Arrays:** `<form.AppField name="items" mode="array">` + `field.pushValue(...)`, then
   `form.AppField name={`items[${i}].qty`}`.
+  `i` is a number, so the name needs no cast (`as never`).
+- **Create and edit with different rules:** one function, `createSchema(isEdit)`, whose field differs
+  (`password: isEdit ? z.string() : z.string().min(8, …)`). `isEdit ? editSchema : createSchema` doesn't
+  type when a key is missing or optional in one of them. Fields that edit doesn't have: two forms.
+- **Steps:** recipe `stepped-form`. One form and schema; «next» validates its own fields only.
 - **Server errors:** throw from `mutationFn`; the app's `errors.toFieldErrors` maps them onto fields
   and other errors show above the form. No try/catch in the form. The first invalid field gets the
   focus by itself. A mutation outside a form toasts its error, field errors included;

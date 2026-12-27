@@ -97,6 +97,7 @@ const ROUTE_TITLES = {
   products: { fa: 'محصولات', en: 'Products' },
   productDetail: { fa: 'محصول', en: 'Product' },
   returns: { fa: 'مرجوعی‌ها', en: 'Returns' },
+  returnNew: { fa: 'ثبت مرجوعی', en: 'New return' },
   discounts: { fa: 'تخفیف‌ها', en: 'Discounts' },
   discountNew: { fa: 'تخفیف جدید', en: 'New Discount' },
   discountEdit: { fa: 'ویرایش تخفیف', en: 'Edit Discount' },

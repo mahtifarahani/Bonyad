@@ -1,3 +1,7 @@
+import type { BadgeProps } from '@bonyad/ui/badge'
+
+import type { ProductStatus } from './types'
+
 export const PRODUCT_CATEGORIES = [
   'books',
   'audio',
@@ -5,11 +9,12 @@ export const PRODUCT_CATEGORIES = [
   'stationery',
 ] as const
 export const PRODUCT_STATUSES = ['active', 'draft', 'out_of_stock'] as const
-export const PRODUCT_STATUS_COLORS = {
-  active: 'success',
-  draft: 'secondary',
-  out_of_stock: 'destructive',
-} as const
+export const PRODUCT_STATUS_COLORS: Record<ProductStatus, BadgeProps['color']> =
+  {
+    active: 'success',
+    draft: 'secondary',
+    out_of_stock: 'destructive',
+  }
 
 export const PRODUCT_CATEGORY_LABELS = {
   fa: {

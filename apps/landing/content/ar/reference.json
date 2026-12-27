@@ -275,7 +275,8 @@
     "Fields are named after the @bonyad/ui component they render: field.Input, field.MoneyInput, field.DatePicker.": "تُسمى الحقول بأسماء مكونات @bonyad/ui التي تعرضها: field.Input وfield.MoneyInput وfield.DatePicker.",
     "A dependent field (the cancel reason) is TanStack Form’s own listeners + form.Subscribe.": "الحقل التابع (سبب الإلغاء) يعتمد على listeners وform.Subscribe في TanStack Form نفسها.",
     "FormActions renders in place on a page and moves into the dialog footer by itself.": "يُعرض FormActions في مكانه داخل الصفحة وينتقل إلى تذييل النافذة تلقائياً.",
-    "Type the form's values from the schema, `z.input<typeof schema>`, and loosen only the keys that start empty (`total: number | undefined`). A hand-written `city: string | undefined` doesn't fit `z.string().optional()`, whose key is optional.": "اشتقّ نوع قيم النموذج من المخطط عبر `z.input<typeof schema>`، ووسّع فقط المفاتيح التي تبدأ فارغة (`total: number | undefined`). كتابة `city: string | undefined` يدوياً لا تطابق `z.string().optional()` الذي يجعل المفتاح اختيارياً.",
+    "Starts empty, required on submit: a text, a date and a picked id start as `''` with `z.string({ error }).min(1, error)`; a number and an enum start as `undefined` with `z.number({ error })` / `z.enum(X, { error })`. Type the values as `z.input<typeof schema>` and loosen only those numbers and enums.": "يبدأ فارغًا ومطلوب عند الإرسال: النص والتاريخ والمعرّف المختار تبدأ بـ `''` مع `z.string({ error }).min(1, error)`؛ والرقم وenum يبدآن بـ `undefined` مع `z.number({ error })` / `z.enum(X, { error })`. اجعل نوع القيم `z.input<typeof schema>` ووسّع هذه الأرقام وقيم enum فقط.",
+    "Create and edit with different rules: one `createSchema(isEdit)` whose field differs (`password: isEdit ? z.string() : z.string().min(8)`), not a ternary of two schemas of different shapes, which doesn't type.": "إنشاء وتعديل بقواعد مختلفة: دالة واحدة `createSchema(isEdit)` يختلف فيها الحقل (`password: isEdit ? z.string() : z.string().min(8)`)، لا اختيار شرطي بين مخططين مختلفي الشكل، فهذا يعطي خطأ في الأنواع.",
     "A failed submit focuses the first invalid field, also for server field errors.": "عند فشل الإرسال، ينتقل التركيز إلى أول حقل غير صالح، بما في ذلك أخطاء الحقول الواردة من الخادم.",
     "TabLayout turns child routes with staticData.tab into tabs that are links.": "يحوّل TabLayout المسارات الفرعية التي تحمل staticData.tab إلى تبويبات تعمل كروابط.",
     "A tab with a permission is hidden from users without it, and guard() denies its URL.": "يُخفى التبويب ذو الصلاحية عمّن لا يملكها، ويمنع guard() فتح رابطه مباشرة.",
@@ -459,7 +460,6 @@
     "Footer with Border (Small)": "تذييل بحد (صغير)",
     "Carousel component.": "مكون شرائح دوّارة.",
     "A themed TanStack Charts (`@tanstack/charts`) component for Bonyad. Renders any `defineChart()` definition inside a container wired to Bonyad's light and dark `--chart-1..5`, border, typography, and popover tooltip tokens. Charts stay LTR by default so axes read left to right in every app. Numbers and dates on the axes follow `LocaleProvider` (Persian digits and Jalali dates in `fa-IR`); a tick `format` of your own wins.": "مكون TanStack Charts (`@tanstack/charts`) منسّق لـ Bonyad. يعرض أي تعريف `defineChart()` داخل حاوية مرتبطة برموز `--chart-1..5` والحدود والطباعة وتلميحات النوافذ في الوضعين الفاتح والداكن. تبقى المخططات LTR افتراضياً لتُقرأ المحاور من اليسار إلى اليمين في كل تطبيق، وتتبع الأرقام والتواريخ على المحاور `LocaleProvider` (أرقام فارسية وتواريخ جلالية في `fa-IR`)، مع أولوية لأي دالة `format` مخصصة للتدريجات.",
-    "The marks and scales come from `@tanstack/charts`, so install it in the app too: `pnpm add @tanstack/charts`.": "تأتي العلامات والمقاييس من `@tanstack/charts`، لذا ثبّتها في التطبيق أيضاً: `pnpm add @tanstack/charts`.",
     "The marks are `barY`, `lineY`, `areaY`… from `@tanstack/charts` (there is no `line` or `bar`). `color: '<field>'` splits the data into series and colours them; `fill` / `stroke` take a CSS colour, never a field name. The examples below: stacked bars with a tooltip and an axis `format`, lines with a legend.": "العلامات هي `barY` و`lineY` و`areaY` وغيرها من `@tanstack/charts` (لا يوجد `line` أو `bar`). تقسّم `color: '<field>'` البيانات إلى سلاسل وتلوّنها، بينما تأخذ `fill` / `stroke` لون CSS لا اسم حقل أبداً. الأمثلة أدناه: أعمدة مكدسة مع تلميح ودالة `format` للمحور، وخطوط مع وسيلة إيضاح.",
     "Area": "مساحي",
     "Line": "خطي",
@@ -626,6 +626,7 @@
     "Recipe: Row actions and bulk delete": "إجراءات الصفوف والحذف الجماعي",
     "Recipe: Cursor list": "قائمة بالمؤشر",
     "Recipe: Form page and form dialog": "صفحة نموذج ونافذة نموذج",
+    "Recipe: Form in steps": "نموذج على خطوات",
     "Recipe: Detail page with tabs": "صفحة تفاصيل بتبويبات",
     "Recipe: A queue worked one item at a time": "طابور يُعالج عنصراً تلو الآخر",
     "Recipe: A route the user may not open": "مسار لا يُسمح للمستخدم بفتحه",
@@ -988,6 +989,11 @@
     "The span's name, after the arrow that opens it. A long name is cut; make its column wider with `grid-cols-*` on `Waterfall`.": "اسم المقطع بعد السهم الذي يفتحه. يُقتطع الاسم الطويل؛ وسّع عموده عبر `grid-cols-*` على `Waterfall`.",
     "`@/modules/Returns/components/NoteField`: a note whose `@` suggests teammates (`@bonyad/ui/trigger-menu`); `field.Textarea` if you don't need it": "`@/modules/Returns/components/NoteField`: ملاحظة تقترح فيها `@` أعضاء الفريق (`@bonyad/ui/trigger-menu`)؛ أو `field.Textarea` إن لم تحتج إليها",
     "`@/mocks/orderHistory`: when each demo order reached its statuses; a real API sends the history": "`@/mocks/orderHistory`: متى بلغ كل طلب تجريبي حالاته؛ واجهة API الحقيقية ترسل السجل",
-    "`@/mocks/traces`: made-up steps of the request behind each demo log entry": "`@/mocks/traces`: خطوات مختلقة للطلب وراء كل سجل تجريبي"
+    "`@/mocks/traces`: made-up steps of the request behind each demo log entry": "`@/mocks/traces`: خطوات مختلقة للطلب وراء كل سجل تجريبي",
+    "One form and one schema over three steps: «next» checks only its own step, and a server error opens the step it belongs to.": "نموذج واحد ومخطط واحد على ثلاث خطوات: «التالي» يتحقق من خطوته فقط، وخطأ الخادم يفتح الخطوة التي يخصها.",
+    "Keep one useAppForm and one schema, and list each step's fields next to it (RETURN_STEP_FIELDS). Values stay when a step leaves the page.": "احتفظ بـ useAppForm واحد ومخطط واحد، واذكر حقول كل خطوة بجانبه (RETURN_STEP_FIELDS). تبقى القيم عندما تغادر الخطوة الصفحة.",
+    "«Next» runs form.validateField(name, 'change') for its fields, then reads form.getFieldMeta(name)?.errors: validateField doesn't return the errors of the form's own schema.": "«التالي» يشغّل form.validateField(name, 'change') لحقوله ثم يقرأ form.getFieldMeta(name)?.errors: لا تعيد validateField أخطاء مخطط النموذج نفسه.",
+    "The Stepper only shows the way: steps ahead are disabled, finished ones open with a click.": "يعرض Stepper الطريق فقط: الخطوات اللاحقة معطّلة، والمكتملة تُفتح بنقرة.",
+    "Split a form into steps only when a later step depends on an earlier one or it is truly long. Otherwise use the form recipe with FieldSets.": "قسّم النموذج إلى خطوات فقط عندما تعتمد خطوة على سابقتها أو يكون طويلًا فعلًا. وإلا فاستخدم وصفة form مع FieldSet."
   }
 }

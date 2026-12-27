@@ -414,6 +414,8 @@ test.describe('keyboard shortcuts', () => {
     ).toBeVisible()
     await page.keyboard.press('c')
     await expect(page).toHaveURL(/\/orders\/new$/)
+    // The page itself, not only its address: WebKit cancels a goto while one is on its way.
+    await expect(page.getByLabel('کد سفارش')).toBeVisible()
 
     for (const path of ['/customers', '/products', '/dashboard']) {
       await page.goto(path)

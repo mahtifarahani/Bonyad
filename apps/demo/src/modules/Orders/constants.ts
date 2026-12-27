@@ -1,3 +1,5 @@
+import type { BadgeProps } from '@bonyad/ui/badge'
+
 import type { Locale } from '@/modules/Panel/i18n'
 
 import type { OrderStatus, PaymentMethod } from './types'
@@ -29,12 +31,12 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> =
   ORDER_STATUS_LABELS_BY_LOCALE.fa
 
 /** Badge colours per status, by meaning. */
-export const ORDER_STATUS_COLORS = {
+export const ORDER_STATUS_COLORS: Record<OrderStatus, BadgeProps['color']> = {
   pending: 'warning',
   paid: 'success',
   shipped: 'info',
   cancelled: 'destructive',
-} as const satisfies Record<OrderStatus, string>
+}
 
 export const ORDER_STATUSES = Object.keys(ORDER_STATUS_LABELS) as [
   OrderStatus,

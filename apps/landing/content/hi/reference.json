@@ -275,7 +275,8 @@
     "Fields are named after the @bonyad/ui component they render: field.Input, field.MoneyInput, field.DatePicker.": "फील्ड्स के नाम उनके रेंडर किए जाने वाले @bonyad/ui कंपोनेंट पर हैं: field.Input, field.MoneyInput, field.DatePicker।",
     "A dependent field (the cancel reason) is TanStack Form’s own listeners + form.Subscribe.": "निर्भर फील्ड (रद्द करने का कारण) TanStack Form के अपने listeners + form.Subscribe से चलता है।",
     "FormActions renders in place on a page and moves into the dialog footer by itself.": "FormActions पेज पर अपनी जगह रेंडर होता है और डायलॉग में अपने आप फुटर में चला जाता है।",
-    "Type the form's values from the schema, `z.input<typeof schema>`, and loosen only the keys that start empty (`total: number | undefined`). A hand-written `city: string | undefined` doesn't fit `z.string().optional()`, whose key is optional.": "फॉर्म के मानों को स्कीमा से टाइप करें, `z.input<typeof schema>`, और सिर्फ उन कीज़ को ढीला करें जो खाली शुरू होती हैं (`total: number | undefined`)। हाथ से लिखा `city: string | undefined`, `z.string().optional()` के साथ मेल नहीं खाता, जिसकी की वैकल्पिक होती है।",
+    "Starts empty, required on submit: a text, a date and a picked id start as `''` with `z.string({ error }).min(1, error)`; a number and an enum start as `undefined` with `z.number({ error })` / `z.enum(X, { error })`. Type the values as `z.input<typeof schema>` and loosen only those numbers and enums.": "खाली शुरू हो और सबमिट पर ज़रूरी हो: टेक्स्ट, तारीख और चुनी गई id `''` से शुरू होते हैं, `z.string({ error }).min(1, error)` के साथ; संख्या और enum `undefined` से शुरू होते हैं, `z.number({ error })` / `z.enum(X, { error })` के साथ। मानों का टाइप `z.input<typeof schema>` रखें और केवल उन्हीं संख्याओं और enum को ढीला करें।",
+    "Create and edit with different rules: one `createSchema(isEdit)` whose field differs (`password: isEdit ? z.string() : z.string().min(8)`), not a ternary of two schemas of different shapes, which doesn't type.": "बनाने और संपादित करने के अलग नियम: एक ही `createSchema(isEdit)` जिसका फ़ील्ड बदलता है (`password: isEdit ? z.string() : z.string().min(8)`), न कि अलग आकार वाले दो स्कीमा के बीच ternary, जो टाइप त्रुटि देता है।",
     "A failed submit focuses the first invalid field, also for server field errors.": "विफल सबमिट पर पहले अमान्य फील्ड पर फोकस जाता है, सर्वर के फील्ड एरर्स के लिए भी।",
     "TabLayout turns child routes with staticData.tab into tabs that are links.": "TabLayout, staticData.tab वाले चाइल्ड राउट्स को ऐसे टैब्स में बदलता है जो लिंक होते हैं।",
     "A tab with a permission is hidden from users without it, and guard() denies its URL.": "अनुमति वाला टैब उन यूज़र्स से छिपा रहता है जिनके पास वह अनुमति नहीं है, और guard() उसके URL को रोकता है।",
@@ -459,7 +460,6 @@
     "Footer with Border (Small)": "बॉर्डर के साथ फुटर (छोटा)",
     "Carousel component.": "कैरोसेल कंपोनेंट।",
     "A themed TanStack Charts (`@tanstack/charts`) component for Bonyad. Renders any `defineChart()` definition inside a container wired to Bonyad's light and dark `--chart-1..5`, border, typography, and popover tooltip tokens. Charts stay LTR by default so axes read left to right in every app. Numbers and dates on the axes follow `LocaleProvider` (Persian digits and Jalali dates in `fa-IR`); a tick `format` of your own wins.": "Bonyad के लिए थीम किया गया TanStack Charts (`@tanstack/charts`) कंपोनेंट। किसी भी `defineChart()` परिभाषा को ऐसे कंटेनर में रेंडर करता है जो Bonyad के लाइट व डार्क `--chart-1..5`, बॉर्डर, टाइपोग्राफी और पॉपओवर टूलटिप टोकन से जुड़ा है। चार्ट डिफ़ॉल्ट रूप से LTR रहते हैं ताकि हर ऐप में अक्ष बाएं से दाएं पढ़े जाएं। अक्षों पर अंक और तारीखें `LocaleProvider` का पालन करती हैं (`fa-IR` में फारसी अंक और जलाली तारीखें); आपका अपना टिक `format` प्राथमिकता रखता है।",
-    "The marks and scales come from `@tanstack/charts`, so install it in the app too: `pnpm add @tanstack/charts`.": "मार्क्स और स्केल्स `@tanstack/charts` से आते हैं, इसलिए इसे ऐप में भी इंस्टॉल करें: `pnpm add @tanstack/charts`।",
     "The marks are `barY`, `lineY`, `areaY`… from `@tanstack/charts` (there is no `line` or `bar`). `color: '<field>'` splits the data into series and colours them; `fill` / `stroke` take a CSS colour, never a field name. The examples below: stacked bars with a tooltip and an axis `format`, lines with a legend.": "मार्क्स `@tanstack/charts` से `barY`, `lineY`, `areaY`… हैं (`line` या `bar` नहीं है)। `color: '<field>'` डेटा को सीरीज़ में बांटता है और रंग देता है; `fill` / `stroke` CSS रंग लेते हैं, फील्ड का नाम कभी नहीं। नीचे उदाहरण हैं: टूलटिप और अक्ष `format` के साथ स्टैक्ड बार, लीजेंड के साथ लाइंस।",
     "Area": "एरिया",
     "Line": "लाइन",
@@ -626,6 +626,7 @@
     "Recipe: Row actions and bulk delete": "रो एक्शन्स और बल्क डिलीट",
     "Recipe: Cursor list": "कर्सर लिस्ट",
     "Recipe: Form page and form dialog": "फॉर्म पेज और फॉर्म डायलॉग",
+    "Recipe: Form in steps": "चरणों वाला फ़ॉर्म",
     "Recipe: Detail page with tabs": "टैब्स वाला डिटेल पेज",
     "Recipe: A queue worked one item at a time": "एक समय में एक आइटम पर काम करने वाली क्यू",
     "Recipe: A route the user may not open": "ऐसा राउट जिसे यूज़र नहीं खोल सकता",
@@ -988,6 +989,11 @@
     "The span's name, after the arrow that opens it. A long name is cut; make its column wider with `grid-cols-*` on `Waterfall`.": "खोलने वाले तीर के बाद स्पैन का नाम। लंबा नाम कट जाता है; `Waterfall` पर `grid-cols-*` से इसका कॉलम चौड़ा करें।",
     "`@/modules/Returns/components/NoteField`: a note whose `@` suggests teammates (`@bonyad/ui/trigger-menu`); `field.Textarea` if you don't need it": "`@/modules/Returns/components/NoteField`: ऐसा नोट जिसमें `@` टीम के साथियों का सुझाव देता है (`@bonyad/ui/trigger-menu`); ज़रूरत न हो तो `field.Textarea`",
     "`@/mocks/orderHistory`: when each demo order reached its statuses; a real API sends the history": "`@/mocks/orderHistory`: हर डेमो ऑर्डर अपनी स्थितियों पर कब पहुँचा; असली API इतिहास भेजता है",
-    "`@/mocks/traces`: made-up steps of the request behind each demo log entry": "`@/mocks/traces`: हर डेमो लॉग एंट्री के पीछे की रिक्वेस्ट के काल्पनिक चरण"
+    "`@/mocks/traces`: made-up steps of the request behind each demo log entry": "`@/mocks/traces`: हर डेमो लॉग एंट्री के पीछे की रिक्वेस्ट के काल्पनिक चरण",
+    "One form and one schema over three steps: «next» checks only its own step, and a server error opens the step it belongs to.": "तीन चरणों में एक फ़ॉर्म और एक स्कीमा: «अगला» केवल अपने चरण की जाँच करता है, और सर्वर की त्रुटि उसी चरण को खोलती है जिससे वह जुड़ी है।",
+    "Keep one useAppForm and one schema, and list each step's fields next to it (RETURN_STEP_FIELDS). Values stay when a step leaves the page.": "एक useAppForm और एक स्कीमा रखें, और हर चरण के फ़ील्ड उसके पास सूचीबद्ध करें (RETURN_STEP_FIELDS)। चरण के पेज से हटने पर भी मान बने रहते हैं।",
+    "«Next» runs form.validateField(name, 'change') for its fields, then reads form.getFieldMeta(name)?.errors: validateField doesn't return the errors of the form's own schema.": "«अगला» अपने फ़ील्ड के लिए form.validateField(name, 'change') चलाता है, फिर form.getFieldMeta(name)?.errors पढ़ता है: validateField फ़ॉर्म के अपने स्कीमा की त्रुटियाँ नहीं लौटाता।",
+    "The Stepper only shows the way: steps ahead are disabled, finished ones open with a click.": "Stepper केवल रास्ता दिखाता है: आगे के चरण निष्क्रिय रहते हैं, पूरे हो चुके चरण क्लिक से खुलते हैं।",
+    "Split a form into steps only when a later step depends on an earlier one or it is truly long. Otherwise use the form recipe with FieldSets.": "फ़ॉर्म को चरणों में तभी बाँटें जब कोई चरण पिछले चरण पर निर्भर हो या फ़ॉर्म सचमुच लंबा हो। वरना FieldSet के साथ form रेसिपी इस्तेमाल करें।"
   }
 }

@@ -17,7 +17,6 @@
     "modules/Logs/components/LogDetailSheet/index.ts": "optional sheet with one log's details; omit it if the row says everything",
     "modules/Returns/messages.ts": "demo copy dictionary; replace with plain strings in a single-language panel",
     "modules/Returns/types.ts": "the types of a return request; write your own record's",
-    "modules/Returns/api.ts": "query and mutation options, written like the ones in `offset-list`",
     "modules/Returns/constants.ts": "status and reason labels with their badge colours",
     "modules/Returns/utils/waitTime.ts": "how long a request has waited, as text",
     "modules/Returns/components/ReturnQueuePane/index.ts": "barrel export of ReturnQueuePane.tsx",
@@ -117,15 +116,37 @@
         "Fields are named after the @bonyad/ui component they render: field.Input, field.MoneyInput, field.DatePicker.",
         "A dependent field (the cancel reason) is TanStack Form’s own listeners + form.Subscribe.",
         "FormActions renders in place on a page and moves into the dialog footer by itself.",
-        "Type the form's values from the schema, `z.input<typeof schema>`, and loosen only the keys that start empty (`total: number | undefined`). A hand-written `city: string | undefined` doesn't fit `z.string().optional()`, whose key is optional.",
+        "Starts empty, required on submit: a text, a date and a picked id start as `''` with `z.string({ error }).min(1, error)`; a number and an enum start as `undefined` with `z.number({ error })` / `z.enum(X, { error })`. Type the values as `z.input<typeof schema>` and loosen only those numbers and enums.",
+        "Create and edit with different rules: one `createSchema(isEdit)` whose field differs (`password: isEdit ? z.string() : z.string().min(8)`), not a ternary of two schemas of different shapes, which doesn't type.",
         "A failed submit focuses the first invalid field, also for server field errors."
       ],
       "files": [
         "modules/Orders/components/OrderForm/OrderForm.tsx",
         "modules/Orders/components/OrderForm/OrderItems.tsx",
         "modules/Orders/components/OrderForm/index.ts",
+        "modules/Orders/schemas.ts",
         "modules/Orders/modules/Create/Page.tsx",
         "modules/Orders/components/CreateOrderDialog/CreateOrderDialog.tsx"
+      ]
+    },
+    {
+      "slug": "stepped-form",
+      "title": "Form in steps",
+      "summary": "One form and one schema over three steps: «next» checks only its own step, and a server error opens the step it belongs to.",
+      "demoPath": "/returns/new",
+      "points": [
+        "Keep one useAppForm and one schema, and list each step's fields next to it (RETURN_STEP_FIELDS). Values stay when a step leaves the page.",
+        "«Next» runs form.validateField(name, 'change') for its fields, then reads form.getFieldMeta(name)?.errors: validateField doesn't return the errors of the form's own schema.",
+        "The Stepper only shows the way: steps ahead are disabled, finished ones open with a click.",
+        "Split a form into steps only when a later step depends on an earlier one or it is truly long. Otherwise use the form recipe with FieldSets."
+      ],
+      "files": [
+        "routes/(app)/returns/new.tsx",
+        "modules/Returns/modules/Create/Page.tsx",
+        "modules/Returns/modules/Create/components/ReturnForm/ReturnForm.tsx",
+        "modules/Returns/modules/Create/components/ReturnForm/index.ts",
+        "modules/Returns/modules/Create/schemas.ts",
+        "modules/Returns/api.ts"
       ]
     },
     {
