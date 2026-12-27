@@ -1,4 +1,11 @@
-import { type CSSProperties, type ReactNode, useState } from 'react'
+import {
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 
 import {
   BottomNavigation,
@@ -32,7 +39,7 @@ import {
 } from '@bonyad/ui/sidebar'
 import { IconDots } from '@tabler/icons-react'
 import { useHotkey } from '@tanstack/react-hotkeys'
-import { Outlet } from '@tanstack/react-router'
+import { Outlet, useRouterState } from '@tanstack/react-router'
 import { cn } from 'tailwind-variants'
 
 import { ravandHotkeys, useRavandStrings } from '../../app'
@@ -98,7 +105,6 @@ export function MainLayout({
 }: MainLayoutProps) {
   const menu = useMenu()
   const activePath = useActivePath(menu)
-  const t = useRavandStrings()
   const bottomNavOptions: MainLayoutBottomNavOptions | undefined =
     bottomNavigation === true
       ? {}
@@ -118,31 +124,7 @@ export function MainLayout({
   return (
     <SidebarProvider className="h-dvh overflow-hidden">
       <PanelHotkeys />
-      {/* shadcn's Sidebar is a raw div: name it as the navigation landmark. */}
-      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role */}
-      <Sidebar role="navigation" aria-label={t.mainMenu}>
-        {brand && <SidebarHeader>{brand}</SidebarHeader>}
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupContent>
-              <SidebarMenu className="gap-1.5">
-                {menu.map(({ to, title, icon: Icon }) => (
-                  <SidebarMenuItem key={to}>
-                    <SidebarMenuButton
-                      className="h-10 gap-2.5 rounded-lg px-3 text-sm [&_svg]:size-[18px]"
-                      isActive={to === activePath}
-                      render={<MenuLink to={to} active={to === activePath} />}
-                    >
-                      {Icon && <Icon />}
-                      <span>{title}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
-      </Sidebar>
+      <MainSidebar brand={brand} menu={menu} activePath={activePath} />
       <SidebarInset
         className="group/main min-h-0 overflow-hidden"
         style={insetStyle}
@@ -313,7 +295,9 @@ function MenuDrawer({
               key={to}
               to={to}
               active={to === activePath}
-              onClick={() => setOpen(false)}
+              onClick={(event) => {
+                if (isPlainLinkClick(event)) setOpen(false)
+              }}
               className="flex min-h-20 min-w-0 flex-col items-center justify-center gap-2 rounded-2xl bg-muted/50 px-2 py-3 text-center text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-(--primary-hover)"
             >
               {Icon && <Icon className="size-6" />}
@@ -323,6 +307,78 @@ function MenuDrawer({
         </nav>
       </DrawerContent>
     </Drawer>
+  )
+}
+
+/** True when a click will follow the link in this tab (not a new tab or prevented click). */
+function isPlainLinkClick(event: MouseEvent<HTMLAnchorElement>) {
+  if (event.defaultPrevented || event.button !== 0) return false
+  if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey)
+    return false
+  const target = event.currentTarget.getAttribute('target')
+  return !target || target === '_self'
+}
+
+/** The panel sidebar: closes its mobile drawer when a link is followed, leaving desktop alone. */
+function MainSidebar({
+  brand,
+  menu,
+  activePath,
+}: {
+  brand?: ReactNode
+  menu: MenuItem[]
+  activePath: string | undefined
+}) {
+  const t = useRavandStrings()
+  const { isMobile, setOpenMobile } = useSidebar()
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
+  const prevPathname = useRef(pathname)
+
+  useEffect(() => {
+    if (prevPathname.current !== pathname) {
+      prevPathname.current = pathname
+      if (isMobile) setOpenMobile(false)
+    }
+  }, [pathname, isMobile, setOpenMobile])
+
+  const closeOnFollow = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (isMobile && isPlainLinkClick(event)) setOpenMobile(false)
+  }
+
+  return (
+    // shadcn's Sidebar is a raw div: name it as the navigation landmark.
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+    <Sidebar role="navigation" aria-label={t.mainMenu}>
+      {brand && <SidebarHeader>{brand}</SidebarHeader>}
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu className="gap-1.5">
+              {menu.map(({ to, title, icon: Icon }) => (
+                <SidebarMenuItem key={to}>
+                  <SidebarMenuButton
+                    className="h-10 gap-2.5 rounded-lg px-3 text-sm [&_svg]:size-[18px]"
+                    isActive={to === activePath}
+                    render={
+                      <MenuLink
+                        to={to}
+                        active={to === activePath}
+                        onClick={closeOnFollow}
+                      />
+                    }
+                  >
+                    {Icon && <Icon />}
+                    <span>{title}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+    </Sidebar>
   )
 }
 

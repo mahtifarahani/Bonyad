@@ -156,6 +156,62 @@ describe('Sidebar exports', () => {
     expect(separator!.getAttribute('data-orientation')).toBe('horizontal')
     expect(screen.getByText('سفارش‌ها')).toBeTruthy()
   })
+
+  it('uses logical inline-end placement and a 24px desktop target for sidebar actions', () => {
+    render(
+      <Persian>
+        <SidebarProvider>
+          <Sidebar>
+            <SidebarContent>
+              <SidebarGroup>
+                <SidebarGroupLabel>فروش</SidebarGroupLabel>
+                <SidebarGroupAction aria-label="افزودن" />
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton>سفارش‌ها</SidebarMenuButton>
+                      <SidebarMenuAction aria-label="بیشتر" />
+                      <SidebarMenuSub>
+                        <SidebarMenuSubItem>
+                          <SidebarMenuSubButton href="#">
+                            مرجوعی‌ها
+                          </SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                      </SidebarMenuSub>
+                    </SidebarMenuItem>
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            </SidebarContent>
+          </Sidebar>
+        </SidebarProvider>
+      </Persian>,
+    )
+
+    const groupAction = screen.getByRole('button', { name: 'افزودن' })
+    expect(groupAction.className).toContain('end-3')
+    expect(groupAction.className).not.toMatch(/\bright-/)
+
+    const menuAction = screen.getByRole('button', { name: 'بیشتر' })
+    expect(menuAction.className).toContain('end-0.5')
+    expect(menuAction.className).toContain('w-6')
+    expect(menuAction.className).toContain('aspect-square')
+    expect(menuAction.className).toContain('top-1')
+    expect(menuAction.className).toContain(
+      'peer-data-[size=default]/menu-button:top-1',
+    )
+    expect(menuAction.className).toContain(
+      'peer-data-[size=sm]/menu-button:top-0.5',
+    )
+    expect(menuAction.className).toContain(
+      'peer-data-[size=lg]/menu-button:top-2',
+    )
+    expect(menuAction.className).not.toMatch(/\bright-/)
+
+    const subButton = screen.getByRole('link', { name: 'مرجوعی‌ها' })
+    expect(subButton.className).toContain('-translate-x-px')
+    expect(subButton.className).toContain('rtl:translate-x-px')
+  })
 })
 
 describe('sidebar-cookie-restore patch', () => {

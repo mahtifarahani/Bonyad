@@ -239,6 +239,202 @@ const toTailwindVariants = (source, file) => {
   return result
 }
 
+// 3b. Workaround for a shadcn@4.24.1 `--rtl` bug: its `mergeProps` visitor only inspects the
+//     first argument, whereas UI SDK templates pass `{ "data-slot": ... }` first and
+//     `{ className: cn(...) }` second. Apply the same RTL class mapping to later `mergeProps`
+//     arguments so classes like `right-3`, `right-1` and `-translate-x-px` aren't left physical.
+//     Idempotent, so it stays harmless once upstream shadcn inspects every `mergeProps` argument.
+const RTL_PHYSICAL_PREFIXES = [
+  ['-ml-', '-ms-'],
+  ['-mr-', '-me-'],
+  ['ml-', 'ms-'],
+  ['mr-', 'me-'],
+  ['pl-', 'ps-'],
+  ['pr-', 'pe-'],
+  ['-left-', '-start-'],
+  ['-right-', '-end-'],
+  ['left-', 'start-'],
+  ['right-', 'end-'],
+  ['inset-l-', 'inset-inline-start-'],
+  ['inset-r-', 'inset-inline-end-'],
+  ['rounded-tl-', 'rounded-ss-'],
+  ['rounded-tr-', 'rounded-se-'],
+  ['rounded-bl-', 'rounded-es-'],
+  ['rounded-br-', 'rounded-ee-'],
+  ['rounded-l-', 'rounded-s-'],
+  ['rounded-r-', 'rounded-e-'],
+  ['rounded-tl', 'rounded-ss'],
+  ['rounded-tr', 'rounded-se'],
+  ['rounded-bl', 'rounded-es'],
+  ['rounded-br', 'rounded-ee'],
+  ['rounded-l', 'rounded-s'],
+  ['rounded-r', 'rounded-e'],
+  ['border-l-', 'border-s-'],
+  ['border-r-', 'border-e-'],
+  ['border-l', 'border-s'],
+  ['border-r', 'border-e'],
+  ['text-left', 'text-start'],
+  ['text-right', 'text-end'],
+  ['scroll-ml-', 'scroll-ms-'],
+  ['scroll-mr-', 'scroll-me-'],
+  ['scroll-pl-', 'scroll-ps-'],
+  ['scroll-pr-', 'scroll-pe-'],
+  ['float-left', 'float-start'],
+  ['float-right', 'float-end'],
+  ['clear-left', 'clear-start'],
+  ['clear-right', 'clear-end'],
+  ['origin-top-left', 'origin-top-start'],
+  ['origin-top-right', 'origin-top-end'],
+  ['origin-bottom-left', 'origin-bottom-start'],
+  ['origin-bottom-right', 'origin-bottom-end'],
+  ['origin-left', 'origin-start'],
+  ['origin-right', 'origin-end'],
+]
+const RTL_SIDE_SKIP = ['-left-', '-right-', 'left-', 'right-']
+const RTL_TRANSLATE_X = [
+  ['-translate-x-', 'translate-x-'],
+  ['translate-x-', '-translate-x-'],
+]
+const RTL_RESIZE_CURSORS = [
+  ['cursor-w-resize', 'cursor-e-resize'],
+  ['cursor-e-resize', 'cursor-w-resize'],
+]
+const splitTailwindToken = (token) => {
+  let depth = 0
+  let lastColon = -1
+  for (let i = 0; i < token.length; i++) {
+    const ch = token[i]
+    if (ch === '[' || ch === '(') depth++
+    else if (ch === ']' || ch === ')') depth--
+    else if (ch === ':' && depth === 0) lastColon = i
+  }
+  const variant = lastColon === -1 ? '' : token.slice(0, lastColon)
+  const rest = lastColon === -1 ? token : token.slice(lastColon + 1)
+  const slash = rest.lastIndexOf('/')
+  const inBracket =
+    slash !== -1 && rest.indexOf('[') !== -1 && slash > rest.indexOf('[')
+  if (slash !== -1 && !inBracket && !/^\[/.test(rest)) {
+    return [variant, rest.slice(0, slash), rest.slice(slash + 1)]
+  }
+  return [variant, rest, '']
+}
+const applyRtlClasses = (classes) => {
+  const tokens = classes.split(' ')
+  const tokenSet = new Set(tokens)
+  return tokens
+    .flatMap((token) => {
+      if (!token || token.startsWith('rtl:') || token.startsWith('ltr:'))
+        return [token]
+      if (token === 'cn-rtl-flip') return ['rtl:rotate-180']
+      const [variant, util, opacity] = splitTailwindToken(token)
+      if (!util) return [token]
+      const join = (v, u) =>
+        `${v ? `${v}:` : ''}${u}${opacity ? `/${opacity}` : ''}`
+      for (const [from, to] of RTL_TRANSLATE_X) {
+        if (util.startsWith(from)) {
+          const mirrored = join(
+            variant ? `rtl:${variant}` : 'rtl',
+            util.replace(from, to),
+          )
+          return tokenSet.has(mirrored) ? [token] : [token, mirrored]
+        }
+      }
+      for (const [from, to] of RTL_RESIZE_CURSORS) {
+        if (util === from) {
+          const mirrored = join(variant ? `rtl:${variant}` : 'rtl', to)
+          return tokenSet.has(mirrored) ? [token] : [token, mirrored]
+        }
+      }
+      const physicalSide =
+        variant.includes('data-[side=left]') ||
+        variant.includes('data-[side=right]') ||
+        variant.includes('[data-side=left]') ||
+        variant.includes('[data-side=right]')
+      for (const [from, to] of RTL_PHYSICAL_PREFIXES) {
+        if (physicalSide && RTL_SIDE_SKIP.some((p) => from.startsWith(p)))
+          continue
+        if (from.endsWith('-') ? util.startsWith(from) : util === from) {
+          return [join(variant, util.replace(from, to))]
+        }
+      }
+      return [token]
+    })
+    .join(' ')
+}
+const findMatching = (source, openIndex, openChar, closeChar) => {
+  let depth = 0
+  for (let i = openIndex; i < source.length; i++) {
+    const ch = source[i]
+    if (ch === '"' || ch === "'" || ch === '`') {
+      const end = readStringLiteral(source, i)
+      if (end === -1) return -1
+      i = end - 1
+      continue
+    }
+    if (ch === openChar) depth++
+    else if (ch === closeChar && --depth === 0) return i
+  }
+  return -1
+}
+const fixMergePropsRtl = (source) => {
+  let out = ''
+  let pos = 0
+  for (
+    let at = source.indexOf('mergeProps(', pos);
+    at !== -1;
+    at = source.indexOf('mergeProps(', pos)
+  ) {
+    const open = at + 'mergeProps'.length
+    const close = findMatching(source, open, '(', ')')
+    if (close === -1) break
+    out += source.slice(pos, open)
+    const call = source.slice(open, close + 1)
+    // Rewrite string literals inside any `className: ...` property of `mergeProps(...)`.
+    let fixed = ''
+    let cPos = 0
+    for (const match of call.matchAll(/\bclassName\s*:\s*/g)) {
+      const valStart = match.index + match[0].length
+      fixed += call.slice(cPos, valStart)
+      if (call[valStart] === '"' || call[valStart] === "'") {
+        const end = readStringLiteral(call, valStart)
+        const quote = call[valStart]
+        const inner = call.slice(valStart + 1, end - 1)
+        fixed += `${quote}${applyRtlClasses(inner)}${quote}`
+        cPos = end
+      } else if (call.startsWith('cn(', valStart)) {
+        const cnClose = findMatching(call, valStart + 2, '(', ')')
+        if (cnClose === -1) {
+          cPos = valStart
+          continue
+        }
+        const cnCall = call.slice(valStart, cnClose + 1)
+        let cnFixed = ''
+        let i = 0
+        while (i < cnCall.length) {
+          const ch = cnCall[i]
+          if (ch === '"' || ch === "'") {
+            const end = readStringLiteral(cnCall, i)
+            if (end === -1) break
+            const inner = cnCall.slice(i + 1, end - 1)
+            cnFixed += `${ch}${applyRtlClasses(inner)}${ch}`
+            i = end
+          } else {
+            cnFixed += ch
+            i++
+          }
+        }
+        fixed += cnFixed
+        cPos = cnClose + 1
+      } else {
+        cPos = valStart
+      }
+    }
+    out += fixed + call.slice(cPos)
+    pos = close + 1
+  }
+  return out + source.slice(pos)
+}
+
 /** Applies a folder's patches, in the order of their names, to `files` (repo path -> content). */
 function applyPatches(files, dir) {
   const patches = existsSync(dir)
@@ -334,7 +530,8 @@ const toUiStrings = (source) => {
 addDir(
   join(tmp, 'src', 'components', 'ui'),
   join(pkgDir, 'src', 'components', 'ui'),
-  (source, file) => toUiStrings(toTailwindVariants(source, file)),
+  (source, file) =>
+    toUiStrings(fixMergePropsRtl(toTailwindVariants(source, file))),
 )
 addDir(
   join(tmp, 'src', 'hooks'),
