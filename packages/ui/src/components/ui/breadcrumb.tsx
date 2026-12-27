@@ -13,7 +13,7 @@ import { UiStringsContext } from "@/lib/ui-strings"
 function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
   return (
     <nav
-      aria-label="breadcrumb"
+      aria-label={React.use(UiStringsContext)["breadcrumb"]}
       data-slot="breadcrumb"
       className={cn(className)}
       {...props}

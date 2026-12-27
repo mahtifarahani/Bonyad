@@ -3,6 +3,7 @@ import type { UiStrings } from '@bonyad/ui/lib/ui-strings'
 import type { LandingCopy } from '../types'
 
 const arUiStrings: UiStrings = {
+  breadcrumb: 'مسار الصفحة',
   Close: 'إغلاق',
   'Command Palette': 'لوحة الأوامر',
   'Displays the mobile sidebar.': 'عرض الشريط الجانبي للهاتف.',
@@ -13,6 +14,7 @@ const arUiStrings: UiStrings = {
   'More pages': 'صفحات أخرى',
   Next: 'التالي',
   'Next slide': 'الشريحة التالية',
+  pagination: 'التنقل بين الصفحات',
   Previous: 'السابق',
   'Previous slide': 'الشريحة السابقة',
   'Search for a command to run...': 'ابحث عن أمر لتشغيله...',
@@ -28,6 +30,7 @@ const arUiStrings: UiStrings = {
   'Choose file': 'اختيار ملف',
   'Choose the month': 'اختيار الشهر',
   'Choose the year': 'اختيار السنة',
+  carousel: 'عرض شرائح',
   Clear: 'مسح',
   Collapsed: 'مطوي',
   "Couldn't load. Try again.": 'تعذّر التحميل. حاول مرة أخرى.',
@@ -58,6 +61,7 @@ const arUiStrings: UiStrings = {
   Saturation: 'التشبع',
   'Search options': 'البحث في الخيارات',
   Selected: 'محدد',
+  slide: 'شريحة',
   'Show options': 'عرض الخيارات',
   'Show password': 'إظهار كلمة المرور',
   'Starts at {start}, lasts {duration}': 'يبدأ عند {start}، ويستمر {duration}',
@@ -67,6 +71,7 @@ const arUiStrings: UiStrings = {
   Invalid: 'غير صالح',
   'No results': 'لا توجد نتائج',
   'No room for more': 'لا يوجد متسع للمزيد',
+  Notifications: 'الإشعارات',
   of: 'من',
   'Press Enter to add it': 'اضغط Enter للإضافة',
   Removed: 'تمت الإزالة',

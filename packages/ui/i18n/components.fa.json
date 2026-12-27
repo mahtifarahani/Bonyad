@@ -1,6 +1,7 @@
 {
   "$comment": "Persian for the few strings inside the raw shadcn components (screen-reader labels, the command palette and mobile-sidebar titles). Applied by scripts/sync-shadcn.mjs before patches/.",
   "strings": {
+    "breadcrumb": "مسیر صفحه",
     "Close": "بستن",
     "Command Palette": "پالت دستورها",
     "Displays the mobile sidebar.": "منوی کناری در نمای موبایل.",
@@ -11,6 +12,7 @@
     "More pages": "صفحه‌های بیشتر",
     "Next": "بعدی",
     "Next slide": "اسلاید بعدی",
+    "pagination": "صفحه‌بندی",
     "Previous": "قبلی",
     "Previous slide": "اسلاید قبلی",
     "Search for a command to run...": "دستوری برای اجرا جستجو کنید...",

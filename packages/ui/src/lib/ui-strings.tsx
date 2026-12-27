@@ -13,6 +13,7 @@ import * as React from 'react'
 
 /** The English text the components render, by key. */
 export type UiStrings = {
+  breadcrumb: string
   Close: string
   'Command Palette': string
   'Displays the mobile sidebar.': string
@@ -23,6 +24,7 @@ export type UiStrings = {
   'More pages': string
   Next: string
   'Next slide': string
+  pagination: string
   Previous: string
   'Previous slide': string
   'Search for a command to run...': string
@@ -40,6 +42,8 @@ export type UiStrings = {
   'Choose file': string
   'Choose the month': string
   'Choose the year': string
+  /** What a screen reader calls a `Carousel`, after its name. */
+  carousel: string
   Clear: string
   Collapsed: string
   "Couldn't load. Try again.": string
@@ -59,6 +63,8 @@ export type UiStrings = {
   Invalid: string
   'No results': string
   'No room for more': string
+  /** The name of the region with the toasts. */
+  Notifications: string
   of: string
   'Left edge': string
   Options: string
@@ -77,6 +83,8 @@ export type UiStrings = {
   Saturation: string
   'Search options': string
   Selected: string
+  /** What a screen reader calls a `CarouselItem`. */
+  slide: string
   'Show options': string
   'Show password': string
   /** A bar of `Waterfall`. The times replace `{start}` and `{duration}`. */
@@ -98,6 +106,7 @@ export type UiStrings = {
  * faUiStrings.Close // 'بستن'
  */
 export const faUiStrings: UiStrings = {
+  breadcrumb: 'مسیر صفحه',
   Close: 'بستن',
   'Command Palette': 'پالت دستورها',
   'Displays the mobile sidebar.': 'منوی کناری در نمای موبایل.',
@@ -108,6 +117,7 @@ export const faUiStrings: UiStrings = {
   'More pages': 'صفحه‌های بیشتر',
   Next: 'بعدی',
   'Next slide': 'اسلاید بعدی',
+  pagination: 'صفحه‌بندی',
   Previous: 'قبلی',
   'Previous slide': 'اسلاید قبلی',
   'Search for a command to run...': 'دستوری برای اجرا جستجو کنید...',
@@ -124,6 +134,7 @@ export const faUiStrings: UiStrings = {
   'Choose file': 'انتخاب فایل',
   'Choose the month': 'انتخاب ماه',
   'Choose the year': 'انتخاب سال',
+  carousel: 'اسلایدشو',
   Clear: 'پاک کردن',
   Collapsed: 'بسته شد',
   "Couldn't load. Try again.": 'بارگذاری نشد. دوباره امتحان کنید.',
@@ -143,6 +154,7 @@ export const faUiStrings: UiStrings = {
   Invalid: 'نامعتبر',
   'No results': 'موردی پیدا نشد',
   'No room for more': 'جای بیشتری نیست',
+  Notifications: 'اعلان‌ها',
   of: 'از',
   'Left edge': 'لبهٔ چپ',
   Options: 'گزینه‌ها',
@@ -161,6 +173,7 @@ export const faUiStrings: UiStrings = {
   Saturation: 'اشباع',
   'Search options': 'جستجو در گزینه‌ها',
   Selected: 'انتخاب‌شده',
+  slide: 'اسلاید',
   'Show options': 'نمایش گزینه‌ها',
   'Show password': 'نمایش رمز عبور',
   'Starts at {start}, lasts {duration}': 'شروع در {start}، مدت {duration}',

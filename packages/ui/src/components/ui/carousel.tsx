@@ -50,6 +50,7 @@ function Carousel({
       <CarouselPrimitive.Carousel
         orientation={orientation}
         align={align}
+        aria-roledescription={React.use(UiStringsContext)["carousel"]}
         className={cn("group/carousel relative", className)}
         {...props}
       />
@@ -86,6 +87,7 @@ function CarouselItem({
 
   return (
     <CarouselPrimitive.CarouselItem
+      aria-roledescription={React.use(UiStringsContext)["slide"]}
       // UI SDK names a slide "2 of 5", in English only.
       render={(itemProps, { index }) => (
         <div

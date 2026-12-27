@@ -3,6 +3,7 @@ import type { UiStrings } from '@bonyad/ui/lib/ui-strings'
 import type { LandingCopy } from '../types'
 
 const esUiStrings: UiStrings = {
+  breadcrumb: 'Ruta de navegación',
   Close: 'Cerrar',
   'Command Palette': 'Paleta de comandos',
   'Displays the mobile sidebar.': 'Muestra la barra lateral móvil.',
@@ -13,6 +14,7 @@ const esUiStrings: UiStrings = {
   'More pages': 'Más páginas',
   Next: 'Siguiente',
   'Next slide': 'Diapositiva siguiente',
+  pagination: 'Paginación',
   Previous: 'Anterior',
   'Previous slide': 'Diapositiva anterior',
   'Search for a command to run...': 'Buscar un comando...',
@@ -28,6 +30,7 @@ const esUiStrings: UiStrings = {
   'Choose file': 'Elegir archivo',
   'Choose the month': 'Elegir el mes',
   'Choose the year': 'Elegir el año',
+  carousel: 'carrusel',
   Clear: 'Limpiar',
   Collapsed: 'Contraído',
   "Couldn't load. Try again.": 'No se pudo cargar. Inténtalo de nuevo.',
@@ -58,6 +61,7 @@ const esUiStrings: UiStrings = {
   Saturation: 'Saturación',
   'Search options': 'Buscar opciones',
   Selected: 'Seleccionado',
+  slide: 'diapositiva',
   'Show options': 'Mostrar opciones',
   'Show password': 'Mostrar contraseña',
   'Starts at {start}, lasts {duration}': 'Empieza en {start}, dura {duration}',
@@ -67,6 +71,7 @@ const esUiStrings: UiStrings = {
   Invalid: 'No válido',
   'No results': 'Sin resultados',
   'No room for more': 'No caben más',
+  Notifications: 'Notificaciones',
   of: 'de',
   'Press Enter to add it': 'Pulsa Intro para añadirlo',
   Removed: 'Eliminado',

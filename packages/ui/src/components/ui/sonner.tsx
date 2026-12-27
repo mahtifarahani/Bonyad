@@ -4,6 +4,7 @@ import { useDirection } from "@/components/bonyad/direction"
 import { createPortal } from "react-dom"
 import { useRef, useEffect } from "react"
 import { bindPersistentLayer } from "@ui-sdk/core"
+import { useUiStrings } from "@/lib/ui-strings"
 import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 import {
@@ -14,8 +15,9 @@ import {
   IconLoader,
 } from "@tabler/icons-react"
 
-const Toaster = ({ ...props }: ToasterProps) => {
+const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
   const direction = useDirection()
+  const strings = useUiStrings()
   const { theme = "system" } = useTheme()
 
   const layer = useRef<HTMLDivElement>(null)
@@ -37,6 +39,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
     >
       <Sonner
         dir={direction}
+        containerAriaLabel={strings.Notifications}
         theme={theme as ToasterProps["theme"]}
         className="toaster group"
         icons={{
@@ -55,9 +58,11 @@ const Toaster = ({ ...props }: ToasterProps) => {
           } as React.CSSProperties
         }
         toastOptions={{
+          closeButtonAriaLabel: strings.Close,
           classNames: {
             toast: "cn-toast",
           },
+          ...toastOptions,
         }}
         {...props}
       />

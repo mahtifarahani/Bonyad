@@ -8,6 +8,7 @@ import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { Breadcrumb } from '@/components/ui/breadcrumb'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import {
@@ -27,8 +28,10 @@ import {
 } from '@/components/ui/command'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { DirectionProvider } from '@/components/bonyad/direction'
+import { Pagination } from '@/components/ui/pagination'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { Sidebar, SidebarProvider, SidebarRail } from '@/components/ui/sidebar'
+import { Toaster } from '@/components/ui/sonner'
 import { Toggle } from '@/components/ui/toggle'
 import { enUiStrings, faUiStrings } from '@/lib/ui-strings'
 import { Persian } from '@/test/persian'
@@ -211,6 +214,28 @@ const openDialog = (
   </Dialog>
 )
 
+/** The English a component's source gives to a reader or a screen reader: text, and naming attributes. */
+function hardCoded(source: string) {
+  const code = source.replaceAll(/\/\*[\s\S]*?\*\/|(?<!:)\/\/.*/g, '')
+  // `name="text"`, `name: 'text'`, or a JSX expression with quoted text in it.
+  const attribute =
+    /\b(?:aria-(?:label|roledescription|valuetext|description|placeholder)|title|alt|placeholder|\w*AriaLabel)["']?\s*(?:[=:]\s*(["'])(.*?)\1|=\{((?:\$\{[^}]*\}|[^}\n])*))/g
+  const named = [...code.matchAll(attribute)].flatMap(
+    ([, , text, expression = '']) =>
+      text ??
+      // `strings["Close"]`, `typeof x === "string"` and `${…}` are code; other quotes hold text.
+      [
+        ...expression
+          .replaceAll(/\[["'][^\]]*["']\]|===? ["']\w*["']|\$\{[^}]*\}/g, '')
+          .matchAll(/(["'`])(.*?)\1/g),
+      ].map((quoted) => quoted[2]),
+  )
+  const written = [
+    ...code.matchAll(/>\s*([A-Z][a-z]+(?: [A-Za-z ,.'!?-]+)?)\s*</g),
+  ].map((match) => match[1])
+  return [...named, ...written].filter((text) => /[A-Za-z]{2,}/.test(text))
+}
+
 describe('the strings in the components', () => {
   it("match i18n/components.fa.json, with shadcn's English as the keys", () => {
     const { strings } = JSON.parse(
@@ -225,13 +250,61 @@ describe('the strings in the components', () => {
       expect(value).toBe(key)
   })
 
-  it('leaves no English text in the generated components', () => {
-    const hardcoded = readdirSync(uiDir).filter((file) =>
-      />\s*Close\s*<|="(Close|Loading|Toggle Sidebar)"/.test(
-        readFileSync(join(uiDir, file), 'utf8'),
-      ),
+  it('finds English that a component writes by itself', () => {
+    expect(hardCoded('<nav aria-label="breadcrumb" />')).toHaveLength(1)
+    expect(hardCoded("<p title={open ? 'Hide' : text}>")).toHaveLength(1)
+    expect(hardCoded('<p aria-label={`Remove ${name}`}>')).toHaveLength(1)
+    expect(hardCoded('<Toaster closeButtonAriaLabel="Close" />')).toHaveLength(
+      1,
     )
-    expect(hardcoded).toEqual([])
+    expect(hardCoded('{ containerAriaLabel: "Toasts" }')).toHaveLength(1)
+    expect(hardCoded('<span className="sr-only">Close</span>')).toHaveLength(1)
+    expect(hardCoded('<span>\n  More pages\n</span>')).toHaveLength(1)
+    expect(
+      hardCoded(
+        '<p aria-label={strings["Close"]} aria-hidden="true">{strings.Close}</p>',
+      ),
+    ).toEqual([])
+  })
+
+  it('leaves no English text in a component: it belongs in UiStrings', () => {
+    const files = [uiDir, join(uiDir, '../bonyad')].flatMap((dir) =>
+      readdirSync(dir, { recursive: true, encoding: 'utf8' })
+        .filter((file) => file.endsWith('.tsx') && !file.includes('.test.'))
+        .map((file) => join(dir, file)),
+    )
+    expect(files.length).toBeGreaterThan(80)
+    expect(
+      files.flatMap((file) =>
+        hardCoded(readFileSync(file, 'utf8')).map(
+          (text) => `${file.slice(uiDir.length - 2)}: ${text}`,
+        ),
+      ),
+    ).toEqual([])
+  })
+
+  it('name the parts that only a screen reader meets', () => {
+    stubLayoutApis()
+    render(
+      <Persian>
+        <Breadcrumb />
+        <Pagination />
+        <Carousel>
+          <CarouselContent>
+            <CarouselItem>الف</CarouselItem>
+          </CarouselContent>
+        </Carousel>
+        <Toaster />
+      </Persian>,
+    )
+    expect(screen.getByRole('navigation', { name: 'مسیر صفحه' })).toBeTruthy()
+    expect(screen.getByRole('navigation', { name: 'صفحه‌بندی' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: /^اعلان‌ها/ })).toBeTruthy()
+    expect(
+      [...document.querySelectorAll('[aria-roledescription]')].map((element) =>
+        element.getAttribute('aria-roledescription'),
+      ),
+    ).toEqual(['اسلایدشو', 'اسلاید'])
   })
 
   it.each([undefined, 'rtl' as const, 'ltr' as const])(

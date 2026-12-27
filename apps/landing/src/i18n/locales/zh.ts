@@ -3,6 +3,7 @@ import type { UiStrings } from '@bonyad/ui/lib/ui-strings'
 import type { LandingCopy } from '../types'
 
 const zhUiStrings: UiStrings = {
+  breadcrumb: '面包屑导航',
   Close: '关闭',
   'Command Palette': '命令面板',
   'Displays the mobile sidebar.': '显示移动端侧边栏。',
@@ -13,6 +14,7 @@ const zhUiStrings: UiStrings = {
   'More pages': '更多页面',
   Next: '下一页',
   'Next slide': '下一张',
+  pagination: '分页',
   Previous: '上一页',
   'Previous slide': '上一张',
   'Search for a command to run...': '搜索要运行的命令……',
@@ -28,6 +30,7 @@ const zhUiStrings: UiStrings = {
   'Choose file': '选择文件',
   'Choose the month': '选择月份',
   'Choose the year': '选择年份',
+  carousel: '轮播',
   Clear: '清除',
   Collapsed: '已折叠',
   "Couldn't load. Try again.": '加载失败，请重试。',
@@ -58,6 +61,7 @@ const zhUiStrings: UiStrings = {
   Saturation: '饱和度',
   'Search options': '搜索选项',
   Selected: '已选中',
+  slide: '幻灯片',
   'Show options': '显示选项',
   'Show password': '显示密码',
   'Starts at {start}, lasts {duration}': '开始于 {start}，持续 {duration}',
@@ -67,6 +71,7 @@ const zhUiStrings: UiStrings = {
   Invalid: '无效',
   'No results': '没有结果',
   'No room for more': '已达上限',
+  Notifications: '通知',
   of: '/',
   'Press Enter to add it': '按 Enter 键添加',
   Removed: '已移除',

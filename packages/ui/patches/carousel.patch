@@ -4,6 +4,7 @@ Why:
    arrow keys right to left by itself.)
 2. UI SDK names each slide by its position in English ("2 of 5"). In another language the name is
    the slide's number in the app's own digits; an `aria-label` of the slide wins.
+- "carousel" and "slide", which UI SDK says in English only, in the app's language.
 
 --- a/packages/ui/src/components/ui/carousel.tsx
 +++ b/packages/ui/src/components/ui/carousel.tsx
@@ -15,7 +16,15 @@ Why:
  import { UiStringsContext } from "@/lib/ui-strings"
  
  type CarouselLayout = {
-@@ -81,9 +82,21 @@
+@@ -49,6 +50,7 @@
+       <CarouselPrimitive.Carousel
+         orientation={orientation}
+         align={align}
++        aria-roledescription={React.use(UiStringsContext)["carousel"]}
+         className={cn("group/carousel relative", className)}
+         {...props}
+       />
+@@ -81,9 +83,22 @@
    ...props
  }: React.ComponentProps<typeof CarouselPrimitive.CarouselItem>) {
    const { orientation, align } = React.useContext(CarouselLayoutContext)
@@ -23,6 +32,7 @@ Why:
  
    return (
      <CarouselPrimitive.CarouselItem
++      aria-roledescription={React.use(UiStringsContext)["slide"]}
 +      // UI SDK names a slide "2 of 5", in English only.
 +      render={(itemProps, { index }) => (
 +        <div
@@ -37,7 +47,7 @@ Why:
        className={cn(
          "min-w-0 shrink-0 grow-0 basis-full",
          carouselGutters[orientation][align][1],
-@@ -115,7 +128,9 @@
+@@ -115,7 +130,9 @@
        )}
        {...props}
      >
@@ -48,7 +58,7 @@ Why:
        <span className="sr-only">{React.use(UiStringsContext)["Previous slide"]}</span>
      </CarouselPrimitive.CarouselPrevious>
    )
-@@ -142,7 +157,9 @@
+@@ -142,7 +159,9 @@
        )}
        {...props}
      >

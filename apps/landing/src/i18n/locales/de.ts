@@ -3,6 +3,7 @@ import type { UiStrings } from '@bonyad/ui/lib/ui-strings'
 import type { LandingCopy } from '../types'
 
 const deUiStrings: UiStrings = {
+  breadcrumb: 'Brotkrumennavigation',
   Close: 'Schließen',
   'Command Palette': 'Befehlspalette',
   'Displays the mobile sidebar.': 'Zeigt die mobile Seitenleiste an.',
@@ -13,6 +14,7 @@ const deUiStrings: UiStrings = {
   'More pages': 'Weitere Seiten',
   Next: 'Weiter',
   'Next slide': 'Nächste Folie',
+  pagination: 'Seitennummerierung',
   Previous: 'Zurück',
   'Previous slide': 'Vorherige Folie',
   'Search for a command to run...': 'Nach einem Befehl suchen...',
@@ -28,6 +30,7 @@ const deUiStrings: UiStrings = {
   'Choose file': 'Datei wählen',
   'Choose the month': 'Monat wählen',
   'Choose the year': 'Jahr wählen',
+  carousel: 'Karussell',
   Clear: 'Leeren',
   Collapsed: 'Eingeklappt',
   "Couldn't load. Try again.": 'Laden fehlgeschlagen. Bitte erneut versuchen.',
@@ -59,6 +62,7 @@ const deUiStrings: UiStrings = {
   Saturation: 'Sättigung',
   'Search options': 'Optionen durchsuchen',
   Selected: 'Ausgewählt',
+  slide: 'Folie',
   'Show options': 'Optionen anzeigen',
   'Show password': 'Passwort anzeigen',
   'Starts at {start}, lasts {duration}':
@@ -69,6 +73,7 @@ const deUiStrings: UiStrings = {
   Invalid: 'Ungültig',
   'No results': 'Keine Ergebnisse',
   'No room for more': 'Kein Platz für weitere',
+  Notifications: 'Benachrichtigungen',
   of: 'von',
   'Press Enter to add it': 'Zum Hinzufügen Enter drücken',
   Removed: 'Entfernt',

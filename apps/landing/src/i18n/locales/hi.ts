@@ -3,6 +3,7 @@ import type { UiStrings } from '@bonyad/ui/lib/ui-strings'
 import type { LandingCopy } from '../types'
 
 const hiUiStrings: UiStrings = {
+  breadcrumb: 'ब्रेडक्रंब',
   Close: 'बंद करें',
   'Command Palette': 'कमांड पैलेट',
   'Displays the mobile sidebar.': 'मोबाइल साइडबार दिखाता है।',
@@ -13,6 +14,7 @@ const hiUiStrings: UiStrings = {
   'More pages': 'और पेज',
   Next: 'अगला',
   'Next slide': 'अगली स्लाइड',
+  pagination: 'पृष्ठ क्रमांकन',
   Previous: 'पिछला',
   'Previous slide': 'पिछली स्लाइड',
   'Search for a command to run...': 'चलाने के लिए कमांड खोजें...',
@@ -28,6 +30,7 @@ const hiUiStrings: UiStrings = {
   'Choose file': 'फाइल चुनें',
   'Choose the month': 'महीना चुनें',
   'Choose the year': 'वर्ष चुनें',
+  carousel: 'कैरोसेल',
   Clear: 'साफ करें',
   Collapsed: 'समेटा गया',
   "Couldn't load. Try again.": 'लोड नहीं हो सका। फिर से कोशिश करें।',
@@ -58,6 +61,7 @@ const hiUiStrings: UiStrings = {
   Saturation: 'संतृप्ति',
   'Search options': 'विकल्प खोजें',
   Selected: 'चयनित',
+  slide: 'स्लाइड',
   'Show options': 'विकल्प दिखाएं',
   'Show password': 'पासवर्ड दिखाएं',
   'Starts at {start}, lasts {duration}': '{start} पर शुरू, अवधि {duration}',
@@ -67,6 +71,7 @@ const hiUiStrings: UiStrings = {
   Invalid: 'अमान्य',
   'No results': 'कोई परिणाम नहीं',
   'No room for more': 'और जगह नहीं है',
+  Notifications: 'सूचनाएँ',
   of: '/',
   'Press Enter to add it': 'जोड़ने के लिए Enter दबाएँ',
   Removed: 'हटाया गया',

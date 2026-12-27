@@ -2,16 +2,19 @@ Why:
 - Follow Bonyad's reading direction.
 - Keep Sonner in the top layer and bind it with UI SDK's `bindPersistentLayer`: a toast stays above
   every overlay, its buttons work over a modal one, and a press on it closes nothing.
+- Name the region and the close button in the app's language, and keep them when an app passes
+  `toastOptions`.
 
 --- a/packages/ui/src/components/ui/sonner.tsx
 +++ b/packages/ui/src/components/ui/sonner.tsx
-@@ -1,48 +1,68 @@
+@@ -1,48 +1,73 @@
  "use client"
  
 +import { useDirection } from "@/components/bonyad/direction"
 +import { createPortal } from "react-dom"
 +import { useRef, useEffect } from "react"
 +import { bindPersistentLayer } from "@ui-sdk/core"
++import { useUiStrings } from "@/lib/ui-strings"
  import { useTheme } from "next-themes"
  import { Toaster as Sonner, type ToasterProps } from "sonner"
 -import { IconCircleCheck, IconInfoCircle, IconAlertTriangle, IconAlertOctagon, IconLoader } from "@tabler/icons-react"
@@ -23,8 +26,10 @@ Why:
 +  IconLoader,
 +} from "@tabler/icons-react"
  
- const Toaster = ({ ...props }: ToasterProps) => {
+-const Toaster = ({ ...props }: ToasterProps) => {
++const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
 +  const direction = useDirection()
++  const strings = useUiStrings()
    const { theme = "system" } = useTheme()
  
 -  return (
@@ -82,6 +87,7 @@ Why:
 +    >
 +      <Sonner
 +        dir={direction}
++        containerAriaLabel={strings.Notifications}
 +        theme={theme as ToasterProps["theme"]}
 +        className="toaster group"
 +        icons={{
@@ -100,9 +106,11 @@ Why:
 +          } as React.CSSProperties
 +        }
 +        toastOptions={{
++          closeButtonAriaLabel: strings.Close,
 +          classNames: {
 +            toast: "cn-toast",
 +          },
++          ...toastOptions,
 +        }}
 +        {...props}
 +      />
