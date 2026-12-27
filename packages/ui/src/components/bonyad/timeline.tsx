@@ -85,14 +85,14 @@ const timelineMarkerVariants = tv({
       default:
         'border-border bg-card text-muted-foreground data-[complete]:border-primary/40 data-[complete]:bg-primary/10 data-[complete]:text-primary data-[current]:border-primary data-[current]:bg-primary data-[current]:text-primary-foreground data-[current]:ring-4 data-[current]:ring-primary/15',
       primary:
-        'tone-primary border-tone-soft/60 bg-tone-soft/16 text-tone-text data-[current]:border-tone data-[current]:bg-tone data-[current]:text-tone-foreground data-[current]:ring-4 data-[current]:ring-tone-soft/30',
+        'tone-primary border-tone-soft/60 bg-tint-tone-soft/16 text-tone-text data-[current]:border-tone data-[current]:bg-tone data-[current]:text-tone-foreground data-[current]:ring-4 data-[current]:ring-tone-soft/30',
       success:
-        'tone-success border-tone-soft/60 bg-tone-soft/16 text-tone-text data-[current]:border-tone data-[current]:bg-tone data-[current]:text-tone-foreground data-[current]:ring-4 data-[current]:ring-tone-soft/30',
+        'tone-success border-tone-soft/60 bg-tint-tone-soft/16 text-tone-text data-[current]:border-tone data-[current]:bg-tone data-[current]:text-tone-foreground data-[current]:ring-4 data-[current]:ring-tone-soft/30',
       warning:
-        'tone-warning border-tone-soft/60 bg-tone-soft/16 text-tone-text data-[current]:border-tone data-[current]:bg-tone data-[current]:text-tone-foreground data-[current]:ring-4 data-[current]:ring-tone-soft/30',
-      info: 'tone-info border-tone-soft/60 bg-tone-soft/16 text-tone-text data-[current]:border-tone data-[current]:bg-tone data-[current]:text-tone-foreground data-[current]:ring-4 data-[current]:ring-tone-soft/30',
+        'tone-warning border-tone-soft/60 bg-tint-tone-soft/16 text-tone-text data-[current]:border-tone data-[current]:bg-tone data-[current]:text-tone-foreground data-[current]:ring-4 data-[current]:ring-tone-soft/30',
+      info: 'tone-info border-tone-soft/60 bg-tint-tone-soft/16 text-tone-text data-[current]:border-tone data-[current]:bg-tone data-[current]:text-tone-foreground data-[current]:ring-4 data-[current]:ring-tone-soft/30',
       destructive:
-        'tone-destructive border-tone-soft/60 bg-tone-soft/16 text-tone-text data-[current]:border-tone data-[current]:bg-tone data-[current]:text-tone-foreground data-[current]:ring-4 data-[current]:ring-tone-soft/30',
+        'tone-destructive border-tone-soft/60 bg-tint-tone-soft/16 text-tone-text data-[current]:border-tone data-[current]:bg-tone data-[current]:text-tone-foreground data-[current]:ring-4 data-[current]:ring-tone-soft/30',
     },
   },
   defaultVariants: {

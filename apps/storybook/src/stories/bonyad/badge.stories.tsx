@@ -74,6 +74,49 @@ const colours = [
 ] as const
 const shapes = ['default', 'secondary', 'outline', 'ghost', 'link'] as const
 
+// Every surface the kit itself puts a badge or a button on.
+const surfaces = [
+  'bg-background',
+  'bg-card',
+  'bg-popover',
+  'bg-muted',
+  'bg-muted/50',
+  'bg-accent',
+  'bg-secondary',
+  'bg-sidebar',
+  'bg-sidebar-accent',
+  'bg-card *:bg-primary/6',
+  'bg-card *:bg-accent/60',
+  'bg-card *:tone-warning *:bg-tone-soft/16',
+  'bg-card *:tone-destructive *:bg-tone-soft/16',
+]
+
+/** Every colour keeps its contrast on a selected row, a grey box, a menu or an alert, light and dark. */
+export const OnEverySurface: Story = {
+  render: () => (
+    <div className="flex flex-col">
+      {surfaces.map((surface) => (
+        <div key={surface} className={surface}>
+          <div className="flex flex-wrap items-center gap-2 p-2">
+            {colours.flatMap((color) =>
+              (['secondary', 'outline', 'ghost'] as const).map((variant) => (
+                <Badge key={color + variant} variant={variant} color={color}>
+                  {color}
+                </Badge>
+              )),
+            )}
+            {colours.map((color) => (
+              <Button key={color} size="sm" variant="secondary" color={color}>
+                {color}
+              </Button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  ),
+}
+
 /** `variant` is the shape and `color` the meaning: every pair of them works. */
 export const ShapesAndColours: Story = {
   render: () => (

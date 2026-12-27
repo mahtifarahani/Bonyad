@@ -202,7 +202,7 @@ function TokenInput({
                       showRemove={false}
                       data-invalid={invalid ? '' : undefined}
                       data-repeated={repeated ? '' : undefined}
-                      className="max-w-full transition-shadow data-invalid:bg-destructive-soft/16 data-invalid:text-destructive data-repeated:ring-2 data-repeated:ring-ring"
+                      className="max-w-full transition-shadow data-invalid:bg-tint-destructive-soft/16 data-invalid:text-destructive data-repeated:ring-2 data-repeated:ring-ring"
                     >
                       {invalid && (
                         <>
