@@ -26,6 +26,8 @@ type Overlay = {
   onPhone?: 'beside'
   /** Ravand's `field.AsyncCombobox`: only in the form. */
   inForm?: boolean
+  /** Opened from code by its button, which Safari doesn't focus on a press. */
+  byCode?: boolean
   /** A question on a computer waits for its answer. */
   asks?: boolean
 }
@@ -44,7 +46,13 @@ const OVERLAYS: Overlay[] = [
     last: END,
     asks: true,
   },
-  { name: 'confirm', popup: 'alert-dialog-content', last: END, asks: true },
+  {
+    name: 'confirm',
+    popup: 'alert-dialog-content',
+    last: END,
+    asks: true,
+    byCode: true,
+  },
   { name: 'dropdown-menu', popup: 'menu-content' },
   { name: 'context-menu', popup: 'menu-content', open: 'right-click' },
   { name: 'menubar', popup: 'menu-content' },
@@ -74,7 +82,7 @@ const OVERLAYS: Overlay[] = [
     last: '[data-slot="button"] >> nth=-1',
   },
   { name: 'color-picker', popup: 'popover-content', last: 'input >> nth=-1' },
-  { name: 'command', popup: 'dialog-content' },
+  { name: 'command', popup: 'dialog-content', byCode: true },
 ]
 
 type Device = {
@@ -227,7 +235,7 @@ for (const device of DEVICES)
         for (const overlay of OVERLAYS.filter(
           ({ inForm }) => nested || !inForm,
         ))
-          test(overlay.name, async ({ page }) => {
+          test(overlay.name, async ({ page, browserName }) => {
             await openPage(page, nested ? 'in-form-dialog' : 'alone', direction)
             const form = page.getByRole('dialog', { name: FORM })
             if (nested) {
@@ -278,7 +286,13 @@ for (const device of DEVICES)
 
             await page.keyboard.press('Escape')
             await expectClosed('Escape')
-            if (overlay.open !== 'right-click')
+            if (overlay.byCode && browserName === 'webkit')
+              await expect
+                .soft(
+                  form.locator(':focus').or(form.and(page.locator(':focus'))),
+                )
+                .toHaveCount(1)
+            else if (overlay.open !== 'right-click')
               await expect
                 .soft(trigger, 'focus after Escape')
                 .toBeFocused({ timeout: 2000 })

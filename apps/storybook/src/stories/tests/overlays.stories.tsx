@@ -392,7 +392,6 @@ function Overlays() {
       <Combobox items={names} defaultValue="Option 1">
         <ComboboxTrigger
           data-testid="combobox-button"
-          aria-label="City"
           render={<Button type="button" variant="outline" />}
         >
           <ComboboxValue />
@@ -419,14 +418,9 @@ function Overlays() {
           <TriggerMenuList />
         </TriggerMenuContent>
       </TriggerMenu>
-      <DatePicker
-        data-testid="date-picker"
-        aria-label="Date"
-        defaultValue="2026-12-01"
-      />
+      <DatePicker data-testid="date-picker" defaultValue="2026-12-01" />
       <DateRangePicker
         data-testid="date-range-picker"
-        aria-label="Dates"
         clearable
         defaultValue={{ from: '2026-12-01', to: '2026-12-09' }}
       />
