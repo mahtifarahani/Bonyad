@@ -2,14 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { CONCEPTS } from './concepts.js'
 import { knowledge } from './knowledge.js'
-import {
-  findComponents,
-  findMissing,
-  findTargets,
-  levenshtein,
-  normalize,
-  stem,
-} from './search.js'
+import { findComponents, findMissing, findTargets } from './search.js'
 
 const k = knowledge()
 const top = (need: string) =>
@@ -18,31 +11,6 @@ const topTargets = (need: string) =>
   findTargets(k, need, 3).map((m) => m.target.name)
 
 describe('ui_find_component search', () => {
-  it('normalizes Arabic letters and ZWNJ', () => {
-    expect(normalize('كد تأييد')).toBe('کد تأیید')
-    expect(normalize('صفحه‌بندی')).toBe('صفحه بندی')
-  })
-
-  it('stems English and Persian plurals', () => {
-    expect(stem('buttons')).toBe('button')
-    expect(stem('boxes')).toBe('box')
-    expect(stem('entries')).toBe('entry')
-    expect(stem('modals')).toBe('modal')
-    expect(stem('pickers')).toBe('picker')
-    expect(stem('inputs')).toBe('input')
-    expect(stem('progress')).toBe('progress')
-    expect(stem('status')).toBe('status')
-    expect(stem('دکمهها')).toBe('دکمه')
-    expect(stem('تاریخهای')).toBe('تاریخ')
-  })
-
-  it('computes Damerau-Levenshtein distance', () => {
-    expect(levenshtein('button', 'buton')).toBe(1)
-    expect(levenshtein('dialog', 'dialgo')).toBe(1)
-    expect(levenshtein('datepicker', 'datepickr')).toBe(1)
-    expect(levenshtein('combobox', 'combobx')).toBe(1)
-  })
-
   it.each([
     ['pick a delivery date', 'date-picker'],
     ['تاریخ تحویل', 'date-picker'],
@@ -219,9 +187,43 @@ describe('ui_find_component search', () => {
     expect(topTargets(need)[0]).toBe(expected)
   })
 
-  it('does not answer with words that only a description shares', () => {
-    for (const need of ['print invoice', 'countdown timer', 'order details'])
-      expect(topTargets(need)).toEqual([])
+  it('calls it a guess when only the description shares a word', () => {
+    const matches = findTargets(k, 'order details')
+    expect(matches.length).toBeGreaterThan(0)
+    expect(matches.every((match) => match.weak)).toBe(true)
+    expect(findTargets(k, 'zebra')).toEqual([])
+  })
+
+  // Loose wording in English, Persian and Finglish, as people and small models write it.
+  it.each([
+    ['user picture', 'avatar'],
+    ['عکس کاربر', 'avatar'],
+    ['aks karbar', 'avatar'],
+    ['کلید روشن خاموش', 'switch'],
+    ['roshan khamosh kardan', 'switch'],
+    ['step by step form', 'stepper'],
+    ['منوی سه نقطه', 'dropdown-menu'],
+    ['menu se noghte', 'dropdown-menu'],
+    ['پالت دستورات', 'command'],
+    ['search everything with ctrl k', 'command'],
+    ['مطمئنی میخوای پاک کنی', 'alert-dialog'],
+    ['پنل از بغل باز بشه', 'sheet'],
+    ['message at bottom that goes away', 'sonner'],
+    ['yellow notice box', 'alert'],
+    ['number of items with + and -', 'number-stepper'],
+    ['az tarikh ta tarikh', 'date-range-picker'],
+    ['switch between table and cards', 'segmented-control'],
+    ['متن طولانی که بریده بشه', 'truncate'],
+    ['import csv', 'file-dropzone'],
+  ])('loose wording: %s → %s', (need, expected) => {
+    expect(findMissing(k, need)).toBeUndefined()
+    expect(topTargets(need)[0]).toBe(expected)
+  })
+
+  it('finds every component by its own name, as it is and in words', () => {
+    for (const { name } of k.components)
+      for (const need of [name, name.replaceAll('-', ' ')])
+        expect(topTargets(need)[0]).toBe(name)
   })
 
   it('flags a similar spelling as weak, and only when nothing else matches', () => {

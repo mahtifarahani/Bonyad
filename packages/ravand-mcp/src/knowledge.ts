@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
 
+import type { SearchWords } from './match.js'
+
 export interface RavandExport {
   name: string
   module: string
@@ -51,11 +53,22 @@ export interface RavandKnowledge {
   version: string
   description: string
   rules: string[]
+  /** The search's vocabulary, from `tooling/knowledge/words.mjs`. */
+  words: SearchWords
+  /** What people call each component of @bonyad/ui, by its name. */
+  uiNames?: Record<string, string[]>
   modules: {
     name: string
     importPath: string
     summary: string
     exports: RavandExport[]
+  }[]
+  /** Types the signatures mention without a public export. */
+  types?: {
+    name: string
+    description: string
+    signature: string
+    usedBy: string[]
   }[]
   recipes: RavandRecipe[]
   /** The sections of `docs/page-ideas.md`; the first one is where to start. */

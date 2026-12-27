@@ -32,6 +32,27 @@ const warnings = (dir: string) =>
     .map((f) => f.check)
 
 describe('ui_doctor', () => {
+  it('names the imported icons that the installed package does not have', () => {
+    const dir = app({
+      'package.json': JSON.stringify({
+        dependencies: { '@bonyad/ui': '^0.1.0', '@tabler/icons-react': '^3' },
+      }),
+      'node_modules/@tabler/icons-react/package.json': '{}',
+      'node_modules/@tabler/icons-react/dist/esm/tabler-icons-react.mjs':
+        "export { default as IconCurrency } from './icons/IconCurrency.mjs';",
+      'src/App.tsx':
+        "import { IconCurrency, IconCurrencyToman } from '@tabler/icons-react'",
+    })
+    const icons = doctor(dir).filter((finding) => finding.check === 'icons')
+    expect(icons).toHaveLength(1)
+    expect(icons[0]).toMatchObject({
+      level: 'error',
+      file: 'src/App.tsx',
+      line: 1,
+      fix: 'Use one that exists, e.g. IconCurrency.',
+    })
+  })
+
   it('passes the demo panel', () => {
     const demo = resolve(
       dirname(fileURLToPath(import.meta.url)),

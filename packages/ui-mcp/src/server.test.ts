@@ -38,8 +38,8 @@ describe('@bonyad/ui-mcp', () => {
     expect(tools.every((t) => t.annotations?.readOnlyHint)).toBe(true)
     const instructions = client.getInstructions() ?? ''
     expect(instructions).toContain('ui_find_component')
-    expect(instructions).toContain('needs[]')
-    expect(instructions).toContain('names[]')
+    expect(instructions).toContain('needs: [')
+    expect(instructions).toContain('names: [')
     expect(instructions).toContain('asChild')
     expect(instructions).toContain('render')
     expect(instructions).toContain('@bonyad/ravand-mcp')
@@ -231,9 +231,10 @@ describe('@bonyad/ui-mcp', () => {
     ])
 
     const typo = await call('ui_find_component', { need: 'datepickr' })
-    expect(typo.text).toContain('Weak match')
-    const nothing = await call('ui_find_component', { need: 'print invoice' })
-    expect(nothing.text).toContain('No component matches "print invoice"')
+    expect(typo.text).toContain('Not sure about "datepickr"')
+    const nothing = await call('ui_find_component', { need: 'zebra' })
+    expect(nothing.text).toContain('Nothing in @bonyad/ui matches "zebra"')
+    expect(nothing.text).toContain('ui_list_components')
 
     const cn = await call('ui_get_component', { name: 'cn' })
     expect(cn.text).toContain("import { cn } from 'tailwind-variants'")
@@ -242,6 +243,17 @@ describe('@bonyad/ui-mcp', () => {
     expect(got.isError).toBe(true)
     expect(got.text).toContain('card, badge, scroll-area')
     expect(got.text).not.toContain('Did you mean')
+  })
+
+  it('answers for the types and UI SDK parts a page mentions', async () => {
+    const strings = await call('ui_get_component', { name: 'UiStrings' })
+    expect(strings.text).toContain("from '@bonyad/ui/lib/ui-strings'")
+    expect(strings.text).toContain("'Go to next page': string")
+    const inner = await call('ui_get_component', {
+      name: 'SheetPrimitive.Popup.Props',
+    })
+    expect(inner.isError).toBe(false)
+    expect(inner.text).toContain('ui_get_component({ name: "sheet" })')
   })
 
   it('shows a controlled month with marked days for jalali-calendar', async () => {
@@ -358,12 +370,12 @@ describe('@bonyad/ui-mcp', () => {
   it('shows lines, stacked bars, the tooltip context and axis format for chart', async () => {
     const { text } = await call('ui_get_component', { name: 'chart' })
     for (const part of [
-      "import { defineChart, lineY } from '@tanstack/charts'",
       "color: 'branch'",
       'ctx.primaryPoint?.datum',
       'format: (value: number) =>',
     ])
       expect(text).toContain(part)
+    expect(text).toMatch(/import \{[^}]*\blineY\b[^}]*\} from '@/)
   })
 
   it('states the digits rule in the instructions and the persian page', async () => {

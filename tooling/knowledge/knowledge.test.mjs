@@ -25,6 +25,7 @@ import {
   parseShadcnExample,
   oklchToHex,
 } from './ui.mjs'
+import { SAME_WORDS, SYNONYMS } from './words.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const ui = buildUiManifest(root)
@@ -784,4 +785,33 @@ test('`pnpm dlx` and `npx` start each MCP server by its package name', () => {
     const { bin } = JSON.parse(readFileSync(file, 'utf8'))
     assert.equal(bin[name], './dist/index.js')
   }
+})
+
+test('the search has names for every component, and a word is in one group only', () => {
+  for (const component of ui.components)
+    assert.ok(SYNONYMS[component.name]?.length, component.name)
+  const seen = new Map()
+  for (const line of SAME_WORDS.trim().split('\n'))
+    for (const word of line.split(',').map((entry) => entry.trim())) {
+      assert.ok(!seen.has(word), `«${word}» is in two groups`)
+      seen.set(word, line)
+    }
+})
+
+test('both MCP servers have the same word search', () => {
+  const source = (name) =>
+    readFileSync(join(root, `packages/${name}/src/match.ts`), 'utf8')
+  assert.equal(source('ui-mcp'), source('ravand-mcp'))
+})
+
+test('a type a page mentions without exporting it can be looked up', () => {
+  const type = (manifest, name) =>
+    manifest.types.find((entry) => entry.name === name)
+  assert.equal(type(ui, 'UiStrings').importPath, '@bonyad/ui/lib/ui-strings')
+  assert.match(type(ravand, 'DateRangeOptions').signature, /maxDays/)
+})
+
+test('a line comment does not hide the rest of a one-line signature', () => {
+  for (const entry of ravand.modules.flatMap((module) => module.exports))
+    assert.doesNotMatch(entry.signature?.split('\n')[0] ?? '', /\/\/ oxlint/)
 })

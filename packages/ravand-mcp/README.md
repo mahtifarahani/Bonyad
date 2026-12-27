@@ -180,14 +180,14 @@ Or if installed as a devDependency, run the pinned local binaries via `"command"
 | `ravand_list_recipes`   | All verified panel recipes with summaries and file counts (pass `includeRules: true` for architecture rules)                        |
 | `ravand_get_recipe`     | Real, compiling demo files and implementation notes (filter by substring with `files: ["schemas.ts", "api.ts"]`)                    |
 | `ravand_get_page_ideas` | Layout ideas from real admin panels for dashboards, reports, lists, details, queues and more: options to choose from, not templates |
-| `ravand_get_api`        | Signatures and `@example` blocks from TSDoc, module indexes, `fields` bindings, or route `staticData` (batch 1–10)                  |
+| `ravand_get_api`        | Signatures and `@example` blocks from TSDoc, module indexes with prop names, `fields` bindings, or route `staticData` (batch 1–10)  |
 | `ravand_scaffold`       | Generated feature files and integration steps for `list`, `form`, `dialog`, and/or `tabs` (`locale`, `routing`, etc.)               |
 | `ravand_check`          | Runs the exact same structure check as `ravand check` on your app or selected paths under `src/`                                    |
 
 ### Typical agent workflow
 
 1. **Search:** `ravand_find({ "query": "دسترسی", "limit": 5 })` or `ravand_find({ "query": "cursor pagination" })`.
-2. **Read a real recipe or API:** `ravand_get_recipe({ "slug": "orders-list" })` or `ravand_get_api({ "names": ["useTableSearch", "field.MoneyInput", "staticData"] })`.
+2. **Read a real recipe or API:** `ravand_get_recipe({ "slug": "offset-list" })` or `ravand_get_api({ "names": ["useTableSearch", "field.MoneyInput", "staticData"] })`.
 3. **Scaffold & verify:** Generate files via `ravand_scaffold`, wire your API/types, then validate with `ravand_check`.
 
 > **Tip for code-based routing with tabs:** When using `routing: "code"` with tabbed features, set `trailingSlash: 'preserve'` in `createRouter` so Ravand's index-tab links type-check cleanly.

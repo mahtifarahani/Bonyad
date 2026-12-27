@@ -171,26 +171,39 @@ describe('@bonyad/ravand-mcp', () => {
     })
     expect(result.structuredContent).toHaveProperty('matches.length', 2)
 
-    const noMatch = await call('ravand_find', { query: 'chart' })
+    const noMatch = await call('ravand_find', { query: 'zebra' })
     expect(noMatch.isError).toBe(false)
     expect(noMatch.structuredContent).toEqual({ matches: [] })
-    expect(noMatch.text).toContain('ui_find_component({"needs":["chart"]})')
+    expect(noMatch.text).toContain('ui_find_component({"needs":["zebra"]})')
     expect(noMatch.text).toContain('bonyad-ui')
+
+    const missing = await call('ravand_find', { query: 'expandable rows' })
+    expect(missing.text).toMatch(/^\*\*Not built in: expandable rows\.\*\*/)
+    expect(missing.text).toContain('rowExpandingFeature')
+    expect(missing.text).toContain('To build it from:')
 
     const weakMatch = await call('ravand_find', { query: 'guardd' })
     expect(weakMatch.isError).toBe(false)
+    expect(weakMatch.text).toContain('Not sure about "guardd"')
     expect(weakMatch.text).toContain('ui_find_component({"needs":["guardd"]})')
   })
 
   it('batches details, fields and route metadata alongside compact indices', async () => {
     const compact = await call('ravand_get_api', { name: 'table' })
     expect(compact.text).toContain('useTableSearch')
-    expect(compact.text).toContain('includeTypes: true')
+    // The props' names, so nobody has to guess `trueLabel` for `yes`.
+    expect(compact.text).toContain('- `BooleanCell` { yes, no }')
+    expect(compact.text).toContain(
+      '- `useTableSearch(route, schema, options?)`',
+    )
+    expect((await call('ravand_get_api', { name: 'dialog' })).text).toMatch(
+      /- `ConfirmButton` \{ .*confirmLabel.*…Button props \}/,
+    )
     expect(compact.text).not.toContain('export function')
     expect(
-      (await call('ravand_get_api', { name: 'table', includeTypes: true }))
+      (await call('ravand_get_api', { name: 'dialog', includeTypes: true }))
         .text,
-    ).toContain('export function useTableSearch')
+    ).toContain('export function showConfirm')
     const batch = await call('ravand_get_api', {
       names: [
         'Form',
@@ -230,7 +243,7 @@ describe('@bonyad/ravand-mcp', () => {
     expect(overBatch.text).toContain('## Form')
     expect(overBatch.text).toContain('## guard')
     expect(overBatch.text).not.toContain('## useCan')
-    expect(overBatch.text).toContain('useCan, showModal')
+    expect(overBatch.text).toContain('2 not in this answer')
     expect(overBatch.text).toContain(
       'ravand_get_api({"names":["useCan","showModal"]})',
     )
@@ -256,6 +269,45 @@ describe('@bonyad/ravand-mcp', () => {
     expect(errorsBatch.isError).toBe(false)
     expect(errorsBatch.text).toContain('ErrorsAdapter')
     expect(errorsBatch.text).not.toContain('Showing 12 of')
+  })
+
+  it('keeps a long answer whole: what does not fit is named with its call', async () => {
+    const everything = await call('ravand_get_api', {
+      names: ['fields', 'staticData', 'table', 'app', 'form', 'layouts'],
+    })
+    expect(Buffer.byteLength(everything.text)).toBeLessThan(20_000)
+    expect(everything.text).toContain('`BooleanCell` { yes, no }')
+
+    const full = await call('ravand_get_api', {
+      name: 'table',
+      includeTypes: true,
+    })
+    expect(Buffer.byteLength(full.text)).toBeLessThan(20_500)
+    const left = JSON.parse(
+      /Call ravand_get_api\((\{.*?\})\)/.exec(full.text)![1]!,
+    ) as { names: string[] }
+    expect(left.names).toHaveLength(10)
+    const next = await call('ravand_get_api', left)
+    expect(next.isError).toBe(false)
+    expect(next.text).toContain(`## ${left.names[0]}`)
+  })
+
+  it('puts the props before the prose, and answers for every name it shows', async () => {
+    const { text } = await call('ravand_get_api', { name: 'ConfirmButton' })
+    expect(text.indexOf('confirmLabel?: string')).toBeGreaterThan(0)
+    expect(text.indexOf('confirmLabel?: string')).toBeLessThan(
+      text.indexOf('A button that asks first'),
+    )
+    for (const [name, part] of [
+      ['DateRangeOptions', 'maxDays?: number'],
+      ['UiStrings', "ui_get_component({ name: 'UiStrings' })"],
+      ['CardHeader', 'ui_get_component({ name: "card" })'],
+      ['Select', '### field.Select'],
+    ]) {
+      const answer = await call('ravand_get_api', { name })
+      expect(answer.isError).toBe(false)
+      expect(answer.text).toContain(part)
+    }
   })
 
   it('prefers enhanced docs and includes recipe backlinks', async () => {

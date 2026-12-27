@@ -13,7 +13,8 @@ export const CONCEPTS: Concept[] = [
   // No component
   {
     missing: 'kanban board',
-    aliases: 'kanban|kanban board|board|task board|کانبان|برد',
+    aliases:
+      'move card column|card in column|kanban|kanban board|board|task board|کانبان|برد',
     targets: ['card', 'badge', 'scroll-area'],
     note: 'Dragging cards needs a drag-and-drop library.',
   },
@@ -26,7 +27,8 @@ export const CONCEPTS: Concept[] = [
   },
   {
     missing: 'audit log',
-    aliases: 'audit log|audit trail',
+    aliases:
+      'audit log|audit trail|who did what log|who changed what|user action log',
     targets: ['table', 'item', 'timeline'],
   },
   {
@@ -128,7 +130,8 @@ export const CONCEPTS: Concept[] = [
   },
   {
     missing: 'chat',
-    aliases: 'chat|chat message|chat bubble|conversation|messenger|چت|گفتگو',
+    aliases:
+      'message user|direct message|chat|chat message|chat bubble|conversation|messenger|چت|گفتگو',
     targets: ['item', 'avatar', 'textarea'],
   },
   {
@@ -164,7 +167,8 @@ export const CONCEPTS: Concept[] = [
   },
   {
     missing: 'speed dial',
-    aliases: 'speed dial|fab menu',
+    aliases:
+      'speed dial|fab|fab menu|floating button|floating action button|دکمه شناور',
     targets: ['dropdown-menu', 'button'],
   },
   {
@@ -211,6 +215,83 @@ export const CONCEPTS: Concept[] = [
     targets: [],
   },
 
+  {
+    missing: 'file export',
+    aliases:
+      'export|export data|export csv|csv|export table|export button|pdf export',
+    targets: ['button', 'dropdown-menu'],
+    note: 'Build the file in the app (a CSV string in a `Blob`) or link to the API; a library is needed for .xlsx and PDF.',
+  },
+  {
+    missing: 'print view',
+    aliases: 'print|print page|print invoice|print button',
+    targets: ['button', 'table'],
+    note: 'Call `window.print()` and hide the rest with the `print:hidden` class.',
+  },
+  {
+    missing: 'countdown timer',
+    aliases: 'timer|countdown timer',
+    targets: ['progress', 'badge'],
+  },
+  {
+    missing: 'expandable table rows',
+    aliases:
+      'expandable row|expandable table row|table row expand|row expand|row detail|nested table|زیر ردیف',
+    targets: ['table', 'collapsible', 'sheet'],
+    note: 'Draw a second `TableRow` with one `colSpan` cell under the open row, or show the details in a `sheet`.',
+  },
+  {
+    missing: 'sortable table header',
+    aliases: 'sort table|sort column|sortable column|table sort',
+    targets: ['table', 'button'],
+    note: '@bonyad/ravand has it: `DataTable` with `tableSearch`.',
+  },
+  {
+    missing: 'editable table',
+    aliases:
+      'editable table|editable cell|edit cell|inline edit|edit in table|edit table cell',
+    targets: ['table', 'input', 'popover'],
+    note: 'Render the input inside `TableCell`.',
+  },
+  {
+    missing: 'month or year picker',
+    aliases: 'month picker|year picker|choose month|choose year|انتخاب سال',
+    targets: ['select', 'date-picker'],
+  },
+  {
+    missing: 'time range picker',
+    aliases: 'time range|time range picker',
+    targets: ['time-input', 'field'],
+    note: 'Put two `time-input`s side by side.',
+  },
+  {
+    missing: 'image viewer',
+    aliases:
+      'image viewer|image zoom|zoom image|image preview|lightbox|بزرگنمایی عکس',
+    targets: ['dialog', 'carousel', 'aspect-ratio'],
+  },
+  {
+    missing: 'PDF or file viewer',
+    aliases: 'pdf|pdf viewer|file viewer|file preview|document viewer',
+    targets: ['dialog', 'aspect-ratio'],
+    note: 'Show it in an `<iframe>` or with a library.',
+  },
+  {
+    missing: 'emoji picker',
+    aliases: 'emoji|emoji picker|icon picker|ایموجی',
+    targets: ['popover', 'toggle-group'],
+  },
+  {
+    missing: 'guided tour',
+    aliases: 'tour|guided tour|product tour|onboarding tour|coach mark',
+    targets: ['popover', 'dialog'],
+  },
+  {
+    missing: 'address form',
+    aliases: 'address form|address field|postal code|zip code|کد پستی',
+    targets: ['field', 'input', 'combobox'],
+  },
+
   // Other words for a component
   {
     aliases: 'color picker|colour picker|color input|انتخاب رنگ',
@@ -241,7 +322,7 @@ export const CONCEPTS: Concept[] = [
   },
   {
     aliases:
-      'tag input|tag field|token input|chip input|email recipient|ورودی برچسب|ورودی تگ|برچسب ها',
+      'tag input|tag field|token input|chip input|email recipient|ورودی برچسب|ورودی تگ',
     targets: ['token-input', 'combobox'],
   },
   {
@@ -261,18 +342,18 @@ export const CONCEPTS: Concept[] = [
   },
   {
     aliases:
-      'success color|success colour|warning color|warning colour|info color|status color|status colour|green button|approve button|رنگ موفقیت|رنگ هشدار|رنگ وضعیت|دکمه سبز|دکمه تایید',
+      'success color|success colour|warning color|warning colour|info color|status color|status colour|green button|approve button|main color|change panel color|رنگ موفقیت|رنگ هشدار|رنگ وضعیت|دکمه سبز|دکمه تایید',
     targets: ['theme', 'button', 'badge'],
   },
   {
     aliases:
-      'toggle dark mode|dark mode toggle|dark mode switch|theme toggle|theme switch|theme switcher',
+      'darkmode|toggle dark mode|dark mode toggle|dark mode switch|theme toggle|theme switch|theme switcher',
     targets: ['theme', 'switch'],
   },
   {
     aliases:
-      'month view|month calendar|event calendar|calendar with event|تقویم ماهانه|تقویم رویداد',
-    targets: ['jalali-calendar', 'calendar'],
+      'month view|event calendar|calendar with event|full calendar|تقویم رویداد',
+    targets: ['calendar', 'jalali-calendar'],
   },
   {
     aliases: 'side panel|پنل کناری|کشو',
@@ -280,16 +361,18 @@ export const CONCEPTS: Concept[] = [
   },
   {
     aliases:
-      'address form|edit form|create form|contact form|settings form|settings page|صفحه تنظیمات|فرم آدرس',
+      'edit form|create form|contact form|settings form|settings page|صفحه تنظیمات',
     targets: ['field', 'input', 'card'],
   },
   {
     aliases: 'country select|city select|انتخاب کشور|انتخاب شهر|انتخاب استان',
     targets: ['combobox', 'select'],
   },
+  { aliases: 'dropdown', targets: ['select', 'dropdown-menu'] },
   { aliases: 'pricing table|pricing card', targets: ['card'] },
   {
-    aliases: 'number stepper|quantity stepper|plus minus counter',
+    aliases:
+      'number stepper|quantity stepper|plus minus counter|number plus minus',
     targets: ['number-stepper', 'number-input'],
   },
   { aliases: 'image gallery|گالری|گالری تصاویر', targets: ['carousel'] },

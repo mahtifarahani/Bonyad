@@ -6,7 +6,12 @@ import * as z from 'zod'
 
 import { doctor, formatFindings } from './doctor.js'
 import { INSTRUCTIONS } from './instructions.js'
-import { knowledge, type UiComponent, type UiKnowledge } from './knowledge.js'
+import {
+  knowledge,
+  type UiComponent,
+  type UiKnowledge,
+  type UiType,
+} from './knowledge.js'
 import { findMissing, findTargets, type MissingComponent } from './search.js'
 
 const text = (value: string) => ({
@@ -49,6 +54,12 @@ const splitBatch = (items: string[]) => ({
 
 const omittedNote = (tool: string, argument: string, omitted: string[]) =>
   `## Left out\nOne call answers ${MAX_BATCH} items${tool === 'ui_get_component' ? ` (compact: up to ${MAX_BYTES / 1000} kB)` : ''}. Call ${tool} again with ${argument}: ${JSON.stringify(omitted)}`
+
+/** The first sentence, on one line: a description's lines are wrapped in the source. */
+const firstSentence = (description: string) =>
+  (description.split('\n\n')[0] ?? '')
+    .replace(/\s+/g, ' ')
+    .split(/(?<=[^.]\.)\s+(?=[A-Z`«])/)[0] ?? ''
 
 function formatMissing({
   name,
@@ -165,6 +176,21 @@ function formatNamedExample(
   }
 }
 
+function typeDoc(type: UiType): string {
+  const from = type.importPath
+    ? `import type { ${type.name} } from '${type.importPath}'`
+    : 'not exported: pass the values inline'
+  return [
+    `# ${type.name}`,
+    '',
+    `A type${type.usedBy.length ? ` of ${type.usedBy.map((name) => `\`${name}\``).join(', ')}` : ''} (${from}).${type.description ? ` ${type.description}` : ''}`,
+    '',
+    '```ts',
+    type.signature.replace(/^export /, ''),
+    '```',
+  ].join('\n')
+}
+
 type ResolvedTarget =
   | { kind: 'helper'; name: 'lib-locale' | 'persian' | 'theme'; doc: string }
   | { kind: 'component'; component: UiComponent }
@@ -215,6 +241,23 @@ function resolveComponentOrHelper(
   )
   if (byExport) return { kind: 'component', component: byExport }
 
+  const type = k.types?.find((entry) => entry.name.toLowerCase() === lower)
+  if (type) return { kind: 'doc', name: type.name, doc: typeDoc(type) }
+
+  // `SheetPrimitive.Root.Props`: UI SDK's own part, whose props go through the component.
+  const primitive = /^(\w+)Primitive(?:\.|$)/.exec(raw)?.[1]
+  const wrapper =
+    primitive &&
+    k.components
+      .filter((c) => raw.toLowerCase().startsWith(c.name.replaceAll('-', '')))
+      .sort((a, b) => b.name.length - a.name.length)[0]
+  if (wrapper)
+    return {
+      kind: 'doc',
+      name: raw,
+      doc: `# ${raw}\n\nUI SDK's own part under \`${wrapper.name}\`, not an export of @bonyad/ui. Its props go straight to the parts of \`${wrapper.importPath}\`: ui_get_component({ name: "${wrapper.name}" }).`,
+    }
+
   const directDoc = k.docs[`${wanted}.md`]
   if (directDoc) return { kind: 'doc', name: wanted, doc: directDoc }
 
@@ -231,7 +274,7 @@ const findMatchSchema = z.object({
   weak: z
     .boolean()
     .optional()
-    .describe('Only the spelling is similar: probably a typo, not an answer'),
+    .describe('Only part of the need fits: a guess to check, not an answer'),
 })
 
 const findOutputSchema = {
@@ -325,7 +368,7 @@ export function createServer(): McpServer {
         ...[...byCategory].flatMap(([cat, list]) => [
           `## ${cat}`,
           ...list.map(
-            (c) => `- ${c.name} (${c.kind}): ${c.description.split('\n')[0]}`,
+            (c) => `- ${c.name} (${c.kind}): ${firstSentence(c.description)}`,
           ),
           '',
         ]),
@@ -351,7 +394,7 @@ export function createServer(): McpServer {
     {
       title: 'Get @bonyad/ui component(s)',
       description:
-        'Import path, exports, variants, parts (data-slot), props for additions, and examples. Supports batching via names[] (10 per call, up to 19 kB in compact mode; the rest is listed as left out) and compact (default), examples, or full detail modes. Also resolves "locale", "lib-locale" (and helpers like "createFormatters", "localeDirection"), "persian" (and helpers like "formatMoney") and "theme".',
+        'The API of up to 10 components in one call: imports, variants, parts, props and an example. Takes a component ("date-picker"), any export or type name an answer shows ("CardHeader", "UiStrings", "formatMoney"), and the helper pages "locale", "lib-locale", "persian" and "theme". What does not fit is named at the end, with the call that gets it.',
       inputSchema: {
         name: z
           .string()
@@ -420,7 +463,7 @@ export function createServer(): McpServer {
           }
           const suggestions = findTargets(k, words, 3).map((m) => m.target.name)
           errors.push(
-            `No component "${raw}".${suggestions.length ? ` Did you mean: ${suggestions.join(', ')}?` : ''} Use ui_list_components.`,
+            `No component "${raw}".${suggestions.length ? ` Did you mean: ${suggestions.join(', ')}?` : ''} Describe the need with ui_find_component, or see all with ui_list_components.`,
           )
           continue
         }
@@ -492,7 +535,7 @@ export function createServer(): McpServer {
     {
       title: 'Find @bonyad/ui component(s)',
       description:
-        'Find the best @bonyad/ui components and helpers ("lib-locale", "persian", "theme") for one or more described needs (English or Persian, batched via needs[]). Says so when there is no such component, with the nearest building blocks.',
+        'Finds the component for each need, best first (English, Persian or Finglish; up to 10 in needs[]). When there is no such component it says so and names the parts to build it from; when it is not sure it says that too.',
       inputSchema: {
         need: z
           .string()
@@ -524,7 +567,7 @@ export function createServer(): McpServer {
             name: target.name,
             kind: target.kind,
             importPath: target.importPath,
-            description: target.description.split('\n')[0] ?? '',
+            description: firstSentence(target.description),
             score,
             reasons,
             ...(weak ? { weak } : {}),
@@ -554,7 +597,7 @@ export function createServer(): McpServer {
       }: (typeof results)[number]) => {
         const list = matches.map(
           (match, index) =>
-            `${index + 1}. ${match.name} — import from '${match.importPath}' (${match.kind})\n   ${match.description}\n   matched: ${match.reasons.join('; ')}`,
+            `${index + 1}. ${match.name} — import from '${match.importPath}'\n   ${match.description}`,
         )
         if (missing) {
           return [
@@ -566,10 +609,10 @@ export function createServer(): McpServer {
           ].join('\n')
         }
         if (!list.length)
-          return `No component matches "${query}". Try other words, or ui_list_components.`
+          return `Nothing in @bonyad/ui matches "${query}". Say what it does in other words ("choose one from a list"), or call ui_list_components({}). Forms, tables, pages and menus of a Ravand app: ravand_find.`
         if (matches.every((match) => match.weak))
           list.unshift(
-            `No component is called "${query}". Weak match: only the spelling is similar.`,
+            `Not sure about "${query}": only part of it fits. The closest candidates; read one with ui_get_component before using it.`,
           )
         return list.join('\n')
       }
@@ -598,7 +641,7 @@ export function createServer(): McpServer {
     {
       title: "Check an app's @bonyad/ui setup",
       description:
-        'Checks an app folder (its source in src/ or app/, or srcDir): dependency, stylesheet import (no extra tailwindcss), <html lang dir>, matching DirectionProvider/LocaleProvider/RavandProvider direction and locale (plus missing strings warning for non-fa/en locales), valid @bonyad/ui/<name> subpaths, render vs asChild, Tabler icons, tailwind-variants, logical RTL/LTR classes, theme tokens (no hex or palette colours), Latin digits inside Persian text, copied shadcn components.',
+        'Checks an app folder (its source in src/ or app/, or srcDir): dependency, stylesheet import (no extra tailwindcss), <html lang dir>, matching DirectionProvider/LocaleProvider/RavandProvider direction and locale (plus missing strings warning for non-fa/en locales), valid @bonyad/ui/<name> subpaths, render vs asChild, Tabler icons (and that each imported name exists), tailwind-variants, logical RTL/LTR classes, theme tokens (no hex or palette colours), Latin digits inside Persian text, copied shadcn components.',
       inputSchema: {
         appDir: z
           .string()

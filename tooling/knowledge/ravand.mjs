@@ -13,6 +13,7 @@ import {
   reExports,
   resolveImport,
 } from './source.mjs'
+import { SAME_WORDS, STOP_WORDS, SYNONYMS } from './words.mjs'
 
 const MODULE_SUMMARIES = {
   app: 'One-time panel setup: RavandProvider (locale, direction, currency, strings, theme, tooltips, modals, toasts, hotkeys, error adapter), createRavandStrings and createQueryClient.',
@@ -22,7 +23,7 @@ const MODULE_SUMMARIES = {
     'TanStack Table v9 via createTableHook, shadcn data-table parts, cells, and list state in the URL (tableSearch → useTableSearch).',
   form: 'TanStack Form via createFormHook with every @bonyad/ui input bound as field.<Name>, Form, FormActions, SubmitButton, useLeaveGuard.',
   layouts:
-    'MainLayout (sidebar from useMenu), PageLayout (title + breadcrumbs + actions), TabLayout, MainLayoutError.',
+    'MainLayout (sidebar from useMenu), PageLayout (title + breadcrumbs + actions), CreateButton (a list\'s "new" button, pressed with C), TabLayout, RecordPager, MainLayoutError.',
   dialog:
     'Modals opened from code (createModal/showModal), showConfirm, ConfirmButton and FormDialog (Dialog on desktop, Drawer on mobile).',
   agent:
@@ -560,6 +561,39 @@ function recipes(root) {
   })
 }
 
+/**
+ * The types the signatures mention without a public export (`DateRangeOptions`), so that
+ * `ravand_get_api` can answer for every name it shows.
+ */
+function otherTypes(srcDir, modules) {
+  const exports = modules.flatMap((module) => module.exports)
+  const known = new Set(exports.map((entry) => entry.name))
+  const usedBy = new Map()
+  for (const entry of exports)
+    for (const [name] of (entry.signature ?? '').matchAll(/\b[A-Z]\w+/g))
+      if (!known.has(name))
+        usedBy.set(name, (usedBy.get(name) ?? new Set()).add(entry.name))
+  const files = readdirSync(srcDir, { recursive: true })
+    .filter((file) => /\.tsx?$/.test(file) && !file.includes('.test.'))
+    .sort()
+    .map((file) => read(join(srcDir, file)))
+  return [...usedBy].flatMap(([name, users]) => {
+    const declared = new RegExp(
+      `^(?:export )?(?:type|interface) ${name}\\b`,
+      'm',
+    )
+    const text = files.find((file) => declared.test(file))
+    if (!text) return []
+    const { jsdoc, source } = findDeclaration(text, name)
+    return {
+      name,
+      description: jsdoc?.description ?? '',
+      signature: source.trim(),
+      usedBy: [...users],
+    }
+  })
+}
+
 export function buildRavandManifest(root) {
   const pkg = JSON.parse(read(join(root, 'packages/ravand/package.json')))
   const srcDir = join(root, 'packages/ravand/src')
@@ -576,26 +610,31 @@ export function buildRavandManifest(root) {
     slug: recipe.slug,
     names: ravandNamesIn(recipe.files.map((file) => file.code).join('\n')),
   }))
+  const moduleList = modules.map((name) => {
+    const { header, exports } = exportsOf(srcDir, name, shapes)
+    return {
+      name,
+      importPath: `${pkg.name}/${name}`,
+      summary: MODULE_SUMMARIES[name] ?? header ?? '',
+      exports: exports.map((entry) => {
+        const usedInRecipes = recipeNames
+          .filter((recipe) => recipe.names.has(entry.name))
+          .map((recipe) => recipe.slug)
+        return usedInRecipes.length ? { ...entry, usedInRecipes } : entry
+      }),
+    }
+  })
   return {
     package: pkg.name,
     version: pkg.version,
     description: pkg.description,
     rules: RAVAND_RULES,
+    words: { same: SAME_WORDS, stop: STOP_WORDS },
+    // So ravand_find can point at a @bonyad/ui component instead of finding nothing.
+    uiNames: SYNONYMS,
     peerDependencies: pkg.peerDependencies ?? {},
-    modules: modules.map((name) => {
-      const { header, exports } = exportsOf(srcDir, name, shapes)
-      return {
-        name,
-        importPath: `${pkg.name}/${name}`,
-        summary: MODULE_SUMMARIES[name] ?? header ?? '',
-        exports: exports.map((entry) => {
-          const usedInRecipes = recipeNames
-            .filter((recipe) => recipe.names.has(entry.name))
-            .map((recipe) => recipe.slug)
-          return usedInRecipes.length ? { ...entry, usedInRecipes } : entry
-        }),
-      }
-    }),
+    modules: moduleList,
+    types: otherTypes(srcDir, moduleList),
     fields: ravandFields(root),
     staticData: staticData(srcDir),
     recipes: recipeList,

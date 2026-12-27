@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 
+import { closestIcons, installedIcons, unknownIcons } from './icons.js'
 import { knowledge } from './knowledge.js'
 import {
   lineAt,
@@ -704,6 +705,7 @@ export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
   )
   const isCopy = (file: string) => /[\\/]components[\\/]ui[\\/]/.test(file)
   const valid = validComponents()
+  const icons = installedIcons(appDir)
   for (const file of sources) {
     if (only && !only.includes(resolve(file))) continue
     for (const issue of lintUiSource(rel(file), read(file), {
@@ -712,6 +714,23 @@ export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
       persianDigits: true,
     }))
       findings.push(issue)
+    if (!icons) continue
+    const code = stripComments(read(file))
+    for (const { name, index } of unknownIcons(code, icons)) {
+      const close = closestIcons(name, icons)
+      add(
+        'error',
+        'icons',
+        `@tabler/icons-react has no ${name}, so the app does not build.`,
+        {
+          file: rel(file),
+          line: lineAt(code, index),
+          fix: close.length
+            ? `Use one that exists, e.g. ${close.join(', ')}.`
+            : 'Pick a name from https://tabler.io/icons.',
+        },
+      )
+    }
   }
   const copied = sources.filter(isCopy)
   if (copied.length)
