@@ -935,7 +935,7 @@ function ComboboxMultiple() {
                 {values.map((value: string) => (
                   <ComboboxChip key={value} value={value}>{value}</ComboboxChip>
                 ))}
-                <ComboboxChipsInput />
+                <ComboboxChipsInput aria-label="فریم‌ورک‌ها" />
               </React.Fragment>
             )}
           </ComboboxValue>
@@ -974,7 +974,7 @@ function ComboboxMultipleDisabled() {
                 {values.map((value: string) => (
                   <ComboboxChip key={value} value={value}>{value}</ComboboxChip>
                 ))}
-                <ComboboxChipsInput disabled />
+                <ComboboxChipsInput aria-label="فریم‌ورک‌ها" disabled />
               </React.Fragment>
             )}
           </ComboboxValue>
@@ -1014,7 +1014,7 @@ function ComboboxMultipleInvalid() {
                   {values.map((value: string) => (
                     <ComboboxChip key={value} value={value}>{value}</ComboboxChip>
                   ))}
-                  <ComboboxChipsInput aria-invalid="true" />
+                  <ComboboxChipsInput aria-label="فریم‌ورک‌ها" aria-invalid="true" />
                 </React.Fragment>
               )}
             </ComboboxValue>
@@ -1096,7 +1096,7 @@ function ComboboxMultipleNoRemove() {
                     {value}
                   </ComboboxChip>
                 ))}
-                <ComboboxChipsInput />
+                <ComboboxChipsInput aria-label="فریم‌ورک‌ها" />
               </React.Fragment>
             )}
           </ComboboxValue>
@@ -1264,7 +1264,7 @@ function ComboboxWithOtherInputs() {
         </ComboboxContent>
       </Combobox>
       <Select items={items}>
-        <SelectTrigger className="w-52">
+        <SelectTrigger aria-label="فریم‌ورک" className="w-52">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

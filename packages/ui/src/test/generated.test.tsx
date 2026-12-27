@@ -17,7 +17,14 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel'
-import { CommandDialog } from '@/components/ui/command'
+import {
+  Command,
+  CommandDialog,
+  CommandEmpty,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { DirectionProvider } from '@/components/bonyad/direction'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
@@ -155,10 +162,10 @@ describe('calendar ref patch', () => {
         selected={new Date(2026, 11, 5)}
       />,
     )
-    screen.getByRole('button', { name: /December 5th/ }).focus()
+    screen.getByRole('button', { name: /December 5,/ }).focus()
     await userEvent.keyboard('{ArrowRight}')
     expect(document.activeElement?.getAttribute('aria-label')).toMatch(
-      /December 6th/,
+      /December 6,/,
     )
   })
 })
@@ -316,10 +323,10 @@ describe('calendar-direction patch', () => {
         />,
       ),
     )
-    screen.getByRole('button', { name: /December 5th/ }).focus()
+    screen.getByRole('button', { name: /December 5,/ }).focus()
     await userEvent.keyboard('{ArrowLeft}')
     expect(document.activeElement?.getAttribute('aria-label')).toMatch(
-      /December 6th/,
+      /December 6,/,
     )
   })
 })
@@ -396,5 +403,38 @@ describe('command-dialog-title.patch', () => {
     )
     expect(title?.textContent).toBe('Go to')
     expect(dialog.contains(title)).toBe(true)
+  })
+})
+
+describe('names for screen readers', () => {
+  it('says the number of commands in the page’s language, outside the listbox', async () => {
+    render(
+      <Persian>
+        <Command>
+          <CommandInput aria-label="فرمان" />
+          <CommandList>
+            <CommandEmpty>چیزی نیست</CommandEmpty>
+            <CommandItem value="orders">سفارش‌ها</CommandItem>
+          </CommandList>
+        </Command>
+      </Persian>,
+    )
+    const list = screen.getByRole('listbox')
+    const status = screen.getByRole('status')
+    expect(list.contains(status)).toBe(false)
+    await userEvent.type(screen.getByRole('combobox'), 'ض')
+    await waitFor(() => expect(status.textContent).toBe('موردی پیدا نشد'))
+    expect(list.textContent).toContain('چیزی نیست')
+  })
+
+  it('has the number of the day in its name, and week numbers as row headers', () => {
+    render(
+      <Calendar mode="single" month={new Date(2026, 11, 1)} showWeekNumber />,
+    )
+    const day = screen.getByRole('button', { name: /December 29, 2026/ })
+    expect(day.textContent).toBe('29')
+    const week = screen.getAllByRole('rowheader')[0]!
+    expect(week.tagName).toBe('TH')
+    expect(week.hasAttribute('week')).toBe(false)
   })
 })

@@ -24,10 +24,10 @@ function ButtonVariantsAndSizes() {
       <div className="flex flex-wrap items-center gap-2">
         <Button size="xs">Default</Button>
         <Button size="xs" variant="secondary">
-          Secondary
+          فرعی
         </Button>
         <Button size="xs" variant="outline">
-          Outline
+          خطی
         </Button>
         <Button size="xs" variant="ghost">
           Ghost
@@ -42,10 +42,10 @@ function ButtonVariantsAndSizes() {
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm">Default</Button>
         <Button size="sm" variant="secondary">
-          Secondary
+          فرعی
         </Button>
         <Button size="sm" variant="outline">
-          Outline
+          خطی
         </Button>
         <Button size="sm" variant="ghost">
           Ghost
@@ -59,8 +59,8 @@ function ButtonVariantsAndSizes() {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button>Default</Button>
-        <Button variant="secondary">Secondary</Button>
-        <Button variant="outline">Outline</Button>
+        <Button variant="secondary">فرعی</Button>
+        <Button variant="outline">خطی</Button>
         <Button variant="ghost">Ghost</Button>
         <Button variant="destructive">Destructive</Button>
         <Button variant="link">Link</Button>
@@ -68,10 +68,10 @@ function ButtonVariantsAndSizes() {
       <div className="flex flex-wrap items-center gap-2">
         <Button size="lg">Default</Button>
         <Button size="lg" variant="secondary">
-          Secondary
+          فرعی
         </Button>
         <Button size="lg" variant="outline">
-          Outline
+          خطی
         </Button>
         <Button size="lg" variant="ghost">
           Ghost
@@ -96,11 +96,11 @@ function ButtonIconRight() {
           <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button size="xs" variant="secondary">
-          Secondary{" "}
+          فرعی{" "}
           <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button size="xs" variant="outline">
-          Outline{" "}
+          خطی{" "}
           <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button size="xs" variant="ghost">
@@ -122,11 +122,11 @@ function ButtonIconRight() {
           <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button size="sm" variant="secondary">
-          Secondary{" "}
+          فرعی{" "}
           <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button size="sm" variant="outline">
-          Outline{" "}
+          خطی{" "}
           <IconArrowRight
           />
         </Button>
@@ -149,11 +149,11 @@ function ButtonIconRight() {
           <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button variant="secondary">
-          Secondary{" "}
+          فرعی{" "}
           <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button variant="outline">
-          Outline{" "}
+          خطی{" "}
           <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button variant="ghost">
@@ -175,11 +175,11 @@ function ButtonIconRight() {
           <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button size="lg" variant="secondary">
-          Secondary{" "}
+          فرعی{" "}
           <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button size="lg" variant="outline">
-          Outline{" "}
+          خطی{" "}
           <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Button>
         <Button size="lg" variant="ghost">
@@ -209,11 +209,11 @@ function ButtonIconLeft() {
         </Button>
         <Button size="xs" variant="secondary">
           <IconCircleArrowLeft data-icon="inline-start" />{" "}
-          Secondary
+          فرعی
         </Button>
         <Button size="xs" variant="outline">
           <IconCircleArrowLeft data-icon="inline-start" />{" "}
-          Outline
+          خطی
         </Button>
         <Button size="xs" variant="ghost">
           <IconCircleArrowLeft data-icon="inline-start" />{" "}
@@ -235,11 +235,11 @@ function ButtonIconLeft() {
         </Button>
         <Button size="sm" variant="secondary">
           <IconCircleArrowLeft data-icon="inline-start" />{" "}
-          Secondary
+          فرعی
         </Button>
         <Button size="sm" variant="outline">
           <IconCircleArrowLeft data-icon="inline-start" />{" "}
-          Outline
+          خطی
         </Button>
         <Button size="sm" variant="ghost">
           <IconCircleArrowLeft data-icon="inline-start" />{" "}
@@ -261,11 +261,11 @@ function ButtonIconLeft() {
         </Button>
         <Button variant="secondary">
           <IconCircleArrowLeft data-icon="inline-start" />{" "}
-          Secondary
+          فرعی
         </Button>
         <Button variant="outline">
           <IconCircleArrowLeft data-icon="inline-start" />{" "}
-          Outline
+          خطی
         </Button>
         <Button variant="ghost">
           <IconCircleArrowLeft data-icon="inline-start" />{" "}
@@ -287,11 +287,11 @@ function ButtonIconLeft() {
         </Button>
         <Button size="lg" variant="secondary">
           <IconCircleArrowLeft data-icon="inline-start" />{" "}
-          Secondary
+          فرعی
         </Button>
         <Button size="lg" variant="outline">
           <IconCircleArrowLeft data-icon="inline-start" />{" "}
-          Outline
+          خطی
         </Button>
         <Button size="lg" variant="ghost">
           <IconCircleArrowLeft data-icon="inline-start" />{" "}
@@ -314,105 +314,105 @@ function ButtonIconOnly() {
   return (
     <Example title="فقط آیکن">
       <div className="flex flex-wrap items-center gap-2">
-        <Button size="icon-xs">
+        <Button aria-label="بعدی" size="icon-xs">
           <IconArrowRight
           />
         </Button>
-        <Button size="icon-xs" variant="secondary">
+        <Button aria-label="بعدی" size="icon-xs" variant="secondary">
           <IconArrowRight
           />
         </Button>
-        <Button size="icon-xs" variant="outline">
+        <Button aria-label="بعدی" size="icon-xs" variant="outline">
           <IconArrowRight
           />
         </Button>
-        <Button size="icon-xs" variant="ghost">
+        <Button aria-label="بعدی" size="icon-xs" variant="ghost">
           <IconArrowRight
           />
         </Button>
-        <Button size="icon-xs" variant="destructive">
+        <Button aria-label="بعدی" size="icon-xs" variant="destructive">
           <IconArrowRight
           />
         </Button>
-        <Button size="icon-xs" variant="link">
-          <IconArrowRight
-          />
-        </Button>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <Button size="icon-sm">
-          <IconArrowRight
-          />
-        </Button>
-        <Button size="icon-sm" variant="secondary">
-          <IconArrowRight
-          />
-        </Button>
-        <Button size="icon-sm" variant="outline">
-          <IconArrowRight
-          />
-        </Button>
-        <Button size="icon-sm" variant="ghost">
-          <IconArrowRight
-          />
-        </Button>
-        <Button size="icon-sm" variant="destructive">
-          <IconArrowRight
-          />
-        </Button>
-        <Button size="icon-sm" variant="link">
+        <Button aria-label="بعدی" size="icon-xs" variant="link">
           <IconArrowRight
           />
         </Button>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Button size="icon">
+        <Button aria-label="بعدی" size="icon-sm">
           <IconArrowRight
           />
         </Button>
-        <Button size="icon" variant="secondary">
+        <Button aria-label="بعدی" size="icon-sm" variant="secondary">
           <IconArrowRight
           />
         </Button>
-        <Button size="icon" variant="outline">
+        <Button aria-label="بعدی" size="icon-sm" variant="outline">
           <IconArrowRight
           />
         </Button>
-        <Button size="icon" variant="ghost">
+        <Button aria-label="بعدی" size="icon-sm" variant="ghost">
           <IconArrowRight
           />
         </Button>
-        <Button size="icon" variant="destructive">
+        <Button aria-label="بعدی" size="icon-sm" variant="destructive">
           <IconArrowRight
           />
         </Button>
-        <Button size="icon" variant="link">
+        <Button aria-label="بعدی" size="icon-sm" variant="link">
           <IconArrowRight
           />
         </Button>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Button size="icon-lg">
+        <Button aria-label="بعدی" size="icon">
           <IconArrowRight
           />
         </Button>
-        <Button size="icon-lg" variant="secondary">
+        <Button aria-label="بعدی" size="icon" variant="secondary">
           <IconArrowRight
           />
         </Button>
-        <Button size="icon-lg" variant="outline">
+        <Button aria-label="بعدی" size="icon" variant="outline">
           <IconArrowRight
           />
         </Button>
-        <Button size="icon-lg" variant="ghost">
+        <Button aria-label="بعدی" size="icon" variant="ghost">
           <IconArrowRight
           />
         </Button>
-        <Button size="icon-lg" variant="destructive">
+        <Button aria-label="بعدی" size="icon" variant="destructive">
           <IconArrowRight
           />
         </Button>
-        <Button size="icon-lg" variant="link">
+        <Button aria-label="بعدی" size="icon" variant="link">
+          <IconArrowRight
+          />
+        </Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button aria-label="بعدی" size="icon-lg">
+          <IconArrowRight
+          />
+        </Button>
+        <Button aria-label="بعدی" size="icon-lg" variant="secondary">
+          <IconArrowRight
+          />
+        </Button>
+        <Button aria-label="بعدی" size="icon-lg" variant="outline">
+          <IconArrowRight
+          />
+        </Button>
+        <Button aria-label="بعدی" size="icon-lg" variant="ghost">
+          <IconArrowRight
+          />
+        </Button>
+        <Button aria-label="بعدی" size="icon-lg" variant="destructive">
+          <IconArrowRight
+          />
+        </Button>
+        <Button aria-label="بعدی" size="icon-lg" variant="link">
           <IconArrowRight
           />
         </Button>
@@ -434,7 +434,7 @@ function ButtonExamples() {
         </div>
         <div className="flex items-center gap-2">
           <Button variant="destructive">حذف</Button>
-          <Button size="icon">
+          <Button aria-label="بعدی" size="icon">
             <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
           </Button>
         </div>
@@ -454,10 +454,10 @@ function ButtonInvalidStates() {
           Default
         </Button>
         <Button size="xs" variant="secondary" aria-invalid="true">
-          Secondary
+          فرعی
         </Button>
         <Button size="xs" variant="outline" aria-invalid="true">
-          Outline
+          خطی
         </Button>
         <Button size="xs" variant="ghost" aria-invalid="true">
           Ghost
@@ -474,10 +474,10 @@ function ButtonInvalidStates() {
           Default
         </Button>
         <Button size="sm" variant="secondary" aria-invalid="true">
-          Secondary
+          فرعی
         </Button>
         <Button size="sm" variant="outline" aria-invalid="true">
-          Outline
+          خطی
         </Button>
         <Button size="sm" variant="ghost" aria-invalid="true">
           Ghost
@@ -492,10 +492,10 @@ function ButtonInvalidStates() {
       <div className="flex flex-wrap items-center gap-2">
         <Button aria-invalid="true">Default</Button>
         <Button variant="secondary" aria-invalid="true">
-          Secondary
+          فرعی
         </Button>
         <Button variant="outline" aria-invalid="true">
-          Outline
+          خطی
         </Button>
         <Button variant="ghost" aria-invalid="true">
           Ghost
@@ -512,10 +512,10 @@ function ButtonInvalidStates() {
           Default
         </Button>
         <Button size="lg" variant="secondary" aria-invalid="true">
-          Secondary
+          فرعی
         </Button>
         <Button size="lg" variant="outline" aria-invalid="true">
-          Outline
+          خطی
         </Button>
         <Button size="lg" variant="ghost" aria-invalid="true">
           Ghost

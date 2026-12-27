@@ -22,7 +22,7 @@
 
 | Project        | Spec                   | Notes                                                                                               |
 | -------------- | ---------------------- | --------------------------------------------------------------------------------------------------- |
-| `a11y`         | `a11y.spec.ts`         | ratchet in `a11y-baseline.json`; `A11Y_UPDATE=1` rewrites it                                        |
+| `a11y`         | `a11y.spec.ts`         | every story, light and dark, with no exceptions                                                     |
 | `interactions` | `interactions.spec.ts` | real-browser keyboard tests                                                                         |
 | `visual`       | `visual.spec.ts`       | Linux baselines in `visual.spec.ts-snapshots/`, recorded with `pnpm test:visual:baselines` (Docker) |
 

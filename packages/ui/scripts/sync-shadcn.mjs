@@ -17,7 +17,8 @@
 // the strings of the app's language (src/lib/ui-strings.tsx, keys from
 // i18n/components.fa.json); the Storybook examples become Persian
 // (i18n/components.fa.json + i18n/examples.fa.json) and their arrows mirror in
-// RTL. Patches in packages/ui/patches/*.patch are applied last.
+// RTL. Patches in packages/ui/patches/examples/*.patch are applied to the English examples before
+// that, and the ones in packages/ui/patches/*.patch to everything, last.
 import { execFileSync } from 'node:child_process'
 import {
   cpSync,
@@ -30,7 +31,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, relative, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { loadMap, translate } from './i18n.mjs'
@@ -238,6 +239,31 @@ const toTailwindVariants = (source, file) => {
   return result
 }
 
+/** Applies a folder's patches, in the order of their names, to `files` (repo path -> content). */
+function applyPatches(files, dir) {
+  const patches = existsSync(dir)
+    ? readdirSync(dir).filter((f) => f.endsWith('.patch'))
+    : []
+  if (!patches.length) return
+  const scratch = mkdtempSync(join(tmpdir(), 'bonyad-patched-'))
+  for (const [path, content] of files) {
+    const target = join(scratch, relative(repoDir, path))
+    mkdirSync(dirname(target), { recursive: true })
+    writeFileSync(target, content)
+  }
+  for (const patch of patches)
+    execFileSync('git', ['apply', join(dir, patch)], {
+      cwd: scratch,
+      stdio: 'inherit',
+    })
+  for (const path of files.keys())
+    files.set(
+      path,
+      readFileSync(join(scratch, relative(repoDir, path)), 'utf8'),
+    )
+  rmSync(scratch, { recursive: true, force: true })
+}
+
 // 4. Map generated files to their place in the repo.
 const toUiImports = (source) =>
   source
@@ -373,24 +399,31 @@ const toUiSdkExample = (source) =>
     )
 // Examples (and their shared `example.tsx` wrapper) land outside components/ui:
 // Persian in Storybook, English in the docs (which have their own wrapper).
+// The patches in patches/examples are applied to the English source first, so one patch
+// serves both, and its texts are translated like shadcn's own.
+const examples = new Map() // docs path -> English source
 for (const entry of readdirSync(join(tmp, 'src', 'components'), {
   withFileTypes: true,
 })) {
-  if (entry.isFile()) {
-    const source = readFileSync(
-      join(tmp, 'src', 'components', entry.name),
-      'utf8',
-    ).replace(/^"use client"\n+/, '')
-    const english = toUiSdkExample(
+  if (!entry.isFile()) continue
+  const source = readFileSync(
+    join(tmp, 'src', 'components', entry.name),
+    'utf8',
+  ).replace(/^"use client"\n+/, '')
+  examples.set(
+    join(docsExamplesDir, entry.name),
+    toUiSdkExample(
       toUiImports(mirrorArrows(toTailwindVariants(source, entry.name))),
-    )
-    outputs.set(
-      join(examplesDir, entry.name),
-      toPersian(english, { ...componentStrings, ...exampleStrings }),
-    )
-    if (entry.name.endsWith('-example.tsx'))
-      outputs.set(join(docsExamplesDir, entry.name), english)
-  }
+    ),
+  )
+}
+applyPatches(examples, join(pkgDir, 'patches', 'examples'))
+for (const [path, english] of examples) {
+  outputs.set(
+    join(examplesDir, basename(path)),
+    toPersian(english, { ...componentStrings, ...exampleStrings }),
+  )
+  if (path.endsWith('-example.tsx')) outputs.set(path, english)
 }
 
 // One story per example: the example renders every variant of the component.
@@ -423,29 +456,7 @@ export const AllStates: StoryObj<typeof meta> = {}
 }
 
 // 5. Patches: unified diffs, applied to the generated content in the order of their names.
-const patchesDir = join(pkgDir, 'patches')
-const patches = existsSync(patchesDir)
-  ? readdirSync(patchesDir).filter((f) => f.endsWith('.patch'))
-  : []
-if (patches.length) {
-  const scratch = mkdtempSync(join(tmpdir(), 'bonyad-patched-'))
-  for (const [path, content] of outputs) {
-    const target = join(scratch, relative(repoDir, path))
-    mkdirSync(dirname(target), { recursive: true })
-    writeFileSync(target, content)
-  }
-  for (const patch of patches)
-    execFileSync('git', ['apply', join(patchesDir, patch)], {
-      cwd: scratch,
-      stdio: 'inherit',
-    })
-  for (const path of outputs.keys())
-    outputs.set(
-      path,
-      readFileSync(join(scratch, relative(repoDir, path)), 'utf8'),
-    )
-  rmSync(scratch, { recursive: true, force: true })
-}
+applyPatches(outputs, join(pkgDir, 'patches'))
 
 // 5b. A file that calls a hook or creates a context is a client component. shadcn marks its own;
 //     the strings codemod and the patches bring hooks to files it leaves unmarked, and without the

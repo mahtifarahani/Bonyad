@@ -30,7 +30,7 @@ const components: { title: string; href: string; description: string }[] = [
       "برای کاربران بینا تا محتوای پشت یک پیوند را پیش‌نمایش کنند.",
   },
   {
-    title: "Progress",
+    title: "پیشرفت",
     href: "/docs/primitives/progress",
     description:
       "نشانگری که میزان پیشرفت یک کار را، معمولاً به شکل نوار پیشرفت، نشان می‌دهد.",

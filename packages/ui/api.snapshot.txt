@@ -1121,7 +1121,7 @@ export { Button, buttonVariants };
 import * as React from "react";
 import { DayPicker, type DayButton, type Locale } from "react-day-picker";
 import { Button } from "./button";
-declare function Calendar({ className, classNames, showOutsideDays, captionLayout, buttonVariant, locale, formatters, components, ...props }: React.ComponentProps<typeof DayPicker> & {
+declare function Calendar({ className, classNames, showOutsideDays, captionLayout, buttonVariant, locale, formatters, labels, components, ...props }: React.ComponentProps<typeof DayPicker> & {
     buttonVariant?: React.ComponentProps<typeof Button>["variant"];
 }): React.JSX.Element;
 declare function CalendarDayButton({ className, day, modifiers, locale, ...props }: React.ComponentProps<typeof DayButton> & {
@@ -1214,7 +1214,9 @@ export { Combobox, ComboboxInput, ComboboxContent, ComboboxList, ComboboxItem, C
 import * as React from "react";
 import * as CommandPrimitive from "@ui-sdk/react/command";
 import { Dialog } from "./dialog";
-declare function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Command>): React.JSX.Element;
+declare function Command({ className, children, ...props }: Omit<React.ComponentProps<typeof CommandPrimitive.Command>, "children"> & {
+    children?: React.ReactNode;
+}): React.JSX.Element;
 declare function CommandDialog({ title, description, children, className, showCloseButton, ...props }: Omit<React.ComponentProps<typeof Dialog>, "children"> & {
     title?: string;
     description?: string;
@@ -1759,7 +1761,7 @@ export { Skeleton };
 === components/ui/slider.d.ts
 import * as React from "react";
 import { Slider as SliderRoot } from "@ui-sdk/react/slider";
-declare function Slider({ className, defaultValue, value, min, max, locale, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, getAriaLabel, ...props }: React.ComponentProps<typeof SliderRoot> & {
+declare function Slider({ id, className, defaultValue, value, min, max, locale, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, getAriaLabel, ...props }: React.ComponentProps<typeof SliderRoot> & {
     getAriaLabel?: (index: number) => string;
 }): React.JSX.Element;
 export { Slider };

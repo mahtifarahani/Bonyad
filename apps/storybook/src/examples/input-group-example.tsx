@@ -183,6 +183,7 @@ function InputGroupWithAddons() {
               <IconStar
               />
               <InputGroupButton
+                aria-label="کپی"
                 size="icon-xs"
                 onClick={() => toast("در حافظه کپی شد")}
               >
@@ -233,7 +234,7 @@ function InputGroupWithButtons() {
     <Example title="با دکمه‌ها">
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="input-button-13">Button</FieldLabel>
+          <FieldLabel htmlFor="input-button-13">دکمه</FieldLabel>
           <InputGroup>
             <InputGroupInput id="input-button-13" />
             <InputGroupAddon>
@@ -241,36 +242,36 @@ function InputGroupWithButtons() {
             </InputGroupAddon>
           </InputGroup>
           <InputGroup>
-            <InputGroupInput id="input-button-14" />
+            <InputGroupInput id="input-button-14" aria-label="خطی" />
             <InputGroupAddon>
-              <InputGroupButton variant="outline">Outline</InputGroupButton>
+              <InputGroupButton variant="outline">خطی</InputGroupButton>
             </InputGroupAddon>
           </InputGroup>
           <InputGroup>
-            <InputGroupInput id="input-button-15" />
+            <InputGroupInput id="input-button-15" aria-label="فرعی" />
             <InputGroupAddon>
-              <InputGroupButton variant="secondary">Secondary</InputGroupButton>
+              <InputGroupButton variant="secondary">فرعی</InputGroupButton>
             </InputGroupAddon>
           </InputGroup>
           <InputGroup>
-            <InputGroupInput id="input-button-16" />
+            <InputGroupInput id="input-button-16" aria-label="دکمه" />
             <InputGroupAddon align="inline-end">
-              <InputGroupButton variant="secondary">Button</InputGroupButton>
+              <InputGroupButton variant="secondary">دکمه</InputGroupButton>
             </InputGroupAddon>
           </InputGroup>
           <InputGroup>
-            <InputGroupInput id="input-button-17" />
+            <InputGroupInput id="input-button-17" aria-label="کپی" />
             <InputGroupAddon align="inline-end">
-              <InputGroupButton size="icon-xs">
+              <InputGroupButton aria-label="کپی" size="icon-xs">
                 <IconCopy
                 />
               </InputGroupButton>
             </InputGroupAddon>
           </InputGroup>
           <InputGroup>
-            <InputGroupInput id="input-button-18" />
+            <InputGroupInput id="input-button-18" aria-label="حذف" />
             <InputGroupAddon align="inline-end">
-              <InputGroupButton variant="secondary" size="icon-xs">
+              <InputGroupButton aria-label="حذف" variant="secondary" size="icon-xs">
                 <IconTrash
                 />
               </InputGroupButton>
@@ -300,7 +301,7 @@ function InputGroupWithTooltip({
               <Tooltip>
                 <TooltipTrigger
                   render={
-                    <InputGroupButton className="rounded-full" size="icon-xs" />
+                    <InputGroupButton aria-label="اطلاعات بیشتر" className="rounded-full" size="icon-xs" />
                   }
                 >
                   <IconInfoCircle
@@ -357,7 +358,7 @@ function InputGroupWithTooltip({
           <InputGroup>
             <Popover>
               <PopoverTrigger render={<InputGroupAddon />}>
-                <InputGroupButton variant="secondary" size="icon-xs">
+                <InputGroupButton aria-label="اطلاعات بیشتر" variant="secondary" size="icon-xs">
                   <IconInfoCircle
                   />
                 </InputGroupButton>
@@ -377,6 +378,7 @@ function InputGroupWithTooltip({
             <InputGroupInput id="input-secure-19" />
             <InputGroupAddon align="inline-end">
               <InputGroupButton
+                aria-label="افزودن به علاقه‌مندی‌ها"
                 size="icon-xs"
                 onClick={() => toast("به علاقه‌مندی‌ها اضافه شد")}
               >
@@ -424,7 +426,7 @@ function InputGroupWithKbd() {
             </InputGroupAddon>
           </InputGroup>
           <InputGroup>
-            <InputGroupInput id="input-kbd-23" />
+            <InputGroupInput id="input-kbd-23" aria-label="جستجو" />
             <InputGroupAddon align="inline-end">
               <Kbd>⌘K</Kbd>
             </InputGroupAddon>
@@ -722,11 +724,11 @@ function InputGroupTextareaExamples() {
                 />
                 script.js
               </InputGroupText>
-              <InputGroupButton size="icon-xs" className="ms-auto">
+              <InputGroupButton aria-label="تازه‌سازی" size="icon-xs" className="ms-auto">
                 <IconRefresh
                 />
               </InputGroupButton>
-              <InputGroupButton size="icon-xs" variant="ghost">
+              <InputGroupButton aria-label="کپی" size="icon-xs" variant="ghost">
                 <IconCopy
                 />
               </InputGroupButton>

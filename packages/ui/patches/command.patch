@@ -1,10 +1,40 @@
-Why: Keep readable command search and icon contrast, including in the dialog.
+Why:
+1. Keep readable command search and icon contrast, including in the dialog.
+2. CommandEmpty was a live region inside the listbox, which may hold only options, and UI SDK's words
+   for it are English. A status beside the list says the number of results in the page's language.
 
-diff --git a/packages/ui/src/components/ui/command.tsx b/packages/ui/src/components/ui/command.tsx
-index 9422c4a..704d991 100644
 --- a/packages/ui/src/components/ui/command.tsx
 +++ b/packages/ui/src/components/ui/command.tsx
-@@ -34,8 +34,8 @@ function Command({
+@@ -17,11 +17,16 @@
+ } from "@/components/ui/input-group"
+ import { IconSearch, IconCheck } from "@tabler/icons-react"
+ import { UiStringsContext } from "@/lib/ui-strings"
++import { useListAnnouncement } from "@/components/bonyad/shared/list-data"
+ 
+ function Command({
+   className,
++  children,
+   ...props
+-}: React.ComponentProps<typeof CommandPrimitive.Command>) {
++}: Omit<React.ComponentProps<typeof CommandPrimitive.Command>, "children"> & {
++  children?: React.ReactNode
++}) {
++  const announce = useListAnnouncement()
+   return (
+     <CommandPrimitive.Command
+       className={cn(
+@@ -29,13 +34,18 @@
+         className
+       )}
+       {...props}
+-    />
++    >
++      {children}
++      <CommandPrimitive.CommandStatus className="sr-only">
++        {({ count, loading }) => announce({ type: "results", count, loading })}
++      </CommandPrimitive.CommandStatus>
++    </CommandPrimitive.Command>
+   )
  }
  
  function CommandDialog({
@@ -15,7 +45,7 @@ index 9422c4a..704d991 100644
    children,
    className,
    showCloseButton = false,
-@@ -47,6 +47,7 @@ function CommandDialog({
+@@ -47,6 +57,7 @@
    showCloseButton?: boolean
    children: React.ReactNode
  }) {
@@ -23,7 +53,7 @@ index 9422c4a..704d991 100644
    return (
      <Dialog {...props}>
        <DialogContent
-@@ -57,8 +58,8 @@ function CommandDialog({
+@@ -57,8 +68,8 @@
          showCloseButton={showCloseButton}
        >
          <DialogHeader className="sr-only">
@@ -34,7 +64,7 @@ index 9422c4a..704d991 100644
          </DialogHeader>
          {children}
        </DialogContent>
-@@ -70,19 +71,20 @@ function CommandInput({
+@@ -70,19 +81,20 @@
    className,
    ...props
  }: React.ComponentProps<typeof CommandPrimitive.CommandInput>) {
@@ -59,7 +89,21 @@ index 9422c4a..704d991 100644
          </InputGroupAddon>
        </InputGroup>
      </div>
-@@ -172,7 +174,7 @@ function CommandItem({
+@@ -110,6 +122,13 @@
+ }: React.ComponentProps<typeof CommandPrimitive.CommandEmpty>) {
+   return (
+     <CommandPrimitive.CommandEmpty
++      // A listbox holds options only; CommandStatus tells screen readers there are no results.
++      render={({
++        role: _role,
++        "aria-live": _live,
++        "aria-atomic": _atomic,
++        ...empty
++      }) => <div {...empty} role="presentation" />}
+       className={cn("py-6 text-center text-sm not-data-empty:py-0", className)}
+       {...props}
+     />
+@@ -172,7 +191,7 @@
    return (
      <CommandPrimitive.CommandItem
        className={cn(

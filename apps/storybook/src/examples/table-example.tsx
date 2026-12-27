@@ -384,7 +384,7 @@ function TableWithSelect() {
                   items={people}
                   defaultValue={item.assignee}
                 >
-                  <SelectTrigger className="w-40" size="sm">
+                  <SelectTrigger aria-label={item.task} className="w-40" size="sm">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -423,6 +423,7 @@ function TableWithInput() {
             <TableCell className="font-medium">ماوس بی‌سیم</TableCell>
             <TableCell>
               <Input
+                aria-label="تعداد"
                 type="number"
                 defaultValue="1"
                 className="h-8 w-20"
@@ -435,6 +436,7 @@ function TableWithInput() {
             <TableCell className="font-medium">صفحه‌کلید مکانیکی</TableCell>
             <TableCell>
               <Input
+                aria-label="تعداد"
                 type="number"
                 defaultValue="2"
                 className="h-8 w-20"
@@ -447,6 +449,7 @@ function TableWithInput() {
             <TableCell className="font-medium">USB-C Hub</TableCell>
             <TableCell>
               <Input
+                aria-label="تعداد"
                 type="number"
                 defaultValue="1"
                 className="h-8 w-20"

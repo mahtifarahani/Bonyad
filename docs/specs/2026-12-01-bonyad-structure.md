@@ -295,6 +295,7 @@ text on dark cards reaches 4.5:1. The two contrast fixes sit under `:root:not(.d
    The codemod fails loudly on any shape it doesn't know.
 
 3. **Patches.** `patches/*.patch` are applied with `git apply`. Each patch starts with its reason.
+   Those in `patches/examples/` change the English examples before they become Persian.
    Usually there is one for each component, with the theme's shapes, the phone drawer and what
    Bonyad needs that shadcn doesn't have. The goal is as few as possible: when shadcn or UI SDK
    covers one, it goes.
@@ -348,7 +349,7 @@ Notes from building them:
 Each addition has a hand-written Storybook story, and the following tests:
 
 - Vitest tests next to the file, for the value contract and the keyboard;
-- axe on every story, in light and dark, with no baseline entries;
+- axe on every story, in light and dark;
 - `tests/interactions.spec.ts` in real Chromium, for what jsdom can't run: DayPicker's arrow keys
   in RTL, and the caret in a grouped number.
 
@@ -929,10 +930,8 @@ light/dark toggle. It uses the ui source through the `bonyad-source` condition.
   variant the shadcn docs show. Stories for Bonyad's additions are written by hand.
 - **a11y:** `tests/a11y.spec.ts` runs axe on every story, in light and dark, against the static
   build.
-  - shadcn's example content breaks some rules by itself, such as icon-only buttons without a
-    label. Those rule ids are recorded per story in `tests/a11y-baseline.json`.
-  - A new violation fails the test, and so does a baseline entry that has been fixed, so the list
-    only shrinks.
+  - There are no exceptions. shadcn's example content breaks some rules by itself, such as icon-only
+    buttons without a label: `patches/examples/accessible-names.patch` names them.
   - The theme's contrast fixes (§3.3) came out of this test.
 - **Visual:** `tests/visual.spec.ts` takes a screenshot of every story, in light and dark, and
   compares it with Linux baselines. The baselines are made with `pnpm test:visual:baselines`, which

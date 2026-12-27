@@ -1,0 +1,17 @@
+Why: UI SDK Carousel takes `align` directly instead of Embla `opts`.
+
+diff --git a/apps/landing/src/docs/examples/carousel-example.tsx b/apps/landing/src/docs/examples/carousel-example.tsx
+index c096de6..34a0de9 100644
+--- a/apps/landing/src/docs/examples/carousel-example.tsx
++++ b/apps/landing/src/docs/examples/carousel-example.tsx
+@@ -51,9 +51,7 @@ function CarouselMultiple() {
+       <Carousel
+         aria-label="Multiple"
+         className="mx-auto max-w-xs sm:max-w-sm"
+-        opts={{
+-          align: "start",
+-        }}
++        align="start"
+       >
+         <CarouselContent>
+           {Array.from({ length: 5 }).map((_, index) => (

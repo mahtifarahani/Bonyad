@@ -34,7 +34,7 @@ export default function PaginationExample() {
 function PaginationBasic() {
   return (
     <Example title="پایه">
-      <Pagination>
+      <Pagination aria-label="پایه">
         <PaginationContent>
           <PaginationItem>
             <PaginationPrevious href="#" />
@@ -65,7 +65,7 @@ function PaginationBasic() {
 function PaginationSimple() {
   return (
     <Example title="ساده">
-      <Pagination>
+      <Pagination aria-label="ساده">
         <PaginationContent>
           <PaginationItem>
             <PaginationLink href="#">۱</PaginationLink>
@@ -118,7 +118,7 @@ function PaginationIconsOnly() {
             </SelectContent>
           </Select>
         </Field>
-        <Pagination className="mx-0 w-auto">
+        <Pagination aria-label="با Select" className="mx-0 w-auto">
           <PaginationContent>
             <PaginationItem>
               <PaginationPrevious href="#" />

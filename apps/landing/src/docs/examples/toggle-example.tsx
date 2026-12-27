@@ -117,7 +117,7 @@ function ToggleWithButtonIcon() {
     <Example title="With Button Icon">
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon-sm">
+          <Button aria-label="Bold" variant="outline" size="icon-sm">
             <IconBold
             />
           </Button>
@@ -127,7 +127,7 @@ function ToggleWithButtonIcon() {
           </Toggle>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon">
+          <Button aria-label="Italic" variant="outline" size="icon">
             <IconItalic
             />
           </Button>
@@ -141,7 +141,7 @@ function ToggleWithButtonIcon() {
           </Toggle>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon-lg">
+          <Button aria-label="Underline" variant="outline" size="icon-lg">
             <IconUnderline
             />
           </Button>

@@ -82,7 +82,11 @@ function CardContentEdgeToEdge() {
           </CardDescription>
         </CardHeader>
         <CardContent className="-mb-(--card-spacing) px-0">
-          <div className="max-h-48 space-y-4 overflow-y-scroll border-t bg-muted/50 px-(--card-spacing) py-4 text-sm leading-relaxed">
+          <div
+            role="region"
+            aria-label="شرایط استفاده"
+            tabIndex={0}
+            className="max-h-48 space-y-4 overflow-y-scroll border-t bg-muted/50 px-(--card-spacing) py-4 text-sm leading-relaxed">
             <p>
               این شرایط بر استفادهٔ شما از فضای کار، از جمله دسترسی به اسناد مشترک، فایل‌های پروژه و ابزارهای همکاری حاکم است.
             </p>
@@ -289,7 +293,7 @@ function CardWithImage() {
         <CardFooter>
           <Button className="w-full">
             <IconPlus data-icon="inline-start" />
-            Button
+            دکمه
           </Button>
         </CardFooter>
       </Card>
@@ -317,7 +321,7 @@ function CardWithImageSmall() {
         <CardFooter>
           <Button size="sm" className="w-full">
             <IconPlus data-icon="inline-start" />
-            Button
+            دکمه
           </Button>
         </CardFooter>
       </Card>

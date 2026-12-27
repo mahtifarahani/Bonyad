@@ -49,7 +49,7 @@ function CalendarInCard() {
     <Example title="In Card">
       <Card className="mx-auto w-fit p-0">
         <CardContent className="p-0">
-          <Calendar mode="single" />
+          <Calendar labels={{ labelNav: () => "In Card" }} mode="single" />
         </CardContent>
       </Card>
     </Example>
@@ -83,6 +83,7 @@ function CalendarSingle() {
       <Card className="mx-auto w-fit p-0">
         <CardContent className="p-0">
           <Calendar
+            labels={{ labelNav: () => "Single" }}
             mode="single"
             selected={date}
             onSelect={setDate}
@@ -99,7 +100,7 @@ function CalendarMultiple() {
     <Example title="Multiple">
       <Card className="mx-auto w-fit p-0">
         <CardContent className="p-0">
-          <Calendar mode="multiple" />
+          <Calendar labels={{ labelNav: () => "Multiple" }} mode="multiple" />
         </CardContent>
       </Card>
     </Example>
@@ -121,6 +122,7 @@ function CalendarRange() {
       <Card className="mx-auto w-fit p-0">
         <CardContent className="p-0">
           <Calendar
+            labels={{ labelNav: () => "Range" }}
             mode="range"
             defaultMonth={dateRange?.from}
             selected={dateRange}
@@ -151,6 +153,7 @@ function CalendarRangeMultipleMonths() {
       <Card className="mx-auto w-fit p-0">
         <CardContent className="p-0">
           <Calendar
+            labels={{ labelNav: () => "Range Multiple Months" }}
             mode="range"
             defaultMonth={range?.from}
             selected={range}
@@ -179,6 +182,7 @@ function CalendarBookedDates() {
       <Card className="mx-auto w-fit p-0">
         <CardContent className="p-0">
           <Calendar
+            labels={{ labelNav: () => "Booked Dates" }}
             mode="single"
             defaultMonth={date}
             selected={date}
@@ -207,6 +211,7 @@ function CalendarWithTime() {
       <Card size="sm" className="mx-auto w-fit">
         <CardContent>
           <Calendar
+            labels={{ labelNav: () => "With Time" }}
             mode="single"
             selected={date}
             onSelect={setDate}
@@ -263,6 +268,7 @@ function CalendarCustomDays() {
       <Card className="mx-auto w-fit p-0">
         <CardContent className="p-0">
           <Calendar
+            labels={{ labelNav: () => "Custom Days" }}
             mode="range"
             defaultMonth={range?.from}
             selected={range}
@@ -279,12 +285,22 @@ function CalendarCustomDays() {
               DayButton: ({ children, modifiers, day, ...props }) => {
                 const isWeekend =
                   day.date.getDay() === 0 || day.date.getDay() === 6
+                const price = isWeekend ? "$120" : "$100"
 
                 return (
-                  <CalendarDayButton day={day} modifiers={modifiers} {...props}>
+                  <CalendarDayButton
+                    day={day}
+                    modifiers={modifiers}
+                    {...props}
+                    aria-label={
+                      modifiers.outside
+                        ? props["aria-label"]
+                        : `${day.date.getDate()} ${price}, ${props["aria-label"]}`
+                    }
+                  >
                     {children}
                     {!modifiers.outside && (
-                      <span>{isWeekend ? "$120" : "$100"}</span>
+                      <span>{price}</span>
                     )}
                   </CalendarDayButton>
                 )
@@ -310,6 +326,7 @@ function CalendarWithPresets() {
       <Card className="mx-auto w-fit max-w-[300px]" size="sm">
         <CardContent>
           <Calendar
+            labels={{ labelNav: () => "With Presets" }}
             mode="single"
             selected={date}
             onSelect={setDate}
@@ -484,6 +501,7 @@ function CalendarWeekNumbers() {
       <Card className="mx-auto w-fit p-0">
         <CardContent className="p-0">
           <Calendar
+            labels={{ labelNav: () => "Week Numbers" }}
             mode="single"
             defaultMonth={date}
             selected={date}

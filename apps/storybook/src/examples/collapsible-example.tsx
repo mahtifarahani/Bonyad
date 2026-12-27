@@ -133,7 +133,7 @@ function CollapsibleFileTree() {
           <Tabs defaultValue="explorer">
             <TabsList className="w-full">
               <TabsTrigger value="explorer">پیمایشگر</TabsTrigger>
-              <TabsTrigger value="settings">Outline</TabsTrigger>
+              <TabsTrigger value="settings">خطی</TabsTrigger>
             </TabsList>
           </Tabs>
         </CardHeader>
@@ -194,6 +194,7 @@ function CollapsibleSettings() {
               </CollapsibleContent>
             </FieldGroup>
             <CollapsibleTrigger
+              aria-label={isOpen ? "نمایش کمتر" : "نمایش بیشتر"}
               render={<Button variant="outline" size="icon" />}
             >
               {isOpen ? (

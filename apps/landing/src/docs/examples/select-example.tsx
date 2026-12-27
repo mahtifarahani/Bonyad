@@ -55,7 +55,7 @@ function SelectBasic() {
   return (
     <Example title="Basic">
       <Select items={items}>
-        <SelectTrigger>
+        <SelectTrigger aria-label="Fruit">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -85,7 +85,7 @@ function SelectSides() {
         {(["start", "left", "top", "bottom", "right", "end"] as const).map(
           (side) => (
             <Select key={side} items={items}>
-              <SelectTrigger className="w-28 capitalize">
+              <SelectTrigger aria-label={side} className="w-28 capitalize">
                 <SelectValue placeholder={side.replace("-", " ")} />
               </SelectTrigger>
               <SelectContent side={side} alignItemWithTrigger={false}>
@@ -130,7 +130,7 @@ function SelectWithIcons() {
       <div className="flex flex-col gap-4">
         {(["sm", "default"] as const).map((size) => (
           <Select key={size} items={items} placeholder="Chart Type">
-            <SelectTrigger size={size}>
+            <SelectTrigger aria-label="Chart type" size={size}>
               <SelectValue>
                 {(state) =>
                   state.placeholder ? (
@@ -180,7 +180,7 @@ function SelectWithGroups() {
   return (
     <Example title="With Groups & Labels">
       <Select items={allItems}>
-        <SelectTrigger>
+        <SelectTrigger aria-label="Food">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -218,7 +218,7 @@ function SelectLargeList() {
   return (
     <Example title="Large List">
       <Select items={items}>
-        <SelectTrigger>
+        <SelectTrigger aria-label="Item">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -246,7 +246,7 @@ function SelectSizes() {
     <Example title="Sizes">
       <div className="flex flex-col gap-4">
         <Select items={items}>
-          <SelectTrigger size="sm">
+          <SelectTrigger aria-label="Fruit" size="sm">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -260,7 +260,7 @@ function SelectSizes() {
           </SelectContent>
         </Select>
         <Select items={items}>
-          <SelectTrigger size="default">
+          <SelectTrigger aria-label="Fruit" size="default">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -290,7 +290,7 @@ function SelectWithButton() {
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-2">
           <Select items={items}>
-            <SelectTrigger size="sm">
+            <SelectTrigger aria-label="Fruit" size="sm">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -309,7 +309,7 @@ function SelectWithButton() {
         </div>
         <div className="flex items-center gap-2">
           <Select items={items}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Fruit">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -341,7 +341,7 @@ function SelectItemAligned() {
   return (
     <Example title="Item Aligned">
       <Select items={items}>
-        <SelectTrigger>
+        <SelectTrigger aria-label="Fruit">
           <SelectValue />
         </SelectTrigger>
         <SelectContent alignItemWithTrigger={true}>
@@ -374,7 +374,7 @@ function SelectDisabled() {
   return (
     <Example title="Disabled">
       <Select items={items} disabled>
-        <SelectTrigger>
+        <SelectTrigger aria-label="Fruit">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -423,7 +423,7 @@ function SelectMultiple() {
   return (
     <Example title="Multiple Selection">
       <Select items={items} multiple defaultValue={[]}>
-        <SelectTrigger className="w-72">
+        <SelectTrigger aria-label="Fruits" className="w-72">
           <SelectValue>
             {({ value }) => {
               const values = value as string[]
@@ -474,7 +474,7 @@ function SelectInDialog() {
             </DialogDescription>
           </DialogHeader>
           <Select items={items}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Fruit">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

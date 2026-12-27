@@ -124,7 +124,7 @@ function KbdInInputGroup() {
   return (
     <Example title="InputGroup">
       <InputGroup>
-        <InputGroupInput />
+        <InputGroupInput aria-label="جستجو" />
         <InputGroupAddon>
           <Kbd>فاصله</Kbd>
         </InputGroupAddon>

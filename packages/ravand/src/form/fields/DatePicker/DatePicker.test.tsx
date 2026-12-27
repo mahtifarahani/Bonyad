@@ -42,7 +42,7 @@ describe('DatePicker', () => {
     expect(trigger.textContent).toBe('Jan 5, 2026')
     fireEvent.click(trigger)
     fireEvent.click(
-      await screen.findByRole('button', { name: /January 10th, 2026/ }),
+      await screen.findByRole('button', { name: /January 10, 2026/ }),
     )
     await waitFor(() => expect(trigger.textContent).toBe('Jan 10, 2026'))
     submit()

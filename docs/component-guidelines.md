@@ -20,7 +20,8 @@ fails otherwise).
 3. Wire built-in component strings to `UiStringsContext` (`src/lib/ui-strings.tsx`, with English
    and Persian built in; `i18n/components.fa.json` is the shadcn Persian dictionary) and translate
    Storybook examples with `i18n/examples.fa.json`. Component and variant names stay English.
-4. Apply `patches/*.patch`.
+4. Apply `patches/*.patch`. The ones in `patches/examples/` are for the English examples, before step 3
+   makes them Persian, so one patch serves Storybook and the docs.
 5. Write the files, plus Storybook's examples and stories.
 
 `pnpm shadcn:check` (CI) fails on any difference.
@@ -98,7 +99,7 @@ Make it look and behave like the raw components:
   - `<name>.test.tsx` next to the file, covering the value contract and keyboard;
   - a hand-written story in `apps/storybook/src/stories/bonyad/` with Persian content and fixed
     dates;
-  - axe passing with no baseline entry;
+  - axe passing;
   - a row in the README table.
 
 If shadcn later ships a component that does the same job, it replaces the addition.

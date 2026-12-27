@@ -44,7 +44,7 @@ function ToggleBasic() {
 
 function ToggleOutline() {
   return (
-    <Example title="Outline">
+    <Example title="خطی">
       <div className="flex flex-wrap items-center gap-2">
         <Toggle variant="outline" aria-label="مورب">
           <IconItalic
@@ -85,7 +85,7 @@ function ToggleWithButtonText() {
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-2">
           <Button size="sm" variant="outline">
-            Button
+            دکمه
           </Button>
           <Toggle variant="outline" aria-label="Toggle کوچک" size="sm">
             Toggle
@@ -93,7 +93,7 @@ function ToggleWithButtonText() {
         </div>
         <div className="flex items-center gap-2">
           <Button size="default" variant="outline">
-            Button
+            دکمه
           </Button>
           <Toggle variant="outline" aria-label="Toggle default" size="default">
             Toggle
@@ -101,7 +101,7 @@ function ToggleWithButtonText() {
         </div>
         <div className="flex items-center gap-2">
           <Button size="lg" variant="outline">
-            Button
+            دکمه
           </Button>
           <Toggle variant="outline" aria-label="Toggle بزرگ" size="lg">
             Toggle
@@ -117,7 +117,7 @@ function ToggleWithButtonIcon() {
     <Example title="با آیکن دکمه">
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon-sm">
+          <Button aria-label="پررنگ" variant="outline" size="icon-sm">
             <IconBold
             />
           </Button>
@@ -127,7 +127,7 @@ function ToggleWithButtonIcon() {
           </Toggle>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon">
+          <Button aria-label="مورب" variant="outline" size="icon">
             <IconItalic
             />
           </Button>
@@ -141,7 +141,7 @@ function ToggleWithButtonIcon() {
           </Toggle>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon-lg">
+          <Button aria-label="زیرخط" variant="outline" size="icon-lg">
             <IconUnderline
             />
           </Button>
@@ -162,7 +162,7 @@ function ToggleWithButtonIconText() {
         <div className="flex items-center gap-2">
           <Button size="sm" variant="outline">
             <IconBold data-icon="inline-start" />
-            Button
+            دکمه
           </Button>
           <Toggle variant="outline" aria-label="Toggle آیکن و متن کوچک" size="sm">
             <IconBold
@@ -173,7 +173,7 @@ function ToggleWithButtonIconText() {
         <div className="flex items-center gap-2">
           <Button size="default" variant="outline">
             <IconItalic data-icon="inline-start" />
-            Button
+            دکمه
           </Button>
           <Toggle
             variant="outline"
@@ -188,7 +188,7 @@ function ToggleWithButtonIconText() {
         <div className="flex items-center gap-2">
           <Button size="lg" variant="outline">
             <IconUnderline data-icon="inline-start" />
-            Button
+            دکمه
           </Button>
           <Toggle variant="outline" aria-label="Toggle آیکن و متن بزرگ" size="lg">
             <IconUnderline

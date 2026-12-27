@@ -27,8 +27,7 @@ a public API.
   hand-written, with Persian content and fixed dates (`fixtures.ts`).
   - `shadcn:sync` also writes the same examples in English to `apps/landing/src/docs/examples`
     (GENERATED), which the docs' live previews run.
-  - `tests/a11y.spec.ts`: axe on every story, against the ratchet in `tests/a11y-baseline.json`.
-    New stories must pass with no baseline entry.
+  - `tests/a11y.spec.ts`: axe on every story, with no exceptions.
 - `apps/landing`: the public site and its docs, in several languages. Read `apps/landing/AGENTS.md`
   before changing it.
 - `packages/ravand`: `@bonyad/ravand`. See `packages/ravand/README.md`. One subpath per module

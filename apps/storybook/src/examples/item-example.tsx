@@ -153,7 +153,7 @@ function DefaultVariantItems() {
 
 function OutlineVariantItems() {
   return (
-    <Example title="Outline">
+    <Example title="خطی">
       <Item variant="outline">
         <ItemContent>
           <ItemTitle>فقط عنوان</ItemTitle>
@@ -986,7 +986,7 @@ function MutedVariantItemsExtraSmall() {
 function DefaultLinkItems() {
   return (
     <Example title="asChild">
-      <ItemGroup>
+      <ItemGroup role="group">
         <Item render={<a href="#" />}>
           <ItemContent>
             <ItemTitle>Title Only (Link)</ItemTitle>
@@ -1042,7 +1042,7 @@ function DefaultLinkItems() {
 function OutlineLinkItems() {
   return (
     <Example title="Outline - asChild">
-      <ItemGroup>
+      <ItemGroup role="group">
         <Item variant="outline" render={<a href="#" />}>
           <ItemContent>
             <ItemTitle>Title Only (Link)</ItemTitle>
@@ -1098,7 +1098,7 @@ function OutlineLinkItems() {
 function MutedLinkItems() {
   return (
     <Example title="Muted - asChild">
-      <ItemGroup>
+      <ItemGroup role="group">
         <Item variant="muted" render={<a href="#" />}>
           <ItemContent>
             <ItemTitle>Title Only (Link)</ItemTitle>
@@ -1155,19 +1155,19 @@ function DefaultItemGroup() {
   return (
     <Example title="ItemGroup">
       <ItemGroup>
-        <Item>
+        <Item role="listitem">
           <ItemContent>
             <ItemTitle>آیتم ۱</ItemTitle>
             <ItemDescription>اولین آیتم گروه.</ItemDescription>
           </ItemContent>
         </Item>
-        <Item>
+        <Item role="listitem">
           <ItemContent>
             <ItemTitle>آیتم ۲</ItemTitle>
             <ItemDescription>دومین آیتم گروه.</ItemDescription>
           </ItemContent>
         </Item>
-        <Item>
+        <Item role="listitem">
           <ItemContent>
             <ItemTitle>آیتم ۳</ItemTitle>
             <ItemDescription>سومین آیتم گروه.</ItemDescription>
@@ -1182,7 +1182,7 @@ function OutlineItemGroup() {
   return (
     <Example title="Outline - ItemGroup">
       <ItemGroup>
-        <Item variant="outline">
+        <Item role="listitem" variant="outline">
           <ItemMedia variant="icon">
             <IconArchive
             />
@@ -1192,7 +1192,7 @@ function OutlineItemGroup() {
             <ItemDescription>اولین آیتم با آیکن.</ItemDescription>
           </ItemContent>
         </Item>
-        <Item variant="outline">
+        <Item role="listitem" variant="outline">
           <ItemMedia variant="icon">
             <IconArchive
             />
@@ -1202,7 +1202,7 @@ function OutlineItemGroup() {
             <ItemDescription>دومین آیتم با آیکن.</ItemDescription>
           </ItemContent>
         </Item>
-        <Item variant="outline">
+        <Item role="listitem" variant="outline">
           <ItemMedia variant="icon">
             <IconArchive
             />
@@ -1221,7 +1221,7 @@ function MutedItemGroup() {
   return (
     <Example title="Muted - ItemGroup">
       <ItemGroup>
-        <Item variant="muted">
+        <Item role="listitem" variant="muted">
           <ItemContent>
             <ItemTitle>آیتم ۱</ItemTitle>
             <ItemDescription>اولین آیتم در گروه کم‌رنگ.</ItemDescription>
@@ -1232,7 +1232,7 @@ function MutedItemGroup() {
             </Button>
           </ItemActions>
         </Item>
-        <Item variant="muted">
+        <Item role="listitem" variant="muted">
           <ItemContent>
             <ItemTitle>آیتم ۲</ItemTitle>
             <ItemDescription>دومین آیتم در گروه کم‌رنگ.</ItemDescription>
@@ -1243,7 +1243,7 @@ function MutedItemGroup() {
             </Button>
           </ItemActions>
         </Item>
-        <Item variant="muted">
+        <Item role="listitem" variant="muted">
           <ItemContent>
             <ItemTitle>آیتم ۳</ItemTitle>
             <ItemDescription>سومین آیتم در گروه کم‌رنگ.</ItemDescription>
@@ -1262,7 +1262,7 @@ function MutedItemGroup() {
 function ItemSeparatorExample() {
   return (
     <Example title="ItemSeparator">
-      <ItemGroup>
+      <ItemGroup role="group">
         <Item variant="outline">
           <ItemMedia variant="icon">
             <IconArchive

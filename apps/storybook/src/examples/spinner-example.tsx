@@ -55,7 +55,7 @@ function SpinnerInButtons() {
           <Spinner data-icon="inline-start" /> غیرفعال
         </Button>
         <Button variant="outline" disabled>
-          <Spinner data-icon="inline-start" /> Outline
+          <Spinner data-icon="inline-start" /> خطی
         </Button>
         <Button variant="outline" size="icon" disabled>
           <Spinner data-icon="inline-start" />

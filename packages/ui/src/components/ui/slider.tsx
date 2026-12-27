@@ -11,8 +11,10 @@ import {
 import { cn } from "tailwind-variants"
 
 import { useLocale } from "@/components/bonyad/locale"
+import { useLabelFor } from "@/components/bonyad/shared/use-label-for"
 
 function Slider({
+  id,
   className,
   defaultValue,
   value,
@@ -29,11 +31,15 @@ function Slider({
 }) {
   // Screen readers hear the value in the app's language.
   const { locale: appLocale } = useLocale()
+  // A `<label for>` can't name the thumbs by itself: `id` is on the box around them.
+  const labelId = useLabelFor(id, !!(ariaLabel || ariaLabelledby || getAriaLabel))
+  const labelledby = ariaLabelledby ?? labelId
   const values = value ?? defaultValue
   const thumbs = Array.isArray(values) ? values.length : 1
 
   return (
     <SliderRoot
+      id={id}
       className={cn("data-horizontal:w-full data-vertical:h-full", className)}
       defaultValue={defaultValue}
       value={value}
@@ -41,7 +47,8 @@ function Slider({
       max={max}
       locale={locale ?? appLocale}
       aria-label={ariaLabel}
-      aria-labelledby={ariaLabelledby}
+      aria-labelledby={labelledby}
+      aria-disabled={props.disabled || undefined}
       thumbAlignment="edge"
       {...props}
     >
@@ -54,7 +61,7 @@ function Slider({
             key={index}
             index={index}
             aria-label={getAriaLabel?.(index) ?? ariaLabel}
-            aria-labelledby={getAriaLabel ? undefined : ariaLabelledby}
+            aria-labelledby={getAriaLabel ? undefined : labelledby}
             className="block size-4.5 shrink-0 rounded-full border-2 border-primary bg-white shadow-sm ring-ring/25 transition-[color,box-shadow] select-none hover:ring-4 has-focus-visible:ring-4 disabled:pointer-events-none disabled:opacity-50"
           />
         ))}

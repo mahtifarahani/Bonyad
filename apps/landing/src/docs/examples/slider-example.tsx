@@ -23,7 +23,7 @@ export default function SliderExample() {
 function SliderBasic() {
   return (
     <Example title="Basic">
-      <Slider defaultValue={50} max={100} step={1} />
+      <Slider aria-label="Volume" defaultValue={50} max={100} step={1} />
     </Example>
   )
 }
@@ -31,7 +31,7 @@ function SliderBasic() {
 function SliderRange() {
   return (
     <Example title="Range">
-      <Slider defaultValue={[25, 50]} max={100} step={5} />
+      <Slider getAriaLabel={(index) => (index === 0 ? "Minimum" : "Maximum")} defaultValue={[25, 50]} max={100} step={5} />
     </Example>
   )
 }
@@ -39,7 +39,7 @@ function SliderRange() {
 function SliderMultiple() {
   return (
     <Example title="Multiple Thumbs">
-      <Slider defaultValue={[10, 20, 70]} max={100} step={10} />
+      <Slider getAriaLabel={(index) => ["Red", "Green", "Blue"][index]} defaultValue={[10, 20, 70]} max={100} step={10} />
     </Example>
   )
 }
@@ -49,6 +49,7 @@ function SliderVertical() {
     <Example title="Vertical">
       <div className="flex items-center gap-6">
         <Slider
+          aria-label="Bass"
           defaultValue={[50]}
           max={100}
           step={1}
@@ -56,6 +57,7 @@ function SliderVertical() {
           className="h-40"
         />
         <Slider
+          aria-label="Treble"
           defaultValue={[25]}
           max={100}
           step={1}
@@ -95,7 +97,7 @@ function SliderControlled() {
 function SliderDisabled() {
   return (
     <Example title="Disabled">
-      <Slider defaultValue={[50]} max={100} step={1} disabled />
+      <Slider aria-label="Volume" defaultValue={[50]} max={100} step={1} disabled />
     </Example>
   )
 }

@@ -20,7 +20,7 @@ for (const { story, direction, field, year, month, day, shown, iso } of [
     field: /Birth date/,
     year: '1991',
     month: { label: 'Aug', name: /Month/ },
-    day: /August 3rd, 1991/,
+    day: /August 3, 1991/,
     shown: 'Aug 3, 1991',
     iso: '1991-08-03',
   },

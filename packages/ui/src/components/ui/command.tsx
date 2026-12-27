@@ -17,11 +17,16 @@ import {
 } from "@/components/ui/input-group"
 import { IconSearch, IconCheck } from "@tabler/icons-react"
 import { UiStringsContext } from "@/lib/ui-strings"
+import { useListAnnouncement } from "@/components/bonyad/shared/list-data"
 
 function Command({
   className,
+  children,
   ...props
-}: React.ComponentProps<typeof CommandPrimitive.Command>) {
+}: Omit<React.ComponentProps<typeof CommandPrimitive.Command>, "children"> & {
+  children?: React.ReactNode
+}) {
+  const announce = useListAnnouncement()
   return (
     <CommandPrimitive.Command
       className={cn(
@@ -29,7 +34,12 @@ function Command({
         className
       )}
       {...props}
-    />
+    >
+      {children}
+      <CommandPrimitive.CommandStatus className="sr-only">
+        {({ count, loading }) => announce({ type: "results", count, loading })}
+      </CommandPrimitive.CommandStatus>
+    </CommandPrimitive.Command>
   )
 }
 
@@ -112,6 +122,13 @@ function CommandEmpty({
 }: React.ComponentProps<typeof CommandPrimitive.CommandEmpty>) {
   return (
     <CommandPrimitive.CommandEmpty
+      // A listbox holds options only; CommandStatus tells screen readers there are no results.
+      render={({
+        role: _role,
+        "aria-live": _live,
+        "aria-atomic": _atomic,
+        ...empty
+      }) => <div {...empty} role="presentation" />}
       className={cn("py-6 text-center text-sm not-data-empty:py-0", className)}
       {...props}
     />

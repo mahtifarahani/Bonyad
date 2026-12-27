@@ -164,7 +164,7 @@ function InputWithSelect() {
       <div className="flex w-full gap-2">
         <Input type="text" placeholder="مبلغ را وارد کنید" className="flex-1" />
         <Select defaultValue="usd">
-          <SelectTrigger className="w-32">
+          <SelectTrigger aria-label="واحد پول" className="w-32">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -196,7 +196,7 @@ function InputWithNativeSelect() {
     <Example title="با Native Select">
       <div className="flex w-full gap-2">
         <Input type="tel" placeholder="(555) 123-4567" className="flex-1" />
-        <NativeSelect defaultValue="+1">
+        <NativeSelect aria-label="کد کشور" defaultValue="+1">
           <NativeSelectOption value="+1">+1</NativeSelectOption>
           <NativeSelectOption value="+44">+44</NativeSelectOption>
           <NativeSelectOption value="+46">+46</NativeSelectOption>

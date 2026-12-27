@@ -194,6 +194,7 @@ function CollapsibleSettings() {
               </CollapsibleContent>
             </FieldGroup>
             <CollapsibleTrigger
+              aria-label={isOpen ? "Show less" : "Show more"}
               render={<Button variant="outline" size="icon" />}
             >
               {isOpen ? (

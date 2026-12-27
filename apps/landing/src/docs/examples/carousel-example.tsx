@@ -24,7 +24,7 @@ export default function CarouselExample() {
 function CarouselBasic() {
   return (
     <Example title="Basic">
-      <Carousel className="mx-auto max-w-xs sm:max-w-sm">
+      <Carousel aria-label="Basic" className="mx-auto max-w-xs sm:max-w-sm">
         <CarouselContent>
           {Array.from({ length: 5 }).map((_, index) => (
             <CarouselItem key={index}>
@@ -49,6 +49,7 @@ function CarouselMultiple() {
   return (
     <Example title="Multiple">
       <Carousel
+        aria-label="Multiple"
         className="mx-auto max-w-xs sm:max-w-sm"
         align="start"
       >
@@ -75,7 +76,7 @@ function CarouselMultiple() {
 function CarouselWithGap() {
   return (
     <Example title="With Gap">
-      <Carousel className="mx-auto max-w-xs sm:max-w-sm">
+      <Carousel aria-label="With Gap" className="mx-auto max-w-xs sm:max-w-sm">
         <CarouselContent className="-ms-1">
           {Array.from({ length: 5 }).map((_, index) => (
             <CarouselItem key={index} className="ps-1 md:basis-1/2">

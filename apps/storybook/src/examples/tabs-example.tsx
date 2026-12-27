@@ -126,15 +126,15 @@ function TabsIconOnly() {
     <Example title="فقط آیکن">
       <Tabs defaultValue="home">
         <TabsList>
-          <TabsTrigger value="home">
+          <TabsTrigger aria-label="خانه" value="home">
             <IconHome
             />
           </TabsTrigger>
-          <TabsTrigger value="search">
+          <TabsTrigger aria-label="جستجو" value="search">
             <IconSearch
             />
           </TabsTrigger>
-          <TabsTrigger value="settings">
+          <TabsTrigger aria-label="تنظیمات" value="settings">
             <IconSettings
             />
           </TabsTrigger>
