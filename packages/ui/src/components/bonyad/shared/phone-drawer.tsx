@@ -9,10 +9,13 @@ import {
   useSyncExternalStore,
 } from 'react'
 
+import { allowBackdropAnimation } from '@/components/bonyad/shared/backdrop-animation'
+
 /** Below this width every overlay is a drawer at the bottom; the same line as `useIsMobile`. */
 const PHONE = '(max-width: 767px)'
 
 const subscribe = (onChange: () => void) => {
+  allowBackdropAnimation()
   const query = window.matchMedia(PHONE)
   query.addEventListener('change', onChange)
   return () => query.removeEventListener('change', onChange)

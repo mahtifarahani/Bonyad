@@ -562,6 +562,9 @@ declare const createSegmentedControlController: typeof SegmentedControlPrimitive
 export { createSegmentedControlController, SegmentedControl, SegmentedControlIndicator, SegmentedControlItem, segmentedControlVariants, };
 export type { SegmentedControlIndicatorProps, SegmentedControlItemProps, SegmentedControlProps, };
 
+=== components/bonyad/shared/backdrop-animation.d.ts
+export declare function allowBackdropAnimation(): void;
+
 === components/bonyad/shared/button-base.d.ts
 import { type ButtonActionDetails, type ButtonProps } from '@ui-sdk/react/button';
 import * as React from 'react';
