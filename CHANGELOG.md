@@ -1,3 +1,9 @@
+## [1.2.2](https://github.com/mahtifarahani/Bonyad/compare/1.2.1...1.2.2) (2026-12-27)
+
+### Bug Fixes
+
+* **ravand:** close the phone sidebar when a menu link is followed ([d90d22b](https://github.com/mahtifarahani/Bonyad/commit/d90d22bd609bcfa3f8e073f098604f0b9847abb7))
+
 ## [1.2.1](https://github.com/mahtifarahani/Bonyad/compare/1.2.0...1.2.1) (2026-12-26)
 
 ### Bug Fixes
