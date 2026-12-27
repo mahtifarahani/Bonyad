@@ -239,6 +239,13 @@ type ChartTooltipContentProps = React.ComponentProps<'div'> & {
 declare function ChartTooltipContent({ title, rows, indicator, hideIndicator, className, ...props }: ChartTooltipContentProps): React.JSX.Element | null;
 export { Chart, ChartContainer, ChartLegend, ChartStyle, ChartTooltipContent, chartTheme, useChart, };
 export type { ChartConfig, ChartContainerProps, ChartLegendProps, ChartProps, ChartTooltipBodyRenderContext, ChartTooltipContentProps, ChartTooltipRow, };
+export { areaY, barX, barY, cell, defineChart, dot, group, lineY, stack, } from '@tanstack/charts';
+export { pie, polar, radialArc } from '@tanstack/charts/polar';
+export { scaleBand } from '@tanstack/charts/scales/band';
+export { scaleLinear } from '@tanstack/charts/scales/linear';
+export { scalePoint } from '@tanstack/charts/scales/point';
+export { scaleUtc } from '@tanstack/charts/scales/time';
+export { tooltip } from '@tanstack/charts/tooltip';
 
 === components/bonyad/color-picker.d.ts
 import * as React from 'react';
@@ -399,6 +406,7 @@ import { Calendar } from '../ui/calendar';
 type CalendarProps = React.ComponentProps<typeof Calendar>;
 declare function JalaliCalendar({ locale, numerals, dir, formatters, ...props }: CalendarProps): React.JSX.Element;
 export { JalaliCalendar };
+export type { CalendarProps as JalaliCalendarProps };
 
 === components/bonyad/listbox.d.ts
 import * as ListboxPrimitive from '@ui-sdk/react/listbox';
@@ -514,8 +522,10 @@ export type { NumberStepperProps };
 === components/bonyad/password-input.d.ts
 import * as React from 'react';
 import { type InputGroupInput } from '../ui/input-group';
-type PasswordInputProps = Omit<React.ComponentProps<typeof InputGroupInput>, 'type' | 'className'> & {
+type PasswordInputProps = Omit<React.ComponentProps<typeof InputGroupInput>, 'type' | 'className' | 'value' | 'defaultValue'> & {
     className?: string;
+    value?: string;
+    defaultValue?: string;
     toggleLabel?: string;
 };
 declare function PasswordInput({ className, dir, toggleLabel, value, defaultValue, onValueChange, controller, debug, name, form, required, disabled, readOnly, autoComplete, ...props }: PasswordInputProps): React.JSX.Element;
@@ -726,7 +736,7 @@ export declare function DatePickerButton({ handle, ...props }: React.ComponentPr
 export {};
 
 === components/bonyad/shared/input-class.d.ts
-export declare const INPUT_CLASS = "h-10 w-full min-w-0 rounded-md border border-input bg-(--field-surface) px-3.5 py-1 text-base shadow-xs transition-[color,background-color,border-color,box-shadow] outline-none hover:border-(--input-hover) file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40";
+export declare const INPUT_CLASS = "h-10 w-full min-w-0 rounded-md border border-input bg-(--field-surface) px-3.5 py-1 text-base shadow-xs transition-[color,background-color,border-color,box-shadow] outline-none hover:border-(--input-hover) file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground placeholder-shown:text-ellipsis focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40";
 export declare const INPUT_GROUP_INPUT_CLASS = "flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent";
 
 === components/bonyad/shared/jalali-date-input.d.ts
@@ -1022,6 +1032,7 @@ declare function ToolbarGroup({ className, ...props }: React.ComponentProps<type
 declare function ToolbarSeparator({ className, ...props }: React.ComponentProps<typeof ToolbarPrimitive.ToolbarSeparator>): React.JSX.Element;
 declare const createToolbarController: typeof ToolbarPrimitive.createToolbarController;
 export { createToolbarController, Toolbar, ToolbarButton, ToolbarGroup, ToolbarInput, ToolbarLink, ToolbarSeparator, };
+export type ToolbarProps = React.ComponentProps<typeof Toolbar>;
 
 === components/bonyad/tree.d.ts
 import * as TreePrimitive from '@ui-sdk/react/tree';
@@ -1115,6 +1126,7 @@ declare function AccordionContent({ className, children, ...props }: Omit<React.
     children?: React.ReactNode;
 }): React.JSX.Element;
 export { Accordion, AccordionItem, AccordionTrigger, AccordionContent };
+export type AccordionProps = React.ComponentProps<typeof Accordion>;
 
 === components/ui/alert-dialog.d.ts
 import * as React from "react";
@@ -1134,6 +1146,7 @@ declare function AlertDialogDescription({ className, ...props }: React.Component
 declare function AlertDialogAction({ className, ...props }: React.ComponentProps<typeof Button>): React.JSX.Element;
 declare function AlertDialogCancel({ className, variant, size, ...props }: React.ComponentProps<typeof AlertDialogPrimitive.AlertDialogClose> & Pick<React.ComponentProps<typeof Button>, "variant" | "size">): React.JSX.Element;
 export { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogMedia, AlertDialogOverlay, AlertDialogTitle, AlertDialogTrigger, };
+export type AlertDialogProps = React.ComponentProps<typeof AlertDialog>;
 
 === components/ui/alert.d.ts
 import * as React from "react";
@@ -1157,12 +1170,15 @@ declare function AlertTitle({ className, ...props }: React.ComponentProps<"div">
 declare function AlertDescription({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 declare function AlertAction({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 export { Alert, AlertTitle, AlertDescription, AlertAction };
+export type AlertProps = React.ComponentProps<typeof Alert>;
 
 === components/ui/aspect-ratio.d.ts
+import type * as React from "react";
 declare function AspectRatio({ ratio, className, ...props }: React.ComponentProps<"div"> & {
     ratio: number;
-}): import("react").JSX.Element;
+}): React.JSX.Element;
 export { AspectRatio };
+export type AspectRatioProps = React.ComponentProps<typeof AspectRatio>;
 
 === components/ui/avatar.d.ts
 import * as React from "react";
@@ -1176,6 +1192,7 @@ declare function AvatarBadge({ className, ...props }: React.ComponentProps<"span
 declare function AvatarGroup({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 declare function AvatarGroupCount({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 export { Avatar, AvatarImage, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarBadge, };
+export type AvatarProps = React.ComponentProps<typeof Avatar>;
 
 === components/ui/badge.d.ts
 import type * as React from "react";
@@ -1203,6 +1220,7 @@ declare function Badge({ className, variant, color, render, ...props }: Omit<Rea
     render?: RenderProp;
 } & VariantProps<typeof badgeVariants>): React.ReactElement<any, string | React.JSXElementConstructor<any>>;
 export { Badge, badgeVariants };
+export type BadgeProps = React.ComponentProps<typeof Badge>;
 
 === components/ui/breadcrumb.d.ts
 import * as React from "react";
@@ -1217,6 +1235,7 @@ declare function BreadcrumbPage({ className, ...props }: React.ComponentProps<"s
 declare function BreadcrumbSeparator({ children, className, ...props }: React.ComponentProps<"li">): React.JSX.Element;
 declare function BreadcrumbEllipsis({ className, ...props }: React.ComponentProps<"span">): React.JSX.Element;
 export { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis, };
+export type BreadcrumbProps = React.ComponentProps<typeof Breadcrumb>;
 
 === components/ui/button-group.d.ts
 import * as React from "react";
@@ -1235,6 +1254,7 @@ declare function ButtonGroupText({ className, render, ...props }: React.Componen
 }): React.ReactElement<any, string | React.JSXElementConstructor<any>>;
 declare function ButtonGroupSeparator({ className, orientation, ...props }: React.ComponentProps<typeof Separator>): React.JSX.Element;
 export { ButtonGroup, ButtonGroupSeparator, ButtonGroupText, buttonGroupVariants, };
+export type ButtonGroupProps = React.ComponentProps<typeof ButtonGroup>;
 
 === components/ui/button.d.ts
 import * as React from "react";
@@ -1270,6 +1290,7 @@ declare const buttonVariants: import("tailwind-variants").TVReturnType<{
 }, undefined, "…", undefined, undefined, undefined>;
 declare function Button({ className, variant, color, size, ...props }: React.ComponentProps<typeof ButtonBase> & VariantProps<typeof buttonVariants>): React.JSX.Element;
 export { Button, buttonVariants };
+export type ButtonProps = React.ComponentProps<typeof Button>;
 
 === components/ui/calendar.d.ts
 import * as React from "react";
@@ -1282,6 +1303,7 @@ declare function CalendarDayButton({ className, day, modifiers, locale, ...props
     locale?: Partial<Locale>;
 }): React.JSX.Element;
 export { Calendar, CalendarDayButton };
+export type CalendarProps = React.ComponentProps<typeof Calendar>;
 
 === components/ui/card.d.ts
 import * as React from "react";
@@ -1298,6 +1320,7 @@ declare function CardAction({ className, ...props }: React.ComponentProps<"div">
 declare function CardContent({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 declare function CardFooter({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 export { Card, CardHeader, CardFooter, CardTitle, CardAction, CardDescription, CardContent, };
+export type CardProps = React.ComponentProps<typeof Card>;
 
 === components/ui/carousel.d.ts
 import * as React from "react";
@@ -1310,12 +1333,14 @@ declare function CarouselPrevious({ className, variant, size, ...props }: React.
 declare function CarouselNext({ className, variant, size, ...props }: React.ComponentProps<typeof CarouselPrimitive.CarouselNext> & Pick<React.ComponentProps<typeof Button>, "variant" | "size">): React.JSX.Element;
 declare const createCarouselController: typeof CarouselPrimitive.createCarouselController;
 export { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext, createCarouselController, };
+export type CarouselProps = React.ComponentProps<typeof Carousel>;
 
 === components/ui/checkbox.d.ts
 import * as React from "react";
 import { Checkbox as CheckboxPrimitive } from "@ui-sdk/react/checkbox";
 declare function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxPrimitive>): React.JSX.Element;
 export { Checkbox };
+export type CheckboxProps = React.ComponentProps<typeof Checkbox>;
 
 === components/ui/collapsible.d.ts
 import * as React from "react";
@@ -1324,6 +1349,7 @@ declare function Collapsible({ ...props }: React.ComponentProps<typeof Collapsib
 declare function CollapsibleTrigger({ ...props }: React.ComponentProps<typeof CollapsibleTriggerPrimitive>): React.JSX.Element;
 declare function CollapsibleContent({ ...props }: React.ComponentProps<typeof CollapsiblePanelPrimitive>): React.JSX.Element;
 export { Collapsible, CollapsibleTrigger, CollapsibleContent };
+export type CollapsibleProps = React.ComponentProps<typeof Collapsible>;
 
 === components/ui/combobox.d.ts
 import * as React from "react";
@@ -1363,6 +1389,7 @@ declare function ComboboxChip({ className, children, showRemove, ...props }: Omi
 declare function ComboboxChipsInput({ className, ...props }: React.ComponentProps<typeof ComboboxPrimitive.ComboboxInput>): React.JSX.Element;
 declare function useComboboxAnchor(): React.RefObject<HTMLDivElement | null>;
 export { Combobox, ComboboxInput, ComboboxContent, ComboboxList, ComboboxItem, ComboboxGroup, ComboboxLabel, ComboboxEmpty, ComboboxSeparator, ComboboxChips, ComboboxChip, ComboboxChipsInput, ComboboxTrigger, ComboboxValue, useComboboxAnchor, };
+export type ComboboxProps<T = string, Multiple extends boolean | undefined = false> = ComboboxPrimitive.ComboboxProps<T, Multiple>;
 
 === components/ui/command.d.ts
 import * as React from "react";
@@ -1392,6 +1419,7 @@ declare function CommandItem({ className, children, ...props }: Omit<React.Compo
 }): React.JSX.Element;
 declare function CommandShortcut({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.CommandShortcut>): React.JSX.Element;
 export { Command, CommandDialog, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem, CommandShortcut, CommandSeparator, };
+export type CommandProps = React.ComponentProps<typeof Command>;
 
 === components/ui/context-menu.d.ts
 import * as React from "react";
@@ -1426,6 +1454,7 @@ declare function ContextMenuRadioItem({ className, children, inset, ...props }: 
 declare function ContextMenuSeparator({ className, ...props }: React.ComponentProps<typeof MenuPrimitive.MenuSeparator>): React.JSX.Element;
 declare function ContextMenuShortcut({ className, ...props }: React.ComponentProps<"span">): React.JSX.Element;
 export { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuGroup, ContextMenuLabel, ContextMenuItem, ContextMenuCheckboxItem, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubTrigger, ContextMenuSubContent, };
+export type ContextMenuProps = React.ComponentProps<typeof ContextMenu>;
 
 === components/ui/dialog.d.ts
 import * as React from "react";
@@ -1445,6 +1474,7 @@ declare function DialogFooter({ className, showCloseButton, children, ...props }
 declare function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.DialogTitle>): React.JSX.Element;
 declare function DialogDescription({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.DialogDescription>): React.JSX.Element;
 export { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogTitle, DialogTrigger, };
+export type DialogProps = React.ComponentProps<typeof Dialog>;
 
 === components/ui/drawer.d.ts
 import * as React from "react";
@@ -1467,6 +1497,7 @@ declare function DrawerFooter({ className, ...props }: React.ComponentProps<"div
 declare function DrawerTitle({ className, ...props }: React.ComponentProps<typeof DrawerPrimitive.DrawerTitle>): React.JSX.Element;
 declare function DrawerDescription({ className, ...props }: React.ComponentProps<typeof DrawerPrimitive.DrawerDescription>): React.JSX.Element;
 export { Drawer, DrawerOverlay, DrawerSwipeHandle, DrawerTrigger, DrawerClose, DrawerContent, DrawerHeader, DrawerFooter, DrawerTitle, DrawerDescription, };
+export type DrawerProps = React.ComponentProps<typeof Drawer>;
 
 === components/ui/dropdown-menu.d.ts
 import * as React from "react";
@@ -1501,22 +1532,25 @@ declare function DropdownMenuRadioItem({ className, children, inset, ...props }:
 declare function DropdownMenuSeparator({ className, ...props }: React.ComponentProps<typeof MenuPrimitive.MenuSeparator>): React.JSX.Element;
 declare function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"span">): React.JSX.Element;
 export { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent, };
+export type DropdownMenuProps = React.ComponentProps<typeof DropdownMenu>;
 
 === components/ui/empty.d.ts
+import type * as React from "react";
 import { type VariantProps } from "tailwind-variants";
-declare function Empty({ className, ...props }: React.ComponentProps<"div">): import("react").JSX.Element;
-declare function EmptyHeader({ className, ...props }: React.ComponentProps<"div">): import("react").JSX.Element;
+declare function Empty({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
+declare function EmptyHeader({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 declare const emptyMediaVariants: import("tailwind-variants").TVReturnType<{
     variant: {
         default: string;
         icon: string;
     };
 }, undefined, "…", undefined, undefined, undefined>;
-declare function EmptyMedia({ className, variant, ...props }: React.ComponentProps<"div"> & VariantProps<typeof emptyMediaVariants>): import("react").JSX.Element;
-declare function EmptyTitle({ className, ...props }: React.ComponentProps<"div">): import("react").JSX.Element;
-declare function EmptyDescription({ className, ...props }: React.ComponentProps<"p">): import("react").JSX.Element;
-declare function EmptyContent({ className, ...props }: React.ComponentProps<"div">): import("react").JSX.Element;
+declare function EmptyMedia({ className, variant, ...props }: React.ComponentProps<"div"> & VariantProps<typeof emptyMediaVariants>): React.JSX.Element;
+declare function EmptyTitle({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
+declare function EmptyDescription({ className, ...props }: React.ComponentProps<"p">): React.JSX.Element;
+declare function EmptyContent({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 export { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyContent, EmptyMedia, };
+export type EmptyProps = React.ComponentProps<typeof Empty>;
 
 === components/ui/field.d.ts
 import * as React from "react";
@@ -1548,6 +1582,7 @@ declare function FieldError({ className, children, errors, ...props }: React.Com
     } | undefined>;
 }): React.JSX.Element | null;
 export { Field, FieldLabel, FieldDescription, FieldError, FieldGroup, FieldLegend, FieldSeparator, FieldSet, FieldContent, FieldTitle, };
+export type FieldProps = React.ComponentProps<typeof Field>;
 
 === components/ui/hover-card.d.ts
 import * as React from "react";
@@ -1556,6 +1591,7 @@ declare function HoverCard({ ...props }: React.ComponentProps<typeof HoverCardPr
 declare function HoverCardTrigger({ ...props }: React.ComponentProps<typeof HoverCardTriggerPrimitive>): React.JSX.Element;
 declare function HoverCardContent({ className, side, sideOffset, align, alignOffset, ...props }: React.ComponentProps<typeof HoverCardContentPrimitive>): React.JSX.Element;
 export { HoverCard, HoverCardTrigger, HoverCardContent };
+export type HoverCardProps = React.ComponentProps<typeof HoverCard>;
 
 === components/ui/input-group.d.ts
 import * as React from "react";
@@ -1588,6 +1624,7 @@ declare function InputGroupText({ className, ...props }: React.ComponentProps<"s
 declare function InputGroupInput({ className, ...props }: React.ComponentProps<typeof Input>): React.JSX.Element;
 declare function InputGroupTextarea({ className, ...props }: React.ComponentProps<typeof Textarea>): React.JSX.Element;
 export { InputGroup, InputGroupAddon, InputGroupButton, InputGroupText, InputGroupInput, InputGroupTextarea, };
+export type InputGroupProps = React.ComponentProps<typeof InputGroup>;
 
 === components/ui/input-otp.d.ts
 import * as React from "react";
@@ -1602,19 +1639,24 @@ declare function InputOTPGroup({ className, ...props }: React.ComponentProps<typ
 declare function InputOTPSlot({ className, ...props }: React.ComponentProps<typeof OTPInputPrimitive.OTPInputSlot>): React.JSX.Element;
 declare function InputOTPSeparator({ ...props }: React.ComponentProps<typeof OTPInputPrimitive.OTPInputSeparator>): React.JSX.Element;
 export { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator, REGEXP_ONLY_CHARS, REGEXP_ONLY_DIGITS, REGEXP_ONLY_DIGITS_AND_CHARS, };
+export type InputOTPProps = React.ComponentProps<typeof InputOTP>;
 
 === components/ui/input.d.ts
 import * as React from "react";
 import { Input as InputPrimitive } from "@ui-sdk/react/input";
-declare function Input({ className, type, ...props }: React.ComponentProps<typeof InputPrimitive>): React.JSX.Element;
+declare function Input({ className, type, value, defaultValue, ...props }: Omit<React.ComponentProps<typeof InputPrimitive>, "value" | "defaultValue"> & {
+    value?: string | number;
+    defaultValue?: string | number;
+}): React.JSX.Element;
 export { Input };
+export type InputProps = React.ComponentProps<typeof Input>;
 
 === components/ui/item.d.ts
 import * as React from "react";
 import { type RenderProp } from "@ui-sdk/react/primitive";
 import { type VariantProps } from "tailwind-variants";
 import { Separator } from "./separator";
-declare function ItemGroup({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
+declare function ItemGroup({ className, role, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 declare function ItemSeparator({ className, ...props }: React.ComponentProps<typeof Separator>): React.JSX.Element;
 declare const itemVariants: import("tailwind-variants").TVReturnType<{
     variant: {
@@ -1628,9 +1670,9 @@ declare const itemVariants: import("tailwind-variants").TVReturnType<{
         xs: string;
     };
 }, undefined, "…", undefined, undefined, undefined>;
-declare function Item({ className, variant, size, render, ...props }: React.ComponentProps<"div"> & {
+declare function Item({ className, variant, size, render, role, ...props }: React.ComponentProps<"div"> & {
     render?: RenderProp;
-} & VariantProps<typeof itemVariants>): React.ReactElement<any, string | React.JSXElementConstructor<any>>;
+} & VariantProps<typeof itemVariants>): React.JSX.Element;
 declare const itemMediaVariants: import("tailwind-variants").TVReturnType<{
     variant: {
         default: string;
@@ -1646,16 +1688,20 @@ declare function ItemActions({ className, ...props }: React.ComponentProps<"div"
 declare function ItemHeader({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 declare function ItemFooter({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 export { Item, ItemMedia, ItemContent, ItemActions, ItemGroup, ItemSeparator, ItemTitle, ItemDescription, ItemHeader, ItemFooter, };
+export type ItemProps = React.ComponentProps<typeof Item>;
 
 === components/ui/kbd.d.ts
-declare function Kbd({ className, ...props }: React.ComponentProps<"kbd">): import("react").JSX.Element;
-declare function KbdGroup({ className, ...props }: React.ComponentProps<"div">): import("react").JSX.Element;
+import type * as React from "react";
+declare function Kbd({ className, ...props }: React.ComponentProps<"kbd">): React.JSX.Element;
+declare function KbdGroup({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 export { Kbd, KbdGroup };
+export type KbdProps = React.ComponentProps<typeof Kbd>;
 
 === components/ui/label.d.ts
 import * as React from "react";
 declare function Label({ className, ...props }: React.ComponentProps<"label">): React.JSX.Element;
 export { Label };
+export type LabelProps = React.ComponentProps<typeof Label>;
 
 === components/ui/menubar.d.ts
 import * as React from "react";
@@ -1689,10 +1735,11 @@ declare function MenubarSubTrigger({ className, inset, ...props }: React.Compone
 }): React.JSX.Element;
 declare function MenubarSubContent({ className, ...props }: React.ComponentProps<typeof DropdownMenuSubContent>): React.JSX.Element;
 export { Menubar, MenubarMenu, MenubarTrigger, MenubarContent, MenubarGroup, MenubarSeparator, MenubarLabel, MenubarItem, MenubarShortcut, MenubarCheckboxItem, MenubarRadioGroup, MenubarRadioItem, MenubarSub, MenubarSubTrigger, MenubarSubContent, };
+export type MenubarProps = React.ComponentProps<typeof Menubar>;
 
 === components/ui/native-select.d.ts
 import * as React from "react";
-type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {
+export type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {
     size?: "sm" | "default";
 };
 declare function NativeSelect({ className, size, ...props }: NativeSelectProps): React.JSX.Element;
@@ -1717,6 +1764,7 @@ declare function NavigationMenuPositioner({ className, children, onClick, side, 
 declare function NavigationMenuLink({ className, ...props }: React.ComponentProps<typeof NavigationMenuPrimitive.NavigationMenuLink>): React.JSX.Element;
 declare function NavigationMenuIndicator({ className, ...props }: React.ComponentProps<typeof NavigationMenuPrimitive.NavigationMenuIndicator>): React.JSX.Element;
 export { NavigationMenu, NavigationMenuContent, NavigationMenuIndicator, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, navigationMenuTriggerStyle, NavigationMenuPositioner, };
+export type NavigationMenuProps = React.ComponentProps<typeof NavigationMenu>;
 
 === components/ui/pagination.d.ts
 import * as React from "react";
@@ -1736,6 +1784,7 @@ declare function PaginationNext({ className, text, ...props }: React.ComponentPr
 }): React.JSX.Element;
 declare function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span">): React.JSX.Element;
 export { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious, };
+export type PaginationProps = React.ComponentProps<typeof Pagination>;
 
 === components/ui/popover.d.ts
 import * as React from "react";
@@ -1747,6 +1796,7 @@ declare function PopoverHeader({ className, ...props }: React.ComponentProps<"di
 declare function PopoverTitle({ className, ...props }: React.ComponentProps<typeof PopoverTitlePrimitive>): React.JSX.Element;
 declare function PopoverDescription({ className, ...props }: React.ComponentProps<typeof PopoverDescriptionPrimitive>): React.JSX.Element;
 export { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, };
+export type PopoverProps = React.ComponentProps<typeof Popover>;
 
 === components/ui/progress.d.ts
 import * as React from "react";
@@ -1759,6 +1809,7 @@ declare function ProgressIndicator({ className, ...props }: React.ComponentProps
 declare function ProgressLabel({ className, ...props }: React.ComponentProps<typeof ProgressLabelPrimitive>): React.JSX.Element;
 declare function ProgressValue({ className, ...props }: React.ComponentProps<typeof ProgressValuePrimitive>): React.JSX.Element;
 export { Progress, ProgressTrack, ProgressIndicator, ProgressLabel, ProgressValue, };
+export type ProgressProps = React.ComponentProps<typeof Progress>;
 
 === components/ui/radio-group.d.ts
 import * as React from "react";
@@ -1766,6 +1817,7 @@ import { Radio, RadioGroup as RadioGroupPrimitive } from "@ui-sdk/react/radio";
 declare function RadioGroup({ className, ...props }: React.ComponentProps<typeof RadioGroupPrimitive>): React.JSX.Element;
 declare function RadioGroupItem({ className, ...props }: React.ComponentProps<typeof Radio>): React.JSX.Element;
 export { RadioGroup, RadioGroupItem };
+export type RadioGroupProps = React.ComponentProps<typeof RadioGroup>;
 
 === components/ui/resizable.d.ts
 import * as React from "react";
@@ -1776,6 +1828,7 @@ declare function ResizableHandle({ withHandle, className, ...props }: React.Comp
     withHandle?: boolean;
 }): React.JSX.Element;
 export { ResizableHandle, ResizablePanel, ResizablePanelGroup };
+export type ResizablePanelGroupProps = React.ComponentProps<typeof ResizablePanelGroup>;
 
 === components/ui/scroll-area.d.ts
 import * as React from "react";
@@ -1783,6 +1836,7 @@ import { ScrollArea as ScrollAreaRoot, ScrollAreaScrollbar } from "@ui-sdk/react
 declare function ScrollArea({ className, children, ...props }: React.ComponentProps<typeof ScrollAreaRoot>): React.JSX.Element;
 declare function ScrollBar({ className, orientation, ...props }: React.ComponentProps<typeof ScrollAreaScrollbar>): React.JSX.Element;
 export { ScrollArea, ScrollBar };
+export type ScrollAreaProps = React.ComponentProps<typeof ScrollArea>;
 
 === components/ui/select.d.ts
 import * as React from "react";
@@ -1801,12 +1855,14 @@ declare function SelectItem({ className, children, ...props }: Omit<React.Compon
 }): React.JSX.Element;
 declare function SelectSeparator({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.SelectSeparator>): React.JSX.Element;
 export { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue, };
+export type SelectProps<T = string, Multiple extends boolean | undefined = false> = SelectPrimitive.SelectProps<T, Multiple>;
 
 === components/ui/separator.d.ts
 import * as React from "react";
 import { Separator as SeparatorPrimitive } from "@ui-sdk/react/separator";
 declare function Separator({ className, orientation, ...props }: React.ComponentProps<typeof SeparatorPrimitive>): React.JSX.Element;
 export { Separator };
+export type SeparatorProps = React.ComponentProps<typeof Separator>;
 
 === components/ui/sheet.d.ts
 import * as React from "react";
@@ -1825,6 +1881,7 @@ declare function SheetFooter({ className, ...props }: React.ComponentProps<"div"
 declare function SheetTitle({ className, ...props }: React.ComponentProps<typeof SheetPrimitive.DialogTitle>): React.JSX.Element;
 declare function SheetDescription({ className, ...props }: React.ComponentProps<typeof SheetPrimitive.DialogDescription>): React.JSX.Element;
 export { Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription, };
+export type SheetProps = React.ComponentProps<typeof Sheet>;
 
 === components/ui/sidebar.d.ts
 import * as React from "react";
@@ -1907,10 +1964,13 @@ declare function SidebarMenuSubButton({ render, size, isActive, className, ...pr
     isActive?: boolean;
 }): React.ReactElement<any, string | React.JSXElementConstructor<any>>;
 export { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupAction, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInput, SidebarInset, SidebarMenu, SidebarMenuAction, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarMenuSkeleton, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem, SidebarProvider, SidebarRail, SidebarSeparator, SidebarTrigger, useSidebar, };
+export type SidebarProps = React.ComponentProps<typeof Sidebar>;
 
 === components/ui/skeleton.d.ts
-declare function Skeleton({ className, ...props }: React.ComponentProps<"div">): import("react").JSX.Element;
+import type * as React from "react";
+declare function Skeleton({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 export { Skeleton };
+export type SkeletonProps = React.ComponentProps<typeof Skeleton>;
 
 === components/ui/slider.d.ts
 import * as React from "react";
@@ -1919,16 +1979,19 @@ declare function Slider({ id, className, defaultValue, value, min, max, locale, 
     getAriaLabel?: (index: number) => string;
 }): React.JSX.Element;
 export { Slider };
+export type SliderProps = React.ComponentProps<typeof Slider>;
 
 === components/ui/sonner.d.ts
 import { type ToasterProps } from "sonner";
-declare const Toaster: ({ ...props }: ToasterProps) => import("react").ReactPortal | null;
+declare const Toaster: ({ toastOptions, ...props }: ToasterProps) => import("react").ReactPortal | null;
 export { Toaster };
+export type { ToasterProps };
 
 === components/ui/spinner.d.ts
 import * as React from "react";
 declare function Spinner({ className, ...props }: React.ComponentProps<"svg">): React.JSX.Element;
 export { Spinner };
+export type SpinnerProps = React.ComponentProps<typeof Spinner>;
 
 === components/ui/switch.d.ts
 import * as React from "react";
@@ -1937,6 +2000,7 @@ declare function Switch({ className, size, ...props }: React.ComponentProps<type
     size?: "sm" | "default";
 }): React.JSX.Element;
 export { Switch };
+export type SwitchProps = React.ComponentProps<typeof Switch>;
 
 === components/ui/table.d.ts
 import * as React from "react";
@@ -1949,6 +2013,7 @@ declare function TableHead({ className, ...props }: React.ComponentProps<"th">):
 declare function TableCell({ className, ...props }: React.ComponentProps<"td">): React.JSX.Element;
 declare function TableCaption({ className, ...props }: React.ComponentProps<"caption">): React.JSX.Element;
 export { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption, };
+export type TableProps = React.ComponentProps<typeof Table>;
 
 === components/ui/tabs.d.ts
 import * as React from "react";
@@ -1967,12 +2032,14 @@ declare function TabsList({ className, variant, children, ...props }: Omit<React
 declare function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.TabsTab>): React.JSX.Element;
 declare function TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.TabsPanel>): React.JSX.Element;
 export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants };
+export type TabsProps = React.ComponentProps<typeof Tabs>;
 
 === components/ui/textarea.d.ts
 import * as React from "react";
 import { Textarea as TextareaPrimitive } from "@ui-sdk/react/textarea";
 declare function Textarea({ className, ...props }: React.ComponentProps<typeof TextareaPrimitive>): React.JSX.Element;
 export { Textarea };
+export type TextareaProps = React.ComponentProps<typeof Textarea>;
 
 === components/ui/toggle-group.d.ts
 import * as React from "react";
@@ -1987,6 +2054,7 @@ declare function ToggleGroup({ className, variant, size, spacing, orientation, c
 }): React.JSX.Element;
 declare function ToggleGroupItem({ className, children, variant, size, ...props }: React.ComponentProps<typeof TogglePrimitive> & VariantProps<typeof toggleVariants>): React.JSX.Element;
 export { ToggleGroup, ToggleGroupItem };
+export type ToggleGroupProps = React.ComponentProps<typeof ToggleGroup>;
 
 === components/ui/toggle.d.ts
 import * as React from "react";
@@ -2005,6 +2073,7 @@ declare const toggleVariants: import("tailwind-variants").TVReturnType<{
 }, undefined, "…", undefined, undefined, undefined>;
 declare function Toggle({ className, variant, size, ...props }: React.ComponentProps<typeof TogglePrimitive> & VariantProps<typeof toggleVariants>): React.JSX.Element;
 export { Toggle, toggleVariants };
+export type ToggleProps = React.ComponentProps<typeof Toggle>;
 
 === components/ui/tooltip.d.ts
 import * as React from "react";
@@ -2015,6 +2084,7 @@ declare function TooltipContent({ className, side, sideOffset, align, alignOffse
     children?: React.ReactNode;
 }): React.JSX.Element;
 export { Tooltip, TooltipContent, TooltipTrigger };
+export type TooltipProps = React.ComponentProps<typeof Tooltip>;
 
 === hooks/use-mobile.d.ts
 export declare function useIsMobile(): boolean;
@@ -2064,6 +2134,7 @@ export declare function formatRelative(value: DateValue, now?: Date | number): s
 === lib/ui-strings.d.ts
 import * as React from 'react';
 export type UiStrings = {
+    breadcrumb: string;
     Close: string;
     'Command Palette': string;
     'Displays the mobile sidebar.': string;
@@ -2074,6 +2145,7 @@ export type UiStrings = {
     'More pages': string;
     Next: string;
     'Next slide': string;
+    pagination: string;
     Previous: string;
     'Previous slide': string;
     'Search for a command to run...': string;
@@ -2090,6 +2162,7 @@ export type UiStrings = {
     'Choose file': string;
     'Choose the month': string;
     'Choose the year': string;
+    carousel: string;
     Clear: string;
     Collapsed: string;
     "Couldn't load. Try again.": string;
@@ -2109,6 +2182,7 @@ export type UiStrings = {
     Invalid: string;
     'No results': string;
     'No room for more': string;
+    Notifications: string;
     of: string;
     'Left edge': string;
     Options: string;
@@ -2127,6 +2201,7 @@ export type UiStrings = {
     Saturation: string;
     'Search options': string;
     Selected: string;
+    slide: string;
     'Show options': string;
     'Show password': string;
     'Starts at {start}, lasts {duration}': string;

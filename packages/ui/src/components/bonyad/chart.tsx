@@ -253,23 +253,29 @@ type ChartProps<
  * and dates on the axes follow `LocaleProvider` (Persian digits and Jalali dates
  * in `fa-IR`); a tick `format` of your own wins.
  *
- * The marks and scales come from `@tanstack/charts`, so install it in the app too:
- * `pnpm add @tanstack/charts`.
+ * There is nothing to install: this file also exports the parts of TanStack Charts that a panel's
+ * charts need. `defineChart` and `tooltip`; the marks `barY`, `barX`, `lineY`, `areaY`, `dot`,
+ * `cell` (a heatmap), and `polar` with `pie` and `radialArc` (a donut); the layouts `group` and
+ * `stack`; the scales `scaleBand`, `scalePoint`, `scaleLinear`, `scaleUtc`. Only for another one,
+ * `pnpm add @tanstack/charts` and import it from there.
  *
- * The marks are `barY`, `lineY`, `areaY`… from `@tanstack/charts` (there is no
- * `line` or `bar`). `color: '<field>'` splits the data into series and colours
+ * There is no `line` or `bar` mark. `color: '<field>'` splits the data into series and colours
  * them; `fill` / `stroke` take a CSS colour, never a field name. The examples
  * below: stacked bars with a tooltip and an axis `format`, lines with a legend.
  *
  * @example
  * // Stacked bars (one row per bar segment) with a Persian tooltip and a typed axis `format`.
- * // Side by side: `layout: group()` from '@tanstack/charts' in `barY`. One series: no `color`.
+ * // Side by side: `layout: group()` in `barY`. One series: no `color`.
  * import { useMemo } from 'react'
- * import { barY, defineChart } from '@tanstack/charts'
- * import { scaleBand } from '@tanstack/charts/scales/band'
- * import { scaleLinear } from '@tanstack/charts/scales/linear'
- * import { tooltip } from '@tanstack/charts/tooltip'
- * import { Chart, ChartTooltipContent } from '@bonyad/ui/chart'
+ * import {
+ *   barY,
+ *   Chart,
+ *   ChartTooltipContent,
+ *   defineChart,
+ *   scaleBand,
+ *   scaleLinear,
+ *   tooltip,
+ * } from '@bonyad/ui/chart'
  * import { formatMoney, formatNumber } from '@bonyad/ui/lib/persian'
  *
  * type Sale = { month: string; branch: string; total: number }
@@ -329,14 +335,15 @@ type ChartProps<
  * @example
  * // Lines, one per series: `lineY` with `color: '<field>'`, coloured from the config
  * import { useMemo } from 'react'
- * import { defineChart, lineY } from '@tanstack/charts'
- * import { scaleLinear } from '@tanstack/charts/scales/linear'
- * import { scalePoint } from '@tanstack/charts/scales/point'
  * import {
  *   Chart,
  *   type ChartConfig,
  *   ChartContainer,
  *   ChartLegend,
+ *   defineChart,
+ *   lineY,
+ *   scaleLinear,
+ *   scalePoint,
  * } from '@bonyad/ui/chart'
  *
  * type Visit = { month: string; channel: 'web' | 'app'; visits: number }
@@ -586,3 +593,23 @@ export type {
   ChartTooltipContentProps,
   ChartTooltipRow,
 }
+
+// What a panel's charts are made of, so an app needs no second package for them. Each is dropped
+// from a bundle that doesn't use it.
+export {
+  areaY,
+  barX,
+  barY,
+  cell,
+  defineChart,
+  dot,
+  group,
+  lineY,
+  stack,
+} from '@tanstack/charts'
+export { pie, polar, radialArc } from '@tanstack/charts/polar'
+export { scaleBand } from '@tanstack/charts/scales/band'
+export { scaleLinear } from '@tanstack/charts/scales/linear'
+export { scalePoint } from '@tanstack/charts/scales/point'
+export { scaleUtc } from '@tanstack/charts/scales/time'
+export { tooltip } from '@tanstack/charts/tooltip'

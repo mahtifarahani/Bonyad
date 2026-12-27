@@ -1,10 +1,16 @@
 import { useMemo } from 'react'
-import { Chart, ChartTooltipContent, type ChartConfig } from '@bonyad/ui/chart'
+import {
+  areaY,
+  Chart,
+  type ChartConfig,
+  ChartTooltipContent,
+  defineChart,
+  lineY,
+  scaleLinear,
+  scalePoint,
+  tooltip,
+} from '@bonyad/ui/chart'
 import { useLocale } from '@bonyad/ui/locale'
-import { areaY, defineChart, lineY } from '@tanstack/charts'
-import { scaleLinear } from '@tanstack/charts/scales/linear'
-import { scalePoint } from '@tanstack/charts/scales/point'
-import { tooltip } from '@tanstack/charts/tooltip'
 
 const DATA = [
   { month: 'فروردین', desktop: 186 },
