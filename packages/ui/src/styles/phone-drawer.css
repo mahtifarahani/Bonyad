@@ -67,6 +67,8 @@
     margin: 0;
     overflow: hidden auto;
     overscroll-behavior: contain;
+    /* UI SDK focuses the drawer, not its search, so that the keyboard stays down. */
+    outline: none;
     /* The grip is painted in the top border: it stays put while the content scrolls, whatever
        padding the popup has. The bottom border keeps the last row off the home indicator. */
     border: 0 solid transparent;

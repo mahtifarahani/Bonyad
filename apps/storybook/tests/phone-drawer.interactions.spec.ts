@@ -64,6 +64,8 @@ for (const [name, story, trigger] of OVERLAYS) {
             bottom: px(window.innerHeight - box.bottom),
             belowTheTop: box.top > 0,
             bottomRadius: getComputedStyle(el).borderBottomLeftRadius,
+            // The drawer can have the focus, but a ring around it runs off the screen.
+            outline: getComputedStyle(el).outlineStyle,
           }
         }),
       )
@@ -73,6 +75,7 @@ for (const [name, story, trigger] of OVERLAYS) {
         bottom: 0,
         belowTheTop: true,
         bottomRadius: '0px',
+        outline: 'none',
       })
 
     // A press beside it closes every one, a confirm too.
