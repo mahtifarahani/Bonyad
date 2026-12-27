@@ -1,6 +1,11 @@
 Why: Bonyad's floating surface and contrast tokens. A tooltip waits 250ms, so moving the pointer
 across a toolbar shows none; UI SDK has no provider to set that once, so it is the default here.
 
+The arrow joins the page when its tooltip first opens. The content is always there, since it names or
+describes the trigger, but an arrow for each closed tooltip was a third of the time to mount them. It is
+`absolute` from the start: UI SDK sets that only when it places the arrow, and until then it would widen
+the tooltip that is being measured.
+
 --- a/packages/ui/src/components/ui/tooltip.tsx
 +++ b/packages/ui/src/components/ui/tooltip.tsx
 @@ -5,7 +5,7 @@
@@ -12,7 +17,24 @@ across a toolbar shows none; UI SDK has no provider to set that once, so it is t
    ...props
  }: React.ComponentProps<typeof TooltipPrimitive.Tooltip>) {
    return <TooltipPrimitive.Tooltip delay={delay} {...props} />
-@@ -38,7 +38,7 @@
+@@ -15,6 +15,16 @@
+   ...props
+ }: React.ComponentProps<typeof TooltipPrimitive.TooltipTrigger>) {
+   return <TooltipPrimitive.TooltipTrigger {...props} />
++}
++
++/** In the page from the first opening on: a page can have hundreds of tooltips that never open. */
++function TooltipArrow({ open }: { open: boolean }) {
++  const [opened, setOpened] = React.useState(open)
++  if (open && !opened) setOpened(true)
++  if (!opened) return null
++  return (
++    <TooltipPrimitive.TooltipArrow className="absolute size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px] bg-foreground fill-foreground data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5" />
++  )
+ }
+ 
+ function TooltipContent({
+@@ -38,13 +48,17 @@
        align={align}
        alignOffset={alignOffset}
        className={cn(
@@ -21,3 +43,15 @@ across a toolbar shows none; UI SDK has no provider to set that once, so it is t
          className
        )}
        {...props}
+     >
+-      {children}
+-      <TooltipPrimitive.TooltipArrow className="size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px] bg-foreground fill-foreground data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5" />
++      {({ open }) => (
++        <>
++          {children}
++          <TooltipArrow open={open} />
++        </>
++      )}
+     </TooltipPrimitive.TooltipContent>
+   )
+ }

@@ -17,6 +17,16 @@ function TooltipTrigger({
   return <TooltipPrimitive.TooltipTrigger {...props} />
 }
 
+/** In the page from the first opening on: a page can have hundreds of tooltips that never open. */
+function TooltipArrow({ open }: { open: boolean }) {
+  const [opened, setOpened] = React.useState(open)
+  if (open && !opened) setOpened(true)
+  if (!opened) return null
+  return (
+    <TooltipPrimitive.TooltipArrow className="absolute size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px] bg-foreground fill-foreground data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5" />
+  )
+}
+
 function TooltipContent({
   className,
   side = "top",
@@ -43,8 +53,12 @@ function TooltipContent({
       )}
       {...props}
     >
-      {children}
-      <TooltipPrimitive.TooltipArrow className="size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px] bg-foreground fill-foreground data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5" />
+      {({ open }) => (
+        <>
+          {children}
+          <TooltipArrow open={open} />
+        </>
+      )}
     </TooltipPrimitive.TooltipContent>
   )
 }
