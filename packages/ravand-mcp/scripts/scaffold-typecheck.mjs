@@ -41,6 +41,7 @@ const FEATURES = [
 
 try {
   cpSync(join(demo, 'src'), join(tmp, 'src'), { recursive: true })
+  cpSync(join(demo, 'public'), join(tmp, 'public'), { recursive: true })
   symlinkSync(join(demo, 'node_modules'), join(tmp, 'node_modules'))
   const tsconfig = JSON.parse(readFileSync(join(demo, 'tsconfig.json'), 'utf8'))
   tsconfig.include = ['src']
@@ -111,15 +112,22 @@ try {
   if (result.problems.length) process.exitCode = 1
 
   // Also prove a fresh `panel` starter + a full feature compiles and passes `ravand check` across locales.
-  for (const locale of ['fa', 'en', 'de-DE', 'ar-EG']) {
+  for (const [locale, routing] of [
+    ['fa', 'file'],
+    ['en', 'file'],
+    ['en', 'code'],
+    ['de-DE', 'file'],
+    ['ar-EG', 'file'],
+  ]) {
     const panelDir = mkdtempSync(join(tmpdir(), `ravand-panel-${locale}-`))
     try {
       symlinkSync(join(demo, 'node_modules'), join(panelDir, 'node_modules'))
-      const panel = scaffold({ kinds: ['panel'], locale })
+      const panel = scaffold({ kinds: ['panel'], locale, routing })
       const feature = scaffold({
         feature: 'Invoices',
         kinds: ['list', 'form', 'dialog', 'tabs'],
         locale,
+        routing,
       })
       for (const file of [...panel.files, ...feature.files]) {
         const target = join(panelDir, 'src', file.path)
@@ -135,6 +143,23 @@ try {
         ),
       )
 
+      // The notes' two steps: MSW's worker, and a code-routed feature in the route tree.
+      mkdirSync(join(panelDir, 'public'))
+      cpSync(
+        join(demo, 'public/mockServiceWorker.js'),
+        join(panelDir, 'public/mockServiceWorker.js'),
+      )
+      if (routing === 'code') {
+        const router = join(panelDir, 'src/router.ts')
+        writeFileSync(
+          router,
+          `import { invoicesRoutes } from '@/modules/Invoices/routes'\n${readFileSync(
+            router,
+            'utf8',
+          ).replace('[dashboardRoute]', '[dashboardRoute, invoicesRoutes]')}`,
+        )
+      }
+
       const panelConfig = getConfig(
         {
           target: 'react',
@@ -144,11 +169,12 @@ try {
         },
         panelDir,
       )
-      await new Generator({
-        config: panelConfig,
-        root: panelDir,
-        writeRouteFiles: false,
-      }).run()
+      if (routing === 'file')
+        await new Generator({
+          config: panelConfig,
+          root: panelDir,
+          writeRouteFiles: false,
+        }).run()
 
       execFileSync(
         join(repo, 'node_modules/.bin/tsc'),
@@ -156,10 +182,15 @@ try {
         { stdio: 'inherit' },
       )
       const panelCheck = check(join(panelDir, 'src'))
+      // Another language's texts are still to be translated, and the check says so.
+      const translate = panelCheck.problems.filter(
+        ({ rule }) => rule === 'panel-strings',
+      ).length
+      const expected = locale === 'fa' || locale === 'en' ? 0 : 1
       console.log(
-        `panel (${locale}) + Invoices: tsc OK, ${panelCheck.problems.length} check problems`,
+        `panel (${locale}, ${routing} routes) + Invoices: tsc OK, ${panelCheck.problems.length} check problems (${expected} expected)`,
       )
-      if (panelCheck.problems.length) {
+      if (translate !== expected || panelCheck.problems.length !== expected) {
         console.error(formatCheck(panelCheck))
         process.exitCode = 1
       }

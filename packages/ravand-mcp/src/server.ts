@@ -5,7 +5,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import * as z from 'zod'
 
 import { answerApi } from './api.js'
-import { check, formatCheck, resolveSrc } from './core/check.js'
+import { check, formatCheck, panelLocale, resolveSrc } from './core/check.js'
 import { SCAFFOLD_KINDS, scaffold } from './core/scaffold.js'
 import { INSTRUCTIONS } from './instructions.js'
 import { knowledge } from './knowledge.js'
@@ -334,7 +334,9 @@ export function createServer(k = knowledge()): McpServer {
         title: z
           .string()
           .optional()
-          .describe('Title of the list/menu, e.g. «مشتری‌ها»'),
+          .describe(
+            "Title of the list/menu, e.g. «مشتری‌ها»; for panel: the panel's name, shown in the sidebar",
+          ),
         itemTitle: z
           .string()
           .optional()
@@ -351,15 +353,33 @@ export function createServer(k = knowledge()): McpServer {
           .string()
           .optional()
           .describe(
-            'BCP 47 locale tag (e.g. "fa-IR", "en-US", "de-DE", "ar-EG"; "fa" and "en" also work). For panel: sets <RavandProvider locale>, <html lang dir> and zod locale (Persian copy for fa*, English for others). For features: fa* writes Persian labels, others English (when omitted: "en", or "fa" when title/itemTitle has Persian letters).',
+            'BCP 47 locale tag (e.g. "fa-IR", "en-US", "de-DE", "ar-EG"; "fa" and "en" also work). For panel: sets <RavandProvider locale>, <html lang dir> and zod\'s own messages in that language (English when zod has none); fa* gets Persian labels, others English ones to translate, plus strings.ts with every built-in text. For features: pass the panel\'s locale (or appDir); fa* writes Persian labels, others English. When omitted: "en", or "fa" when title/itemTitle has Persian letters.',
           ),
-        routing: z.enum(['file', 'code']).default('file'),
+        routing: z
+          .enum(['file', 'code'])
+          .default('file')
+          .describe(
+            "file: routes in src/routes/ (TanStack's router plugin); code: createRoute, for a panel and its features alike",
+          ),
+        appDir: z
+          .string()
+          .optional()
+          .describe(
+            "Absolute path of the app a feature is for: its panel's locale is then the default",
+          ),
       },
       annotations: readOnly,
     },
-    (input) => {
+    ({ appDir, ...input }) => {
       try {
-        const result = scaffold(input)
+        const result = scaffold({
+          ...input,
+          locale:
+            input.locale ??
+            (appDir && !input.kinds.includes('panel')
+              ? panelLocale(resolveSrc(resolve(appDir)))
+              : undefined),
+        })
         return text(
           [
             `> ${result.notes[0]}`,

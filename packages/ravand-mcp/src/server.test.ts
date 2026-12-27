@@ -380,7 +380,7 @@ describe('@bonyad/ravand-mcp', () => {
       locale: 'en',
       routing: 'code',
     })
-    expect(code.text).toContain('routes.snippet.tsx')
+    expect(code.text).toContain('routes.tsx')
     expect(code.text).toContain("label: 'Search'")
     const prefixed = await call('ravand_scaffold', {
       feature: 'Customer',
@@ -408,7 +408,7 @@ describe('@bonyad/ravand-mcp', () => {
     expect(arPanel.isError).toBe(false)
     expect(arPanel.text).toContain('<html lang="ar-EG" dir="rtl">')
     expect(arPanel.text).toContain(
-      '<RavandProvider locale="ar-EG" errors={errors}>',
+      '<RavandProvider locale="ar-EG" strings={strings} uiStrings={uiStrings} errors={errors}>',
     )
     expect(arPanel.text).toContain('uiStrings')
 

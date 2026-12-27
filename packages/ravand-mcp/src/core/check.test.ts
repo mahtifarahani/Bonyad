@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 import { afterAll, describe, expect, it } from 'vitest'
 
-import { check, formatCheck, resolveSrc } from './check.js'
+import { check, formatCheck, panelLocale, resolveSrc } from './check.js'
 
 const demoSrc = resolve(
   dirname(fileURLToPath(import.meta.url)),
@@ -138,7 +138,7 @@ describe('ravand check', () => {
         rule: 'page-name',
         file: 'modules/Reports/Page.tsx',
         message:
-          'modules/Reports/Page.tsx should export ReportsPage (or ReportPage)',
+          'modules/Reports/Page.tsx should export ReportsPage (or ReportPage), not WrongPage',
       },
     ])
   })
@@ -496,6 +496,86 @@ describe('ravand check', () => {
       'create-button modules/Trainers/Page.tsx:5',
     ])
     expect(check(dir).problems[0].fix).toContain('<CreateButton render=')
+  })
+
+  it('says how to fix a missing worker, a vendor split by size and English texts', () => {
+    const root = app({
+      'src/mocks/browser.ts':
+        'export const worker = setupWorker(...handlers)\n',
+      'src/routes/__root.tsx':
+        'const x = (\n  <RavandProvider locale="ar-EG" errors={errors}>\n)\n',
+      'src/modules/Panel/strings.ts':
+        "export const strings = {\n  cancel: 'Cancel',\n}\n",
+      'vite.config.ts': [
+        'export default defineConfig({ build: { rolldownOptions: { output: {',
+        "  codeSplitting: { groups: [{ name: 'vendor', test: /node_modules/,",
+        '    maxSize: 300_000 }] },',
+        '} } } })',
+      ].join('\n'),
+    })
+    const src = join(root, 'src')
+    expect(rules(src)).toEqual([
+      'mock-worker mocks/browser.ts:1',
+      'vendor-split ../vite.config.ts:3',
+      'panel-strings routes/__root.tsx:2',
+      'panel-strings modules/Panel/strings.ts:2',
+    ])
+    expect(formatCheck(check(src))).toContain('msw init public --save')
+    // Only some files: nothing about the app as a whole.
+    expect(check(src, ['routes']).problems).toEqual([])
+
+    mkdirSync(join(root, 'public'))
+    writeFileSync(join(root, 'public/mockServiceWorker.js'), '')
+    writeFileSync(
+      join(root, 'vite.config.ts'),
+      "codeSplitting: { groups: [{ name: 'react', test: /react/ }] }",
+    )
+    expect(rules(src)).toEqual([
+      'panel-strings routes/__root.tsx:2',
+      'panel-strings modules/Panel/strings.ts:2',
+    ])
+  })
+
+  it("reads the panel's locale", () => {
+    const of = (attrs: string, html = '') =>
+      panelLocale(
+        join(
+          app({
+            'src/routes/__root.tsx': `<RavandProvider ${attrs}>`,
+            'index.html': html,
+          }),
+          'src',
+        ),
+      )
+    expect(of('locale="fa-IR"')).toBe('fa-IR')
+    expect(of('errors={errors}')).toBe('en-US')
+    expect(of('locale={LOCALE}', '<html lang="ar-EG" dir="rtl">')).toBe('ar-EG')
+    expect(panelLocale(app({ 'main.tsx': 'x' }))).toBeUndefined()
+    expect(panelLocale('/no/such/src')).toBeUndefined()
+  })
+
+  it('lets pages import types and helpers from modules/API, not the client', () => {
+    const dir = app({
+      'modules/API/client.ts': 'export const request = () => fetch(url)\n',
+      'modules/API/model.ts': 'export const isOverdue = (x) => x.due < now\n',
+      'modules/Orders/Page.tsx':
+        "import { isOverdue } from '@/modules/API/model'\nimport { request } from '@/modules/API/client'\nexport function OrdersPage() {}\n",
+    })
+    expect(rules(dir)).toEqual(['http-client modules/Orders/Page.tsx:2'])
+  })
+
+  it("names the table's folder and barrel for its columns", () => {
+    const dir = app({
+      'modules/Invoices/components/InvoicesTable/columns.tsx':
+        'export const invoiceColumns = []\n',
+      'modules/Invoices/components/invoiceColumns/index.ts':
+        "export { x } from './x'\n",
+    })
+    const [table, columns] = check(dir).problems
+    expect(table.fix).toContain("export { invoiceColumns } from './columns'")
+    expect(columns.fix).toContain(
+      'modules/Invoices/components/InvoiceTable/columns.tsx',
+    )
   })
 
   it('flags MoneyCell / formatMoney without currency on a non-Persian RavandProvider', () => {

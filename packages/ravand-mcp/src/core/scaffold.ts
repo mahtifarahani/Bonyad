@@ -19,7 +19,7 @@ export interface ScaffoldOptions {
   /** PascalCase feature name (e.g. "Customers"). Omit when scaffolding `panel`. */
   feature?: string
   kinds: ScaffoldKind[]
-  /** The list/menu title, e.g. «مشتری‌ها». Defaults to the feature name. */
+  /** The list/menu title, e.g. «مشتری‌ها» (defaults to the feature name); for `panel`, the panel's name. */
   title?: string
   /** One item, e.g. «مشتری». Defaults to the item name. */
   itemTitle?: string
@@ -39,6 +39,7 @@ export interface ScaffoldOptions {
    * a feature with Persian letters in `title`/`itemTitle` is `'fa'`.
    */
   locale?: string
+  /** File-based routes (default), or code-based ones (`createRoute`), for a panel and its features alike. */
   routing?: 'file' | 'code'
 }
 
@@ -108,7 +109,9 @@ export interface ${c.Item} {
 }
 
 function constants(c: Context) {
-  return `import type { ${c.Item}Status } from './types'
+  return `import type { BadgeProps } from '@bonyad/ui/badge'
+
+import type { ${c.Item}Status } from './types'
 
 export const ${constName(c)}_STATUS_LABELS: Record<${c.Item}Status, string> = {
   active: '${label(c, 'فعال', 'Active')}',
@@ -116,10 +119,10 @@ export const ${constName(c)}_STATUS_LABELS: Record<${c.Item}Status, string> = {
 }
 
 /** Badge colours by meaning: success, warning, info, destructive; secondary has none. */
-export const ${constName(c)}_STATUS_COLORS = {
+export const ${constName(c)}_STATUS_COLORS: Record<${c.Item}Status, BadgeProps['color']> = {
   active: 'success',
   inactive: 'secondary',
-} as const satisfies Record<${c.Item}Status, string>
+}
 
 export const ${constName(c)}_STATUSES = Object.keys(${constName(c)}_STATUS_LABELS) as [
   ${c.Item}Status,
@@ -293,19 +296,14 @@ export const ${c.item}Columns = col.columns([
 }
 
 function listPage(c: Context) {
+  // A form page is the main way to add one, so a dialog beside it is a plain button.
+  const quickAdd = has(c, 'dialog') && has(c, 'form')
   const imports = [
     has(c, 'dialog') ? `import { showModal } from '@bonyad/ravand/dialog'` : '',
-    `import { PageLayout } from '@bonyad/ravand/layouts'`,
-    hasForm(c) ? `import { useCan } from '@bonyad/ravand/router'` : '',
+    `import { ${hasForm(c) ? 'CreateButton, ' : ''}PageLayout } from '@bonyad/ravand/layouts'`,
+    quickAdd ? `import { useCan } from '@bonyad/ravand/router'` : '',
     `import { useAppTable, useTableSearch } from '@bonyad/ravand/table'`,
-    has(c, 'dialog') && has(c, 'form')
-      ? `import { Button, buttonVariants } from '@bonyad/ui/button'`
-      : has(c, 'dialog')
-        ? `import { Button } from '@bonyad/ui/button'`
-        : has(c, 'form')
-          ? `import { buttonVariants } from '@bonyad/ui/button'`
-          : '',
-    has(c, 'form') ? `import { IconPlus } from '@tabler/icons-react'` : '',
+    quickAdd ? `import { Button } from '@bonyad/ui/button'` : '',
     `import { keepPreviousData, useQuery } from '@tanstack/react-query'`,
     `import { getRouteApi${has(c, 'form') ? ', Link' : ''} } from '@tanstack/react-router'`,
   ].filter(Boolean)
@@ -317,26 +315,26 @@ function listPage(c: Context) {
     `import { ${c.item}Columns } from './components/${c.Feature}Table'`,
     `import { ${c.feature}Search } from './schemas'`,
   ].filter(Boolean)
-  const actions: string[] = []
-  if (has(c, 'dialog')) {
-    actions.push(`<Button variant="outline" onClick={() => void showModal(Create${c.Item}Dialog)}>
+  const openDialog = `onClick={() => void showModal(Create${c.Item}Dialog)}`
+  const createButton = `<CreateButton ${
+    has(c, 'form') ? `render={<Link to="/${c.path}/new" />}` : openDialog
+  } permission="${c.path}.write">
+            ${jsxText(newItem(c))}
+          </CreateButton>`
+  const actions = quickAdd
+    ? `<>
+          {can('${c.path}.write') && (
+            <Button variant="outline" ${openDialog}>
               ${label(c, 'ثبت سریع', 'Quick add')}
-            </Button>`)
-  }
-  if (has(c, 'form')) {
-    actions.push(`<Link to="/${c.path}/new" className={buttonVariants()}>
-              <IconPlus data-icon="inline-start" />
-              ${jsxText(newItem(c))}
-            </Link>`)
-  }
-  const actionsProp = actions.length
+            </Button>
+          )}
+          ${createButton}
+        </>`
+    : createButton
+  const actionsProp = hasForm(c)
     ? `
       actions={
-        can('${c.path}.write') && (
-          <>
-            ${actions.join('\n            ')}
-          </>
-        )
+        ${actions}
       }`
     : ''
   return `${imports.join('\n')}
@@ -345,7 +343,7 @@ ${local.join('\n')}
 
 const route = getRouteApi('${routeId(c, '/')}')
 
-export function ${c.Feature}Page() {${hasForm(c) ? '\n  const can = useCan()' : ''}
+export function ${c.Feature}Page() {${quickAdd ? '\n  const can = useCan()' : ''}
   const search = route.useSearch()
   const ${c.feature} = useQuery({
     ...${c.feature}Query(search),
@@ -655,6 +653,25 @@ ${route.options}})
 `
 }
 
+/** The import line of the route's own `component`, as `[, name, path]`. */
+const pageImport = (route: RouteTemplate, line: string) => {
+  const match = /^import \{ (\w+) \} from '([^']+)'$/.exec(line)
+  return match && route.options.includes(`component: ${match[1]},`)
+    ? match
+    : null
+}
+
+const lazyOptions = (c: Context, route: RouteTemplate) =>
+  route.imports.split('\n').reduce((options, line) => {
+    const page = pageImport(route, line)
+    if (!page) return options
+    const path = page[2].replace(`@/modules/${c.Feature}/`, './')
+    return options.replace(
+      `component: ${page[1]},`,
+      `component: lazyRouteComponent(() => import('${path}'), '${page[1]}'),`,
+    )
+  }, route.options)
+
 function codeRoutes(
   c: Context,
   routes: { name: string; route: RouteTemplate }[],
@@ -675,7 +692,7 @@ function codeRoutes(
     return `const ${name} = createRoute({
   getParentRoute: () => ${parent},
   path: '${path}',
-${route.options}})`
+${lazyOptions(c, route)}})`
   })
   const children = routes
     .filter(({ route }) => route.suffix && !route.suffix.startsWith('/$id/'))
@@ -692,16 +709,22 @@ ${route.options}})`
         route.imports
           .replaceAll(`@/modules/${c.Feature}/`, './')
           .split('\n')
-          .filter(Boolean),
+          // A page is loaded when it opens (`lazyRouteComponent`).
+          .filter((line) => line && !pageImport(route, line)),
       ),
     ),
   ]
+  const packages = imports.filter((line) => !line.includes("from './"))
+  const local = imports.filter((line) => line.includes("from './"))
   return (
     [
-      `import { createRoute } from '@tanstack/react-router'
-${imports.join('\n')}`,
-      `// Adjust this import to the module that exports the app's protected layout route.
-import { panelRoute } from './panel'`,
+      [
+        ...packages,
+        `import { createRoute${routes.some(({ route }) => /component:/.test(route.options)) ? ', lazyRouteComponent' : ''} } from '@tanstack/react-router'`,
+      ].join('\n'),
+      [`import { panelRoute } from '@/modules/Panel/routes'`, '', ...local]
+        .join('\n')
+        .trim(),
       ...declarations,
       `export const ${c.feature}Routes = ${children.length ? `${section}.addChildren([${children.join(', ')}])` : section}`,
     ].join('\n\n') + '\n'
@@ -740,7 +763,10 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
   if (kinds.has('panel')) {
     if (kinds.size > 1)
       throw new Error('Scaffold "panel" on its own, then scaffold features.')
-    return scaffoldPanel(options)
+    return scaffoldPanel({
+      ...options,
+      locale: options.locale ?? inferLocale(options).copy,
+    })
   }
   if (!options.feature)
     throw new Error('Pass a PascalCase feature name (e.g. "Customers")')
@@ -840,7 +866,7 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
     }
   }
 
-  const snippet = `${m}/routes.snippet.tsx`
+  const snippet = `${m}/routes.tsx`
   if (routing === 'code')
     files.push({ path: snippet, code: codeRoutes(c, routes) })
   const notes = [
@@ -848,12 +874,16 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
     `${m}/types.ts is a placeholder: use the API's real types, then adjust columns, filters and the form.`,
     `${m}/api.ts assumes ${c.client} exports request<T>(path, { signal, method, json })${has(c, 'list') ? ' and toSearchParams(query)' : ''} and requests ${c.endpoint}; adapt it to your HTTP client (apiPrefix / --api-prefix sets the path prefix).`,
     routing === 'code'
-      ? `Update the panelRoute import in ${snippet} and add ${c.feature}Routes to panelRoute's children (or the Sketch demo routes array). Set layout to the parent route id if it differs from (app), then run ravand check.`
+      ? `Add ${c.feature}Routes (${snippet}) to panelRoute's children: \`panelRoute.addChildren([dashboardRoute, ${c.feature}Routes])\` in src/router.ts (in Sketch, the demo's routes array). If your protected route isn't \`panelRoute\` in src/modules/Panel/routes.tsx, change that import, and pass its id as layout if it differs from (app). Then run ravand check.`
       : 'Run `vite build` (or the dev server) before `tsc --noEmit` so `@tanstack/router-plugin/vite` updates `src/routeTree.gen.ts`, then `ravand check`.',
   ]
   if (routing === 'code' && has(c, 'tabs'))
     notes.push(
       "If the code router is registered with TanStack Router, set trailingSlash: 'preserve' in createRouter for the index-tab links.",
+    )
+  if (has(c, 'tabs'))
+    notes.push(
+      `Another tab is a module of its own: ${m}/modules/<Tab>/Page.tsx exporting ${c.Page}<Tab>Page (Orders → ${c.Page}OrdersPage, never …TabPage), and ${routing === 'code' ? `a route under ${c.item}DetailRoute` : `${r}/$id/<tab>.tsx`} with \`staticData: { title, tab: { order } }\`.`,
     )
   if (has(c, 'list'))
     notes.push(

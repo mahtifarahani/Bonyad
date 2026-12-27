@@ -3,10 +3,11 @@
 //
 //   ravand add <list|form|dialog|tabs>... <Feature> [--title «…»] [--item-title «…»] [--layout <id>] [--client <import>] [--api-prefix <prefix>] [--locale <bcp47>] [--routing file|code] [--dir src] [--dry-run] [--force]
 //   ravand check [paths...] [--json]
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 
-import { check, formatCheck } from './core/check.js'
+import { check, formatCheck, panelLocale } from './core/check.js'
 import {
   SCAFFOLD_KINDS,
   scaffold,
@@ -16,21 +17,22 @@ import {
 import { resolveCheckTargets } from './core/targets.js'
 
 const ADD_USAGE = `Usage:
-  ravand add panel [--locale <bcp47>] [--layout <id>] [--dir src] [--dry-run] [--force]
+  ravand add panel [--title <name>] [--locale <bcp47>] [--layout <id>] [--routing file|code] [--dir src] [--dry-run] [--force]
   ravand add <list|form|dialog|tabs>... <Feature> [options]
 
 Writes a starter panel (panel) or a feature module (src/modules/<Feature>/) and its routes.
 
 Options:
-  --title <t>           List/menu title (default: the feature name)
+  --title <t>           List/menu title (default: the feature name), or the panel's name
   --item-title <t>      Name of one item (default: the singular feature name)
   --layout <id>         Protected layout route group (default: (app))
   --client <import>     Module exporting request and toSearchParams (default: @/modules/API/client)
   --api-prefix <p>      Prefix of the paths api.ts requests (default: /api). Pass "" when the
                         client's base URL already ends in /api, or e.g. /v1
   --locale <bcp47>      BCP 47 locale, e.g. fa-IR, en-US, de-DE, ar-EG (fa/en short forms work;
-                        default: en, or fa when --title/--item-title is Persian)
-  --routing file|code   File-based routes or a code-based route snippet (default: file)
+                        default: the panel's own <RavandProvider locale>; for a new panel en,
+                        or fa when --title is Persian)
+  --routing file|code   File-based routes, or code-based ones (default: file)
   --dir <src>           The app's source folder (default: src)
   --dry-run             Print the files instead of writing them
   --force               Overwrite existing files (never index.html or tsconfig.json)
@@ -124,7 +126,8 @@ function add(args: string[]): number {
   const result = scaffold({
     feature,
     kinds,
-    locale,
+    // A feature speaks its panel's language.
+    locale: locale ?? (isPanel ? undefined : panelLocale(srcDir)),
     routing,
     title: value(named, 'title'),
     itemTitle: value(named, 'item-title'),
@@ -157,10 +160,27 @@ function add(args: string[]): number {
     writeFileSync(target, file.code)
     console.log(`wrote ${shown}`)
   }
+  if (isPanel && !named['dry-run']) writeMockWorker(dirname(srcDir))
   console.log(
     `\nNext:\n${result.notes.map((note) => `  - ${note}`).join('\n')}`,
   )
   return 0
+}
+
+/** Copies MSW's worker to `public/` when the app has msw installed: what `msw init public` does. */
+function writeMockWorker(appDir: string) {
+  const target = join(appDir, 'public/mockServiceWorker.js')
+  if (existsSync(target)) return
+  try {
+    const worker = createRequire(join(appDir, 'package.json')).resolve(
+      'msw/mockServiceWorker.js',
+    )
+    mkdirSync(dirname(target), { recursive: true })
+    copyFileSync(worker, target)
+    console.log('wrote public/mockServiceWorker.js')
+  } catch {
+    // msw isn't installed yet: the notes and `ravand check` say what to run.
+  }
 }
 
 function runCheck(args: string[]): number {

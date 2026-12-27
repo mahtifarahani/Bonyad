@@ -185,7 +185,7 @@ describe('scaffold', () => {
       true,
     )
     const source = result.files.find((file) =>
-      file.path.endsWith('/routes.snippet.tsx'),
+      file.path.endsWith('/routes.tsx'),
     )!.code
     expect(source).not.toContain('createFileRoute')
     expect(source).toContain('getParentRoute: () => panelRoute')
@@ -193,8 +193,16 @@ describe('scaffold', () => {
       'customerDetailRoute.addChildren([customerSummaryRoute, customerEditRoute])',
     )
     expect(source).toContain('validateSearch: customersSearch')
-    expect(source).toContain("from './Page'")
-    expect(source).toContain("from './modules/Edit/Page'")
+    expect(source).toContain(
+      "lazyRouteComponent(() => import('./Page'), 'CustomersPage')",
+    )
+    expect(source).toContain(
+      "import('./modules/Edit/Page'), 'CustomerEditPage'",
+    )
+    expect(source).not.toContain('import { CustomersPage }')
+    expect(source).toContain(
+      "import { panelRoute } from '@/modules/Panel/routes'",
+    )
     expect(result.notes.join(' ')).toContain("trailingSlash: 'preserve'")
     expect(
       result.files.find((file) => file.path === 'modules/Customers/Page.tsx')
@@ -373,7 +381,10 @@ describe('scaffold', () => {
         kinds: ['panel'],
         locale,
       })
-      expect(problems).toEqual([])
+      // What is left to do: MSW's worker, and the translation of another language.
+      expect(problems.map(({ rule }) => rule)).toEqual(
+        expected.note ? ['mock-worker', 'panel-strings'] : ['mock-worker'],
+      )
       expect(result.files.map((f) => f.path)).toEqual(
         expect.arrayContaining([
           '../index.html',
@@ -400,7 +411,9 @@ describe('scaffold', () => {
       )
       const root = fileCode(result, '__root.tsx')
       expect(root).toContain(
-        `<RavandProvider locale="${expected.provider}" errors={errors}>`,
+        expected.note
+          ? `<RavandProvider locale="${expected.provider}" strings={strings} uiStrings={uiStrings} errors={errors}>`
+          : `<RavandProvider locale="${expected.provider}" errors={errors}>`,
       )
       expect(root).not.toContain(' dir=')
       expect(fileCode(result, 'index.html')).toContain(
@@ -410,6 +423,7 @@ describe('scaffold', () => {
       expect(notes).toContain('pnpm exec msw init public --save')
       expect(notes).toContain('vite build')
       expect(notes).not.toContain('tsr generate')
+      expect(notes).not.toContain('@tanstack/charts')
       expect(notes.includes('currency="USD"')).toBe(locale !== 'fa')
       expect(notes.includes('uiStrings')).toBe(expected.note)
       expect(notes.includes('`strings`')).toBe(expected.note)
@@ -423,6 +437,64 @@ describe('scaffold', () => {
     expect(() => scaffold({ kinds: ['panel'], locale: 'en_US' })).toThrow(
       /Invalid locale/,
     )
+  })
+
+  it("puts the panel's name in the page title and the shell", () => {
+    const result = scaffold({
+      kinds: ['panel'],
+      title: "Ben & Jo's",
+      locale: 'en',
+    })
+    expect(fileCode(result, 'index.html')).toContain(
+      "<title>Ben &amp; Jo's</title>",
+    )
+    expect(fileCode(result, 'PanelBrand.tsx')).toContain("{'Ben & Jo\\'s'}")
+    expect(fileCode(result, '__layout.tsx')).toContain('bottomNavigation')
+    // A Persian name makes a Persian panel.
+    const fa = scaffold({ kinds: ['panel'], title: 'کلینیک مهر' })
+    expect(fileCode(fa, '__root.tsx')).toContain('locale="fa-IR"')
+  })
+
+  it('writes every built-in text for a language the packages lack', () => {
+    const code = fileCode(
+      scaffold({ kinds: ['panel'], locale: 'ar-EG' }),
+      'Panel/strings.ts',
+    )
+    for (const key of ['cancel', 'openRow', 'pageOf', 'Close', 'breadcrumb'])
+      expect(code).toMatch(new RegExp(`^  ${key}: `, 'm'))
+    expect(code).toContain("createRavandStrings('ar-EG')")
+    expect(code).toContain('Arabic')
+  })
+
+  it('scaffolds a code-routed panel that its features plug into', () => {
+    const { result, problems } = scaffoldAndCheck({
+      kinds: ['panel'],
+      routing: 'code',
+    })
+    expect(problems.map(({ rule }) => rule)).toEqual(['mock-worker'])
+    const all = result.files.map(({ code }) => code).join('\n')
+    expect(all).not.toMatch(/createFileRoute|routeTree\.gen|router-plugin/)
+    expect(fileCode(result, 'Panel/routes.tsx')).toContain(
+      'export const panelRoute = createRoute({',
+    )
+    expect(fileCode(result, 'router.ts')).toContain(
+      'panelRoute.addChildren([dashboardRoute])',
+    )
+  })
+
+  it('writes a CreateButton for a link, a dialog, and both', () => {
+    const page = (kinds: ScaffoldOptions['kinds']) =>
+      scaffold({ feature: 'Rooms', kinds }).files.find(
+        ({ path }) => path === 'modules/Rooms/Page.tsx',
+      )!.code
+    expect(page(['list', 'form'])).toContain(
+      '<CreateButton render={<Link to="/rooms/new" />} permission="rooms.write">',
+    )
+    expect(page(['list', 'dialog'])).toContain(
+      '<CreateButton onClick={() => void showModal(CreateRoomDialog)}',
+    )
+    expect(page(['list', 'form', 'dialog'])).toContain('Quick add')
+    expect(page(['list'])).not.toContain('CreateButton')
   })
 
   it('accepts any BCP 47 locale on features: fa* writes Persian, others English', () => {

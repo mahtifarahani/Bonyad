@@ -4,6 +4,7 @@ export {
   type CheckResult,
   type Escape,
   formatCheck,
+  panelLocale,
   type Problem,
   RULES,
   type RuleId,

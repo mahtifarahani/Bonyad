@@ -1,4 +1,6 @@
-// `ravand add panel [--locale <bcp47>]`: minimal single-language starter panel.
+// `ravand add panel [--title <name>] [--locale <bcp47>]`: minimal single-language starter panel.
+import { readFileSync } from 'node:fs'
+
 import type {
   ScaffoldFile,
   ScaffoldOptions,
@@ -73,25 +75,45 @@ export function parseLocale(raw: string): ParsedLocale {
 const t = (copy: 'fa' | 'en', fa: string, en: string) =>
   copy === 'en' ? en : fa
 
-function viteConfig() {
-  return `import { resolve } from 'node:path'
+type Routing = 'file' | 'code'
 
-import tailwindcss from '@tailwindcss/vite'
-import { tanstackRouter } from '@tanstack/router-plugin/vite'
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+/** A value as a single-quoted string literal. */
+const quote = (value: string) =>
+  `'${JSON.stringify(value).slice(1, -1).replaceAll('\\"', '"').replaceAll("'", "\\'")}'`
 
-export default defineConfig({
-  plugins: [
-    // \`__layout.tsx\` marks a folder's layout route.
+const htmlText = (value: string) =>
+  value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+
+function viteConfig(routing: Routing) {
+  const [routerImport, routerPlugin] =
+    routing === 'file'
+      ? [
+          `import { tanstackRouter } from '@tanstack/router-plugin/vite'\n`,
+          `    // \`__layout.tsx\` marks a folder's layout route.
     tanstackRouter({
       target: 'react',
       autoCodeSplitting: true,
       routeToken: '__layout',
     }),
-    react(),
+`,
+        ]
+      : ['', '']
+  return `import { resolve } from 'node:path'
+
+import tailwindcss from '@tailwindcss/vite'
+${routerImport}import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [
+${routerPlugin}    react(),
     tailwindcss(),
   ],
+  build: {
+    // React, the router and the UI kit load together, and every page is already its own chunk. Don't
+    // cut node_modules up by size: the parts load in the wrong order and the built page stays blank.
+    chunkSizeWarningLimit: 1000,
+  },
   resolve: {
     alias: {
       '@': resolve(import.meta.dirname, 'src'),
@@ -107,7 +129,7 @@ function styles() {
 `
 }
 
-function mainTsx(zodLocale: string) {
+function mainTsx(zodLocale: string, copy: 'fa' | 'en') {
   return `import { StrictMode } from 'react'
 
 import { QueryClientProvider } from '@tanstack/react-query'
@@ -120,17 +142,19 @@ import '@/styles/index.css'
 
 z.config(z.locales.${zodLocale}())
 
+const container = document.getElementById('root')
+if (!container) throw new Error('Root element #root not found')
+const root = createRoot(container)
+
 async function start() {
   // Prototype-only MSW mocks: remove this block (and src/mocks/) when the panel talks to a real API.
-  if (import.meta.env.DEV) {
+  // A build that must work without a backend keeps them with \`vite build --mode mock\`.
+  if (import.meta.env.DEV || import.meta.env.MODE === 'mock') {
     const { startMocks } = await import('@/mocks/browser')
     await startMocks()
   }
 
-  const root = document.getElementById('root')
-  if (!root) throw new Error('Root element #root not found')
-
-  createRoot(root).render(
+  root.render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
@@ -139,18 +163,45 @@ async function start() {
   )
 }
 
-void start()
+start().catch((error: unknown) => {
+  console.error(error)
+  // Say what is wrong instead of leaving the page blank.
+  root.render(
+    <main role="alert" className="grid min-h-dvh place-content-center gap-2 p-6">
+      <h1 className="text-lg font-semibold">${t(copy, 'پنل باز نشد', 'The panel could not start')}</h1>
+      <p className="max-w-prose text-sm text-muted-foreground" dir="auto">
+        {error instanceof Error ? error.message : String(error)}
+      </p>
+    </main>,
+  )
+})
 `
 }
 
-function routerTs() {
+function routerTs(routing: Routing) {
+  const code = routing === 'code'
   return `import { createQueryClient } from '@bonyad/ravand/app'
 import { ErrorPage, NotFoundPage, PendingPage } from '@bonyad/ravand/router'
 import { createRouter } from '@tanstack/react-router'
 
 import { auth } from '@/modules/Panel/auth'
 import { errors } from '@/modules/Panel/errors'
-import { routeTree } from '@/routeTree.gen'
+${
+  code
+    ? `import {
+  dashboardRoute,
+  indexRoute,
+  panelRoute,
+  rootRoute,
+} from '@/modules/Panel/routes'
+
+const routeTree = rootRoute.addChildren([
+  indexRoute,
+  // Every feature's routes go here, beside dashboardRoute.
+  panelRoute.addChildren([dashboardRoute]),
+])`
+    : `import { routeTree } from '@/routeTree.gen'`
+}
 
 export const queryClient = createQueryClient({ errors })
 
@@ -164,7 +215,13 @@ export const router = createRouter({
   defaultNotFoundComponent: NotFoundPage,
   // MainLayout scrolls the page inside the shell: open a new page at its top, restore on Back.
   scrollRestoration: true,
-  scrollToTopSelectors: ['[data-slot="main-content"]'],
+  scrollToTopSelectors: ['[data-slot="main-content"]'],${
+    code
+      ? `
+  // The link to a tab page's first tab ends in a slash.
+  trailingSlash: 'preserve',`
+      : ''
+  }
 })
 
 declare module '@tanstack/react-router' {
@@ -175,17 +232,30 @@ declare module '@tanstack/react-router' {
 `
 }
 
-function rootRoute(providerLocale: string) {
+/** `<RavandProvider …>` with the panel's language. */
+function provider(parsed: ParsedLocale) {
+  const texts = needsStrings(parsed)
+    ? ' strings={strings} uiStrings={uiStrings}'
+    : ''
+  return `<RavandProvider locale="${parsed.providerLocale}"${texts} errors={errors}>`
+}
+
+const stringsImport = (parsed: ParsedLocale) =>
+  needsStrings(parsed)
+    ? `\nimport { strings, uiStrings } from '@/modules/Panel/strings'`
+    : ''
+
+function rootRoute(parsed: ParsedLocale) {
   return `import { RavandProvider } from '@bonyad/ravand/app'
 import type { RavandRouterContext } from '@bonyad/ravand/router'
 import { createRootRouteWithContext, Outlet } from '@tanstack/react-router'
 
-import { errors } from '@/modules/Panel/errors'
+import { errors } from '@/modules/Panel/errors'${stringsImport(parsed)}
 
 // RavandProvider sits inside the router, so imperatively opened modals can use router hooks.
 export const Route = createRootRouteWithContext<RavandRouterContext>()({
   component: () => (
-    <RavandProvider locale="${providerLocale}" errors={errors}>
+    ${provider(parsed)}
       <Outlet />
     </RavandProvider>
   ),
@@ -209,31 +279,257 @@ function appLayoutRoute(layout: string) {
 import { guard } from '@bonyad/ravand/router'
 import { createFileRoute } from '@tanstack/react-router'
 
+import { PanelBrand } from '@/modules/Panel/components/PanelBrand'
+import { PanelToolbar } from '@/modules/Panel/components/PanelToolbar'
+
 // The only guard: checks auth and every page's \`staticData.permission\`.
 // Its errors (e.g. access denied) render inside the shell, with the menu.
 export const Route = createFileRoute('/${layout}')({
   beforeLoad: guard(),
-  component: () => <MainLayout />,
-  errorComponent: (props) => <MainLayoutError {...props} />,
+  component: () => (
+    <MainLayout
+      brand={<PanelBrand />}
+      toolbar={<PanelToolbar />}
+      bottomNavigation
+    />
+  ),
+  errorComponent: (props) => (
+    <MainLayoutError
+      {...props}
+      brand={<PanelBrand />}
+      toolbar={<PanelToolbar />}
+      bottomNavigation
+    />
+  ),
 })
 `
 }
 
-function dashboardRoute(layout: string, locale: 'fa' | 'en') {
+const dashboardData = (copy: 'fa' | 'en') => `staticData: {
+    title: '${t(copy, 'داشبورد', 'Dashboard')}',
+    icon: IconLayoutDashboard,
+    permission: 'dashboard.read',
+    menu: { order: 1 },
+    hotkey: ['G', 'D'],
+  }`
+
+function dashboardRoute(layout: string, copy: 'fa' | 'en') {
   return `import { IconLayoutDashboard } from '@tabler/icons-react'
 import { createFileRoute } from '@tanstack/react-router'
 
 import { DashboardPage } from '@/modules/Dashboard/Page'
 
 export const Route = createFileRoute('/${layout}/dashboard/')({
-  staticData: {
-    title: '${t(locale, 'داشبورد', 'Dashboard')}',
-    icon: IconLayoutDashboard,
-    permission: 'dashboard.read',
-    menu: { order: 1 },
-  },
+  ${dashboardData(copy)},
   component: DashboardPage,
 })
+`
+}
+
+/** Code routing: the root, the shell and the first page in one file, which every feature's routes import. */
+function panelRoutes(parsed: ParsedLocale, layout: string) {
+  return `import { RavandProvider } from '@bonyad/ravand/app'
+import { MainLayout, MainLayoutError } from '@bonyad/ravand/layouts'
+import { guard, type RavandRouterContext } from '@bonyad/ravand/router'
+import { IconLayoutDashboard } from '@tabler/icons-react'
+import {
+  createRootRouteWithContext,
+  createRoute,
+  lazyRouteComponent,
+  Outlet,
+  redirect,
+} from '@tanstack/react-router'
+
+import { PanelBrand } from './components/PanelBrand'
+import { PanelToolbar } from './components/PanelToolbar'
+import { errors } from './errors'${stringsImport(parsed).replace('@/modules/Panel', '.')}
+
+// RavandProvider sits inside the router, so imperatively opened modals can use router hooks.
+export const rootRoute = createRootRouteWithContext<RavandRouterContext>()({
+  component: () => (
+    ${provider(parsed)}
+      <Outlet />
+    </RavandProvider>
+  ),
+})
+
+export const indexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/',
+  beforeLoad: () => {
+    throw redirect({ to: '/dashboard' })
+  },
+})
+
+// The only guard: checks auth and every page's \`staticData.permission\`.
+// Its errors (e.g. access denied) render inside the shell, with the menu.
+export const panelRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: '${layout}',
+  beforeLoad: guard(),
+  component: () => (
+    <MainLayout
+      brand={<PanelBrand />}
+      toolbar={<PanelToolbar />}
+      bottomNavigation
+    />
+  ),
+  errorComponent: (props) => (
+    <MainLayoutError
+      {...props}
+      brand={<PanelBrand />}
+      toolbar={<PanelToolbar />}
+      bottomNavigation
+    />
+  ),
+})
+
+export const dashboardRoute = createRoute({
+  getParentRoute: () => panelRoute,
+  path: 'dashboard',
+  ${dashboardData(parsed.copy)},
+  component: lazyRouteComponent(
+    () => import('@/modules/Dashboard/Page'),
+    'DashboardPage',
+  ),
+})
+`
+}
+
+function panelBrand(title: string) {
+  return `import { IconLayoutDashboard } from '@tabler/icons-react'
+
+/** The panel's logo and name: at the top of the sidebar, and in the header on a phone. */
+export function PanelBrand() {
+  return (
+    <div className="flex items-center gap-2.5 px-2 py-1.5 in-data-[slot=main-header-brand]:p-0">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+        <IconLayoutDashboard aria-hidden className="size-5" />
+      </span>
+      <span className="truncate text-sm font-semibold">{${quote(title)}}</span>
+    </div>
+  )
+}
+`
+}
+
+function panelToolbar() {
+  return `import { CommandPalette } from '@bonyad/ravand/layouts'
+
+import { UserMenu } from '../UserMenu'
+
+/** The header: search and commands (Mod+K), then the user's menu. */
+export function PanelToolbar() {
+  return (
+    <div className="flex min-w-0 flex-1 items-center justify-end gap-2 md:justify-between">
+      <CommandPalette />
+      <UserMenu />
+    </div>
+  )
+}
+`
+}
+
+function userMenu(copy: 'fa' | 'en') {
+  return `import { useTheme } from '@bonyad/ravand/app'
+import { Avatar, AvatarFallback } from '@bonyad/ui/avatar'
+import { Button } from '@bonyad/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@bonyad/ui/dropdown-menu'
+import { IconUser } from '@tabler/icons-react'
+
+import { currentUser } from '../../auth'
+
+/** Who is signed in, and light or dark. Add "Profile" and "Sign out" here when the panel has them. */
+export function UserMenu() {
+  const { theme = 'system', setTheme } = useTheme()
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="rounded-full"
+            aria-label="${t(copy, 'حساب کاربری', 'Account')}"
+          />
+        }
+      >
+        <Avatar>
+          <AvatarFallback>
+            <IconUser aria-hidden />
+          </AvatarFallback>
+        </Avatar>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="flex flex-col gap-0.5">
+            <span className="truncate font-semibold text-foreground">
+              {currentUser.name}
+            </span>
+            <span className="truncate text-xs font-normal text-muted-foreground">
+              {currentUser.email}
+            </span>
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>${t(copy, 'پوسته', 'Theme')}</DropdownMenuLabel>
+          <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
+            <DropdownMenuRadioItem value="light">${t(copy, 'روشن', 'Light')}</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="dark">${t(copy, 'تیره', 'Dark')}</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="system">${t(copy, 'مانند دستگاه', 'Same as device')}</DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+`
+}
+
+/** A language whose texts don't come with the packages: the panel has them in `strings.ts`. */
+const needsStrings = ({ language }: ParsedLocale) =>
+  language !== 'fa' && language !== 'en'
+
+/** Every text of Ravand and the ui components in English, to be translated in place. */
+function stringsTs({ providerLocale }: ParsedLocale) {
+  // Written by scripts/strings.mjs from the packages' sources.
+  const { ravand, ui }: { ravand: string; ui: string[] } = JSON.parse(
+    readFileSync(new URL('../../data/strings.json', import.meta.url), 'utf8'),
+  )
+  const name = new Intl.DisplayNames('en', { type: 'language' }).of(
+    providerLocale,
+  )
+  return `import { createRavandStrings, type RavandStrings } from '@bonyad/ravand/app'
+import type { UiStrings } from '@bonyad/ui/lib/ui-strings'
+
+// Translate the values below into ${name}: the packages have Persian and English only. Keep the keys,
+// and every \${…} and {…}. A missing key is a type error.
+
+const { formatNumber } = createRavandStrings('${providerLocale}')
+
+/** Ravand's own texts: tables, forms, dialogs, pages, shortcuts. */
+export const strings: Omit<
+  RavandStrings,
+  'formatNumber' | 'formatMoney' | 'formatDate'
+> = {
+  ${ravand}
+}
+
+/** The texts inside the @bonyad/ui components. The key is the English text. */
+export const uiStrings: UiStrings = {
+${ui.map((key) => `  ${/^\w+$/.test(key) ? key : quote(key)}: ${quote(key)},`).join('\n')}
+}
 `
 }
 
@@ -252,7 +548,7 @@ export function DashboardPage() {
 `
 }
 
-function authTs() {
+function authTs(copy: 'fa' | 'en') {
   return `import type { RavandAuth } from '@bonyad/ravand/router'
 
 /** Every permission the panel knows. Registered below, so typos fail to compile. */
@@ -271,6 +567,12 @@ export const auth: RavandAuth = {
   isAuthenticated: () => true,
   can: (permission) => granted.has(permission),
   loginPath: '/login',
+}
+
+/** Who the header's menu shows. Read it from the session too. */
+export const currentUser = {
+  name: '${t(copy, 'مدیر پنل', 'Panel admin')}',
+  email: 'admin@example.com',
 }
 `
 }
@@ -355,15 +657,23 @@ import { handlers } from './handlers'
 export const worker = setupWorker(...handlers)
 
 /** Starts the worker. Only a request to \`/api/\` without a handler warns, not a page or a file. */
-export const startMocks = () =>
-  worker.start({
-    onUnhandledFrame: ({ frame, defaults }) => {
-      const isApi =
-        !(frame instanceof HttpNetworkFrame) ||
-        new URL(frame.data.request.url).pathname.startsWith('/api/')
-      if (isApi) defaults.warn()
-    },
-  })
+export async function startMocks() {
+  try {
+    await worker.start({
+      onUnhandledFrame: ({ frame, defaults }) => {
+        const isApi =
+          !(frame instanceof HttpNetworkFrame) ||
+          new URL(frame.data.request.url).pathname.startsWith('/api/')
+        if (isApi) defaults.warn()
+      },
+    })
+  } catch (cause) {
+    throw new Error(
+      'The mock API did not start. If public/mockServiceWorker.js is missing, run: pnpm exec msw init public --save. Otherwise this browser window blocks service workers.',
+      { cause },
+    )
+  }
+}
 `
 }
 
@@ -384,7 +694,7 @@ export const handlers = Object.values(modules)
 `
 }
 
-function indexHtml(htmlLang: string, dir: 'rtl' | 'ltr', copy: 'fa' | 'en') {
+function indexHtml({ htmlLang, dir }: ParsedLocale, title: string) {
   return `<!doctype html>
 <html lang="${htmlLang}" dir="${dir}">
   <head>
@@ -393,7 +703,7 @@ function indexHtml(htmlLang: string, dir: 'rtl' | 'ltr', copy: 'fa' | 'en') {
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <title>${t(copy, 'پنل مدیریت', 'Admin panel')}</title>
+    <title>${htmlText(title)}</title>
   </head>
   <body>
     <div id="root"></div>
@@ -416,55 +726,96 @@ function tsconfig() {
 `
 }
 
+/** A component's file and its barrel. */
+const component = (name: string, code: string): ScaffoldFile[] => [
+  { path: `modules/Panel/components/${name}/${name}.tsx`, code },
+  {
+    path: `modules/Panel/components/${name}/index.ts`,
+    code: `export { ${name} } from './${name}'\n`,
+  },
+]
+
 /** Generates a minimal single-language starter panel that compiles as is. */
 export function scaffoldPanel(
-  options: Pick<ScaffoldOptions, 'layout' | 'locale'>,
+  options: Pick<ScaffoldOptions, 'layout' | 'locale' | 'title' | 'routing'>,
 ): ScaffoldResult {
   const parsed = parseLocale(options.locale ?? 'en')
+  const { copy } = parsed
   const layout = options.layout ?? '(app)'
+  const routing = options.routing ?? 'file'
+  const title = options.title?.trim() || t(copy, 'پنل مدیریت', 'Admin panel')
+  const translated = needsStrings(parsed)
+
+  const routes: ScaffoldFile[] =
+    routing === 'code'
+      ? [
+          {
+            path: 'modules/Panel/routes.tsx',
+            code: panelRoutes(parsed, layout),
+          },
+        ]
+      : [
+          { path: 'routes/__root.tsx', code: rootRoute(parsed) },
+          { path: 'routes/index.tsx', code: indexRoute() },
+          {
+            path: `routes/${layout}/__layout.tsx`,
+            code: appLayoutRoute(layout),
+          },
+          {
+            path: `routes/${layout}/dashboard/index.tsx`,
+            code: dashboardRoute(layout, copy),
+          },
+        ]
 
   const files: ScaffoldFile[] = [
     {
       path: '../index.html',
-      code: indexHtml(parsed.htmlLang, parsed.dir, parsed.copy),
+      code: indexHtml(parsed, title),
       keepExisting: true,
     },
     { path: '../tsconfig.json', code: tsconfig(), keepExisting: true },
-    { path: '../vite.config.ts', code: viteConfig() },
+    { path: '../vite.config.ts', code: viteConfig(routing) },
     { path: 'styles/index.css', code: styles() },
-    { path: 'main.tsx', code: mainTsx(parsed.zodLocale) },
-    { path: 'router.ts', code: routerTs() },
-    { path: 'routes/__root.tsx', code: rootRoute(parsed.providerLocale) },
-    { path: 'routes/index.tsx', code: indexRoute() },
-    { path: `routes/${layout}/__layout.tsx`, code: appLayoutRoute(layout) },
-    {
-      path: `routes/${layout}/dashboard/index.tsx`,
-      code: dashboardRoute(layout, parsed.copy),
-    },
-    { path: 'modules/Dashboard/Page.tsx', code: dashboardPage(parsed.copy) },
-    { path: 'modules/Panel/auth.ts', code: authTs() },
-    { path: 'modules/Panel/errors.ts', code: errorsTs(parsed.copy) },
-    { path: 'modules/API/client.ts', code: clientTs(parsed.copy) },
+    { path: 'main.tsx', code: mainTsx(parsed.zodLocale, copy) },
+    { path: 'router.ts', code: routerTs(routing) },
+    ...routes,
+    { path: 'modules/Dashboard/Page.tsx', code: dashboardPage(copy) },
+    ...component('PanelBrand', panelBrand(title)),
+    ...component('PanelToolbar', panelToolbar()),
+    ...component('UserMenu', userMenu(copy)),
+    { path: 'modules/Panel/auth.ts', code: authTs(copy) },
+    { path: 'modules/Panel/errors.ts', code: errorsTs(copy) },
+    ...(translated
+      ? [{ path: 'modules/Panel/strings.ts', code: stringsTs(parsed) }]
+      : []),
+    { path: 'modules/API/client.ts', code: clientTs(copy) },
     { path: 'mocks/browser.ts', code: mocksBrowser() },
     { path: 'mocks/handlers/index.ts', code: mocksHandlersIndex() },
   ]
 
+  const providerFile =
+    routing === 'code'
+      ? 'src/modules/Panel/routes.tsx'
+      : 'src/routes/__root.tsx'
   const notes = [
-    'Run `pnpm exec msw init public --save` once to generate `public/mockServiceWorker.js` (or remove the MSW block in `src/main.tsx` if you already have a backend). The mocks run only in `vite dev`: for a demo build without a backend (`vite build` + `vite preview`), drop the `import.meta.env.DEV` condition.',
-    `If \`index.html\` or \`tsconfig.json\` was there already, it is kept: set \`<html lang="${parsed.htmlLang}" dir="${parsed.dir}">\` and \`<div id="root">\` in the first, and the \`@/*\` path and \`"types": ["node", "vite/client"]\` in the second.`,
-    'Install required packages if missing: `@bonyad/ui`, `@bonyad/ravand`, `@tanstack/react-query`, `@tanstack/react-router`, `@tanstack/react-table`, `@tanstack/react-form`, `@tanstack/react-hotkeys`, `@tabler/icons-react`, `sonner`, `tailwind-variants`, `zod`; devDependencies: `@tanstack/router-plugin`, `@tailwindcss/vite`, `@vitejs/plugin-react`, `tailwindcss`, `typescript`, `vite`, `msw`, `@types/node`, `@types/react`, `@types/react-dom`.',
-    'Run `vite build` (or the dev server) before `tsc --noEmit` to generate `src/routeTree.gen.ts`, then `ravand check`.',
+    "REQUIRED for the mock API: run `pnpm exec msw init public --save` once. It creates `public/mockServiceWorker.js`; without it the page only shows an error. (Have a backend already? Remove the MSW block in `src/main.tsx` and `src/mocks/` instead.) The mocks run in `vite dev`; to try a build without a backend, use `vite build --mode mock`, then `vite preview`. Don't edit the condition in `src/main.tsx`.",
+    `If \`index.html\` or \`tsconfig.json\` was there already, it is kept: set \`<html lang="${parsed.htmlLang}" dir="${parsed.dir}">\`, \`<title>\` and \`<div id="root">\` in the first, and the \`@/*\` path and \`"types": ["node", "vite/client"]\` in the second.`,
+    `Install required packages if missing: \`@bonyad/ui\`, \`@bonyad/ravand\`, \`react\`, \`react-dom\`, \`@tanstack/react-query\`, \`@tanstack/react-router\`, \`@tanstack/react-table\`, \`@tanstack/react-form\`, \`@tanstack/react-hotkeys\`, \`@tabler/icons-react\`, \`sonner\`, \`tailwind-variants\`, \`zod\`; devDependencies: ${routing === 'file' ? '`@tanstack/router-plugin`, ' : ''}\`@tailwindcss/vite\`, \`@vitejs/plugin-react\`, \`tailwindcss\`, \`typescript\`, \`vite\`, \`msw\`, \`@types/node\`, \`@types/react\`, \`@types/react-dom\`. Charts need nothing more: import them from \`@bonyad/ui/chart\`.`,
+    `The shell shows "${title}" (PanelBrand; pass \`title\` for another name) and a stand-in user (\`currentUser\` in \`src/modules/Panel/auth.ts\`): choose the panel's icon in PanelBrand.`,
+    routing === 'code'
+      ? "Add a feature with `routing: 'code'` too (`ravand add … --routing code`), then put its routes beside `dashboardRoute` in `src/router.ts`. Finish with `tsc --noEmit` and `ravand check`."
+      : 'Run `vite build` (or the dev server) before `tsc --noEmit` to generate `src/routeTree.gen.ts`, then `ravand check`.',
   ]
 
   if (parsed.language !== 'fa') {
     notes.push(
-      'If this panel displays money (`MoneyCell`, `MoneyInput`, `formatMoney`), pass an ISO 4217 `currency` (e.g. `currency="USD"`) to `<RavandProvider>` in `src/routes/__root.tsx` — without it, non-Persian locales format bare numbers.',
+      `If this panel displays money (\`MoneyCell\`, \`MoneyInput\`, \`formatMoney\`), pass an ISO 4217 \`currency\` (e.g. \`currency="USD"\`) to \`<RavandProvider>\` in \`${providerFile}\` — without it, non-Persian locales format bare numbers.`,
     )
   }
 
-  if (parsed.language !== 'fa' && parsed.language !== 'en') {
+  if (translated) {
     notes.unshift(
-      `Built-in texts are Persian and English only, so "${parsed.providerLocale}" starts with English texts (digits, dates and direction follow the locale). Translate Ravand and UI component texts by passing \`strings\` and \`uiStrings\` (and optionally \`currency\`) to \`<RavandProvider>\` in \`src/routes/__root.tsx\`, and translate the generated labels in \`index.html\`, \`src/routes/${layout}/dashboard/index.tsx\`, \`src/modules/Dashboard/Page.tsx\`, \`src/modules/Panel/errors.ts\`, and \`src/modules/API/client.ts\`.`,
+      `Translate \`src/modules/Panel/strings.ts\`: it has every text of Ravand (\`strings\`) and of the UI components (\`uiStrings\`) in English, already passed to \`<RavandProvider>\`, because the packages come in Persian and English only. The generated labels are English too: the dashboard's title, \`src/modules/Dashboard/Page.tsx\`, \`src/modules/Panel/\` (UserMenu, auth.ts, errors.ts), \`src/modules/API/client.ts\` and \`src/main.tsx\`.`,
     )
   }
 

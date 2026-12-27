@@ -35,6 +35,9 @@ export type RuleId =
   | 'actions-column'
   | 'money-currency'
   | 'create-button'
+  | 'mock-worker'
+  | 'vendor-split'
+  | 'panel-strings'
 
 export const RULES: Record<RuleId, string> = {
   'package-subpath':
@@ -72,6 +75,12 @@ export const RULES: Record<RuleId, string> = {
     'Set currency (ISO 4217, e.g. currency="USD") on <RavandProvider> when using MoneyCell or formatMoney in a non-Persian panel; otherwise amounts render as bare numbers.',
   'create-button':
     'The "new" button of a list (table, cards, tree or calendar) is <CreateButton> from @bonyad/ravand/layouts, so C presses it and the key shows on it.',
+  'mock-worker':
+    'A panel with MSW mocks has public/mockServiceWorker.js (pnpm exec msw init public --save); without it the panel cannot start.',
+  'vendor-split':
+    'Never split node_modules into chunks by size (maxSize): the parts load in the wrong order and the built page is blank.',
+  'panel-strings':
+    "A panel in a language other than English or Persian passes its own strings and uiStrings to <RavandProvider>: the packages' texts are English there.",
 }
 
 export interface Problem {
@@ -366,6 +375,158 @@ function singleArgFormatMoneyCalls(text: string): number[] {
   return hits
 }
 
+/** Every `<RavandProvider …>` of the app: its file, line and attributes. */
+function providers(srcDir: string, all: string[]) {
+  return all
+    .filter((file) => file.endsWith('.tsx'))
+    .flatMap((file) => {
+      const text = readText(join(srcDir, file))
+      if (!text.includes('<RavandProvider')) return []
+      const stripped = stripComments(text)
+      return [...stripped.matchAll(/<RavandProvider\b/g)].map(({ index }) => ({
+        file,
+        line: lineOf(stripped, index),
+        attrs: tagAttributes(stripped, index),
+      }))
+    })
+}
+
+/**
+ * The panel's locale: `<RavandProvider locale="…">`, or `<html lang>` when it comes from a variable.
+ * `undefined` without a provider.
+ *
+ * @example
+ * panelLocale('/app/src') // 'fa-IR'
+ */
+export function panelLocale(srcDir: string): string | undefined {
+  if (!existsSync(srcDir)) return undefined
+  const [provider] = providers(srcDir, sourceFiles(srcDir))
+  if (!provider) return undefined
+  const literal = /\blocale\s*=\s*\{?\s*['"`]([\w-]+)['"`]/.exec(provider.attrs)
+  if (literal) return literal[1]
+  if (!/\blocale\s*=|\{\s*\.\.\./.test(provider.attrs)) return 'en-US'
+  const html = join(srcDir, '../index.html')
+  return existsSync(html)
+    ? /<html[^>]*\slang=["']([\w-]+)["']/.exec(readText(html))?.[1]
+    : undefined
+}
+
+/** Problems of the app as a whole, which no single source file shows. */
+function projectProblems(srcDir: string, all: string[]): Problem[] {
+  const problems: Problem[] = []
+  const app = join(srcDir, '..')
+  const configName = ['ts', 'mts', 'js', 'mjs']
+    .map((ext) => `vite.config.${ext}`)
+    .find((name) => existsSync(join(app, name)))
+  const config = configName
+    ? stripComments(readText(join(app, configName)))
+    : ''
+
+  // mock-worker (`mocks/` isn't in `all`)
+  const mocks = ['ts', 'tsx', 'js']
+    .map((ext) => `mocks/browser.${ext}`)
+    .find((file) => existsSync(join(srcDir, file)))
+  if (
+    mocks &&
+    /\bsetupWorker\s*\(/.test(readText(join(srcDir, mocks))) &&
+    // Another folder or address: the app knows better.
+    !/\bpublicDir\b/.test(config) &&
+    !/\bserviceWorker\b/.test(readText(join(srcDir, mocks))) &&
+    !existsSync(join(app, 'public/mockServiceWorker.js'))
+  )
+    problems.push({
+      rule: 'mock-worker',
+      file: mocks,
+      line: 1,
+      message:
+        'public/mockServiceWorker.js is missing, so the mocks and the panel cannot start',
+      fix: 'Run in the app folder: pnpm exec msw init public --save (npx msw init public --save with npm).',
+      recipe: 'mock-api',
+    })
+
+  // vendor-split
+  const split =
+    /\b(?:codeSplitting|advancedChunks)\s*:\s*\{[\s\S]*?\bmaxSize\s*:/.exec(
+      config,
+    )
+  if (configName && split)
+    problems.push({
+      rule: 'vendor-split',
+      file: `../${configName}`,
+      line: lineOf(config, split.index + split[0].length),
+      message:
+        'maxSize cuts node_modules up by size: the built page can stay blank ("… is not a constructor") while dev works',
+      fix: 'Remove the codeSplitting groups. For the "chunks are larger than 500 kB" warning set build: { chunkSizeWarningLimit: 1000 }; every page is already a chunk of its own.',
+      recipe: 'setup',
+    })
+
+  // panel-strings
+  for (const { file, line, attrs } of providers(srcDir, all)) {
+    const locale = /\blocale\s*=\s*\{?\s*['"`]([\w-]+)['"`]/.exec(attrs)?.[1]
+    if (!locale || /^(?:fa|en)\b/i.test(locale) || /\{\s*\.\.\./.test(attrs))
+      continue
+    const missing = ['strings', 'uiStrings'].filter(
+      (name) => !new RegExp(`\\b${name}\\s*=`).test(attrs),
+    )
+    if (missing.length)
+      problems.push({
+        rule: 'panel-strings',
+        file,
+        line,
+        message: `no ${missing.join(' and ')} for "${locale}": those texts stay English`,
+        fix: `ravand add panel --locale ${locale} --dry-run (or ravand_scaffold with kinds: ["panel"]) prints modules/Panel/strings.ts with every key; translate it and pass strings={strings} uiStrings={uiStrings}.`,
+      })
+  }
+  const strings = 'modules/Panel/strings.ts'
+  if (all.includes(strings)) {
+    const text = stripComments(readText(join(srcDir, strings)))
+    const english = /^\s*(?:cancel: 'Cancel'|Close: 'Close'),/m.exec(text)
+    if (english)
+      problems.push({
+        rule: 'panel-strings',
+        file: strings,
+        line: lineOf(text, english.index + english[0].length),
+        message: 'the texts are still in English',
+        fix: "Translate every value in this file into the panel's language; keep the keys.",
+      })
+  }
+  return problems
+}
+
+/** What the missing `index.ts` of a component's folder should say. */
+function barrelLine(
+  srcDir: string,
+  all: string[],
+  dir: string,
+  name: string,
+): string {
+  const main =
+    [`${name}.tsx`, 'columns.tsx', 'columns.ts'].find((file) =>
+      all.includes(`${dir}/${file}`),
+    ) ?? `${name}.tsx`
+  const path = `${dir}/${main}`
+  const names = all.includes(path)
+    ? [
+        ...readText(join(srcDir, path)).matchAll(
+          /^export\s+(?:const|function)\s+(\w+)/gm,
+        ),
+      ].map((match) => match[1])
+    : []
+  return `export { ${names.join(', ') || name} } from './${main.replace(/\.tsx?$/, '')}'`
+}
+
+/** Does this module call the server itself? Types and pure helpers in modules/API don't. */
+function isHttpClient(srcDir: string, target: string): boolean {
+  const file = ['.ts', '.tsx', '/index.ts', '']
+    .map((end) => join(srcDir, `${target}${end}`))
+    .find((path) => /\.tsx?$/.test(path) && existsSync(path))
+  // Not found (an alias of the app's own): judge by the folder.
+  if (!file) return true
+  return /(?<![\w.])fetch\s*\(|\bfrom\s+['"](?:axios|ky|ofetch|redaxios)['"]|^export\s[^'"]*\bfrom\s+['"]\./m.test(
+    stripComments(readText(file)),
+  )
+}
+
 export function check(srcDir: string, only?: string[]): CheckResult {
   const all = sourceFiles(srcDir)
   const allSet = new Set(all)
@@ -389,7 +550,7 @@ export function check(srcDir: string, only?: string[]): CheckResult {
       `No source files under "${srcDir}" matched filter: ${only.join(', ')}.${hint}`,
     )
   }
-  const problems: Problem[] = []
+  const problems: Problem[] = only?.length ? [] : projectProblems(srcDir, all)
   const escapes: Escape[] = []
   const reportedMissingBarrel = new Set<string>()
 
@@ -507,7 +668,12 @@ export function check(srcDir: string, only?: string[]): CheckResult {
       const target = specifier.startsWith('.')
         ? posix.normalize(posix.join(posix.dirname(file), specifier))
         : specifier.replace(/^@\//, '')
-      if (!isApi && /^modules\/API(\/|$)/.test(target) && !statement.typeOnly) {
+      if (
+        !isApi &&
+        /^modules\/API(\/|$)/.test(target) &&
+        !statement.typeOnly &&
+        isHttpClient(srcDir, target)
+      ) {
         const values = statement.names.filter((name) => !/Error$/.test(name))
         if (values.length)
           report(
@@ -842,6 +1008,19 @@ export function check(srcDir: string, only?: string[]): CheckResult {
           )
           break
         }
+        // A folder named after its columns (`invoiceColumns`) isn't a component.
+        const columnsOf = /^(\w+?)Columns$/.exec(compName)?.[1]
+        if (columnsOf) {
+          const table = `${prefix}/${columnsOf[0].toUpperCase()}${columnsOf.slice(1)}Table`
+          report(
+            'component-file',
+            1,
+            `${prefix}/${compName}/: columns belong to their table's folder`,
+            `Move the columns to ${table}/columns.tsx, and export them from ${table}/index.ts (export { … } from './columns').`,
+            'offset-list',
+          )
+          break
+        }
         if (!PASCAL_CASE.test(compName)) {
           report(
             'component-file',
@@ -861,7 +1040,7 @@ export function check(srcDir: string, only?: string[]): CheckResult {
             'component-file',
             1,
             `${compDir}/ is missing an index.ts barrel export`,
-            `Add ${compDir}/index.ts exporting the component (e.g. export { ${compName} } from './${compName}').`,
+            `Add ${compDir}/index.ts: ${barrelLine(srcDir, all, compDir, compName)}`,
           )
         }
       }
@@ -918,8 +1097,10 @@ export function check(srcDir: string, only?: string[]): CheckResult {
           report(
             'page-name',
             1,
-            `${dir}/Page.tsx should export ${expected}`,
-            `Export ${expected} from ${dir}/Page.tsx.`,
+            `${dir}/Page.tsx should export ${expected}${exported.length ? `, not ${exported[0]}` : ''}`,
+            exported.length
+              ? `Rename ${exported[0]} to ${allowed.at(-1)} here and in its route: a page, also a tab's, is named <Feature><Folder>Page.`
+              : `Export ${expected} from ${dir}/Page.tsx.`,
             'offset-list',
           )
         }

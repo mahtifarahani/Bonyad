@@ -90,6 +90,14 @@ Install as a dev dependency in your panel:
 pnpm add -D @bonyad/ravand-mcp
 ```
 
+### Scaffold a new panel
+
+```bash
+pnpm ravand add panel --title "Harbor Clinic" --locale en-US
+```
+
+Writes a panel that runs: the shell with its name, command palette, user menu with the theme, and bottom navigation on a phone; the routes (`--routing code` for `createRoute`), auth, errors, HTTP client and an MSW mock API (with `public/mockServiceWorker.js` when `msw` is installed). For a language other than Persian and English it adds `modules/Panel/strings.ts` with every built-in text in English, to be translated in place. The mocks run in `vite dev`; `vite build --mode mock` keeps them in a build without a backend.
+
 ### Scaffold a new feature module
 
 ```bash
@@ -104,7 +112,7 @@ pnpm ravand add list Customers --locale de-DE --routing code --dry-run
 
 - Writes thin route files and a clean `src/modules/<Feature>/` folder (`--dir` to change root, `--force` to overwrite).
 - Supports any combination of `list`, `form`, `dialog`, and `tabs`.
-- Supports `--locale <bcp47>` (`fa-IR`, `en-US`, `de-DE`, `ar-EG`; `fa` and `en` work as short forms; `fa*` writes Persian labels, every other language English labels to translate; when omitted, defaults to English or Persian if `--title`/`--item-title` has Persian letters), `--routing file|code`, `--layout <routeId>` (default `(app)`), and `--client <importPath>` (default `@/modules/API/client`).
+- Supports `--locale <bcp47>` (`fa-IR`, `en-US`, `de-DE`, `ar-EG`; `fa` and `en` work as short forms; `fa*` writes Persian labels, every other language English labels to translate; when omitted, the locale of the panel's `<RavandProvider>`; without a panel, English, or Persian if `--title`/`--item-title` has Persian letters), `--routing file|code`, `--layout <routeId>` (default `(app)`), and `--client <importPath>` (default `@/modules/API/client`).
 - `--api-prefix <prefix>` sets the path prefix `api.ts` passes to `request()` (default `/api`, giving `/api/customers`). Pass `--api-prefix ""` when your client's base URL already ends in `/api` (`/customers`), or e.g. `--api-prefix /v1` (`/v1/customers`). The MCP tool takes it as `apiPrefix`.
 - Accepts a singular feature name too: `ravand add list form tabs Customer` writes `CustomerCreatePage`, `CustomerDetailPage` and `CustomerEditPage`, which pass `ravand check`.
 - `ravand add --help` lists every option.
@@ -137,6 +145,10 @@ Add `pnpm ravand check` alongside `tsc` and your linter in CI so structural rule
 | `icons`           | Disallows `lucide-react`                                                                                                                                             | Keeps iconography consistent on `@tabler/icons-react`               |
 | `class-utils`     | Disallows `cva`, `clsx`, `tailwind-merge`, and `@/lib/utils` outside ejected `components/ui`                                                                         | Standardizes styling on `tailwind-variants` (`tv`, `cn`)            |
 | `escape-reason`   | Requires a reason in `// ravand-escape: <reason>` (silences its own and next line, counted in output)                                                                | Makes intentional rule exceptions self-documenting and auditable    |
+| `create-button`   | A list page's "new" button (table, cards, tree, calendar) is `CreateButton`                                                                                          | `C` works and shows on every list                                   |
+| `mock-worker`     | A panel with MSW mocks has `public/mockServiceWorker.js`                                                                                                             | Without it the panel cannot start                                   |
+| `vendor-split`    | No `maxSize` in Vite's `codeSplitting` groups                                                                                                                        | Splitting libraries by size blanks the built page while dev works   |
+| `panel-strings`   | A panel in another language passes translated `strings` and `uiStrings`                                                                                              | The packages have Persian and English texts only                    |
 
 `mocks/`, `test/`, test files, Storybook stories, and `*.gen.ts` files are skipped automatically.
 
@@ -181,7 +193,7 @@ Or if installed as a devDependency, run the pinned local binaries via `"command"
 | `ravand_get_recipe`     | Real, compiling demo files and implementation notes (filter by substring with `files: ["schemas.ts", "api.ts"]`)                    |
 | `ravand_get_page_ideas` | Layout ideas from real admin panels for dashboards, reports, lists, details, queues and more: options to choose from, not templates |
 | `ravand_get_api`        | Signatures and `@example` blocks from TSDoc, module indexes with prop names, `fields` bindings, or route `staticData` (batch 1–10)  |
-| `ravand_scaffold`       | Generated feature files and integration steps for `list`, `form`, `dialog`, and/or `tabs` (`locale`, `routing`, etc.)               |
+| `ravand_scaffold`       | Generated files and integration steps for a `panel`, or a feature's `list`, `form`, `dialog`, and/or `tabs` (`locale`, `appDir`…)   |
 | `ravand_check`          | Runs the exact same structure check as `ravand check` on your app or selected paths under `src/`                                    |
 
 ### Typical agent workflow
@@ -190,7 +202,7 @@ Or if installed as a devDependency, run the pinned local binaries via `"command"
 2. **Read a real recipe or API:** `ravand_get_recipe({ "slug": "offset-list" })` or `ravand_get_api({ "names": ["useTableSearch", "field.MoneyInput", "staticData"] })`.
 3. **Scaffold & verify:** Generate files via `ravand_scaffold`, wire your API/types, then validate with `ravand_check`.
 
-> **Tip for code-based routing with tabs:** When using `routing: "code"` with tabbed features, set `trailingSlash: 'preserve'` in `createRouter` so Ravand's index-tab links type-check cleanly.
+> **Tip for code-based routing with tabs:** The scaffolded code-routed panel is ready for tabs. In a router of your own, set `trailingSlash: 'preserve'` in `createRouter` so Ravand's index-tab links type-check cleanly.
 
 ---
 

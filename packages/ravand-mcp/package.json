@@ -51,7 +51,7 @@
     "access": "public"
   },
   "scripts": {
-    "knowledge": "node ../../tooling/knowledge/cli.mjs ravand data --json-only",
+    "knowledge": "node ../../tooling/knowledge/cli.mjs ravand data --json-only && node scripts/strings.mjs",
     "build": "pnpm knowledge && tsc -p tsconfig.build.json",
     "test": "pnpm knowledge && vitest run",
     "test:scaffold": "node scripts/scaffold-typecheck.mjs",
