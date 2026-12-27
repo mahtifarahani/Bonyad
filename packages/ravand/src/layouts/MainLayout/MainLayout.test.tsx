@@ -15,7 +15,7 @@ import {
   within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, onTestFinished } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { RavandProvider } from '../../app'
 import { type RavandAuth, type RavandRouterContext } from '../../router'
@@ -252,5 +252,236 @@ describe('MainLayout shortcuts', () => {
     await userEvent.click(within(drawer).getByRole('link', { name: 'سفارش‌ها' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(router.state.location.pathname).toBe('/page-1')
+  })
+})
+
+describe('MainLayout mobile sidebar drawer (without bottomNavigation)', () => {
+  function setPhoneViewport() {
+    const width = window.innerWidth
+    const matchMedia = window.matchMedia
+    onTestFinished(() => {
+      window.innerWidth = width
+      window.matchMedia = matchMedia
+    })
+    window.innerWidth = 390
+    window.matchMedia = (query: string) =>
+      ({
+        matches: query.includes('max-width: 767px'),
+        media: query,
+        onchange: null,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        addListener: () => {},
+        removeListener: () => {},
+        dispatchEvent: () => false,
+      }) as MediaQueryList
+  }
+
+  function renderPhonePanel(
+    initialPath = '/orders',
+    options: { brand?: React.ReactNode } = {},
+  ) {
+    const root = createRootRouteWithContext<RavandRouterContext>()({
+      component: () => (
+        <RavandProvider locale="fa-IR">
+          <Outlet />
+        </RavandProvider>
+      ),
+    })
+    const app = createRoute({
+      getParentRoute: () => root,
+      id: 'app',
+      component: () => <MainLayout brand={options.brand ?? 'پنل'} />,
+    })
+    const page = (path: string, title: string, order: number) =>
+      createRoute({
+        getParentRoute: () => app,
+        path,
+        staticData: { title, menu: { order } },
+        component: () => <PageLayout>{title}</PageLayout>,
+      })
+    const router = createRouter({
+      routeTree: root.addChildren([
+        app.addChildren([
+          page('orders', 'سفارش‌ها', 1),
+          page('reports', 'گزارش‌ها', 2),
+          page('leaves', 'مرخصی‌ها', 3),
+          page('leaves/requests', 'درخواست‌های مرخصی', 4),
+        ]),
+      ]),
+      history: createMemoryHistory({ initialEntries: [initialPath] }),
+      context: {
+        queryClient: new QueryClient(),
+        auth: {
+          isAuthenticated: () => true,
+          can: () => true,
+          loginPath: '/login',
+        } satisfies RavandAuth,
+      },
+    })
+    render(<RouterProvider router={router} />)
+    return router
+  }
+
+  const sidebarTrigger = () =>
+    screen.getByRole('button', { name: 'باز و بسته کردن منوی کناری' })
+
+  it('keeps the drawer open when the app blocks the navigation', async () => {
+    setPhoneViewport()
+    const router = renderPhonePanel()
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'باز و بسته کردن منوی کناری' }),
+    )
+    const drawer = await screen.findByRole('dialog')
+    const blocked = vi.fn<() => Promise<boolean>>(async () => true)
+    const unblock = router.history.block({ blockerFn: blocked })
+    const link = within(drawer).getByRole('link', { name: 'گزارش‌ها' })
+    await userEvent.click(link)
+    await waitFor(() => expect(blocked).toHaveBeenCalled())
+    expect(router.state.location.pathname).toBe('/orders')
+    expect(screen.queryByRole('dialog')).not.toBeNull()
+
+    unblock()
+    await userEvent.click(link)
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(router.state.location.pathname).toBe('/reports')
+  })
+
+  it('closes the mobile sidebar drawer when a menu link is followed and restores focus', async () => {
+    setPhoneViewport()
+    const user = userEvent.setup()
+    const router = renderPhonePanel('/orders')
+    await screen.findByRole('heading', { name: 'سفارش‌ها' })
+
+    const trigger = sidebarTrigger()
+    await user.click(trigger)
+    const drawer = await screen.findByRole('dialog', { name: 'منوی کناری' })
+
+    await user.click(within(drawer).getByRole('link', { name: 'گزارش‌ها' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(router.state.location.pathname).toBe('/reports')
+    await screen.findByRole('heading', { name: 'گزارش‌ها' })
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  it('closes the mobile sidebar drawer when tapping the link for the page already open', async () => {
+    setPhoneViewport()
+    const user = userEvent.setup()
+    const router = renderPhonePanel('/orders')
+    await screen.findByRole('heading', { name: 'سفارش‌ها' })
+
+    const trigger = sidebarTrigger()
+    await user.click(trigger)
+    const drawer = await screen.findByRole('dialog', { name: 'منوی کناری' })
+
+    await user.click(within(drawer).getByRole('link', { name: 'سفارش‌ها' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(router.state.location.pathname).toBe('/orders')
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  it('keeps the mobile sidebar drawer open on modified clicks (new tab)', async () => {
+    setPhoneViewport()
+    const user = userEvent.setup()
+    const router = renderPhonePanel('/orders')
+    await screen.findByRole('heading', { name: 'سفارش‌ها' })
+
+    await user.click(sidebarTrigger())
+    const drawer = await screen.findByRole('dialog', { name: 'منوی کناری' })
+    const link = within(drawer).getByRole('link', { name: 'گزارش‌ها' })
+
+    for (const init of [
+      { ctrlKey: true },
+      { metaKey: true },
+      { shiftKey: true },
+      { altKey: true },
+      { button: 1 },
+    ]) {
+      fireEvent.click(link, init)
+      expect(screen.getByRole('dialog', { name: 'منوی کناری' })).toBeTruthy()
+    }
+    expect(router.state.location.pathname).toBe('/orders')
+  })
+
+  it('closes the mobile sidebar drawer when a menu link is activated with the keyboard', async () => {
+    setPhoneViewport()
+    const user = userEvent.setup()
+    const router = renderPhonePanel('/orders')
+    await screen.findByRole('heading', { name: 'سفارش‌ها' })
+
+    const trigger = sidebarTrigger()
+    trigger.focus()
+    await user.keyboard('{Enter}')
+    const drawer = await screen.findByRole('dialog', { name: 'منوی کناری' })
+
+    const link = within(drawer).getByRole('link', { name: 'گزارش‌ها' })
+    link.focus()
+    await user.keyboard('{Enter}')
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(router.state.location.pathname).toBe('/reports')
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  it('keeps non-link controls open and closes when following nested menu routes', async () => {
+    setPhoneViewport()
+    const user = userEvent.setup()
+    const router = renderPhonePanel('/orders', {
+      brand: <button type="button">گروه</button>,
+    })
+    await screen.findByRole('heading', { name: 'سفارش‌ها' })
+
+    await user.click(sidebarTrigger())
+    const drawer = await screen.findByRole('dialog', { name: 'منوی کناری' })
+
+    // Non-link controls inside the sidebar (e.g. group toggles) must not close the drawer.
+    await user.click(within(drawer).getByRole('button', { name: 'گروه' }))
+    expect(screen.getByRole('dialog', { name: 'منوی کناری' })).toBeTruthy()
+
+    await user.click(
+      within(drawer).getByRole('link', { name: 'درخواست‌های مرخصی' }),
+    )
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(router.state.location.pathname).toBe('/leaves/requests')
+  })
+
+  it('leaves a collapsed desktop sidebar collapsed when following a menu link', async () => {
+    document.cookie = 'sidebar_state=; path=/; max-age=0'
+    onTestFinished(() => {
+      document.cookie = 'sidebar_state=; path=/; max-age=0'
+    })
+    const user = userEvent.setup()
+    const router = renderPhonePanel('/orders')
+    await screen.findByRole('heading', { name: 'سفارش‌ها' })
+
+    const wrapper = () =>
+      document.querySelector('[data-slot="sidebar"][data-state]')
+    expect(wrapper()?.getAttribute('data-state')).toBe('expanded')
+
+    press({ key: 'b', code: 'KeyB', ctrlKey: true })
+    await waitFor(() =>
+      expect(wrapper()?.getAttribute('data-state')).toBe('collapsed'),
+    )
+
+    await user.click(screen.getByRole('link', { name: 'گزارش‌ها' }))
+    await screen.findByRole('heading', { name: 'گزارش‌ها' })
+    expect(router.state.location.pathname).toBe('/reports')
+    expect(wrapper()?.getAttribute('data-state')).toBe('collapsed')
+  })
+
+  it('closes the mobile sidebar drawer and keeps focus on a connected element when opened with Mod+B', async () => {
+    setPhoneViewport()
+    const user = userEvent.setup()
+    const router = renderPhonePanel('/orders')
+    await screen.findByRole('heading', { name: 'سفارش‌ها' })
+
+    press({ key: 'b', code: 'KeyB', ctrlKey: true })
+    const drawer = await screen.findByRole('dialog', { name: 'منوی کناری' })
+
+    await user.click(within(drawer).getByRole('link', { name: 'گزارش‌ها' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(router.state.location.pathname).toBe('/reports')
+    expect(document.activeElement?.isConnected).toBe(true)
+    expect(document.activeElement?.closest('[role="dialog"]')).toBeNull()
   })
 })
