@@ -31,42 +31,37 @@ export const CreateOrderDialog = createModal(() => {
   )
 })
 
-// anywhere (a button, a row action):
-<Button variant="outline" onClick={() => void showModal(CreateOrderDialog)}>ثبت سریع</Button>
+// anywhere (use default primary variant when this is the list's only "New" action):
+<Button onClick={() => void showModal(CreateOrderDialog)}>سفارش جدید</Button>
 ```
 
-`FormActions` inside the form moves into the dialog footer by itself; the dialog adds «انصراف».
-`showModal(Modal, props)` returns a promise: the value given to `modal.resolve(value)`, or `undefined`
-when the modal just closes (Escape, «انصراف», `modal.hide()`).
-Type the result on the variable, so the props stay checked (not `showModal<string>(…)`):
+- **Always wrap submit buttons in `<FormActions>`** inside the form (never a bare `<form.SubmitButton />` or `<div>`): `FormActions` portals into `FormDialog`'s footer beside Cancel; without it, Save and Cancel stack vertically. Omit your own Cancel button (`FormDialog` renders it).
+- `showModal(Modal, props)` resolves to `modal.resolve(value)` or `undefined` on close. **Type the result on the variable, never `showModal<boolean>(…)`** (a single type argument sets `P` to `object` and breaks prop checking):
 
 ```tsx
 const reason: string | undefined = await showModal(CancelOrderDialog, { order })
 ```
+
+- **Focus when opener disappears/disables:** if confirming or saving disables or removes the button that opened the dialog (e.g. closing a ticket, deleting a row), explicitly focus a remaining target (heading, tab, next control) after closing so focus doesn't fall to `document.body`.
 
 ## Confirm a destructive action
 
 ```tsx
 const remove = useMutation(removeOrder())
 <ConfirmButton
-  variant="ghost"
-  size="icon-sm"
-  aria-label="حذف"
+  variant="ghost" size="icon-sm" tooltip="حذف"
   title={`حذف سفارش ${order.code}؟`}
   description="این کار برگشت‌پذیر نیست."
-  confirmLabel="حذف"
-  confirmVariant="destructive"
+  confirmLabel="حذف" confirmVariant="destructive"
   onConfirm={() => remove.mutateAsync(order.id)}
 >
   <IconTrash />
 </ConfirmButton>
 ```
 
-`onConfirm` may return a promise; the dialog stays open with a spinner until it settles.
-From code: `if (await showConfirm({ title, description, confirmVariant: 'destructive' })) …`.
-For an approval, `confirmColor="success"` (both take it); a plain confirm needs neither.
+`onConfirm` keeps the dialog pending while its promise settles. Imperative: `if (await showConfirm({ title, description, confirmVariant: 'destructive' })) …`. Approvals take `confirmColor="success"`.
 
-## Your own modal
+## Custom modal
 
 ```tsx
 export const DetailsSheet = createModal(({ id }: { id: string }) => {
@@ -81,6 +76,7 @@ export const DetailsSheet = createModal(({ id }: { id: string }) => {
 
 ## Mistakes
 
-- `useState(open)` + `<Dialog open>` for a dialog opened by a button elsewhere: use `showModal`.
-- A separate form for the dialog: reuse the page's form component.
-- `window.confirm`: use `showConfirm`.
+- `useState(open)` + `<Dialog open>` for button-opened modals → use `createModal` + `showModal`.
+- Lone `form.SubmitButton` in a `<div>` inside `FormDialog` → wrap in `<FormActions>`.
+- `showModal<boolean>(MyDialog, { id })` → type the variable instead.
+- `window.confirm` → use `showConfirm`.

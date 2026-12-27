@@ -49,17 +49,21 @@ export async function openSection(page, words) {
 
 /** Locate an editable form field by its label or placeholder. */
 export function field(scope, words) {
-  return scope
-    .getByRole('textbox', { name: words })
-    .or(scope.getByRole('spinbutton', { name: words }))
-    .or(
-      scope
-        .getByLabel(words)
-        .and(scope.locator('input, textarea, [contenteditable=true]')),
-    )
-    .or(scope.getByPlaceholder(words))
-    .filter({ visible: true })
-    .first()
+  return (
+    scope
+      .getByRole('textbox', { name: words })
+      .or(scope.getByRole('spinbutton', { name: words }))
+      .or(
+        scope
+          .getByLabel(words)
+          .and(scope.locator('input, textarea, [contenteditable=true]')),
+      )
+      .or(scope.getByPlaceholder(words))
+      // Skip hidden mirror inputs/textareas (e.g. UI SDK's 1x1 aria-hidden form mirrors).
+      .and(scope.locator(':not([aria-hidden=true])'))
+      .filter({ visible: true })
+      .first()
+  )
 }
 
 /** Enter a search term using either a live field or an explicit search control. */

@@ -282,7 +282,11 @@ async function findReasonInput(page) {
     ),
   ]
   for (const locator of candidates) {
-    const visible = locator.filter({ visible: true }).first()
+    // Without what is hidden from everyone: UI SDK mirrors a select's value in such a textarea.
+    const visible = locator
+      .and(page.locator(':not([aria-hidden=true])'))
+      .filter({ visible: true })
+      .first()
     if (await visible.count()) return visible
   }
   return null
@@ -364,8 +368,9 @@ async function hasValidationFeedback(page, reasonInput) {
 
 async function checkRowCheckbox(row) {
   const candidates = [
-    row.locator('input[type="checkbox"]').first(),
+    // By role first: a library may keep a hidden native input beside the control people use.
     row.getByRole('checkbox').first(),
+    row.locator('input[type="checkbox"]').first(),
     row.locator('.ant-checkbox-input, .ant-checkbox').first(),
   ]
   for (const box of candidates) {

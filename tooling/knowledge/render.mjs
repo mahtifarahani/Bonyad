@@ -339,6 +339,12 @@ export function renderUi(manifest) {
 
 // ---------------------------------------------------------------- ravand
 
+const anchor = (heading) =>
+  heading
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-|-$/g, '') || 'section'
+
 export function ravandExportDoc(entry) {
   const lines = [`### ${entry.name}`, '']
   if (entry.description) lines.push(entry.description, '')
@@ -353,14 +359,38 @@ export function ravandExportDoc(entry) {
   return lines.join('\n')
 }
 
-export function ravandModuleDoc(module) {
+export function ravandModuleDoc(module, { fieldNames } = {}) {
+  const fieldExports =
+    module.name === 'form' && fieldNames?.size
+      ? new Set(
+          [...fieldNames].flatMap((name) => [`${name}Field`, `${name}Props`]),
+        )
+      : null
+  const shown = fieldExports
+    ? module.exports.filter((entry) => !fieldExports.has(entry.name))
+    : module.exports
+  const indexLinks = shown
+    .filter((entry) => !entry.typeOnly)
+    .map((entry) => `[\`${entry.name}\`](#${anchor(entry.name)})`)
+  const fieldSummary = fieldExports
+    ? [
+        '## Field components',
+        '',
+        'Every `field.<Name>` is documented in `fields.md`. Individual exports for custom `createFormHook` setups: ' +
+          [...fieldNames].map((name) => `\`${name}Field\``).join(', ') +
+          ' (and `<Name>Props`).',
+        '',
+      ]
+    : []
   return (
     [
       `# ${module.importPath}`,
       '',
       module.summary,
       '',
-      ...module.exports.map(ravandExportDoc),
+      ...(indexLinks.length ? [`Index: ${indexLinks.join(' · ')}`, ''] : []),
+      ...shown.map(ravandExportDoc),
+      ...fieldSummary,
     ]
       .join('\n')
       .trimEnd() + '\n'
@@ -371,6 +401,10 @@ const fenceLang = (path) =>
   path.endsWith('.tsx') ? 'tsx' : path.endsWith('.css') ? 'css' : 'ts'
 
 export function ravandRecipeDoc(recipe) {
+  const fileIndex = recipe.files.map(
+    (file) =>
+      `[\`${file.path.replace(/^src\/(?:modules\/)?/, '')}\`](#${anchor(file.path)})`,
+  )
   const dependencyLines = recipe.dependencies?.length
     ? [
         '## Other files used',
@@ -391,6 +425,7 @@ export function ravandRecipeDoc(recipe) {
       '',
       recipe.summary,
       '',
+      ...(fileIndex.length ? [`Files: ${fileIndex.join(' · ')}`, ''] : []),
       ...(recipe.points.length
         ? [...recipe.points.map((point) => `- ${point}`), '']
         : []),
@@ -412,9 +447,9 @@ export function ravandFieldsDoc(fields) {
   const lines = [
     '# Form fields (`field.<Name>`)',
     '',
-    'Inside `<form.AppField name="…">{(field) => …}</form.AppField>` (from `useAppForm`, `@bonyad/ravand/form`). Each field renders shadcn\'s Field markup (label, control, description, error) around the `@bonyad/ui` input it is named after. Every field also takes `label`, `description` and `required` (`FieldOptions`); props not listed go to the input.',
+    'Inside `<form.AppField name="…">{(field) => …}</form.AppField>` (`useAppForm`, `@bonyad/ravand/form`). Most-used fields first. Every field takes `label`, `description`, `required` (`FieldOptions`) plus its `@bonyad/ui` props.',
     '',
-    '| Field | `@bonyad/ui` input | Value in the form | Extra props |',
+    '| Field | `@bonyad/ui` input | Value | Extra props |',
     '| --- | --- | --- | --- |',
     ...fields.map(
       (field) =>
@@ -456,8 +491,9 @@ export function ravandPageIdeasDoc(ideas) {
 
 export function renderRavand(manifest) {
   const docs = {}
+  const fieldNames = new Set((manifest.fields ?? []).map((f) => f.name))
   for (const module of manifest.modules)
-    docs[`${module.name}.md`] = ravandModuleDoc(module)
+    docs[`${module.name}.md`] = ravandModuleDoc(module, { fieldNames })
   for (const recipe of manifest.recipes)
     docs[`recipes/${recipe.slug}.md`] = ravandRecipeDoc(recipe)
   if (manifest.fields?.length)
@@ -466,6 +502,19 @@ export function renderRavand(manifest) {
     docs['staticData.md'] = ravandStaticDataDoc(manifest.staticData)
   if (manifest.pageIdeas?.length)
     docs['page-ideas.md'] = ravandPageIdeasDoc(manifest.pageIdeas)
+  const moduleExportsList = (module) => {
+    const names = module.exports
+      .filter(
+        (entry) =>
+          !entry.typeOnly &&
+          !(
+            module.name === 'form' &&
+            fieldNames.has(entry.name.replace(/Field$/, ''))
+          ),
+      )
+      .map((entry) => `\`${entry.name}\``)
+    return names.length ? ` — ${names.join(', ')}` : ''
+  }
   const index = [
     `# ${manifest.package}`,
     '',
@@ -479,24 +528,24 @@ export function renderRavand(manifest) {
     '',
     ...manifest.modules.map(
       (module) =>
-        `- [${module.importPath}](docs/${module.name}.md): ${module.summary}`,
+        `- [${module.importPath}](docs/${module.name}.md)${moduleExportsList(module)}`,
     ),
     '',
     '## Reference',
     '',
     ...(docs['fields.md']
       ? [
-          '- [Form fields](docs/fields.md): every `field.<Name>`, the `@bonyad/ui` input it renders and the value it stores.',
+          '- [Form fields](docs/fields.md): every `field.<Name>` (most-used first), `@bonyad/ui` input, value type and props.',
         ]
       : []),
     ...(docs['staticData.md']
       ? [
-          '- [Route staticData](docs/staticData.md): `title`, `icon`, `permission`, `menu`, `tab`.',
+          '- [Route staticData](docs/staticData.md): `title`, `icon`, `permission`, `menu`, `tab`, `hotkey`.',
         ]
       : []),
     ...(docs['page-ideas.md']
       ? [
-          '- [Page ideas](docs/page-ideas.md): layouts for dashboards, reports, lists, details, queues and boards, to choose from before writing a page.',
+          '- [Page ideas](docs/page-ideas.md): layouts for dashboards, reports, lists, details, queues and boards.',
         ]
       : []),
     '',
@@ -504,7 +553,7 @@ export function renderRavand(manifest) {
     '',
     ...manifest.recipes.map(
       (recipe) =>
-        `- [${recipe.title}](docs/recipes/${recipe.slug}.md): ${recipe.summary}`,
+        `- [${recipe.title}](docs/recipes/${recipe.slug}.md): ${recipe.summary} (${recipe.files.map((f) => f.path.replace(/^src\/(?:modules\/)?/, '')).join(', ')})`,
     ),
     '',
   ].join('\n')

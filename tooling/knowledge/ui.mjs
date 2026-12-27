@@ -436,18 +436,15 @@ const SYNONYMS = {
 }
 
 const RULES = [
-  'Import one component per subpath: `@bonyad/ui/<name>` (e.g. `@bonyad/ui/button`). There is no root import.',
-  'A shadcn example works after one change: `@/components/ui/<name>` → `@bonyad/ui/<name>`. `cn` and `tv` come from `tailwind-variants` (never cva, clsx or `@/lib/utils`).',
-  'Icons are Tabler: `import { IconPlus } from "@tabler/icons-react"`, with `data-icon="inline-start"` / `"inline-end"` inside buttons.',
-  'The app has one `.css` file with `@import "@bonyad/ui/styles.css";`, and its entry imports that file (`import "./index.css"`). It includes Tailwind and scans the package; do not import tailwindcss again.',
-  'Language and direction are set separately: `<html lang="…" dir="rtl|ltr">`, `<DirectionProvider direction="rtl|ltr">` (layout and arrow keys), and `<LocaleProvider locale="fa-IR">` (texts, digits, calendar, currency; default `en-US`, LTR; other languages pass `strings`). In a Ravand app, `<RavandProvider locale="…">` mounts both and picks `dir` from the locale.',
-  'Use logical classes (`ms-`, `ps-`, `start-`, `end-`, `text-start`), never `ml-` / `left-` / `text-left`.',
-  'Brand colours are only `primary` (electric blue) and `secondary` (a soft neutral surface, for quiet buttons and badges). `success`, `warning`, `info` and `destructive` are for meaning, never decoration: `Button`, `Badge` and `Alert` take them as `color`, apart from the shape in `variant`: `<Badge variant="secondary" color="success">`, `<Button variant="outline" color="warning">`. Always with a text or an icon too. What each is for, with its hex: the `theme` page.',
-  '`@bonyad/ui` is built on UI SDK (`@ui-sdk/react`), not Radix or Base UI: there is no `asChild` and no `nativeButton`. Compose with the `render` prop (`<DialogTrigger render={<Button variant="outline" />}>`, `<Button render={<Link to="/orders" />}>`).',
-  'Numbers, money and dates on screen: use `useLocale()` from `@bonyad/ui/locale` (or `createFormatters` from `@bonyad/ui/lib/locale` outside React). In a Persian-only UI `@bonyad/ui/lib/persian` also has `fa-IR` formatters and Persian-only helpers (`numberToWords`, `parseJalaliDate`). Values stay machine-friendly (number, ISO date).',
-  'Components follow `LocaleProvider` for texts, digits, calendar and currency (`DatePicker`, `DateRangePicker`, `NumberInput`, `MoneyInput`, `NumberStepper`, `PasswordInput`, `FileDropzone`, `InputOTP`, `Progress`). `DirectionProvider` only controls layout and arrow keys. Default money unit is toman only in Persian; else `currency` or `unit`.',
-  'The text in the examples is Persian sample copy: keep the markup and write the text in the language of the app.',
-  'Never edit `src/components/ui/*` in the package: it is generated. To change a component for one app, copy it with the shadcn CLI and `@bonyad/ui/configs/components.json`.',
+  'Import one component per subpath (`@bonyad/ui/<name>`); no root import. Swap `@/components/ui/<name>` → `@bonyad/ui/<name>` in shadcn examples. Use `cn` and `tv` from `tailwind-variants` (never cva, clsx or `@/lib/utils`).',
+  'Icons: `@tabler/icons-react`, with `data-icon="inline-start"` / `"inline-end"` inside buttons.',
+  'Stylesheet: one `.css` file with `@import "@bonyad/ui/styles.css";`, imported by the app entry. Never import `tailwindcss` again.',
+  'Language and direction are separate: `<html lang="…" dir="rtl|ltr">`, `<DirectionProvider direction="rtl|ltr">` (layout/arrows), and `<LocaleProvider locale="fa-IR">` (texts, digits, calendar, currency; default `en-US`, LTR; other languages pass `strings`). In Ravand, `<RavandProvider locale="…">` mounts both.',
+  'Logical classes only (`ms-`, `ps-`, `start-`, `end-`, `text-start`), never `ml-`/`left-`/`text-left`.',
+  'Colours: `primary` (electric blue) and `secondary` (a soft neutral surface). Statuses (`success`, `warning`, `info`, `destructive`) are by meaning only, via `color` apart from `variant` on `Button`, `Badge`, `Alert` (`<Badge variant="secondary" color="success">`), always paired with text or an icon. Hex values: `theme.md`.',
+  'UI SDK (`@ui-sdk/react`), not Radix or Base UI: compose with `render` (`<DialogTrigger render={<Button variant="outline" />}>`), never `asChild` or `nativeButton`. Pass `items` on `<Select items={items}>` so `SelectValue` shows labels instead of raw values.',
+  'Components follow `LocaleProvider` for texts, digits, calendar and currency (toman only in Persian; else `currency` or `unit`). Format with `useLocale()` (`@bonyad/ui/locale`), `createFormatters` (`@bonyad/ui/lib/locale`), or `@bonyad/ui/lib/persian` (`numberToWords`, `parseJalaliDate`). Values stay machine-friendly.',
+  'Examples use Persian sample copy; write text in the app language. Never edit `node_modules/@bonyad/ui`; copy with the shadcn CLI and `@bonyad/ui/configs/components.json`.',
 ]
 
 /**
@@ -1130,6 +1127,143 @@ function themeTokens(root) {
   }
 }
 
+const kebab = (name) =>
+  name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
+
+const sdkSlotMapCache = new Map()
+
+/**
+ * Maps each exported React component of `@ui-sdk/react/<mod>` to the DOM `data-slot` value(s) it
+ * renders at runtime (context-only roots such as `Dialog` or `Combobox` have none).
+ */
+function sdkModuleSlotMap(root, mod) {
+  const key = `${root}:${mod}`
+  if (sdkSlotMapCache.has(key)) return sdkSlotMapCache.get(key)
+  const reactFile = join(
+    root,
+    'packages/ui/node_modules/@ui-sdk/react/dist',
+    `${mod}.js`,
+  )
+  const map = new Map()
+  sdkSlotMapCache.set(key, map)
+  if (!existsSync(reactFile)) return map
+  const text = read(reactFile)
+  const coreMod =
+    /from\s+["']@ui-sdk\/core\/([\w-]+)["']/.exec(text)?.[1] ?? mod
+  let owner = coreMod
+  const coreFile = join(
+    root,
+    'packages/ui/node_modules/@ui-sdk/core/dist/components',
+    coreMod,
+    `${coreMod}.js`,
+  )
+  if (existsSync(coreFile)) {
+    const declared = /name:\s*["']([\w-]+)["']/.exec(read(coreFile))?.[1]
+    if (declared) owner = declared
+  }
+  const slotName = (slot) => (slot === 'root' ? owner : `${owner}-${slot}`)
+  const partVars = new Set(
+    [
+      ...text.matchAll(/^var\s+(\w+)\s*=\s*(?:createParts|dialogParts)\(/gm),
+    ].map((m) => m[1]),
+  )
+  const dialogPartVars = new Set(
+    [...text.matchAll(/^var\s+(\w+)\s*=\s*dialogParts\(/gm)].map((m) => m[1]),
+  )
+  const partPropToSlot = (varName, prop) => {
+    if (!partVars.has(varName)) return undefined
+    const slot = kebab(prop)
+    if (dialogPartVars.has(varName) && slot === 'root') return undefined
+    return slotName(slot)
+  }
+
+  // `var ComboboxItem = parts.Item` / `parts["group-label"]`
+  for (const match of text.matchAll(
+    /^var\s+(\w+)\s*=\s*(\w+)\.(?:"([\w-]+)"|(\w+))/gm,
+  )) {
+    const slot = partPropToSlot(match[2], match[3] ?? match[4])
+    if (slot) map.set(match[1], [slot])
+  }
+
+  // Top-level functions and wrapped components (`var X = notLabel(function …)`).
+  const blocks = new Map()
+  const decls = [
+    ...text.matchAll(
+      /^(?:function\s+(\w+)\(|var\s+([A-Z]\w*)\s*=\s*(?:\/\*[^*]*\*\/\s*)?\w+\(\s*function\b)/gm,
+    ),
+  ]
+  for (let i = 0; i < decls.length; i++) {
+    const name = decls[i][1] ?? decls[i][2]
+    const start = decls[i].index
+    const end = i + 1 < decls.length ? decls[i + 1].index : text.length
+    blocks.set(name, text.slice(start, end))
+  }
+  const slotsOfBlock = (name, seen = new Set()) => {
+    if (seen.has(name)) return []
+    seen.add(name)
+    const body = blocks.get(name)
+    if (!body) return []
+    const found = []
+    for (const match of body.matchAll(
+      /usePart\(\s*\w+\s*,\s*["']([\w-]+)["']/g,
+    ))
+      found.push(slotName(match[1]))
+    for (const match of body.matchAll(
+      /jsxs?\(\s*(\w+)\.(?:"([\w-]+)"|([A-Z]\w*))\s*,/g,
+    )) {
+      const slot = partPropToSlot(match[1], match[2] ?? match[3])
+      if (slot) found.push(slot)
+    }
+    for (const match of body.matchAll(/jsxs?\(\s*([A-Z]\w*)\s*,/g)) {
+      if (blocks.has(match[1])) found.push(...slotsOfBlock(match[1], seen))
+    }
+    return [...new Set(found)]
+  }
+  for (const name of blocks.keys()) {
+    const found = slotsOfBlock(name)
+    if (found.length) map.set(name, found)
+  }
+  return map
+}
+
+/** DOM `data-slot` parts rendered by `@ui-sdk/react` primitives used in a component file, plus explicit `data-slot` attributes. */
+function componentDataSlots(root, text) {
+  const slots = []
+  for (const match of text.matchAll(
+    /import\s+\*\s+as\s+(\w+)\s+from\s+["']@ui-sdk\/react\/([\w-]+)["']/g,
+  )) {
+    const [, alias, mod] = match
+    if (mod === 'primitive') continue
+    const slotMap = sdkModuleSlotMap(root, mod)
+    const used = [
+      ...new Set(
+        [...text.matchAll(new RegExp(`<${alias}\\.(\\w+)`, 'g'))].map(
+          (m) => m[1],
+        ),
+      ),
+    ]
+    for (const part of used) slots.push(...(slotMap.get(part) ?? []))
+  }
+  for (const match of text.matchAll(
+    /import\s+\{([^}]+)\}\s+from\s+["']@ui-sdk\/react\/([\w-]+)["']/g,
+  )) {
+    const [, specifiers, mod] = match
+    if (mod === 'primitive') continue
+    const slotMap = sdkModuleSlotMap(root, mod)
+    for (const part of specifiers.split(',')) {
+      const trimmed = part.trim()
+      if (!trimmed || trimmed.startsWith('type ')) continue
+      const [imported, local = imported] = trimmed
+        .split(/\s+as\s+/)
+        .map((s) => s.trim())
+      if (new RegExp(`<${local}\\b`).test(text))
+        slots.push(...(slotMap.get(imported) ?? []))
+    }
+  }
+  slots.push(...dataSlots(text))
+  return [...new Set(slots)]
+}
+
 /** `examplesPath`: where to read shadcn's examples (the docs site reads the English ones). */
 export function buildUiManifest(
   root,
@@ -1169,7 +1303,7 @@ export function buildUiManifest(
       exports,
       ...imports(entries),
       variants: tvConfigs(text),
-      dataSlots: dataSlots(text),
+      dataSlots: componentDataSlots(root, text),
       synonyms: SYNONYMS[name] ?? [],
       shadcnDocs: `https://ui.shadcn.com/docs/components/base/${name}`,
       story: lock.noExample?.includes(name)
@@ -1208,7 +1342,7 @@ export function buildUiManifest(
       exports,
       ...imports(entries),
       variants: tvConfigs(text),
-      dataSlots: dataSlots(text),
+      dataSlots: componentDataSlots(root, text),
       synonyms: SYNONYMS[name] ?? [],
       props: details.props,
       additionalExports: details.additionalExports,

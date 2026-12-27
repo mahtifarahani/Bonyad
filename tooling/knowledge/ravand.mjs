@@ -28,16 +28,13 @@ const MODULE_SUMMARIES = {
 }
 
 export const RAVAND_RULES = [
-  'Import from module subpaths only: `@bonyad/ravand/{app,router,table,form,layouts,dialog}`. Components come from `@bonyad/ui/<name>`.',
-  'Route files are thin: `createFileRoute` with staticData, validateSearch, loader and `component: <Feature>Page` (or `<Feature><Sub>Page`). Logic lives in recursive `src/modules/<Feature>/`.',
-  'A module has `Page.tsx` exporting `<Feature>Page`, child pages in recursive PascalCase `modules/<Sub>/Page.tsx` exporting `<Feature><Sub>Page` (e.g. `modules/Create/Page.tsx` → `OrderCreatePage`), `schemas.ts` (zod search/form schemas), `api.ts` (query options + mutations; the only file that calls the HTTP client), `constants.ts`, optional `Layout.tsx` / `hooks/` / `utils/`, and `components/<Name>/<Name>.tsx` with an `index.ts` barrel export.',
-  'Cross-module and shared (`@/components`, `@/hooks`, `@/utils`) imports go through the `@/` alias (`@/modules/Panel/...`), never `../../`; inside a feature module (including its nested `modules/<Sub>/`) use relative paths.',
-  'List state is the URL: declare it with `tableSearch(...)`, use it in `validateSearch` with `search: { middlewares: tableSearchMiddlewares(schema) }`, read it with `useTableSearch(route, schema)` (`getRouteApi(...)` + the same schema), spread it into `useAppTable`.',
-  'Forms use `useAppForm` and `form.AppField` with `field.<Input>`; never wire `@bonyad/ui` inputs to TanStack Form by hand.',
-  'Dialogs are opened from code: `createModal(Component)` + `showModal(Modal, props)`, `showConfirm({...})` or `ConfirmButton`; FormDialog for a form in a dialog.',
-  'Permissions come from route `staticData.permission`; `guard()` once on the protected layout; `useCan()` in components.',
-  "Errors: mutations show a toast through the app's `ErrorsAdapter`; set `meta: { errorMessage }` instead of try/catch.",
-  'Anything that breaks a rule is marked `// ravand-escape: <reason>` so `ravand check` can count it.',
+  'Import from subpaths only: `@bonyad/ravand/{app,router,table,form,layouts,dialog}`, `@bonyad/ui/<name>`.',
+  'Keep route files thin (`createFileRoute` options only). Put pages in `src/modules/<Feature>/Page.tsx` (`<Feature>Page`), child pages in `modules/<Sub>/Page.tsx` exporting `<Feature><Sub>Page`, HTTP calls only in `api.ts`, and components in `components/<Name>/<Name>.tsx` + `index.ts`.',
+  'Across modules use `@/…`; inside one feature module (including `modules/<Sub>/`) use relative paths (`./…`, `../…`), never `@/modules/<Same>/…`.',
+  'Lists: `tableSearch` → `validateSearch` + `tableSearchMiddlewares` → `useTableSearch(route, schema)` spread into `useAppTable`. Set `meta: { card: "title" | "subtitle" | "badge" }` for phone cards.',
+  'Forms: `useAppForm` + `form.AppField` + `field.<Input>`. Short forms (≤ ~5 fields) go in `FormDialog` over the list; wrap `<form.SubmitButton />` in `<FormActions>` (`sticky` only for forms taller than the screen). Match required fields to the API.',
+  'Dialogs: `createModal` + `showModal`, `showConfirm`, `ConfirmButton`, `FormDialog`. Mutations use `meta: { successMessage, invalidates }`. Permissions live in `staticData.permission` with `guard()`.',
+  'Before finishing: `vite build`, `tsc --noEmit`, `ravand check` (exceptions: `// ravand-escape: <reason>`).',
 ]
 
 /** Keys of a named object-literal const in a file (`const x = { a, b: c }` → ['a', 'b']). */
@@ -108,16 +105,22 @@ function factoryShapes(srcDir) {
     '// Inside a custom field: const field = useFieldContext<TValue>() (field.state.value, field.handleChange, field.handleBlur)',
     '// Inside a form component: const form = useFormContext() (form.handleSubmit, form.state, …)',
   ]
+  const formRefLines = [
+    '// Shares the same form.* and field.* members as useAppForm (see fields.md).',
+  ]
+  const contextRefLines = [
+    '// Inside a registered table/header/cell component: same hook family as useCellContext().',
+  ]
   return {
     useAppTable: tableLines,
     createAppColumnHelper: tableLines,
-    useTableContext: contextLines,
-    useHeaderContext: contextLines,
+    useTableContext: contextRefLines,
+    useHeaderContext: contextRefLines,
     useCellContext: contextLines,
     useAppForm: formLines,
-    withForm: formLines,
-    withFieldGroup: formLines,
-    ravandForm: formLines,
+    withForm: formRefLines,
+    withFieldGroup: formRefLines,
+    ravandForm: formRefLines,
     ravandFieldComponents: [`// field: ${members('field', fields)}`],
     ravandFormComponents: [`// form: ${members('form', formComponents)}`],
     useFieldContext: fieldContextLines,
@@ -166,6 +169,40 @@ function typeMembers(source) {
 
 const NOT_THE_CONTROL = /^(field|spinner|lib\/.*|label|button)$/
 
+/** Most-used form fields first so the top of `fields.md` covers typical admin forms in one read. */
+const FIELD_PRIORITY = [
+  'Input',
+  'Textarea',
+  'Select',
+  'Combobox',
+  'AsyncCombobox',
+  'DatePicker',
+  'DateRangePicker',
+  'NumberInput',
+  'MoneyInput',
+  'Checkbox',
+  'Switch',
+  'RadioGroup',
+  'PasswordInput',
+  'NativeSelect',
+  'FileDropzone',
+  'TokenInput',
+  'Autocomplete',
+  'SegmentedControl',
+  'DateInput',
+  'TimeInput',
+  'Slider',
+  'Rating',
+  'ColorPicker',
+  'InputOTP',
+  'Listbox',
+]
+
+const fieldRank = (name) => {
+  const index = FIELD_PRIORITY.indexOf(name)
+  return index === -1 ? FIELD_PRIORITY.length : index
+}
+
 /**
  * Ravand's form fields (`form/fields/<Name>/<Name>.tsx`): the `@bonyad/ui` component each one
  * renders, the value it stores, and the props it adds on top of `FieldOptions`.
@@ -177,6 +214,10 @@ export function ravandFields(root) {
       (entry) =>
         entry.isDirectory() &&
         existsSync(join(dir, entry.name, `${entry.name}.tsx`)),
+    )
+    .sort(
+      (a, b) =>
+        fieldRank(a.name) - fieldRank(b.name) || a.name.localeCompare(b.name),
     )
     .map(({ name }) => {
       const file = join(dir, name, `${name}.tsx`)
@@ -205,7 +246,9 @@ export function ravandFields(root) {
             )
             .replace(/\s+/g, ' ')
             .trim()
-        : undefined
+        : /\buseTypedField\s*\(/.test(text)
+          ? 'string'
+          : undefined
       const props = findDeclaration(text, `${name}Props`)
       const component = findDeclaration(text, name)
       return {

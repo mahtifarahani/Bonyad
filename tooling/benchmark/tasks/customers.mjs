@@ -469,7 +469,11 @@ async function fillRequiredExtras(page) {
 
   const control = form
     .getByRole('combobox', { name: statusField })
-    .or(form.getByLabel(statusField))
+    .or(
+      form
+        .getByLabel(statusField)
+        .and(form.locator(':not([aria-hidden=true])')),
+    )
   const active = /^active$/i
   if (!(await markedRequired(form, statusField, control))) return
   if (await selectNativeStatus(page, active, form)) return
