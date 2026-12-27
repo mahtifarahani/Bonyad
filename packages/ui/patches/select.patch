@@ -1,6 +1,8 @@
 Why:
 - Phones: every overlay is a drawer (AGENTS.md). UI SDK does it with `presentation="sheet"`;
   `usePhoneDrawer` picks it by width alone, where its own "auto" also asks for a touch screen.
+- shadcn's `{ label: "Select a fruit", value: null }` item is the text of an empty Select. UI SDK takes
+  that text only from `placeholder`, so the item's label is passed on; a `placeholder` still wins.
 - The trigger is Bonyad's field: 40px, px-3.5, --field-surface, a hover border and a soft 20% halo.
 - A long value truncates with an ellipsis: SelectValue is a block and turns into a flex row only when
   it has child elements.
@@ -10,7 +12,7 @@ Why:
 
 --- a/packages/ui/src/components/ui/select.tsx
 +++ b/packages/ui/src/components/ui/select.tsx
-@@ -3,9 +3,22 @@
+@@ -3,9 +3,28 @@
  import * as React from "react"
  import * as SelectPrimitive from "@ui-sdk/react/select"
  import { cn } from "tailwind-variants"
@@ -22,10 +24,16 @@ Why:
 +  ...props
 +}: SelectPrimitive.SelectProps<T, Multiple>) {
 +  const phone = usePhoneDrawer()
++  // shadcn names the empty value with an item: { label: "Select a fruit", value: null }.
++  const empty = props.items?.find(
++    (item) =>
++      typeof item === "object" && "value" in item && item.value === null
++  ) as { label?: string } | undefined
 +  return (
 +    <SelectPrimitive.Select<T, Multiple>
 +      {...({
 +        presentation: phone ? "sheet" : "popover",
++        placeholder: empty?.label,
 +        ...props,
 +      } as SelectPrimitive.SelectProps<T, Multiple>)}
 +    />
@@ -34,7 +42,7 @@ Why:
  
  function SelectGroup({
    className,
-@@ -13,7 +26,7 @@
+@@ -13,7 +32,7 @@
  }: React.ComponentProps<typeof SelectPrimitive.SelectGroup>) {
    return (
      <SelectPrimitive.SelectGroup
@@ -43,7 +51,7 @@ Why:
        {...props}
      />
    )
-@@ -25,7 +38,7 @@
+@@ -25,7 +44,7 @@
  }: React.ComponentProps<typeof SelectPrimitive.SelectValue>) {
    return (
      <SelectPrimitive.SelectValue
@@ -52,7 +60,7 @@ Why:
        {...props}
      />
    )
-@@ -47,7 +60,7 @@
+@@ -47,7 +66,7 @@
      <SelectPrimitive.SelectTrigger
        data-size={size}
        className={cn(
@@ -61,7 +69,7 @@ Why:
          className
        )}
        {...props}
-@@ -62,9 +75,9 @@
+@@ -62,9 +81,9 @@
    className,
    side = "bottom",
    sideOffset = 4,
@@ -73,7 +81,7 @@ Why:
    ...props
  }: React.ComponentProps<typeof SelectPrimitive.SelectContent>) {
    return (
-@@ -75,7 +88,7 @@
+@@ -75,7 +94,7 @@
        alignOffset={alignOffset}
        alignItemWithTrigger={alignItemWithTrigger}
        data-align-trigger={alignItemWithTrigger}
@@ -82,7 +90,7 @@ Why:
        {...props}
      />
    )
-@@ -103,7 +116,7 @@
+@@ -103,7 +122,7 @@
    return (
      <SelectPrimitive.SelectItem
        className={cn(

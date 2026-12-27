@@ -10,10 +10,16 @@ function Select<T = string, Multiple extends boolean | undefined = false>({
   ...props
 }: SelectPrimitive.SelectProps<T, Multiple>) {
   const phone = usePhoneDrawer()
+  // shadcn names the empty value with an item: { label: "Select a fruit", value: null }.
+  const empty = props.items?.find(
+    (item) =>
+      typeof item === "object" && "value" in item && item.value === null
+  ) as { label?: string } | undefined
   return (
     <SelectPrimitive.Select<T, Multiple>
       {...({
         presentation: phone ? "sheet" : "popover",
+        placeholder: empty?.label,
         ...props,
       } as SelectPrimitive.SelectProps<T, Multiple>)}
     />
