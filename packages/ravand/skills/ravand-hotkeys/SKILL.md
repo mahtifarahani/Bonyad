@@ -71,4 +71,4 @@ Pass `pageParam`/`pageSizeParam`/`getItems`/`getTotal` for custom API shapes (`p
 ## Palette & overlay scopes
 
 - `CommandPalette` (in `MainLayout` `toolbar`) lists menu items, named shortcuts, and theme; wrap custom commands in `run(...)` so the palette closes first.
-- `createModal` and `ConfirmButton` suspend page shortcuts automatically; wrap custom `Dialog`/`Sheet` content in `ModalHotkeysScope` (`@bonyad/ravand/dialog`). Single-character page shortcuts take `enabled: outsideOverlay` (`@bonyad/ravand/app`). Show keycaps with `<HotkeyKbd>` and pair with `aria-keyshortcuts`.
+- `createModal` and `ConfirmButton` suspend page shortcuts automatically; wrap custom `Dialog`/`Sheet` content in `ModalHotkeysScope` (`@bonyad/ravand/dialog`). Single-character page shortcuts take `enabled: outsideOverlay` (`@bonyad/ravand/app`); the `?` dialog lets users turn them off (WCAG 2.1.4), saved with `RavandProvider`'s `hotkeys={{ suspendCharacterKeys, onSuspendCharacterKeysChange }}`. Show keycaps with `<HotkeyKbd>` and pair with `aria-keyshortcuts`.
