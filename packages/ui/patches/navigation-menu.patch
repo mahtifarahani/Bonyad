@@ -1,24 +1,28 @@
-Why: Follow logical SDK navigation motion and turn the shared viewport into a phone drawer.
+Why: Follow logical SDK navigation motion and turn the shared viewport into a phone drawer. A panel
+taller than the room under its trigger scrolls, and one press outside closes one overlay
+(popover.patch).
 
 --- a/packages/ui/src/components/ui/navigation-menu.tsx
 +++ b/packages/ui/src/components/ui/navigation-menu.tsx
-@@ -1,5 +1,7 @@
+@@ -1,5 +1,8 @@
  "use client"
  
++import { closeTopOnly } from "@/components/bonyad/shared/close-top-only"
 +import { PhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
 +import { useIsMobile } from "@/hooks/use-mobile"
  import * as React from "react"
  import * as NavigationMenuPrimitive from "@ui-sdk/react/navigation-menu"
  import { cn, tv } from "tailwind-variants"
-@@ -7,6 +9,7 @@
+@@ -7,6 +10,8 @@
  
  function NavigationMenu({
    align = "start",
 +  openOnHover = true,
++  onValueChange,
    className,
    children,
    ...props
-@@ -19,8 +22,10 @@
+@@ -19,8 +24,16 @@
      React.ComponentProps<typeof NavigationMenuPrimitive.NavigationMenuViewport>,
      "align"
    >) {
@@ -26,10 +30,16 @@ Why: Follow logical SDK navigation motion and turn the shared viewport into a ph
    return (
      <NavigationMenuPrimitive.NavigationMenu
 +      openOnHover={!phone && openOnHover}
++      onValueChange={(value, details) =>
++        closeTopOnly<typeof details>(() => onValueChange?.(value, details))(
++          !!value,
++          details
++        )
++      }
        className={cn(
          "group/navigation-menu relative flex max-w-max flex-1 items-center justify-center",
          className
-@@ -90,7 +95,7 @@
+@@ -90,7 +103,7 @@
    return (
      <NavigationMenuPrimitive.NavigationMenuContent
        className={cn(
@@ -38,7 +48,7 @@ Why: Follow logical SDK navigation motion and turn the shared viewport into a ph
          className
        )}
        {...props}
-@@ -102,26 +107,49 @@
+@@ -102,26 +115,49 @@
  // trigger and takes the content's size.
  function NavigationMenuPositioner({
    className,
@@ -77,7 +87,7 @@ Why: Follow logical SDK navigation motion and turn the shared viewport into a ph
        alignOffset={alignOffset}
        className={cn(
 -        "relative h-(--viewport-height) w-(--viewport-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow ring-1 ring-foreground/10 transition-[opacity,transform,width,height,scale,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] outline-none data-ending-style:scale-90 data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-90 data-starting-style:opacity-0",
-+        "max-md:fixed! max-md:inset-[auto_0_var(--keyboard-inset,0px)]! max-md:backdrop:pointer-events-auto max-md:backdrop:bg-(--overlay-scrim) relative h-(--viewport-height) w-(--viewport-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow ring-1 ring-border transition-[opacity,transform,width,height,scale,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] outline-none data-ending-style:scale-90 data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-90 data-starting-style:opacity-0",
++        "max-md:fixed! max-md:inset-[auto_0_var(--keyboard-inset,0px)]! max-md:backdrop:pointer-events-auto max-md:backdrop:bg-(--overlay-scrim) relative h-(--viewport-height) max-h-(--available-height) w-(--viewport-width) max-w-(--available-width) no-scrollbar origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover text-popover-foreground shadow ring-1 ring-border transition-[opacity,transform,width,height,scale,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] outline-none data-ending-style:scale-90 data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-90 data-starting-style:opacity-0",
          className
        )}
        {...props}

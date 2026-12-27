@@ -10,6 +10,7 @@ import {
   renderListData,
   useListAnnouncement,
 } from '@/components/bonyad/shared/list-data'
+import { closeTopOnly } from '@/components/bonyad/shared/close-top-only'
 import { usePhoneDrawer } from '@/components/bonyad/shared/phone-drawer'
 import { takeTokens, TOKEN_SEPARATOR } from '@/components/bonyad/shared/tokens'
 import { Button } from '@/components/ui/button'
@@ -172,8 +173,12 @@ function TokenInput({
             details.cancel()
         }
       }}
-      onOpenChange={(open, details) => {
+      onOpenChange={closeTopOnly((open, details) => {
         if (open && !suggests) details.cancel()
+      })}
+      onOpenChangeComplete={(open) => {
+        // The field was in the drawer, and lost its focus on the way back to the page.
+        if (!open && phone && suggests) combobox.focus()
       }}
       maxSelected={max}
       name={name}

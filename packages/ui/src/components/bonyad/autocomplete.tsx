@@ -9,6 +9,7 @@ import {
   renderListData,
   useListAnnouncement,
 } from '@/components/bonyad/shared/list-data'
+import { closeTopOnly } from '@/components/bonyad/shared/close-top-only'
 import { usePhoneDrawer } from '@/components/bonyad/shared/phone-drawer'
 import {
   InputGroup,
@@ -70,8 +71,17 @@ const FieldContext = React.createContext<{
  *   </AutocompleteContent>
  * </Autocomplete>
  */
-function Autocomplete(props: AutocompleteProps) {
+function Autocomplete({
+  controller,
+  onOpenChange,
+  onOpenChangeComplete,
+  ...props
+}: AutocompleteProps) {
   const phone = usePhoneDrawer()
+  const [ownController] = React.useState(() =>
+    AutocompletePrimitive.createAutocompleteController(),
+  )
+  const autocomplete = controller ?? ownController
   const announcement = useListAnnouncement()
   const [field, setField] = React.useState<HTMLElement | null>(null)
   const context = React.useMemo(() => ({ field, setField }), [field])
@@ -81,6 +91,19 @@ function Autocomplete(props: AutocompleteProps) {
         presentation={phone ? 'sheet' : 'popover'}
         announcement={announcement}
         {...props}
+        controller={autocomplete}
+        onOpenChange={closeTopOnly((open, details) => {
+          // With `openOnFocus`, the focus that a closed drawer gives back would open it again. On a
+          // phone a press opens it.
+          if (open && phone && details.reason === 'trigger-focus')
+            details.cancel()
+          else onOpenChange?.(open, details)
+        })}
+        onOpenChangeComplete={(open) => {
+          // The field was in the drawer, and lost its focus on the way back to the page.
+          if (!open && phone) autocomplete.focus()
+          onOpenChangeComplete?.(open)
+        }}
       />
     </FieldContext>
   )

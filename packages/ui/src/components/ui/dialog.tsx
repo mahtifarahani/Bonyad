@@ -3,6 +3,7 @@
 import * as React from "react"
 import * as DialogPrimitive from "@ui-sdk/react/dialog"
 import { cn } from "tailwind-variants"
+import { closeTopOnly } from "@/components/bonyad/shared/close-top-only"
 import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
 
 import { Button } from "@/components/ui/button"
@@ -10,12 +11,14 @@ import { IconX } from "@tabler/icons-react"
 import { UiStringsContext } from "@/lib/ui-strings"
 
 function Dialog({
+  onOpenChange,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Dialog>) {
   const phone = usePhoneDrawer()
   return (
     <DialogPrimitive.Dialog
       presentation={phone ? "sheet" : "dialog"}
+      onOpenChange={closeTopOnly(onOpenChange)}
       {...props}
     />
   )

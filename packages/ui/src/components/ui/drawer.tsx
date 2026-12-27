@@ -4,6 +4,7 @@ import * as React from "react"
 import * as DrawerPrimitive from "@ui-sdk/react/drawer"
 import { cn } from "tailwind-variants"
 
+import { closeTopOnly } from "@/components/bonyad/shared/close-top-only"
 import { Button } from "@/components/ui/button"
 import { IconX } from "@tabler/icons-react"
 import { UiStringsContext } from "@/lib/ui-strings"
@@ -42,6 +43,7 @@ function Drawer({
   showSwipeHandle = false,
   snapPoints,
   swipeDirection = "down",
+  onOpenChange,
   ...props
 }: Omit<React.ComponentProps<typeof DrawerPrimitive.Drawer>, "side"> & {
   showSwipeHandle?: boolean
@@ -59,6 +61,7 @@ function Drawer({
         modal={modal}
         snapPoints={snapPoints}
         side={SIDES[swipeDirection]}
+        onOpenChange={closeTopOnly(onOpenChange)}
         {...props}
       />
     </DrawerContext.Provider>

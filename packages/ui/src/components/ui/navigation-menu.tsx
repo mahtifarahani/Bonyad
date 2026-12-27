@@ -1,5 +1,6 @@
 "use client"
 
+import { closeTopOnly } from "@/components/bonyad/shared/close-top-only"
 import { PhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
 import { useIsMobile } from "@/hooks/use-mobile"
 import * as React from "react"
@@ -10,6 +11,7 @@ import { IconChevronDown } from "@tabler/icons-react"
 function NavigationMenu({
   align = "start",
   openOnHover = true,
+  onValueChange,
   className,
   children,
   ...props
@@ -26,6 +28,12 @@ function NavigationMenu({
   return (
     <NavigationMenuPrimitive.NavigationMenu
       openOnHover={!phone && openOnHover}
+      onValueChange={(value, details) =>
+        closeTopOnly<typeof details>(() => onValueChange?.(value, details))(
+          !!value,
+          details
+        )
+      }
       className={cn(
         "group/navigation-menu relative flex max-w-max flex-1 items-center justify-center",
         className
@@ -138,7 +146,7 @@ function NavigationMenuPositioner({
       align={align}
       alignOffset={alignOffset}
       className={cn(
-        "max-md:fixed! max-md:inset-[auto_0_var(--keyboard-inset,0px)]! max-md:backdrop:pointer-events-auto max-md:backdrop:bg-(--overlay-scrim) relative h-(--viewport-height) w-(--viewport-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow ring-1 ring-border transition-[opacity,transform,width,height,scale,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] outline-none data-ending-style:scale-90 data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-90 data-starting-style:opacity-0",
+        "max-md:fixed! max-md:inset-[auto_0_var(--keyboard-inset,0px)]! max-md:backdrop:pointer-events-auto max-md:backdrop:bg-(--overlay-scrim) relative h-(--viewport-height) max-h-(--available-height) w-(--viewport-width) max-w-(--available-width) no-scrollbar origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover text-popover-foreground shadow ring-1 ring-border transition-[opacity,transform,width,height,scale,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] outline-none data-ending-style:scale-90 data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-90 data-starting-style:opacity-0",
         className
       )}
       {...props}
