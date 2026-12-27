@@ -68,7 +68,11 @@ phone, with the same markup, roles, keyboard and focus. So never swap a componen
   must also be reachable another way.
 
 `src/test/generated.test.tsx` fails when an overlay has no grip, and Storybook's
-`tests/phone-drawer.interactions.spec.ts` checks the place of each one in a real browser.
+`tests/phone-drawer.interactions.spec.ts` checks the place of each one in a real browser, and
+`tests/overlays.interactions.spec.ts` every overlay in the built Storybook, alone and in a form dialog:
+inside the window, its last item in reach, one Escape or press for one overlay, focus back. A new overlay
+gets a row there and in `src/stories/tests/overlays.stories.tsx`, and its `onOpenChange` goes through
+`closeTopOnly`.
 
 ## Writing a Bonyad addition
 
