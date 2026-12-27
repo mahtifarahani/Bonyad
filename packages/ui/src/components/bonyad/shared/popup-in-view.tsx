@@ -47,6 +47,9 @@ function Probe({
     }
     const observer = new ResizeObserver(measure)
     observer.observe(popup)
+    // UI SDK follows a trigger that moves without a scroll, as when a message shows above it.
+    const moves = new MutationObserver(measure)
+    moves.observe(popup, { attributes: true, attributeFilter: ['style'] })
     window.addEventListener('resize', measure)
     window.addEventListener('scroll', onScroll, {
       capture: true,
@@ -54,6 +57,7 @@ function Probe({
     })
     return () => {
       observer.disconnect()
+      moves.disconnect()
       window.removeEventListener('resize', measure)
       window.removeEventListener('scroll', onScroll, { capture: true })
     }

@@ -356,6 +356,66 @@ for (const device of DEVICES)
         })
       })
 
+test.describe('leaving a field with Tab', () => {
+  test.skip(
+    ({ browserName }) => browserName === 'webkit',
+    'Safari skips buttons',
+  )
+  for (const { name, phone, touch, use } of DEVICES.filter((d) => !d.touch))
+    for (const [field, next] of [
+      // After a drawer its own button is the next stop.
+      [
+        'combobox',
+        (page) =>
+          phone
+            ? page.getByRole('button', { name: 'Show options' }).first()
+            : page.getByTestId('combobox-multiple'),
+      ],
+      ['autocomplete', (page) => page.getByTestId('token-input')],
+      ['token-input', (page) => page.getByTestId('trigger-menu')],
+    ] satisfies [string, (page: Page) => Locator][])
+      test(`${field}, ${name}`, async ({ page }) => {
+        await page.setViewportSize(use.viewport!)
+        await openPage(page, 'alone', 'ltr')
+        const overlay = OVERLAYS.find((item) => item.name === field)!
+        const popup = await open(
+          page,
+          overlay,
+          page.getByTestId(field),
+          page,
+          touch,
+        )
+        await page.keyboard.press('Tab')
+        await expect(popup).toBeHidden()
+        // Nothing brings it back once the drawer has gone.
+        await page.waitForTimeout(400)
+        await expect(next(page)).toBeFocused()
+      })
+})
+
+test('a popover stays in the window when its button moves', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 500 })
+  await openPage(page, 'alone', 'ltr')
+  const overlay = OVERLAYS.find((item) => item.name === 'date-picker')!
+  const trigger = page.getByTestId('date-picker')
+  const popup = await open(page, overlay, trigger, page, false)
+  for (const by of [90, -120]) {
+    // As when a message shows, or goes, above the field: no scroll and no resize.
+    await trigger.evaluate((el, px) => {
+      Object.assign((el as HTMLElement).style, {
+        position: 'relative',
+        top: `${px}px`,
+      })
+    }, by)
+    await settle(popup)
+    const { top, bottom } = await boxOf(popup)
+    expect(top, `moved by ${by}`).toBeGreaterThanOrEqual(0)
+    expect(bottom, `moved by ${by}`).toBeGreaterThanOrEqual(0)
+  }
+})
+
 /** How much of the window an on-screen keyboard covers. Playwright has none, so the page is told. */
 const KEYBOARD = 336
 

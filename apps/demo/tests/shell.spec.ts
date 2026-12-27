@@ -160,7 +160,9 @@ test('on a phone the sidebar drawer closes when a menu link is followed', async 
   await expect(page).toHaveURL(/\/orders$/)
   await expect(drawer).toHaveCount(0)
 
-  // Following a link with the keyboard navigates, closes the drawer, and leaves focus sensible.
+  // Following a link with the keyboard navigates, closes the drawer, and gives the focus back.
+  const before = page.locator('header button:visible').first()
+  await before.focus()
   await page.keyboard.press(shortcut)
   await expect(drawer).toBeVisible()
   const customers = drawer.getByRole('link', { name: 'مشتریان', exact: true })
@@ -168,11 +170,8 @@ test('on a phone the sidebar drawer closes when a menu link is followed', async 
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/\/customers$/)
   await expect(drawer).toHaveCount(0)
-  const focusOk = await page.evaluate(() => {
-    const active = document.activeElement
-    return Boolean(active?.isConnected && !active.closest('[role="dialog"]'))
-  })
-  expect(focusOk).toBe(true)
+  // Back where it was, not lost on the body.
+  await expect(before).toBeFocused()
 
   // A modified click (new tab) keeps the drawer open on the current page.
   await page.keyboard.press(shortcut)

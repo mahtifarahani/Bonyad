@@ -11,6 +11,7 @@ import {
   useListAnnouncement,
 } from '@/components/bonyad/shared/list-data'
 import { closeTopOnly } from '@/components/bonyad/shared/close-top-only'
+import { useDrawerFocus } from '@/components/bonyad/shared/drawer-focus'
 import { usePhoneDrawer } from '@/components/bonyad/shared/phone-drawer'
 import { takeTokens, TOKEN_SEPARATOR } from '@/components/bonyad/shared/tokens'
 import { Button } from '@/components/ui/button'
@@ -129,6 +130,7 @@ function TokenInput({
   const [anchor, setAnchor] = React.useState<HTMLDivElement | null>(null)
   const [notice, setNotice] = React.useState<Notice | null>(null)
   const suggests = suggestions !== undefined
+  const drawerFocus = useDrawerFocus(suggests && phone, () => combobox.focus())
 
   React.useEffect(() => {
     if (!notice) return
@@ -175,11 +177,9 @@ function TokenInput({
       }}
       onOpenChange={closeTopOnly((open, details) => {
         if (open && !suggests) details.cancel()
+        else drawerFocus.change(open, details.reason)
       })}
-      onOpenChangeComplete={(open) => {
-        // The field was in the drawer, and lost its focus on the way back to the page.
-        if (!open && phone && suggests) combobox.focus()
-      }}
+      onOpenChangeComplete={drawerFocus.complete}
       maxSelected={max}
       name={name}
       form={form}

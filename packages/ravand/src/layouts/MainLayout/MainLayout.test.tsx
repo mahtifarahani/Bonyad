@@ -15,7 +15,7 @@ import {
   within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, onTestFinished } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { RavandProvider } from '../../app'
 import { type RavandAuth, type RavandRouterContext } from '../../router'
@@ -325,6 +325,27 @@ describe('MainLayout mobile sidebar drawer (without bottomNavigation)', () => {
 
   const sidebarTrigger = () =>
     screen.getByRole('button', { name: 'باز و بسته کردن منوی کناری' })
+
+  it('keeps the drawer open when the app blocks the navigation', async () => {
+    setPhoneViewport()
+    const router = renderPhonePanel()
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'باز و بسته کردن منوی کناری' }),
+    )
+    const drawer = await screen.findByRole('dialog')
+    const blocked = vi.fn<() => Promise<boolean>>(async () => true)
+    const unblock = router.history.block({ blockerFn: blocked })
+    const link = within(drawer).getByRole('link', { name: 'گزارش‌ها' })
+    await userEvent.click(link)
+    await waitFor(() => expect(blocked).toHaveBeenCalled())
+    expect(router.state.location.pathname).toBe('/orders')
+    expect(screen.queryByRole('dialog')).not.toBeNull()
+
+    unblock()
+    await userEvent.click(link)
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(router.state.location.pathname).toBe('/reports')
+  })
 
   it('closes the mobile sidebar drawer when a menu link is followed and restores focus', async () => {
     setPhoneViewport()

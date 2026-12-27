@@ -22,7 +22,7 @@ const InPopupContext = React.createContext(false)
 /** The ComboboxTrigger that opens the popup; without one the popup belongs to the input. */
 const TriggerContext = React.createContext<{
   trigger: HTMLElement | null
-  setTrigger: (trigger: HTMLElement | null) => void
+  setTrigger: React.Dispatch<React.SetStateAction<HTMLElement | null>>
 }>({ trigger: null, setTrigger: () => {} })
 
 function Combobox<T = string, Multiple extends boolean | undefined = false>({
@@ -39,6 +39,7 @@ function Combobox<T = string, Multiple extends boolean | undefined = false>({
   )
   const combobox = controller ?? ownController
   const returnFocus = React.useRef<(() => void) | null>(null)
+  const leftWithTab = React.useRef(false)
   const [trigger, setTrigger] = React.useState<HTMLElement | null>(null)
   const triggerContext = React.useMemo(
     () => ({ trigger, setTrigger }),
@@ -47,7 +48,9 @@ function Combobox<T = string, Multiple extends boolean | undefined = false>({
 
   const changeOpen: typeof onOpenChange = (open, details) => {
     onOpenChange?.(open, details)
-    if (!open || details.canceled) return
+    if (details.canceled) return
+    leftWithTab.current = details.reason === "focus-out"
+    if (!open) return
     const { event } = details
     const trigger =
       event?.target instanceof Element
@@ -71,7 +74,8 @@ function Combobox<T = string, Multiple extends boolean | undefined = false>({
     }
   }
   const completeOpenChange = (open: boolean) => {
-    if (!open && (phone || document.activeElement === document.body))
+    const lost = document.activeElement === document.body
+    if (!open && (lost || (phone && !leftWithTab.current)))
       returnFocus.current?.()
     onOpenChangeComplete?.(open)
   }
@@ -137,8 +141,15 @@ function ComboboxTrigger({
   const shareTrigger = React.useCallback(
     (node: HTMLButtonElement | null) => {
       setTrigger(node)
-      if (typeof ref === "function") return ref(node)
-      if (ref) ref.current = node
+      const cleanup = typeof ref === "function" ? ref(node) : undefined
+      if (ref && typeof ref !== "function") ref.current = node
+      // React calls a ref with a cleanup without null at the end, so this one always has one.
+      return () => {
+        setTrigger((now) => (now === node ? null : now))
+        if (typeof cleanup === "function") cleanup()
+        else if (typeof ref === "function") ref(null)
+        else if (ref) ref.current = null
+      }
     },
     [ref, setTrigger]
   )

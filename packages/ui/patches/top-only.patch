@@ -1,0 +1,100 @@
+Why: one press beside an overlay closes the top one only (`close-top-only.ts`). The rest have it in
+their own patches. A hover card, and a menu or a select with `modal={false}`, let the press through
+to the dialog below, which closed as well.
+
+--- a/packages/ui/src/components/ui/context-menu.tsx
++++ b/packages/ui/src/components/ui/context-menu.tsx
+@@ -3,6 +3,7 @@
+ import * as React from "react"
+ import * as MenuPrimitive from "@ui-sdk/react/menu"
+ import { cn } from "tailwind-variants"
++import { closeTopOnly } from "@/components/bonyad/shared/close-top-only"
+ import {
+   useSubmenuPress,
+   withPhoneDrawerGrip,
+@@ -10,9 +11,15 @@
+ import { IconChevronRight, IconCheck } from "@tabler/icons-react"
+ 
+ function ContextMenu({
++  onOpenChange,
+   ...props
+ }: React.ComponentProps<typeof MenuPrimitive.Menu>) {
+-  return <MenuPrimitive.Menu {...props} />
++  return (
++    <MenuPrimitive.Menu
++      onOpenChange={closeTopOnly(onOpenChange)}
++      {...props}
++    />
++  )
+ }
+ 
+ function ContextMenuTrigger({
+--- a/packages/ui/src/components/ui/dropdown-menu.tsx
++++ b/packages/ui/src/components/ui/dropdown-menu.tsx
+@@ -3,6 +3,7 @@
+ import * as React from "react"
+ import * as MenuPrimitive from "@ui-sdk/react/menu"
+ import { cn } from "tailwind-variants"
++import { closeTopOnly } from "@/components/bonyad/shared/close-top-only"
+ import {
+   usePhoneDrawer,
+   useSubmenuPress,
+@@ -11,11 +12,13 @@
+ import { IconChevronRight, IconCheck } from "@tabler/icons-react"
+ 
+ function DropdownMenu({
++  onOpenChange,
+   ...props
+ }: React.ComponentProps<typeof MenuPrimitive.Menu>) {
+   const phone = usePhoneDrawer()
+   return (
+     <MenuPrimitive.Menu
++      onOpenChange={closeTopOnly(onOpenChange)}
+       presentation={phone ? "sheet" : "popover"}
+       {...props}
+     />
+--- a/packages/ui/src/components/ui/hover-card.tsx
++++ b/packages/ui/src/components/ui/hover-card.tsx
+@@ -7,11 +7,18 @@
+   HoverCardTrigger as HoverCardTriggerPrimitive,
+ } from "@ui-sdk/react/hover-card"
+ import { cn } from "tailwind-variants"
++import { closeTopOnly } from "@/components/bonyad/shared/close-top-only"
+ 
+ function HoverCard({
++  onOpenChange,
+   ...props
+ }: React.ComponentProps<typeof HoverCardPrimitive>) {
+-  return <HoverCardPrimitive {...props} />
++  return (
++    <HoverCardPrimitive
++      onOpenChange={closeTopOnly(onOpenChange)}
++      {...props}
++    />
++  )
+ }
+ 
+ function HoverCardTrigger({
+--- a/packages/ui/src/components/ui/select.tsx
++++ b/packages/ui/src/components/ui/select.tsx
+@@ -3,10 +3,12 @@
+ import * as React from "react"
+ import * as SelectPrimitive from "@ui-sdk/react/select"
+ import { cn } from "tailwind-variants"
++import { closeTopOnly } from "@/components/bonyad/shared/close-top-only"
+ import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
+ import { IconSelector, IconCheck } from "@tabler/icons-react"
+ 
+ function Select<T = string, Multiple extends boolean | undefined = false>({
++  onOpenChange,
+   ...props
+ }: SelectPrimitive.SelectProps<T, Multiple>) {
+   const phone = usePhoneDrawer()
+@@ -20,6 +22,7 @@
+       {...({
+         presentation: phone ? "sheet" : "popover",
+         placeholder: empty?.label,
++        onOpenChange: closeTopOnly(onOpenChange),
+         ...props,
+       } as SelectPrimitive.SelectProps<T, Multiple>)}
+     />

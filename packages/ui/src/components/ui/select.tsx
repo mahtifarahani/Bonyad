@@ -3,10 +3,12 @@
 import * as React from "react"
 import * as SelectPrimitive from "@ui-sdk/react/select"
 import { cn } from "tailwind-variants"
+import { closeTopOnly } from "@/components/bonyad/shared/close-top-only"
 import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
 import { IconSelector, IconCheck } from "@tabler/icons-react"
 
 function Select<T = string, Multiple extends boolean | undefined = false>({
+  onOpenChange,
   ...props
 }: SelectPrimitive.SelectProps<T, Multiple>) {
   const phone = usePhoneDrawer()
@@ -20,6 +22,7 @@ function Select<T = string, Multiple extends boolean | undefined = false>({
       {...({
         presentation: phone ? "sheet" : "popover",
         placeholder: empty?.label,
+        onOpenChange: closeTopOnly(onOpenChange),
         ...props,
       } as SelectPrimitive.SelectProps<T, Multiple>)}
     />

@@ -584,6 +584,13 @@ type OpenChange = {
 export declare function closeTopOnly<Details extends OpenChange>(onOpenChange: ((open: boolean, details: Details) => void) | undefined): (open: boolean, details: Details) => void;
 export {};
 
+=== components/bonyad/shared/drawer-focus.d.ts
+export declare function useDrawerFocus(drawer: boolean, focus: () => void): {
+    change(open: boolean, reason: string): void;
+    complete(open: boolean): void;
+    isReturning: () => boolean;
+};
+
 === components/bonyad/shared/input-class.d.ts
 export declare const INPUT_CLASS = "h-10 w-full min-w-0 rounded-md border border-input bg-(--field-surface) px-3.5 py-1 text-base shadow-xs transition-[color,background-color,border-color,box-shadow] outline-none hover:border-(--input-hover) file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40";
 export declare const INPUT_GROUP_INPUT_CLASS = "flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent";
@@ -1273,7 +1280,7 @@ export { Command, CommandDialog, CommandInput, CommandList, CommandEmpty, Comman
 === components/ui/context-menu.d.ts
 import * as React from "react";
 import * as MenuPrimitive from "@ui-sdk/react/menu";
-declare function ContextMenu({ ...props }: React.ComponentProps<typeof MenuPrimitive.Menu>): React.JSX.Element;
+declare function ContextMenu({ onOpenChange, ...props }: React.ComponentProps<typeof MenuPrimitive.Menu>): React.JSX.Element;
 declare function ContextMenuTrigger({ className, ...props }: React.ComponentProps<typeof MenuPrimitive.MenuContextTrigger>): React.JSX.Element;
 declare function ContextMenuContent({ align, alignOffset, side, sideOffset, className, children, ...props }: React.ComponentProps<typeof MenuPrimitive.MenuContent>): React.JSX.Element;
 declare function ContextMenuGroup({ ...props }: React.ComponentProps<typeof MenuPrimitive.MenuGroup>): React.JSX.Element;
@@ -1348,7 +1355,7 @@ export { Drawer, DrawerOverlay, DrawerSwipeHandle, DrawerTrigger, DrawerClose, D
 === components/ui/dropdown-menu.d.ts
 import * as React from "react";
 import * as MenuPrimitive from "@ui-sdk/react/menu";
-declare function DropdownMenu({ ...props }: React.ComponentProps<typeof MenuPrimitive.Menu>): React.JSX.Element;
+declare function DropdownMenu({ onOpenChange, ...props }: React.ComponentProps<typeof MenuPrimitive.Menu>): React.JSX.Element;
 declare function DropdownMenuTrigger({ ...props }: React.ComponentProps<typeof MenuPrimitive.MenuTrigger>): React.JSX.Element;
 declare function DropdownMenuContent({ align, alignOffset, side, sideOffset, className, children, ...props }: React.ComponentProps<typeof MenuPrimitive.MenuContent>): React.JSX.Element;
 declare function DropdownMenuGroup({ ...props }: React.ComponentProps<typeof MenuPrimitive.MenuGroup>): React.JSX.Element;
@@ -1429,7 +1436,7 @@ export { Field, FieldLabel, FieldDescription, FieldError, FieldGroup, FieldLegen
 === components/ui/hover-card.d.ts
 import * as React from "react";
 import { HoverCardContent as HoverCardContentPrimitive, HoverCard as HoverCardPrimitive, HoverCardTrigger as HoverCardTriggerPrimitive } from "@ui-sdk/react/hover-card";
-declare function HoverCard({ ...props }: React.ComponentProps<typeof HoverCardPrimitive>): React.JSX.Element;
+declare function HoverCard({ onOpenChange, ...props }: React.ComponentProps<typeof HoverCardPrimitive>): React.JSX.Element;
 declare function HoverCardTrigger({ ...props }: React.ComponentProps<typeof HoverCardTriggerPrimitive>): React.JSX.Element;
 declare function HoverCardContent({ className, side, sideOffset, align, alignOffset, ...props }: React.ComponentProps<typeof HoverCardContentPrimitive>): React.JSX.Element;
 export { HoverCard, HoverCardTrigger, HoverCardContent };
@@ -1664,7 +1671,7 @@ export { ScrollArea, ScrollBar };
 === components/ui/select.d.ts
 import * as React from "react";
 import * as SelectPrimitive from "@ui-sdk/react/select";
-declare function Select<T = string, Multiple extends boolean | undefined = false>({ ...props }: SelectPrimitive.SelectProps<T, Multiple>): React.JSX.Element;
+declare function Select<T = string, Multiple extends boolean | undefined = false>({ onOpenChange, ...props }: SelectPrimitive.SelectProps<T, Multiple>): React.JSX.Element;
 declare function SelectGroup({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.SelectGroup>): React.JSX.Element;
 declare function SelectValue({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.SelectValue>): React.JSX.Element;
 declare function SelectTrigger({ className, size, children, ...props }: Omit<React.ComponentProps<typeof SelectPrimitive.SelectTrigger>, "children"> & {

@@ -2,6 +2,7 @@ import {
   type CSSProperties,
   type MouseEvent,
   type ReactNode,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -276,6 +277,7 @@ function MenuDrawer({
   const [open, setOpen] = useState(false)
   // The drawer is portaled, so the bar's `md:hidden` doesn't hide it on a wider window.
   if (open && !isMobile) setOpen(false)
+  const closeOnFollow = useCloseOnFollow(useCallback(() => setOpen(false), []))
 
   return (
     <Drawer showSwipeHandle open={open} onOpenChange={setOpen}>
@@ -295,9 +297,7 @@ function MenuDrawer({
               key={to}
               to={to}
               active={to === activePath}
-              onClick={(event) => {
-                if (isPlainLinkClick(event)) setOpen(false)
-              }}
+              onClick={(event) => closeOnFollow(event, to)}
               className="flex min-h-20 min-w-0 flex-col items-center justify-center gap-2 rounded-2xl bg-muted/50 px-2 py-3 text-center text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-(--primary-hover)"
             >
               {Icon && <Icon className="size-6" />}
@@ -310,14 +310,34 @@ function MenuDrawer({
   )
 }
 
-/** True when a click will follow the link in this tab (not a new tab or prevented click). */
-function isPlainLinkClick(event: MouseEvent<HTMLAnchorElement>) {
-  if (event.defaultPrevented || event.button !== 0) return false
-  if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey)
-    return false
-  const target = event.currentTarget.getAttribute('target')
-  return !target || target === '_self'
+/**
+ * Closes a phone's menu drawer when the page changes, so a navigation that the app blocks leaves it
+ * open. Returns the links' `onClick`: a link to the page that is already open changes nothing, and
+ * closes the drawer by itself.
+ */
+function useCloseOnFollow(close: () => void) {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
+  const shown = useRef(pathname)
+  useEffect(() => {
+    if (shown.current === pathname) return
+    shown.current = pathname
+    close()
+  }, [pathname, close])
+
+  return (event: MouseEvent<HTMLAnchorElement>, to: string) => {
+    const { target } = event.currentTarget
+    const plain =
+      !event.defaultPrevented &&
+      event.button === 0 &&
+      !(event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) &&
+      (!target || target === '_self')
+    if (plain && trimPath(to) === trimPath(pathname)) close()
+  }
 }
+
+const trimPath = (path: string) => path.replace(/\/+$/, '')
 
 /** The panel sidebar: closes its mobile drawer when a link is followed, leaving desktop alone. */
 function MainSidebar({
@@ -331,21 +351,11 @@ function MainSidebar({
 }) {
   const t = useRavandStrings()
   const { isMobile, setOpenMobile } = useSidebar()
-  const pathname = useRouterState({
-    select: (state) => state.location.pathname,
-  })
-  const prevPathname = useRef(pathname)
-
-  useEffect(() => {
-    if (prevPathname.current !== pathname) {
-      prevPathname.current = pathname
+  const closeOnFollow = useCloseOnFollow(
+    useCallback(() => {
       if (isMobile) setOpenMobile(false)
-    }
-  }, [pathname, isMobile, setOpenMobile])
-
-  const closeOnFollow = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (isMobile && isPlainLinkClick(event)) setOpenMobile(false)
-  }
+    }, [isMobile, setOpenMobile]),
+  )
 
   return (
     // shadcn's Sidebar is a raw div: name it as the navigation landmark.
@@ -365,7 +375,7 @@ function MainSidebar({
                       <MenuLink
                         to={to}
                         active={to === activePath}
-                        onClick={closeOnFollow}
+                        onClick={(event) => closeOnFollow(event, to)}
                       />
                     }
                   >
