@@ -10,7 +10,7 @@ import {
 import { useRavandStrings } from '../../../app'
 import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import { FieldFrame, type FieldOptions } from '../FieldFrame'
-import { type SelectOptions, toOptionList } from '../options'
+import { pickedOf, type SelectOptions, toOptionList } from '../options'
 
 export interface SelectProps extends FieldOptions {
   /**
@@ -23,13 +23,19 @@ export interface SelectProps extends FieldOptions {
 }
 
 /**
- * shadcn `Select` over fixed options → `string`, `undefined` when nothing is picked. For a long
- * list use `Combobox`.
+ * shadcn `Select` over fixed options → `string`; `''` or `undefined` when nothing is picked. For a
+ * long list use `Combobox`.
  *
  * @example
  * <form.AppField name="status">
  *   {(field) => <field.Select label="وضعیت" options={ORDER_STATUS_LABELS} />}
  * </form.AppField>
+ *
+ * @example
+ * // Starts empty, required on submit: '' with z.string().min(1, …)
+ * // schema: planId: z.string({ error: 'Choose a plan' }).min(1, 'Choose a plan')
+ * // empty form: planId: ''
+ * <form.AppField name="planId">{(field) => <field.Select label="Plan" options={plans} />}</form.AppField>
  */
 export function Select({
   label,
@@ -52,7 +58,7 @@ export function Select({
       <UiSelect
         name={field.name}
         items={[...list]}
-        value={field.value ?? null}
+        value={pickedOf(field.value, list)}
         onValueChange={(value) =>
           field.onChange((value as string | null) ?? undefined)
         }

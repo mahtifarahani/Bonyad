@@ -297,6 +297,51 @@ describe('DataTableToolbar', () => {
     expect(within(list).queryByRole('option', { name: 'پاک کردن' })).toBeNull()
   })
 
+  it('searches a long single-choice filter, and picks one', async () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+    Element.prototype.scrollIntoView ??= () => {}
+    const drivers = Object.fromEntries(
+      Array.from({ length: 34 }, (_, i) => [`d${i}`, `راننده ${i}`]),
+    )
+    const { search } = renderList({
+      search: tableSearch({
+        filters: {
+          driver: z
+            .string()
+            .optional()
+            .meta({ label: 'راننده', options: drivers }),
+        },
+      }),
+      columns,
+      fetch: fetchRows,
+    })
+    const open = async () => {
+      fireEvent.click(await screen.findByRole('button', { name: /^راننده/ }))
+      return screen.findByRole('dialog', { name: 'راننده' })
+    }
+    let list = await open()
+    fireEvent.change(within(list).getByPlaceholderText('راننده'), {
+      target: { value: 'راننده 33' },
+    })
+    await waitFor(() =>
+      expect(within(list).getAllByRole('option')).toHaveLength(1),
+    )
+    fireEvent.click(within(list).getByRole('option', { name: 'راننده 33' }))
+    await waitFor(() => expect(search()).toEqual({ driver: 'd33' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+    list = await open()
+    fireEvent.click(within(list).getByRole('option', { name: 'پاک کردن' }))
+    await waitFor(() => expect(search()).toEqual({}))
+  })
+
   it('on mobile keeps the search box in the bar and moves the other filters into a drawer', async () => {
     window.innerWidth = 375
     const { search } = renderList({

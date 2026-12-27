@@ -584,20 +584,27 @@ describe('createPanelAgent', () => {
 
   it('has tools a strict host takes: bounded, no unions, no $ref', () => {
     const { agent } = setup('/settings')
-    const check = (schema: any) => {
-      expect(typeof schema.type).toBe('string')
-      expect(schema).not.toHaveProperty('$ref')
-      if (schema.type === 'string') expect(schema.maxLength).toBeGreaterThan(0)
-      if (schema.type === 'array') {
-        expect(schema.maxItems).toBeGreaterThan(0)
-        check(schema.items)
-      }
-      if (schema.type === 'object') {
-        expect(schema.additionalProperties).toBe(false)
-        Object.values(schema.properties).forEach(check)
-      }
-    }
-    agent.tools.forEach(({ parameters }) => check(parameters))
+    /** What a strict host would refuse, as paths. */
+    const problems = (schema: any, path: string): string[] => [
+      ...(typeof schema.type === 'string' ? [] : [`${path}: no single type`]),
+      ...('$ref' in schema ? [`${path}: $ref`] : []),
+      ...(schema.type === 'string' && !(schema.maxLength > 0)
+        ? [`${path}: no maxLength`]
+        : []),
+      ...(schema.type === 'array' && !(schema.maxItems > 0)
+        ? [`${path}: no maxItems`]
+        : []),
+      ...(schema.type === 'object' && schema.additionalProperties !== false
+        ? [`${path}: additionalProperties`]
+        : []),
+      ...(schema.type === 'array' ? problems(schema.items, `${path}[]`) : []),
+      ...Object.entries(schema.properties ?? {}).flatMap(([key, value]) =>
+        problems(value, `${path}.${key}`),
+      ),
+    ]
+    expect(
+      agent.tools.flatMap(({ name, parameters }) => problems(parameters, name)),
+    ).toEqual([])
   })
 
   it('answers wrong arguments instead of throwing, and stops when cancelled', async () => {

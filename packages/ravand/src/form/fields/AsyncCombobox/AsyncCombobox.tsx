@@ -20,7 +20,7 @@ import {
 import { useRavandStrings } from '../../../app'
 import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import { FieldFrame, type FieldOptions } from '../FieldFrame'
-import type { SelectOption } from '../options'
+import { pickedOf, type SelectOption } from '../options'
 
 export interface AsyncComboboxProps<
   TItem,
@@ -120,7 +120,7 @@ export function AsyncCombobox<TItem, TQueryKey extends QueryKey = QueryKey>({
         // The server filters; show every option it returns.
         filter={false}
         itemToLabel={(id: string) => labels.get(id) ?? id}
-        value={field.value ?? null}
+        value={pickedOf(field.value)}
         onValueChange={(id: string | null) => field.onChange(id ?? undefined)}
         query={search}
         onQueryChange={(next) => setSearch(next)}

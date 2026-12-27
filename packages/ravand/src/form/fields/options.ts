@@ -25,3 +25,9 @@ export function toOptionList(options: SelectOptions): readonly SelectOption[] {
         ([value, label]) => ({ value, label }),
       )
 }
+
+/** The picked value for a ui select: `null` for none. `''` is none too, unless an option has it. */
+export const pickedOf = (
+  value: string | undefined,
+  options: readonly SelectOption[] = [],
+) => value || (options.some((option) => option.value === value) ? value! : null)

@@ -47,6 +47,26 @@ describe('Select', () => {
     expect(options[1].getAttribute('aria-disabled')).toBe('true')
   })
 
+  it("treats '' as nothing picked, unless an option has that value", async () => {
+    const { submit, unmount } = renderField<string>({
+      defaultValue: '',
+      schema: z.string().min(1, 'وضعیت را انتخاب کنید'),
+      field: (f) => <f.Select label="وضعیت" options={statuses} />,
+    })
+    expect(screen.getByRole('combobox').textContent).toContain('انتخاب کنید')
+    submit()
+    expect(await screen.findByText('وضعیت را انتخاب کنید')).toBeTruthy()
+    unmount()
+
+    renderField<string>({
+      defaultValue: '',
+      field: (f) => (
+        <f.Select label="وضعیت" options={{ '': 'همه', ...statuses }} />
+      ),
+    })
+    expect(screen.getByRole('combobox').textContent).toContain('همه')
+  })
+
   it('shows the required asterisk and the error', async () => {
     const { submit } = renderField<string | undefined>({
       defaultValue: undefined,

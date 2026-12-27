@@ -46,6 +46,9 @@ import {
 /** How long typing must pause before a text or number filter updates the URL. */
 export const FILTER_DEBOUNCE_MS = 300
 
+/** A single-choice filter with more options than this gets a search box. */
+const SEARCHABLE_OPTIONS = 10
+
 /**
  * The one look of every filter that opens something (select, multi-select, date range): an outline
  * Button, dashed while empty, tinted with the brand colour once set. It also undoes what the form
@@ -85,10 +88,17 @@ export function FilterControl(props: FilterControlProps) {
     case 'number':
       return <NumberFilter {...props} />
     case 'select':
+      // A long list needs a search box, picked one or many.
+      return Object.keys(props.filter.options ?? {}).length >
+        SEARCHABLE_OPTIONS ? (
+        <SearchableFilter {...props} />
+      ) : (
+        <SelectFilter {...props} />
+      )
     case 'boolean':
       return <SelectFilter {...props} />
     case 'multiSelect':
-      return <MultiSelectFilter {...props} />
+      return <SearchableFilter {...props} />
     case 'dateRange':
       return <DateRangeFilter {...props} />
   }
@@ -283,10 +293,11 @@ function SelectFilter({
 }
 
 /**
- * shadcn's faceted filter: a Popover with a searchable Command list of checkable options. The
- * trigger shows the picked options (or their count past two).
+ * shadcn's faceted filter: a Popover with a searchable Command list. A multi-select's options have
+ * checkboxes and it stays open; a single one closes on a pick (picking the same again clears it).
+ * The trigger shows the picked options (or their count past two).
  */
-function MultiSelectFilter({
+function SearchableFilter({
   filter,
   value,
   onValueChange,
@@ -294,17 +305,34 @@ function MultiSelectFilter({
   id,
 }: FilterControlProps) {
   const t = useRavandStrings()
-  const selected = new Set(Array.isArray(value) ? value.map(String) : [])
+  const [open, setOpen] = useState(false)
+  const multiple = filter.kind === 'multiSelect'
+  const selected = new Set(
+    Array.isArray(value)
+      ? value.map(String)
+      : value === undefined || value === null
+        ? []
+        : [String(value)],
+  )
   const options = filter.options ?? {}
   const active = selected.size > 0
-  const toggle = (key: string) => {
+  const pick = (key: string) => {
+    if (!multiple) {
+      onValueChange(selected.has(key) ? undefined : key)
+      setOpen(false)
+      return
+    }
     const next = new Set(selected)
     if (next.has(key)) next.delete(key)
     else next.add(key)
     onValueChange([...next])
   }
+  const clear = () => {
+    onValueChange(multiple ? [] : undefined)
+    if (!multiple) setOpen(false)
+  }
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         render={
           <Button
@@ -335,46 +363,26 @@ function MultiSelectFilter({
           <CommandEmpty>{t.noMatches}</CommandEmpty>
           <CommandList>
             <CommandGroup>
-              {Object.entries(options).map(([key, label]) => {
-                const isSelected = selected.has(key)
-                return (
-                  <CommandItem
-                    key={key}
-                    value={label}
-                    className="cursor-pointer"
-                    onSelect={() => toggle(key)}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        'flex size-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors',
-                        isSelected
-                          ? 'border-primary bg-primary text-primary-foreground'
-                          : 'border-(--control-border-strong) bg-(--field-surface)',
-                      )}
-                    >
-                      <IconCheck
-                        // At 12px the default stroke is a 1px hairline.
-                        stroke={3}
-                        className={cn(
-                          'size-3 text-primary-foreground! transition-[opacity,transform] duration-150 motion-reduce:transition-opacity',
-                          isSelected
-                            ? 'scale-100 opacity-100'
-                            : 'scale-50 opacity-0 motion-reduce:scale-100',
-                        )}
-                      />
-                    </span>
-                    {label}
-                  </CommandItem>
-                )
-              })}
+              {Object.entries(options).map(([key, label]) => (
+                <CommandItem
+                  key={key}
+                  value={label}
+                  // The item's own check mark; a multi-select shows checkboxes instead.
+                  data-checked={!multiple && selected.has(key)}
+                  className="cursor-pointer"
+                  onSelect={() => pick(key)}
+                >
+                  {multiple && <OptionCheckbox checked={selected.has(key)} />}
+                  {label}
+                </CommandItem>
+              ))}
             </CommandGroup>
             {active && (
               <>
                 <CommandSeparator />
                 <CommandGroup>
                   <CommandItem
-                    onSelect={() => onValueChange([])}
+                    onSelect={clear}
                     className="cursor-pointer justify-center text-center text-muted-foreground hover:text-foreground [&>svg]:hidden"
                   >
                     {t.clear}
@@ -386,6 +394,31 @@ function MultiSelectFilter({
         </Command>
       </PopoverContent>
     </Popover>
+  )
+}
+
+function OptionCheckbox({ checked }: { checked: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'flex size-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors',
+        checked
+          ? 'border-primary bg-primary text-primary-foreground'
+          : 'border-(--control-border-strong) bg-(--field-surface)',
+      )}
+    >
+      <IconCheck
+        // At 12px the default stroke is a 1px hairline.
+        stroke={3}
+        className={cn(
+          'size-3 text-primary-foreground! transition-[opacity,transform] duration-150 motion-reduce:transition-opacity',
+          checked
+            ? 'scale-100 opacity-100'
+            : 'scale-50 opacity-0 motion-reduce:scale-100',
+        )}
+      />
+    </span>
   )
 }
 

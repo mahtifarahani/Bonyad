@@ -23,8 +23,8 @@ export interface DataTableToolbarProps {
   /**
    * **Replaces** the generated filters. Receives `bind(key)` (`{ value, onValueChange }` for any
    * input) and `filters` (the generated controls, so you can render `{filters}` next to your own
-   * custom control instead of losing them). «Clear filters» and the column menu stay. On mobile
-   * they move into the filter drawer.
+   * custom control instead of losing them). The chips, «Clear filters» and the column menu stay. On
+   * mobile they move into the filter drawer. For one more button, use `actions`.
    */
   children?: (bind: FilterBinding, filters: ReactNode) => ReactNode
   /** Extra content at the inline end, before the column menu (e.g. an export button). */
@@ -36,13 +36,13 @@ export interface DataTableToolbarProps {
 /**
  * The filter bar above a list (shadcn data-table recipe), built from the list's `tableSearch`
  * schema: a debounced search box for text, `Select` for enums, booleans and string filters with
- * options, a faceted multi-select for arrays, `NumberInput` for numbers and a Jalali
+ * options (with a search box past ten of them), a faceted multi-select for arrays, `NumberInput` for numbers and a Jalali
  * `DateRangePicker` for `dateRange()`. Active filters show below as removable chips with «پاک کردن
  * فیلترها» ("Clear filters"). On mobile the search box stays in the bar and the other filters move
  * into a bottom drawer. Every change updates the URL and goes back to the first page. `/` jumps to
  * the search box (the first `type="search"` input in the bar, yours too).
  * Passing `children` **replaces** the generated filters; render the second argument (`filters`) to
- * keep them next to a custom control.
+ * keep them next to a custom control. The chips stay either way.
  *
  * @example
  * <table.DataTableToolbar />
@@ -135,7 +135,7 @@ export function DataTableToolbar({
             {end}
           </div>
         </div>
-        {search && <FilterChips search={search} custom={!!children} />}
+        {search && <FilterChips search={search} />}
       </div>
     )
   }
@@ -154,7 +154,7 @@ export function DataTableToolbar({
         {children ? children(bind, generated) : generated}
         <div className="ms-auto flex items-center gap-2">{end}</div>
       </div>
-      {search && <FilterChips search={search} custom={!!children} />}
+      {search && <FilterChips search={search} />}
     </div>
   )
 }

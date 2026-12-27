@@ -15,7 +15,12 @@ import {
 import { useRavandStrings } from '../../../app'
 import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import { FieldFrame, type FieldOptions } from '../FieldFrame'
-import { type SelectOption, type SelectOptions, toOptionList } from '../options'
+import {
+  pickedOf,
+  type SelectOption,
+  type SelectOptions,
+  toOptionList,
+} from '../options'
 
 export interface ComboboxProps extends FieldOptions {
   /**
@@ -30,7 +35,7 @@ export interface ComboboxProps extends FieldOptions {
 }
 
 /**
- * shadcn `Combobox`: a searchable list of fixed options → `string` (`undefined` when empty), or
+ * shadcn `Combobox`: a searchable list of fixed options → `string` (`''` or `undefined` when empty), or
  * `string[]` with `multiple`. For options from the server use `AsyncCombobox`.
  *
  * @example
@@ -124,7 +129,9 @@ export function Combobox({
     <FieldFrame field={field} description={description} agent={agent}>
       <UiCombobox
         {...common}
-        value={typeof field.value === 'string' ? field.value : null}
+        value={
+          Array.isArray(field.value) ? null : pickedOf(field.value, optionList)
+        }
         onValueChange={(next: string | null) =>
           field.onChange(next ?? undefined)
         }

@@ -36,7 +36,7 @@ export interface DataTableQuery {
  * How `DataTable` renders its rows:
  * - `'auto'` (default): cards below `md` (`useIsMobile`), table on desktop.
  * - `'table'`: always a table (scrolls horizontally on narrow screens).
- * - `'cards'`: always cards, even on desktop.
+ * - `'cards'`: always cards, even on desktop, where they make a grid.
  *
  * @example
  * <table.DataTable query={orders} layout="table" />
@@ -97,6 +97,9 @@ const stickyHeadClass =
  * `keepPreviousData` refreshes. A column with id `actions` sticks to the inline end in table mode.
  * In table mode the keyboard moves through rows: `J` / `K` focus the next / previous row, `X`
  * selects it, `Enter` opens it (its first link); `?` lists them.
+ *
+ * A row has no colour of its own. Mark one that needs attention (an overdue invoice) in its cells: a
+ * `StatusCell` or `Badge` with `color` says why in words, also on a phone's card.
  *
  * @example
  * <table.AppTable>
