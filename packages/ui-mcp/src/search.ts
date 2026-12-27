@@ -23,6 +23,8 @@ export interface TargetMatch {
   reasons: string[]
   /** Only some words or the spelling fit: the closest candidates, not an answer. */
   weak?: boolean
+  /** How to use it for this need, when the component alone does not say. */
+  note?: string
 }
 
 /** A need @bonyad/ui has no component for. */
@@ -234,6 +236,20 @@ function missingMatch({ matcher }: SearchIndex, need: string) {
   return best?.sure && isMissing(best) ? best : undefined
 }
 
+/** What to say with the first answer of a concept, when that concept is what the need asks for. */
+function noteFor({ matcher }: SearchIndex, match: DocMatch) {
+  const asked = match.words.join(' ')
+  return CONCEPTS.find(
+    (concept) =>
+      concept.note &&
+      !concept.missing &&
+      concept.targets[0] === match.id &&
+      concept.aliases
+        .split('|')
+        .some((alias) => matcher.words(alias).join(' ') === asked),
+  )?.note
+}
+
 function searchEntries(index: SearchIndex, need: string, limit: number) {
   const { matcher, entries } = index
   const missing = missingMatch(index, need)
@@ -250,14 +266,18 @@ function searchEntries(index: SearchIndex, need: string, limit: number) {
   return kept
     .filter((match) => match.score >= enough)
     .slice(0, limit)
-    .map((match) => ({
-      entry: entries.get(match.id)!,
-      score: Math.round(match.score * 10) / 10,
-      reasons: match.phrases.length
-        ? match.phrases.slice(0, 3).map((phrase) => `fits "${phrase}"`)
-        : ['only some words fit'],
-      ...(match.sure ? {} : { weak: true }),
-    }))
+    .map((match, place) => {
+      const note = place === 0 ? noteFor(index, match) : undefined
+      return {
+        entry: entries.get(match.id)!,
+        score: Math.round(match.score * 10) / 10,
+        reasons: match.phrases.length
+          ? match.phrases.slice(0, 3).map((phrase) => `fits "${phrase}"`)
+          : ['only some words fit'],
+        ...(match.sure ? {} : { weak: true }),
+        ...(note ? { note } : {}),
+      }
+    })
 }
 
 export function findComponents(

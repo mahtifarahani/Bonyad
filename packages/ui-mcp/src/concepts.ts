@@ -6,6 +6,7 @@ export interface Concept {
   aliases: string
   targets: string[]
   missing?: string
+  /** Shown with the answer. */
   note?: string
 }
 
@@ -69,16 +70,10 @@ export const CONCEPTS: Concept[] = [
     targets: ['table', 'scroll-area'],
   },
   {
-    missing: 'stat card',
-    aliases:
-      'stat card|stats card|stat tile|statistic card|metric card|kpi|kpi card|کارت آمار|کارت آماری|شاخص',
-    targets: ['card', 'badge', 'chart'],
-  },
-  {
     missing: 'heatmap',
     aliases: 'heatmap|heat map|contribution graph|نقشه حرارتی',
     targets: ['chart', 'table'],
-    note: 'Draw it in `chart` with the `cell` mark of @tanstack/charts.',
+    note: 'Draw it in `chart` with its `cell` mark.',
   },
   {
     missing: 'map',
@@ -90,36 +85,6 @@ export const CONCEPTS: Concept[] = [
     missing: 'copy button',
     aliases: 'copy|copy button|copy to clipboard|clipboard|کپی|دکمه کپی',
     targets: ['button', 'input-group', 'sonner'],
-  },
-  {
-    missing: 'IBAN input',
-    aliases: 'iban|iban input|sheba|شبا|شماره شبا',
-    targets: ['input', 'input-group'],
-    note: 'It is text, so not a `number-input`.',
-  },
-  {
-    missing: 'bank card number input',
-    aliases: 'card number|card number input|credit card|شماره کارت',
-    targets: ['input', 'input-group'],
-    note: 'It is text, so not a `number-input`.',
-  },
-  {
-    missing: 'phone number input',
-    aliases:
-      'phone number|phone number input|mobile number|mobile number input|شماره موبایل|شماره تلفن|تلفن',
-    targets: ['input', 'input-group'],
-    note: 'It is text, so not a `number-input`.',
-  },
-  {
-    missing: 'national id input',
-    aliases: 'national id|national id input|national code|کد ملی|شناسه ملی',
-    targets: ['input'],
-    note: 'It is text, so not a `number-input`.',
-  },
-  {
-    missing: 'percentage input',
-    aliases: 'percentage input|percent input|percentage field|ورودی درصد',
-    targets: ['number-input', 'input-group'],
   },
   {
     missing: 'notification bell',
@@ -292,6 +257,41 @@ export const CONCEPTS: Concept[] = [
     targets: ['field', 'input', 'combobox'],
   },
 
+  // No component of its own, but one component is the answer
+  {
+    aliases:
+      'phone number|phone number input|phone field|phone input|enter phone|phone customer|user phone|write phone|mobile number|شماره موبایل|شماره تلفن',
+    targets: ['input', 'input-group'],
+    note: 'No separate phone component: use `Input` with `type="tel"` and `dir="ltr"`. Not `number-input`, which drops the leading zero. `input-group` adds a country code.',
+  },
+  {
+    aliases:
+      'statistic card|statistic tile|statistic box|statistic|kpi|number card|number box|number tile|big number|total card|total sale|sale today|today number|dashboard card|dashboard number|dashboard box|summary card|summary number|number dashboard|کارت آمار',
+    targets: ['card', 'badge', 'chart'],
+    note: 'No separate stat card: use `Card` with the label in `CardDescription`, the number in `CardTitle`, and a `Badge` in `CardAction` for the change.',
+  },
+  {
+    aliases: 'iban|iban input|sheba|شبا|شماره شبا',
+    targets: ['input', 'input-group'],
+    note: 'No separate IBAN component: use `Input` with `dir="ltr"`. It is text, so not `number-input`.',
+  },
+  {
+    aliases: 'cardnumber|cardnumber input|cardnumber field',
+    targets: ['input', 'input-group'],
+    note: 'No separate card number component: use `Input` with `inputMode="numeric"` and `dir="ltr"`. It is text, so not `number-input`.',
+  },
+  {
+    aliases:
+      'national id|national id input|national code|کد ملی|شناسه ملی|kod meli',
+    targets: ['input'],
+    note: 'Use `Input` with `inputMode="numeric"` and `dir="ltr"`. It is text, so not `number-input`, which drops a leading zero.',
+  },
+  {
+    aliases: 'percentage input|percent input|percentage field|ورودی درصد',
+    targets: ['number-input', 'input-group'],
+    note: 'The value is a plain number; show the sign with `input-group` or the label.',
+  },
+
   // Other words for a component
   {
     aliases: 'color picker|colour picker|color input|انتخاب رنگ',
@@ -342,7 +342,7 @@ export const CONCEPTS: Concept[] = [
   },
   {
     aliases:
-      'success color|success colour|warning color|warning colour|info color|status color|status colour|green button|approve button|main color|change panel color|رنگ موفقیت|رنگ هشدار|رنگ وضعیت|دکمه سبز|دکمه تایید',
+      'success color|success colour|warning color|warning colour|info color|status color|status colour|main color|change panel color|رنگ موفقیت|رنگ هشدار|رنگ وضعیت',
     targets: ['theme', 'button', 'badge'],
   },
   {

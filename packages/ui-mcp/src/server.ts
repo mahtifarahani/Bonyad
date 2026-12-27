@@ -271,6 +271,7 @@ const findMatchSchema = z.object({
   description: z.string(),
   score: z.number(),
   reasons: z.array(z.string()),
+  note: z.string().optional(),
   weak: z
     .boolean()
     .optional()
@@ -563,7 +564,7 @@ export function createServer(): McpServer {
       const max = limit ?? 5
       const results = batch.map((query) => {
         const matches = findTargets(k, query, max).map(
-          ({ target, score, reasons, weak }) => ({
+          ({ target, score, reasons, weak, note }) => ({
             name: target.name,
             kind: target.kind,
             importPath: target.importPath,
@@ -571,6 +572,7 @@ export function createServer(): McpServer {
             score,
             reasons,
             ...(weak ? { weak } : {}),
+            ...(note ? { note } : {}),
           }),
         )
         const missing = findMissing(k, query)
@@ -597,7 +599,7 @@ export function createServer(): McpServer {
       }: (typeof results)[number]) => {
         const list = matches.map(
           (match, index) =>
-            `${index + 1}. ${match.name} — import from '${match.importPath}'\n   ${match.description}`,
+            `${index + 1}. ${match.name} — import from '${match.importPath}'\n   ${match.note ?? match.description}`,
         )
         if (missing) {
           return [

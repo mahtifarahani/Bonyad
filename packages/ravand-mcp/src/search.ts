@@ -236,17 +236,19 @@ function searchIndex(k: RavandKnowledge): SearchIndex {
   return index
 }
 
-/** The note of the topic a query is about, for the answer it leads with. */
+/** The note of the topic a query is about, for the answer it leads with: the best phrase decides. */
 function noteFor(matcher: Matcher, id: string, phrases: string[]) {
-  const asked = new Set(phrases.map((text) => matcher.words(text).join(' ')))
-  return TOPICS.find(
-    (topic) =>
-      !topic.missing &&
-      topic.targets.includes(id) &&
-      topic.aliases
-        .split('|')
-        .some((alias) => asked.has(matcher.words(alias).join(' '))),
-  )?.note
+  const key = (text: string) => matcher.words(text).join(' ')
+  for (const phrase of phrases) {
+    const topic = TOPICS.find(
+      ({ missing, targets, aliases }) =>
+        !missing &&
+        targets.includes(id) &&
+        aliases.split('|').some((alias) => key(alias) === key(phrase)),
+    )
+    if (topic) return topic.note
+  }
+  return undefined
 }
 
 export function searchRavand(

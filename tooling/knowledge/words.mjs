@@ -79,7 +79,12 @@ singleline, single line, one line, تک خطی, یک خطی
 reason, cause, دلیل, علت, dalil, elat
 discount, تخفیف, takhfif
 multiline, multi line, multiple lines, several lines, many lines, more than one line, چند خطی, چند خط, چند سطر, چند سطری, chand khati
-multi, multiple, several, many, more than one, چند, چندتایی, چندتا, چند تا, چندگانه, چندین, chand, chandta
+oneof, یکی رو, یکی را, yeki ro, one of, only one, just one, one from, یکی از, فقط یکی, فقط یه دونه, یکیش رو, یکیشو, yeki az, faghat yeki, yekisho
+multi, چندتاشو, چندتاشون, چندتاش, چند تاش, چند تاشو, چند مورد, chandtasho, chand tasho, multiple, several, many, more than one, چند, چندتایی, چندتا, چند تا, چندگانه, چندین, chand, chandta
+red, قرمز, ghermez, germez
+green, سبز, sabz
+blue, آبی, abi
+yellow, زرد, zard
 color, colour, coloured, colored, رنگ, رنگی, rang, rangi
 theme, skin, تم, پوسته
 dark, night, تاریک, تیره, شب, tarik
@@ -95,6 +100,7 @@ button, btn, دکمه, دگمه, dokme, dokmeh
 link, hyperlink, لینک, پیوند
 step, مرحله, مراحل, گام, قدم, marhale
 stepbystep, step by step, multi step, multistep, multiple steps, several steps, wizard, چند مرحله, چند مرحله ای, چندمرحله ای, چندمرحله, مرحله ای, مرحله به مرحله, گام به گام, مرحله مرحله, قدم به قدم, ویزارد, chand marhale, chand marhale i, marhale be marhale, gam be gam
+today, امروز, emrooz
 star, ستاره, setare
 rating, rate, score, امتیاز, امتیازدهی, امتیاز دهی, رتبه, نمره, emtiaz
 review, نقد, بررسی
@@ -119,7 +125,10 @@ title, heading, عنوان, تیتر, onvan
 category, دسته, دسته بندی, daste, dastebandi, daste bandi
 tree, nested, hierarchy, hierarchical, درخت, درختی, تودرتو, تو در تو, سلسله مراتب, سلسله مراتبی, derakht, derakhti
 orgchart, org chart, organization chart, organizational chart, organisation chart, چارت سازمانی, نمودار سازمانی, درخت سازمانی, ساختار سازمانی
-admin, administrator, ادمین, مدیر
+admin, administrator, manager, ادمین, مدیر, مدیرا, modir
+only, just, فقط, تنها, faghat
+restrict, limit, block, prevent access, محدود, محدود کردن, mahdood, mahdud
+see, ببینه, ببینن, ببینند, ببیند, نبینه, نبینن, دیدن, bebine, bebinan
 login, log in, logged in, signin, sign in, ورود, لاگین, vorood, vorud
 logout, log out, signout, sign out, خروج از حساب, خروج از سیستم, خروج کاربر, لاگ اوت
 register, signup, sign up, registration, ثبت نام, عضویت, sabt nam
@@ -127,7 +136,8 @@ password, passcode, secret, رمز, رمز عبور, کلمه عبور, گذرو
 otp, one time code, one time password, one time, onetime, single use code, sms code, verification code, confirmation code, pin code, 2fa, two factor, activation code, کد یکبار مصرف, کد یک بار مصرف, رمز یکبار مصرف, رمز یک بار مصرف, یکبار مصرف, یک بار مصرف, رمز پویا, کد تایید, کد پیامکی, کد فعال سازی, کد فعالسازی, code taeed, code taid, kod taeed, ramz poya, yekbar masraf
 code, کد, kod
 phone, mobile, cellphone, smartphone, موبایل, گوشی, تلفن همراه, گوشی موبایل, mobail, gooshi
-phonenumber, phone number, mobile number, tel, telephone, telephone number, شماره تلفن, شماره موبایل, شماره همراه, شماره تماس, تلفن, shomare mobile, shomare telefon, shomare tamas
+cardnumber, card number, credit card, debit card, bank card, شماره کارت, کارت بانکی, shomare kart
+phonenumber, phone number, mobile number, tel, telephone, telephone number, telefon, شماره تلفن, شماره موبایل, شماره همراه, شماره تماس, تلفن, shomare mobile, shomare telefon, shomare tamas
 order, سفارش, sefaresh
 product, goods, محصول, کالا, mahsool, mahsul, kala
 sale, sales, فروش, foroosh, forosh
@@ -138,8 +148,8 @@ shortcut, hotkey, hot key, keyboard shortcut, shortcut key, key combination, م�
 keyword, key word, کلیدواژه, کلمه کلیدی, کلمات کلیدی, kalamat kelidi
 key, کلید, kelid
 side, کنار, کناری, بغل, بغلی, kenar, kenari
-slideover, slide over, slide out panel, flyout, fly out, پنل کشویی
-slide, sliding, slide in, slide out, کشویی, کشو, keshoyi, kesho
+slideover, slide over, slide out panel, flyout, fly out, پنل کشویی, کشوی کناری, کشویی کناری, کشوی بغل, kesho kenari, keshoyi kenari, panel keshoyi
+slide, sliding, slide in, slide out, کشو, kesho
 sidebar, side bar, side navigation, side nav, side menu, سایدبار, ساید بار, منوی کناری, نوار کناری, منوی بغل, menu kenari
 panel, pane, پنل
 dialog, modal, popup, pop up, window, popup window, پنجره بازشو, دیالوگ, مودال, پاپ آپ, پاپاپ, پنجره, panjere
@@ -151,7 +161,7 @@ progress, پیشرفت, pishraft
 language, lang, زبان, zaban, german, french, spanish, turkish, arabic, آلمانی, فرانسوی, ترکی, عربی
 translation, translate, i18n, l10n, internationalization, localization, localisation, multilingual, multi language, bilingual, ترجمه, دوزبانه, دو زبانه, چندزبانه, چند زبانه, محلی سازی, tarjome
 direction, rtl, ltr, right to left, left to right, راست چین, چپ چین, راست به چپ, چپ به راست, جهت, rast chin
-permission, who can see, who can access, who can open, who can view, کی ببینه, access, authorization, rbac, acl, دسترسی, مجوز, اجازه, dastresi
+permission, who can see, who can access, who can open, who can view, who may, which users, who is allowed, کی ببینه, access, authorization, rbac, acl, دسترسی, مجوز, اجازه, dastresi
 role, نقش, naghsh
 table, data table, datatable, data grid, datagrid, جدول, jadval
 grid, گرید, شبکه ای
@@ -177,16 +187,18 @@ summary, خلاصه, kholase
 pin, pinned, sticky, frozen, freeze, fixed, چسبان, چسبنده, سنجاق, ثابت, قفل, chasban, sabet
 url, address bar, query string, search params, query params, query parameter, آدرس صفحه, آدرس مرورگر, نوار آدرس, یو آر ال
 address, آدرس, نشانی
-leave, exit, navigate away, خروج, ترک, خارج, خارج شدن, khoroj
-unsaved, not saved, dirty, unsaved changes, ذخیره نشده, ذخیره نکرده, تغییرات ذخیره نشده, zakhire nashode
+lose, losing, lost, از دست رفتن, از دست بره, از دست دادن, پریدن, بپره, az dast raftan
+fill, filled, پر کردن, پر شده, پر کرده, por kardan
+leave, exit, navigate away, میره بیرون, بره بیرون, بیرون رفتن, بیرون بره, walk away, close tab, birun raftan, خروج, ترک, خارج, خارج شدن, khoroj
+unsaved, half filled, half finished, half completed, half done, partly filled, incomplete, unfinished, not finished, not been saved, not complete, not completed, نیمه کاره, نیمه تمام, نصفه, نصفه کاره, نصفه نیمه, ناقص, nesfe, nime kare, not saved, dirty, unsaved changes, ذخیره نشده, ذخیره نکرده, تغییرات ذخیره نشده, zakhire nashode
 server, backend, back end, سرور, بک اند, بکند
 bulk, batch, mass, گروهی, دسته جمعی, goroohi, gorohi, dastejami
 action, operation, عملیات, عمل, اکشن, amaliat
 group, گروه, گروه بندی, goroh
 threedots, three dots, 3 dots, more menu, kebab, kebab menu, more actions, more options, meatball menu, ellipsis menu, سه نقطه, سه نقطه ای, منوی بیشتر, se noghte, 3 noghte, 3 نقطه, ۳ نقطه
 menu, منو, منوی, meno
-dropdown, drop down, منوی کشویی, منوی بازشو, دراپ داون, menu keshoyi
-dropdownlist, dropdown list, drop down list, لیست کشویی, لیست بازشو, انتخاب کشویی, list keshoyi
+dropdown, drop down, منوی بازشو, دراپ داون
+dropdownlist, dropdown list, drop down list, لیست کشویی, لیست بازشو, انتخاب کشویی, list keshoyi, کشویی, کشوئی, keshoyi, keshoee, keshooyi, keshouyi
 command, دستور, فرمان, dastoor, dastur
 commandpalette, command palette, command menu, command bar, command k, cmd k, ctrl k, cmdk, spotlight, quick search, global search, پالت دستور, پالت دستورات, پالت فرمان, جستجوی سراسری, جستجوی سریع, palet dastoor
 palette, swatch, پالت
@@ -242,7 +254,11 @@ free, آزاد
 dependent, depends on, cascading, conditional, وابسته, شرطی, vabaste
 repeat, repeatable, تکراری, تکرارشونده, تکرار شونده, tekrari
 array, آرایه
-dynamic, پویا
+dynamic, پویا, variable, متغیر, varying, changing number, any number, variable number, unlimited, هر تعداد, هر چند تا, as many as, tedad motaghayer
+addmore, add more, add another, one more, add extra, یکی دیگه اضافه, اضافه تر
+invoice, bill, receipt, فاکتور, صورتحساب, صورت حساب, faktor, factor
+taken, already taken, already exists, already used, duplicate, تکراری است, تکراری باشه, قبلا ثبت شده
+thousand, هزار, هزاران, هزارتا, hezar, hezaran
 split, تقسیم
 request, درخواست, darkhast
 folder, پوشه, pooshe
@@ -271,8 +287,8 @@ always, همیشه, hamishe
 /** Words that say nothing about which part someone needs, in both languages. */
 export const STOP_WORDS =
   'a an the and or of for to in on with by is are be was it its this that these those component components element widget control ui use used using want wanted need needs i we you my our your me from as at into onto which can could should would will like some any all each every per when while before after during if then than so do does did done get gets give have has having there here how what where one ones other under over about without within let lets allow allows please something thing things way via make ' +
-  'e ye ha haye va ya ro ra ba be az ke too tu baraye vase dar yek yeki mikham mikhaham khastam kardan kon shodan shode mishe beshe hast ast har ' +
-  'و به با از در برای که را این آن یا می ها های ای ی یی اش هایی رو تو توی داخل درون زیر هنگام موقع وقتی بعد قبل پس کردن کرد کند کنه کنم کن کنیم کنید کنند شدن شده شود شد بشه بشود میشه میشود شونده دادن داده دهد بده داشتن دارد داشته داره دارای باشد باشه بودن است هست هستند یک یه یکی هر همه هم اگر چه چی چطور چگونه میخوام میخواهم میخواهیم خواهم خوام لازم نیاز دارم داریم کامپوننت المان ویجت برا واسه تا'
+  'e ye ha haye va ya ro ra ba be az ke too betoone betune bezane bezan tu baraye vase dar yek yeki mikham mikhaham khastam kardan kon shodan shode mishe beshe hast ast har ' +
+  'و به با از در برای که را این آن یا می ها های ای ی یی اش هایی رو تو توی داخل درون زیر هنگام موقع وقتی بعد قبل پس کردن کرد کند کنه کنم کن کنیم کنید کنند شدن شده شود شد بشه بشود میشه میشود شونده دادن داده دهد بده داشتن دارد داشته داره دارای باشد باشه بودن است هست هستند یک یه یکی هر همه هم اگر چه چی چطور چگونه میخوام میخواهم میخواهیم خواهم خوام لازم نیاز دارم داریم بزنه بزند بزن بتونه بتونن بتواند بتوانند نتونه نتونن بشه این‌ها کامپوننت المان ویجت برا واسه تا'
 
 /**
  * What people call a component, or what they need it for, `|`-separated. `SAME_WORDS` already
@@ -281,7 +297,7 @@ export const STOP_WORDS =
  */
 const NAMES = {
   button:
-    'action|submit|cta|دکمه|do something on click|call to action|icon button',
+    'action|delete button|remove button|red button|green button|blue button|color button|warning button|save button|confirm button|approve button|reject button|submit|cta|دکمه|do something on click|call to action|icon button',
   dialog:
     'modal|popup|دیالوگ|مودال|window over the page|lightbox|form in a popup|popup window',
   'alert-dialog':
@@ -293,7 +309,7 @@ const NAMES = {
   sonner:
     'toast|notification|snackbar|اعلان|success message|saved message|message disappears|message at bottom|temporary message|brief message|popup message corner|پیام موقت|پیام ذخیره شد|feedback message|undo message',
   select:
-    'dropdown|dropdownlist|simple dropdown|picker|choose one|انتخاب|choose from list|choose one from list|dropdown list|choose an option|select box|pick one of few options',
+    'dropdown|dropdownlist|choose dropdownlist|simple dropdown|picker|choose one|انتخاب|choose from list|choose one from list|dropdown list|choose an option|select box|pick one of few options',
   'native-select': 'html select|browser select|native dropdown|os picker',
   combobox:
     'searchable select|searchable dropdown|search in list|choose with search|choose from long list|filterable select|multi select|choose multiple|choose many options|select2|جستجو|city picker|country picker|customer picker|choose user|autocomplete select|remote search select',
@@ -318,11 +334,11 @@ const NAMES = {
   textarea:
     'multiline|text area|description|long text|multiline text|paragraph|write long text|reason|write reason|note field|notes|comment box|comment field|توضیحات|متن بلند|یادداشت|description field|message box',
   checkbox:
-    'tick|boolean|accept terms|choose several|check multiple|agree to terms|remember me|remember login|keep signed in|مرا به خاطر بسپار|check all|i agree|موافقم|پذیرش قوانین|multiple choice',
+    'tick|boolean|accept terms|choose several|check multiple|tick option|tick multi option|tick multi|choose multi with tick|agree to terms|remember me|remember login|keep signed in|مرا به خاطر بسپار|check all|i agree|موافقم|پذیرش قوانین|multiple choice',
   switch:
     'toggle on off|boolean setting|on off|on off button|key onoff|onoff switch|enable feature|فعال کردن|غیرفعال کردن|فعال سازی|toggle switch|yesno toggle|yesno|turn on',
   'radio-group':
-    'radio|single choice|choose one of few|choose option circle|pick one of options shown|one of several|radio buttons|یکی از چند گزینه|gender|جنسیت|exclusive options|payment method|shipping method|choose method',
+    'radio|single choice|choose one of few|choose option circle|pick one of options shown|oneof option|choose oneof|oneof multi option|oneof visible option|choose oneof option|choose oneof multi|choose oneof 2|choose oneof 3|option between|radio buttons|gender|جنسیت|exclusive options|payment method|shipping method|choose method',
   badge:
     'chip|tag|status|label|وضعیت|status label|status badge|colored label|color tag|status label color|status tag color|colored status|count badge|unread|unread count|red dot|dot on icon|number on icon|paid unpaid|paid|paid label|pill label|برچسب وضعیت|state tag',
   skeleton:
@@ -338,7 +354,7 @@ const NAMES = {
   popover:
     'floating panel|small popup|click popup|popover menu|open on click panel|popup next to button|filter popup|پاپ اور|small panel at button',
   'dropdown-menu':
-    'actions menu|kebab menu|more menu|context actions|three dots|three dots menu|row menu|options menu|menu button|button with menu|dropdown|action list|user menu|row actions menu|منوی عملیات',
+    'actions menu|kebab menu|more menu|context actions|three dots|three dots menu|row menu|options menu|menu button|dropdownlist menu|button with menu|dropdown|action list|user menu|row actions menu|منوی عملیات',
   calendar:
     'gregorian calendar|day picker|calendar|month calendar|inline calendar|date grid|تقویم میلادی',
   'jalali-calendar':

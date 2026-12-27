@@ -122,9 +122,22 @@ describe('Ravand concept search', () => {
     ['refresh list after adding', 'RavandMutationMeta'],
     ['انتخاب مشتری از سرور', 'field.AsyncCombobox'],
     ['panel in german', 'RavandProvider'],
+    ['form with changing number of rows', 'form'],
+    ['فاکتور با چند ردیف', 'form'],
+    ['only managers can open this page', 'guard'],
+    ['restrict a page to some roles', 'guard'],
+    ['limit rows per page', 'DataTablePagination'],
+    ['warn when closing a half filled form', 'useLeaveGuard'],
+    ['فرم نصفه پر شده و کاربر میره بیرون', 'useLeaveGuard'],
+    ['server rejects a field, show why on it', 'ErrorsAdapter'],
   ])('loose wording: %s → %s', (query, expected) => {
     expect(searchRavand(k, query)[0]).toMatchObject({ id: expected })
     expect(searchRavand(k, query)[0]?.weak).toBeUndefined()
+  })
+
+  it('names the array mode for a form with a changing number of lines', () => {
+    for (const query of ['order form with several lines', 'فاکتور با چند ردیف'])
+      expect(searchRavand(k, query)[0]?.note).toContain('mode="array"')
   })
 
   it('finds every recipe, value export and field by its name', () => {

@@ -119,17 +119,11 @@ describe('ui_find_component search', () => {
     ['ویرایشگر متن', 'textarea, toggle-group'],
     ['date and time picker', 'date-picker, time-input'],
     ['انتخاب تاریخ و ساعت', 'date-picker, time-input'],
-    ['stat card', 'card, badge, chart'],
-    ['KPI tiles on dashboard', 'card, badge, chart'],
     ['map', 'aspect-ratio'],
     ['نقشه', 'aspect-ratio'],
     ['heatmap', 'chart, table'],
     ['copy button', 'button, input-group, sonner'],
     ['دکمه کپی', 'button, input-group, sonner'],
-    ['IBAN input', 'input, input-group'],
-    ['شماره شبا', 'input, input-group'],
-    ['phone number input', 'input, input-group'],
-    ['card number input', 'input, input-group'],
     ['notification bell', 'button, badge, popover'],
     ['زنگوله اعلان', 'button, badge, popover'],
     ['chat messages', 'item, avatar, textarea'],
@@ -187,6 +181,23 @@ describe('ui_find_component search', () => {
     expect(topTargets(need)[0]).toBe(expected)
   })
 
+  it.each([
+    ['phone number field', 'input', 'type="tel"'],
+    ['فیلد شماره تلفن مشتری', 'input', 'type="tel"'],
+    ['شماره کارت', 'input', 'inputMode="numeric"'],
+    ['IBAN input', 'input', 'dir="ltr"'],
+    ['kpi card', 'card', 'CardTitle'],
+    ['کارت عدد فروش امروز', 'card', 'CardTitle'],
+  ])('no component of its own: %s → %s, with a note', (need, name, part) => {
+    expect(findMissing(k, need)).toBeUndefined()
+    const [first, ...others] = findTargets(k, need)
+    expect(first).toMatchObject({
+      target: { name },
+      note: expect.stringContaining(part),
+    })
+    expect(others.some((match) => match.note)).toBe(false)
+  })
+
   it('calls it a guess when only the description shares a word', () => {
     const matches = findTargets(k, 'order details')
     expect(matches.length).toBeGreaterThan(0)
@@ -215,6 +226,13 @@ describe('ui_find_component search', () => {
     ['switch between table and cards', 'segmented-control'],
     ['متن طولانی که بریده بشه', 'truncate'],
     ['import csv', 'file-dropzone'],
+    ['چند تا گزینه رو تیک بزنه', 'checkbox'],
+    ['یکی از این چند تا رو انتخاب کنه', 'radio-group'],
+    ['keshoyi', 'select'],
+    ['menu keshoyi', 'dropdown-menu'],
+    ['kesho kenari', 'sheet'],
+    ['دکمه قرمز حذف', 'button'],
+    ['green confirm button', 'button'],
   ])('loose wording: %s → %s', (need, expected) => {
     expect(findMissing(k, need)).toBeUndefined()
     expect(topTargets(need)[0]).toBe(expected)

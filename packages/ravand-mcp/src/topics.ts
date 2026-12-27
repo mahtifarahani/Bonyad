@@ -72,7 +72,7 @@ export const TOPICS: Topic[] = [
   {
     missing: 'infinite scroll or virtual rows',
     aliases:
-      'infinite scroll|infinite list|load more|virtual list|virtual table|virtual scroll|virtual row|lazy load|lazy load row|many row|big data|10000 row|1000 row|large table',
+      'infinite scroll|infinite list|load more|virtual list|virtual table|virtual scroll|virtual row|lazy load|lazy load row|thousand row|thousand record|huge list|big data|10000 row|1000 row|large table',
     targets: ['cursor-list', 'offset-list', 'DataTablePagination'],
     note: 'Ravand lists are paged on the server, so a long list stays fast; a cursor list has next and previous. For infinite scroll use TanStack Query’s `useInfiniteQuery` with your own markup.',
   },
@@ -405,13 +405,13 @@ export const TOPICS: Topic[] = [
   },
   {
     aliases:
-      'server error field|server error form|field error from server|server validation|backend validation|api error field|error field|422|map server error|form error server',
+      'server error field|server error form|field error from server|server validation|backend validation|api error field|error field|422|map server error|form error server|validation message server|server validation message|api error form|error return api|error return server|show server error|show api error|server reject field|reject field|error next input server|422 field|422 form|taken|taken field|duplicate value',
     targets: ['ErrorsAdapter', 'Form', 'setup', 'form', 'useErrors'],
     note: "`toFieldErrors` in `modules/Panel/errors.ts` returns `{ 'items[0].qty': 'message' }`; `Form` puts each on its field. In `onSubmit`, `await mutateAsync(…)` so `Form` gets the error.",
   },
   {
     aliases:
-      'array field|field array|array|repeat row form|repeat field|repeatable|line item|line items|dynamic row|dynamic field|add row form|add remove row|add item form|invoice line|order line|multiple rows form|multi phone number|multi value form|list of inputs|dynamic list|dynamic list form|repeat|اقلام',
+      'array field|field array|array|repeat row form|repeat field|repeatable|line item|line items|dynamic row|dynamic field|add row form|add remove row|add item form|invoice line|order line|multiple rows form|multi row form|multi line form|multi product form|multi item form|multi product order|dynamic item|dynamic line|form dynamic row|row number form|plusminus row form|change row form|create row order|create line order|create product order|create row invoice|multi row invoice|multi line invoice|multi item invoice|multi product invoice|row invoice|create item invoice|create product invoice|addmore item|addmore line|addmore row|addmore product|invoice form|item form dynamic|dynamic number item|dynamic number row|dynamic number line|multi phone number|multi value form|list of inputs|dynamic list|dynamic list form|repeat|اقلام',
     targets: ['form', 'withForm', 'useAppForm', 'withFieldGroup'],
     note: 'TanStack Form’s array field: `<form.AppField name="items" mode="array">`, then `items.pushValue` and `items.removeValue`. See `OrderItems.tsx` in the `form` recipe.',
   },
@@ -430,7 +430,7 @@ export const TOPICS: Topic[] = [
   },
   {
     aliases:
-      'lose change|leave save|leave page save|exit without save|leave guard|unsaved|unsaved form|confirm leave|confirm leave unsaved|warn before leave|leave page warning|leave form|unsaved warning|discard changes|block navigation',
+      'lose change|lose form|lose data|lose type|lose write|lose form data|unsaved form leave|warn unsaved form|unsaved form warning|unsaved form close|fill form leave|fill form disappear|leave save|leave page save|exit without save|leave guard|unsaved|unsaved form|confirm leave|confirm leave unsaved|warn before leave|leave page warning|leave form|unsaved warning|discard changes|block navigation',
     targets: ['useLeaveGuard', 'form'],
   },
   {
@@ -558,7 +558,7 @@ export const TOPICS: Topic[] = [
   // Routes, menu, access
   {
     aliases:
-      'permission|access|admin|admin page|only admin|admin only|hide menu|hide menu item|hide menu user|permission page|page permission|role permission|role|access control|protect page|protect route|route guard|private route|protected route|hide button permission|hide menu permission|user permission|choose who can',
+      'permission|access|admin|admin page|only admin|admin only|hide menu|hide menu item|hide menu user|permission page|page permission|role permission|role|access control|protect page|protect route|route guard|private route|protected route|hide button permission|hide menu permission|user permission|choose who can|only admin page|only user page|only user see|only role|only user|only admin open|restrict user|only enter page|restrict role|restrict access|restrict user page|page role|role see|role see page|user see page|hide page|hide page user|admin see',
     targets: ['guard', 'staticData', 'useCan', 'denied', 'AccessDeniedError'],
     note: '`staticData.permission` on the route, `guard()` once on the protected layout, `useCan()` for buttons and columns.',
   },
