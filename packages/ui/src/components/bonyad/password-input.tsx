@@ -24,9 +24,11 @@ import { useUiStrings } from '@/lib/ui-strings'
 
 type PasswordInputProps = Omit<
   React.ComponentProps<typeof InputGroupInput>,
-  'type' | 'className'
+  'type' | 'className' | 'value' | 'defaultValue'
 > & {
   className?: string
+  value?: string
+  defaultValue?: string
   /** Accessible label of the show/hide toggle (its pressed state says which). */
   toggleLabel?: string
 }
