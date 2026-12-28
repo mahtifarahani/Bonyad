@@ -73,7 +73,7 @@ export function RecordPager({
       <div
         data-slot="record-pager"
         aria-busy="true"
-        className={cn('h-8.5', className)}
+        className={cn('h-10 md:h-8.5', className)}
       />
     )
   }
@@ -83,54 +83,58 @@ export function RecordPager({
     <nav
       data-slot="record-pager"
       aria-label={t.recordNavigation}
-      dir="ltr"
       className={cn(
-        'inline-flex h-8.5 items-center gap-1 text-sm text-muted-foreground',
+        'inline-flex h-10 items-center text-sm text-muted-foreground md:h-8.5',
         className,
       )}
     >
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              type="button"
-              variant="outline"
-              size="icon-sm"
-              aria-label={resolvedPreviousLabel}
-              aria-keyshortcuts={formatForAria(ravandHotkeys.previousRecord)}
-              disabled={!onPrevious}
-              onClick={onPrevious}
-            >
-              <IconArrowLeft />
-            </Button>
-          }
-        />
-        <TooltipContent>{resolvedPreviousLabel}</TooltipContent>
-      </Tooltip>
-      <span
-        dir="auto"
-        className="min-w-18 px-1 text-center text-xs font-medium tabular-nums"
-      >
-        {t.recordOf(index, total)}
-      </span>
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              type="button"
-              variant="outline"
-              size="icon-sm"
-              aria-label={resolvedNextLabel}
-              aria-keyshortcuts={formatForAria(ravandHotkeys.nextRecord)}
-              disabled={!onNext}
-              onClick={onNext}
-            >
-              <IconArrowRight />
-            </Button>
-          }
-        />
-        <TooltipContent>{resolvedNextLabel}</TooltipContent>
-      </Tooltip>
+      {/* Keep `dir="ltr"` inside so logical margins (e.g. `ms-auto`) on `RecordPager` follow the parent's direction. */}
+      <div dir="ltr" className="inline-flex items-center gap-1">
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-sm"
+                className="max-md:size-10"
+                aria-label={resolvedPreviousLabel}
+                aria-keyshortcuts={formatForAria(ravandHotkeys.previousRecord)}
+                disabled={!onPrevious}
+                onClick={onPrevious}
+              >
+                <IconArrowLeft />
+              </Button>
+            }
+          />
+          <TooltipContent>{resolvedPreviousLabel}</TooltipContent>
+        </Tooltip>
+        <span
+          dir="auto"
+          className="px-1 text-center text-xs font-medium whitespace-nowrap tabular-nums md:min-w-18"
+        >
+          {t.recordOf(index, total)}
+        </span>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-sm"
+                className="max-md:size-10"
+                aria-label={resolvedNextLabel}
+                aria-keyshortcuts={formatForAria(ravandHotkeys.nextRecord)}
+                disabled={!onNext}
+                onClick={onNext}
+              >
+                <IconArrowRight />
+              </Button>
+            }
+          />
+          <TooltipContent>{resolvedNextLabel}</TooltipContent>
+        </Tooltip>
+      </div>
     </nav>
   )
 }

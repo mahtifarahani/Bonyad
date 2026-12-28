@@ -8,6 +8,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@bonyad/ui/breadcrumb'
+import { IconChevronLeft } from '@tabler/icons-react'
 import { Link, useMatch, useMatches } from '@tanstack/react-router'
 import { cn } from 'tailwind-variants'
 
@@ -18,6 +19,8 @@ const WIDTHS = {
   wide: 'mx-auto max-w-6xl',
   narrow: 'mx-auto max-w-4xl',
 } as const
+
+const trimPath = (path: string) => path.replace(/\/+$/, '')
 
 /** Whether this is inside another `PageLayout`, such as an edit page under a record's `TabLayout`. */
 const InsidePageLayout = createContext(false)
@@ -76,7 +79,17 @@ export function PageLayout({
   const nested = use(InsidePageLayout)
   const hasTrail = crumbs.length > 1 && !nested
   const Heading = nested ? 'h2' : 'h1'
-  const self = useMatch({ strict: false, select: (match) => match.id })
+  const selfMatch = useMatch({
+    strict: false,
+    select: (match) => ({ id: match.id, pathname: match.pathname }),
+  })
+  const self = selfMatch.id
+  // On phones, the breadcrumb collapses to a single back link: the nearest crumb above this layout's
+  // own path (a record's tab goes back to the list, not to the record). -1 on a top-level page.
+  const backCrumbIndex = crumbs.findLastIndex((crumb) =>
+    trimPath(selfMatch.pathname).startsWith(`${trimPath(crumb.pathname)}/`),
+  )
+  const hasBack = hasTrail && backCrumbIndex >= 0
   // The description of the route that names this page: the deepest match, up to the one that
   // renders this layout, with a title or a description (an untitled index route uses its
   // layout's, like the title does).
@@ -110,18 +123,53 @@ export function PageLayout({
     >
       <header data-slot="page-header" className="flex flex-col gap-2">
         {(hasTrail || pager) && (
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div
+            data-slot="page-top-bar"
+            className={cn(
+              'flex items-center justify-between gap-2',
+              // Nothing to show on a phone: no parent, and no pager (or one that renders nothing).
+              !hasBack &&
+                'max-md:not-has-[[data-slot=page-pager]:not(:empty)]:hidden',
+            )}
+          >
             {hasTrail && (
-              <Breadcrumb>
-                <BreadcrumbList>
+              <Breadcrumb
+                className={cn('min-w-0', !hasBack && 'max-md:hidden')}
+              >
+                <BreadcrumbList className="min-w-0 flex-nowrap">
                   {crumbs.map((crumb, index) => (
                     <Fragment key={crumb.pathname}>
-                      {index > 0 && <BreadcrumbSeparator />}
-                      <BreadcrumbItem>
-                        {index === crumbs.length - 1 ? (
-                          <BreadcrumbPage>{crumb.title}</BreadcrumbPage>
+                      {index > 0 && (
+                        <BreadcrumbSeparator className="shrink-0 max-md:hidden" />
+                      )}
+                      <BreadcrumbItem
+                        className={
+                          index === backCrumbIndex
+                            ? 'min-w-0'
+                            : 'min-w-0 max-md:hidden'
+                        }
+                      >
+                        {index === backCrumbIndex ? (
+                          <BreadcrumbLink
+                            data-slot="page-back-link"
+                            className="inline-flex min-w-0 items-center gap-1 max-md:min-h-10"
+                            render={<Link to={crumb.pathname} />}
+                          >
+                            <IconChevronLeft
+                              className="size-4 shrink-0 md:hidden rtl:rotate-180"
+                              aria-hidden
+                            />
+                            <span className="truncate">{crumb.title}</span>
+                          </BreadcrumbLink>
+                        ) : index === crumbs.length - 1 ? (
+                          <BreadcrumbPage className="truncate">
+                            {crumb.title}
+                          </BreadcrumbPage>
                         ) : (
-                          <BreadcrumbLink render={<Link to={crumb.pathname} />}>
+                          <BreadcrumbLink
+                            className="truncate"
+                            render={<Link to={crumb.pathname} />}
+                          >
                             {crumb.title}
                           </BreadcrumbLink>
                         )}
@@ -131,7 +179,11 @@ export function PageLayout({
                 </BreadcrumbList>
               </Breadcrumb>
             )}
-            {pager && <div className="ms-auto shrink-0">{pager}</div>}
+            {pager && (
+              <div data-slot="page-pager" className="ms-auto shrink-0">
+                {pager}
+              </div>
+            )}
           </div>
         )}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">

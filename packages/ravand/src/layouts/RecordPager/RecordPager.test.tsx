@@ -197,4 +197,28 @@ describe('RecordPager', () => {
     expect(screen.getByRole('button', { name: 'Next order' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Previous order' })).toBeTruthy()
   })
+
+  it('uses 40px phone touch targets, keeps 4-digit counters on one line, and inherits outer direction', () => {
+    renderWithQuery(
+      <RecordPager
+        index={1204}
+        total={3981}
+        onPrevious={vi.fn<() => void>()}
+        onNext={vi.fn<() => void>()}
+        record="order"
+      />,
+      'en-US',
+    )
+    const nav = screen.getByRole('navigation', { name: 'Record navigation' })
+    expect(nav.hasAttribute('dir')).toBe(false)
+    expect(nav.querySelector('[dir="ltr"]')).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: 'Previous order' }).className,
+    ).toContain('max-md:size-10')
+    expect(
+      screen.getByRole('button', { name: 'Next order' }).className,
+    ).toContain('max-md:size-10')
+    const counter = screen.getByText('1,204 of 3,981')
+    expect(counter.className).toContain('whitespace-nowrap')
+  })
 })
