@@ -61,4 +61,20 @@ describe('PageLayout', () => {
     ).closest('section')
     expect(narrow?.className).toMatch(/mx-auto max-w-4xl/)
   })
+
+  it('is a section of the page when it is inside another one', async () => {
+    renderPage({
+      component: () => (
+        <PageLayout title="علی">
+          <PageLayout title="ویرایش">فرم</PageLayout>
+        </PageLayout>
+      ),
+    })
+    expect(
+      await screen.findByRole('heading', { name: 'علی', level: 1 }),
+    ).toBeTruthy()
+    expect(
+      screen.getByRole('heading', { name: 'ویرایش', level: 2 }),
+    ).toBeTruthy()
+  })
 })
