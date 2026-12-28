@@ -141,6 +141,8 @@ export interface RavandStrings {
   leaveDescription: string
   leaveConfirm: string
   leaveCancel: string
+  /** Form-level message when a failed submit has an error on a field not on screen with no known label. */
+  hiddenFieldError: string
 
   // Theme
   switchToDark: string
@@ -266,6 +268,8 @@ const persian = (formatters: Formatters): RavandStrings => ({
   leaveDescription: 'اگر از این صفحه خارج شوید، تغییرات از بین می‌روند.',
   leaveConfirm: 'خروج',
   leaveCancel: 'ماندن',
+  hiddenFieldError:
+    'برخی از مقادیر فرم معتبر نیستند. فرم را بررسی کنید و دوباره تلاش کنید.',
 
   switchToDark: 'رفتن به حالت تیره',
   switchToLight: 'رفتن به حالت روشن',
@@ -377,6 +381,8 @@ const english = (formatters: Formatters): RavandStrings => ({
   leaveDescription: 'If you leave this page, your changes will be lost.',
   leaveConfirm: 'Leave',
   leaveCancel: 'Stay',
+  hiddenFieldError:
+    'Some form values are invalid. Check the form and try again.',
 
   switchToDark: 'Switch to dark mode',
   switchToLight: 'Switch to light mode',

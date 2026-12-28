@@ -1,7 +1,9 @@
-import { type ReactNode, useId } from 'react'
+import { type ReactNode, useEffect, useId } from 'react'
 
 import * as z from 'zod'
 
+import { rememberFieldLabel } from '../../fields/fieldLabels'
+import { schemaAt } from '../../fields/schemaAt'
 import { useFieldContext } from '../../formContext'
 import { useFieldError } from '../useFieldError/useFieldError'
 
@@ -73,6 +75,9 @@ export function useFieldProps<TValue>(
   const field = useFieldContext<TValue>()
   const errorMessage = useFieldError()
   const id = useId()
+  useEffect(() => {
+    rememberFieldLabel(field.form, field.name, label)
+  }, [field.form, field.name, label])
   const validators = field.form.options.validators
   const isRequired =
     required ??
@@ -141,24 +146,4 @@ function accepts(schema: z.ZodType, value: unknown): boolean {
 
 function isZod(value: unknown): value is z.ZodType {
   return value instanceof z.ZodType
-}
-
-/** The schema of a TanStack field path (`items[0].name`), through objects and arrays. */
-function schemaAt(root: z.ZodType, path: string): z.ZodType | undefined {
-  let schema: z.ZodType | undefined = root
-  for (const key of path.split(/[.[\]]+/).filter(Boolean)) {
-    if (!schema) return undefined
-    const inner = unwrap(schema)
-    if (inner instanceof z.ZodObject) schema = inner.shape[key] as z.ZodType
-    else if (inner instanceof z.ZodArray) schema = inner.element as z.ZodType
-    else return undefined
-  }
-  return schema
-}
-
-/** Through `.optional()`, `.nullable()`, `.default()`, … and pipes, to the shape inside. */
-function unwrap(schema: z.ZodType): z.ZodType {
-  const def = schema.def as { innerType?: z.ZodType; in?: z.ZodType }
-  const inner = def.innerType ?? def.in
-  return inner ? unwrap(inner) : schema
 }

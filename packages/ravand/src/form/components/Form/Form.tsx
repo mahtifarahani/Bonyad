@@ -10,6 +10,7 @@ import {
   useErrors,
   useRavandStrings,
 } from '../../../app'
+import { getFieldLabel } from '../../fields/fieldLabels'
 import { formContext, useFormContext } from '../../formContext'
 import { focusFirstInvalid } from './focusFirstInvalid'
 import { FormElementIdContext } from './formElementId'
@@ -22,6 +23,53 @@ export interface FormProps {
   className?: string
 }
 
+interface HiddenFieldError {
+  name: string
+  label?: string
+  message: string
+}
+
+const isDev =
+  typeof process !== 'undefined' && process.env?.NODE_ENV !== 'production'
+
+function toErrorMessage(error: unknown): string {
+  return typeof error === 'string'
+    ? error
+    : String((error as { message?: unknown } | null)?.message ?? error)
+}
+
+function getHiddenFieldErrors(
+  form: AnyFormApi,
+  fieldMeta: Record<string, { errors?: unknown[] } | undefined>,
+  serverHidden: Record<string, string>,
+): HiddenFieldError[] {
+  const result: HiddenFieldError[] = []
+  const seen = new Set<string>()
+
+  for (const [name, meta] of Object.entries(fieldMeta)) {
+    const first = meta?.errors?.[0]
+    if (first == null) continue
+    if (form.fieldInfo[name]?.instance) continue
+    seen.add(name)
+    result.push({
+      name,
+      label: getFieldLabel(form, name),
+      message: toErrorMessage(first),
+    })
+  }
+
+  for (const [name, message] of Object.entries(serverHidden)) {
+    if (seen.has(name) || form.fieldInfo[name]?.instance) continue
+    result.push({
+      name,
+      label: getFieldLabel(form, name),
+      message,
+    })
+  }
+
+  return result
+}
+
 /**
  * The `<form>` element of a Ravand form. Works in a page, a dialog, a drawer, or with no router
  * at all. It:
@@ -29,6 +77,8 @@ export interface FormProps {
  * - submits through TanStack Form;
  * - maps an error thrown from `onSubmit` through the app's errors adapter: field errors go onto
  *   their fields (and clear when the user fixes them); anything else becomes an alert at the top;
+ * - shows errors for fields not currently on screen in the form alert (with the field's label when
+ *   known, or a general sentence otherwise, and logs the field name in development);
  * - after a failed submit, focuses the first invalid field and scrolls to it (or to the alert);
  * - submits on `Mod+S` or `Mod+Enter` (`ravandHotkeys.submitForm`) while focus is inside it, even
  *   in a text field, so two forms on one page never both submit.
@@ -51,26 +101,65 @@ export function Form({ form, children, className }: FormProps) {
     target: ref,
     meta: { name: t.submitForm, group: t.shortcutsForm },
   })
+  // Server field errors whose field is not mounted on screen.
+  const [hiddenServerErrors, setHiddenServerErrors] = useState<
+    Record<string, string>
+  >({})
   // Counts failed submits. The effect runs once the errors are on the page.
   const [failures, setFailures] = useState(0)
   useEffect(() => {
     if (failures && ref.current) focusFirstInvalid(ref.current)
   }, [failures])
+
+  const warnHidden = (serverHidden: Record<string, string>) => {
+    if (!isDev) return
+    const hidden = getHiddenFieldErrors(
+      form,
+      form.state.fieldMeta as Record<
+        string,
+        { errors?: unknown[] } | undefined
+      >,
+      serverHidden,
+    )
+    if (hidden.length > 0) {
+      console.warn(
+        `[ravand/Form] Submit failed with errors on fields not on screen: ${hidden
+          .map((e) => `${e.name} (${e.message})`)
+          .join(', ')}`,
+      )
+    }
+  }
+
   const submit = async () => {
+    setHiddenServerErrors({})
     try {
       await form.handleSubmit()
-      if (!form.state.isValid) setFailures((n) => n + 1)
+      if (!form.state.isValid) {
+        warnHidden({})
+        setFailures((n) => n + 1)
+      }
     } catch (error) {
       // Shown here (on fields or as the alert), so createQueryClient doesn't toast it too.
       markErrorHandled(error)
       const fields = errors.toFieldErrors(error)
-      const hasFieldErrors = Boolean(fields && Object.keys(fields).length > 0)
+      const visibleFields: Record<string, string> = {}
+      const hiddenFields: Record<string, string> = {}
+      if (fields) {
+        for (const [name, message] of Object.entries(fields)) {
+          if (form.fieldInfo[name]?.instance) visibleFields[name] = message
+          else hiddenFields[name] = message
+        }
+      }
+      const hasVisible = Object.keys(visibleFields).length > 0
+      const hasHidden = Object.keys(hiddenFields).length > 0
+      setHiddenServerErrors(hiddenFields)
       form.setErrorMap({
         onServer: {
-          form: hasFieldErrors ? undefined : errors.toMessage(error),
-          fields: hasFieldErrors ? fields! : {},
+          form: hasVisible || hasHidden ? undefined : errors.toMessage(error),
+          fields: hasVisible ? visibleFields : {},
         },
       })
+      warnHidden(hiddenFields)
       setFailures((n) => n + 1)
     }
   }
@@ -91,7 +180,7 @@ export function Form({ form, children, className }: FormProps) {
             void submit()
           }}
         >
-          <FormError />
+          <FormError hiddenServerErrors={hiddenServerErrors} />
           {children}
         </form>
       </FormElementIdContext>
@@ -99,13 +188,53 @@ export function Form({ form, children, className }: FormProps) {
   )
 }
 
-function FormError() {
+function FormError({
+  hiddenServerErrors,
+}: {
+  hiddenServerErrors: Record<string, string>
+}) {
   const form = useFormContext()
-  const error = useStore(form.store, (s) => s.errorMap.onServer)
-  if (!error || typeof error !== 'string') return null
+  const t = useRavandStrings()
+  const { onServer, fieldMeta, submissionAttempts } = useStore(
+    form.store,
+    (s) => ({
+      onServer: s.errorMap.onServer,
+      fieldMeta: s.fieldMeta as Record<
+        string,
+        { errors?: unknown[] } | undefined
+      >,
+      submissionAttempts: s.submissionAttempts,
+    }),
+  )
+
+  const messages: string[] = []
+  if (typeof onServer === 'string' && onServer) messages.push(onServer)
+
+  const hasHiddenServer = Object.keys(hiddenServerErrors).length > 0
+  if (submissionAttempts > 0 || hasHiddenServer) {
+    const hidden = getHiddenFieldErrors(form, fieldMeta, hiddenServerErrors)
+    let hasUnknown = false
+    for (const item of hidden) {
+      if (item.label) messages.push(`${item.label}: ${item.message}`)
+      else hasUnknown = true
+    }
+    if (hasUnknown) messages.push(t.hiddenFieldError)
+  }
+
+  if (messages.length === 0) return null
   return (
     <Alert variant="destructive">
-      <AlertDescription>{error}</AlertDescription>
+      <AlertDescription>
+        {messages.length === 1 ? (
+          messages[0]
+        ) : (
+          <ul className="list-disc space-y-1 ps-4">
+            {messages.map((msg, i) => (
+              <li key={i}>{msg}</li>
+            ))}
+          </ul>
+        )}
+      </AlertDescription>
     </Alert>
   )
 }
