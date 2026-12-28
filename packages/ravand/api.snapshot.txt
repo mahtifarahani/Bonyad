@@ -294,6 +294,7 @@ export interface RavandStrings {
     leaveDescription: string;
     leaveConfirm: string;
     leaveCancel: string;
+    hiddenFieldError: string;
     switchToDark: string;
     switchToLight: string;
     keyboardShortcuts: string;
@@ -684,6 +685,11 @@ import { type Bound, type FieldOptions } from '../FieldFrame';
 export type TokenInputProps = Bound<ComponentProps<typeof UiTokenInput>> & FieldOptions;
 export declare function TokenInput({ label, description, required, agent, ...props }: TokenInputProps): import("react").JSX.Element;
 
+=== form/fields/fieldLabels.d.ts
+import type { AnyFormApi } from '@tanstack/react-form';
+export declare function rememberFieldLabel(form: AnyFormApi, name: string, label: unknown): void;
+export declare function getFieldLabel(form: AnyFormApi, name: string): string | undefined;
+
 === form/fields/options.d.ts
 export interface SelectOption {
     value: string;
@@ -693,6 +699,11 @@ export interface SelectOption {
 export type SelectOptions = Record<string, string> | readonly SelectOption[];
 export declare function toOptionList(options: SelectOptions): readonly SelectOption[];
 export declare const pickedOf: (value: string | undefined, options?: readonly SelectOption[]) => string | null;
+
+=== form/fields/schemaAt.d.ts
+import * as z from 'zod';
+export declare function schemaAt(root: z.ZodType, path: string): z.ZodType | undefined;
+export declare function schemaLabel(schema: unknown, path: string): string | undefined;
 
 === form/fields/useTypedField.d.ts
 import { type ReactNode } from 'react';

@@ -13,6 +13,8 @@
     "modules/Orders/components/OrderStatusStrip/OrderStatusStrip.tsx": "optional status-count summary strip above the table; omit if your list does not need one",
     "modules/Reports/Page.tsx": "your own page component (rendered only when the user has the route's permission)",
     "modules/Orders/components/OrdersBoard/index.ts": "optional board view of the same orders; omit it and the view switch if a table is enough",
+    "modules/Orders/components/OrdersExportButton/index.ts": "optional CSV export menu (see recipe csv-export); omit if your list does not export",
+    "modules/Orders/components/OrderSavedViews/index.ts": "optional saved views bar (see recipe saved-views); omit if your list does not save views",
     "modules/Customers/components/CustomerHoverCard/index.ts": "optional preview card on the customer's name; show plain text or a Link instead",
     "modules/Logs/messages.ts": "demo copy dictionary; replace with plain strings in a single-language panel",
     "modules/Logs/components/LogDetailSheet/index.ts": "optional sheet with one log's details; omit it if the row says everything",
@@ -218,6 +220,80 @@
         "routes/(app)/orders/index.tsx",
         "modules/Orders/Page.tsx",
         "modules/Panel/components/CommandPalette/CommandPalette.tsx"
+      ]
+    },
+    {
+      "slug": "csv-export",
+      "title": "CSV export (page, selection, or server)",
+      "summary": "Formula-safe UTF-8 CSV export with BOM for Persian/Arabic text, numeric types preserved, and a server endpoint for exporting all matching rows.",
+      "demoPath": "/orders",
+      "points": [
+        "Escape spreadsheet formula starters (`=`, `+`, `-`, `@`, tab, CR) on text cells only: keep numbers (including negative numbers like `-5`) as unquoted numbers.",
+        "Always prepend a UTF-8 BOM (`\\uFEFF`) and use CRLF (`\\r\\n`) row separators so Excel opens Persian text and quoted multi-line cells cleanly.",
+        "Write machine-friendly values: Latin digits, plain numbers (no currency unit) and ISO dates (`yyyy-MM-dd`).",
+        "Offer three scopes: this page, selected rows (client-side), and all matching filters (server endpoint, never looping pages in the browser)."
+      ],
+      "files": [
+        "utils/csv.ts",
+        "modules/Orders/components/OrdersExportButton/OrdersExportButton.tsx",
+        "modules/Orders/api.ts"
+      ]
+    },
+    {
+      "slug": "real-api",
+      "title": "Connecting a real backend (OpenAPI, RFC 9457, refresh, Supabase)",
+      "summary": "Ordinary TanStack Query code in api.ts with no data-provider layer: RFC 9457 and 422 error parsing, single-flight 401 token refresh, offset and cursor param mapping, and Hey API / Supabase wiring.",
+      "demoPath": "/orders",
+      "points": [
+        "No data-provider abstraction: each feature owns `modules/<Feature>/api.ts` exporting plain TanStack `queryOptions` and `mutationOptions`.",
+        "With OpenAPI, generate a typed client with `@hey-api/openapi-ts` (pin the version while 0.x) and call it inside `api.ts`, mapping `tableSearch` to offset (`page`, `size`, `sort`, `q` via `normalizeSearchText`) or cursor (`cursor`, `size`) params.",
+        "`problemDetails.ts` + `client.ts` parse both RFC 9457 Problem Details (`application/problem+json`: `title`, `detail`, `errors`, `invalid-params`) and standard 422 `{ message, errors }` bodies into `ApiError`.",
+        "`setSessionRefresher` deduplicates concurrent 401 responses into one refresh request and retries each failed call once.",
+        "For Supabase, call `supabase.from(...).select(..., { count: 'exact' }).range(from, to)` directly inside `api.ts`, enforce access with RLS, and never expose `service_role` in the browser. See `docs/real-backend.md`."
+      ],
+      "files": [
+        "modules/API/problemDetails.ts",
+        "modules/API/client.ts",
+        "modules/Panel/errors.ts",
+        "modules/Orders/api.ts",
+        "modules/Logs/api.ts"
+      ]
+    },
+    {
+      "slug": "saved-views",
+      "title": "Saved views (URL presets, relative dates, columns)",
+      "summary": "A saved view is a named set of URL parameters stored by the backend: private or shared, default view, modified/save state, relative date presets and chosen columns.",
+      "demoPath": "/orders",
+      "points": [
+        "The URL stays the single source of truth: mark view-only URL keys (`savedView`, `datePreset`, `cols`) with `.meta({ hidden: true })` in `tableSearch`.",
+        "Keep relative dates (`today`, `7d`, `30d`) as a preset key resolved on each request so a saved 'this week' view never goes stale.",
+        "Sync TanStack Table's `columnVisibility` with `search.cols` so hidden columns travel in the URL and inside saved views.",
+        "Validate stored view params against the current `tableSearch` schema when applying a view, and alert the user if any outdated filter was dropped."
+      ],
+      "files": [
+        "modules/Orders/api.ts",
+        "modules/Orders/components/OrderSavedViews/OrderSavedViews.tsx",
+        "modules/Orders/components/OrderSavedViews/SaveViewDialog.tsx",
+        "modules/Orders/schemas.ts",
+        "modules/Orders/Page.tsx"
+      ]
+    },
+    {
+      "slug": "record-history",
+      "title": "Record history (audit log with field diffs)",
+      "summary": "A record tab showing who changed what and when (field, before → after), formatted with the page's own formatters, with person filter and folded system events.",
+      "demoPath": "/orders/1/history",
+      "points": [
+        "The server records every audit entry on mutations and omits fields the reader may not see; never record audit history from the browser.",
+        "Format old and new values through the same formatters as the record page (`formatMoney`, `formatDate`, status and enum label maps).",
+        "Fold noisy system events (webhooks, background jobs) behind a switch by default while showing their count.",
+        "Expose the tab via `staticData: { tab: { order }, hotkey }` under the record's `TabLayout`."
+      ],
+      "files": [
+        "routes/(app)/orders/$id/history.tsx",
+        "modules/Orders/modules/Detail/components/OrderHistoryTab/OrderHistoryTab.tsx",
+        "modules/Orders/api.ts",
+        "modules/Orders/types.ts"
       ]
     },
     {

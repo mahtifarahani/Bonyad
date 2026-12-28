@@ -4,6 +4,7 @@ import * as TriggerMenuPrimitive from '@ui-sdk/react/trigger-menu'
 import * as React from 'react'
 import { cn } from 'tailwind-variants'
 
+import { useLocale } from '@/components/bonyad/locale'
 import { closeTopOnly } from '@/components/bonyad/shared/close-top-only'
 import {
   renderListData,
@@ -11,6 +12,7 @@ import {
 } from '@/components/bonyad/shared/list-data'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
+import { normalizeSearchText } from '@/lib/locale'
 import { useUiStrings } from '@/lib/ui-strings'
 
 type TriggerMenuProps<T = string> = TriggerMenuPrimitive.TriggerMenuProps<T>
@@ -62,9 +64,30 @@ function TriggerMenu<T = string>({
   onOpenChange,
   ...props
 }: TriggerMenuProps<T>) {
+  const { locale } = useLocale()
+  const defaultFilter = React.useCallback(
+    (item: { label: string; keywords?: string[] }, query: string) => {
+      const q = normalizeSearchText(query, locale)
+      if (!q) return true
+      return (
+        normalizeSearchText(item.label, locale).includes(q) ||
+        Boolean(
+          item.keywords?.some((kw) =>
+            normalizeSearchText(kw, locale).includes(q),
+          ),
+        )
+      )
+    },
+    [locale],
+  )
   const withLetters = React.useMemo(
-    () => triggers.map((trigger) => ({ pattern: QUERY_LETTERS, ...trigger })),
-    [triggers],
+    () =>
+      triggers.map((trigger) => ({
+        pattern: QUERY_LETTERS,
+        filter: defaultFilter,
+        ...trigger,
+      })),
+    [triggers, defaultFilter],
   )
   return (
     <TriggerMenuPrimitive.TriggerMenu

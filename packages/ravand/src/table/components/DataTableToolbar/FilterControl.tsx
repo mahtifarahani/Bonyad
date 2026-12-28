@@ -11,6 +11,8 @@ import {
   CommandList,
   CommandSeparator,
 } from '@bonyad/ui/command'
+import { normalizeSearchText } from '@bonyad/ui/lib/locale'
+import { useLocale } from '@bonyad/ui/locale'
 import { DateRangePicker } from '@bonyad/ui/date-range-picker'
 import {
   InputGroup,
@@ -305,6 +307,7 @@ function SearchableFilter({
   id,
 }: FilterControlProps) {
   const t = useRavandStrings()
+  const { locale } = useLocale()
   const [open, setOpen] = useState(false)
   const multiple = filter.kind === 'multiSelect'
   const selected = new Set(
@@ -357,7 +360,16 @@ function SearchableFilter({
         align="start"
         aria-label={filter.label}
       >
-        <Command>
+        <Command
+          filter={(item, query) => {
+            const q = normalizeSearchText(query, locale)
+            if (!q) return true
+            return (
+              normalizeSearchText(item.label, locale).includes(q) ||
+              normalizeSearchText(String(item.value), locale).includes(q)
+            )
+          }}
+        >
           <CommandInput placeholder={filter.label} />
           {/* Outside the list: a listbox holds only its options. */}
           <CommandEmpty>{t.noMatches}</CommandEmpty>

@@ -1,3 +1,4 @@
+import { normalizeSearchText } from '@bonyad/ui/lib/locale'
 import type { AnyRouter } from '@tanstack/react-router'
 import { type AgentComponent, createAgent } from '@ui-sdk/react/agent'
 import { elementOf } from '@ui-sdk/react/observe'
@@ -97,7 +98,7 @@ const parameters = (
   additionalProperties: false,
 })
 
-const fold = (text: string) => text.trim().toLocaleLowerCase()
+const fold = (text: string) => normalizeSearchText(text)
 const equal = (a: unknown, b: unknown) =>
   Object.is(a, b) || JSON.stringify(a) === JSON.stringify(b)
 const messageOf = (error: unknown) =>

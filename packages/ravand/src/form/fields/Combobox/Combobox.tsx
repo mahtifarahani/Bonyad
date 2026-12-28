@@ -11,6 +11,8 @@ import {
   Combobox as UiCombobox,
   useComboboxAnchor,
 } from '@bonyad/ui/combobox'
+import { normalizeSearchText } from '@bonyad/ui/lib/locale'
+import { useLocale } from '@bonyad/ui/locale'
 
 import { useRavandStrings } from '../../../app'
 import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
@@ -54,6 +56,7 @@ export function Combobox({
   disabled,
 }: ComboboxProps) {
   const t = useRavandStrings()
+  const { locale } = useLocale()
   const optionList = [...toOptionList(options)]
   const byValue = new Map(optionList.map((option) => [option.value, option]))
   const labelOf = (value: string) => byValue.get(value)?.label ?? value
@@ -85,6 +88,10 @@ export function Combobox({
     name: field.name,
     items: optionList,
     itemToLabel: labelOf,
+    filter: (item: { label: string }, query: string) => {
+      const q = normalizeSearchText(query, locale)
+      return !q || normalizeSearchText(item.label, locale).includes(q)
+    },
     disabled,
     onOpenChange: (open: boolean) => !open && field.onBlur(),
   }

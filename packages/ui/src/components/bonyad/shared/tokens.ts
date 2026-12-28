@@ -1,4 +1,4 @@
-import { toLatinDigits } from '@/lib/locale'
+import { normalizeSearchText } from '@/lib/locale'
 
 /** What ends a token: a comma (Latin or Persian), a semicolon (both too), a tab or a new line. */
 export const TOKEN_SEPARATOR = /[,،;؛\t\r\n]/
@@ -8,10 +8,7 @@ export const TOKEN_SEPARATOR = /[,،;؛\t\r\n]/
  * the Persian «ی» and «ک», digits of every script are the same, and so are small and capital letters.
  */
 export function foldToken(token: string): string {
-  return toLatinDigits(token.normalize('NFC'))
-    .replace(/[يى]/g, 'ی')
-    .replace(/ك/g, 'ک')
-    .toLowerCase()
+  return normalizeSearchText(token)
 }
 
 /**

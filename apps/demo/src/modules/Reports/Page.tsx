@@ -21,6 +21,7 @@ import { getRouteApi } from '@tanstack/react-router'
 import { cn } from 'tailwind-variants'
 
 import { useDemoLocale } from '@/modules/Panel/i18n'
+import { type CsvCell, downloadCsv } from '@/utils/csv'
 
 import { reportsQuery } from './api'
 import { CategoryBreakdownTable } from './components/CategoryBreakdownTable'
@@ -37,60 +38,48 @@ import type { ReportsData } from './types'
 
 const route = getRouteApi('/(app)/reports/')
 
-function escapeCsvCell(value: string | number): string {
-  const str = String(value)
-  if (/[",\n\r]/.test(str)) {
-    return `"${str.replace(/"/g, '""')}"`
-  }
-  return str
-}
-
 function downloadReportsCsv(
   data: ReportsData,
   locale: 'fa' | 'en',
   copy: ReturnType<typeof useReportsCopy>,
 ) {
-  const lines: string[][] = [
-    [copy.csv.section, copy.csv.name, copy.csv.primary, copy.csv.secondary],
-    ['summary', copy.metrics.revenue, String(data.summary.revenue), ''],
-    ['summary', copy.metrics.orders, String(data.summary.orders), ''],
-    ['summary', copy.metrics.avgOrder, String(data.summary.avgOrderValue), ''],
+  const headers = [
+    copy.csv.section,
+    copy.csv.name,
+    copy.csv.primary,
+    copy.csv.secondary,
+  ]
+  const rows: CsvCell[][] = [
+    ['summary', copy.metrics.revenue, data.summary.revenue, ''],
+    ['summary', copy.metrics.orders, data.summary.orders, ''],
+    ['summary', copy.metrics.avgOrder, data.summary.avgOrderValue, ''],
     [
       'summary',
       copy.metrics.cancelled,
       `${data.summary.cancelledRate}%`,
       `count=${data.summary.cancelledCount}`,
     ],
-    ...data.categoryBreakdown.map((item) => [
+    ...data.categoryBreakdown.map((item): CsvCell[] => [
       'category',
       copy.categories[item.category],
-      String(item.revenue),
+      item.revenue,
       `units=${item.units}; orders=${item.ordersCount}; share=${item.sharePct}%`,
     ]),
-    ...data.topProducts.map((item) => [
+    ...data.topProducts.map((item): CsvCell[] => [
       'product',
       locale === 'en' ? item.nameEn : item.name,
-      String(item.revenue),
+      item.revenue,
       `sku=${item.sku}; units=${item.units}`,
     ]),
-    ...data.topCities.map((item) => [
+    ...data.topCities.map((item): CsvCell[] => [
       'city',
       locale === 'en' ? item.cityEn : item.city,
-      String(item.revenue),
+      item.revenue,
       `orders=${item.orders}`,
     ]),
   ]
 
-  const csv = `\uFEFF${lines.map((row) => row.map(escapeCsvCell).join(',')).join('\n')}`
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = copy.csv.filename
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
-  URL.revokeObjectURL(url)
+  downloadCsv(copy.csv.filename, headers, rows)
 }
 
 function ReportsSkeleton() {

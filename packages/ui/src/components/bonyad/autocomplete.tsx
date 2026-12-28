@@ -5,6 +5,7 @@ import * as AutocompletePrimitive from '@ui-sdk/react/autocomplete'
 import * as React from 'react'
 import { cn } from 'tailwind-variants'
 
+import { useLocale } from '@/components/bonyad/locale'
 import {
   renderListData,
   useListAnnouncement,
@@ -18,6 +19,7 @@ import {
   InputGroupButton,
 } from '@/components/ui/input-group'
 import { Spinner } from '@/components/ui/spinner'
+import { normalizeSearchText } from '@/lib/locale'
 import { useUiStrings } from '@/lib/ui-strings'
 
 type AutocompleteProps = AutocompletePrimitive.AutocompleteProps
@@ -26,7 +28,46 @@ type AutocompleteProps = AutocompletePrimitive.AutocompleteProps
 const FieldContext = React.createContext<{
   field: HTMLElement | null
   setField: (field: HTMLElement | null) => void
-}>({ field: null, setField: () => {} })
+  query: string
+  markNormalized: boolean
+}>({ field: null, setField: () => {}, query: '', markNormalized: false })
+
+function highlightNormalized(
+  text: string,
+  query: string,
+  locale: string,
+): React.ReactNode {
+  const needle = normalizeSearchText(query, locale)
+  if (!needle) return text
+  let folded = ''
+  const map: number[] = []
+  for (let i = 0; i < text.length;) {
+    const cp = text.codePointAt(i)!
+    const ch = String.fromCodePoint(cp)
+    const len = ch.length
+    const norm = normalizeSearchText(ch, locale)
+    const piece = norm || (/[\s\u200c\u200d]/.test(ch) ? ' ' : '')
+    if (piece === ' ' && (folded.length === 0 || folded.endsWith(' '))) {
+      i += len
+      continue
+    }
+    for (let j = 0; j < piece.length; j++) map.push(i)
+    folded += piece
+    i += len
+  }
+  const at = folded.indexOf(needle)
+  if (at === -1) return text
+  const start = map[at]!
+  const lastIdx = map[at + needle.length - 1]!
+  const end = lastIdx + String.fromCodePoint(text.codePointAt(lastIdx)!).length
+  return (
+    <>
+      {text.slice(0, start)}
+      <mark>{text.slice(start, end)}</mark>
+      {text.slice(end)}
+    </>
+  )
+}
 
 /**
  * A text field that suggests while someone types. **The value is the text**: a suggestion only fills
@@ -76,8 +117,11 @@ function Autocomplete({
   controller,
   onOpenChange,
   onOpenChangeComplete,
+  onValueChange,
+  filter,
   ...props
 }: AutocompleteProps) {
+  const { locale } = useLocale()
   const phone = usePhoneDrawer()
   const [ownController] = React.useState(() =>
     AutocompletePrimitive.createAutocompleteController(),
@@ -88,13 +132,41 @@ function Autocomplete({
   const drawerFocus = useDrawerFocus(sheet, () => autocomplete.focus())
   const announcement = useListAnnouncement()
   const [field, setField] = React.useState<HTMLElement | null>(null)
-  const context = React.useMemo(() => ({ field, setField }), [field])
+  const [uncontrolledQuery, setUncontrolledQuery] = React.useState(
+    () => props.defaultValue ?? '',
+  )
+  const query = props.value ?? uncontrolledQuery
+  const markNormalized = filter === undefined
+  const context = React.useMemo(
+    () => ({ field, setField, query, markNormalized }),
+    [field, query, markNormalized],
+  )
+  const defaultFilter = React.useCallback(
+    (item: { label: string; keywords?: string[] }, q: string) => {
+      const folded = normalizeSearchText(q, locale)
+      if (!folded) return true
+      return (
+        normalizeSearchText(item.label, locale).includes(folded) ||
+        Boolean(
+          item.keywords?.some((kw) =>
+            normalizeSearchText(kw, locale).includes(folded),
+          ),
+        )
+      )
+    },
+    [locale],
+  )
   return (
     <FieldContext value={context}>
       <AutocompletePrimitive.Autocomplete
         presentation={phone ? 'sheet' : 'popover'}
         announcement={announcement}
+        filter={filter ?? defaultFilter}
         {...props}
+        onValueChange={(next, details) => {
+          if (props.value === undefined) setUncontrolledQuery(next)
+          onValueChange?.(next, details)
+        }}
         controller={autocomplete}
         onOpenChange={closeTopOnly((open, details) => {
           // With `openOnFocus`, the focus that a closed drawer gives back would open it again.
@@ -298,17 +370,27 @@ function AutocompleteItem({
  */
 function AutocompleteItemText({
   className,
+  children,
   ...props
 }: React.ComponentProps<typeof AutocompletePrimitive.AutocompleteItemText>) {
+  const { locale } = useLocale()
+  const { query, markNormalized } = React.use(FieldContext)
+  const cls = cn(
+    // A background only: another weight or colour would cut the joins of Persian letters.
+    '[&_mark]:bg-primary/15 [&_mark]:text-inherit',
+    className,
+  )
+  if (markNormalized && typeof children === 'string' && query) {
+    return (
+      <span className={cls}>
+        {highlightNormalized(children, query, locale)}
+      </span>
+    )
+  }
   return (
-    <AutocompletePrimitive.AutocompleteItemText
-      className={cn(
-        // A background only: another weight or colour would cut the joins of Persian letters.
-        '[&_mark]:bg-primary/15 [&_mark]:text-inherit',
-        className,
-      )}
-      {...props}
-    />
+    <AutocompletePrimitive.AutocompleteItemText className={cls} {...props}>
+      {children}
+    </AutocompletePrimitive.AutocompleteItemText>
   )
 }
 

@@ -90,6 +90,7 @@ const ROUTE_TITLES = {
   orderSummary: { fa: 'خلاصه', en: 'Summary' },
   orderItems: { fa: 'اقلام', en: 'Items' },
   orderEdit: { fa: 'ویرایش', en: 'Edit' },
+  orderHistory: { fa: 'تاریخچه', en: 'History' },
   customers: { fa: 'مشتریان', en: 'Customers' },
   customerDetail: { fa: 'مشتری', en: 'Customer' },
   customerOverview: { fa: 'نمای کلی', en: 'Overview' },
