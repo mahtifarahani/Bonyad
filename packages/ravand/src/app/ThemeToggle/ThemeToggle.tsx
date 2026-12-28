@@ -29,6 +29,7 @@ export function ThemeToggle({
   const t = useRavandStrings()
   const isDark = resolvedTheme === 'dark'
   const label = isDark ? t.switchToLight : t.switchToDark
+  const { className } = props
   return (
     <Button
       type="button"
@@ -37,6 +38,11 @@ export function ThemeToggle({
       aria-label={label}
       title={label}
       {...props}
+      className={
+        typeof className === 'function'
+          ? (state) => cn(className(state), 'max-md:size-10')
+          : cn(className, 'max-md:size-10')
+      }
       onClick={(event) =>
         transitionTheme(() => setTheme(isDark ? 'light' : 'dark'), event)
       }

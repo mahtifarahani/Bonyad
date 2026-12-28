@@ -78,7 +78,7 @@ export function FormDialog({
               <DrawerDescription>{description}</DrawerDescription>
             )}
           </DrawerHeader>
-          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 py-4">
+          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 py-4 [--scroll-fade-reveal:1.5rem] [--scroll-fade-size:2.5rem] supports-[animation-timeline:scroll()]:scroll-fade-y">
             {body}
           </div>
           {/* Same order as the dialog: cancel, then the actions (stacked, the actions on top). */}
@@ -105,7 +105,7 @@ export function FormDialog({
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
-        <div className="-mx-3 -my-1 min-h-0 overflow-x-hidden overflow-y-auto px-3 py-1">
+        <div className="-mx-3 -my-1 min-h-0 overflow-x-hidden overflow-y-auto px-3 py-1 [--scroll-fade-reveal:1.5rem] [--scroll-fade-size:2.5rem] supports-[animation-timeline:scroll()]:scroll-fade-y">
           {body}
         </div>
         <DialogFooter>

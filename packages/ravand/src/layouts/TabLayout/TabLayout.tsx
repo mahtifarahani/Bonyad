@@ -9,15 +9,10 @@ import {
   useParams,
   useRouter,
 } from '@tanstack/react-router'
-import { cn } from 'tailwind-variants'
 
 import { useRavandStrings } from '../../app'
 import { useCan } from '../../router'
 import { PageLayout, type PageLayoutProps } from '../PageLayout/PageLayout'
-
-/** A tab that is a form (alone or in one card) stops at `width="wide"`, on the tabs' edge. */
-const formTabClass =
-  '[:is(&,&>[data-slot=page-layout])>:is(form,[data-slot=card]:has(>[data-slot=card-content]>form))]:max-w-6xl'
 
 export interface TabLayoutProps {
   /** Defaults to this route's `staticData.title`. Pass it for entity names. */
@@ -150,12 +145,7 @@ export function TabLayout({
           </TabsList>
         </Tabs>
       )}
-      <div
-        data-slot="tab-layout-content"
-        className={cn('flex min-w-0 flex-col gap-6', formTabClass)}
-      >
-        {children ?? <Outlet />}
-      </div>
+      {children ?? <Outlet />}
     </PageLayout>
   )
 }

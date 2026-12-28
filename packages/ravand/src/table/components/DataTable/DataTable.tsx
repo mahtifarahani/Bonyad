@@ -86,11 +86,18 @@ const ACTIONS_COLUMN = 'actions'
 /** The page's rows, so the table keeps its height when they arrive, up to a screenful. */
 const MAX_SKELETON_ROWS = 20
 // Opaque so scrolled cells pass under it; matches the card surface, row hover (70% muted) and
-// selection (10% primary), mixed in oklab like Tailwind's `/10` (oklch turns the blue pink), with the inner divider flipped for RTL.
-const stickyCellClass =
-  'sticky end-0 bg-card shadow-[inset_1px_0_0_var(--border)] rtl:shadow-[inset_-1px_0_0_var(--border)] transition-colors [tr:hover>&]:bg-[color-mix(in_oklab,var(--muted)_70%,var(--card))] [tr:has([aria-expanded=true])>&]:bg-[color-mix(in_oklab,var(--muted)_70%,var(--card))] [tr[data-state=selected]>&]:bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))]'
-const stickyHeadClass =
-  'sticky end-0 bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))] shadow-[inset_1px_0_0_var(--border)] rtl:shadow-[inset_-1px_0_0_var(--border)]'
+// selection (10% primary), mixed in oklab like Tailwind's `/10` (oklch turns the blue pink), with
+// the inner divider and scroll-overflow shadow flipped for RTL.
+const stickyEdgeShadow =
+  'z-1 before:pointer-events-none before:absolute before:inset-y-0 before:end-full before:w-4 before:bg-linear-to-l before:from-foreground/[0.06] before:to-transparent before:opacity-0 before:transition-opacity rtl:before:bg-linear-to-r dark:before:from-black/30 [[data-slot=table-container][tabindex="0"]_&]:before:opacity-100'
+const stickyCellClass = cn(
+  'sticky end-0 bg-card shadow-[inset_1px_0_0_var(--border)] rtl:shadow-[inset_-1px_0_0_var(--border)] transition-colors [tr:hover>&]:bg-[color-mix(in_oklab,var(--muted)_70%,var(--card))] [tr:has([aria-expanded=true])>&]:bg-[color-mix(in_oklab,var(--muted)_70%,var(--card))] [tr[data-state=selected]>&]:bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))]',
+  stickyEdgeShadow,
+)
+const stickyHeadClass = cn(
+  'sticky end-0 bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))] shadow-[inset_1px_0_0_var(--border)] rtl:shadow-[inset_-1px_0_0_var(--border)]',
+  stickyEdgeShadow,
+)
 
 /**
  * The table itself (shadcn `Table` on desktop, responsive cards on mobile by default), with
