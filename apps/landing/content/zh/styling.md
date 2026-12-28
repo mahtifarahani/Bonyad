@@ -32,28 +32,28 @@ Bonyad 采用清晰的抬升层级，让不同界面在浅色和深色模式下�
 
 | Token                    | 工具类示例                  | 浅色（`:root:not(.dark)`） | 深色（`.dark`）          | 用途                                  |
 | ------------------------ | --------------------------- | -------------------------- | ------------------------ | ------------------------------------- |
-| `--background`           | `bg-background`             | `oklch(0.978 0.002 260)`   | `oklch(0.145 0.007 260)` | 页面画布                              |
+| `--background`           | `bg-background`             | `oklch(0.978 0.002 260)`   | `oklch(0.125 0.006 260)` | 页面画布                              |
 | `--foreground`           | `text-foreground`           | `oklch(0.175 0.01 260)`    | `oklch(0.97 0.003 260)`  | 默认正文文字                          |
-| `--card`                 | `bg-card`                   | `oklch(1 0 0)`             | `oklch(0.19 0.008 260)`  | 卡片与抬升面板                        |
+| `--card`                 | `bg-card`                   | `oklch(1 0 0)`             | `oklch(0.165 0.007 260)` | 卡片与抬升面板                        |
 | `--card-foreground`      | `text-card-foreground`      | `oklch(0.175 0.01 260)`    | `oklch(0.97 0.003 260)`  | 卡片内文字                            |
-| `--popover`              | `bg-popover`                | `oklch(1 0 0)`             | `oklch(0.225 0.009 260)` | 弹窗、菜单与弹出层                    |
+| `--popover`              | `bg-popover`                | `oklch(1 0 0)`             | `oklch(0.2 0.008 260)`   | 弹窗、菜单与弹出层                    |
 | `--popover-foreground`   | `text-popover-foreground`   | `oklch(0.175 0.01 260)`    | `oklch(0.97 0.003 260)`  | 浮层内文字                            |
-| `--primary`              | `bg-primary`                | `oklch(0.488 0.217 262)`   | `oklch(0.67 0.17 256)`   | 电光蓝品牌强调色                      |
+| `--primary`              | `bg-primary`                | `oklch(0.488 0.217 262)`   | `oklch(0.66 0.18 256)`   | 电光蓝品牌强调色                      |
 | `--primary-foreground`   | `text-primary-foreground`   | `oklch(1 0 0)`             | `oklch(0.125 0.006 260)` | 主色表面上的文字                      |
-| `--secondary`            | `bg-secondary`              | `oklch(0.955 0.005 260)`   | `oklch(0.26 0.01 260)`   | 柔和中性表面（`variant="secondary"`） |
+| `--secondary`            | `bg-secondary`              | `oklch(0.955 0.005 260)`   | `oklch(0.24 0.009 260)`  | 柔和中性表面（`variant="secondary"`） |
 | `--secondary-foreground` | `text-secondary-foreground` | `oklch(0.175 0.01 260)`    | `oklch(0.97 0.003 260)`  | 次级表面上的文字                      |
-| `--muted`                | `bg-muted`                  | `oklch(0.955 0.004 260)`   | `oklch(0.24 0.009 260)`  | 浅填充与分区底色                      |
-| `--muted-foreground`     | `text-muted-foreground`     | `oklch(0.5 0.012 260)`     | `oklch(0.72 0.01 260)`   | 次要/辅助文案（AA 对比度）            |
-| `--accent`               | `bg-accent`                 | `oklch(0.94 0.006 260)`    | `oklch(0.27 0.011 260)`  | 悬停与激活项背景                      |
+| `--muted`                | `bg-muted`                  | `oklch(0.955 0.004 260)`   | `oklch(0.215 0.008 260)` | 浅填充与分区底色                      |
+| `--muted-foreground`     | `text-muted-foreground`     | `oklch(0.5 0.012 260)`     | `oklch(0.71 0.01 260)`   | 次要/辅助文案（AA 对比度）            |
+| `--accent`               | `bg-accent`                 | `oklch(0.955 0.006 260)`   | `oklch(0.25 0.01 260)`   | 悬停与激活项背景                      |
 | `--accent-foreground`    | `text-accent-foreground`    | `oklch(0.175 0.01 260)`    | `oklch(0.97 0.003 260)`  | 强调背景上的文字                      |
 | `--destructive`          | `text-destructive`          | `oklch(0.535 0.215 25)`    | `oklch(0.72 0.17 22)`    | 错误与危险操作（AA 对比度）           |
 | `--success`              | `text-success`              | `oklch(0.5 0.136 150)`     | `oklch(0.77 0.18 152)`   | 已完成、已通过                        |
-| `--warning`              | `text-warning`              | `oklch(0.53 0.133 53)`     | `oklch(0.79 0.155 75)`   | 需要关注                              |
+| `--warning`              | `text-warning`              | `oklch(0.53 0.133 53)`     | `oklch(0.82 0.155 75)`   | 需要关注                              |
 | `--info`                 | `text-info`                 | `oklch(0.51 0.112 238)`    | `oklch(0.77 0.125 235)`  | 进行中、中性通知                      |
 | `--border`               | `border-border`             | `oklch(0.905 0.004 260)`   | `oklch(1 0 0 / 8%)`      | 细分隔线与卡片描边                    |
-| `--input`                | `border-input`              | `oklch(0.83 0.008 260)`    | `oklch(1 0 0 / 18%)`     | 输入框边框                            |
+| `--input`                | `border-input`              | `oklch(0.88 0.006 260)`    | `oklch(1 0 0 / 12%)`     | 输入框边框                            |
 | `--ring`                 | `ring-ring`                 | `var(--primary)`           | `var(--primary)`         | 焦点轮廓环                            |
-| `--sidebar`              | `bg-sidebar`                | `oklch(0.985 0.002 260)`   | `oklch(0.165 0.007 260)` | 侧边栏背景                            |
+| `--sidebar`              | `bg-sidebar`                | `oklch(0.985 0.002 260)`   | `oklch(0.14 0.007 260)`  | 侧边栏背景                            |
 
 除标准 shadcn Token 外，`theme.css` 还定义了组件内部使用的控件与交互 Token：
 

@@ -32,28 +32,28 @@
 
 | توکن                     | نمونهٔ کلاس                   | روشن (`:root:not(.dark)`) | تیره (`.dark`)           | کاربرد                                 |
 | ------------------------ | --------------------------- | ------------------------- | ------------------------ | -------------------------------------- |
-| `--background`           | `bg-background`             | `oklch(0.978 0.002 260)`  | `oklch(0.145 0.007 260)` | زمینهٔ صفحه                             |
+| `--background`           | `bg-background`             | `oklch(0.978 0.002 260)`  | `oklch(0.125 0.006 260)` | زمینهٔ صفحه                             |
 | `--foreground`           | `text-foreground`           | `oklch(0.175 0.01 260)`   | `oklch(0.97 0.003 260)`  | متن اصلی                               |
-| `--card`                 | `bg-card`                   | `oklch(1 0 0)`            | `oklch(0.19 0.008 260)`  | کارت و پنل برجسته                      |
+| `--card`                 | `bg-card`                   | `oklch(1 0 0)`            | `oklch(0.165 0.007 260)` | کارت و پنل برجسته                      |
 | `--card-foreground`      | `text-card-foreground`      | `oklch(0.175 0.01 260)`   | `oklch(0.97 0.003 260)`  | متن داخل کارت                          |
-| `--popover`              | `bg-popover`                | `oklch(1 0 0)`            | `oklch(0.225 0.009 260)` | دیالوگ، منو، Popover                   |
+| `--popover`              | `bg-popover`                | `oklch(1 0 0)`            | `oklch(0.2 0.008 260)`   | دیالوگ، منو، Popover                   |
 | `--popover-foreground`   | `text-popover-foreground`   | `oklch(0.175 0.01 260)`   | `oklch(0.97 0.003 260)`  | متن داخل پنجره‌ها                       |
-| `--primary`              | `bg-primary`                | `oklch(0.488 0.217 262)`  | `oklch(0.67 0.17 256)`   | آبی برند                               |
+| `--primary`              | `bg-primary`                | `oklch(0.488 0.217 262)`  | `oklch(0.66 0.18 256)`   | آبی برند                               |
 | `--primary-foreground`   | `text-primary-foreground`   | `oklch(1 0 0)`            | `oklch(0.125 0.006 260)` | متن روی رنگ اصلی                       |
-| `--secondary`            | `bg-secondary`              | `oklch(0.955 0.005 260)`  | `oklch(0.26 0.01 260)`   | سطح خنثای ملایم (`variant="secondary"`) |
+| `--secondary`            | `bg-secondary`              | `oklch(0.955 0.005 260)`  | `oklch(0.24 0.009 260)`  | سطح خنثای ملایم (`variant="secondary"`) |
 | `--secondary-foreground` | `text-secondary-foreground` | `oklch(0.175 0.01 260)`   | `oklch(0.97 0.003 260)`  | متن روی سطح خنثا                       |
-| `--muted`                | `bg-muted`                  | `oklch(0.955 0.004 260)`  | `oklch(0.24 0.009 260)`  | پرکنندهٔ کم‌رنگ و نوارها                 |
-| `--muted-foreground`     | `text-muted-foreground`     | `oklch(0.5 0.012 260)`    | `oklch(0.72 0.01 260)`   | متن فرعی و راهنما (کنتراست AA)         |
-| `--accent`               | `bg-accent`                 | `oklch(0.94 0.006 260)`   | `oklch(0.27 0.011 260)`  | زمینهٔ hover و آیتم فعال                |
+| `--muted`                | `bg-muted`                  | `oklch(0.955 0.004 260)`  | `oklch(0.215 0.008 260)` | پرکنندهٔ کم‌رنگ و نوارها                 |
+| `--muted-foreground`     | `text-muted-foreground`     | `oklch(0.5 0.012 260)`    | `oklch(0.71 0.01 260)`   | متن فرعی و راهنما (کنتراست AA)         |
+| `--accent`               | `bg-accent`                 | `oklch(0.955 0.006 260)`  | `oklch(0.25 0.01 260)`   | زمینهٔ hover و آیتم فعال                |
 | `--accent-foreground`    | `text-accent-foreground`    | `oklch(0.175 0.01 260)`   | `oklch(0.97 0.003 260)`  | متن روی accent                         |
 | `--destructive`          | `text-destructive`          | `oklch(0.535 0.215 25)`   | `oklch(0.72 0.17 22)`    | خطا و کار مخرب (کنتراست AA)            |
 | `--success`              | `text-success`              | `oklch(0.5 0.136 150)`    | `oklch(0.77 0.18 152)`   | انجام‌شده، تأییدشده                     |
-| `--warning`              | `text-warning`              | `oklch(0.53 0.133 53)`    | `oklch(0.79 0.155 75)`   | نیازمند توجه                           |
+| `--warning`              | `text-warning`              | `oklch(0.53 0.133 53)`    | `oklch(0.82 0.155 75)`   | نیازمند توجه                           |
 | `--info`                 | `text-info`                 | `oklch(0.51 0.112 238)`   | `oklch(0.77 0.125 235)`  | در حال انجام، خبر خنثا                 |
 | `--border`               | `border-border`             | `oklch(0.905 0.004 260)`  | `oklch(1 0 0 / 8%)`      | خط جداکننده و دور کارت                 |
-| `--input`                | `border-input`              | `oklch(0.83 0.008 260)`   | `oklch(1 0 0 / 18%)`     | خط دور ورودی                           |
+| `--input`                | `border-input`              | `oklch(0.88 0.006 260)`   | `oklch(1 0 0 / 12%)`     | خط دور ورودی                           |
 | `--ring`                 | `ring-ring`                 | `var(--primary)`          | `var(--primary)`         | حلقهٔ فوکوس                             |
-| `--sidebar`              | `bg-sidebar`                | `oklch(0.985 0.002 260)`  | `oklch(0.165 0.007 260)` | زمینهٔ Sidebar                          |
+| `--sidebar`              | `bg-sidebar`                | `oklch(0.985 0.002 260)`  | `oklch(0.14 0.007 260)`  | زمینهٔ Sidebar                          |
 
 کنار توکن‌های معمول shadcn، ‏`theme.css` توکن‌هایی برای کنترل‌ها هم دارد که کامپوننت‌ها از آن‌ها استفاده می‌کنند:
 

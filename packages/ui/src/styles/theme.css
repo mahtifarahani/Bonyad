@@ -3,8 +3,8 @@
  * file defines the font stacks and type scale per script, the WCAG AA OKLCH palette (light &
  * dark), the surface ladder, radii, layered shadows and motion tokens.
  *
- *   primary     Electric blue        oklch(0.488 0.217 262) · dark oklch(0.67 0.17 256)
- *   secondary   Soft neutral surface oklch(0.955 0.005 260) · dark oklch(0.26 0.01 260)
+ *   primary     Electric blue        oklch(0.488 0.217 262) · dark oklch(0.66 0.18 256)
+ *   secondary   Soft neutral surface oklch(0.955 0.005 260) · dark oklch(0.24 0.009 260)
  *
  * Status colours, only for meaning (what each is for: COLOUR_USES in tooling/knowledge/ui.mjs):
  *   success     Green  done, approved     warning  Orange  needs attention
@@ -12,18 +12,18 @@
  * Each has a brighter `-soft` shade for tints (badges, alerts); in dark mode it is the colour itself.
  *
  * Surface ladder: light canvas oklch(0.978) → white cards, fields and popovers;
- * dark canvas oklch(0.145) → card 0.19 → popover 0.225, each with a hairline
+ * dark canvas oklch(0.125) → card 0.165 → popover 0.2, each with a hairline
  * border and (dark) a 1px top highlight in its shadow.
  *
  * Contrast (WCAG AA 4.5:1 text, 3:1 controls):
- *   Light: primary-fg/primary 6.67:1 (hover 8.21:1), primary/bg 6.26:1,
+ *   Light: primary-fg/primary 5.10:1 (hover 6.16:1), primary/bg 4.78:1,
  *          secondary-fg/secondary 16.6:1, muted-fg/muted 5.26:1, muted-fg/bg 5.63:1,
  *          destructive on its soft tint 4.5:1+, control-border-strong/white 3.64:1,
  *          success, warning and info: 5.2:1+ on bg, 4.6:1+ on their soft tint (up to 24%),
  *          4.5:1+ on a 10% tint of themselves and under white text.
- *   Dark:  primary-fg/primary 6.69:1, primary/card 6.12:1, primary/popover 5.66:1,
- *          muted-fg/popover 6.90:1, destructive on its 20% tint 4.6:1+,
- *          success, warning and info: 8.4:1+ on popover, 5.5:1+ on their 24% tint.
+ *   Dark:  primary-fg/primary 6.42:1, primary/card 6.13:1, primary/popover 5.75:1,
+ *          muted-fg/popover 7.03:1, destructive on its 20% tint 4.9:1+,
+ *          success, warning and info: 8.9:1+ on popover, 5.3:1+ on their 24% tint.
  *
  * Light-only overrides live in `:root:not(.dark)` so `.dark` is never clobbered
  * even if stylesheet order changes.
@@ -292,13 +292,13 @@
   --secondary-foreground: oklch(0.175 0.01 260);
   --muted: oklch(0.955 0.004 260);
   --muted-foreground: oklch(0.5 0.012 260);
-  --accent: oklch(0.94 0.006 260);
+  --accent: oklch(0.955 0.006 260);
   --accent-foreground: oklch(0.175 0.01 260);
   --destructive: oklch(0.535 0.215 25);
-  --destructive-soft: oklch(0.73 0.16 22);
+  --destructive-soft: oklch(0.75 0.135 22);
   --destructive-foreground: oklch(1 0 0);
   --success: oklch(0.5 0.136 150);
-  --success-soft: oklch(0.81 0.15 152);
+  --success-soft: oklch(0.81 0.19 152);
   --success-foreground: oklch(1 0 0);
   --warning: oklch(0.53 0.133 53);
   --warning-soft: oklch(0.83 0.138 72);
@@ -307,26 +307,26 @@
   --info-soft: oklch(0.81 0.1 235);
   --info-foreground: oklch(1 0 0);
   --border: oklch(0.905 0.004 260);
-  --input: oklch(0.83 0.008 260);
+  --input: oklch(0.88 0.006 260);
   --ring: var(--primary);
-  --chart-1: oklch(0.5 0.205 262);
-  --chart-2: oklch(0.65 0.11 188);
-  --chart-3: oklch(0.67 0.143 70);
-  --chart-4: oklch(0.67 0.18 300);
-  --chart-5: oklch(0.5 0.185 350);
+  --chart-1: oklch(0.55 0.21 260);
+  --chart-2: oklch(0.6 0.16 165);
+  --chart-3: oklch(0.73 0.17 75);
+  --chart-4: oklch(0.58 0.2 300);
+  --chart-5: oklch(0.59 0.21 24);
   --sidebar: oklch(0.985 0.002 260);
   --sidebar-foreground: oklch(0.175 0.01 260);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: oklch(0.94 0.006 260);
+  --sidebar-accent: oklch(0.948 0.006 260);
   --sidebar-accent-foreground: oklch(0.175 0.01 260);
   --sidebar-border: oklch(0.915 0.004 260);
   --sidebar-ring: var(--primary);
 
   --primary-hover: oklch(0.44 0.21 262);
-  --input-hover: oklch(0.72 0.01 260);
+  --input-hover: oklch(0.8 0.008 260);
   --control-border-strong: oklch(0.62 0.01 260);
-  --control-track: oklch(0.65 0.012 260);
+  --control-track: oklch(0.8 0.008 260);
   --overlay-scrim: oklch(0.2 0.015 260 / 24%);
   --field-surface: oklch(1 0 0);
 
@@ -350,19 +350,19 @@
 }
 
 .dark {
-  --background: oklch(0.145 0.007 260);
+  --background: oklch(0.125 0.006 260);
   --foreground: oklch(0.97 0.003 260);
-  --card: oklch(0.19 0.008 260);
+  --card: oklch(0.165 0.007 260);
   --card-foreground: oklch(0.97 0.003 260);
-  --popover: oklch(0.225 0.009 260);
+  --popover: oklch(0.2 0.008 260);
   --popover-foreground: oklch(0.97 0.003 260);
-  --primary: oklch(0.67 0.17 256);
+  --primary: oklch(0.66 0.18 256);
   --primary-foreground: oklch(0.125 0.006 260);
-  --secondary: oklch(0.26 0.01 260);
+  --secondary: oklch(0.24 0.009 260);
   --secondary-foreground: oklch(0.97 0.003 260);
-  --muted: oklch(0.24 0.009 260);
-  --muted-foreground: oklch(0.72 0.01 260);
-  --accent: oklch(0.27 0.011 260);
+  --muted: oklch(0.215 0.008 260);
+  --muted-foreground: oklch(0.71 0.01 260);
+  --accent: oklch(0.25 0.01 260);
   --accent-foreground: oklch(0.97 0.003 260);
   --destructive: oklch(0.72 0.17 22);
   --destructive-soft: var(--destructive);
@@ -370,33 +370,33 @@
   --success: oklch(0.77 0.18 152);
   --success-soft: var(--success);
   --success-foreground: oklch(0.125 0.006 260);
-  --warning: oklch(0.79 0.155 75);
+  --warning: oklch(0.82 0.155 75);
   --warning-soft: var(--warning);
   --warning-foreground: oklch(0.125 0.006 260);
   --info: oklch(0.77 0.125 235);
   --info-soft: var(--info);
   --info-foreground: oklch(0.125 0.006 260);
   --border: oklch(1 0 0 / 8%);
-  --input: oklch(1 0 0 / 18%);
+  --input: oklch(1 0 0 / 12%);
   --ring: var(--primary);
-  --chart-1: oklch(0.6 0.19 260);
-  --chart-2: oklch(0.81 0.12 185);
-  --chart-3: oklch(0.7 0.145 72);
-  --chart-4: oklch(0.76 0.14 304);
-  --chart-5: oklch(0.6 0.2 355);
-  --sidebar: oklch(0.165 0.007 260);
+  --chart-1: oklch(0.68 0.18 258);
+  --chart-2: oklch(0.72 0.15 165);
+  --chart-3: oklch(0.8 0.15 78);
+  --chart-4: oklch(0.72 0.18 300);
+  --chart-5: oklch(0.7 0.18 24);
+  --sidebar: oklch(0.14 0.007 260);
   --sidebar-foreground: oklch(0.97 0.003 260);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: oklch(0.24 0.009 260);
+  --sidebar-accent: oklch(0.215 0.009 260);
   --sidebar-accent-foreground: oklch(0.97 0.003 260);
   --sidebar-border: oklch(1 0 0 / 7%);
   --sidebar-ring: var(--primary);
 
-  --primary-hover: oklch(0.72 0.145 256);
-  --input-hover: oklch(1 0 0 / 30%);
+  --primary-hover: oklch(0.71 0.165 256);
+  --input-hover: oklch(1 0 0 / 22%);
   --control-border-strong: oklch(1 0 0 / 38%);
-  --control-track: oklch(1 0 0 / 38%);
+  --control-track: oklch(1 0 0 / 18%);
   --overlay-scrim: oklch(0 0 0 / 55%);
   --field-surface: oklch(1 0 0 / 3.5%);
 

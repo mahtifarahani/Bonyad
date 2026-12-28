@@ -95,17 +95,17 @@ const hideBelowClass: Record<'md' | 'lg' | 'xl', string> = {
   lg: 'hidden @3xl/table:table-cell',
   xl: 'hidden @4xl/table:table-cell',
 }
-// Opaque so scrolled cells pass under it; matches the card surface, row hover (70% muted) and
-// selection (10% primary), mixed in oklab like Tailwind's `/10` (oklch turns the blue pink), with
-// the inner divider and scroll-overflow shadow shown only when content sits past the inline-end edge.
+// Opaque so scrolled cells pass under it; matches the card surface, row hover (40% muted) and
+// selection (6% primary), mixed in oklab like Tailwind's `/6` (oklch turns the blue pink), with
+// the inner divider flipped for RTL, and a scroll shadow shown only when content sits past the inline-end edge.
 const stickyEdgeShadow =
-  'z-1 before:pointer-events-none before:absolute before:inset-y-0 before:end-full before:w-4 before:bg-linear-to-l before:from-foreground/[0.06] before:to-transparent before:opacity-0 before:transition-opacity rtl:before:bg-linear-to-r dark:before:from-black/30 [[data-slot=data-table][data-end-overflow]_&]:shadow-[inset_1px_0_0_var(--border)] rtl:[[data-slot=data-table][data-end-overflow]_&]:shadow-[inset_-1px_0_0_var(--border)] [[data-slot=data-table][data-end-overflow]_&]:before:opacity-100'
+  'z-1 before:pointer-events-none before:absolute before:inset-y-0 before:end-full before:w-4 before:bg-linear-to-l before:from-foreground/[0.06] before:to-transparent before:opacity-0 before:transition-opacity rtl:before:bg-linear-to-r dark:before:from-black/30 [[data-slot=data-table][data-end-overflow]_&]:before:opacity-100'
 const stickyCellClass = cn(
-  'sticky end-0 bg-card transition-colors [tr:hover>&]:bg-[color-mix(in_oklab,var(--muted)_70%,var(--card))] [tr:has([aria-expanded=true])>&]:bg-[color-mix(in_oklab,var(--muted)_70%,var(--card))] [tr[data-state=selected]>&]:bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))]',
+  'sticky end-0 bg-card shadow-[inset_1px_0_0_var(--border)] rtl:shadow-[inset_-1px_0_0_var(--border)] transition-colors [tr:hover>&]:bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))] [tr:has([aria-expanded=true])>&]:bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))] [tr[data-state=selected]>&]:bg-[color-mix(in_oklab,var(--primary)_6%,var(--card))]',
   stickyEdgeShadow,
 )
 const stickyHeadClass = cn(
-  'sticky end-0 bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))]',
+  'sticky end-0 bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))] shadow-[inset_1px_0_0_var(--border)] rtl:shadow-[inset_-1px_0_0_var(--border)]',
   stickyEdgeShadow,
 )
 

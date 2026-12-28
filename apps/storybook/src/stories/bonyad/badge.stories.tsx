@@ -85,7 +85,7 @@ const surfaces = [
   'bg-secondary',
   'bg-sidebar',
   'bg-sidebar-accent',
-  'bg-card *:bg-primary/10',
+  'bg-card *:bg-primary/6',
   'bg-card *:bg-accent/60',
   'bg-card *:tone-warning *:bg-tone-soft/16',
   'bg-card *:tone-destructive *:bg-tone-soft/16',

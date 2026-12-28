@@ -32,28 +32,28 @@ Bonyad nutzt eine gezielte Abstufung von Flächen, damit sich Ebenen im hellen w
 
 | Token                    | Utility-Beispiel            | Hell (`:root:not(.dark)`) | Dunkel (`.dark`)         | Rolle                                          |
 | ------------------------ | --------------------------- | ------------------------- | ------------------------ | ---------------------------------------------- |
-| `--background`           | `bg-background`             | `oklch(0.978 0.002 260)`  | `oklch(0.145 0.007 260)` | Seitenhintergrund                              |
+| `--background`           | `bg-background`             | `oklch(0.978 0.002 260)`  | `oklch(0.125 0.006 260)` | Seitenhintergrund                              |
 | `--foreground`           | `text-foreground`           | `oklch(0.175 0.01 260)`   | `oklch(0.97 0.003 260)`  | Standard-Fließtext                             |
-| `--card`                 | `bg-card`                   | `oklch(1 0 0)`            | `oklch(0.19 0.008 260)`  | Karten und abgehobene Flächen                  |
+| `--card`                 | `bg-card`                   | `oklch(1 0 0)`            | `oklch(0.165 0.007 260)` | Karten und abgehobene Flächen                  |
 | `--card-foreground`      | `text-card-foreground`      | `oklch(0.175 0.01 260)`   | `oklch(0.97 0.003 260)`  | Text in Karten                                 |
-| `--popover`              | `bg-popover`                | `oklch(1 0 0)`            | `oklch(0.225 0.009 260)` | Dialoge, Menüs, Popovers                       |
+| `--popover`              | `bg-popover`                | `oklch(1 0 0)`            | `oklch(0.2 0.008 260)`   | Dialoge, Menüs, Popovers                       |
 | `--popover-foreground`   | `text-popover-foreground`   | `oklch(0.175 0.01 260)`   | `oklch(0.97 0.003 260)`  | Text in Overlays                               |
-| `--primary`              | `bg-primary`                | `oklch(0.488 0.217 262)`  | `oklch(0.67 0.17 256)`   | Markenakzent in kräftigem Blau                 |
+| `--primary`              | `bg-primary`                | `oklch(0.488 0.217 262)`  | `oklch(0.66 0.18 256)`   | Markenakzent in kräftigem Blau                 |
 | `--primary-foreground`   | `text-primary-foreground`   | `oklch(1 0 0)`            | `oklch(0.125 0.006 260)` | Text auf Primärflächen                         |
-| `--secondary`            | `bg-secondary`              | `oklch(0.955 0.005 260)`  | `oklch(0.26 0.01 260)`   | Sanfte neutrale Fläche (`variant="secondary"`) |
+| `--secondary`            | `bg-secondary`              | `oklch(0.955 0.005 260)`  | `oklch(0.24 0.009 260)`  | Sanfte neutrale Fläche (`variant="secondary"`) |
 | `--secondary-foreground` | `text-secondary-foreground` | `oklch(0.175 0.01 260)`   | `oklch(0.97 0.003 260)`  | Text auf Sekundärflächen                       |
-| `--muted`                | `bg-muted`                  | `oklch(0.955 0.004 260)`  | `oklch(0.24 0.009 260)`  | Dezente Füllungen und Bänder                   |
-| `--muted-foreground`     | `text-muted-foreground`     | `oklch(0.5 0.012 260)`    | `oklch(0.72 0.01 260)`   | Sekundär- und Hilfstext (AA-Kontrast)          |
-| `--accent`               | `bg-accent`                 | `oklch(0.94 0.006 260)`   | `oklch(0.27 0.011 260)`  | Hintergründe für Hover und aktive Elemente     |
+| `--muted`                | `bg-muted`                  | `oklch(0.955 0.004 260)`  | `oklch(0.215 0.008 260)` | Dezente Füllungen und Bänder                   |
+| `--muted-foreground`     | `text-muted-foreground`     | `oklch(0.5 0.012 260)`    | `oklch(0.71 0.01 260)`   | Sekundär- und Hilfstext (AA-Kontrast)          |
+| `--accent`               | `bg-accent`                 | `oklch(0.955 0.006 260)`  | `oklch(0.25 0.01 260)`   | Hintergründe für Hover und aktive Elemente     |
 | `--accent-foreground`    | `text-accent-foreground`    | `oklch(0.175 0.01 260)`   | `oklch(0.97 0.003 260)`  | Text auf Akzentfüllungen                       |
 | `--destructive`          | `text-destructive`          | `oklch(0.535 0.215 25)`   | `oklch(0.72 0.17 22)`    | Fehler und destruktive Aktionen (AA-Kontrast)  |
 | `--success`              | `text-success`              | `oklch(0.5 0.136 150)`    | `oklch(0.77 0.18 152)`   | Erledigt, freigegeben                          |
-| `--warning`              | `text-warning`              | `oklch(0.53 0.133 53)`    | `oklch(0.79 0.155 75)`   | Erfordert Aufmerksamkeit                       |
+| `--warning`              | `text-warning`              | `oklch(0.53 0.133 53)`    | `oklch(0.82 0.155 75)`   | Erfordert Aufmerksamkeit                       |
 | `--info`                 | `text-info`                 | `oklch(0.51 0.112 238)`   | `oklch(0.77 0.125 235)`  | In Bearbeitung, neutraler Hinweis              |
 | `--border`               | `border-border`             | `oklch(0.905 0.004 260)`  | `oklch(1 0 0 / 8%)`      | Feine Trennlinien und Kartenrahmen             |
-| `--input`                | `border-input`              | `oklch(0.83 0.008 260)`   | `oklch(1 0 0 / 18%)`     | Rahmen von Eingabefeldern                      |
+| `--input`                | `border-input`              | `oklch(0.88 0.006 260)`   | `oklch(1 0 0 / 12%)`     | Rahmen von Eingabefeldern                      |
 | `--ring`                 | `ring-ring`                 | `var(--primary)`          | `var(--primary)`         | Fokusringe                                     |
-| `--sidebar`              | `bg-sidebar`                | `oklch(0.985 0.002 260)`  | `oklch(0.165 0.007 260)` | Hintergrund der Seitenleiste                   |
+| `--sidebar`              | `bg-sidebar`                | `oklch(0.985 0.002 260)`  | `oklch(0.14 0.007 260)`  | Hintergrund der Seitenleiste                   |
 
 Zusätzlich zu den Standard-shadcn-Tokens definiert `theme.css` Steuerungs- und Interaktionstokens, die Komponenten intern nutzen:
 
