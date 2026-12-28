@@ -580,6 +580,112 @@ function handMadeBars(code: string): number[] {
   return found
 }
 
+// UI SDK throws for a part outside its own root. Sheet is Dialog's primitive, so their parts mix.
+const OVERLAYS: Record<string, string> = {
+  Dialog: 'Dialog',
+  Sheet: 'Dialog',
+  AlertDialog: 'AlertDialog',
+  Drawer: 'Drawer',
+  Popover: 'Popover',
+  HoverCard: 'HoverCard',
+}
+const OVERLAY_ROOT =
+  /^(Dialog|Sheet|AlertDialog|Drawer|Popover|HoverCard)(?:Content)?$/
+const OVERLAY_PART =
+  /^(Dialog|Sheet|AlertDialog|Drawer|Popover)(Title|Description|Close|Cancel)$/
+const RADIO_ITEM = /^(DropdownMenu|ContextMenu|Menubar)RadioItem$/
+const MENU_CONTENT = /^(?:DropdownMenu|ContextMenu|Menubar)(?:Sub)?Content$/
+
+/** The components around the tag at `at`, outermost first; `undefined` when it is in a tag's prop. */
+function componentsAround(code: string, at: number): string[] | undefined {
+  const around: string[] = []
+  for (const m of code
+    .slice(0, at)
+    .matchAll(/(?<![\w.])<([A-Za-z][\w.]*)(?=[\s>/])/g)) {
+    const end = openingTagEnd(code, m.index)
+    if (end > at) return undefined
+    if (
+      /^[A-Z]|\./.test(m[1]!) &&
+      code[end - 2] !== '/' &&
+      closingTagStart(code, m[1]!, end) > at
+    )
+      around.push(m[1]!)
+  }
+  return around
+}
+
+/** Parts of `@bonyad/ui` that crash the page: in the JSX of another overlay, or without their group. */
+function misplacedParts(
+  code: string,
+): { index: number; message: string; fix: string }[] {
+  const imported = new Set(
+    [
+      ...code.matchAll(
+        /\bimport\s*\{([^}]*)\}\s*from\s*['"]@bonyad\/ui\/[^'"]+['"]/g,
+      ),
+    ].flatMap((m) => m[1]!.split(',').map((name) => name.trim())),
+  )
+  const found: { index: number; message: string; fix: string }[] = []
+  for (const m of code.matchAll(/(?<![\w.])<([A-Z]\w*)(?=[\s/>])/g)) {
+    const name = m[1]!
+    if (!imported.has(name)) continue
+    const part = OVERLAY_PART.exec(name)
+    const menu = RADIO_ITEM.exec(name)?.[1]
+    if (!part && !menu) continue
+    const around = componentsAround(code, m.index)
+    if (!around) continue
+    const isWrong = (parent: string) =>
+      imported.has(parent) && (part ? OVERLAY_ROOT : MENU_CONTENT).test(parent)
+    const nearest = around.findLastIndex(isWrong)
+    if (nearest === -1) continue
+    // A component of the app's own may bring the right parent.
+    if (
+      around
+        .slice(nearest + 1)
+        .some(
+          (parent) =>
+            !imported.has(parent) &&
+            !/^(?:React\.)?Fragment$|^Form$|\.AppForm$/.test(parent),
+        )
+    )
+      continue
+    if (menu) {
+      if (around.some((parent) => parent.endsWith('RadioGroup'))) continue
+      found.push({
+        index: m.index,
+        message: `<${name}> is outside <${menu}RadioGroup>, so the page crashes when the menu opens.`,
+        fix: `Put <${menu}RadioGroup value={…} onValueChange={…}> around the <${name}>s.`,
+      })
+      continue
+    }
+    const family = OVERLAYS[part![1]!]
+    if (
+      around.some(
+        (parent) => OVERLAYS[OVERLAY_ROOT.exec(parent)?.[1] ?? ''] === family,
+      )
+    )
+      continue
+    const root = OVERLAY_ROOT.exec(around[nearest]!)![1]!
+    // A popover in a dialog may close the dialog.
+    const closes = part![2] === 'Close' || part![2] === 'Cancel'
+    if (closes && /^(?:Popover|HoverCard)$/.test(root)) continue
+    const right = closes
+      ? root === 'AlertDialog'
+        ? 'AlertDialogCancel'
+        : `${root}Close`
+      : `${root}${part![2]}`
+    found.push({
+      index: m.index,
+      message: `<${name}> is inside <${root}>, so the page crashes when it opens.`,
+      fix:
+        root === 'HoverCard'
+          ? 'A hover card has no such part: write a plain <p>, or use Popover.'
+          : `Use <${right}> from '@bonyad/ui/${root === 'AlertDialog' ? 'alert-dialog' : root.toLowerCase()}'.`,
+    })
+  }
+  return found
+}
+
 const isCode = (file: string) => /\.[cm]?[jt]sx?$/.test(file)
 
 // Where class names live: `className=` / `class=` (and props, keys or variables named `…ClassName`,
@@ -855,6 +961,10 @@ export function lintUiSource(
         'Hand-made bar chart (heights from the data): bars with a height in % stay empty when a parent has no fixed height, and it has no axis, tooltip or text for a screen reader.',
         "Use Chart, defineChart and barY from '@bonyad/ui/chart': ui_get_component({ name: \"chart\" }) has a bar chart to copy. For one value's progress use Progress or Meter.",
       )
+
+  if (importsUi && /\.[jt]sx$/.test(file))
+    for (const { index, message, fix } of misplacedParts(code))
+      add('error', 'parts', index, message, fix)
 
   if (importsUi && /\.[jt]sx$/.test(file))
     for (const index of mutedCardTitles(code))

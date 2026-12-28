@@ -312,6 +312,57 @@ describe('lintUiSource', () => {
     ).toEqual([])
   })
 
+  it('flags a part inside another overlay, or a radio item without its group', () => {
+    const names =
+      'Dialog, DialogContent, DialogTitle, DialogClose, SheetContent, SheetTitle, AlertDialogContent, DrawerContent, DrawerHeader, DrawerTitle, DrawerClose, PopoverContent, PopoverTitle, DropdownMenuContent, DropdownMenuGroup, DropdownMenuRadioGroup, DropdownMenuRadioItem'
+    const fixes = (jsx: string, imports = names) =>
+      lintUiSource(
+        'src/a.tsx',
+        `import { ${imports} } from '@bonyad/ui/dialog'\nconst a = (\n${jsx}\n)`,
+      )
+        .filter(({ check }) => check === 'parts')
+        .map(({ fix }) => /<(\w+)/.exec(fix!)?.[1])
+    for (const [jsx, right] of [
+      [
+        '<DrawerContent><DrawerHeader><DialogTitle>a</DialogTitle></DrawerHeader></DrawerContent>',
+        'DrawerTitle',
+      ],
+      [
+        '<SheetContent><Form form={form}><DrawerClose /></Form></SheetContent>',
+        'SheetClose',
+      ],
+      [
+        '<AlertDialogContent>{ok && <DialogClose>a</DialogClose>}</AlertDialogContent>',
+        'AlertDialogCancel',
+      ],
+      [
+        '<DialogContent><PopoverTitle>a</PopoverTitle></DialogContent>',
+        'DialogTitle',
+      ],
+      [
+        '<DropdownMenuContent><DropdownMenuGroup>{l.map((a) => <DropdownMenuRadioItem value={a} />)}</DropdownMenuGroup></DropdownMenuContent>',
+        'DropdownMenuRadioGroup',
+      ],
+    ] as const)
+      expect(fixes(jsx)).toEqual([right])
+    for (const jsx of [
+      // One primitive, the right one further out, a prop, the app's own component, no parent here.
+      '<SheetContent><DialogTitle>a</DialogTitle></SheetContent>',
+      '<DialogContent><DrawerContent><DialogClose /></DrawerContent></DialogContent>',
+      '<DrawerContent><Shell title={<DialogTitle>a</DialogTitle>} /></DrawerContent>',
+      '<DrawerContent><MyDialog><DialogTitle>a</DialogTitle></MyDialog></DrawerContent>',
+      '<PopoverContent><DialogClose /></PopoverContent>',
+      '<div><DrawerContent /><DialogTitle>a</DialogTitle></div>',
+      '<DropdownMenuContent><DropdownMenuRadioGroup><DropdownMenuRadioItem value="a" /></DropdownMenuRadioGroup></DropdownMenuContent>',
+      '<DropdownMenuRadioItem value="a" />',
+    ])
+      expect(fixes(jsx)).toEqual([])
+    // The app's own part of the same name.
+    expect(
+      fixes('<DrawerContent><DialogTitle /></DrawerContent>', 'DrawerContent'),
+    ).toEqual([])
+  })
+
   it('flags an icon-only button without a name', () => {
     const lines = (jsx: string) =>
       checks(
