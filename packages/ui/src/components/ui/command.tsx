@@ -139,7 +139,7 @@ function CommandInput({
   const strings = React.use(UiStringsContext)
   return (
     <div data-slot="command-input-wrapper" className="shrink-0 p-1 pb-0">
-      <InputGroup className="h-8! rounded-lg! border-(--control-border-strong) shadow-none! focus-within:border-ring *:data-[slot=input-group-addon]:ps-2!">
+      <InputGroup className="h-8! max-md:h-10! rounded-lg! border-(--control-border-strong) shadow-none! focus-within:border-ring *:data-[slot=input-group-addon]:ps-2!">
         <CommandPrimitive.CommandInput
           aria-label={props.placeholder || strings["Search for a command to run..."]}
           className={cn(

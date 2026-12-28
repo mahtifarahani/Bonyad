@@ -178,7 +178,7 @@ function ComboboxClear({
     <ComboboxPrimitive.ComboboxClear
       aria-label={React.use(UiStringsContext)["Clear"]}
       render={<InputGroupButton variant="ghost" size="icon-xs" />}
-      className={cn("disabled:opacity-100", className)}
+      className={cn("relative disabled:opacity-100 max-md:after:absolute max-md:after:-inset-2", className)}
       {...props}
     >
       <IconX className="pointer-events-none" />
@@ -223,7 +223,7 @@ function ComboboxInput({
           <ComboboxPrimitive.ComboboxTrigger
             aria-label={React.use(UiStringsContext)["Show options"]}
             render={<InputGroupButton size="icon-xs" variant="ghost" />}
-            className="group-has-data-[slot=combobox-clear]/input-group:hidden disabled:opacity-100 data-pressed:bg-transparent [&_svg:not([class*='size-'])]:size-4"
+            className="relative group-has-data-[slot=combobox-clear]/input-group:hidden disabled:opacity-100 data-pressed:bg-transparent max-md:after:absolute max-md:after:-inset-2 [&_svg:not([class*='size-'])]:size-4"
             disabled={disabled}
           >
             <IconChevronDown className="pointer-events-none size-4 text-muted-foreground" />
