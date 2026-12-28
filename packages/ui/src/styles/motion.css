@@ -456,11 +456,23 @@
   scale: 1.08 0.94;
 }
 
-/* Slider thumb: tactile press on all devices, hover zoom only on fine pointers. */
+/* Slider thumb: tactile press on all devices, hover zoom only on fine pointers. With few steps on a
+   wide track each step is a long way, so the thumb and the fill glide to it, together. */
 [data-slot='slider-thumb'] {
   transition:
+    inset-inline-start 120ms var(--ease-out),
+    bottom 120ms var(--ease-out),
+    translate 120ms var(--ease-out),
     scale 160ms var(--ease-spring),
     box-shadow 160ms var(--ease-out);
+}
+
+[data-slot='slider-indicator'] {
+  transition:
+    inset-inline-start 120ms var(--ease-out),
+    bottom 120ms var(--ease-out),
+    width 120ms var(--ease-out),
+    height 120ms var(--ease-out);
 }
 
 [data-slot='slider-thumb']:active:not(:disabled):not([data-disabled]) {
@@ -772,6 +784,7 @@
   [data-slot='progress-indicator'],
   [data-slot='switch-thumb'],
   [data-slot='slider-thumb'],
+  [data-slot='slider-indicator'],
   [data-slot='checkbox-indicator'],
   [data-slot='radio-indicator'],
   [data-slot='navigation-menu-trigger'] > svg {

@@ -28,7 +28,7 @@
   }
 }
 
-/* Menu, select, command and slider items carry `cursor-default` in shadcn's
+/* Menu, select and command items carry `cursor-default` in shadcn's
    generated utilities; keep these unlayered so pointer wins over `cursor-default`
    while still respecting disabled states. */
 :where(
@@ -36,20 +36,30 @@
     [role='menuitemcheckbox'],
     [role='menuitemradio'],
     [role='option'],
-    [role='slider'],
     [data-slot='command-item'],
     [data-slot='select-item'],
-    [data-slot='combobox-item'],
-    [data-slot='slider-track'],
-    [data-slot='slider-thumb']
+    [data-slot='combobox-item']
   ):not(:disabled):not([aria-disabled='true']):not([data-disabled='']):not(
     [data-disabled='true']
   ) {
   cursor: pointer;
 }
 
-:where([data-slot='slider-thumb']):active:not(:disabled):not(
-    [aria-disabled='true']
-  ):not([data-disabled='']):not([data-disabled='true']) {
+/* A slider: a press anywhere on it moves the thumb, and the thumb is held. While it is dragged the
+   pointer may be anywhere on the page, and the hand stays closed. */
+[data-slot='slider-control']:not([data-disabled]) {
+  cursor: pointer;
+
+  [data-slot='slider-thumb'] {
+    cursor: grab;
+  }
+
+  &[data-dragging],
+  &[data-dragging] * {
+    cursor: grabbing;
+  }
+}
+
+html:has([data-slot='slider-control'][data-dragging]) * {
   cursor: grabbing;
 }
