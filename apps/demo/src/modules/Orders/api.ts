@@ -9,7 +9,7 @@ import type { Product } from '@/modules/Products/types'
 
 import { getOrdersMessages } from './messages'
 import { type OrdersSearch, resolveDatePreset } from './schemas'
-import type { Order, OrderItem, OrderStatus } from './types'
+import type { Order, OrderAuditEntry, OrderItem, OrderStatus } from './types'
 
 // The only file that touches the data source. Pages and forms use these options.
 
@@ -40,6 +40,7 @@ export const ordersKeys = {
   board: (search: Pick<OrdersSearch, 'q' | 'createdAt' | 'sort' | 'status'>) =>
     ['orders', 'board', search] as const,
   detail: (id: string) => ['orders', 'detail', id] as const,
+  audit: (id: string) => ['orders', 'audit', id] as const,
   nextCode: () => ['orders', 'next-code'] as const,
   customerSearch: (text: string) => ['orders', 'customers', text] as const,
   productsCatalog: () => ['orders', 'products'] as const,
@@ -103,6 +104,14 @@ export const orderQuery = (id: string) =>
   queryOptions({
     queryKey: ordersKeys.detail(id),
     queryFn: ({ signal }) => request<Order>(`/api/orders/${id}`, { signal }),
+  })
+
+/** Server-recorded field diffs for an order (omits fields the reader may not see). */
+export const orderAuditQuery = (id: string) =>
+  queryOptions({
+    queryKey: ordersKeys.audit(id),
+    queryFn: ({ signal }) =>
+      request<OrderAuditEntry[]>(`/api/orders/${id}/history`, { signal }),
   })
 
 export const nextOrderCodeQuery = () =>

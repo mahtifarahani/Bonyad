@@ -279,6 +279,24 @@
       ]
     },
     {
+      "slug": "record-history",
+      "title": "Record history (audit log with field diffs)",
+      "summary": "A record tab showing who changed what and when (field, before → after), formatted with the page's own formatters, with person filter and folded system events.",
+      "demoPath": "/orders/1/history",
+      "points": [
+        "The server records every audit entry on mutations and omits fields the reader may not see; never record audit history from the browser.",
+        "Format old and new values through the same formatters as the record page (`formatMoney`, `formatDate`, status and enum label maps).",
+        "Fold noisy system events (webhooks, background jobs) behind a switch by default while showing their count.",
+        "Expose the tab via `staticData: { tab: { order }, hotkey }` under the record's `TabLayout`."
+      ],
+      "files": [
+        "routes/(app)/orders/$id/history.tsx",
+        "modules/Orders/modules/Detail/components/OrderHistoryTab/OrderHistoryTab.tsx",
+        "modules/Orders/api.ts",
+        "modules/Orders/types.ts"
+      ]
+    },
+    {
       "slug": "mock-api",
       "title": "Mock API with MSW",
       "summary": "Only for prototyping without a backend (skip if a real API exists): MSW worker setup, handler registration, offset-list and cursor handlers, and seed data.",

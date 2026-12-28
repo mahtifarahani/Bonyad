@@ -172,6 +172,17 @@ const fa = {
       deleted: 'نمای ذخیره‌شده حذف شد.',
     },
   },
+  history: {
+    actorFilter: 'فیلتر بر اساس شخص',
+    allActors: 'همهٔ افراد',
+    showSystem: (count: string) => `رویدادهای سیستمی (${count})`,
+    systemBadge: 'سیستم',
+    fieldColumn: 'فیلد',
+    oldValueColumn: 'مقدار قبلی',
+    newValueColumn: 'مقدار جدید',
+    empty: 'تغییری با این فیلتر ثبت نشده است.',
+    emptyValue: '—',
+  },
 }
 
 const en: typeof fa = {
@@ -343,6 +354,17 @@ const en: typeof fa = {
       updated: 'Saved view updated.',
       deleted: 'Saved view deleted.',
     },
+  },
+  history: {
+    actorFilter: 'Filter by person',
+    allActors: 'Everyone',
+    showSystem: (count) => `System events (${count})`,
+    systemBadge: 'System',
+    fieldColumn: 'Field',
+    oldValueColumn: 'Before',
+    newValueColumn: 'After',
+    empty: 'No changes match this filter.',
+    emptyValue: '—',
   },
 }
 
