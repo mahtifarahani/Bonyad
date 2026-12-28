@@ -1,0 +1,136 @@
+"use client"
+
+import * as React from "react"
+import {
+  mergeProps,
+  renderElement,
+  type RenderProp,
+} from "@ui-sdk/react/primitive"
+import { cn } from "@/lib/dx-cn"
+import { IconChevronRight, IconDots } from "@tabler/icons-react"
+import { UiStringsContext } from "@/lib/ui-strings"
+
+function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
+  return (
+    <nav
+      aria-label="breadcrumb"
+      data-slot="breadcrumb"
+      className={cn(className)}
+      {...props}
+    />
+  )
+}
+
+function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {
+  return (
+    <ol
+      data-slot="breadcrumb-list"
+      className={cn(
+"flex flex-wrap items-center gap-1 text-body-s wrap-break-word text-muted-foreground",
+
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
+  return (
+    <li
+      data-slot="breadcrumb-item"
+      className={cn(
+"inline-flex items-center gap-1",
+ className)}
+      {...props}
+    />
+  )
+}
+
+function BreadcrumbLink({
+  className,
+  render,
+  ...props
+}: React.ComponentProps<"a"> & { render?: RenderProp }) {
+  return renderElement(
+    "a",
+    mergeProps(
+      { "data-slot": "breadcrumb-link" },
+      {
+        className: cn("transition-colors hover:text-foreground", className),
+      },
+      props
+    ),
+    render
+  )
+}
+
+function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      data-slot="breadcrumb-page"
+      role="link"
+      aria-disabled="true"
+      aria-current="page"
+      className={cn(
+"font-regular text-foreground",
+ className)}
+      {...props}
+    />
+  )
+}
+
+function BreadcrumbSeparator({
+  children,
+  className,
+  ...props
+}: React.ComponentProps<"li">) {
+  return (
+    <li
+      data-slot="breadcrumb-separator"
+      role="presentation"
+      aria-hidden="true"
+      className={cn(
+"[&>svg]:size-3.5",
+ className)}
+      {...props}
+    >
+      {children ?? (
+        <IconChevronRight className="rtl:rotate-180" />
+      )}
+    </li>
+  )
+}
+
+function BreadcrumbEllipsis({
+  className,
+  ...props
+}: React.ComponentProps<"span">) {
+  return (
+    <span
+      data-slot="breadcrumb-ellipsis"
+      role="presentation"
+      aria-hidden="true"
+      className={cn(
+"flex size-5 items-center justify-center [&>svg]:size-3.5",
+
+        className
+      )}
+      {...props}
+    >
+      <IconDots
+      />
+      <span className="sr-only">{React.use(UiStringsContext)["More"]}</span>
+    </span>
+  )
+}
+
+export {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+  BreadcrumbEllipsis,
+}

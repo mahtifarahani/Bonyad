@@ -1,0 +1,86 @@
+/*
+ * Names the demo's pages and Bonyad's extra components read and DX doesn't have, each pointing at
+ * DX's nearest token. No colour is made up here.
+ */
+@theme inline static {
+  --font-heading: var(--font-sans);
+
+  --color-success: var(--success-background-1);
+  --color-success-foreground: var(--success-foreground-inverted);
+  --color-success-soft: var(--success-stroke-3);
+  --color-warning: var(--warning-foreground-2);
+  --color-warning-foreground: var(--warning-foreground-inverted);
+  --color-warning-soft: var(--warning-stroke-3);
+  --color-info: var(--info-foreground-2);
+  --color-info-foreground: var(--info-foreground-inverted);
+  --color-info-soft: var(--info-stroke-3);
+  --color-destructive-soft: var(--danger-stroke-3);
+
+  --color-tone: var(--tone);
+  --color-tone-soft: var(--tone-soft);
+  --color-tone-foreground: var(--tone-foreground);
+  --color-tone-text: var(--tone-text);
+}
+
+@utility tone-primary {
+  --tone: var(--brand-background-1);
+  --tone-soft: var(--brand-stroke-3);
+  --tone-foreground: var(--brand-foreground-inverted);
+  --tone-text: var(--brand-foreground-1);
+}
+@utility tone-secondary {
+  --tone: var(--neutral-background-2);
+  --tone-soft: var(--surface-border-3);
+  --tone-foreground: var(--neutral-foreground-1);
+  --tone-text: var(--neutral-foreground-1);
+}
+@utility tone-success {
+  --tone: var(--success-background-1);
+  --tone-soft: var(--success-stroke-3);
+  --tone-foreground: var(--success-foreground-inverted);
+  --tone-text: var(--success-text);
+}
+@utility tone-warning {
+  --tone: var(--warning-background-1);
+  --tone-soft: var(--warning-stroke-3);
+  --tone-foreground: var(--warning-foreground-inverted);
+  --tone-text: var(--warning-foreground-1);
+}
+@utility tone-info {
+  --tone: var(--info-background-1);
+  --tone-soft: var(--info-stroke-3);
+  --tone-foreground: var(--info-foreground-inverted);
+  --tone-text: var(--info-foreground-1);
+}
+@utility tone-destructive {
+  --tone: var(--destructive);
+  --tone-soft: var(--danger-stroke-3);
+  --tone-foreground: var(--destructive-foreground);
+  --tone-text: var(--destructive-text);
+}
+
+:root {
+  --ui-font-sans: var(--font-sans);
+  --ui-font-fa: var(--font-sans);
+  --ui-font-en: var(--font-sans);
+
+  --success: var(--success-background-1);
+  --success-soft: var(--success-stroke-3);
+  --warning: var(--warning-foreground-2);
+  --warning-soft: var(--warning-stroke-3);
+  --info: var(--info-foreground-2);
+  --info-soft: var(--info-stroke-3);
+  --destructive-soft: var(--danger-stroke-3);
+
+  --field-surface: var(--background);
+  --field-radius: var(--radius-lg);
+  --input-hover: var(--input);
+  --control-border-strong: var(--input);
+  --control-track: var(--input);
+  --overlay-scrim: var(--color-black-alpha-10);
+  --shadow-primary: 0 0 #0000;
+  --shadow-field: 0 0 #0000;
+  --shadow-surface: 0 0 #0000;
+  --shadow-overlay: var(--shadow-md);
+  --shadow-overlay-lg: var(--shadow-lg);
+}

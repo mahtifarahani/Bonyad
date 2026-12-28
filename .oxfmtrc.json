@@ -12,6 +12,8 @@
     "pnpm-lock.yaml",
     "CHANGELOG.md",
     "packages/ui/src/components/ui/**",
+    "apps/demo-dx/src/ui/**",
+    "apps/demo-dx/src/styles/**",
     "packages/ui/src/hooks/use-mobile.ts",
     "packages/ui/src/styles/globals.css",
     "packages/ui/src/styles/shadcn.css",

@@ -1,0 +1,117 @@
+"use client"
+
+import * as React from "react"
+import {
+  PopoverContent as PopoverContentPrimitive,
+  PopoverDescription as PopoverDescriptionPrimitive,
+  Popover as PopoverPrimitive,
+  PopoverTitle as PopoverTitlePrimitive,
+  PopoverTrigger as PopoverTriggerPrimitive,
+} from "@ui-sdk/react/popover"
+import { cn } from "@/lib/dx-cn"
+import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
+
+function Popover({
+  onOpenChange,
+  openOnHover,
+  ...props
+}: React.ComponentProps<typeof PopoverPrimitive>) {
+  const phone = usePhoneDrawer()
+  return (
+    <PopoverPrimitive
+      presentation={phone ? "sheet" : "popover"}
+      openOnHover={!phone && openOnHover}
+      onOpenChange={(open, details) => {
+        const { reason, event } = details
+        if (
+          !open &&
+          reason === "focus-out" &&
+          event?.target instanceof Element &&
+          event.target.closest("[data-bonyad-toast-layer]")
+        )
+          details.cancel()
+        else onOpenChange?.(open, details)
+      }}
+      {...props}
+    />
+  )
+}
+
+function PopoverTrigger({
+  ...props
+}: React.ComponentProps<typeof PopoverTriggerPrimitive>) {
+  return <PopoverTriggerPrimitive {...props} />
+}
+
+function PopoverContent({
+  className,
+  align = "center",
+  alignOffset = 0,
+  side = "bottom",
+  sideOffset = 4,
+  ...props
+}: React.ComponentProps<typeof PopoverContentPrimitive>) {
+  return (
+    <PopoverContentPrimitive
+      align={align}
+      alignOffset={alignOffset}
+      side={side}
+      sideOffset={sideOffset}
+      className={cn(
+"z-50 flex w-72 origin-(--transform-origin) flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-body-s text-popover-foreground shadow-md inset-ring inset-ring-border outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="popover-header"
+      className={cn(
+"flex flex-col gap-0.5",
+ className)}
+      {...props}
+    />
+  )
+}
+
+function PopoverTitle({
+  className,
+  ...props
+}: React.ComponentProps<typeof PopoverTitlePrimitive>) {
+  return (
+    <PopoverTitlePrimitive
+      className={cn(
+"text-subtitle-s font-strong",
+ className)}
+      {...props}
+    />
+  )
+}
+
+function PopoverDescription({
+  className,
+  ...props
+}: React.ComponentProps<typeof PopoverDescriptionPrimitive>) {
+  return (
+    <PopoverDescriptionPrimitive
+      className={cn(
+"text-body-s text-muted-foreground",
+ className)}
+      {...props}
+    />
+  )
+}
+
+export {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+}

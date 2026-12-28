@@ -19,6 +19,8 @@
     "**/routeTree.gen.ts",
     "**/mockServiceWorker.js",
     "packages/ui/src/components/ui/**",
+    "apps/demo-dx/src/ui/**",
+    "apps/demo-dx/src/styles/**",
     "packages/ui/src/hooks/use-mobile.ts",
     "packages/ui/src/styles/globals.css",
     "**/storybook-static/**",

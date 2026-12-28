@@ -1,0 +1,56 @@
+@layer ui-sdk;
+
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '../../../../packages/ui/src/styles/shadcn.css';
+@import './dx-theme.css';
+@import './bridge.css';
+@import '../../../../packages/ravand/src/styles.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@source '../ui';
+@source '../../../demo/src';
+@source '../../../../packages/ui/src/components';
+
+/* DX's base rules. */
+@layer base {
+  * {
+    border-color: var(--border);
+    outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-weight: var(--font-weight-regular);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  [role='button'],
+  [role='tab'],
+  [role='menuitem'],
+  [role='menuitemcheckbox'],
+  [role='menuitemradio'],
+  [role='option'],
+  [role='switch'],
+  [role='checkbox'],
+  [role='radio'],
+  [role='slider'],
+  [role='combobox'],
+  select,
+  summary,
+  label[for],
+  a[href] {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled='true'],
+  [data-disabled]:not([data-disabled='false']) {
+    cursor: not-allowed;
+  }
+}
