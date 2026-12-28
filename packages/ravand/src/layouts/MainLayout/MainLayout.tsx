@@ -1,11 +1,11 @@
 import {
-  type CSSProperties,
   type MouseEvent,
   type ReactNode,
   useCallback,
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react'
 
 import {
@@ -84,7 +84,7 @@ export interface MainLayoutProps {
  * sidebar opens on the inline start (the right side in RTL), `Sidebar`'s default. Pass
  * `bottomNavigation` to enable an animated mobile bottom navigation bar (`< md`) with Apple
  * safe-area support. Use it as the component of the protected layout route. It registers the
- * panel's shortcuts: `Mod+B` toggles the sidebar, and each route's `staticData.hotkey` opens it
+ * panel's shortcuts: `Mod+B` toggles the sidebar (closed at first below 1024px), and each route's `staticData.hotkey` opens it
  * (`useRouteHotkeys`).
  *
  * The page scrolls inside the shell (`data-slot="main-content"`), not in the window. Give
@@ -115,21 +115,16 @@ export function MainLayout({
   const bottomNavVariant = bottomNavOptions?.variant ?? 'floating'
   const showBottomNav = Boolean(bottomNavOptions && menu.length > 0)
   const menuIsInBar = showBottomNav && bottomNavOptions?.showMore !== false
-  const insetStyle = showBottomNav
-    ? ({
-        '--ravand-bottom-nav-offset':
-          bottomNavVariant === 'floating' ? '5.25rem' : '4.5rem',
-      } as CSSProperties)
-    : undefined
+  const startsClosed = useSidebarStartsClosed()
 
   return (
-    <SidebarProvider className="h-dvh overflow-hidden">
+    <SidebarProvider
+      className="h-dvh overflow-hidden"
+      defaultOpen={startsClosed ? false : undefined}
+    >
       <PanelHotkeys />
       <MainSidebar brand={brand} menu={menu} activePath={activePath} />
-      <SidebarInset
-        className="group/main min-h-0 overflow-hidden"
-        style={insetStyle}
-      >
+      <SidebarInset className="group/main min-h-0 overflow-hidden">
         <header
           data-slot="main-header"
           className="flex h-14 min-w-0 shrink-0 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur-sm md:px-4"
@@ -178,6 +173,8 @@ export function MainLayout({
               'max-md:pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))]',
             // Room for a long form's `FormActions sticky`, which takes the bottom edge.
             'max-md:has-[[data-slot=form-actions][data-sticky]]:pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))]',
+            // The same for a list's selection bar, whose actions may take two rows.
+            'max-md:has-[[data-slot=data-table-selection-bar]]:pb-[calc(8.25rem+env(safe-area-inset-bottom,0px))]',
           )}
         >
           {children ?? <Outlet />}
@@ -187,6 +184,28 @@ export function MainLayout({
         )}
       </SidebarInset>
     </SidebarProvider>
+  )
+}
+
+const NARROW = '(max-width: 1023px)'
+
+function subscribeToNarrow(onChange: () => void) {
+  const query = window.matchMedia(NARROW)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
+}
+
+/**
+ * Below `lg` an open sidebar leaves the page too little room, so it starts closed there, unless the
+ * user has opened or closed it before (the cookie `SidebarProvider` saves).
+ */
+function useSidebarStartsClosed() {
+  return useSyncExternalStore(
+    subscribeToNarrow,
+    () =>
+      window.matchMedia(NARROW).matches &&
+      !/(?:^|;\s*)sidebar_state=(?:true|false)/.test(document.cookie),
+    () => false,
   )
 }
 
@@ -229,8 +248,8 @@ function MainLayoutMobileNav({
       labelVisibility={options.labelVisibility ?? 'always'}
       aria-label={t.bottomNavigation}
       className={cn(
-        // A long form's `FormActions sticky` takes its place.
-        'group-has-[[data-slot=form-actions][data-sticky]]/main:hidden',
+        // A long form's `FormActions sticky` or a list's selection bar takes its place.
+        'group-has-[[data-slot=form-actions][data-sticky]]/main:hidden group-has-[[data-slot=data-table-selection-bar]]/main:hidden',
         variant === 'docked' && 'shrink-0',
       )}
     >

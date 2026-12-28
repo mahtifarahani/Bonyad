@@ -24,6 +24,7 @@ import {
   type RavandTableFeatures,
   useTableContext,
 } from '../../tableContexts'
+import { phoneButtonsClass } from '../../touchTargets'
 import type { DataTableQuery } from './DataTable'
 import { DataTableMessage } from './DataTableMessage'
 
@@ -168,7 +169,11 @@ export function DataTableCards({
     rows.length > 0 &&
     (hasSelect || sortItems.length > 0)
 
-  const showHeader = showControls || refreshing
+  // While the first page loads the bar is empty, so the cards don't move down when it arrives.
+  const showHeader =
+    showControls ||
+    refreshing ||
+    (query?.isPending && (hasSelect || sortItems.length > 0))
 
   return (
     <div
@@ -178,9 +183,9 @@ export function DataTableCards({
       className={cn('relative flex flex-col gap-3', className)}
     >
       {showHeader && (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+        <div className="flex min-h-10 items-center justify-between gap-3 px-0.5 md:min-h-8.5">
           {showControls && hasSelect ? (
-            <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium select-none">
+            <label className="inline-flex shrink-0 cursor-pointer items-center gap-2 text-sm font-medium select-none max-md:min-h-10">
               <Checkbox
                 aria-label={t.selectAllRows}
                 checked={
@@ -200,7 +205,7 @@ export function DataTableCards({
             <span />
           )}
 
-          <div className="ms-auto flex items-center gap-2">
+          <div className="ms-auto flex min-w-0 items-center gap-2">
             {refreshing && (
               <span data-slot="data-table-refresh" className="inline-flex">
                 <Spinner aria-label={t.listRefreshing} />
@@ -220,7 +225,7 @@ export function DataTableCards({
                 <SelectTrigger
                   size="sm"
                   aria-label={t.sortBy}
-                  className="w-auto max-w-56"
+                  className="w-auto max-w-56 min-w-0 max-md:data-[size=sm]:h-10"
                 >
                   <IconArrowsSort className="size-3.5 shrink-0 text-muted-foreground" />
                   <SelectValue placeholder={t.sortBy} />
@@ -243,33 +248,9 @@ export function DataTableCards({
       {query?.isPending ? (
         <div className={cardGridClass}>
           {Array.from(
-            { length: Math.min(table.state.pagination.pageSize, 4) },
+            { length: Math.min(table.state.pagination.pageSize, 10) },
             (_, i) => (
-              <div
-                key={i}
-                className="rounded-xl bg-card p-4 shadow-sm ring-1 ring-border"
-              >
-                <div className="flex items-start justify-between gap-3 pb-3">
-                  <div className="flex items-start gap-3">
-                    {hasSelect && (
-                      <Skeleton className="mt-0.5 size-4 rounded-xs" />
-                    )}
-                    <div className="flex flex-col gap-1.5">
-                      <Skeleton className="h-4 w-28" />
-                      <Skeleton className="h-3 w-20" />
-                    </div>
-                  </div>
-                  <Skeleton className="h-5 w-16 rounded-full" />
-                </div>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border/70 pt-3">
-                  {Array.from({ length: 4 }, (_field, j) => (
-                    <div key={j} className="flex flex-col gap-1.5">
-                      <Skeleton className="h-3 w-14" />
-                      <Skeleton className="h-4 w-24" />
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <CardSkeleton key={i} />
             ),
           )}
         </div>
@@ -348,7 +329,7 @@ export function DataTableCards({
                       {(slots.select || slots.title || slots.subtitle) && (
                         <div className="flex min-w-[min(10rem,100%)] flex-1 items-start gap-3">
                           {slots.select && (
-                            <div className="shrink-0 pt-0.5">
+                            <div className="shrink-0 pt-0.5 max-md:[&_[role=checkbox]]:after:-inset-3">
                               <AppCell cell={slots.select}>
                                 {(c) => <c.FlexRender />}
                               </AppCell>
@@ -394,7 +375,10 @@ export function DataTableCards({
                       {slots.actions && (
                         <div
                           data-slot="data-table-card-actions"
-                          className="-my-1 -me-1.5 ms-auto flex max-w-full flex-wrap items-center justify-end gap-1"
+                          className={cn(
+                            '-my-1 -me-1.5 ms-auto flex max-w-full flex-wrap items-center justify-end gap-1 max-md:-my-2',
+                            phoneButtonsClass,
+                          )}
                         >
                           <AppCell cell={slots.actions}>
                             {(c) => <c.FlexRender />}
@@ -449,6 +433,59 @@ export function DataTableCards({
             )
           })}
         </ul>
+      )}
+    </div>
+  )
+}
+
+/** A loading card with the lines the real one will have, from the visible columns' `meta.card`. */
+function CardSkeleton() {
+  const table = useTableContext()
+  const slots = partitionCells(
+    table
+      .getVisibleLeafColumns()
+      .map((column) => ({ column }) as unknown as AnyCell),
+  )
+  const line = (width: string) => (
+    <div className="flex h-lh items-center">
+      <Skeleton className={cn('h-4', width)} />
+    </div>
+  )
+  return (
+    <div className="rounded-xl bg-card shadow-sm ring-1 ring-border">
+      <div className="flex flex-wrap items-start gap-x-3 gap-y-2 p-4 pb-3">
+        {slots.select && <Skeleton className="mt-0.5 size-4.5 rounded-xs" />}
+        <div className="min-w-0 flex-1">
+          <div className="text-[15px] leading-snug">{line('w-28')}</div>
+          {slots.subtitle && (
+            <div className="mt-0.5 text-[13px]">{line('w-20')}</div>
+          )}
+        </div>
+        {slots.badges.length > 0 && (
+          <div className={cn(slots.actions && 'basis-full')}>
+            <Skeleton
+              className={cn(
+                'h-6 w-16 rounded-full',
+                slots.actions && slots.select && 'ms-7',
+              )}
+            />
+          </div>
+        )}
+      </div>
+      {slots.fields.length > 0 && (
+        <div
+          className={cn(
+            'grid gap-x-4 gap-y-3 border-t border-border/70 px-4 py-3',
+            slots.fields.length > 1 && 'grid-cols-2',
+          )}
+        >
+          {slots.fields.map(({ column }) => (
+            <div key={column.id}>
+              <div className="text-xs">{line('w-14')}</div>
+              <div className="mt-0.5 text-sm">{line('w-24 max-w-full')}</div>
+            </div>
+          ))}
+        </div>
       )}
     </div>
   )

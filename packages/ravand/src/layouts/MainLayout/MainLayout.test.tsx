@@ -485,3 +485,46 @@ describe('MainLayout mobile sidebar drawer (without bottomNavigation)', () => {
     expect(document.activeElement?.closest('[role="dialog"]')).toBeNull()
   })
 })
+
+describe('MainLayout sidebar below 1024px', () => {
+  const sidebarState = async (width: number, cookie?: string) => {
+    const { matchMedia } = window
+    document.cookie = cookie
+      ? `sidebar_state=${cookie}; path=/`
+      : 'sidebar_state=; path=/; max-age=0'
+    onTestFinished(() => {
+      window.matchMedia = matchMedia
+      document.cookie = 'sidebar_state=; path=/; max-age=0'
+    })
+    window.matchMedia = (query: string) =>
+      ({
+        matches: width <= Number(/max-width: (\d+)px/.exec(query)?.[1] ?? 0),
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        addListener: () => {},
+        removeListener: () => {},
+      }) as unknown as MediaQueryList
+    renderApp('/orders')
+    await screen.findByRole('heading', { name: 'سفارش‌ها' })
+    return () =>
+      document
+        .querySelector('[data-slot="sidebar"][data-state]')
+        ?.getAttribute('data-state')
+  }
+
+  it('starts closed, and opens on the first toggle', async () => {
+    const state = await sidebarState(820)
+    expect(state()).toBe('collapsed')
+    press({ key: 'b', code: 'KeyB', ctrlKey: true })
+    await waitFor(() => expect(state()).toBe('expanded'))
+  })
+
+  it('starts open from 1024px', async () => {
+    expect((await sidebarState(1024))()).toBe('expanded')
+  })
+
+  it('keeps what the user chose before', async () => {
+    expect((await sidebarState(820, 'true'))()).toBe('expanded')
+  })
+})

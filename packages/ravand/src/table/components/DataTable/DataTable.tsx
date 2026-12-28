@@ -83,6 +83,8 @@ type AppParts = {
 const SELECT_COLUMN = 'select'
 /** The column that holds row actions stays visible at the inline end while scrolling. */
 const ACTIONS_COLUMN = 'actions'
+/** The page's rows, so the table keeps its height when they arrive, up to a screenful. */
+const MAX_SKELETON_ROWS = 20
 // Opaque so scrolled cells pass under it; matches the card surface, row hover (40% muted) and
 // selection (6% primary), mixed in oklab like Tailwind's `/6` (oklch turns the blue pink), with the inner divider flipped for RTL.
 const stickyCellClass =
@@ -166,12 +168,20 @@ export function DataTable({
   let body: ReactNode
   if (query?.isPending) {
     body = Array.from(
-      { length: Math.min(table.state.pagination.pageSize, 8) },
+      { length: Math.min(table.state.pagination.pageSize, MAX_SKELETON_ROWS) },
       (_, i) => (
         <TableRow key={i} className="hover:bg-transparent">
           {columns.map((column) => (
             <TableCell key={column.id}>
-              <Skeleton className="h-4 w-full max-w-32" />
+              {/* As tall as the cell will be: a line of text, or a row action's button. */}
+              <div
+                className={cn(
+                  'flex items-center',
+                  column.id === ACTIONS_COLUMN ? 'h-8.5' : 'h-lh',
+                )}
+              >
+                <Skeleton className="h-4 w-full max-w-32" />
+              </div>
             </TableCell>
           ))}
         </TableRow>

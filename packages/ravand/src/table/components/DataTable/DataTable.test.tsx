@@ -59,6 +59,24 @@ describe('DataTable', () => {
     expect(document.querySelector('[data-slot="skeleton"]')).toBeNull()
   })
 
+  it.each([
+    [10, 10],
+    [100, 20],
+  ])(
+    'draws a skeleton row per row of a %i-row page, up to a screenful',
+    async (pageSize, expected) => {
+      renderList<Row>({
+        search: listSearch,
+        columns,
+        fetch: () => new Promise<ListPage<Row>>(() => {}),
+        url: `/list?pageSize=${pageSize}`,
+      })
+      await waitFor(() =>
+        expect(document.querySelectorAll('tbody tr')).toHaveLength(expected),
+      )
+    },
+  )
+
   it('shows the error with a retry that refetches', async () => {
     const fetch = vi
       .fn<typeof fetchRows>()
