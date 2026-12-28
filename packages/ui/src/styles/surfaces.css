@@ -125,8 +125,9 @@
   font-family: var(--ui-font-sans) !important;
 }
 
-/* Native Bonyad elevation, description, close button and semantic surfaces for Sonner.
-   A semantic toast keeps the plain --popover surface: its 2px border has the icon's colour. */
+/* Native Bonyad elevation, description, and close button polish for Sonner.
+   Semantic toasts keep the clean --popover surface and subtle --border, relying
+   on their 20px coloured status icons for meaning. */
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
   box-shadow: var(--shadow-overlay);
 }
@@ -154,28 +155,4 @@
   [data-icon]:has(> svg.size-5) {
   width: 20px;
   height: 20px;
-}
-
-[data-sonner-toaster]
-  [data-sonner-toast][data-styled='true'][data-type='success'] {
-  --normal-border: var(--success);
-  border-width: 2px;
-}
-
-[data-sonner-toaster]
-  [data-sonner-toast][data-styled='true'][data-type='info'] {
-  --normal-border: var(--info);
-  border-width: 2px;
-}
-
-[data-sonner-toaster]
-  [data-sonner-toast][data-styled='true'][data-type='warning'] {
-  --normal-border: var(--warning);
-  border-width: 2px;
-}
-
-[data-sonner-toaster]
-  [data-sonner-toast][data-styled='true'][data-type='error'] {
-  --normal-border: var(--destructive);
-  border-width: 2px;
 }

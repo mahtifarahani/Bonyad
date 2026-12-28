@@ -7,7 +7,8 @@ Why:
   `toastOptions`.
 - Colour each semantic toast icon with Bonyad's status tokens (`text-success`, `text-info`,
   `text-warning`, `text-destructive`) and keep the loading spinner muted (`text-muted-foreground`).
-  They are 20px with a 2px line, as thick as the toast's border (surfaces.css).
+  Semantic icons are 20px (with room reserved in surfaces.css) so semantic toasts rely on them for
+  meaning on the clean popover surface.
 
 --- a/packages/ui/src/components/ui/sonner.tsx
 +++ b/packages/ui/src/components/ui/sonner.tsx

@@ -42,6 +42,7 @@ describe('Toaster semantic styling', () => {
 
       const icon = toastEl?.querySelector('[data-icon] svg')
       expect(icon).not.toBeNull()
+      expect(icon?.getAttribute('class')).toContain('size-5')
       expect(icon?.getAttribute('class')).toContain(iconClass)
     },
   )
@@ -68,18 +69,16 @@ describe('Toaster semantic styling', () => {
     expect(spinner?.getAttribute('class')).toContain('animate-spin')
   })
 
-  it("keeps the popover surface and draws a 2px border in the icon's colour", () => {
-    for (const [type, token] of [
-      ['success', '--success'],
-      ['info', '--info'],
-      ['warning', '--warning'],
-      ['error', '--destructive'],
-    ])
-      expect(surfacesCss).toMatch(
-        new RegExp(
-          `\\[data-type='${type}'\\] \\{\\s*--normal-border: var\\(${token}\\);\\s*border-width: 2px;\\s*\\}`,
-        ),
-      )
+  it('keeps the clean popover surface, subtle border, overlay shadow, and 20px icon room', () => {
+    expect(surfacesCss).toMatch(/box-shadow: var\(--shadow-overlay\);/)
+    expect(surfacesCss).toMatch(
+      /\[data-icon\]:has\(> svg\.size-5\)\s*\{\s*width: 20px;\s*height: 20px;\s*\}/,
+    )
     expect(surfacesCss).not.toMatch(/--normal-bg:/)
+    expect(surfacesCss).not.toMatch(/--normal-border:/)
+    expect(surfacesCss).not.toMatch(/border-width:\s*2px/)
+    for (const type of ['success', 'info', 'warning', 'error']) {
+      expect(surfacesCss).not.toMatch(new RegExp(`\\[data-type='${type}'\\]`))
+    }
   })
 })
