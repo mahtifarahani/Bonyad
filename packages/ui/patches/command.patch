@@ -2,10 +2,12 @@ Why:
 1. Keep readable command search and icon contrast, including in the dialog.
 2. CommandEmpty was a live region inside the listbox, which may hold only options, and UI SDK's words
    for it are English. A status beside the list says the number of results in the page's language.
+3. shadcn's classic CommandDialog holds the Command itself, so its input and list stand right in the
+   dialog. They crashed here when it opened; such children now get their Command.
 
 --- a/packages/ui/src/components/ui/command.tsx
 +++ b/packages/ui/src/components/ui/command.tsx
-@@ -17,11 +17,16 @@
+@@ -17,11 +17,16 @@ import {
  } from "@/components/ui/input-group"
  import { IconSearch, IconCheck } from "@tabler/icons-react"
  import { UiStringsContext } from "@/lib/ui-strings"
@@ -23,7 +25,7 @@ Why:
    return (
      <CommandPrimitive.Command
        className={cn(
-@@ -29,13 +34,18 @@
+@@ -29,13 +34,18 @@ function Command({
          className
        )}
        {...props}
@@ -45,15 +47,20 @@ Why:
    children,
    className,
    showCloseButton = false,
-@@ -47,6 +57,7 @@
+@@ -47,6 +57,12 @@ function CommandDialog({
    showCloseButton?: boolean
    children: React.ReactNode
  }) {
 +  const strings = React.use(UiStringsContext)
++  const bare = React.Children.toArray(children).some(
++    (child) =>
++      React.isValidElement(child) &&
++      (child.type === CommandInput || child.type === CommandList)
++  )
    return (
      <Dialog {...props}>
        <DialogContent
-@@ -57,8 +68,8 @@
+@@ -57,10 +73,10 @@ function CommandDialog({
          showCloseButton={showCloseButton}
        >
          <DialogHeader className="sr-only">
@@ -62,9 +69,12 @@ Why:
 +          <DialogTitle>{title ?? strings["Command Palette"]}</DialogTitle>
 +          <DialogDescription>{description ?? strings["Search for a command to run..."]}</DialogDescription>
          </DialogHeader>
-         {children}
+-        {children}
++        {bare ? <Command>{children}</Command> : children}
        </DialogContent>
-@@ -70,19 +81,20 @@
+     </Dialog>
+   )
+@@ -70,19 +86,20 @@ function CommandInput({
    className,
    ...props
  }: React.ComponentProps<typeof CommandPrimitive.CommandInput>) {
@@ -89,7 +99,7 @@ Why:
          </InputGroupAddon>
        </InputGroup>
      </div>
-@@ -110,6 +122,13 @@
+@@ -110,6 +127,13 @@ function CommandEmpty({
  }: React.ComponentProps<typeof CommandPrimitive.CommandEmpty>) {
    return (
      <CommandPrimitive.CommandEmpty
@@ -103,7 +113,7 @@ Why:
        className={cn("py-6 text-center text-sm not-data-empty:py-0", className)}
        {...props}
      />
-@@ -172,7 +191,7 @@
+@@ -172,7 +196,7 @@ function CommandItem({
    return (
      <CommandPrimitive.CommandItem
        className={cn(

@@ -58,6 +58,11 @@ function CommandDialog({
   children: React.ReactNode
 }) {
   const strings = React.use(UiStringsContext)
+  const bare = React.Children.toArray(children).some(
+    (child) =>
+      React.isValidElement(child) &&
+      (child.type === CommandInput || child.type === CommandList)
+  )
   return (
     <Dialog {...props}>
       <DialogContent
@@ -71,7 +76,7 @@ function CommandDialog({
           <DialogTitle>{title ?? strings["Command Palette"]}</DialogTitle>
           <DialogDescription>{description ?? strings["Search for a command to run..."]}</DialogDescription>
         </DialogHeader>
-        {children}
+        {bare ? <Command>{children}</Command> : children}
       </DialogContent>
     </Dialog>
   )
