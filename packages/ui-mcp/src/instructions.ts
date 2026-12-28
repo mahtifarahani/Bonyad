@@ -2,7 +2,7 @@ export const INSTRUCTIONS = `@bonyad/ui is Bonyad's shadcn UI kit for any langua
 
 Order of work (instead of reading node_modules):
 1. ui_find_component({ needs: [...] }) with up to 10 needs in any words. It says when there is no such component and what to build it from, and when it is not sure: don't treat a guess as an answer.
-2. ui_get_component({ names: [...] }) with up to 10 names for imports, props and an example. Never guess a prop. More patterns: detail: "examples". It also takes any export or type an answer mentions.
+2. ui_get_component({ names: [...] }) with up to 10 names for imports, props and an example. Never guess a prop. More patterns: detail: "examples". It also takes any export or type an answer mentions. A long answer stops at a whole component and ends with the exact call for the rest: make it.
 3. ui_doctor on the app's folder after editing.
 In a Ravand app, forms (field.<Name>), tables, routes, page layouts and confirms come from the bonyad-ravand server (@bonyad/ravand-mcp): ravand_find first.
 

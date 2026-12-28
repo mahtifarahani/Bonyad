@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import * as z from 'zod'
 
+import { toolInput } from './arguments.js'
 import { doctor, formatFindings } from './doctor.js'
 import { INSTRUCTIONS } from './instructions.js'
 import {
@@ -41,10 +42,10 @@ const VERSION = (() => {
 const MAX_BATCH = 10
 
 /**
- * How large a compact answer of ui_get_component gets, in bytes: clients cut longer ones in the
- * middle. Pages past it are named as left out.
+ * How large an answer of ui_get_component gets, in bytes: some clients cut or refuse longer ones.
+ * Pages past it are named as left out, with the call that gets them.
  */
-const MAX_BYTES = 19_000
+const MAX_BYTES = 12_000
 
 /** The first `MAX_BATCH` items, and the rest to name in the answer. */
 const splitBatch = (items: string[]) => ({
@@ -52,8 +53,9 @@ const splitBatch = (items: string[]) => ({
   omitted: items.slice(MAX_BATCH),
 })
 
-const omittedNote = (tool: string, argument: string, omitted: string[]) =>
-  `## Left out\nOne call answers ${MAX_BATCH} items${tool === 'ui_get_component' ? ` (compact: up to ${MAX_BYTES / 1000} kB)` : ''}. Call ${tool} again with ${argument}: ${JSON.stringify(omitted)}`
+/** The rest, with the exact call for it. */
+const omittedNote = (tool: string, args: Record<string, unknown>) =>
+  `## Left out\nThis answer is full. Next: ${tool}(${JSON.stringify(args)})`
 
 /** The first sentence, on one line: a description's lines are wrapped in the source. */
 const firstSentence = (description: string) =>
@@ -82,8 +84,55 @@ function appendRavandHint(doc: string, component: UiComponent): string {
   return `${doc.trimEnd()}\n\n- Ravand form field: \`${component.ravandField}\` (from \`@bonyad/ravand/form\`).\n`
 }
 
-/** In a batch, a page with several examples keeps the first and names the call for the others. */
-function firstExampleOnly(doc: string, name: string): string {
+/**
+ * A page longer than one answer (`button`'s 20 examples) keeps its first sections, whole, and
+ * names the others. The imports and shared data come first: every example needs them.
+ */
+function fitExamples(doc: string, name: string, room: number): string {
+  if (Buffer.byteLength(doc) <= room) return doc
+  const [head = '', ...sections] = doc.split(/^(?=## )/m)
+  const needed = (section: string) =>
+    /^## (?:Imports|Shared data and helpers)$/m.test(section)
+  const kept = [head, ...sections.filter(needed)]
+  let size = Buffer.byteLength(kept.join(''))
+  const left: string[] = []
+  for (const [i, section] of sections
+    .filter((part) => !needed(part))
+    .entries()) {
+    size += Buffer.byteLength(section)
+    if (i > 0 && (left.length || size > room)) {
+      left.push(/^## (.*)$/m.exec(section)![1]!)
+      continue
+    }
+    kept.push(section)
+  }
+  if (!left.length) return doc
+  return `${kept
+    .map((section) => section.trimEnd())
+    .join(
+      '\n\n',
+    )}\n\n## Left out\nMore examples: ${left.join(', ')}. Next: ui_get_component(${JSON.stringify({ name, example: left[0] })}), one name per call.`
+}
+
+/**
+ * A page as one of a batch: without what the server's instructions or the page itself say already,
+ * the rare props, and the examples after the first, with the call that has them.
+ */
+function batchPage(page: string, name: string): string {
+  const doc = page
+    .replace(
+      /^- UI SDK, not Radix or Base UI: [^,]*, never `asChild` or `nativeButton`\.\n/m,
+      '',
+    )
+    .replace(/^## Notes\n\n(?=\n|## )/m, '')
+    .replace(/^ {2}\/\/ rarely: .*\n/gm, '')
+    .replace(/^- Type import: .*\n/m, '')
+    .replace("; see @bonyad/ravand's `fields.md`", '')
+    // The `Import:` line has them.
+    .replace(
+      new RegExp(`^import \\{[^}]*\\} from '@bonyad/ui/${name}'\\n`, 'gm'),
+      '',
+    )
   const [head, first, ...rest] = doc.split(/^## Example$/m)
   if (first === undefined || rest.length === 0) return doc
   return `${head}## Example${first.trimEnd()}\n\n${rest.length} more: \`ui_get_component({ name: "${name}", detail: "examples" })\`.\n`
@@ -334,7 +383,7 @@ export function createServer(): McpServer {
       title: 'List @bonyad/ui components',
       description:
         'List @bonyad/ui components by category (name, kind, one-line purpose), plus helper pages ("lib-locale", "persian", "theme"). Filter by kind or category; pass includeRules: true to also list all rules.',
-      inputSchema: {
+      inputSchema: toolInput('ui_list_components', {
         kind: z
           .enum(['shadcn', 'addition'])
           .optional()
@@ -352,7 +401,7 @@ export function createServer(): McpServer {
           .describe(
             'Include the full rules section (defaults to false; core rules are in server instructions)',
           ),
-      },
+      }),
       annotations: readOnly,
     },
     ({ kind, category, includeRules }) => {
@@ -395,8 +444,8 @@ export function createServer(): McpServer {
     {
       title: 'Get @bonyad/ui component(s)',
       description:
-        'The API of up to 10 components in one call: imports, variants, parts, props and an example. Takes a component ("date-picker"), any export or type name an answer shows ("CardHeader", "UiStrings", "formatMoney"), and the helper pages "locale", "lib-locale", "persian" and "theme". What does not fit is named at the end, with the call that gets it.',
-      inputSchema: {
+        'The API of up to 10 components in one call (about 5 with long pages: 12 kB): imports, variants, parts, props and an example. Takes a component ("date-picker"), any export or type name an answer shows ("CardHeader", "UiStrings", "formatMoney"), and the helper pages "locale", "lib-locale", "persian" and "theme". What does not fit is named at the end, with the call that gets it.',
+      inputSchema: toolInput('ui_get_component', {
         name: z
           .string()
           .optional()
@@ -407,7 +456,7 @@ export function createServer(): McpServer {
           .array(z.string())
           .optional()
           .describe(
-            'Batch lookup of component or helper names; the first 10 are answered',
+            'Up to 10 component or helper names; more are not answered. An answer holds 12 kB, about 5 components, and ends with the call for the rest',
           ),
         detail: z
           .enum(['compact', 'examples', 'full'])
@@ -420,7 +469,7 @@ export function createServer(): McpServer {
           .string()
           .optional()
           .describe('Fetch a specific named example section when available'),
-      },
+      }),
       annotations: readOnly,
     },
     ({ name, names, detail = 'compact', example }) => {
@@ -436,9 +485,13 @@ export function createServer(): McpServer {
       const errors: string[] = []
       const tooLong: string[] = []
       let size = 0
-      const addCompact = (raw: string, page: string) => {
+      const add = (raw: string, page: string) => {
         const bytes = Buffer.byteLength(page)
-        if (foundDocs.length > 0 && size + bytes > MAX_BYTES) {
+        // Once one is left out so are the ones after it: the answer keeps the order asked for.
+        if (
+          tooLong.length ||
+          (foundDocs.length > 0 && size + bytes > MAX_BYTES)
+        ) {
           tooLong.push(raw)
           return
         }
@@ -478,47 +531,62 @@ export function createServer(): McpServer {
                 : resolved.doc.trimEnd()
           // Two helpers of one page (`formatMoney`, `formatDate`) get it once.
           if (foundDocs.includes(page)) continue
-          if (detail === 'compact') addCompact(raw, page)
-          else foundDocs.push(page)
           const tokens = k.docs['theme-tokens.md']
-          if (resolved.name === 'theme' && detail !== 'compact' && tokens)
-            foundDocs.push(tokens.trimEnd())
+          add(
+            raw,
+            resolved.name === 'theme' && detail !== 'compact' && tokens
+              ? `${page}\n\n---\n\n${tokens.trimEnd()}`
+              : page,
+          )
           continue
         }
 
         const { component } = resolved
         if (example) {
           const section = formatNamedExample(component, example)
-          if (section.ok) foundDocs.push(section.text.trimEnd())
+          if (section.ok) add(raw, section.text.trimEnd())
           else errors.push(section.text)
           continue
         }
 
         if (detail === 'examples') {
           const examplesDoc = formatExamplesDoc(k, component)
-          if (examplesDoc) foundDocs.push(examplesDoc.trimEnd())
+          if (examplesDoc)
+            add(
+              raw,
+              fitExamples(examplesDoc.trimEnd(), component.name, MAX_BYTES),
+            )
           else errors.push(`No examples found for "${component.name}".`)
           continue
         }
 
         const baseDoc = k.docs[`${component.name}.md`] ?? ''
         if (detail === 'full') {
-          const dedicatedExamples = k.docs[`${component.name}.examples.md`]
-          const combined = dedicatedExamples
-            ? `${baseDoc.trimEnd()}\n\n${dedicatedExamples.trimEnd()}`
-            : baseDoc
-          foundDocs.push(appendRavandHint(combined, component).trimEnd())
+          const page = appendRavandHint(baseDoc, component).trimEnd()
+          const examples = k.docs[`${component.name}.examples.md`]?.trimEnd()
+          add(
+            raw,
+            examples
+              ? `${page}\n\n${fitExamples(examples, component.name, Math.max(MAX_BYTES - Buffer.byteLength(page), 0))}`
+              : page,
+          )
           continue
         }
 
         const doc =
-          batch.length > 1 ? firstExampleOnly(baseDoc, component.name) : baseDoc
-        addCompact(raw, appendRavandHint(doc, component).trimEnd())
+          batch.length > 1 ? batchPage(baseDoc, component.name) : baseDoc
+        add(raw, appendRavandHint(doc, component).trimEnd())
       }
 
       const remaining = [...tooLong, ...omitted]
       const leftOut = remaining.length
-        ? [omittedNote('ui_get_component', 'names', remaining)]
+        ? [
+            omittedNote('ui_get_component', {
+              names: remaining,
+              ...(detail === 'compact' ? {} : { detail }),
+              ...(example ? { example } : {}),
+            }),
+          ]
         : []
       if (foundDocs.length === 0) {
         return fail([errors.join('\n'), ...leftOut].join('\n\n'))
@@ -537,7 +605,7 @@ export function createServer(): McpServer {
       title: 'Find @bonyad/ui component(s)',
       description:
         'Finds the component for each need, best first (English, Persian or Finglish; up to 10 in needs[]). When there is no such component it says so and names the parts to build it from; when it is not sure it says that too.',
-      inputSchema: {
+      inputSchema: toolInput('ui_find_component', {
         need: z
           .string()
           .optional()
@@ -548,10 +616,10 @@ export function createServer(): McpServer {
           .array(z.string())
           .optional()
           .describe(
-            'Batch search for screen elements; the first 10 are answered',
+            'Up to 10 needs, one per screen element; more are not searched: send them in a second call',
           ),
         limit: z.number().int().min(1).max(10).optional(),
-      },
+      }),
       outputSchema: findOutputSchema,
       annotations: readOnly,
     },
@@ -627,7 +695,7 @@ export function createServer(): McpServer {
       return {
         ...text(
           omitted.length
-            ? `${rendered}\n\n${omittedNote('ui_find_component', 'needs', omitted)}`
+            ? `${rendered}\n\n${omittedNote('ui_find_component', { needs: omitted, ...(limit ? { limit } : {}) })}`
             : rendered,
         ),
         structuredContent: {
@@ -644,7 +712,7 @@ export function createServer(): McpServer {
       title: "Check an app's @bonyad/ui setup",
       description:
         'Checks an app folder (its source in src/ or app/, or srcDir): dependency, stylesheet import (no extra tailwindcss), <html lang dir>, matching DirectionProvider/LocaleProvider/RavandProvider direction and locale (plus missing strings warning for non-fa/en locales), valid @bonyad/ui/<name> subpaths, render vs asChild, Tabler icons and that every name imported from them or from @bonyad/ui/<name> exists, tailwind-variants, logical RTL/LTR classes, theme tokens (no hex or palette colours), Latin digits inside Persian text (also in mock data), bar charts drawn with CSS, icon-only buttons without an accessible name, copied shadcn components.',
-      inputSchema: {
+      inputSchema: toolInput('ui_doctor', {
         appDir: z
           .string()
           .describe('Absolute path of the app (the folder with package.json)'),
@@ -660,7 +728,7 @@ export function createServer(): McpServer {
           .describe(
             'Optional list of source paths (relative to appDir) to lint instead of scanning all files',
           ),
-      },
+      }),
       outputSchema: doctorOutputSchema,
       annotations: readOnly,
     },

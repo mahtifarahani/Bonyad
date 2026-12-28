@@ -26,6 +26,12 @@ const call = async (name: string, args: Record<string, unknown> = {}) => {
   }
 }
 
+/** The arguments of the "Next:" call an answer ends with. */
+const nextCall = (text: string) =>
+  JSON.parse(
+    [...text.matchAll(/Next: \w+\((\{.*?\})\)/g)].at(-1)![1]!,
+  ) as Record<string, unknown>
+
 describe('@bonyad/ui-mcp', () => {
   it('lists its read-only tools and sharp instructions', async () => {
     const { tools } = await client.listTools()
@@ -279,63 +285,84 @@ describe('@bonyad/ui-mcp', () => {
     ]
     const got = await call('ui_get_component', { names })
     expect(got.isError).toBe(false)
-    expect(got.text).toContain('# Sheet')
+    expect(got.text).toContain('# Tabs')
     expect(got.text).not.toContain('# Drawer')
-    expect(got.text).toContain('names: ["drawer","popover"]')
+    expect(nextCall(got.text).names).toEqual(names.slice(-6))
 
     const found = await call('ui_find_component', { needs: names, limit: 1 })
     expect(found.isError).toBe(false)
     expect(found.structuredContent?.results).toHaveLength(10)
     expect(found.structuredContent?.omitted).toEqual(['drawer', 'popover'])
-    expect(found.text).toContain('needs: ["drawer","popover"]')
+    expect(found.text).toContain(
+      'Next: ui_find_component({"needs":["drawer","popover"],"limit":1})',
+    )
   })
 
-  it('keeps a batch of ten well under 20 kB, with the parts, props and an example of each', async () => {
-    const common =
-      'button card badge dialog accordion tabs select checkbox textarea file-dropzone'
-    const bytes = (text: string) => Buffer.byteLength(text)
-    const got = await call('ui_get_component', { names: common.split(' ') })
-    expect(bytes(got.text)).toBeLessThan(16_500)
-    expect(got.text.match(/^## Example$/gm)).toHaveLength(10)
+  it('keeps every answer small, whole for the first names, with the call for the rest', async () => {
+    const batches = [
+      'button card badge dialog accordion tabs select checkbox textarea file-dropzone',
+      'chart bottom-navigation navigation-menu field collapsible number-input date-range-picker persian button',
+      'button date-picker number-input carousel dialog toggle-group sonner checkbox persian theme',
+    ]
+    for (const detail of ['compact', 'examples', 'full'])
+      for (const batch of batches) {
+        const wanted = batch.split(' ')
+        const answered: string[] = []
+        let args: Record<string, unknown> = { names: wanted, detail }
+        for (let calls = 0; calls < 10; calls++) {
+          const { text } = await call('ui_get_component', args)
+          // One page is never cut, so an answer with only that may be longer.
+          expect(Buffer.byteLength(text)).toBeLessThan(20_000)
+          const asked = args.names as string[]
+          const next = /Next: ui_get_component\(\{"names"/.test(text)
+            ? nextCall(text)
+            : undefined
+          const left = (next?.names as string[] | undefined) ?? []
+          expect(left.length).toBeLessThan(asked.length)
+          answered.push(...asked.slice(0, asked.length - left.length))
+          if (!next) break
+          expect(next.detail ?? 'compact').toBe(detail)
+          args = next
+        }
+        expect(answered).toEqual(wanted)
+      }
+  })
+
+  it('has the parts, props and an example of each in a batch', async () => {
+    const { text } = await call('ui_get_component', {
+      names: ['button', 'dialog', 'tabs', 'file-dropzone'],
+    })
+    expect(Buffer.byteLength(text)).toBeLessThan(12_000)
+    expect(text.match(/^## Example$/gm)).toHaveLength(4)
     for (const part of [
       'DialogFooter',
       '`dialog-footer`',
       '<TabsContent',
-      '<CardContent>',
       'onValueChange?: (files: File[]) => void',
       '`destructive`',
     ])
-      expect(got.text).toContain(part)
-
-    for (const names of [
-      'button card badge dialog accordion tabs select file-dropzone theme persian',
-      'button date-picker number-input carousel dialog toggle-group sonner checkbox persian theme',
-    ])
-      expect(
-        bytes(
-          (await call('ui_get_component', { names: names.split(' ') })).text,
-        ),
-      ).toBeLessThan(19_000)
+      expect(text).toContain(part)
   })
 
-  it('leaves out the pages that make a compact answer too long, and names them', async () => {
+  it('names the examples of one component that do not fit', async () => {
     const { text } = await call('ui_get_component', {
-      names: [
-        ...'chart bottom-navigation navigation-menu field collapsible'.split(
-          ' ',
-        ),
-        'number-input',
-        'date-range-picker',
-        'persian',
-        'button',
-      ],
+      name: 'item',
+      detail: 'examples',
     })
     expect(Buffer.byteLength(text)).toBeLessThan(20_000)
-    expect(text).toContain('# Chart')
-    const left = JSON.parse(/names: (\[.*\])/.exec(text)![1]!) as string[]
-    expect(left.length).toBeGreaterThan(0)
-    const next = await call('ui_get_component', { names: left })
-    expect(next.text).not.toContain('## Left out')
+    const next = await call('ui_get_component', nextCall(text))
+    expect(next.isError).toBe(false)
+    expect(next.text).toContain('Example:')
+  })
+
+  it('says which parameters a tool has when one is misnamed', async () => {
+    const doctor = await call('ui_doctor', { dir: '/app' })
+    expect(doctor.isError).toBe(true)
+    expect(doctor.text).toContain(
+      'ui_doctor has no parameter "dir". Its parameters: appDir (required), srcDir, files',
+    )
+    const get = await call('ui_get_component', { component: 'button' })
+    expect(get.text).toContain('Its parameters: name, names, detail, example')
   })
 
   it('gives a page once in a batch, and the long version on request', async () => {

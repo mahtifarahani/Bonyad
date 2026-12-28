@@ -4,7 +4,8 @@ import { join, resolve } from 'node:path'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import * as z from 'zod'
 
-import { answerApi } from './api.js'
+import { answerApi, fitSections } from './api.js'
+import { toolInput } from './arguments.js'
 import { check, formatCheck, resolveSrc } from './core/check.js'
 import { panelNotesLeft, scaffoldInApp } from './core/in-panel.js'
 import { SCAFFOLD_KINDS, scaffold } from './core/scaffold.js'
@@ -66,10 +67,10 @@ export function createServer(k = knowledge()): McpServer {
       title: 'Find Ravand recipes and APIs',
       description:
         'Finds the recipe, export, form field or page idea for one need, best first (English, Persian or Finglish), with the next call to make. Says when Ravand has no ready part, and how to do it.',
-      inputSchema: {
+      inputSchema: toolInput('ravand_find', {
         query: z.string().trim().min(1).max(256),
         limit: z.number().int().min(1).max(50).default(8),
-      },
+      }),
       outputSchema: {
         matches: z.array(
           z.object({
@@ -126,7 +127,9 @@ export function createServer(k = knowledge()): McpServer {
       title: 'List Ravand recipes',
       description:
         'Browse working recipes from the demo panel before writing pages.',
-      inputSchema: { includeRules: z.boolean().default(false) },
+      inputSchema: toolInput('ravand_list_recipes', {
+        includeRules: z.boolean().default(false),
+      }),
       outputSchema: {
         recipes: z.array(
           z.object({
@@ -177,7 +180,7 @@ export function createServer(k = knowledge()): McpServer {
       title: 'Get a Ravand recipe',
       description:
         'Read working demo files and notes. Pass `files` (file names or path fragments from ravand_list_recipes, e.g. ["schemas.ts", "Page.tsx"]) to fetch only what you need instead of the full recipe.',
-      inputSchema: {
+      inputSchema: toolInput('ravand_get_recipe', {
         slug: z
           .string()
           .trim()
@@ -187,8 +190,14 @@ export function createServer(k = knowledge()): McpServer {
             `Recipe slug from ravand_find or ravand_list_recipes (${recipeSlugs.join(', ')})`,
           ),
         id: z.string().trim().min(1).optional().describe('Alias for slug'),
-        files: z.array(z.string().min(1)).min(1).optional(),
-      },
+        files: z
+          .array(z.string().min(1))
+          .min(1)
+          .optional()
+          .describe(
+            'Only these files: names or path fragments. Without it, the files that fit in 12 kB, then the call for the rest',
+          ),
+      }),
       annotations: readOnly,
     },
     ({ slug, id, files }) => {
@@ -227,18 +236,29 @@ export function createServer(k = knowledge()): McpServer {
               .join('\n'),
           ]
         : []
+      const head = [
+        `# Recipe: ${recipe.title}`,
+        // Asked for by file, the notes were read before.
+        ...(files
+          ? []
+          : [
+              recipe.summary,
+              recipe.points.map((point) => `- ${point}`).join('\n'),
+              ...dependencies,
+            ]),
+      ]
+        .filter(Boolean)
+        .join('\n\n')
       return text(
-        [
-          `# Recipe: ${recipe.title}`,
-          recipe.summary,
-          recipe.points.map((point) => `- ${point}`).join('\n'),
-          ...dependencies,
-          ...selected.map(
-            ({ path, code }) => `## ${path}\n\n${codeFence(path, code)}`,
-          ),
-        ]
-          .filter(Boolean)
-          .join('\n\n'),
+        fitSections(
+          selected.map(({ path, code }, i) => ({
+            name: path,
+            text: `${i === 0 ? `${head}\n\n` : ''}## ${path}\n\n${codeFence(path, code)}`,
+          })),
+          [],
+          (left) =>
+            `Call ravand_get_recipe(${JSON.stringify({ slug: requested, files: left })}).`,
+        ),
       )
     },
   )
@@ -249,14 +269,14 @@ export function createServer(k = knowledge()): McpServer {
       title: 'Get page layout ideas',
       description:
         'Layout ideas from real admin panels, for dashboards, reports, lists, details, work queues, boards, settings and phones. Without page: the questions to answer first, and the kinds of page. Ideas to choose from, not templates.',
-      inputSchema: {
+      inputSchema: toolInput('ravand_get_page_ideas', {
         page: z
           .string()
           .trim()
           .min(1)
           .optional()
           .describe(`Kind of page: ${pages.map((p) => p.slug).join(', ')}`),
-      },
+      }),
       annotations: readOnly,
     },
     ({ page }) => {
@@ -292,17 +312,32 @@ export function createServer(k = knowledge()): McpServer {
     {
       title: 'Get Ravand API',
       description:
-        'Signature, props and examples of up to 10 names in one call: an export ("ConfirmButton", "useTableSearch"), a cell ("cell.MoneyCell"), a form field ("field.Select"), "fields" (all of them), "staticData", or a module ("table") for its exports with their prop names. What does not fit is named at the end, with the call that gets it.',
-      inputSchema: z
-        .object({
-          name: z.string().trim().min(1).max(256).optional(),
-          names: z.array(z.string().trim().min(1).max(256)).min(1).optional(),
-          includeTypes: z.boolean().optional(),
-        })
-        .refine(
-          ({ name, names }) => Boolean(name || names),
-          'Pass name or names',
-        ),
+        'Signature, props and examples of up to 10 names in one call (12 kB, about 6 exports): an export ("ConfirmButton", "useTableSearch"), a cell ("cell.MoneyCell"), a form field ("field.Select"), "fields" (all of them), "staticData", or a module ("table") for its exports with their prop names. What does not fit is named at the end, with the call that gets it.',
+      inputSchema: toolInput('ravand_get_api', {
+        name: z
+          .string()
+          .trim()
+          .min(1)
+          .max(256)
+          .optional()
+          .describe('One name, e.g. "ConfirmButton", "field.Select", "table"'),
+        names: z
+          .array(z.string().trim().min(1).max(256))
+          .min(1)
+          .optional()
+          .describe(
+            'Up to 10 names; more are not answered. An answer holds 12 kB, about 6 exports, and ends with the call for the rest',
+          ),
+        includeTypes: z
+          .boolean()
+          .optional()
+          .describe(
+            'With a module name: every export in full, not the index of prop names. Seldom needed',
+          ),
+      }).refine(
+        ({ name, names }) => Boolean(name || names),
+        'Pass name or names',
+      ),
       annotations: readOnly,
     },
     ({ name, names, includeTypes }) => {
@@ -320,8 +355,8 @@ export function createServer(k = knowledge()): McpServer {
     {
       title: 'Scaffold a Ravand panel or feature',
       description:
-        'The files for a starter panel (`kinds: ["panel"]`) or a feature module and its routes (list, form, dialog, tabs), following the recipes. Returns the files to write (it writes nothing) plus follow-up steps. Same output as `ravand add`.',
-      inputSchema: {
+        'The files for a starter panel (`kinds: ["panel"]`) or a feature module and its routes (list, form, dialog, tabs), following the recipes. Returns the steps, then the files to write (it writes nothing); files past 12 kB are named with the call that gets them. Same output as `ravand add`.',
+      inputSchema: toolInput('ravand_scaffold', {
         feature: z
           .string()
           .optional()
@@ -373,10 +408,18 @@ export function createServer(k = knowledge()): McpServer {
           .describe(
             "Absolute path of the app. Always pass it for a feature: the locale, routing and layout then come from its panel, and the answer has the exact edits of the panel's own files (permissions, code-based routes) and a mock handler",
           ),
-      },
+        files: z
+          .array(z.string().min(1))
+          .min(1)
+          .optional()
+          .describe(
+            'Only these files of the scaffold (names or path fragments), without the steps: for the ones an answer left out',
+          ),
+      }),
       annotations: readOnly,
     },
-    ({ appDir, ...input }) => {
+    ({ files, ...args }) => {
+      const { appDir, ...input } = args
       try {
         const isPanel = input.kinds.includes('panel')
         // A new panel's app may have no src/ yet.
@@ -404,28 +447,52 @@ export function createServer(k = knowledge()): McpServer {
                 input.routing,
               )
             : result.notes
+        const written = result.files.map((file) => {
+          const shown = shownPath(file.path)
+          return {
+            name: shown,
+            text: `--- ${shown}\n${codeFence(shown, file.code)}`,
+          }
+        })
+        const wanted = files
+          ? written.filter(({ name }) =>
+              files.some((part) => name.includes(part.replaceAll('\\', '/'))),
+            )
+          : written
+        if (!wanted.length)
+          return fail(
+            `No matching files. This scaffold has: ${written.map(({ name }) => name).join(', ')}`,
+          )
+        // The steps come first: they are read even when the files need a second call.
+        const steps = [
+          result.edits.length
+            ? `> REQUIRED: besides writing the new files, edit ${result.edits.map((edit) => shownPath(edit.path)).join(' and ')} as shown under "Edit" below.`
+            : `> ${notes[0]}`,
+          ...result.edits.flatMap((edit) => {
+            const shown = shownPath(edit.path)
+            return [
+              `Edit ${shown} (${edit.summary}):`,
+              ...edit.changes.map(
+                ({ from, to }) =>
+                  `Replace\n${codeFence(shown, from)}\nwith\n${codeFence(shown, to)}`,
+              ),
+            ]
+          }),
+          'After writing the files:',
+          ...notes.map((note) => `- ${note}`),
+          `The files (${written.length}):`,
+        ].join('\n\n')
         return text(
-          [
-            result.edits.length
-              ? `> REQUIRED: besides writing the new files, edit ${result.edits.map((edit) => shownPath(edit.path)).join(' and ')} as shown under "Edit" below.`
-              : `> ${notes[0]}`,
-            ...result.files.map((file) => {
-              const shown = shownPath(file.path)
-              return `--- ${shown}\n${codeFence(shown, file.code)}`
-            }),
-            ...result.edits.flatMap((edit) => {
-              const shown = shownPath(edit.path)
-              return [
-                `Edit ${shown} (${edit.summary}):`,
-                ...edit.changes.map(
-                  ({ from, to }) =>
-                    `Replace\n${codeFence(shown, from)}\nwith\n${codeFence(shown, to)}`,
-                ),
-              ]
-            }),
-            'Next:',
-            ...notes.map((note) => `- ${note}`),
-          ].join('\n\n'),
+          fitSections(
+            wanted.map((file, i) =>
+              i === 0 && !files
+                ? { ...file, text: `${steps}\n\n${file.text}` }
+                : file,
+            ),
+            [],
+            (left) =>
+              `Call ravand_scaffold(${JSON.stringify({ ...args, files: left })}).`,
+          ),
         )
       } catch (error) {
         return fail(String(error instanceof Error ? error.message : error))
@@ -439,7 +506,7 @@ export function createServer(k = knowledge()): McpServer {
       title: 'Check a Ravand app',
       description:
         'Runs the Ravand structure rules (route files, package subpaths, module imports, page names, component folders, HTTP client only in api.ts, Tabler icons) on an app. Same as `ravand check`.',
-      inputSchema: {
+      inputSchema: toolInput('ravand_check', {
         appDir: z
           .string()
           .describe('Absolute path of the app (the folder with src/)'),
@@ -447,7 +514,7 @@ export function createServer(k = knowledge()): McpServer {
           .array(z.string())
           .optional()
           .describe('Only these paths, relative to src/ (files or folders)'),
-      },
+      }),
       outputSchema: {
         root: z.string(),
         files: z.number(),

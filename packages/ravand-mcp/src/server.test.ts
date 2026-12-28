@@ -32,6 +32,21 @@ const call = async (name: string, args: Record<string, unknown> = {}) => {
   }
 }
 
+/** A recipe, through every call its answers name. */
+async function wholeRecipe(slug: string) {
+  let args: Record<string, unknown> | undefined = { slug }
+  let text = ''
+  while (args) {
+    const got = await call('ravand_get_recipe', args)
+    // One file is never cut.
+    expect(Buffer.byteLength(got.text)).toBeLessThan(13_000)
+    text += got.text
+    const next = /Call ravand_get_recipe\((\{.*\})\)/.exec(got.text)?.[1]
+    args = next ? (JSON.parse(next) as Record<string, unknown>) : undefined
+  }
+  return { text }
+}
+
 describe('@bonyad/ravand-mcp', () => {
   it('lists its read-only tools and instructions', async () => {
     const { tools } = await client.listTools()
@@ -89,7 +104,7 @@ describe('@bonyad/ravand-mcp', () => {
     )
     expect(recipe.text).toContain('One-language panel')
     expect(recipe.text).not.toContain('## Rules')
-    const setup = await call('ravand_get_recipe', { slug: 'setup' })
+    const setup = await wholeRecipe('setup')
     expect(setup.text).not.toContain('## vite.config.ts')
     expect(setup.text).toContain('ravand_scaffold')
     expect(setup.text).toContain('## src/styles/index.css\n\n```css')
@@ -103,7 +118,7 @@ describe('@bonyad/ravand-mcp', () => {
     expect(setup.text).toContain('`@/routeTree.gen` is generated')
     const denied = await call('ravand_get_recipe', { slug: 'denied' })
     expect(denied.text).toContain('`@/modules/Reports/Page`: your own page')
-    const mockApi = await call('ravand_get_recipe', { slug: 'mock-api' })
+    const mockApi = await wholeRecipe('mock-api')
     expect(mockApi.text).toContain('pnpm exec msw init public --save')
     expect(mockApi.text).toContain('## src/mocks/browser.ts')
     expect(mockApi.text).toContain('## src/mocks/handlers/index.ts')
@@ -195,7 +210,7 @@ describe('@bonyad/ravand-mcp', () => {
     const compact = await call('ravand_get_api', { name: 'table' })
     expect(compact.text).toContain('useTableSearch')
     // The props' names, so nobody has to guess `trueLabel` for `yes`.
-    expect(compact.text).toContain('- `BooleanCell` { yes, no }')
+    expect(compact.text).toContain('- `cell.BooleanCell` { yes, no }')
     expect(compact.text).toContain(
       '- `useTableSearch(route, schema, options?)`',
     )
@@ -244,11 +259,9 @@ describe('@bonyad/ravand-mcp', () => {
     })
     expect(overBatch.isError).toBe(false)
     expect(overBatch.text).toContain('## Form')
-    expect(overBatch.text).toContain('## guard')
     expect(overBatch.text).not.toContain('## useCan')
-    expect(overBatch.text).toContain('2 not in this answer')
-    expect(overBatch.text).toContain(
-      'ravand_get_api({"names":["useCan","showModal"]})',
+    expect(overBatch.text).toMatch(
+      /ravand_get_api\(\{"names":\[.*"useCan","showModal"\]\}\)/,
     )
 
     const tabLayout = await call('ravand_get_api', { name: 'TabLayout' })
@@ -278,14 +291,14 @@ describe('@bonyad/ravand-mcp', () => {
     const everything = await call('ravand_get_api', {
       names: ['fields', 'staticData', 'table', 'app', 'form', 'layouts'],
     })
-    expect(Buffer.byteLength(everything.text)).toBeLessThan(20_000)
-    expect(everything.text).toContain('`BooleanCell` { yes, no }')
+    expect(Buffer.byteLength(everything.text)).toBeLessThan(13_000)
+    expect(everything.text).toContain('`cell.BooleanCell` { yes, no }')
 
     const full = await call('ravand_get_api', {
       name: 'table',
       includeTypes: true,
     })
-    expect(Buffer.byteLength(full.text)).toBeLessThan(20_500)
+    expect(Buffer.byteLength(full.text)).toBeLessThan(13_500)
     const left = JSON.parse(
       /Call ravand_get_api\((\{.*?\})\)/.exec(full.text)![1]!,
     ) as { names: string[] }
@@ -293,6 +306,48 @@ describe('@bonyad/ravand-mcp', () => {
     const next = await call('ravand_get_api', left)
     expect(next.isError).toBe(false)
     expect(next.text).toContain(`## ${left.names[0]}`)
+  })
+
+  it('says what a context gives, what a callback gets, and which parameters a tool has', async () => {
+    const { text } = await call('ravand_get_api', { name: 'table' })
+    expect(text).toContain(
+      '`header.DataTableColumnHeader` { title } (the column comes from the header)',
+    )
+    expect(text).toContain('actionsColumn(render: (row: TData) => ReactNode')
+    const field = await call('ravand_get_api', {
+      name: 'field.SegmentedControl',
+    })
+    expect(field.text).toContain('it takes `<SegmentedControlItem>` children')
+
+    const check = await call('ravand_check', { dir: '/app' })
+    expect(check.isError).toBe(true)
+    expect(check.text).toContain(
+      'ravand_check has no parameter "dir". Its parameters: appDir (required), files',
+    )
+    const ideas = await call('ravand_get_page_ideas', { name: 'report' })
+    expect(ideas.text).toContain('Its parameters: page')
+  })
+
+  it('scaffolds in as many answers as it needs, with the steps in the first', async () => {
+    const args = {
+      feature: 'Customers',
+      kinds: ['list', 'form', 'dialog', 'tabs'],
+    }
+    const first = await call('ravand_scaffold', args)
+    expect(Buffer.byteLength(first.text)).toBeLessThan(14_000)
+    expect(first.text).toContain('After writing the files:')
+    const next = JSON.parse(
+      /Call ravand_scaffold\((\{.*\})\)/.exec(first.text)![1]!,
+    ) as { files: string[] }
+    expect(next).toMatchObject(args)
+    const rest = await call('ravand_scaffold', next)
+    for (const file of next.files) {
+      expect(first.text).not.toContain(`--- ${file}\n`)
+      expect(rest.text).toContain(`--- ${file}\n`)
+    }
+    expect(rest.text).not.toContain('After writing the files:')
+    const none = await call('ravand_scaffold', { ...args, files: ['nope.ts'] })
+    expect(none.text).toContain('This scaffold has: src/modules/Customers/')
   })
 
   it('puts the props before the prose, and answers for every name it shows', async () => {

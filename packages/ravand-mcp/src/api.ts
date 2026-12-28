@@ -13,10 +13,10 @@ import { distance, fold } from './match.js'
 /** How many names one call answers. */
 export const MAX_NAMES = 10
 /**
- * How large one answer gets, in bytes: clients cut a longer one in the middle. What doesn't fit is
+ * How large one answer gets, in bytes: some clients cut or refuse a longer one. What doesn't fit is
  * named at the end, with the call that gets it.
  */
-export const MAX_BYTES = 19_000
+export const MAX_BYTES = 12_000
 
 export interface ApiAnswer {
   text: string
@@ -31,30 +31,34 @@ const nextCall = (names: string[]) => {
   return `Call ravand_get_api(${JSON.stringify({ names: names.slice(0, MAX_NAMES) })})${later.length ? `, then the same for ${later.join(', ')}` : ''}.`
 }
 
-/** Joins the sections that fit, whole, and names the rest. The first one always stays. */
+/**
+ * Joins the sections that fit, whole and in order, and names the rest with the call `next` gives.
+ * The first one always stays.
+ */
 export function fitSections(
   sections: { name: string; text: string }[],
   omitted: string[] = [],
+  next = nextCall,
   max = MAX_BYTES,
 ): string {
-  const kept: string[] = []
-  const left: string[] = []
   let size = 0
-  for (const { name, text } of sections) {
-    const bytes = Buffer.byteLength(text)
-    if (kept.length && size + bytes > max) {
-      left.push(name)
-      continue
-    }
-    size += bytes
-    kept.push(text)
-  }
-  left.push(...omitted)
-  if (left.length)
-    kept.push(
-      `## Left out\n\n${left.length} not in this answer (it holds ${MAX_NAMES} names and ${max / 1000} kB). ${nextCall(left)}`,
-    )
-  return kept.join('\n\n')
+  const end = sections.findIndex(({ text }, i) => {
+    size += Buffer.byteLength(text)
+    return i > 0 && size > max
+  })
+  const kept = end === -1 ? sections : sections.slice(0, end)
+  const left = [
+    ...sections.slice(kept.length).map(({ name }) => name),
+    ...omitted,
+  ]
+  return [
+    ...kept.map(({ text }) => text),
+    ...(left.length
+      ? [
+          `## Left out\n\n${left.length} not in this answer, which is full: ${left.join(', ')}. ${next(left)}`,
+        ]
+      : []),
+  ].join('\n\n')
 }
 
 /** Splits at the commas that are not inside brackets. */
@@ -127,14 +131,20 @@ export function outline(entry: RavandExport, siblings: RavandExport[]): string {
   const props = [
     ...new Set([...own, ...(type ? propsOfType(type.signature ?? '') : [])]),
   ].filter(Boolean)
-  if (props.length) return `\`${entry.name}\` { ${props.join(', ')} }`
-  if (open !== 0 || component) return `\`${entry.name}\``
+  const { context } = entry
+  const name = context ? `${context.prefix}.${entry.name}` : entry.name
+  const gets = context ? ` (${context.gets})` : ''
+  if (props.length) return `\`${name}\` { ${props.join(', ')} }${gets}`
+  if (open !== 0 || component) return `\`${name}\`${gets}`
   const params = splitTop(list).map((part) =>
-    part.startsWith('{')
-      ? `{ ${splitTop(inside(part, 0))
-          .map((name) => /^[\w$.]+/.exec(name)?.[0])
-          .join(', ')} }`
-      : (/^[\w$.]+\??/.exec(part)?.[0] ?? part),
+    // What a callback gets: the row's data, or TanStack's `Row`?
+    /^\w+\??: \(.*=>/s.test(part)
+      ? part.replace(/\s+/g, ' ')
+      : part.startsWith('{')
+        ? `{ ${splitTop(inside(part, 0))
+            .map((member) => /^[\w$.]+/.exec(member)?.[0])
+            .join(', ')} }`
+        : (/^[\w$.]+\??/.exec(part)?.[0] ?? part),
   )
   return `\`${entry.name}(${params.join(', ')})\``
 }
@@ -152,6 +162,7 @@ export function formatExport(
     siblings.find((other) => other.name === `${entry.name}Props`)
   return [
     `### ${entry.name} — import { ${entry.typeOnly ? 'type ' : ''}${entry.name} } from '@bonyad/ravand/${entry.module}'`,
+    entry.context?.usage,
     entry.signature && fence(entry.signature),
     props && props.signature && fence(props.signature),
     ...examples.map((example) => fence(example, 'tsx')),
@@ -192,7 +203,9 @@ export function createApi(k: RavandKnowledge) {
     const cells = [
       `\`field.${field.name}\``,
       field.uiImport ? `\`${field.uiImport}\`` : field.uiComponent,
-      field.valueType,
+      field.valueFormat
+        ? `${field.valueType}: ${field.valueFormat}`
+        : field.valueType,
       field.extraProps?.join(', '),
     ]
     return `| ${cells.map((cell) => cell?.replaceAll('|', '\\|').replace(/\s+/g, ' ') || '—').join(' | ')} |`
@@ -280,7 +293,15 @@ export function createApi(k: RavandKnowledge) {
             ...fields.map(fieldRow),
           ].join('\n'),
         }
-      if (!brief) return { text: page }
+      if (!brief)
+        return {
+          text: fitSections(
+            page.split(/^(?=## field\.)/m).map((part) => ({
+              name: /^## (field\.\w+)/.exec(part)?.[1] ?? 'fields',
+              text: part.trimEnd(),
+            })),
+          ),
+        }
       return {
         text: `${page.split(/^## field\./m)[0]!.trimEnd()}\n\nAn example and the props of one: name "field.Select".`,
       }
