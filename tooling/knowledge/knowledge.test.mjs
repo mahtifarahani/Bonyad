@@ -19,8 +19,10 @@ import {
   parseJsdoc,
   tvConfigs,
 } from './source.mjs'
+import { readUiTypes } from './types.mjs'
 import {
   buildUiManifest,
+  CHART_OPTIONS,
   cleanShadcnExample,
   parseShadcnExample,
   oklchToHex,
@@ -409,11 +411,14 @@ test('component pages are compact; full examples are a separate doc', () => {
   const sizes = ui.components
     .map((c) => Buffer.byteLength(uiDocs.docs[`${c.name}.md`]))
     .sort((a, b) => a - b)
-  for (const c of ui.components)
+  // `chart` has TanStack Charts' marks too, which no other page has.
+  for (const c of ui.components) {
+    const max = c.name === 'chart' ? 9 : 8
     assert.ok(
-      Buffer.byteLength(uiDocs.docs[`${c.name}.md`]) <= 8 * 1024,
-      `${c.name}.md is over 8 KB`,
+      Buffer.byteLength(uiDocs.docs[`${c.name}.md`]) <= max * 1024,
+      `${c.name}.md is over ${max} KB`,
     )
+  }
   assert.ok(
     sizes[Math.floor(sizes.length / 2)] <= 3 * 1024,
     'median page over 3 KB',
@@ -798,10 +803,80 @@ test('the search has names for every component, and a word is in one group only'
     }
 })
 
-test('both MCP servers have the same word search', () => {
-  const source = (name) =>
-    readFileSync(join(root, `packages/${name}/src/match.ts`), 'utf8')
-  assert.equal(source('ui-mcp'), source('ravand-mcp'))
+test('both MCP servers have the same word search and parameter check', () => {
+  for (const file of ['match.ts', 'arguments.ts']) {
+    const source = (name) =>
+      readFileSync(join(root, `packages/${name}/src/${file}`), 'utf8')
+    assert.equal(source('ui-mcp'), source('ravand-mcp'), file)
+  }
+})
+
+test('the props a component takes from UI SDK are on its page', () => {
+  const page = (name) => uiDocs.docs[`${name}.md`]
+  assert.match(page('popover'), /^Popover \{ open\?: boolean;.*openOnHover/m)
+  assert.match(page('popover'), /^PopoverContent \{ side\?: .*align\?: /m)
+  assert.match(page('trigger-menu'), /onSelect\?: \(value: T/)
+  assert.match(page('trigger-menu'), /maxVisible\?: number/)
+  assert.match(page('trigger-menu'), /Loaded items aren't filtered/)
+  assert.match(page('tabs'), /^Tabs \{.*defaultValue\?: string/m)
+  assert.match(page('calendar'), /selected\?: Date/)
+  for (const { name, parts } of ui.components) {
+    // An attribute of every element, or a type cut in the middle, is noise.
+    const props = parts.flatMap((part) => part.props)
+    assert.ok(
+      !props.some((prop) => /^(?:title|role|tabIndex)$/.test(prop.name)),
+      name,
+    )
+    assert.ok(!props.some((prop) => /import\(|\.{3}/.test(prop.type)), name)
+    // Only a name of UI SDK's type says nothing.
+    assert.doesNotMatch(
+      page(name),
+      /```ts\n(?:type \w+(?:<[^\n]*>)? = \w+Primitive\.\w+(?:<\w+>)?|const [a-z]\w* = [\w.]+)\n/,
+      name,
+    )
+  }
+})
+
+test("the chart page names options TanStack Charts' marks have", () => {
+  const types = readUiTypes(root)
+  for (const [name, options] of Object.entries(CHART_OPTIONS)) {
+    const known = types.options('bonyad/chart.tsx', name)
+    for (const option of options.split(' '))
+      assert.ok(known.includes(option), `${name}: ${option}`)
+    assert.ok(!known.includes('rx'))
+  }
+  assert.match(uiDocs.docs['chart.md'], /`barY`, `barX` \{.*radius/)
+})
+
+test('every form field says what it stores, and where it differs from its component', () => {
+  for (const field of ravand.fields) {
+    assert.ok(field.valueType, `${field.name} has no value type`)
+    if (field.extraProps.includes('options')) {
+      assert.match(field.difference, /<\w+(?:Item|Option)>/, field.name)
+      const component = uiComponent(field.uiComponent)
+      if (component.ravandField === `field.${field.name}`)
+        assert.ok(
+          uiDocs.docs[`${component.name}.md`].includes(field.difference),
+          field.name,
+        )
+    }
+  }
+  assert.match(ravandDocs.docs['fields.md'], /field\.TimeInput.*`'HH:mm'`/)
+  assert.doesNotMatch(ravandDocs.docs['fields.md'], /`unknown`/)
+})
+
+test('a part bound to a table, header, cell or form says so', () => {
+  const prefix = (name) => ravandExport(name).context?.prefix
+  assert.equal(prefix('MoneyCell'), 'cell')
+  assert.equal(prefix('DataTableColumnHeader'), 'header')
+  assert.equal(prefix('DataTablePagination'), 'table')
+  assert.equal(prefix('SubmitButton'), 'form')
+  for (const name of ['Form', 'FormActions', 'RowAction', 'actionsColumn'])
+    assert.equal(prefix(name), undefined, name)
+  assert.match(
+    ravandExport('DataTableColumnHeader').context.usage,
+    /no `column` prop/,
+  )
 })
 
 test('a type a page mentions without exporting it can be looked up', () => {

@@ -12,6 +12,8 @@ export interface RavandExport {
   signature?: string
   file?: string
   usedInRecipes?: string[]
+  /** What it reads from the table, header, cell or form around it. */
+  context?: { prefix: string; gets: string; usage: string }
 }
 
 export interface RavandFieldBinding {
@@ -19,7 +21,11 @@ export interface RavandFieldBinding {
   uiComponent?: string
   uiImport?: string
   valueType?: string
+  /** What the type does not say: `'yyyy-MM-dd'`. */
+  valueFormat?: string
   extraProps?: string[]
+  /** Where the `@bonyad/ui` component of the same name takes other props. */
+  difference?: string
   description?: string
 }
 

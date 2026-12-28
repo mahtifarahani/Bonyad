@@ -169,6 +169,36 @@ function typeMembers(source) {
 
 const NOT_THE_CONTROL = /^(field|spinner|lib\/.*|label|button)$/
 
+/** What a value's type does not say of its format. */
+const VALUE_FORMATS = {
+  ColorPicker: "'#rrggbb'",
+  DateInput: "'yyyy-MM-dd'",
+  DatePicker: "'yyyy-MM-dd'",
+  DateRangePicker: "{ from: 'yyyy-MM-dd', to?: 'yyyy-MM-dd' }",
+  TimeInput: "'HH:mm'",
+}
+
+/** Where a field and the component of the same name take different props. */
+const FIELD_DIFFERENCES = {
+  AsyncCombobox:
+    '`field.AsyncCombobox` takes `query`, `getLabel` and `getValue` and loads the options itself; `Combobox` on its own takes loaded `items`.',
+  FileDropzone:
+    '`field.FileDropzone` takes `dropTitle` for the drop area’s heading, which is `title` in `FileDropzone` on its own.',
+  InputOTP:
+    '`field.InputOTP` takes `length` and draws the boxes; `InputOTP` on its own takes `maxLength` and `<InputOTPSlot>` children.',
+  Slider:
+    '`field.Slider` holds one number, and its `format` is `(value) => string`; `Slider` on its own takes `value={[40]}`, one number per thumb, and `format` is `Intl.NumberFormat` options.',
+}
+
+/** `options` is Ravand's: the component itself takes its items as children. */
+function optionsDifference(name, ui, text) {
+  const item = new RegExp(`<(${pascal(ui)}(?:Item|Option))\\b`).exec(text)?.[1]
+  const items = new RegExp(`<Ui${pascal(ui)}\\b[\\s\\S]{0,400}?\\bitems=`).test(
+    text,
+  )
+  return `\`field.${name}\` takes \`options\` (\`{ value: 'label' }\` or \`{ value, label, disabled }[]\`) and draws the items; \`${pascal(ui)}\` on its own has no \`options\`: it takes ${items ? '`items` and ' : ''}\`<${item}>\` children.`
+}
+
 /**
  * Ravand's form fields (`form/fields/<Name>/<Name>.tsx`): the `@bonyad/ui` component each one
  * renders, the value it stores, and the props it adds on top of `FieldOptions`.
@@ -208,15 +238,25 @@ export function ravandFields(root) {
             )
             .replace(/\s+/g, ' ')
             .trim()
-        : undefined
+        : // `useTypedField` is `useFieldProps<string>` for a value typed part by part.
+          /\buseTypedField\(/.test(text)
+          ? 'string'
+          : undefined
       const props = findDeclaration(text, `${name}Props`)
       const component = findDeclaration(text, name)
+      const extraProps = props ? typeMembers(props.source) : []
       return {
         name,
         uiComponent: ui?.component,
         uiImport: ui ? `@bonyad/ui/${ui.component}` : undefined,
         valueType,
-        extraProps: props ? typeMembers(props.source) : [],
+        valueFormat: VALUE_FORMATS[name],
+        extraProps,
+        difference:
+          FIELD_DIFFERENCES[name] ??
+          (ui && extraProps.includes('options')
+            ? optionsDifference(name, ui.component, text)
+            : undefined),
         description: component?.jsdoc?.description ?? '',
         example: component?.jsdoc?.examples?.[0],
         file: relative(join(root, 'packages/ravand'), file),
@@ -238,6 +278,56 @@ function staticData(srcDir) {
       "The keys Ravand adds to every route's `staticData` (a module augmentation of TanStack Router's `StaticDataRouteOption`): menus, breadcrumbs, tabs, document titles and `guard()` read them.",
     file: relative(join(srcDir, '..'), file),
   }
+}
+
+/** What a registered part reads from the table, header, cell or form around it, so nobody passes it. */
+const CONTEXTS = [
+  {
+    hook: 'useCellContext',
+    prefix: 'cell',
+    gets: 'the value comes from the cell',
+    usage: (name) =>
+      `Used as \`cell: ({ cell }) => <cell.${name} />\` in a column: the value comes from the cell, so there is no \`value\` or \`row\` prop.`,
+  },
+  {
+    hook: 'useHeaderContext',
+    prefix: 'header',
+    gets: 'the column comes from the header',
+    usage: (name) =>
+      `Used as \`header: ({ header }) => <header.${name} title={…} />\` in a column: the column comes from the header, so there is no \`column\` prop.`,
+  },
+  {
+    hook: 'useTableContext',
+    prefix: 'table',
+    gets: 'the table comes from AppTable',
+    usage: (name) =>
+      `Used as \`<table.${name} />\` inside \`<table.AppTable>\` (\`table\` from \`useAppTable\`): the table comes from there, so there is no \`table\` prop.`,
+  },
+  {
+    hook: 'useFormContext',
+    prefix: 'form',
+    gets: 'the form comes from Form',
+    usage: (name) =>
+      `Used as \`<form.${name}>\` inside \`<Form form={form}>\` (\`form\` from \`useAppForm\`): the form comes from there, so there is no \`form\` prop.`,
+  },
+]
+
+function contextOf(name, declaration, text) {
+  if (!/^[A-Z][a-z]/.test(name) || declaration?.kind !== 'function')
+    return undefined
+  const found = CONTEXTS.find(({ hook }) =>
+    new RegExp(`= (?:Boolean\\()?${hook}\\b`).test(text),
+  )
+  // `Form` is what the others read the form from.
+  if (new RegExp(`\\{\\s*${found?.prefix}\\b`).test(declaration.source))
+    return undefined
+  return (
+    found && {
+      prefix: found.prefix,
+      gets: found.gets,
+      usage: found.usage(name),
+    }
+  )
 }
 
 /** Ravand names a recipe file uses: imported from `@bonyad/ravand/*`, or as `table.X`, `field.X`, …. */
@@ -295,6 +385,11 @@ function exportsOf(srcDir, moduleName, shapes) {
         description: declaration?.jsdoc?.description ?? '',
         examples: declaration?.jsdoc?.examples ?? [],
         tags: declaration?.jsdoc?.tags ?? {},
+        context: contextOf(
+          exported,
+          declaration,
+          declaredIn ? read(declaredIn) : '',
+        ),
         signature: shapes[local]
           ? [declaration?.source, ...shapes[local]].filter(Boolean).join('\n')
           : declaration?.source,

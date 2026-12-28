@@ -22,6 +22,48 @@ export function uiImportLines(component) {
 const examplesPath = (component) => `${component.name}.examples.md`
 const hasExamplesDoc = (component) => Boolean(component.exampleNames?.length)
 
+/** A type or signature that only points at UI SDK's: the resolved props say more. */
+const isOnlyName = (code) =>
+  /\w+Primitive\b/.test(code) && !/^ +['\w-]+\??:/m.test(code)
+
+const isPart = (component, entry) =>
+  /^[A-Z]/.test(entry.name) &&
+  !entry.isType &&
+  component.kind === 'addition' &&
+  Boolean(component.parts)
+
+// A default that is not the one you'd expect of an optional prop, when it is short.
+const defaultText = (value) =>
+  value && value.length < 24 && !/^(?:false|undefined|null)$/.test(value)
+    ? ` = ${value}`
+    : ''
+
+const uiProp = ({ name, optional, type, default: value }) =>
+  `${/^[\w$]+$/.test(name) ? name : `'${name}'`}${optional ? '?' : ''}: ${type}${defaultText(value)}`
+
+/** Own props as in the source, then those of each part as TypeScript resolves them. */
+function uiPropsBlock(component, source) {
+  return [
+    ...(source ? [component.props] : []),
+    ...(component.parts ?? []).map(({ names, props, rare }) =>
+      [
+        `${names.join(', ')} { ${props.map(uiProp).join('; ')} }`,
+        ...(rare.length ? [`  // rarely: ${rare.join(', ')}`] : []),
+      ].join('\n'),
+    ),
+    ...(component.lists ?? []).map(({ name, props }) =>
+      [
+        `type ${name} = {`,
+        ...props.map(
+          (prop) =>
+            `  ${uiProp(prop)}${prop.description ? ` // ${prop.description}` : ''}`,
+        ),
+        '}',
+      ].join('\n'),
+    ),
+  ].join('\n\n')
+}
+
 /**
  * A component's page, compact, since an agent reads ten at once: what to import (every export is in
  * those lines), notes, the Ravand field that wraps it, its API (variants, parts, props) and one
@@ -36,7 +78,7 @@ export function uiComponentDoc(component) {
   if (typeImport) lines.push(`- Type import: \`${typeImport}\``)
   if (component.ravandField)
     lines.push(
-      `- In a Ravand form: \`${component.ravandField}\` (\`@bonyad/ravand/form\`; see @bonyad/ravand's \`fields.md\`)`,
+      `- In a Ravand form: \`${component.ravandField}\` (\`@bonyad/ravand/form\`; see @bonyad/ravand's \`fields.md\`)${component.ravandDifference ? `. ${component.ravandDifference}` : ''}`,
     )
   if (hasExamplesDoc(component)) {
     const names = component.exampleNames
@@ -71,8 +113,11 @@ export function uiComponentDoc(component) {
       ...component.notes.map((note) => `- ${note}`),
       '',
     )
-  if (component.props)
-    lines.push('## Props', '', fence(component.props, 'ts'), '')
+  const source = component.props && !isOnlyName(component.props)
+  if (source || component.parts?.length)
+    lines.push('## Props', '', fence(uiPropsBlock(component, source), 'ts'), '')
+  if (component.functions)
+    lines.push('## Marks and their options', '', component.functions, '')
   const extras = component.additionalExports ?? []
   const propsOf = (entry) =>
     extras.find((other) => other.name === `${entry.name}Props`)
@@ -80,6 +125,7 @@ export function uiComponentDoc(component) {
     (entry) =>
       // A `tv` config is under Variants, and a part's props type goes with the part.
       !component.variants.some((config) => config.name === entry.name) &&
+      Boolean(entry.description || entry.signature) &&
       !extras.some((other) => propsOf(other) === entry),
   )
   if (shown.length) {
@@ -88,8 +134,13 @@ export function uiComponentDoc(component) {
       lines.push(`### ${entry.name}`, '')
       if (entry.description) lines.push(entry.description, '')
       // A component is its props; its signature only repeats them.
-      const signature = propsOf(entry)?.signature ?? entry.signature
-      if (signature) lines.push(fence(signature, 'ts'), '')
+      const signature = (propsOf(entry)?.signature ?? entry.signature)
+        ?.split(/\n\n(?=(?:export )?(?:type|interface) )/)
+        // The types under it, unless the page has them above.
+        .filter((block, i) => i === 0 || !lines.some((l) => l.includes(block)))
+        .join('\n\n')
+      if (signature && !(isPart(component, entry) && isOnlyName(signature)))
+        lines.push(fence(signature, 'ts'), '')
       for (const example of entry.examples ?? [])
         lines.push(fence(example.replace(/^```\w*\n?|```$/g, '')), '')
     }
@@ -418,13 +469,14 @@ export function ravandFieldsDoc(fields) {
     '| --- | --- | --- | --- |',
     ...fields.map(
       (field) =>
-        `| \`field.${field.name}\` | ${field.uiImport ? `\`${field.uiImport}\`` : '—'} | \`${(field.valueType ?? 'unknown').replaceAll('|', '\\|')}\` | ${field.extraProps?.length ? field.extraProps.map((prop) => `\`${prop}\``).join(', ') : '—'} |`,
+        `| \`field.${field.name}\` | ${field.uiImport ? `\`${field.uiImport}\`` : '—'} | \`${field.valueType.replaceAll('|', '\\|')}\`${field.valueFormat ? `: \`${field.valueFormat}\`` : ''} | ${field.extraProps?.length ? field.extraProps.map((prop) => `\`${prop}\``).join(', ') : '—'} |`,
     ),
     '',
   ]
   for (const field of fields) {
     lines.push(`## field.${field.name}`, '')
     if (field.description) lines.push(field.description, '')
+    if (field.difference) lines.push(field.difference, '')
     if (field.example)
       lines.push(fence(field.example.replace(/^```\w*\n?|```$/g, '')), '')
   }

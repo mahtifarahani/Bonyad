@@ -14,6 +14,7 @@ import {
   resolveImport,
   tvConfigs,
 } from './source.mjs'
+import { readUiTypes } from './types.mjs'
 import { SAME_WORDS, STOP_WORDS, SYNONYMS } from './words.mjs'
 
 const STORYBOOK_EXAMPLES = 'apps/storybook/src/examples'
@@ -34,11 +35,88 @@ const RULES = [
   'Never edit `src/components/ui/*` in the package: it is generated. To change a component for one app, copy it with the shadcn CLI and `@bonyad/ui/configs/components.json`.',
 ]
 
+/** What a panel's charts need of TanStack Charts' options; a test checks each name against its types. */
+export const CHART_OPTIONS = {
+  barY: 'x y color z layout radius maxThickness inset fill fillOpacity key',
+  barX: 'x y color z layout radius maxThickness inset fill fillOpacity key',
+  lineY: 'x y color z curve stroke strokeWidth strokeDasharray points key',
+  areaY: 'x y color z layout curve fill fillOpacity key',
+  dot: 'x y color z r fill fillOpacity stroke key',
+  cell: 'x y color radius inset fill key',
+  radialArc: 'color innerRadius outerRadius cornerRadius padAngle fill key',
+  radialText: 'text angle radius fill fontSize fontWeight anchor baseline',
+  pie: 'value gapAngle startAngle endAngle orderBy order',
+  polar: 'marks scales inset radiusRatio startAngle endAngle guides',
+  group: 'padding scale',
+  stack: 'order offset reverse',
+  defineChart:
+    'marks scales color tooltip focus margin guides gradients keyboard',
+}
+
+const CHART_FUNCTIONS = [
+  'Each mark is `mark(rows, options)`; `x`, `y`, `color`, `z` and `key` take a field name or `(row) => value`.',
+  '',
+  ...[
+    ...Map.groupBy(Object.entries(CHART_OPTIONS), ([, options]) => options),
+  ].map(
+    ([options, marks]) =>
+      `- ${marks.map(([name]) => `\`${name}\``).join(', ')} { ${options.replaceAll(' ', ', ')} }`,
+  ),
+  '',
+  'Already done, or not:',
+  '',
+  '- Corners are square, and there is no `rx`. `radius: { end: 4 }` rounds a bar at its value end (in a stack, only the outer one), `radius: 4` all four.',
+  '- Series take `--chart-1..5` in order; others: `color: { domain, range }` in `defineChart`. A line is 2.25 px, an area 20% opaque.',
+  '- Bars and areas on one `x` stack; `layout: group({ padding: 0.16 })` puts bars side by side. The gap between bars is the scale’s: `scaleBand().padding(0.25)`.',
+  '- An axis is `scales: { y: { scale: scaleLinear, nice, grid, axis } }`: `grid: true` draws lines, `axis: { line: false, ticks: { size: 0, format } }` is the quiet look, `axis: false` hides it. A donut has `scales: { x: null, y: null }`.',
+  "- No tooltip until `tooltip` is in `defineChart` (`focus: 'group-x'` for every series of an `x`). The legend is `ChartLegend`.",
+].join('\n')
+
+/** The ones of DayPicker's sixty props a page needs. */
+const calendarProps = (
+  name,
+) => `// react-day-picker's DayPicker props. Values are Date objects; DatePicker works with ISO strings.
+type ${name} = {
+  mode?: 'single' | 'multiple' | 'range'
+  selected?: Date | Date[] | { from: Date; to?: Date } // by mode
+  onSelect?: (selected, triggerDate: Date, modifiers, event) => void
+  required?: boolean // a chosen day can't be cleared
+  disabled?: Matcher | Matcher[] // a Date, { before }, { after }, { from, to }, { dayOfWeek: [5] }, or (date) => boolean
+  hidden?: Matcher | Matcher[]
+  modifiers?: Record<string, Matcher | Matcher[]> // your own marks, styled with modifiersClassNames
+  month?: Date
+  defaultMonth?: Date
+  onMonthChange?: (month: Date) => void
+  startMonth?: Date
+  endMonth?: Date
+  numberOfMonths?: number
+  captionLayout?: 'label' | 'dropdown' | 'dropdown-months' | 'dropdown-years'
+  showOutsideDays?: boolean // default true
+  showWeekNumber?: boolean
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6
+  footer?: React.ReactNode
+  locale?: Partial<Locale> // month and day names, from 'react-day-picker/locale'
+  buttonVariant?: 'default' | 'outline' | 'secondary' | 'ghost' | 'destructive' | 'link' // default 'ghost'
+}`
+
 /**
  * What a generated shadcn file can't say about itself (it has no TSDoc and no official example):
  * description, props, notes and example, shown on the component's page.
  */
 const HAND_WRITTEN = {
+  calendar: {
+    props: calendarProps('CalendarProps'),
+    ownParts: ['Calendar'],
+  },
+  'jalali-calendar': {
+    props: calendarProps('JalaliCalendarProps'),
+    ownParts: ['JalaliCalendar'],
+  },
+  chart: {
+    functions: CHART_FUNCTIONS,
+    // `Chart` and `ChartContainer` use them; an app hardly ever does.
+    inner: ['ChartStyle', 'chartTheme', 'useChart'],
+  },
   command: {
     props: `type CommandDialogProps = React.ComponentProps<typeof Dialog> & {
   /** Read by screen readers, not shown (default 'Command Palette', or «پالت دستورها» in fa-IR; follows LocaleProvider). */
@@ -187,6 +265,37 @@ function typeDeclaration(root, file, text, name) {
   return found && (found.kind === 'type' || found.kind === 'interface')
     ? { ...found, file: target, text: targetText }
     : undefined
+}
+
+/** An export that is only another name for UI SDK's. */
+const POINTS_AT_UI_SDK =
+  /^(?:export )?(?:const [a-z]\w* = [\w.]+|type \w+ = \w+Primitive\.\w+);?$/
+
+/**
+ * The props of a component's parts that its page does not show already, from the type checker:
+ * parts with the same ones share a line, and `tv` variants have a section of their own.
+ */
+function resolvedParts(types, file, variants, shown = '', written = []) {
+  const known = new Set(
+    variants.flatMap((config) => Object.keys(config.variants)),
+  )
+  const isShown = (name) => new RegExp(`^ +${name}\\??:`, 'm').test(shown)
+  const lines = new Map()
+  const lists = new Map()
+  for (const part of types.parts(file)) {
+    if (written.includes(part.name)) continue
+    const props = part.props.filter(
+      ({ name }) => !known.has(name) && !isShown(name),
+    )
+    const rare = part.rare.filter((name) => !isShown(name))
+    for (const list of part.lists) lists.set(list.name, list)
+    if (!props.length && !rare.length) continue
+    const key = JSON.stringify([props, rare])
+    const same = lines.get(key)
+    if (same) same.names.push(part.name)
+    else lines.set(key, { names: [part.name], props, rare })
+  }
+  return { parts: [...lines.values()], lists: [...lists.values()] }
 }
 
 /** Main export of an addition (`date-picker.tsx` → `DatePicker`, `locale.tsx` → `LocaleProvider`) with its TSDoc and props type. */
@@ -587,7 +696,7 @@ function uiSdkNotes(root, name, text, exports, example) {
   return notes
 }
 
-/** `{ [uiComponent]: 'field.<Name>' }` from Ravand's form fields (an exact name wins). */
+/** `{ [uiComponent]: { name: 'field.<Name>', difference } }` from Ravand's form fields (an exact name wins). */
 function ravandFieldLinks(root) {
   const links = {}
   if (!existsSync(join(root, 'packages/ravand/src/form/fields'))) return links
@@ -596,7 +705,10 @@ function ravandFieldLinks(root) {
     const exact =
       pascal(field.uiComponent).toLowerCase() === field.name.toLowerCase()
     if (!links[field.uiComponent] || exact)
-      links[field.uiComponent] = `field.${field.name}`
+      links[field.uiComponent] = {
+        name: `field.${field.name}`,
+        difference: field.difference,
+      }
   }
   return links
 }
@@ -773,6 +885,7 @@ export function buildUiManifest(
     typeExports: entries.filter((e) => e.isType).map((e) => e.name),
   })
 
+  const types = readUiTypes(root)
   const components = []
   for (const file of componentFiles(root, 'ui')) {
     const name = file.replace(/\.tsx$/, '')
@@ -806,8 +919,16 @@ export function buildUiManifest(
         ...uiSdkNotes(root, name, text, exports, rawExample),
       ],
       props: written?.props,
+      ...resolvedParts(
+        types,
+        `ui/${file}`,
+        tvConfigs(text),
+        written?.props,
+        written?.ownParts,
+      ),
       compactExample: written?.example,
-      ravandField: fieldLinks[name],
+      ravandField: fieldLinks[name]?.name,
+      ravandDifference: fieldLinks[name]?.difference,
       ...(parsed && {
         exampleNames: parsed.exampleNames,
         exampleSections: parsed.exampleSections,
@@ -823,6 +944,10 @@ export function buildUiManifest(
     const text = read(path)
     const entries = exportEntries(text)
     const details = additionDetails(root, path, text, name, entries)
+    for (const entry of details.additionalExports)
+      if (POINTS_AT_UI_SDK.test(entry.signature ?? ''))
+        entry.signature =
+          types.signature(`bonyad/${file}`, entry.name) ?? entry.signature
     const exports = exportListNames(text)
     components.push({
       name,
@@ -836,12 +961,29 @@ export function buildUiManifest(
       variants: tvConfigs(text),
       dataSlots: dataSlots(text),
       synonyms: SYNONYMS[name] ?? [],
-      props: details.props,
-      additionalExports: details.additionalExports,
+      props: HAND_WRITTEN[name]?.props ?? details.props,
+      ...resolvedParts(
+        types,
+        `bonyad/${file}`,
+        tvConfigs(text),
+        [
+          details.props,
+          ...details.additionalExports.map((entry) => entry.signature),
+        ].join('\n'),
+        HAND_WRITTEN[name]?.ownParts,
+      ),
+      functions: HAND_WRITTEN[name]?.functions,
+      additionalExports: details.additionalExports.filter(
+        (entry) => !HAND_WRITTEN[name]?.inner?.includes(entry.name),
+      ),
       examples: details.examples,
       compactExample: details.examples[0]?.replace(/^```\w*\n?|```$/g, ''),
-      notes: uiSdkNotes(root, name, text, exports, details.examples[0]),
-      ravandField: fieldLinks[name],
+      notes: [
+        ...(HAND_WRITTEN[name]?.notes ?? []),
+        ...uiSdkNotes(root, name, text, exports, details.examples[0]),
+      ],
+      ravandField: fieldLinks[name]?.name,
+      ravandDifference: fieldLinks[name]?.difference,
       stories: storiesFor(
         root,
         { 'money-input': 'number-input', 'date-range-picker': 'date-picker' }[
