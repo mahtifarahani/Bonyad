@@ -383,6 +383,174 @@ function namelessButtons(code: string): number[] {
   return found
 }
 
+// Names a position in a list usually has.
+const INDEX_NAME = /^(?:i|j|k|n|idx|index|\w+Index)$/
+
+/** The parts of the code where `name` is a list's index: `rows.map((row, i) => …)`, `for (let i = 0…`. */
+function isIndex(code: string, at: number, name: string): boolean {
+  if (!INDEX_NAME.test(name)) return false
+  const callback = new RegExp(
+    `(?:\\.(?:map|flatMap|forEach)\\(|\\bArray\\s*\\.\\s*from\\((?:[^()]|\\([^()]*\\))*?,)\\s*(?:async\\s+)?\\(\\s*(?:\\w+|\\[[^\\]]*\\]|\\{[^}]*\\})\\s*(?::[^,()]*)?,\\s*${name}\\s*(?::\\s*number\\s*)?,?\\s*\\)\\s*(?::[^=]*)?=>`,
+    'g',
+  )
+  for (const m of code.matchAll(callback)) {
+    if (m.index > at) break
+    if (at < expressionEnd(code, m.index + m[0].length, true, [])) return true
+  }
+  for (const m of code.matchAll(
+    new RegExp(`\\bfor\\s*\\(\\s*let\\s+${name}\\s*=\\s*\\d`, 'g'),
+  )) {
+    if (m.index > at) break
+    const body = code.indexOf('{', m.index)
+    if (
+      body !== -1 &&
+      at > body &&
+      at < expressionEnd(code, body + 1, true, [])
+    )
+      return true
+  }
+  return false
+}
+
+/**
+ * Is `expression` surely a plain number: a literal, arithmetic, an index, `Math.…`, `….length` or
+ * `random.int(1, 40)`? A name or a call that may give a formatted text never is.
+ */
+function isPlainNumber(code: string, at: number, expression: string): boolean {
+  let e = expression.trim()
+  for (;;) {
+    const inner = /^(?:String)?\(([\s\S]*)\)$/.exec(e)?.[1]
+    // `(a) + (b)` isn't wrapped.
+    if (inner === undefined || expressionEnd(inner, 0, true, []) < inner.length)
+      break
+    e = inner.trim()
+  }
+  e = e.replace(/\.toString\(\)$/, '')
+  // Quotes, conditions and comparisons may choose between texts.
+  if (/['"`?=<>&|{}]/.test(e)) return false
+  let call: string
+  do {
+    call = e
+    e = e
+      .replace(/\bMath\.\w+\([^()]*\)/g, '0')
+      .replace(
+        /\b(?:\w+\.)*(?:int|integer|randomInt|randInt)\(\s*[\d_]+\s*,\s*[\d_]+\s*\)/g,
+        '0',
+      )
+      .replace(/(?<!\w)\(([^()]*)\)/g, (_, inner: string) =>
+        /^[\w.\s]+$/.test(inner) ? inner : /[-+*/%]/.test(inner) ? '0' : inner,
+      )
+  } while (e !== call)
+  if (e.includes('(')) return false
+  // `NAMES[i % 3]` is a name, not a number.
+  e = e.replace(/\[[^[\]]*\]/g, '')
+  if (!/^[\w.\s\-+*/%]+$/.test(e)) return false
+  const operands = e.split(/[-+*/%]/).map((part) => part.trim())
+  const isNumber = (part: string) =>
+    /^\d[\d_.]*$/.test(part) ||
+    /^\w+(?:\.\w+)*\.length$/.test(part) ||
+    isIndex(code, at, part)
+  if (operands.length === 1) return isNumber(operands[0]!)
+  // `city + 1` still ends in a Latin digit; `first + last` may be two texts.
+  return /[-*/%]/.test(e) || operands.some(isNumber)
+}
+
+/** `${…}` that puts a plain number in a Persian template literal. */
+function numbersInPersian(code: string): { index: number; text: string }[] {
+  const found: { index: number; text: string }[] = []
+  const persian = new RegExp(PERSIAN, 'u')
+  const scan = (from: number, to: number) => {
+    for (let i = from; i < to;) {
+      if (!opensLiteral(code, i)) {
+        i++
+        continue
+      }
+      if (code[i] !== '`') {
+        i = literalEnd(code, i, [])
+        continue
+      }
+      const start = i
+      const parts: [number, number][] = []
+      let text = ''
+      for (i++; i < to && code[i] !== '`';) {
+        if (code[i] === '\\') i += 2
+        else if (code[i] === '$' && code[i + 1] === '{') {
+          const end = expressionEnd(code, i + 2, true, [])
+          parts.push([i + 2, end])
+          i = end + 1
+        } else text += code[i++]
+      }
+      i++
+      const shown =
+        persian.test(text) &&
+        !CONVERTED.test(code.slice(Math.max(0, start - 40), start))
+      for (const [open, end] of parts) {
+        const expression = code.slice(open, end)
+        if (shown && isPlainNumber(code, open, expression))
+          found.push({ index: open, text: expression.trim() })
+        else scan(open, end)
+      }
+    }
+  }
+  scan(0, code.length)
+  return found
+}
+
+/**
+ * Where bars are drawn by hand: a `height` in percent, or a share of a maximum, inside a `.map()`.
+ * A width may be a progress bar, a `Skeleton` is no chart, and an element with a `top` is an event
+ * on a day's calendar.
+ */
+function handMadeBars(code: string): number[] {
+  const found: number[] = []
+  let mapEnd = 0
+  let reported = false
+  for (const m of code.matchAll(/\.map\(|<([A-Za-z][\w.]*)(?=\s)/g)) {
+    if (!m[1]) {
+      if (m.index < mapEnd) continue
+      mapEnd = expressionEnd(code, m.index + m[0].length, true, [])
+      reported = false
+      continue
+    }
+    if (m.index > mapEnd || reported || /Skeleton/.test(m[1])) continue
+    const tag = code.slice(m.index, openingTagEnd(code, m.index))
+    const style = /\sstyle=\{\{/.exec(tag)
+    if (
+      !style ||
+      /animate-pulse/.test(tag) ||
+      /[\s{,](?:top|bottom|insetBlockStart)\s*[:,}]/.test(
+        tag.slice(style.index),
+      )
+    )
+      continue
+    const height = /\b(?:height|blockSize)\s*:\s*/.exec(tag.slice(style.index))
+    if (!height) continue
+    const from = style.index + height.index + height[0].length
+    let value = tag.slice(from, expressionEnd(tag, from, false, []))
+    // `height: barHeight`, with `const barHeight = \`${…}%\`` above.
+    const name = /^\w+$/.exec(value.trim())?.[0]
+    if (name) {
+      const declared = [
+        ...code
+          .slice(0, m.index)
+          .matchAll(new RegExp(`\\bconst\\s+${name}\\s*=\\s*`, 'g')),
+      ].at(-1)
+      if (!declared) continue
+      const at = declared.index + declared[0].length
+      value = code.slice(at, expressionEnd(code, at, false, []))
+    }
+    // `100%` alone is a layout; a value in percent comes from the data.
+    if (
+      /\}%`|\+\s*['"]%['"]/.test(value) ||
+      /\/\s*\(?\s*[\w.]*(?:max|peak|highest|largest)/i.test(value)
+    ) {
+      found.push(m.index)
+      reported = true
+    }
+  }
+  return found
+}
+
 const isCode = (file: string) => /\.[cm]?[jt]sx?$/.test(file)
 
 // Where class names live: `className=` / `class=` (and props, keys or variables named `…ClassName`,
@@ -624,6 +792,26 @@ export function lintUiSource(
       )
     }
   }
+
+  if (options.persianDigits)
+    for (const { index, text } of numbersInPersian(code))
+      add(
+        'warn',
+        'digits',
+        index,
+        `Latin digits in Persian text: \${${text}} is a plain number.`,
+        `Write \${formatNumber(${/^String\(/.test(text) ? text.slice(7, -1) : text})}: from useLocale(), or '@bonyad/ui/lib/persian' outside a component (toPersianDigits for a code or a year).`,
+      )
+
+  if (/\.[jt]sx$/.test(file))
+    for (const index of handMadeBars(code))
+      add(
+        'warn',
+        'chart',
+        index,
+        'Hand-made bar chart (heights from the data): bars with a height in % stay empty when a parent has no fixed height, and it has no axis, tooltip or text for a screen reader.',
+        "Use Chart, defineChart and barY from '@bonyad/ui/chart': ui_get_component({ name: \"chart\" }) has a bar chart to copy. For one value's progress use Progress or Meter.",
+      )
 
   if (importsUi && /\.[jt]sx$/.test(file))
     for (const index of mutedCardTitles(code))

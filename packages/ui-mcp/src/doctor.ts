@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 
+import { unknownUiExports } from './exports.js'
 import { closestIcons, installedIcons, unknownIcons } from './icons.js'
 import { knowledge } from './knowledge.js'
 import {
@@ -10,6 +11,7 @@ import {
   stripComments,
   stripCssComments,
 } from './lint.js'
+import { inPackageManager, packageManager } from './package-manager.js'
 
 export type Level = 'ok' | 'warn' | 'error'
 
@@ -75,6 +77,7 @@ function walk(
   return out
 }
 
+const isScript = (name: string) => /\.[cm]?[jt]sx?$/.test(name)
 const read = (path: string) => readFileSync(path, 'utf8')
 const toPosix = (path: string) => path.split(sep).join('/')
 
@@ -316,12 +319,20 @@ function scriptImport(sources: (readonly [string, string])[]) {
 
 export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
   const findings: Finding[] = []
+  const manager = packageManager(appDir)
   const add = (
     level: Level,
     check: string,
     message: string,
     at: Pick<Finding, 'file' | 'line' | 'fix'> = {},
-  ) => findings.push({ level, check, message, ...at })
+  ) =>
+    findings.push({
+      level,
+      check,
+      message,
+      ...at,
+      ...(at.fix && { fix: inPackageManager(at.fix, manager) }),
+    })
   const rel = (path: string) => toPosix(relative(appDir, path))
 
   // package.json
@@ -384,7 +395,7 @@ export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
   const srcName = rel(srcRoot) || '.'
   add('ok', 'source', `checking ${srcName}/`)
 
-  const sources = walk(srcRoot, (name) => /\.[cm]?[jt]sx?$/.test(name))
+  const sources = walk(srcRoot, isScript)
   const all = sources.map((file) => [file, stripComments(read(file))] as const)
 
   // Libraries behind a component that its examples import: @bonyad/ui's own copy is out of reach
@@ -703,6 +714,10 @@ export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
   const only = options.files?.map((file) =>
     isAbsolute(file) ? resolve(file) : resolve(appDir, file),
   )
+  // Only fa texts: an Arabic panel's digits depend on its region.
+  const language = htmlLanguage ?? foundLocales[0]?.language
+  const persianDigits =
+    !language || !['ar', 'ckb', 'ur', 'ps', 'ug'].includes(language)
   const isCopy = (file: string) => /[\\/]components[\\/]ui[\\/]/.test(file)
   const valid = validComponents()
   const icons = installedIcons(appDir)
@@ -711,11 +726,18 @@ export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
     for (const issue of lintUiSource(rel(file), read(file), {
       validComponents: valid,
       isCopiedUi: isCopy(file),
-      persianDigits: true,
+      persianDigits,
     }))
       findings.push(issue)
-    if (!icons) continue
     const code = stripComments(read(file))
+    for (const { name, index, from, fix } of unknownUiExports(appDir, code))
+      add(
+        'error',
+        'exports',
+        `${from} has no ${name}, so the app does not build.`,
+        { file: rel(file), line: lineAt(code, index), fix },
+      )
+    if (!icons) continue
     for (const { name, index } of unknownIcons(code, icons)) {
       const close = closestIcons(name, icons)
       add(
@@ -732,6 +754,16 @@ export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
       )
     }
   }
+  // Mock data is shown as it is, so its texts count; the rest of a mock isn't the app's code.
+  if (persianDigits)
+    for (const file of walk(join(srcRoot, 'mocks'), isScript)) {
+      if (only && !only.includes(resolve(file))) continue
+      findings.push(
+        ...lintUiSource(rel(file), read(file), { persianDigits }).filter(
+          ({ check }) => check === 'digits',
+        ),
+      )
+    }
   const copied = sources.filter(isCopy)
   if (copied.length)
     add(

@@ -587,3 +587,121 @@ describe('ui_doctor', () => {
     ).toEqual([])
   })
 })
+
+describe('ui_doctor: names, digits, charts and commands', () => {
+  const found = (files: Record<string, string>, check: string) =>
+    doctor(
+      app({
+        'package.json': '{ "dependencies": { "@bonyad/ui": "1" } }',
+        'index.html': '<html lang="fa" dir="rtl">',
+        ...files,
+      }),
+    ).filter((f) => f.check === check)
+
+  it('gives the real exports for a guessed name', () => {
+    const exports = found(
+      {
+        'src/App.tsx':
+          "import {\n  Timeline,\n  TimelineContent,\n  Button as B,\n} from '@bonyad/ui/timeline'\n",
+      },
+      'exports',
+    )
+    expect(exports.map(({ line }) => line)).toEqual([3, 4])
+    expect(exports[0]).toMatchObject({
+      level: 'error',
+      fix: expect.stringContaining('TimelineDescription'),
+    })
+    expect(exports[1]!.fix).toBe("Import Button from '@bonyad/ui/button'.")
+  })
+
+  it('knows a name only the installed version has', () => {
+    const files = {
+      'node_modules/@bonyad/ui/package.json': JSON.stringify({
+        exports: { './timeline': { types: './timeline.d.ts' } },
+      }),
+      'node_modules/@bonyad/ui/timeline.d.ts': 'export { TimelineContent };\n',
+      'src/App.tsx': "import { TimelineContent } from '@bonyad/ui/timeline'",
+    }
+    expect(found(files, 'exports')).toEqual([])
+  })
+
+  it.each([
+    '${12}',
+    '${100 + i}',
+    '${i}',
+    '${String(random.int(1, 40))}',
+    '${Math.round(price / 1000)}',
+    '${(i * 3) % 7}',
+    '${rows.length}',
+  ])('reports the plain number in پلاک %s, also in mock data', (part) => {
+    const code = `export const rows = names.map((name, i) => ({ address: \`\${name}، پلاک ${part}\` }))`
+    expect(found({ 'src/mocks/db.ts': code }, 'digits')).toHaveLength(1)
+    expect(found({ 'src/data.ts': code }, 'digits')).toHaveLength(1)
+  })
+
+  it.each([
+    '${n}',
+    '${row.number}',
+    '${formatNumber(100 + i)}',
+    '${toPersianDigits(i)}',
+    '${NAMES[i % 3]}',
+    "${i % 2 ? 'الف' : 'ب'}",
+    '${code + suffix}',
+    '${count(1, 2)}',
+  ])('leaves پلاک %s alone: it may be formatted already', (part) => {
+    const code = `export const rows = names.map((name, i) => ({ address: \`پلاک ${part}\` }))`
+    expect(found({ 'src/mocks/db.ts': code }, 'digits')).toEqual([])
+  })
+
+  it('leaves converted texts, ids and Arabic panels alone', () => {
+    const src = {
+      'src/data.ts':
+        'export const a = rows.map((r, i) => [toPersianDigits(`پلاک ${i + 1}`), `id-${i + 1}`])',
+    }
+    expect(found(src, 'digits')).toEqual([])
+    expect(
+      found(
+        {
+          'index.html': '<html lang="ar-SA" dir="rtl">',
+          'src/data.ts': 'export const a = rows.map((r, i) => `غرفة ${i + 1}`)',
+        },
+        'digits',
+      ),
+    ).toEqual([])
+  })
+
+  it.each([
+    '<div style={{ height: `${(d.total / max) * 100}%` }} />',
+    "<div style={{ height: 100 * d.total / max + '%' }} />",
+    '<i><b className="bar" style={{ minHeight: 4, height: (d.total / maxTotal) * 120 }} /></i>',
+  ])('reports a hand-made chart: %s', (bar) => {
+    const code = `export const C = () => <div>{days.map((d) => (${bar}))}</div>`
+    const [chart, ...rest] = found({ 'src/C.tsx': code }, 'chart')
+    expect(chart!.fix).toContain('@bonyad/ui/chart')
+    expect(rest).toEqual([])
+  })
+
+  it.each([
+    // A progress bar, a meter, a skeleton, a calendar event, a virtual row.
+    '<div style={{ width: `${d.done}%` }} />',
+    '<Skeleton style={{ height: `${d.h}%` }} />',
+    '<div style={{ top: `${d.start}%`, height: `${d.length}%` }} />',
+    '<div style={{ height: d.size }} />',
+    "<div style={{ height: '100%' }} />",
+  ])('is quiet about %s', (element) => {
+    const code = `export const C = () => <div>{days.map((d) => (${element}))}</div>`
+    expect(found({ 'src/C.tsx': code }, 'chart')).toEqual([])
+  })
+
+  it('writes its commands for the package manager of the app', () => {
+    const fix = (files: Record<string, string>) =>
+      found({ 'src/a.ts': '', ...files }, 'package')
+        .map((f) => f.fix)
+        .join(' ')
+    expect(fix({ 'package-lock.json': '' })).toContain(
+      'npm install @tabler/icons-react',
+    )
+    expect(fix({ 'bun.lock': '' })).toContain('bun add -d @tailwindcss/vite')
+    expect(fix({})).toContain('pnpm add @tabler/icons-react')
+  })
+})
