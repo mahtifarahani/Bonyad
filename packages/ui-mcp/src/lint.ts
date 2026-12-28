@@ -645,7 +645,9 @@ function misplacedParts(
         .some(
           (parent) =>
             !imported.has(parent) &&
-            !/^(?:React\.)?Fragment$|^Form$|\.AppForm$/.test(parent),
+            !/^(?:React\.)?Fragment$|^(?:Form|ModalHotkeysScope)$|\.AppForm$/.test(
+              parent,
+            ),
         )
     )
       continue
