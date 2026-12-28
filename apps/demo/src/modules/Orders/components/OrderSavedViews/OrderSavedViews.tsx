@@ -33,7 +33,7 @@ import {
   orderViewsQuery,
   type SavedOrderView,
   updateOrderView,
-} from '../../viewsApi'
+} from '../../api'
 import { SaveViewDialog } from './SaveViewDialog'
 
 /** URL keys that belong to a saved view (paging and view-id itself are excluded). */

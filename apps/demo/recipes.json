@@ -271,7 +271,7 @@
         "Validate stored view params against the current `tableSearch` schema when applying a view, and alert the user if any outdated filter was dropped."
       ],
       "files": [
-        "modules/Orders/viewsApi.ts",
+        "modules/Orders/api.ts",
         "modules/Orders/components/OrderSavedViews/OrderSavedViews.tsx",
         "modules/Orders/components/OrderSavedViews/SaveViewDialog.tsx",
         "modules/Orders/schemas.ts",

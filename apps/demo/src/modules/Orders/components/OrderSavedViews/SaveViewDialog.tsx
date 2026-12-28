@@ -10,7 +10,7 @@ import {
   createOrderView,
   type SavedOrderView,
   type SavedViewScope,
-} from '../../viewsApi'
+} from '../../api'
 
 interface SaveViewDialogProps {
   params: Record<string, unknown>
