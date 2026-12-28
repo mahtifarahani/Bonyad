@@ -42,10 +42,86 @@ export type ThemeTransitionOrigin =
   | undefined
 
 const TRANSITION_ATTR = 'data-theme-transition'
-const TRANSITION_DURATION_MS = 450
-const TRANSITION_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)'
+const TRANSITION_MIN_DURATION_MS = 480
+const TRANSITION_MAX_DURATION_MS = 640
+const TRANSITION_BASE_DURATION_MS = 380
+const TRANSITION_RADIUS_MS_PER_PX = 0.12
+const TRANSITION_EASING = 'cubic-bezier(0.4, 0, 0.2, 1)'
+const STYLE_CLEANUP_TIMEOUT_MS = 50
 
 let activeTransitionId = 0
+
+function transitionDuration(radius: number): number {
+  return Math.round(
+    Math.min(
+      TRANSITION_MAX_DURATION_MS,
+      Math.max(
+        TRANSITION_MIN_DURATION_MS,
+        TRANSITION_BASE_DURATION_MS + radius * TRANSITION_RADIUS_MS_PER_PX,
+      ),
+    ),
+  )
+}
+
+function isDisableTransitionStyle(node: Node): boolean {
+  return (
+    node.nodeName === 'STYLE' &&
+    typeof node.textContent === 'string' &&
+    node.textContent.startsWith('*,*::before,*::after{') &&
+    node.textContent.includes('transition:none!important')
+  )
+}
+
+function hasDisableTransitionStyle(head: HTMLHeadElement): boolean {
+  for (const child of head.children) {
+    if (isDisableTransitionStyle(child)) return true
+  }
+  return false
+}
+
+async function commitThemeUpdate(update: () => void): Promise<void> {
+  const head = document.head
+  if (!head || typeof MutationObserver === 'undefined') {
+    flushSync(update)
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0)
+    })
+    return
+  }
+
+  let onAllRemoved: (() => void) | null = null
+  const observer = new MutationObserver(() => {
+    if (onAllRemoved && !hasDisableTransitionStyle(head)) {
+      onAllRemoved()
+    }
+  })
+  observer.observe(head, { childList: true })
+
+  try {
+    flushSync(update)
+    // Allow any passive effect scheduled outside flushSync to commit before checking
+    // for next-themes' temporary `* { transition: none }` stylesheet.
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0)
+    })
+
+    // next-themes (disableTransitionOnChange) injects a temporary `* { transition: none }`
+    // stylesheet and removes it on a 1ms timer. Wait until all such stylesheets are removed
+    // before the View Transition starts so removing a universal `*` rule doesn't trigger a
+    // full-DOM style recalc on frame 0/1 of the expanding bubble.
+    if (hasDisableTransitionStyle(head)) {
+      await new Promise<void>((resolve) => {
+        const timer = setTimeout(resolve, STYLE_CLEANUP_TIMEOUT_MS)
+        onAllRemoved = () => {
+          clearTimeout(timer)
+          resolve()
+        }
+      })
+    }
+  } finally {
+    observer.disconnect()
+  }
+}
 
 function isElement(value: unknown): value is Element {
   return typeof Element !== 'undefined' && value instanceof Element
@@ -132,24 +208,24 @@ export function transitionTheme(
     Math.max(x, window.innerWidth - x),
     Math.max(y, window.innerHeight - y),
   )
+  const duration = transitionDuration(radius)
 
   const root = document.documentElement
   const id = ++activeTransitionId
   root.setAttribute(TRANSITION_ATTR, '')
 
-  const transition = document.startViewTransition(async () => {
-    flushSync(update)
-    // Wait a macrotask so passive effects (such as next-themes' useEffect that toggles the
-    // `dark` class on <html>) commit before the browser captures the new snapshot.
-    await new Promise<void>((resolve) => {
-      setTimeout(resolve, 0)
-    })
-  })
+  const transition = document.startViewTransition(() =>
+    commitThemeUpdate(update),
+  )
+
+  let animation: Animation | undefined
 
   void transition.ready
     .then(() => {
-      if (typeof root.animate !== 'function') return
-      root.animate(
+      if (activeTransitionId !== id || typeof root.animate !== 'function') {
+        return
+      }
+      animation = root.animate(
         {
           clipPath: [
             `circle(0px at ${x}px ${y}px)`,
@@ -157,8 +233,9 @@ export function transitionTheme(
           ],
         },
         {
-          duration: TRANSITION_DURATION_MS,
+          duration,
           easing: TRANSITION_EASING,
+          fill: 'both',
           pseudoElement: '::view-transition-new(root)',
         },
       )
@@ -169,6 +246,7 @@ export function transitionTheme(
 
   void transition.finished
     .finally(() => {
+      animation?.cancel()
       if (activeTransitionId === id) {
         root.removeAttribute(TRANSITION_ATTR)
       }

@@ -31,7 +31,10 @@ function mockViewTransition() {
   const finished = new Promise<void>((resolve) => {
     finish = resolve
   })
-  const animate = vi.fn<Element['animate']>()
+  const cancel = vi.fn<() => void>()
+  const animate = vi.fn<Element['animate']>(
+    () => ({ cancel }) as unknown as Animation,
+  )
   Object.defineProperty(document.documentElement, 'animate', {
     configurable: true,
     writable: true,
@@ -54,7 +57,7 @@ function mockViewTransition() {
     writable: true,
     value: startViewTransition,
   })
-  return { startViewTransition, animate, finish }
+  return { startViewTransition, animate, cancel, finish }
 }
 
 describe('ThemeToggle', () => {
@@ -82,7 +85,8 @@ describe('ThemeToggle', () => {
   })
 
   it('animates the circular reveal from click coordinates and cleans up after finishing', async () => {
-    const { startViewTransition, animate, finish } = mockViewTransition()
+    const { startViewTransition, animate, cancel, finish } =
+      mockViewTransition()
     render(
       <RavandProvider locale="en-US" theme={{ defaultTheme: 'light' }}>
         <ThemeToggle />
@@ -101,6 +105,9 @@ describe('ThemeToggle', () => {
       Math.max(120, window.innerWidth - 120),
       Math.max(40, window.innerHeight - 40),
     )
+    const expectedDuration = Math.round(
+      Math.min(640, Math.max(480, 380 + expectedRadius * 0.12)),
+    )
 
     await waitFor(() => {
       expect(animate).toHaveBeenCalledWith(
@@ -111,7 +118,9 @@ describe('ThemeToggle', () => {
           ],
         },
         expect.objectContaining({
-          duration: 450,
+          duration: expectedDuration,
+          easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+          fill: 'both',
           pseudoElement: '::view-transition-new(root)',
         }),
       )
@@ -120,6 +129,7 @@ describe('ThemeToggle', () => {
 
     finish()
     await waitFor(() => {
+      expect(cancel).toHaveBeenCalledTimes(1)
       expect(
         document.documentElement.hasAttribute('data-theme-transition'),
       ).toBe(false)
@@ -216,5 +226,47 @@ describe('ThemeToggle', () => {
     })
 
     finish()
+  })
+
+  it('waits for next-themes disableTransitionOnChange style removal before resolving the snapshot callback', async () => {
+    let remainingStyles: string[] | null = null
+    const startViewTransition = vi.fn<
+      (cb: () => void | Promise<void>) => ViewTransition
+    >((cb) => {
+      const updateCallbackDone = Promise.resolve()
+        .then(() => cb())
+        .then(() => {
+          remainingStyles = Array.from(document.head.querySelectorAll('style'))
+            .map((el) => el.textContent ?? '')
+            .filter(
+              (text) =>
+                text.startsWith('*,*::before,*::after{') &&
+                text.includes('transition:none!important'),
+            )
+        })
+      return {
+        ready: updateCallbackDone,
+        finished: updateCallbackDone,
+        updateCallbackDone,
+        skipTransition: vi.fn<() => void>(),
+      } as unknown as ViewTransition
+    })
+    Object.defineProperty(document, 'startViewTransition', {
+      configurable: true,
+      writable: true,
+      value: startViewTransition,
+    })
+
+    render(
+      <RavandProvider locale="en-US" theme={{ defaultTheme: 'light' }}>
+        <ThemeToggle />
+      </RavandProvider>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to dark mode' }))
+
+    await waitFor(() => {
+      expect(remainingStyles).toEqual([])
+    })
   })
 })
