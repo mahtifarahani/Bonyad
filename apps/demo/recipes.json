@@ -75,9 +75,9 @@
         "api.ts is the one place that maps the search to API parameters.",
         "A filter whose choices come from the server (a doctor): z.string().optional().meta({ label }) without options in schemas.ts, and useTableSearch(route, schema, { options: { doctorId: names } }) in the page, with names = { [id]: name } from a useQuery (undefined while it loads).",
         "One <table.AppTable> goes around the toolbar, the table and the pagination: a part outside it crashes the page. More buttons, such as a table/board switch, go in DataTableToolbar's `actions`, not beside it.",
-        "A phone number or national ID in a column: <cell.LtrCell digits />, in the panel's own digits.",
+        "A phone number or national ID in a column: <cell.LtrCell digits />, in the panel's own digits. Short codes/IDs (e.g. `PR-2026-24`, `SUP-4077`) get `whitespace-nowrap` so they never wrap mid-token.",
         "Filter and sort changes go back to page 1 and replace the history entry.",
-        "columns.tsx sets meta: { card: 'title' | 'subtitle' | 'badge' } for phone cards and links the record identifier directly (omit an eye-icon action when the name links and there are no other row actions)."
+        "columns.tsx sets meta: { card: 'title' | 'subtitle' | 'badge' } for phone cards (prefer DataTable's built-in `meta.card` slots over a custom `renderCard`, which easily drops row checkboxes, Select All and 40px touch targets) and links the record identifier directly (omit an eye-icon action when the name links and there are no other row actions). When a table has >6 data columns, hide low-priority ones by default via `initialState: { columnVisibility }` so 1440px screens never clip behind sticky actions."
       ],
       "files": [
         "modules/Orders/types.ts",
@@ -98,7 +98,7 @@
       "summary": "selectColumn + DataTableSelectionBar, and ConfirmButton for anything destructive.",
       "demoPath": "/orders",
       "points": [
-        "ConfirmButton shows a pending state and keeps a server refusal inside the dialog.",
+        "ConfirmButton shows a pending state and keeps a server refusal inside the dialog. Put destructive row actions (ConfirmButton / useConfirm) inside `actionsColumn()` so they are also reachable on phone cards in the card footer.",
         "Mutations declare meta.successMessage and meta.invalidates; the query client does the rest."
       ],
       "files": [
@@ -132,8 +132,8 @@
       "demoPath": "/orders/new",
       "points": [
         "Fields are named after the @bonyad/ui component they render: field.Input, field.MoneyInput, field.DatePicker.",
-        "Short forms (<= 5 fields) belong in FormDialog over the list, not a sparse full page.",
-        "Always wrap form.SubmitButton in FormActions (never a bare button or div inside FormDialog, or Save and Cancel stack). Use sticky ONLY on long forms taller than the screen (like OrderForm here), never on short forms.",
+        "Short forms (<= ~6–8 fields) belong in FormDialog over the list, not a sparse full page; forms with 10+ fields belong on a dedicated page (`PageLayout width=\"wide\"`).",
+        "Always wrap form.SubmitButton in FormActions (never a bare button or div inside FormDialog, or Save and Cancel stack) and omit `onCancel` / any extra Cancel button inside FormDialog (FormDialog renders its own). Use sticky ONLY on long forms taller than the screen (like OrderForm here), never on short forms.",
         "Starts empty, required on submit: a text, a date and a picked id start as `''` with `z.string({ error }).min(1, error)`; a number and an enum start as `undefined` with `z.number({ error })` / `z.enum(X, { error })`. Optional API fields stay `.optional()` and empty. Type the values as `z.input<typeof schema>` and loosen only those numbers and enums.",
         "Create and edit with different rules: one `createSchema(isEdit)` whose field differs (`password: isEdit ? z.string() : z.string().min(8)`), not a ternary of two schemas of different shapes, which doesn't type.",
         "A dependent field (cancel reason) uses listeners + form.Subscribe; failed submits focus the first invalid field (server field errors included)."
@@ -197,10 +197,10 @@
       "demoPath": "/dashboard",
       "points": [
         "Every number comes from the same rows, also in mock data: the total is the sum of the chart, and a change is counted from this period and the one before.",
-        "A status has the colour of its badge: `var(--${ORDER_STATUS_COLORS[status]})`, never `var(--chart-N)`. The legend is a list with count and percent, and the donut's centre says what it counts.",
-        "Two series on one chart: one axis each, both from zero with the same number of ticks (`axisTicks`), and the legend says which axis. The title names only what is drawn, and a period that is not over says so. Points on every line or on none; an empty period shows a message, not empty axes.",
+        "A status has the colour of its badge: `var(--${ORDER_STATUS_COLORS[status]})`, never `var(--chart-N)`, and every status in a chart has a distinct colour token (no two statuses sharing one colour). The legend is a list with count and percent (give counts an explicit unit like `۴ نفر` / `4 staff` when paired with a different-basis percentage, and use largest-remainder rounding so percentages sum to 100%, not 99%), and the donut's centre says what it counts.",
+        "Two series on one chart: one axis each, both from zero with the same number of ticks (`axisTicks`), two clearly distinct hues (`var(--chart-1)` + `var(--chart-3)`), and the legend says which axis. The title names only what is drawn (never repeat a top KPI card's exact headline+delta inside the chart header directly below it), and a period that is not over says so. Points on every line or on none; an empty period shows a message, not empty axes.",
         "Whole amounts have no cents in a tooltip: formatNumber(value, { style: 'currency', currency: 'USD', trailingZeroDisplay: 'stripIfInteger' }) (toman has none).",
-        "A link in a card's header is `buttonVariants({ variant: 'link', size: 'sm', className: '-my-0.5 h-6 px-0!' })`, so it lines up with the title and the card's edge.",
+        "A link in a card's header (`View all`, `مشاهده همه`) is `buttonVariants({ variant: 'link', size: 'sm', className: '-my-0.5 h-6 shrink-0 px-0!' })`, kept inline on the header row (never dropping below the subtitle at 1024px). Short codes/IDs (`PR-2026-24`, `SUP-4077`) in dashboard cards get `whitespace-nowrap`.",
         "One gap (`gap-4`) between rows and columns. Number cards are one per row on a phone (`grid gap-4 sm:grid-cols-2 xl:grid-cols-4`), so a long amount is never cut."
       ],
       "files": [
@@ -219,6 +219,7 @@
       "points": [
         "The section's __layout.tsx has the list's title and the record's route has `head` with its name: the breadcrumb is then «Customers / Ali Rezaei».",
         "Beside the facts comes what people open the record for: its related rows, a trend, notes. One card of facts leaves half the page blank.",
+        "In 3-column detail Summary `<dl>` grids, put `min-w-0` on each cell and `min-w-0 break-all` (or `<Truncate>`) on email, URL, or long `<dd>` values so they never clip sideways at 1024px.",
         "Tabs: see the `tabs` recipe."
       ],
       "files": [

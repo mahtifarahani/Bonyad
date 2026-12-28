@@ -78,22 +78,39 @@ src/
     pages;
   - a mentioned record that already has a page links to it; a page is never created only for a link;
   - the breadcrumb is the list, then the record's own name: a titled section `__layout.tsx`, and
-    `head` on the record's route (`ravand check`: `record-title`).
+    `head` on the record's route (`ravand check`: `record-title`);
+  - in 3-column detail `Summary` `<dl>` grids, put `min-w-0` on each item and `min-w-0 break-all`
+    (or `<Truncate>`) on email/URL/long `<dd>` values so they never clip sideways at 1024px.
 - **Numbers and charts** (`ravand check` rules in brackets; working code in the `dashboard-page` recipe):
-  - a status has its badge's colour in a chart too, taken from the same record (`status-color`);
-  - a donut shows count and percent in its legend, and a unit beside its total (`chart-numbers`);
+  - a status has its badge's colour in a chart too, taken from the same record (`status-color`), and
+    no two statuses share the same colour token in a chart (`duplicate-chart-color`);
+  - dual-axis charts use two clearly distinct hues (`--chart-1` + `--chart-3`);
+  - a donut shows count and percent in its legend (with an explicit unit on counts such as `۴ نفر`
+    / `4 staff` when paired with a different-basis percentage; use largest-remainder rounding so
+    percentages sum to 100%, never 99%), and a unit beside its total (`chart-numbers`);
+  - do not repeat a top KPI card's exact headline and delta inside the chart header directly below
+    it;
   - bars start at zero (`bar-zero`);
   - number cards are one per row on a phone, so a long amount is not cut (`phone-cards`);
+  - card header action links (`View all`, `مشاهده همه`) stay inline on the header row (`shrink-0`,
+    never dropping below the subtitle at 1024px), and short codes/IDs (`PR-2026-24`, `SUP-4077`) in
+    cards and lists get `whitespace-nowrap`;
   - Persian text says toman, as `formatMoney` does (`money-unit`), and phone numbers are in Persian
     digits (`cell-digits`).
 - **Cut text** uses `<cell.TextCell truncate />` or `<Truncate>` (`@bonyad/ui/truncate`) so
-  overflowing text shows in full in a `Tooltip`; row actions use `actionsColumn()` + `<RowAction label="…" />`.
+  overflowing text shows in full in a `Tooltip`; row actions use `actionsColumn()` + `<RowAction label="…" />`,
+  and destructive row actions use `ConfirmButton` / `useConfirm` inside `actionsColumn()` so they
+  stay reachable on phone cards in the card footer.
 - **Lists:** `tableSearch` in `schemas.ts`, then `validateSearch` and
   `search.middlewares: tableSearchMiddlewares(schema)` on the route, then `useTableSearch` +
   `useAppTable` on the page. Write plain string column headers (`header: 'مبلغ'`): `DataTable`
   wraps fields in `tableSearch`'s `sort` with `DataTableColumnHeader` automatically and reuses the
   title in cards, card sort and the Columns menu (custom JSX headers need `meta: { label }`). A phone
-  card is titled by the row's name, not its code (`card-title`). For
+  card is titled by the row's name, not its code (`card-title`). Prefer `DataTable`'s built-in
+  `meta.card` slots over custom `renderCard` components: custom `renderCard` often drops row
+  checkboxes, Select All, and 40px touch targets. When a table defines >6 data
+  columns, hide low-priority ones by default via `initialState: { columnVisibility }` (`wide-table`)
+  so 1440px screens do not clip behind sticky actions. For
   server-loaded filter choices, keep the schema static (`z.string()` or `z.array(z.string())`) and
   pass `{ options }` to `useTableSearch`; mark non-toolbar URL keys such as saved-view tabs with
   `.meta({ hidden: true })`.
@@ -101,7 +118,10 @@ src/
   that look, so a new kind of filter uses them instead of its input's own trigger styles.
 - **Forms:**
   - a form component is only a form: it works on a page and in `FormDialog`;
-  - `FormActions` moves into the dialog footer by itself;
+  - keep `FormDialog` to ~6–8 fields; forms with 10+ fields belong on a dedicated page
+    (`PageLayout width="wide"`);
+  - `FormActions` moves into the dialog footer by itself; never pass `onCancel` or render a second
+    Cancel button inside `FormDialog`, because `FormDialog` already provides Cancel (`dialog-cancel`);
   - the backend's error format is known only to `errors.ts`.
 - **Mutations** declare `meta: { successMessage, invalidates }`; `createQueryClient` toasts and
   refreshes.

@@ -122,21 +122,40 @@ files/routes.tsx last.
 - Lists: tableSearch in schemas.ts, validateSearch + tableSearchMiddlewares on the route,
   useTableSearch + useAppTable on the page, DataTable parts from @bonyad/ravand/table. The table
   turns into cards on a phone and FormDialog into a drawer by themselves: no second mobile layout.
+  Use DataTable's built-in meta.card slots instead of custom renderCard (custom renderCard often
+  drops row checkboxes, Select All and 40px touch targets).
+  Hide low-priority columns via initialState.columnVisibility when a table has >6 data columns.
+  Put destructive row actions (ConfirmButton / useConfirm) inside actionsColumn() so they stay
+  reachable on phone cards in the card footer.
 - Keys: a list's «new» button is CreateButton from @bonyad/ravand/layouts (it has the C key); other
   shortcuts use useHotkey (@tanstack/react-hotkeys, with meta { name }), never a keydown listener.
   Route shortcuts (staticData.hotkey) only when asked.
 - Forms: useAppForm and field.<Component> (field.Input, field.Select, field.DatePicker…) from
   @bonyad/ravand/form; zod schemas; FormActions; mutations declare meta { successMessage,
   invalidates }. Dialogs: FormDialog / showConfirm / ConfirmButton from @bonyad/ravand/dialog.
+  Keep FormDialog to ~6–8 fields; forms with 10+ fields belong on a dedicated page
+  (PageLayout width="wide"). Never pass onCancel or render a second Cancel button inside FormDialog
+  (FormDialog already renders Cancel).
 - Status is a soft Badge, <Badge variant="secondary" color="success"> (StatusCell: labels and
   colors), with labels and colours in constants.ts. variant is the shape, color the meaning: success (done, approved), warning (needs attention), info (in progress), destructive
   (failed, delete); never as decoration.
-- Latin codes (SKU, invoice number) in a table are LtrCell; elsewhere an inline <span dir="ltr">,
-  never a block with dir="ltr" (it moves to the other side of its cell).
+- Latin codes & short IDs (SKU, PR-2026-24, SUP-4077) in a table are LtrCell; elsewhere an inline
+  <span dir="ltr" className="whitespace-nowrap">, never a block with dir="ltr" (it moves to the
+  other side of its cell) and always whitespace-nowrap in dashboard cards and lists so they never
+  wrap mid-token.
+- Detail Summary grids: put min-w-0 on each <dl> item and min-w-0 break-all (or <Truncate>) on
+  email/URL/long <dd> values so 3-column summary grids at 1024px never clip sideways.
+- Card header actions («مشاهده همه» / «View all»): keep inline on the header row with shrink-0
+  (never dropping below the subtitle at 1024px).
 - Numbers, money and dates: formatNumber, formatMoney, formatDate from useRavandStrings() (or
   useLocale() from @bonyad/ui/locale); inputs: NumberInput, MoneyInput, DatePicker, DateRangePicker.
 - Charts: @bonyad/ui/chart (Chart with @tanstack/charts defineChart), each in a Card, titled by what
-  it draws. Series are var(--chart-N); a status has its badge's colour, var(--success) and so on.
+  it draws (never repeat a top KPI card's exact headline+delta inside the chart header directly
+  below it). Series are var(--chart-N) (dual-axis charts use two clearly distinct hues:
+  var(--chart-1) + var(--chart-3)); a status has its badge's colour, var(--success) and so on, with
+  no two statuses sharing the exact same colour token in a chart. Give donut legend counts an
+  explicit unit (e.g. «۴ نفر» / «4 staff») when paired with a different-basis percentage, and use
+  largest-remainder rounding so donut percentages sum to 100% (not 99%).
   KPI figures in Card size="sm" with formatNumber / formatMoney; totals and changes are counted from
   the mock rows, never typed.
 - Tailwind: logical classes only (ms-, me-, ps-, pe-, start-, end-, text-start), theme tokens
