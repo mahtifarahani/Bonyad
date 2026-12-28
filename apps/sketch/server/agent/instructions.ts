@@ -125,7 +125,7 @@ files/routes.tsx last.
   Use DataTable's built-in meta.card slots instead of custom renderCard (custom renderCard often
   drops row checkboxes, Select All and 40px touch targets).
   Hide low-priority columns via initialState.columnVisibility when a table has >6 data columns.
-  Put destructive row actions (ConfirmButton / useConfirm) inside actionsColumn() so they stay
+  Put destructive row actions (ConfirmButton / showConfirm) inside actionsColumn() so they stay
   reachable on phone cards in the card footer.
 - Keys: a list's «new» button is CreateButton from @bonyad/ravand/layouts (it has the C key); other
   shortcuts use useHotkey (@tanstack/react-hotkeys, with meta { name }), never a keydown listener.

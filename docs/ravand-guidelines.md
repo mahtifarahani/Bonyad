@@ -108,7 +108,7 @@ src/
     digits (`cell-digits`).
 - **Cut text** uses `<cell.TextCell truncate />` or `<Truncate>` (`@bonyad/ui/truncate`) so
   overflowing text shows in full in a `Tooltip`; row actions use `actionsColumn()` + `<RowAction label="…" />`,
-  and destructive row actions use `ConfirmButton` / `useConfirm` inside `actionsColumn()` so they
+  and destructive row actions use `ConfirmButton` / `showConfirm` inside `actionsColumn()` so they
   stay reachable on phone cards in the card footer.
 - **Lists:** `tableSearch` in `schemas.ts`, then `validateSearch` and
   `search.middlewares: tableSearchMiddlewares(schema)` on the route, then `useTableSearch` +

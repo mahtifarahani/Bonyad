@@ -45,7 +45,7 @@ Set `staticData.hotkey` on every menu entry (`['G', 'O']`) and tab (`['G', '1']`
 
 ## Next / previous record
 
-Call `useRememberList('orders', search)` on the list page, `useRecordPager` + `<RecordPager>` (`@bonyad/ravand/layouts`) on the detail page (`ArrowRight` next, `ArrowLeft` previous), and `clearRememberedLists()` on sign-out:
+Call `useRememberList('orders', search)` on the list page, `useRecordPager` + `<RecordPager>` (`@bonyad/ravand/layouts`) on the detail page (`ArrowRight` next, `ArrowLeft` previous), and `clearRememberedLists()` on sign-out. In RTL, `RecordPager` mirrors its arrows and swaps `ArrowLeft`/`ArrowRight` so keys match the visual direction:
 
 ```tsx
 useRememberList('orders', search)

@@ -13,9 +13,11 @@ import {
   longMenuTitles,
   menuEntries,
   namedBadgeColors,
+  persianMonthGrouping,
   phoneCards,
   recordTitles,
   rialTexts,
+  sidebarGrids,
   statusColors,
   wideTables,
 } from './visual-checks.js'
@@ -339,6 +341,135 @@ describe('wide-table', () => {
         ),
       ),
     ).toBe(1)
+  })
+
+  it('passes when the table uses meta.hideBelow', () => {
+    const file = 'modules/Orders/components/OrdersTable/columns.tsx'
+    const colsWithHideBelow = `export const cols = col.columns([${Array.from({ length: 7 }, (_, i) => `col.accessor('f${i}', ${i === 6 ? "{ meta: { hideBelow: 'lg' } }" : '{}'})`).join(', ')}, actionsColumn(() => null)])`
+    expect(
+      count(
+        wideTables(
+          file,
+          colsWithHideBelow,
+          new Map([[file, colsWithHideBelow]]),
+        ),
+      ),
+    ).toBe(0)
+  })
+})
+
+describe('persian-month-group', () => {
+  it('flags .slice(0, 7) and .getMonth() in chart, dashboard, and mock files', () => {
+    const sliceCode = `const key = row.createdAt.slice(0, 7)`
+    const monthCode = `const m = new Date(row.createdAt).getMonth()`
+    expect(
+      count(persianMonthGrouping('modules/Dashboard/api.ts', sliceCode)),
+    ).toBe(1)
+    expect(
+      count(persianMonthGrouping('mocks/handlers/dashboard.ts', monthCode)),
+    ).toBe(1)
+    expect(
+      count(
+        persianMonthGrouping(
+          'modules/Orders/components/Trend/Trend.tsx',
+          `defineChart({}); const k = d.slice(0, 7)`,
+        ),
+      ),
+    ).toBe(1)
+    expect(
+      persianMonthGrouping('modules/Dashboard/api.ts', sliceCode)[0]!.fix,
+    ).toContain("Intl.DateTimeFormat('en-u-ca-persian'")
+  })
+
+  it('ignores non-chart/non-mock files and full-day local date formatting', () => {
+    expect(
+      count(
+        persianMonthGrouping(
+          'modules/Orders/utils.ts',
+          `const key = row.createdAt.slice(0, 7)`,
+        ),
+      ),
+    ).toBe(0)
+    expect(
+      count(
+        persianMonthGrouping(
+          'mocks/handlers/orders.ts',
+          `const ymd = \`\${d.getFullYear()}-\${d.getMonth() + 1}-\${d.getDate()}\``,
+        ),
+      ),
+    ).toBe(0)
+    expect(
+      count(
+        persianMonthGrouping(
+          'modules/Dashboard/Page.tsx',
+          `const previous = sum(days.slice(0, 7))`,
+        ),
+      ),
+    ).toBe(0)
+  })
+})
+
+describe('sidebar-grid', () => {
+  it('flags lg:grid-cols-4 and lg:grid-cols-2 on dashboard/summary card grids', () => {
+    expect(
+      count(
+        sidebarGrids(
+          'modules/Dashboard/components/KpiGrid/KpiGrid.tsx',
+          `<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><Card /></div>`,
+        ),
+      ),
+    ).toBe(1)
+    expect(
+      count(
+        sidebarGrids(
+          'modules/Dashboard/Page.tsx',
+          `<div className="grid gap-4 lg:grid-cols-2"><RevenueChart /></div>`,
+        ),
+      ),
+    ).toBe(1)
+    expect(
+      count(
+        sidebarGrids(
+          'modules/Customers/modules/Detail/components/CustomerSummary/CustomerSummary.tsx',
+          `<div className="grid gap-4 lg:grid-cols-2"><Card /></div>`,
+        ),
+      ),
+    ).toBe(1)
+  })
+
+  it('accepts xl breakpoints, auth layouts, and form FieldGroups', () => {
+    expect(
+      count(
+        sidebarGrids(
+          'modules/Dashboard/components/KpiGrid/KpiGrid.tsx',
+          `<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><Card /></div>`,
+        ),
+      ),
+    ).toBe(0)
+    expect(
+      count(
+        sidebarGrids(
+          'modules/Dashboard/Page.tsx',
+          `<div className="grid gap-4 xl:grid-cols-2"><RevenueChart /></div>`,
+        ),
+      ),
+    ).toBe(0)
+    expect(
+      count(
+        sidebarGrids(
+          'modules/Auth/Page.tsx',
+          `<div className="grid min-h-dvh lg:grid-cols-2"><Card /></div>`,
+        ),
+      ),
+    ).toBe(0)
+    expect(
+      count(
+        sidebarGrids(
+          'modules/Dashboard/FilterForm.tsx',
+          `<FieldGroup className="grid gap-4 lg:grid-cols-2"><div /></FieldGroup>`,
+        ),
+      ),
+    ).toBe(0)
   })
 })
 

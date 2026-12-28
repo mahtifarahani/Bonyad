@@ -189,6 +189,11 @@ function ViewSwitcher() {
       'Cells and heads are `whitespace-nowrap`, and a table wider than its place scrolls sideways. A cell with a sentence needs `className="whitespace-normal"`, with a width such as `min-w-60`.',
     ],
   },
+  sonner: {
+    notes: [
+      'Use semantic helpers (`toast.success`, `toast.info`, `toast.warning`, `toast.error`) for status styling and icons; mount `<Toaster />` once at the app root (already mounted by `RavandProvider`).',
+    ],
+  },
 }
 
 /** The example a component's page shows, where the first short one misses its main parts. */

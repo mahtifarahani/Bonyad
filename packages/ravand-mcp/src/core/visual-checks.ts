@@ -196,6 +196,7 @@ export function wideTables(
   for (const match of text.matchAll(/\bcolumns\s*\(\s*\[/g)) {
     const open = match.index + match[0].length - 1
     const body = text.slice(open + 1, closing(text, open))
+    if (/\bhideBelow\s*:/.test(body)) continue
     let count = [...body.matchAll(/\baccessor\s*\(/g)].length
     for (const disp of body.matchAll(/\bdisplay\s*\(\s*(?=\{)/g)) {
       const brace = disp.index + disp[0].length
@@ -206,7 +207,7 @@ export function wideTables(
       hits.push({
         index: match.index,
         message: `table defines ${count} data columns without default hidden columns: at 1440px the last column can clip behind sticky actions`,
-        fix: 'Hide low-priority columns by default via initialState: { columnVisibility: { colId: false } } in useAppTable (users can re-enable them from the Columns menu), or trim to <= 6 data columns.',
+        fix: "Hide low-priority columns by default via initialState: { columnVisibility: { colId: false } } in useAppTable or meta: { hideBelow: 'lg' }, or trim to <= 6 data columns.",
       })
     }
   }
@@ -418,6 +419,87 @@ export function phoneCards(file: string, text: string): VisualHit[] {
         'two number cards share a row on a phone: a long amount is cut in the middle',
       fix: 'One column on a phone: grid gap-4 sm:grid-cols-2 xl:grid-cols-4.',
     }))
+}
+
+/**
+ * Dashboard/summary card grids using `lg:grid-cols-2` or `lg:grid-cols-4`: at 1024px the open
+ * sidebar leaves ~768px of content width, so dense cards cramp until `xl`.
+ */
+export function sidebarGrids(file: string, text: string): VisualHit[] {
+  if (/Skeleton/.test(file) || /(?:^|\/)(?:Auth|Login)\//.test(file)) return []
+  const isCardPage =
+    /(?:Dashboard|Summary|Overview|Detail|Report|Analytics|Stats)/i.test(file)
+  const hits: VisualHit[] = []
+  for (const { index, 0: tag, 1: tagName, 2: classes } of text.matchAll(
+    /<(\w+)\s[^<>]*\bclassName=['"]([^'"]*\bgrid\b[^'"]*)['"][^<>]*>/g,
+  )) {
+    if (tagName === 'FieldGroup') continue
+    const lg4 = /\blg:grid-cols-4\b/.test(classes!)
+    const lg2 =
+      /\blg:grid-cols-2\b/.test(classes!) && !/\bxl:grid-cols-/.test(classes!)
+    if (!lg4 && !lg2) continue
+    const snippet = text.slice(index + tag.length, index + tag.length + 400)
+    const hasCardChild =
+      /<(?:Card|\w*(?:Stat|Kpi|KPI|Metric|Chart|Summary)\w*)\b/.test(snippet)
+    if (!isCardPage && !hasCardChild) continue
+    hits.push(
+      lg4
+        ? {
+            index,
+            message:
+              'lg:grid-cols-4 cramps 4 cards into ~768px at 1024px while the sidebar is open',
+            fix: 'Use sm:grid-cols-2 xl:grid-cols-4 so KPI cards stay 2-up at 1024px and expand to 4-up at xl.',
+          }
+        : {
+            index,
+            message:
+              'lg:grid-cols-2 puts 2 dense cards side by side in ~768px at 1024px while the sidebar is open',
+            fix: 'Use xl:grid-cols-2 so dense dashboard/summary cards stack at 1024px and go side by side at xl.',
+          },
+    )
+  }
+  return hits
+}
+
+/**
+ * Grouping dates by Gregorian month (`.slice(0, 7)` or `.getMonth()`) in a Persian (`fa-IR`)
+ * panel's charts, dashboards, or mocks splits Jalali months across two buckets.
+ */
+export function persianMonthGrouping(file: string, text: string): VisualHit[] {
+  const relevant =
+    /(?:^|\/)(?:mocks?\/|.*(?:Chart|Dashboard|Report|Analytics|Stats|Overview|Metric))/i.test(
+      file,
+    ) ||
+    /\b(?:defineChart|bar[XY]|line[XY]|area[XY]|radialArc)\(/.test(text) ||
+    /<Chart\b/.test(text)
+  if (!relevant) return []
+  const hits: VisualHit[] = []
+  const message =
+    'grouping by Gregorian month (.slice(0, 7) / .getMonth()) in a Persian (fa-IR) panel splits Jalali months across buckets'
+  const fix =
+    "Group by Jalali year-month using Intl.DateTimeFormat('en-u-ca-persian', { year: 'numeric', month: '2-digit' }).format(date)."
+  for (const match of text.matchAll(
+    /(\b\w+|\))\s*\.slice\(\s*0\s*,\s*7\s*\)/g,
+  )) {
+    const receiver = match[1]!
+    if (
+      /^(?:data|list|arr|array|series|people|staff|children)$/i.test(
+        receiver,
+      ) ||
+      (/s$/i.test(receiver) && !/(?:ts|millis|expires)$/i.test(receiver))
+    )
+      continue
+    hits.push({ index: match.index, message, fix })
+  }
+  for (const match of text.matchAll(/\.get(?:UTC)?Month\(\s*\)/g)) {
+    const window = text.slice(
+      Math.max(0, match.index - 80),
+      match.index + match[0].length + 80,
+    )
+    if (/\.get(?:UTC)?Date\(\s*\)/.test(window)) continue
+    hits.push({ index: match.index, message, fix })
+  }
+  return hits
 }
 
 /** The fields of a page's form lie bare on the grey canvas: neither the page nor the form has a card around them. */

@@ -942,3 +942,41 @@ test('a line comment does not hide the rest of a one-line signature', () => {
   for (const entry of ravand.modules.flatMap((module) => module.exports))
     assert.doesNotMatch(entry.signature?.split('\n')[0] ?? '', /\/\/ oxlint/)
 })
+
+test('generated docs, recipes, knowledge, and agent guides do not mention non-existent useConfirm', () => {
+  const sources = [
+    ['ravand knowledge', JSON.stringify(ravand)],
+    ['ravand llms.txt', ravandDocs['llms.txt']],
+    ...Object.entries(ravandDocs.docs).map(([path, text]) => [
+      `ravand docs/${path}`,
+      text,
+    ]),
+    ['ui llms.txt', uiDocs['llms.txt']],
+    ...Object.entries(uiDocs.docs).map(([path, text]) => [
+      `ui docs/${path}`,
+      text,
+    ]),
+    [
+      'packages/ravand/AGENTS.md',
+      readFileSync(join(root, 'packages/ravand/AGENTS.md'), 'utf8'),
+    ],
+    [
+      'apps/demo/recipes.json',
+      readFileSync(join(root, 'apps/demo/recipes.json'), 'utf8'),
+    ],
+    [
+      'apps/sketch/server/agent/instructions.ts',
+      readFileSync(
+        join(root, 'apps/sketch/server/agent/instructions.ts'),
+        'utf8',
+      ),
+    ],
+  ]
+  for (const [label, text] of sources) {
+    assert.doesNotMatch(
+      text,
+      /\buseConfirm\b/,
+      `${label} mentions non-existent useConfirm (use showConfirm instead)`,
+    )
+  }
+})

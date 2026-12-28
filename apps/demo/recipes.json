@@ -100,7 +100,7 @@
       "summary": "selectColumn + DataTableSelectionBar, and ConfirmButton for anything destructive.",
       "demoPath": "/orders",
       "points": [
-        "ConfirmButton shows a pending state and keeps a server refusal inside the dialog. Put destructive row actions (ConfirmButton / useConfirm) inside `actionsColumn()` so they are also reachable on phone cards in the card footer.",
+        "ConfirmButton shows a pending state and keeps a server refusal inside the dialog. Put destructive row actions (ConfirmButton / showConfirm) inside `actionsColumn()` so they are also reachable on phone cards in the card footer.",
         "Mutations declare meta.successMessage and meta.invalidates; the query client does the rest."
       ],
       "files": [

@@ -230,6 +230,12 @@ export const TOPICS: Topic[] = [
   },
   {
     aliases:
+      'column meta|hideBelow|responsive column|hide column|cardFullWidth|full width card|column align|meta align|align end|right align number',
+    targets: ['RavandColumnMeta', 'DataTable'],
+    note: 'Column `meta` sets phone card slots (`card`), full-width phone values (`cardFullWidth`), responsive hiding (`hideBelow`), and end alignment (`align: "end"`).',
+  },
+  {
+    aliases:
       'saved view|saved filter|list tab|status tab|tab above list|tab filter|quick filter|preset filter|نمای ذخیره شده',
     targets: ['page:list', 'tableSearch', 'offset-list', 'ui:tabs'],
     note: 'Keep the open view as a key of `tableSearch` with `.meta({ hidden: true })`, so the toolbar does not draw it.',
@@ -633,7 +639,7 @@ export const TOPICS: Topic[] = [
   // Panel-wide
   {
     aliases:
-      'gregorian calendar|locale calendar|gregorian date|change calendar|hijri|hijri calendar|islamic calendar|hijri date|jalali calendar|jalali calendar panel|calendar system|gregorian instead of jalali|latin digits|digits of locale|numbering system|تقویم میلادی|تقویم شمسی|تقویم قمری|تاریخ میلادی|تاریخ قمری',
+      'gregorian|gregorian calendar|locale calendar|gregorian date|change calendar|hijri|hijri calendar|islamic calendar|hijri date|jalali calendar|jalali calendar panel|calendar system|gregorian instead of jalali|latin digits|digits of locale|numbering system|تقویم میلادی|تقویم شمسی|تقویم قمری|تاریخ میلادی|تاریخ قمری',
     targets: ['RavandProvider', 'ui:locale', 'field.DatePicker', 'DateCell'],
     note: "`<RavandProvider locale>` chooses it for the pickers, cells and formatters together: `fa-IR` is Jalali, `th-TH` Buddhist, and the others Gregorian, `ar-SA` too (Hijri can't be shown and becomes Gregorian). For another one say it in the tag: `fa-IR-u-ca-gregory` is Persian with Gregorian dates, and `-nu-latn` gives Latin digits (`ar-SA-u-nu-latn`). The values stay ISO dates.",
   },

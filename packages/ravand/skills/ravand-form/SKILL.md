@@ -90,19 +90,19 @@ export function OrderForm({ order, onSuccess, onCancel }: OrderFormProps) {
         </form.AppField>
       </FieldGroup>
       <FormActions>
-        <form.SubmitButton />
         {onCancel && (
-          <Button type="button" variant="ghost" onClick={onCancel}>
+          <Button type="button" variant="outline" onClick={onCancel}>
             انصراف
           </Button>
         )}
+        <form.SubmitButton />
       </FormActions>
     </Form>
   )
 }
 ```
 
-- **Dialog vs page:** short forms (≤ ~5 fields, e.g. add/edit a record) go in `FormDialog` over the list — not a sparse full page. Put a form on its own page only when it is long/multi-section (`<PageLayout width="wide">`) or needs a shareable URL (`width="narrow"`).
+- **Dialog vs page:** short forms (≤ ~6–8 fields, e.g. add/edit a record) go in `FormDialog` over the list — not a sparse full page. Put a form on its own page only when it is long/multi-section (`<PageLayout width="wide">`) or needs a shareable URL (`width="narrow"`).
 - **Card:** on a page or an edit tab the form is in a card, never bare on the canvas: the page writes `<Card><CardContent><OrderForm /></CardContent></Card>` (`@bonyad/ui/card`); the form itself has none, so it also fits `FormDialog`.
 - **One look:** every page form looks the same: one card, its sections as `<FieldSet><FieldLegend>…`, and `<FormActions>` last in it (Cancel, then Save), where it becomes the card's footer by itself.
 - **Rows:** fields side by side with a button or text go in `<FieldRow>` (`@bonyad/ravand/form`), never `items-end` or a margin by hand: an error under one field must not move the others.

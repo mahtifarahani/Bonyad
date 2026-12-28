@@ -71,7 +71,7 @@ src/modules/Customers/
 | Page-long form                                       | `width="wide"`             |
 | Sparse standalone page: settings, search, short form | `width="narrow"`           |
 
-- Never put custom `max-w-*` on page content (leaves it stuck to one side). Short create/edit forms (≤ ~5 fields) belong in `FormDialog` rather than a full page.
+- Never put custom `max-w-*` on page content (leaves it stuck to one side). Short create/edit forms (≤ ~6–8 fields) belong in `FormDialog` rather than a full page.
 - Keep one width across all tabs of a `TabLayout`, and place shared notices in `children` above `<Outlet />`.
 - **Record pages:** show each fact (especially status) **once** — edit status inline or in one control instead of repeating a status badge and a separate status card. Link any mentioned record that already has a page (`useCan`); never invent a page just to have a link target.
 
