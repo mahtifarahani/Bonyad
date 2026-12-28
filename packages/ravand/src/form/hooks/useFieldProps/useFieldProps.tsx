@@ -10,6 +10,10 @@ import { useFieldError } from '../useFieldError/useFieldError'
 export interface UseFieldPropsOptions<TValue = unknown> {
   /** The field's label; returned with a required asterisk when the field is required. */
   label?: ReactNode
+  /** Help text under the control; when present, `describedBy` includes `${id}-description`. */
+  description?: ReactNode
+  /** Caller-provided `aria-describedby` to merge with the description and error ids. */
+  describedBy?: string
   /** Overrides the required flag derived from the form's zod schema. */
   required?: boolean
   /**
@@ -31,6 +35,8 @@ export interface FieldProps<TValue> {
   errorMessage: string | undefined
   /** `true` while `errorMessage` is shown: set `data-invalid` on `Field`, `aria-invalid` on the control. */
   invalid: boolean
+  /** Space-separated ids for `aria-describedby` (description, error, and any caller-provided ids). */
+  describedBy: string | undefined
   /** From the `required` option, else from the form's zod schema. */
   required: boolean
   /** The `label` option, with an asterisk when `required`. */
@@ -71,7 +77,7 @@ export interface FieldProps<TValue> {
 export function useFieldProps<TValue>(
   options: UseFieldPropsOptions<TValue> = {},
 ): FieldProps<TValue> {
-  const { label, required } = options
+  const { label, description, describedBy, required } = options
   const field = useFieldContext<TValue>()
   const errorMessage = useFieldError()
   const id = useId()
@@ -86,6 +92,7 @@ export function useFieldProps<TValue>(
       field.name,
       'emptyValue' in options ? [options.emptyValue] : EMPTY_VALUES,
     )
+  const invalid = errorMessage !== undefined
   return {
     id,
     name: field.name,
@@ -93,7 +100,13 @@ export function useFieldProps<TValue>(
     onChange: field.handleChange,
     onBlur: field.handleBlur,
     errorMessage,
-    invalid: errorMessage !== undefined,
+    invalid,
+    describedBy: joinDescribedBy(
+      id,
+      Boolean(description),
+      invalid,
+      describedBy,
+    ),
     required: isRequired,
     label:
       isRequired && label != null ? (
@@ -146,4 +159,19 @@ function accepts(schema: z.ZodType, value: unknown): boolean {
 
 function isZod(value: unknown): value is z.ZodType {
   return value instanceof z.ZodType
+}
+
+/** Joins the field's description id, error id, and any caller-provided `aria-describedby`. */
+export function joinDescribedBy(
+  id: string,
+  hasDescription: boolean,
+  invalid: boolean,
+  extra?: string,
+): string | undefined {
+  const ids: string[] = []
+  if (hasDescription) ids.push(`${id}-description`)
+  if (invalid) ids.push(`${id}-error`)
+  const trimmed = extra?.trim()
+  if (trimmed) ids.push(trimmed)
+  return ids.length > 0 ? ids.join(' ') : undefined
 }

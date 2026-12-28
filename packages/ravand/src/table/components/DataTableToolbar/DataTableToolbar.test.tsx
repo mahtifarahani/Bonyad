@@ -574,4 +574,32 @@ describe('DataTableToolbar', () => {
     expect(group?.className).toContain('sm:max-w-80')
     expect(group?.className).toContain('sm:flex-1')
   })
+
+  it('does not yank focus to the search box on / while focus is inside an overlay', async () => {
+    renderList({
+      search: listSearch,
+      columns,
+      fetch: fetchRows,
+    })
+    const box = await screen.findByRole('searchbox', { name: 'جستجو' })
+
+    const overlay = document.createElement('div')
+    overlay.setAttribute('role', 'dialog')
+    const overlayButton = document.createElement('button')
+    overlayButton.textContent = 'Inside overlay'
+    overlay.appendChild(overlayButton)
+    document.body.appendChild(overlay)
+    try {
+      overlayButton.focus()
+      fireEvent.keyDown(overlayButton, { key: '/', code: 'Slash' })
+      expect(document.activeElement).toBe(overlayButton)
+      expect(document.activeElement).not.toBe(box)
+    } finally {
+      overlay.remove()
+    }
+
+    document.body.focus()
+    fireEvent.keyDown(document.body, { key: '/', code: 'Slash' })
+    expect(document.activeElement).toBe(box)
+  })
 })

@@ -192,14 +192,49 @@ export function DataTable({
     if (pastEnd) table.setPageIndex(lastPage)
   }, [pastEnd, lastPage, table])
 
+  // Announce settled async fetch results politely without firing on initial untouched mount.
+  const fetching = Boolean(query && (query.isPending || query.isFetching))
+  const wasFetchingRef = useRef(fetching)
+  const [announcement, setAnnouncement] = useState('')
+  const settledMessage = query?.isError
+    ? t.listLoadFailedAnnouncement
+    : t.listResultsAnnouncement(
+        rows.length === 0 ? 0 : (table.options.rowCount ?? rows.length),
+      )
+
+  useEffect(() => {
+    if (fetching) {
+      wasFetchingRef.current = true
+      return
+    }
+    if (wasFetchingRef.current) {
+      wasFetchingRef.current = false
+      setAnnouncement(settledMessage)
+    }
+  }, [fetching, settledMessage])
+
+  const liveRegion = (
+    <output
+      data-slot="data-table-status"
+      className="sr-only"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      {announcement}
+    </output>
+  )
+
   if (cards) {
     return (
-      <DataTableCards
-        query={query}
-        emptyTitle={emptyTitle}
-        renderCard={renderCard}
-        className={className}
-      />
+      <>
+        <DataTableCards
+          query={query}
+          emptyTitle={emptyTitle}
+          renderCard={renderCard}
+          className={className}
+        />
+        {liveRegion}
+      </>
     )
   }
 
@@ -292,88 +327,91 @@ export function DataTable({
   }
 
   return (
-    <div
-      ref={container}
-      data-slot="data-table"
-      data-layout="table"
-      data-end-overflow={hasEndOverflow ? '' : undefined}
-      aria-busy={query?.isFetching || undefined}
-      className={cn(
-        '@container/table relative overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border',
-        className,
-      )}
-    >
-      {refreshing && (
-        <div
-          data-slot="data-table-refresh"
-          className="absolute end-3 top-3 z-10"
-        >
-          <Spinner aria-label={t.listRefreshing} />
-        </div>
-      )}
-      <Table>
-        <TableHeader>
-          {table.getHeaderGroups().map((group) => (
-            <TableRow key={group.id} className="hover:bg-transparent">
-              {group.headers.map((header) => {
-                const isStringHeader =
-                  typeof header.column.columnDef.header === 'string'
-                const isSortable = Boolean(
-                  search?.sort.includes(header.column.id) &&
-                  header.column.id !== SELECT_COLUMN &&
-                  header.column.id !== ACTIONS_COLUMN,
-                )
-                const sorted = header.column.getIsSorted()
-                const ariaSort =
-                  !header.isPlaceholder && (isSortable || sorted)
-                    ? sorted === 'asc'
-                      ? 'ascending'
-                      : sorted === 'desc'
-                        ? 'descending'
-                        : 'none'
-                    : undefined
-                const meta = header.column.columnDef.meta as
-                  | RavandColumnMeta
-                  | undefined
-                return (
-                  <TableHead
-                    key={header.id}
-                    colSpan={header.colSpan}
-                    aria-sort={ariaSort}
-                    className={cn(
-                      header.column.id === ACTIONS_COLUMN && stickyHeadClass,
-                      meta?.align === 'end' && 'text-end',
-                      meta?.hideBelow && hideBelowClass[meta.hideBelow],
-                    )}
-                  >
-                    {header.isPlaceholder ? null : (
-                      <app.AppHeader header={header}>
-                        {(h) =>
-                          isStringHeader && isSortable ? (
-                            <DataTableColumnHeader
-                              title={header.column.columnDef.header as string}
-                            />
-                          ) : (
-                            <h.FlexRender />
-                          )
-                        }
-                      </app.AppHeader>
-                    )}
-                  </TableHead>
-                )
-              })}
-            </TableRow>
-          ))}
-        </TableHeader>
-        <TableBody
-          className={cn(
-            'transition-opacity duration-150',
-            refreshing && 'opacity-60',
-          )}
-        >
-          {body}
-        </TableBody>
-      </Table>
-    </div>
+    <>
+      <div
+        ref={container}
+        data-slot="data-table"
+        data-layout="table"
+        data-end-overflow={hasEndOverflow ? '' : undefined}
+        aria-busy={query?.isFetching || undefined}
+        className={cn(
+          '@container/table relative overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border',
+          className,
+        )}
+      >
+        {refreshing && (
+          <div
+            data-slot="data-table-refresh"
+            className="absolute end-3 top-3 z-10"
+          >
+            <Spinner aria-label={t.listRefreshing} />
+          </div>
+        )}
+        <Table>
+          <TableHeader>
+            {table.getHeaderGroups().map((group) => (
+              <TableRow key={group.id} className="hover:bg-transparent">
+                {group.headers.map((header) => {
+                  const isStringHeader =
+                    typeof header.column.columnDef.header === 'string'
+                  const isSortable = Boolean(
+                    search?.sort.includes(header.column.id) &&
+                    header.column.id !== SELECT_COLUMN &&
+                    header.column.id !== ACTIONS_COLUMN,
+                  )
+                  const sorted = header.column.getIsSorted()
+                  const ariaSort =
+                    !header.isPlaceholder && (isSortable || sorted)
+                      ? sorted === 'asc'
+                        ? 'ascending'
+                        : sorted === 'desc'
+                          ? 'descending'
+                          : 'none'
+                      : undefined
+                  const meta = header.column.columnDef.meta as
+                    | RavandColumnMeta
+                    | undefined
+                  return (
+                    <TableHead
+                      key={header.id}
+                      colSpan={header.colSpan}
+                      aria-sort={ariaSort}
+                      className={cn(
+                        header.column.id === ACTIONS_COLUMN && stickyHeadClass,
+                        meta?.align === 'end' && 'text-end',
+                        meta?.hideBelow && hideBelowClass[meta.hideBelow],
+                      )}
+                    >
+                      {header.isPlaceholder ? null : (
+                        <app.AppHeader header={header}>
+                          {(h) =>
+                            isStringHeader && isSortable ? (
+                              <DataTableColumnHeader
+                                title={header.column.columnDef.header as string}
+                              />
+                            ) : (
+                              <h.FlexRender />
+                            )
+                          }
+                        </app.AppHeader>
+                      )}
+                    </TableHead>
+                  )
+                })}
+              </TableRow>
+            ))}
+          </TableHeader>
+          <TableBody
+            className={cn(
+              'transition-opacity duration-150',
+              refreshing && 'opacity-60',
+            )}
+          >
+            {body}
+          </TableBody>
+        </Table>
+      </div>
+      {liveRegion}
+    </>
   )
 }

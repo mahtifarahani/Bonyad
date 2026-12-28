@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -6,7 +6,17 @@ import { Truncate } from './truncate'
 
 function mockOverflow(
   element: HTMLElement,
-  { scrollWidth, clientWidth }: { scrollWidth: number; clientWidth: number },
+  {
+    scrollWidth = 0,
+    clientWidth = 0,
+    scrollHeight = 0,
+    clientHeight = 0,
+  }: {
+    scrollWidth?: number
+    clientWidth?: number
+    scrollHeight?: number
+    clientHeight?: number
+  },
 ) {
   Object.defineProperty(element, 'scrollWidth', {
     configurable: true,
@@ -15,6 +25,14 @@ function mockOverflow(
   Object.defineProperty(element, 'clientWidth', {
     configurable: true,
     value: clientWidth,
+  })
+  Object.defineProperty(element, 'scrollHeight', {
+    configurable: true,
+    value: scrollHeight,
+  })
+  Object.defineProperty(element, 'clientHeight', {
+    configurable: true,
+    value: clientHeight,
   })
 }
 
@@ -93,5 +111,138 @@ describe('Truncate', () => {
       const popup = document.querySelector('[data-slot="tooltip-content"]')
       expect(popup?.textContent).toBe('فایل سفارش‌های دی‌ماه ۱۴۰۵')
     })
+  })
+
+  it('adds tabIndex={0} and focus ring to overflowing non-interactive text and opens the tooltip on Tab', async () => {
+    const callbacks: ResizeObserverCallback[] = []
+    class FakeResizeObserver {
+      private callback: ResizeObserverCallback
+      constructor(callback: ResizeObserverCallback) {
+        this.callback = callback
+        callbacks.push(callback)
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      trigger() {
+        this.callback([], this as unknown as ResizeObserver)
+      }
+    }
+    vi.stubGlobal('ResizeObserver', FakeResizeObserver)
+
+    try {
+      const full = 'نشانی بسیار طولانی برای آزمایش دسترسی‌پذیری صفحه‌کلید'
+      render(<Truncate className="max-w-32">{full}</Truncate>)
+      const span = screen.getByText(full)
+
+      // Not overflowing yet: no tabIndex, no focus ring.
+      expect(span.getAttribute('tabindex')).toBeNull()
+      expect(span.className).not.toContain('focus-visible:ring-2')
+
+      // Simulate overflow and ResizeObserver firing.
+      mockOverflow(span, { scrollWidth: 300, clientWidth: 120 })
+      act(() => {
+        for (const cb of callbacks) cb([], {} as ResizeObserver)
+      })
+
+      expect(span.getAttribute('tabindex')).toBe('0')
+      expect(span.className).toContain('focus-visible:ring-2')
+      expect(span.className).toContain('focus-visible:ring-ring/50')
+
+      // Tab focuses the overflowing span and opens the tooltip.
+      await userEvent.tab()
+      await waitFor(() => {
+        const popup = document.querySelector('[data-slot="tooltip-content"]')
+        expect(popup?.textContent).toBe(full)
+      })
+      expect(document.activeElement).toBe(
+        screen.getByRole('group', { name: full }),
+      )
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('removes tabIndex when a resize eliminates overflow, and detects vertical overflow', () => {
+    const callbacks: ResizeObserverCallback[] = []
+    class FakeResizeObserver {
+      constructor(callback: ResizeObserverCallback) {
+        callbacks.push(callback)
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+    vi.stubGlobal('ResizeObserver', FakeResizeObserver)
+
+    try {
+      render(
+        <Truncate render={<div />} className="line-clamp-2">
+          توضیحات چندخطی
+        </Truncate>,
+      )
+      const box = screen.getByText('توضیحات چندخطی')
+
+      mockOverflow(box, { scrollHeight: 80, clientHeight: 40 })
+      act(() => {
+        for (const cb of callbacks) cb([], {} as ResizeObserver)
+      })
+      expect(box.getAttribute('tabindex')).toBe('0')
+
+      mockOverflow(box, { scrollHeight: 40, clientHeight: 40 })
+      act(() => {
+        for (const cb of callbacks) cb([], {} as ResizeObserver)
+      })
+      expect(box.getAttribute('tabindex')).toBeNull()
+      expect(box.className).not.toContain('focus-visible:ring-2')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('leaves interactive elements and elements with explicit tabIndex untouched when overflowing', () => {
+    const callbacks: ResizeObserverCallback[] = []
+    class FakeResizeObserver {
+      constructor(callback: ResizeObserverCallback) {
+        callbacks.push(callback)
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+    vi.stubGlobal('ResizeObserver', FakeResizeObserver)
+
+    try {
+      render(
+        <>
+          <Truncate
+            render={<button type="button" aria-label="دکمه طولانی" />}
+            className="max-w-20"
+          >
+            دکمه طولانی
+          </Truncate>
+          <Truncate render={<span tabIndex={-1} />} className="max-w-20">
+            متن با تب‌ایندکس
+          </Truncate>
+        </>,
+      )
+
+      const button = screen.getByRole('button', { name: 'دکمه طولانی' })
+      const explicitSpan = screen.getByText('متن با تب‌ایندکس')
+
+      mockOverflow(button, { scrollWidth: 200, clientWidth: 80 })
+      mockOverflow(explicitSpan, { scrollWidth: 200, clientWidth: 80 })
+      act(() => {
+        for (const cb of callbacks) cb([], {} as ResizeObserver)
+      })
+
+      expect(button.getAttribute('tabindex')).toBeNull()
+      expect(button.className).not.toContain('focus-visible:ring-2')
+
+      expect(explicitSpan.getAttribute('tabindex')).toBe('-1')
+      expect(explicitSpan.className).not.toContain('focus-visible:ring-2')
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })

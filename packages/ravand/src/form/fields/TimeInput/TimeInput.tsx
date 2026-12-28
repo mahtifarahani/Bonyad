@@ -27,7 +27,12 @@ export function TimeInput({
   required,
   ...props
 }: TimeInputProps) {
-  const field = useTypedField({ label, required })
+  const field = useTypedField({
+    label,
+    description,
+    describedBy: props['aria-describedby'],
+    required,
+  })
   return (
     <FieldFrame field={field} description={description}>
       <UiTimeInput
@@ -39,6 +44,7 @@ export function TimeInput({
         onProblemChange={field.onProblemChange}
         onBlur={field.onBlur}
         aria-invalid={field.invalid || undefined}
+        aria-describedby={field.describedBy}
       />
     </FieldFrame>
   )

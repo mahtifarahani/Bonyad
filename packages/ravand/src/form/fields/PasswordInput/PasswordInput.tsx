@@ -22,7 +22,13 @@ export function PasswordInput({
   required,
   ...props
 }: PasswordInputProps) {
-  const field = useFieldProps<string>({ label, required, emptyValue: '' })
+  const field = useFieldProps<string>({
+    label,
+    description,
+    describedBy: props['aria-describedby'],
+    required,
+    emptyValue: '',
+  })
   return (
     <FieldFrame field={field} description={description}>
       <UiPasswordInput
@@ -33,6 +39,7 @@ export function PasswordInput({
         onChange={(e) => field.onChange(e.target.value)}
         onBlur={field.onBlur}
         aria-invalid={field.invalid || undefined}
+        aria-describedby={field.describedBy}
       />
     </FieldFrame>
   )

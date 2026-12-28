@@ -31,13 +31,24 @@ export function Switch({
   required = false,
   ...props
 }: SwitchProps) {
-  const field = useFieldProps<boolean>({ label, required })
+  const field = useFieldProps<boolean>({
+    label,
+    description,
+    describedBy: props['aria-describedby'],
+    required,
+  })
   return (
     <Field orientation="horizontal" data-invalid={field.invalid || undefined}>
       <FieldContent>
         <FieldLabel htmlFor={field.id}>{field.label}</FieldLabel>
-        {description && <FieldDescription>{description}</FieldDescription>}
-        {field.invalid && <FieldError>{field.errorMessage}</FieldError>}
+        {description && (
+          <FieldDescription id={`${field.id}-description`}>
+            {description}
+          </FieldDescription>
+        )}
+        {field.invalid && (
+          <FieldError id={`${field.id}-error`}>{field.errorMessage}</FieldError>
+        )}
       </FieldContent>
       <UiSwitch
         {...props}
@@ -49,6 +60,7 @@ export function Switch({
           field.onBlur()
         }}
         aria-invalid={field.invalid || undefined}
+        aria-describedby={field.describedBy}
       />
     </Field>
   )

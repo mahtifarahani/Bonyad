@@ -23,7 +23,13 @@ export function ColorPicker({
   required,
   ...props
 }: ColorPickerProps) {
-  const field = useFieldProps<string>({ label, required, emptyValue: '' })
+  const field = useFieldProps<string>({
+    label,
+    description,
+    describedBy: props['aria-describedby'],
+    required,
+    emptyValue: '',
+  })
   return (
     <FieldFrame field={field} description={description}>
       <UiColorPicker
@@ -34,6 +40,7 @@ export function ColorPicker({
         onValueChange={(value) => field.onChange(value)}
         onBlur={field.onBlur}
         aria-invalid={field.invalid || undefined}
+        aria-describedby={field.describedBy}
       />
     </FieldFrame>
   )

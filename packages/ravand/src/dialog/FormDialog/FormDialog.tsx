@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
 import { Button } from '@bonyad/ui/button'
 import {
@@ -26,6 +26,7 @@ import { useRavandStrings } from '../../app'
 import { modalDialogProps, useModal } from '../modal/modal'
 import { showConfirm } from '../showConfirm/showConfirm'
 import { FormActionsTarget } from './formActionsTarget'
+import { FormDirtyContext } from './formDirtyContext'
 
 export interface FormDialogProps {
   title: ReactNode
@@ -73,22 +74,30 @@ export function FormDialog({
   const isMobile = useIsMobile()
   const [footer, setFooter] = useState<HTMLElement | null>(null)
   const editedRef = useRef(false)
+  const formDirtyRef = useRef<boolean | null>(null)
   const confirmingRef = useRef(false)
 
   useEffect(() => {
-    if (!modal.visible) editedRef.current = false
+    if (!modal.visible) {
+      editedRef.current = false
+      formDirtyRef.current = null
+    }
   }, [modal.visible])
 
   const markEdited = () => {
     editedRef.current = true
   }
 
+  const reportFormDirty = useCallback((next: boolean | null) => {
+    formDirtyRef.current = next
+  }, [])
+
   const handleOpenChange = (
     open: boolean,
     details?: { cancel?: () => void },
   ) => {
     if (open) return
-    const isDirty = dirty ?? editedRef.current
+    const isDirty = dirty ?? formDirtyRef.current ?? editedRef.current
     if (!isDirty) {
       void modal.hide()
       return
@@ -110,7 +119,11 @@ export function FormDialog({
 
   const dialogProps = modalDialogProps(modal)
   const footerSlot = <span ref={setFooter} className="contents" />
-  const body = <FormActionsTarget value={footer}>{children}</FormActionsTarget>
+  const body = (
+    <FormDirtyContext value={reportFormDirty}>
+      <FormActionsTarget value={footer}>{children}</FormActionsTarget>
+    </FormDirtyContext>
+  )
 
   if (isMobile) {
     return (

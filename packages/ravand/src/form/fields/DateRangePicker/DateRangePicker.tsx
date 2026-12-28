@@ -28,6 +28,8 @@ export function DateRangePicker({
 }: DateRangePickerProps) {
   const field = useFieldProps<DateRangeValue | undefined>({
     label,
+    description,
+    describedBy: props['aria-describedby'],
     required,
     emptyValue: undefined,
   })
@@ -43,6 +45,7 @@ export function DateRangePicker({
           field.onBlur()
         }}
         aria-invalid={field.invalid || undefined}
+        aria-describedby={field.describedBy}
       />
     </FieldFrame>
   )

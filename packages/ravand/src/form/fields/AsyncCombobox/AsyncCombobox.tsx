@@ -80,6 +80,7 @@ export function AsyncCombobox<TItem, TQueryKey extends QueryKey = QueryKey>({
   const t = useRavandStrings()
   const field = useFieldProps<string | undefined>({
     label,
+    description,
     required,
     emptyValue: undefined,
   })
@@ -138,15 +139,16 @@ export function AsyncCombobox<TItem, TQueryKey extends QueryKey = QueryKey>({
           id={field.id}
           placeholder={placeholder}
           aria-invalid={field.invalid || undefined}
+          aria-describedby={field.describedBy}
         />
         <ComboboxContent>
           <ComboboxEmpty>
             {options.isFetching ? <Spinner aria-hidden /> : t.noMatches}
           </ComboboxEmpty>
           <ComboboxList>
-            {({ value, label: text }: SelectOption) => (
-              <ComboboxItem key={value} value={value} label={text}>
-                {text}
+            {({ value, label: optionLabel }: SelectOption) => (
+              <ComboboxItem key={value} value={value} label={optionLabel}>
+                {optionLabel}
               </ComboboxItem>
             )}
           </ComboboxList>

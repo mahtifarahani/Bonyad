@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { type ReactNode, use, useEffect, useId, useRef, useState } from 'react'
 
 import { Alert, AlertDescription } from '@bonyad/ui/alert'
 import { type AnyFormApi, useStore } from '@tanstack/react-form'
@@ -10,6 +10,7 @@ import {
   useErrors,
   useRavandStrings,
 } from '../../../app'
+import { FormDirtyContext } from '../../../dialog/FormDialog/formDirtyContext'
 import { getFieldLabel } from '../../fields/fieldLabels'
 import { formContext, useFormContext } from '../../formContext'
 import { focusFirstInvalid } from './focusFirstInvalid'
@@ -97,9 +98,11 @@ export function Form({ form, children, className }: FormProps) {
   const t = useRavandStrings()
   const id = useId()
   const ref = useRef<HTMLFormElement>(null)
+  const reportFormDirty = use(FormDirtyContext)
   // requestSubmit, like the submit button: the same `onSubmit` path.
   useHotkey(ravandHotkeys.submitForm, () => ref.current?.requestSubmit(), {
     target: ref,
+    enabled: () => !form.state.isSubmitting,
     meta: { name: t.submitForm, group: t.shortcutsForm },
   })
   // Server field errors whose field is not mounted on screen.
@@ -132,6 +135,7 @@ export function Form({ form, children, className }: FormProps) {
   }
 
   const submit = async () => {
+    if (form.state.isSubmitting) return
     setHiddenServerErrors({})
     try {
       await form.handleSubmit()
@@ -181,11 +185,29 @@ export function Form({ form, children, className }: FormProps) {
           }}
         >
           <FormError hiddenServerErrors={hiddenServerErrors} />
+          {reportFormDirty && (
+            <FormDirtyBridge form={form} report={reportFormDirty} />
+          )}
           {children}
         </form>
       </FormElementIdContext>
     </formContext.Provider>
   )
+}
+
+function FormDirtyBridge({
+  form,
+  report,
+}: {
+  form: AnyFormApi
+  report: (dirty: boolean | null) => void
+}) {
+  const isDirty = useStore(form.store, (s) => s.isDirty)
+  useEffect(() => {
+    report(isDirty)
+  }, [report, isDirty])
+  useEffect(() => () => report(null), [report])
+  return null
 }
 
 function FormError({

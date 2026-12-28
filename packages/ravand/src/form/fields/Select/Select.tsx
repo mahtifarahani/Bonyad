@@ -60,6 +60,7 @@ export function Select({
   const list = toOptionList(options)
   const field = useFieldProps<string | undefined>({
     label,
+    description,
     required,
     emptyValue: undefined,
   })
@@ -79,6 +80,7 @@ export function Select({
           id={field.id}
           className="w-full"
           aria-invalid={field.invalid || undefined}
+          aria-describedby={field.describedBy}
         >
           <SelectValue placeholder={placeholder ?? t.selectPlaceholder} />
         </SelectTrigger>

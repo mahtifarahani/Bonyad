@@ -827,4 +827,66 @@ describe('DataTable string sortable headers', () => {
     expect(cells[3].className).toContain('hidden')
     expect(cells[3].className).toContain('@4xl/table:table-cell')
   })
+
+  it('announces settled result counts, no-results, and errors politely via sr-only output', async () => {
+    let resolveFetch: (value: ListPage<Row>) => void = () => {}
+    const { unmount } = renderList<Row>({
+      search: listSearch,
+      columns,
+      fetch: () =>
+        new Promise<ListPage<Row>>((resolve) => {
+          resolveFetch = resolve
+        }),
+      locale: 'en-US',
+      layout: 'table',
+    })
+
+    // While pending, the live region is empty.
+    const status = await waitFor(() => {
+      const el = document.querySelector<HTMLOutputElement>(
+        'output[data-slot="data-table-status"]',
+      )
+      expect(el).toBeTruthy()
+      return el!
+    })
+    expect(status.className).toContain('sr-only')
+    expect(status.getAttribute('aria-live')).toBe('polite')
+    expect(status.textContent).toBe('')
+
+    resolveFetch({ items: rows.slice(0, 2), total: 2 })
+    await waitFor(() => expect(status.textContent).toBe('2 results found.'))
+    unmount()
+
+    // No-results announcement in card mode (rendered once).
+    const emptyView = renderList<Row>({
+      search: listSearch,
+      columns,
+      fetch: () => ({ items: [], total: 0 }),
+      url: '/list?q=nothing',
+      locale: 'en-US',
+      layout: 'cards',
+    })
+    await waitFor(() => {
+      const outputs = document.querySelectorAll(
+        'output[data-slot="data-table-status"]',
+      )
+      expect(outputs).toHaveLength(1)
+      expect(outputs[0]?.textContent).toBe('No results found.')
+    })
+    emptyView.unmount()
+
+    // Error announcement in Persian.
+    renderList<Row>({
+      search: listSearch,
+      columns,
+      fetch: () => Promise.reject(new Error('network')),
+      locale: 'fa-IR',
+    })
+    await waitFor(() =>
+      expect(
+        document.querySelector('output[data-slot="data-table-status"]')
+          ?.textContent,
+      ).toBe('بارگذاری فهرست ناموفق بود.'),
+    )
+  })
 })

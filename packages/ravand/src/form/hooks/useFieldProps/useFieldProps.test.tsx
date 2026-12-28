@@ -162,4 +162,124 @@ describe('useFieldProps', () => {
       ),
     )
   })
+
+  it('wires aria-describedby to description, error, both, and caller aria-describedby', async () => {
+    const describedSchema = z.object({
+      title: z.string().min(2, 'حداقل ۲ حرف'),
+      note: z.string().min(2, 'توضیح الزامی'),
+      agree: z.literal(true, { error: 'تأیید الزامی است' }),
+      notify: z.literal(true, { error: 'اعلان الزامی است' }),
+    })
+
+    function DescribedForm() {
+      const form = useAppForm({
+        defaultValues: {
+          title: '',
+          note: '',
+          agree: false,
+          notify: false,
+        },
+        validators: { onChange: describedSchema },
+        onSubmit: () => {},
+      })
+      return (
+        <Form form={form}>
+          <span id="ext-hint">راهنمای بیرونی</span>
+          <form.AppField name="title">
+            {(f) => (
+              <f.Input
+                label="عنوان"
+                description="نام سفارش را وارد کنید"
+                aria-describedby="ext-hint"
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="note">
+            {(f) => <f.Input label="یادداشت" />}
+          </form.AppField>
+          <form.AppField name="agree">
+            {(f) => (
+              <f.Checkbox
+                label="پذیرش قوانین"
+                description="قوانین را خوانده‌ام"
+                aria-describedby="ext-hint"
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="notify">
+            {(f) => (
+              <f.Switch
+                label="اعلان"
+                description="ارسال پیامک"
+                aria-describedby="ext-hint"
+              />
+            )}
+          </form.AppField>
+          <form.SubmitButton />
+        </Form>
+      )
+    }
+
+    render(<DescribedForm />)
+
+    const titleInput = screen.getByRole('textbox', { name: 'عنوان' })
+    const noteInput = screen.getByRole('textbox', { name: 'یادداشت' })
+    const agreeCheckbox = screen.getByRole('checkbox', { name: 'پذیرش قوانین' })
+    const notifySwitch = screen.getByRole('switch', { name: 'اعلان' })
+
+    // Before validation error: links to description + caller aria-describedby (no error id).
+    expect(titleInput.getAttribute('aria-describedby')).toBe(
+      `${titleInput.id}-description ext-hint`,
+    )
+    expect(
+      document.getElementById(`${titleInput.id}-description`)?.textContent,
+    ).toBe('نام سفارش را وارد کنید')
+    expect(document.getElementById(`${titleInput.id}-error`)).toBeNull()
+
+    // No description and valid: no aria-describedby.
+    expect(noteInput.getAttribute('aria-describedby')).toBeNull()
+
+    // Checkbox & Switch link to their description + caller aria-describedby.
+    expect(agreeCheckbox.getAttribute('aria-describedby')).toBe(
+      `${agreeCheckbox.id}-description ext-hint`,
+    )
+    expect(notifySwitch.getAttribute('aria-describedby')).toBe(
+      `${notifySwitch.id}-description ext-hint`,
+    )
+
+    // Submit to trigger validation errors on all fields.
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => {
+      // Both description and error + caller aria-describedby.
+      expect(titleInput.getAttribute('aria-describedby')).toBe(
+        `${titleInput.id}-description ${titleInput.id}-error ext-hint`,
+      )
+      expect(
+        document.getElementById(`${titleInput.id}-error`)?.textContent,
+      ).toBe('حداقل ۲ حرف')
+
+      // Error only (no description).
+      expect(noteInput.getAttribute('aria-describedby')).toBe(
+        `${noteInput.id}-error`,
+      )
+      expect(
+        document.getElementById(`${noteInput.id}-error`)?.textContent,
+      ).toBe('توضیح الزامی')
+
+      // Checkbox & Switch link to both description and error + caller aria-describedby.
+      expect(agreeCheckbox.getAttribute('aria-describedby')).toBe(
+        `${agreeCheckbox.id}-description ${agreeCheckbox.id}-error ext-hint`,
+      )
+      expect(
+        document.getElementById(`${agreeCheckbox.id}-error`)?.textContent,
+      ).toBe('تأیید الزامی است')
+      expect(notifySwitch.getAttribute('aria-describedby')).toBe(
+        `${notifySwitch.id}-description ${notifySwitch.id}-error ext-hint`,
+      )
+      expect(
+        document.getElementById(`${notifySwitch.id}-error`)?.textContent,
+      ).toBe('اعلان الزامی است')
+    })
+  })
 })

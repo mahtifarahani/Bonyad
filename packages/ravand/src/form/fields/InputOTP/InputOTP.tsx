@@ -48,7 +48,12 @@ export function InputOTP({
   onComplete,
   disabled,
 }: InputOTPProps) {
-  const field = useFieldProps<string>({ label, required, emptyValue: '' })
+  const field = useFieldProps<string>({
+    label,
+    description,
+    required,
+    emptyValue: '',
+  })
   const ref = useRef<HTMLDivElement>(null)
   return (
     <FieldFrame field={field} description={description}>
@@ -78,6 +83,7 @@ export function InputOTP({
             }
             disabled={disabled}
             aria-invalid={field.invalid || undefined}
+            aria-describedby={field.describedBy}
           >
             <InputOTPGroup>
               {Array.from({ length }, (_, index) => (

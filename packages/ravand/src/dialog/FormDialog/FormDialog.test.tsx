@@ -150,6 +150,49 @@ describe('FormDialog', () => {
     expect(screen.queryByRole('alertdialog')).toBeNull()
   })
 
+  it('triggers dirty-close confirmation on non-native form updates without DOM input/change events', async () => {
+    function NonNativeForm() {
+      const form = useAppForm({
+        defaultValues: { deliveryDate: '' },
+        onSubmit: async () => {},
+      })
+      return (
+        <Form form={form}>
+          <button
+            type="button"
+            onClick={() => form.setFieldValue('deliveryDate', '2026-12-01')}
+          >
+            Pick date
+          </button>
+        </Form>
+      )
+    }
+
+    const NonNativeDialog = createModal(() => (
+      <FormDialog title="Schedule delivery">
+        <NonNativeForm />
+      </FormDialog>
+    ))
+
+    render(<RavandProvider locale="en-US">{null}</RavandProvider>)
+    act(() => {
+      void showModal(NonNativeDialog)
+    })
+    await screen.findByRole('dialog', { name: 'Schedule delivery' })
+
+    // Programmatic / non-native control update fires no input/change DOM event.
+    fireEvent.click(screen.getByRole('button', { name: 'Pick date' }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(
+      await screen.findByRole('alertdialog', {
+        name: 'You have unsaved changes',
+      }),
+    ).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Leave' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
   describe('on mobile', () => {
     const width = window.innerWidth
     afterEach(() => {

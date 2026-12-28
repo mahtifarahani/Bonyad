@@ -152,6 +152,8 @@ export interface RavandStrings {
     noResultsDescription: string;
     clearFilters: string;
     listRefreshing: string;
+    listResultsAnnouncement: (count: number) => string;
+    listLoadFailedAnnouncement: string;
     columns: string;
     toggleColumns: string;
     sortAscending: string;
@@ -280,6 +282,9 @@ export declare function FormDialog({ title, description, children, dirty, classN
 
 === dialog/FormDialog/formActionsTarget.d.ts
 export declare const FormActionsTarget: import("react").Context<HTMLElement | null | undefined>;
+
+=== dialog/FormDialog/formDirtyContext.d.ts
+export declare const FormDirtyContext: import("react").Context<((dirty: boolean | null) => void) | null>;
 
 === dialog/index.d.ts
 export { ConfirmButton, type ConfirmButtonProps, } from './ConfirmButton/ConfirmButton';
@@ -615,6 +620,8 @@ import { type ReactNode } from 'react';
 import { type FieldProps } from '../hooks/useFieldProps/useFieldProps';
 export declare function useTypedField(options: {
     label?: ReactNode;
+    description?: ReactNode;
+    describedBy?: string;
     required?: boolean;
 }): FieldProps<string> & {
     onProblemChange: (problem: string | null) => void;
@@ -3735,6 +3742,8 @@ export declare function useFieldError(): string | undefined;
 import { type ReactNode } from 'react';
 export interface UseFieldPropsOptions<TValue = unknown> {
     label?: ReactNode;
+    description?: ReactNode;
+    describedBy?: string;
     required?: boolean;
     emptyValue?: TValue;
 }
@@ -3746,10 +3755,12 @@ export interface FieldProps<TValue> {
     onBlur: () => void;
     errorMessage: string | undefined;
     invalid: boolean;
+    describedBy: string | undefined;
     required: boolean;
     label: ReactNode;
 }
 export declare function useFieldProps<TValue>(options?: UseFieldPropsOptions<TValue>): FieldProps<TValue>;
+export declare function joinDescribedBy(id: string, hasDescription: boolean, invalid: boolean, extra?: string): string | undefined;
 
 === form/hooks/useLeaveGuard/useLeaveGuard.d.ts
 import { type AnyFormApi } from '@tanstack/react-form';

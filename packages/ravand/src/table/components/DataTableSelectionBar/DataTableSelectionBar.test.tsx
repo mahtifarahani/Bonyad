@@ -76,4 +76,38 @@ describe('DataTableSelectionBar', () => {
       expect(screen.queryByRole('region', { name: 'عملیات گروهی' })).toBeNull(),
     )
   })
+
+  it('does not clear row selection on Escape while focus is inside an overlay', async () => {
+    renderList({
+      search: listSearch,
+      columns,
+      fetch: fetchRows,
+      bulk: () => null,
+    })
+    await screen.findByText('ORD-1044')
+    fireEvent.click(screen.getAllByRole('checkbox', { name: 'انتخاب ردیف' })[0])
+    expect(
+      await screen.findByRole('region', { name: 'عملیات گروهی' }),
+    ).toBeTruthy()
+
+    const overlay = document.createElement('div')
+    overlay.setAttribute('role', 'dialog')
+    const overlayButton = document.createElement('button')
+    overlayButton.textContent = 'Close'
+    overlay.appendChild(overlayButton)
+    document.body.appendChild(overlay)
+    try {
+      overlayButton.focus()
+      fireEvent.keyDown(overlayButton, { key: 'Escape', code: 'Escape' })
+      expect(screen.getByRole('region', { name: 'عملیات گروهی' })).toBeTruthy()
+    } finally {
+      overlay.remove()
+    }
+
+    document.body.focus()
+    fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' })
+    await waitFor(() =>
+      expect(screen.queryByRole('region', { name: 'عملیات گروهی' })).toBeNull(),
+    )
+  })
 })

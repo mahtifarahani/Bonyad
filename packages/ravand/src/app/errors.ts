@@ -32,6 +32,7 @@ export const defaultErrors: ErrorsAdapter = {
   toFieldErrors: () => null,
 }
 
+/** React context carrying the active `ErrorsAdapter` provided by `RavandProvider`. */
 export const ErrorsContext = createContext<ErrorsAdapter>(defaultErrors)
 
 const handledErrors = new WeakSet<object>()
@@ -63,7 +64,12 @@ export function markErrorHandled(error: unknown): void {
   if (typeof error === 'object' && error !== null) handledErrors.add(error)
 }
 
-/** Whether `markErrorHandled` was called for this error. */
+/**
+ * Whether `markErrorHandled` was called for this error.
+ *
+ * @example
+ * if (!isErrorHandled(error)) toast.error(errors.toMessage(error))
+ */
 export function isErrorHandled(error: unknown): boolean {
   return typeof error === 'object' && error !== null && handledErrors.has(error)
 }

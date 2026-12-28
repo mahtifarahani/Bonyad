@@ -86,6 +86,10 @@ export interface RavandStrings {
   noResultsDescription: string
   clearFilters: string
   listRefreshing: string
+  /** Screen-reader announcement for `DataTable` when a fetch settles (`0` for no results). */
+  listResultsAnnouncement: (count: number) => string
+  /** Screen-reader announcement for `DataTable` when a fetch fails. */
+  listLoadFailedAnnouncement: string
   /** `DataTableViewOptions`' button and menu label. */
   columns: string
   toggleColumns: string
@@ -223,6 +227,11 @@ const persian = (formatters: Formatters): RavandStrings => ({
   noResultsDescription: 'با فیلترهای فعلی ردیفی وجود ندارد.',
   clearFilters: 'پاک کردن فیلترها',
   listRefreshing: 'در حال به‌روزرسانی فهرست',
+  listResultsAnnouncement: (count) =>
+    count === 0
+      ? 'نتیجه‌ای یافت نشد.'
+      : `${formatters.formatDigits(count)} نتیجه یافت شد.`,
+  listLoadFailedAnnouncement: 'بارگذاری فهرست ناموفق بود.',
   columns: 'ستون‌ها',
   toggleColumns: 'نمایش ستون‌ها',
   sortAscending: 'صعودی',
@@ -335,6 +344,11 @@ const english = (formatters: Formatters): RavandStrings => ({
   noResultsDescription: 'No rows match the current filters.',
   clearFilters: 'Clear filters',
   listRefreshing: 'Updating the list',
+  listResultsAnnouncement: (count) =>
+    count === 0
+      ? 'No results found.'
+      : `${formatters.formatNumber(count)} ${count === 1 ? 'result' : 'results'} found.`,
+  listLoadFailedAnnouncement: "Couldn't load the list.",
   columns: 'Columns',
   toggleColumns: 'Toggle columns',
   sortAscending: 'Ascending',

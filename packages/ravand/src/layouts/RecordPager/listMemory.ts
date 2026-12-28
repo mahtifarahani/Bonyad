@@ -6,6 +6,9 @@ const storageKey = (name: string) => PREFIX + name
 /**
  * Saves a list page's current search parameters for this browser tab so detail pages opened from
  * it can move through the same filtered, sorted and paginated rows with `useRecordPager`.
+ *
+ * @example
+ * saveRememberedList('orders', { page: 2, status: 'paid' })
  */
 export function saveRememberedList(
   name: string,
@@ -33,7 +36,12 @@ export function useRememberList(name: string, search: Record<string, unknown>) {
   }, [name, serialized])
 }
 
-/** Reads the last saved search parameters for a named list in this browser tab. */
+/**
+ * Reads the last saved search parameters for a named list in this browser tab.
+ *
+ * @example
+ * const search = readRememberedList<OrdersSearch>('orders')
+ */
 export function readRememberedList<
   TSearch extends Record<string, unknown> = Record<string, unknown>,
 >(name: string): TSearch | undefined {
@@ -48,6 +56,9 @@ export function readRememberedList<
 /**
  * Clears every remembered list search from `sessionStorage`. Call on sign-out so a previous
  * user's search filters never carry over.
+ *
+ * @example
+ * clearRememberedLists()
  */
 export function clearRememberedLists() {
   try {

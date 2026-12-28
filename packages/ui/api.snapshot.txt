@@ -496,6 +496,7 @@ type NumberInputOptions = {
     onValueChange?: (value: number | null) => void;
     grouping?: boolean;
     decimal?: boolean;
+    allowNegative?: boolean;
     min?: number;
     max?: number;
     clamp?: boolean;
@@ -798,7 +799,7 @@ import * as React from 'react';
 import 'raqam/locales';
 import type { NumberInputOptions } from '../number-input';
 export type NumberFieldInputProps = Omit<React.ComponentProps<'input'>, 'value' | 'defaultValue' | 'onChange' | 'type' | 'min' | 'max' | 'step'>;
-export declare function useNumberFieldParts({ value, defaultValue, onValueChange, grouping, decimal, min, max, clamp, step, locale: localeProp, incrementLabel, decrementLabel, ref, ...props }: NumberInputOptions & NumberFieldInputProps & {
+export declare function useNumberFieldParts({ value, defaultValue, onValueChange, grouping, decimal, allowNegative, min, max, clamp, step, locale: localeProp, incrementLabel, decrementLabel, ref, ...props }: NumberInputOptions & NumberFieldInputProps & {
     incrementLabel?: string;
     decrementLabel?: string;
 }): {

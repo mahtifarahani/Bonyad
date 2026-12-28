@@ -13,6 +13,8 @@ import {
  */
 export function useTypedField(options: {
   label?: ReactNode
+  description?: ReactNode
+  describedBy?: string
   required?: boolean
 }): FieldProps<string> & {
   onProblemChange: (problem: string | null) => void
