@@ -133,4 +133,12 @@ describe('Autocomplete', () => {
       'علی ک',
     )
   })
+
+  it('does not set bare duration-100 on the popup (which would animate left in RTL)', async () => {
+    show()
+    await userEvent.type(field(), 'فروش')
+    const content = document.querySelector('[data-slot="autocomplete-content"]')
+    expect(content).not.toBeNull()
+    expect(content?.className.split(/\s+/)).not.toContain('duration-100')
+  })
 })

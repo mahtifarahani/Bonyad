@@ -28,6 +28,8 @@
   [data-slot='select-content']:not([data-align-trigger='true']),
   [data-slot='menu-content'],
   [data-slot='combobox-content'],
+  [data-slot='autocomplete-content'],
+  [data-slot='trigger-menu-content'],
   [data-slot='hover-card-content']
 ) {
   animation: none;
@@ -178,9 +180,9 @@
 }
 
 /* Keyboard-initiated Command Palette (⌘K): zero delay, Raycast-instant. */
-[data-slot='dialog-content']:not([data-side]):has([data-slot='command']),
+[data-slot='dialog-content'][data-instant]:has([data-slot='command']),
 [data-slot='dialog-backdrop']:has(
-  ~ [data-slot='dialog-content'] [data-slot='command']
+  ~ [data-slot='dialog-content'][data-instant] [data-slot='command']
 ) {
   transition-duration: 0ms;
 }
@@ -441,7 +443,7 @@
 
 [data-slot='switch-thumb'] {
   transition:
-    transform 200ms var(--ease-spring),
+    translate 200ms var(--ease-spring),
     scale 140ms var(--ease-out);
 }
 
@@ -514,7 +516,7 @@
 }
 
 [data-slot='navigation-menu-trigger'] > svg {
-  transition: transform 180ms var(--ease-out);
+  transition: rotate 180ms var(--ease-out);
 }
 
 /* Faster spin improves perceived load speed without changing real latency. */
@@ -724,6 +726,8 @@
     [data-slot='select-content'],
     [data-slot='menu-content'],
     [data-slot='combobox-content'],
+    [data-slot='autocomplete-content'],
+    [data-slot='trigger-menu-content'],
     [data-slot='hover-card-content'],
     [data-slot='tooltip-content'],
     [data-slot='dialog-content'],
@@ -735,6 +739,19 @@
     &:is([data-starting-style], [data-ending-style]) {
       opacity: 0;
     }
+  }
+
+  :is([data-slot='dialog-backdrop'], [data-slot='alert-dialog-backdrop']):not(
+    :has(+ [data-slot$='-viewport'])
+  ) {
+    transition: opacity 140ms ease;
+  }
+
+  [data-slot='dialog-content'][data-instant]:has([data-slot='command']):not(#_),
+  [data-slot='dialog-backdrop']:has(
+    ~ [data-slot='dialog-content'][data-instant] [data-slot='command']
+  ) {
+    transition-duration: 0ms;
   }
 
   [data-slot='accordion-panel'],
@@ -752,7 +769,8 @@
   [data-slot='switch-thumb'],
   [data-slot='slider-thumb'],
   [data-slot='checkbox-indicator'],
-  [data-slot='radio-indicator'] {
+  [data-slot='radio-indicator'],
+  [data-slot='navigation-menu-trigger'] > svg {
     transition-duration: 0.01ms;
   }
 

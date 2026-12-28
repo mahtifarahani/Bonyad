@@ -43,12 +43,45 @@ function Command({
   )
 }
 
+// Tracks whether the latest user gesture was a key press or pointer press so keyboard shortcuts
+// (⌘K) open the command palette instantly while mouse clicks animate.
+let lastInputModality: "keyboard" | "pointer" = "pointer"
+let modalityListeners = 0
+
+function onKeyDown() {
+  lastInputModality = "keyboard"
+}
+
+function onPointerDown() {
+  lastInputModality = "pointer"
+}
+
+function useInputModality() {
+  React.useEffect(() => {
+    if (modalityListeners === 0) {
+      document.addEventListener("keydown", onKeyDown, true)
+      document.addEventListener("pointerdown", onPointerDown, true)
+    }
+    modalityListeners += 1
+    return () => {
+      modalityListeners -= 1
+      if (modalityListeners === 0) {
+        document.removeEventListener("keydown", onKeyDown, true)
+        document.removeEventListener("pointerdown", onPointerDown, true)
+        lastInputModality = "pointer"
+      }
+    }
+  }, [])
+}
+
 function CommandDialog({
   title,
   description,
   children,
   className,
   showCloseButton = false,
+  open,
+  onOpenChange,
   ...props
 }: Omit<React.ComponentProps<typeof Dialog>, "children"> & {
   title?: string
@@ -57,17 +90,34 @@ function CommandDialog({
   showCloseButton?: boolean
   children: React.ReactNode
 }) {
+  useInputModality()
   const strings = React.use(UiStringsContext)
+  const [prevOpen, setPrevOpen] = React.useState(Boolean(open))
+  const [instant, setInstant] = React.useState(false)
+  if (open !== undefined && Boolean(open) !== prevOpen) {
+    setPrevOpen(Boolean(open))
+    if (open) setInstant(lastInputModality === "keyboard")
+  }
   const bare = React.Children.toArray(children).some(
     (child) =>
       React.isValidElement(child) &&
       (child.type === CommandInput || child.type === CommandList)
   )
   return (
-    <Dialog {...props}>
+    <Dialog
+      open={open}
+      onOpenChange={(next, details) => {
+        if (next && open === undefined) {
+          setInstant(lastInputModality === "keyboard")
+        }
+        onOpenChange?.(next, details)
+      }}
+      {...props}
+    >
       <DialogContent
+        data-instant={instant ? "" : undefined}
         className={cn(
-          "top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0",
+          "top-1/3 max-h-[calc(66.667dvh-1rem)] translate-y-0 grid-rows-[minmax(0,1fr)] overflow-hidden rounded-xl! p-0",
           className
         )}
         showCloseButton={showCloseButton}
@@ -88,7 +138,7 @@ function CommandInput({
 }: React.ComponentProps<typeof CommandPrimitive.CommandInput>) {
   const strings = React.use(UiStringsContext)
   return (
-    <div data-slot="command-input-wrapper" className="p-1 pb-0">
+    <div data-slot="command-input-wrapper" className="shrink-0 p-1 pb-0">
       <InputGroup className="h-8! rounded-lg! border-(--control-border-strong) shadow-none! focus-within:border-ring *:data-[slot=input-group-addon]:ps-2!">
         <CommandPrimitive.CommandInput
           aria-label={props.placeholder || strings["Search for a command to run..."]}
@@ -113,7 +163,7 @@ function CommandList({
   return (
     <CommandPrimitive.CommandList
       className={cn(
-        "no-scrollbar max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none",
+        "no-scrollbar min-h-0 max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none",
         className
       )}
       {...props}
