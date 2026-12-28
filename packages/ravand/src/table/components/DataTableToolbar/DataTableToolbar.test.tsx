@@ -571,7 +571,7 @@ describe('DataTableToolbar', () => {
     const box = await screen.findByRole('searchbox', { name: 'جستجو' })
     const group = box.closest('[data-slot="input-group"]')
     expect(group?.className).toContain('sm:min-w-36')
-    expect(group?.className).toContain('sm:max-w-64')
+    expect(group?.className).toContain('sm:max-w-80')
     expect(group?.className).toContain('sm:flex-1')
   })
 })

@@ -108,6 +108,11 @@ function partitionCells(cells: AnyCell[]): CardSlots {
   return { select, actions, title, subtitle, badges, fields: candidates }
 }
 
+/** `meta.cardFullWidth`; a card with one field has a one-column grid, where a span would add a column. */
+const isFullWidth = (cell: AnyCell, slots: CardSlots) =>
+  slots.fields.length > 1 &&
+  (cell.column.columnDef.meta as RavandColumnMeta | undefined)?.cardFullWidth
+
 /** One column on a phone; as many as fit on a wider screen. */
 const cardGridClass =
   'grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3'
@@ -115,6 +120,20 @@ const cardGridClass =
 /** Inline links and buttons inside mobile card content get a >= 40px tap area without changing layout. */
 const cardLinkTouchClass =
   'max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:relative max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:absolute max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:top-1/2 max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:start-1/2 max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:h-full max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:w-full max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:min-h-10 max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:min-w-10 max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:-translate-x-1/2 rtl:max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:translate-x-1/2 max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:-translate-y-1/2'
+
+/**
+ * A title takes up to two lines, also when its cell asks for one (`Truncate`, `TextCell truncate`);
+ * small secondary text under the name stays on one.
+ */
+const cardTitleClass =
+  'line-clamp-2 text-[15px] leading-snug font-semibold break-words [&_.truncate:not(.text-xs,.text-xs_*)]:line-clamp-2 [&_.truncate:not(.text-xs,.text-xs_*)]:max-w-full [&_.truncate:not(.text-xs,.text-xs_*)]:whitespace-normal'
+
+/**
+ * The line clamp cuts off what a link draws outside itself, so the title's first link or button
+ * measures its tap area from the box around the clamp. A control after it keeps its own, on top.
+ */
+const cardTitleTouchClass =
+  'max-md:[&_:is(a,button):not([role=switch],[role=checkbox]):not(:is(a,button)~*)]:static'
 
 const cardSurfaceClass =
   'flex h-full flex-col rounded-xl bg-card text-card-foreground shadow-sm ring-1 ring-border transition-[box-shadow,background-color] data-[state=selected]:bg-primary/4 data-[state=selected]:ring-primary/40 dark:data-[state=selected]:bg-primary/8'
@@ -350,15 +369,18 @@ export function DataTableCards({
                           {(slots.title || slots.subtitle) && (
                             <div className="min-w-0 flex-1">
                               {slots.title && (
-                                <div
-                                  className={cn(
-                                    'line-clamp-2 text-[15px] leading-snug font-semibold break-words',
-                                    cardLinkTouchClass,
-                                  )}
-                                >
-                                  <AppCell cell={slots.title}>
-                                    {(c) => <c.FlexRender />}
-                                  </AppCell>
+                                <div className="relative">
+                                  <div
+                                    className={cn(
+                                      cardTitleClass,
+                                      cardLinkTouchClass,
+                                      cardTitleTouchClass,
+                                    )}
+                                  >
+                                    <AppCell cell={slots.title}>
+                                      {(c) => <c.FlexRender />}
+                                    </AppCell>
+                                  </div>
                                 </div>
                               )}
                               {slots.subtitle && (
@@ -406,7 +428,13 @@ export function DataTableCards({
                       )}
                     >
                       {slots.fields.map((cell) => (
-                        <div key={cell.id} className="min-w-0">
+                        <div
+                          key={cell.id}
+                          className={cn(
+                            'min-w-0',
+                            isFullWidth(cell, slots) && 'col-span-2',
+                          )}
+                        >
                           <dt className="text-xs text-muted-foreground">
                             {columnLabel(cell.column)}
                           </dt>
@@ -486,8 +514,11 @@ function CardSkeleton() {
             slots.fields.length > 1 && 'grid-cols-2',
           )}
         >
-          {slots.fields.map(({ column }) => (
-            <div key={column.id}>
+          {slots.fields.map((cell) => (
+            <div
+              key={cell.column.id}
+              className={cn(isFullWidth(cell, slots) && 'col-span-2')}
+            >
               <div className="text-xs">{line('w-14')}</div>
               <div className="mt-0.5 text-sm">{line('w-24 max-w-full')}</div>
             </div>

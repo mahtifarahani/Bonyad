@@ -160,7 +160,7 @@ function TextFilter({
       className={
         fullWidth
           ? 'w-full'
-          : 'w-full sm:w-auto sm:min-w-36 sm:max-w-64 sm:flex-1'
+          : 'w-full sm:w-auto sm:min-w-36 sm:max-w-80 sm:flex-1'
       }
     >
       <InputGroupAddon>

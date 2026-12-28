@@ -89,10 +89,11 @@ const SELECT_COLUMN = 'select'
 const ACTIONS_COLUMN = 'actions'
 /** The page's rows, so the table keeps its height when they arrive, up to a screenful. */
 const MAX_SKELETON_ROWS = 20
+/** By the table's own width: 672, 768 and 896px (about 720 on a tablet, 976 on a 1280px laptop). */
 const hideBelowClass: Record<'md' | 'lg' | 'xl', string> = {
   md: 'hidden @2xl/table:table-cell',
-  lg: 'hidden @4xl/table:table-cell',
-  xl: 'hidden @5xl/table:table-cell',
+  lg: 'hidden @3xl/table:table-cell',
+  xl: 'hidden @4xl/table:table-cell',
 }
 // Opaque so scrolled cells pass under it; matches the card surface, row hover (70% muted) and
 // selection (10% primary), mixed in oklab like Tailwind's `/10` (oklch turns the blue pink), with

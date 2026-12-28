@@ -47,8 +47,17 @@ export interface RavandColumnMeta {
   card?: DataTableCardRole
   /** Text and header alignment in table mode (`'start'` by default; `'end'` for numeric columns). */
   align?: 'start' | 'end'
-  /** Hide the column in table mode below this breakpoint (`'md' | 'lg' | 'xl'`). */
+  /**
+   * Hide the column in table mode while the table itself (not the screen) is narrower than 672px
+   * (`'md'`), 768px (`'lg'`) or 896px (`'xl'`). `'md'` stays visible on tablets; `'lg'` and `'xl'`
+   * show from a 1280px laptop with the sidebar open.
+   */
   hideBelow?: 'md' | 'lg' | 'xl'
+  /**
+   * Give this field the full width of a mobile card, across both columns of its field grid. For
+   * wide values that wrap badly in half a card, such as a deposit and a monthly rent together.
+   */
+  cardFullWidth?: boolean
   [key: string]: unknown
 }
 

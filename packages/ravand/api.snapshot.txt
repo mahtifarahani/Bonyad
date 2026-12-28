@@ -4406,6 +4406,7 @@ export interface RavandColumnMeta {
     card?: DataTableCardRole;
     align?: 'start' | 'end';
     hideBelow?: 'md' | 'lg' | 'xl';
+    cardFullWidth?: boolean;
     [key: string]: unknown;
 }
 export declare const ravandTableFeatures: {

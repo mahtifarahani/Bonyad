@@ -118,7 +118,12 @@ src/
   `meta.card` slots over custom `renderCard` components: custom `renderCard` often drops row
   checkboxes, Select All, and 40px touch targets. When a table defines >6 data
   columns, hide low-priority ones by default via `initialState: { columnVisibility }` (`wide-table`)
-  so 1440px screens do not clip behind sticky actions. For
+  so 1440px screens do not clip behind sticky actions. Never put `meta.hideBelow` on the column the
+  list is sorted by or the one the page is about: keep the columns people work with visible on
+  tablets (`hideBelow: 'md'` or unset) and use `'lg'` / `'xl'` only for truly secondary ones. Give a
+  wide card value, such as deposit + rent, `meta.cardFullWidth: true` so it does not wrap in half a
+  card. Keep the search placeholder to 2–3 words (`Search tickets...`, `جستجو در املاک...`) so it
+  is readable on tablets. For
   server-loaded filter choices, keep the schema static (`z.string()` or `z.array(z.string())`) and
   pass `{ options }` to `useTableSearch`; mark non-toolbar URL keys such as saved-view tabs with
   `.meta({ hidden: true })`.

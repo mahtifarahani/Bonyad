@@ -77,7 +77,9 @@
         "One <table.AppTable> goes around the toolbar, the table and the pagination: a part outside it crashes the page. More buttons, such as a table/board switch, go in DataTableToolbar's `actions`, not beside it.",
         "A phone number or national ID in a column: <cell.LtrCell digits />, in the panel's own digits. Short codes/IDs (e.g. `PR-2026-24`, `SUP-4077`) get `whitespace-nowrap` so they never wrap mid-token.",
         "Filter and sort changes go back to page 1 and replace the history entry.",
-        "columns.tsx sets meta: { card: 'title' | 'subtitle' | 'badge' } for phone cards (prefer DataTable's built-in `meta.card` slots over a custom `renderCard`, which easily drops row checkboxes, Select All and 40px touch targets) and links the record identifier directly (omit an eye-icon action when the name links and there are no other row actions). When a table has >6 data columns, hide low-priority ones by default via `initialState: { columnVisibility }` so 1440px screens never clip behind sticky actions."
+        "columns.tsx sets meta: { card: 'title' | 'subtitle' | 'badge' } for phone cards (prefer DataTable's built-in `meta.card` slots over a custom `renderCard`, which easily drops row checkboxes, Select All and 40px touch targets) and links the record identifier directly (omit an eye-icon action when the name links and there are no other row actions). When a table has >6 data columns, hide low-priority ones by default via `initialState: { columnVisibility }` so 1440px screens never clip behind sticky actions.",
+        "On tablets, `meta.hideBelow: 'md'` (or unset) keeps a column visible; use 'lg' / 'xl' only for truly secondary columns, and never hide the sorted column or the one the page is about. `meta.cardFullWidth: true` gives a wide phone-card value (deposit + rent) the full row.",
+        "Keep the search placeholder to 2–3 words (`Search tickets...`, `جستجو در املاک...`) so it stays readable on tablets."
       ],
       "files": [
         "modules/Orders/types.ts",

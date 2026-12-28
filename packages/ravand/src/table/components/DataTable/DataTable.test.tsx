@@ -303,6 +303,68 @@ describe('DataTable', () => {
       expect(moneyDd?.className).toContain('[&_.text-end]:text-start')
     })
 
+    it('spans a cardFullWidth field over both columns, unless it is the only field', async () => {
+      const col = createAppColumnHelper<Row>()
+      const code = col.accessor('code', {
+        header: 'کد',
+        meta: { card: 'title' },
+      })
+      const customer = col.accessor('customer', { header: 'مشتری' })
+      const total = col.accessor('total', {
+        header: 'مبلغ',
+        meta: { cardFullWidth: true },
+      })
+      const fetch = () => ({ items: rows.slice(0, 1), total: 1 })
+      const field = (label: string) =>
+        within(screen.getByRole('listitem')).getByText(label).parentElement!
+
+      const { unmount } = renderList<Row>({
+        search: listSearch,
+        columns: col.columns([code, customer, total]),
+        fetch,
+        layout: 'cards',
+      })
+      await screen.findByText('ORD-1000')
+      expect(field('مبلغ').className).toContain('col-span-2')
+      expect(field('مشتری').className).not.toContain('col-span-2')
+      unmount()
+
+      renderList<Row>({
+        search: listSearch,
+        columns: col.columns([code, total]),
+        fetch,
+        layout: 'cards',
+      })
+      await screen.findByText('ORD-1000')
+      expect(field('مبلغ').className).not.toContain('col-span-2')
+    })
+
+    it('lets a truncated title wrap to two lines and keeps its link tap area outside the clamp', async () => {
+      const col = createAppColumnHelper<Row>()
+      renderList<Row>({
+        search: listSearch,
+        columns: col.columns([
+          col.accessor('code', {
+            header: 'کد',
+            cell: ({ cell }) => (
+              <a href="/x" aria-label="ORD-1000">
+                <cell.TextCell truncate />
+              </a>
+            ),
+            meta: { card: 'title' },
+          }),
+        ]),
+        fetch: () => ({ items: rows.slice(0, 1), total: 1 }),
+        layout: 'cards',
+      })
+      const title = (await screen.findByRole('link', { name: 'ORD-1000' }))
+        .parentElement!
+      expect(title.className).toContain('line-clamp-2')
+      expect(title.className).toMatch(/\[&_\.truncate\S*\]:whitespace-normal/)
+      expect(title.className).toMatch(/:is\(a,button\)~\*\)\]:static/)
+      expect(title.parentElement!.className).toBe('relative')
+    })
+
     it('shows skeleton cards while loading on mobile', async () => {
       setViewportWidth(375)
       let finish: (value: ListPage<Row>) => void = () => {}
@@ -756,13 +818,13 @@ describe('DataTable string sortable headers', () => {
     expect(cells[1].className).toContain('@2xl/table:table-cell')
 
     expect(heads[2].className).toContain('hidden')
-    expect(heads[2].className).toContain('@4xl/table:table-cell')
+    expect(heads[2].className).toContain('@3xl/table:table-cell')
     expect(cells[2].className).toContain('hidden')
-    expect(cells[2].className).toContain('@4xl/table:table-cell')
+    expect(cells[2].className).toContain('@3xl/table:table-cell')
 
     expect(heads[3].className).toContain('hidden')
-    expect(heads[3].className).toContain('@5xl/table:table-cell')
+    expect(heads[3].className).toContain('@4xl/table:table-cell')
     expect(cells[3].className).toContain('hidden')
-    expect(cells[3].className).toContain('@5xl/table:table-cell')
+    expect(cells[3].className).toContain('@4xl/table:table-cell')
   })
 })
