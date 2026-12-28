@@ -1,5 +1,5 @@
-import { chromium } from 'playwright'
-import { expect, test } from 'vitest'
+import { type Browser, chromium } from 'playwright'
+import { afterAll, beforeAll, expect, test } from 'vitest'
 
 import {
   emptyDefaultIssue,
@@ -9,6 +9,16 @@ import {
 } from '../../preview/page-health.ts'
 import { browserLaunchOptions } from '../../server/env.ts'
 import { introducedErrors } from '../../server/lint/provenance.ts'
+
+// One browser for the file: a cold Chromium start on a busy CI runner can take most of a test's
+// budget, so it is paid once, in a hook with its own generous timeout.
+let browser: Browser
+beforeAll(async () => {
+  browser = await chromium.launch(browserLaunchOptions())
+}, 60_000)
+afterAll(async () => {
+  await browser?.close()
+})
 
 const table = {
   table: 'Copied table',
@@ -47,9 +57,8 @@ test('overflow issues from the baseline are exempt; a newly unpinned action colu
 })
 
 test('the report counts tables, rows, columns, charts, forms and empty states', async () => {
-  const browser = await chromium.launch(browserLaunchOptions())
+  const page = await browser.newPage()
   try {
-    const page = await browser.newPage()
     await page.setContent(`<body>
       <div data-slot="table-container"><table>
         <thead><tr><th>Name</th><th>Status</th><th hidden>Hidden</th></tr>
@@ -76,14 +85,13 @@ test('the report counts tables, rows, columns, charts, forms and empty states', 
     ])
     expect(health).toMatchObject({ charts: 1, forms: 1, emptyStates: 2 })
   } finally {
-    await browser.close()
+    await page.close()
   }
 }, 15_000)
 
 test('controls that do not fit their table cell are reported', async () => {
-  const browser = await chromium.launch(browserLaunchOptions())
+  const page = await browser.newPage()
   try {
-    const page = await browser.newPage()
     const issues = async (width: string) => {
       await page.setContent(`<main dir="rtl"><div data-slot="table-container"><table style="${width}">
         <thead><tr><th>Name</th><th>Actions</th></tr></thead>
@@ -99,7 +107,7 @@ test('controls that do not fit their table cell are reported', async () => {
     ])
     expect(await issues('')).toEqual([])
   } finally {
-    await browser.close()
+    await page.close()
   }
 }, 15_000)
 
@@ -133,9 +141,8 @@ test('a page with one kind of empty surface, none, or still loading, is not an e
 })
 
 test('the page counts surfaces outside dialogs: rows, chart marks, empty texts, KPI values', async () => {
-  const browser = await chromium.launch(browserLaunchOptions())
+  const page = await browser.newPage()
   try {
-    const page = await browser.newPage()
     const run = async (body: string) => {
       await page.setContent(`<main>${body}</main>`)
       return (await page.evaluate(inspectPreviewContent)).surfaces
@@ -165,16 +172,15 @@ test('the page counts surfaces outside dialogs: rows, chart marks, empty texts, 
       kpiEmpty: 0,
     })
   } finally {
-    await browser.close()
+    await page.close()
   }
 }, 15_000)
 
 test('a record page that leaves the lower half blank is reported', async () => {
-  const browser = await chromium.launch(browserLaunchOptions())
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+  })
   try {
-    const page = await browser.newPage({
-      viewport: { width: 1440, height: 900 },
-    })
     const issue = async (height: number, more = '') => {
       await page.setContent(
         `<body style="margin:0"><p style="margin:0;height:${height}px">Facts of the record</p>${more}</body>`,
@@ -185,6 +191,6 @@ test('a record page that leaves the lower half blank is reported', async () => {
     expect(await issue(800)).toBeUndefined()
     expect(await issue(400, '<form><input /></form>')).toBeUndefined()
   } finally {
-    await browser.close()
+    await page.close()
   }
 })
