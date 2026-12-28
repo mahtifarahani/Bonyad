@@ -629,7 +629,9 @@ const route = getRouteApi('${routeId(c, '/$id/')}')
 
 /**
  * The summary tab: the record's facts. Below this card goes what people open the record for: its
- * related rows, history or notes, side by side in a grid, so the page isn't one card and a blank half.
+ * related rows, history or notes, side by side in an \`xl:grid-cols-2\` grid (at 1024px the sidebar
+ * leaves ~768px of content width, so dense cards stay stacked until \`xl\`), so the page isn't one
+ * card and a blank half.
  */
 export function ${c.Item}Summary() {
   const { formatDate } = useLocale()

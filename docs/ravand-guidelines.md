@@ -80,18 +80,26 @@ src/
   - the breadcrumb is the list, then the record's own name: a titled section `__layout.tsx`, and
     `head` on the record's route (`ravand check`: `record-title`);
   - in 3-column detail `Summary` `<dl>` grids, put `min-w-0` on each item and `min-w-0 break-all`
-    (or `<Truncate>`) on email/URL/long `<dd>` values so they never clip sideways at 1024px.
+    (or `<Truncate>`) on email/URL/long `<dd>` values so they never clip sideways at 1024px;
+  - at 1024px the sidebar leaves ~768px of content width, so use `xl:grid-cols-2` (never
+    `lg:grid-cols-2`) for dense side-by-side detail cards and `sm:grid-cols-2 xl:grid-cols-4` for
+    KPI strips.
 - **Numbers and charts** (`ravand check` rules in brackets; working code in the `dashboard-page` recipe):
   - a status has its badge's colour in a chart too, taken from the same record (`status-color`), and
     no two statuses share the same colour token in a chart (`duplicate-chart-color`);
   - dual-axis charts use two clearly distinct hues (`--chart-1` + `--chart-3`);
   - a donut shows count and percent in its legend (with an explicit unit on counts such as `۴ نفر`
     / `4 staff` when paired with a different-basis percentage; use largest-remainder rounding so
-    percentages sum to 100%, never 99%), and a unit beside its total (`chart-numbers`);
+    percentages sum to 100%, never 99%), and stacks its centre across two `radialText` marks — the
+    bold count above (`dy: -8`) a short muted unit label (`dy: 12`, `fill: 'var(--muted-foreground)'`)
+    so strings like `25 subscriptions` never overlap the donut ring (`chart-numbers`);
   - do not repeat a top KPI card's exact headline and delta inside the chart header directly below
     it;
   - bars start at zero (`bar-zero`);
-  - number cards are one per row on a phone, so a long amount is not cut (`phone-cards`);
+  - number cards are one per row on a phone (`grid gap-4 sm:grid-cols-2 xl:grid-cols-4`, never
+    `lg:grid-cols-4`), so a long amount is not cut (`phone-cards`), and dense side-by-side
+    dashboard cards use `xl:grid-cols-2` (or `xl:grid-cols-3`, never `lg:grid-cols-2`) because the
+    sidebar leaves ~768px of content width at 1024px;
   - card header action links (`View all`, `مشاهده همه`) stay inline on the header row (`shrink-0`,
     never dropping below the subtitle at 1024px), and short codes/IDs (`PR-2026-24`, `SUP-4077`) in
     cards and lists get `whitespace-nowrap`;

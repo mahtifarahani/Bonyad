@@ -145,6 +145,9 @@ files/routes.tsx last.
   wrap mid-token.
 - Detail Summary grids: put min-w-0 on each <dl> item and min-w-0 break-all (or <Truncate>) on
   email/URL/long <dd> values so 3-column summary grids at 1024px never clip sideways.
+- Sidebar-aware grid breakpoints: at 1024px the sidebar leaves ~768px of content width, so KPI rows
+  use grid gap-4 sm:grid-cols-2 xl:grid-cols-4 and dense side-by-side dashboard/detail cards use
+  xl:grid-cols-2 (or xl:grid-cols-3) — never lg:grid-cols-4 or lg:grid-cols-2.
 - Card header actions («مشاهده همه» / «View all»): keep inline on the header row with shrink-0
   (never dropping below the subtitle at 1024px).
 - Numbers, money and dates: formatNumber, formatMoney, formatDate from useRavandStrings() (or
@@ -153,9 +156,12 @@ files/routes.tsx last.
   it draws (never repeat a top KPI card's exact headline+delta inside the chart header directly
   below it). Series are var(--chart-N) (dual-axis charts use two clearly distinct hues:
   var(--chart-1) + var(--chart-3)); a status has its badge's colour, var(--success) and so on, with
-  no two statuses sharing the exact same colour token in a chart. Give donut legend counts an
-  explicit unit (e.g. «۴ نفر» / «4 staff») when paired with a different-basis percentage, and use
-  largest-remainder rounding so donut percentages sum to 100% (not 99%).
+  no two statuses sharing the exact same colour token in a chart. Stack a donut's centre across two
+  radialText marks (bold count on top with dy: -8 above a short muted unit label with dy: 12 and
+  fill: 'var(--muted-foreground)') so strings like «25 subscriptions» never overlap the donut ring.
+  Give donut legend counts an explicit unit (e.g. «۴ نفر» / «4 staff») when paired with a
+  different-basis percentage, and use largest-remainder rounding so donut percentages sum to 100%
+  (not 99%).
   KPI figures in Card size="sm" with formatNumber / formatMoney; totals and changes are counted from
   the mock rows, never typed.
 - Tailwind: logical classes only (ms-, me-, ps-, pe-, start-, end-, text-start), theme tokens

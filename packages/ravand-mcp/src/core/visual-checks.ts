@@ -179,7 +179,10 @@ export function wideTables(
   sources: Map<string, string>,
 ): VisualHit[] {
   if (!/\bcolumns\s*\(\s*\[/.test(text)) return []
-  const modPrefix = /^modules\/[^/]+\//.exec(file)?.[0]
+  const modMatch = /(?:^|\/)modules\/[^/]+\//.exec(file)
+  const modPrefix = modMatch
+    ? file.slice(0, modMatch.index + modMatch[0].length)
+    : undefined
   const hasVisibility =
     /\bcolumnVisibility\b/.test(text) ||
     [...sources].some(

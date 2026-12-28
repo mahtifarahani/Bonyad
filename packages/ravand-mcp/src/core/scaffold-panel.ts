@@ -581,13 +581,14 @@ export function DashboardPage() {
     <PageLayout>
       {/* One gap between everything: rows and columns. */}
       <div className="flex flex-col gap-4">
-        <div className="grid gap-4 sm:grid-cols-3">
+        {/* At 1024px the sidebar leaves ~768px of content width: use sm:grid-cols-2 xl:grid-cols-4 for 4 KPI cards (xl:grid-cols-3 for 3). */}
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <StatCard label="${t(locale, 'کل هفته', 'This week')}" value={total} previous={previous} />
           <StatCard label="${t(locale, 'در جریان', 'In progress')}" value={open} previous={27} />
           <StatCard label="${t(locale, 'دیرکرده', 'Late')}" value={late} previous={11} lowerIsBetter />
         </div>
-        <div className="grid gap-4 lg:grid-cols-3">
-          <Card className="lg:col-span-2">
+        <div className="grid gap-4 xl:grid-cols-3">
+          <Card className="xl:col-span-2">
             <CardHeader>
               <CardTitle>${t(locale, 'هفت روز گذشته', 'Last seven days')}</CardTitle>
               <CardDescription>${t(locale, 'نمونه، با عددهای ساختگی', 'A sample, with made-up numbers')}</CardDescription>
@@ -693,7 +694,12 @@ interface StatusCardProps {
   rows: StatusCount[]
 }
 
-/** How a total splits by status: one bar, then a row each with its count and percent. */
+/**
+ * How a total splits by status: one bar, then a row each with its count and percent.
+ * If you swap this bar for a donut (\`radialArc\`), stack two \`radialText\` marks in the centre —
+ * the bold count (\`dy: -8\`) above a short muted unit label (\`dy: 12\`, \`fill: 'var(--muted-foreground)'\`) —
+ * so strings like "25 subscriptions" never overlap the donut ring.
+ */
 export function StatusCard({ title, rows }: StatusCardProps) {
   const { formatNumber } = useLocale()
   const total = rows.reduce((sum, row) => sum + row.count, 0)

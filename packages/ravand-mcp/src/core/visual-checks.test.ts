@@ -298,4 +298,37 @@ describe('wide-table', () => {
       ),
     ).toBe(0)
   })
+
+  it('detects columnVisibility in Sketch demo files/modules/<Feature>/ paths', () => {
+    const file =
+      'files/modules/Subscriptions/components/SubscriptionsTable/columns.tsx'
+    const page = 'files/modules/Subscriptions/Page.tsx'
+    const otherPage = 'files/modules/Invoices/Page.tsx'
+    const cols8 = makeCols(8)
+    const pageSrc = `useAppTable({ initialState: { columnVisibility: { f7: false } } })`
+    expect(
+      count(
+        wideTables(
+          file,
+          cols8,
+          new Map([
+            [file, cols8],
+            [page, pageSrc],
+          ]),
+        ),
+      ),
+    ).toBe(0)
+    expect(
+      count(
+        wideTables(
+          file,
+          cols8,
+          new Map([
+            [file, cols8],
+            [otherPage, pageSrc],
+          ]),
+        ),
+      ),
+    ).toBe(1)
+  })
 })
