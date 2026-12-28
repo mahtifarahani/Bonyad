@@ -13,6 +13,7 @@
     "modules/Orders/components/OrderStatusStrip/OrderStatusStrip.tsx": "optional status-count summary strip above the table; omit if your list does not need one",
     "modules/Reports/Page.tsx": "your own page component (rendered only when the user has the route's permission)",
     "modules/Orders/components/OrdersBoard/index.ts": "optional board view of the same orders; omit it and the view switch if a table is enough",
+    "modules/Orders/components/OrdersExportButton/index.ts": "optional CSV export menu (see recipe csv-export); omit if your list does not export",
     "modules/Customers/components/CustomerHoverCard/index.ts": "optional preview card on the customer's name; show plain text or a Link instead",
     "modules/Logs/messages.ts": "demo copy dictionary; replace with plain strings in a single-language panel",
     "modules/Logs/components/LogDetailSheet/index.ts": "optional sheet with one log's details; omit it if the row says everything",
@@ -218,6 +219,23 @@
         "routes/(app)/orders/index.tsx",
         "modules/Orders/Page.tsx",
         "modules/Panel/components/CommandPalette/CommandPalette.tsx"
+      ]
+    },
+    {
+      "slug": "csv-export",
+      "title": "CSV export (page, selection, or server)",
+      "summary": "Formula-safe UTF-8 CSV export with BOM for Persian/Arabic text, numeric types preserved, and a server endpoint for exporting all matching rows.",
+      "demoPath": "/orders",
+      "points": [
+        "Escape spreadsheet formula starters (`=`, `+`, `-`, `@`, tab, CR) on text cells only: keep numbers (including negative numbers like `-5`) as unquoted numbers.",
+        "Always prepend a UTF-8 BOM (`\\uFEFF`) and use CRLF (`\\r\\n`) row separators so Excel opens Persian text and quoted multi-line cells cleanly.",
+        "Write machine-friendly values: Latin digits, plain numbers (no currency unit) and ISO dates (`yyyy-MM-dd`).",
+        "Offer three scopes: this page, selected rows (client-side), and all matching filters (server endpoint, never looping pages in the browser)."
+      ],
+      "files": [
+        "utils/csv.ts",
+        "modules/Orders/components/OrdersExportButton/OrdersExportButton.tsx",
+        "modules/Orders/api.ts"
       ]
     },
     {

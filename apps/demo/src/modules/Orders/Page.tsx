@@ -20,6 +20,7 @@ import { ordersBoardQuery, ordersQuery } from './api'
 import { BulkDeleteButton } from './components/BulkDeleteButton/BulkDeleteButton'
 import { CreateOrderDialog } from './components/CreateOrderDialog/CreateOrderDialog'
 import { OrdersBoard } from './components/OrdersBoard'
+import { OrdersExportButton } from './components/OrdersExportButton'
 import { OrderStatusStrip } from './components/OrderStatusStrip/OrderStatusStrip'
 import { getOrderColumns } from './components/OrdersTable'
 import { useOrdersMessages } from './messages'
@@ -107,7 +108,20 @@ export function OrdersPage() {
           />
           <div className="flex flex-wrap items-start gap-2">
             <div className="min-w-0 flex-1">
-              <table.DataTableToolbar viewOptions={view === 'table'} />
+              <table.DataTableToolbar
+                viewOptions={view === 'table'}
+                actions={
+                  view === 'table' && (
+                    <OrdersExportButton
+                      rows={orders.data?.items ?? []}
+                      selected={table
+                        .getSelectedRowModel()
+                        .rows.map((row) => row.original)}
+                      search={search}
+                    />
+                  )
+                }
+              />
             </div>
             <SegmentedControl
               aria-label={t.list.viewMode}

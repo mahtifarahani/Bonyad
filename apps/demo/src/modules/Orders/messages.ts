@@ -9,6 +9,10 @@ const fa = {
     viewMode: 'نمای فهرست سفارش‌ها',
     tableView: 'نمای جدول',
     boardView: 'نمای تخته',
+    export: 'خروجی CSV',
+    exportPage: 'این صفحه',
+    exportSelected: (count: string) => `انتخاب‌شده‌ها (${count})`,
+    exportAll: 'همهٔ نتایج فیلترشده',
   },
   strip: {
     label: 'خلاصهٔ سفارش‌ها',
@@ -143,6 +147,10 @@ const en: typeof fa = {
     viewMode: 'Orders view mode',
     tableView: 'Table view',
     boardView: 'Board view',
+    export: 'Export CSV',
+    exportPage: 'This page',
+    exportSelected: (count: string) => `Selected rows (${count})`,
+    exportAll: 'All matching filters',
   },
   strip: {
     label: 'Orders overview',

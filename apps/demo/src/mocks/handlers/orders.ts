@@ -2,6 +2,8 @@ import { normalizeSearchText } from '@bonyad/ui/lib/locale'
 import { toPersianDigits } from '@bonyad/ui/lib/persian'
 import { delay, HttpResponse, http } from 'msw'
 
+import { buildCsv } from '@/utils/csv'
+
 import {
   customers,
   isEnglishRequest,
@@ -284,8 +286,59 @@ const removeMany = http.post('/api/orders/bulk-delete', async ({ request }) => {
   return new HttpResponse(null, { status: 204 })
 })
 
+/** GET /api/orders/export — server-side CSV export of every order matching the active filters. */
+const exportCsv = http.get('/api/orders/export', async ({ request }) => {
+  await delay(180)
+  const params = new URL(request.url).searchParams
+  const statuses = params.get('status')?.split(',').filter(Boolean) ?? []
+  const q = params.get('q')?.trim()
+  const from = params.get('created_from')
+  const to = params.get('created_to')
+  const [field, dir] = (params.get('sort') ?? 'createdAt.desc').split('.') as [
+    'code' | 'total' | 'createdAt',
+    'asc' | 'desc',
+  ]
+  const en = isEnglishRequest(request)
+  const needle = q ? normalizeSearchText(q) : ''
+
+  const rows = orders
+    .filter((o) => (!from || o.createdAt >= from) && (!to || o.createdAt <= to))
+    .filter(
+      (o) =>
+        !needle ||
+        normalizeSearchText(o.code).includes(needle) ||
+        normalizeSearchText(o.customer).includes(needle) ||
+        normalizeSearchText(o.customerEn).includes(needle),
+    )
+    .filter((o) => statuses.length === 0 || statuses.includes(o.status))
+    .toSorted(
+      (a, b) => (a[field] > b[field] ? 1 : -1) * (dir === 'desc' ? -1 : 1),
+    )
+
+  const headers = en
+    ? ['Code', 'Customer', 'Status', 'Total', 'Created At']
+    : ['کد', 'مشتری', 'وضعیت', 'مبلغ', 'تاریخ ثبت']
+  const csv = buildCsv(
+    headers,
+    rows.map((o) => [
+      o.code,
+      en ? o.customerEn : o.customer,
+      o.status,
+      o.total,
+      o.createdAt,
+    ]),
+  )
+  return new HttpResponse(csv, {
+    headers: {
+      'Content-Type': 'text/csv; charset=utf-8',
+      'Content-Disposition': 'attachment; filename="orders-all.csv"',
+    },
+  })
+})
+
 export const orderHandlers = [
   list,
+  exportCsv,
   totals,
   nextCode,
   removeMany,

@@ -172,6 +172,20 @@ export const removeOrders = () =>
     },
   })
 
+/** Downloads a server-generated CSV of all orders matching the current filters. */
+export async function fetchOrdersExportCsv(
+  search: Pick<OrdersSearch, 'q' | 'status' | 'createdAt' | 'sort'>,
+): Promise<string> {
+  const params = buildOrdersParams(search, 1, 1000)
+  params.delete('page')
+  params.delete('size')
+  const response = await fetch(`/api/orders/export?${params}`, {
+    headers: { 'Accept-Language': getLocale() === 'en' ? 'en-US' : 'fa-IR' },
+  })
+  if (!response.ok) throw new Error('Export failed')
+  return response.text()
+}
+
 /** Moves an order to another status (pending → paid → shipped, or cancelled). */
 export const updateOrderStatus = (id: string) =>
   mutationOptions({
