@@ -60,6 +60,9 @@
       "points": [
         "schemas.ts declares the URL contract; .meta() describes the filter bar.",
         "api.ts is the one place that maps the search to API parameters.",
+        "A filter whose choices come from the server (a doctor): z.string().optional().meta({ label }) without options in schemas.ts, and useTableSearch(route, schema, { options: { doctorId: names } }) in the page, with names = { [id]: name } from a useQuery (undefined while it loads).",
+        "One <table.AppTable> goes around the toolbar, the table and the pagination: a part outside it crashes the page.",
+        "A phone number or national ID in a column: <cell.LtrCell digits />, in the panel's own digits.",
         "Filter and sort changes go back to page 1 and replace the history entry."
       ],
       "files": [

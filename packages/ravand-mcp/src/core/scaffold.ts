@@ -393,7 +393,7 @@ export const ${c.item}Columns = col.columns([
   col.accessor('createdAt', {
     header: '${label(c, 'تاریخ ثبت', 'Date created')}',
     cell: ({ cell }) => <cell.DateCell />,
-  }),
+  }),${c.locale === 'fa' ? '\n  // A phone number or a national ID, in Persian digits: cell: ({ cell }) => <cell.LtrCell digits />' : ''}
 ])
 `
 }

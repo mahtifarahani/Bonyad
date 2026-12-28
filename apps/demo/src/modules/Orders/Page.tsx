@@ -48,7 +48,9 @@ export function OrdersPage() {
   })
   const columns = useMemo(() => getOrderColumns(locale), [locale])
   const table = useAppTable({
-    // Filter options from the server: useTableSearch(route, schema, { options: { assignee: labels } })
+    // Choices from the server (a doctor): `doctorId: z.string().optional().meta({ label })` in schemas.ts,
+    // without options, and here useTableSearch(route, schema, { options: { doctorId: names } }), where
+    // names is { [id]: name } from a useQuery (undefined while it loads).
     ...useTableSearch(route, ordersSearchByLocale[locale]),
     columns,
     data: orders.data?.items ?? [],
