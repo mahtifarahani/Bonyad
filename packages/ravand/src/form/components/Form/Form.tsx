@@ -142,21 +142,20 @@ export function Form({ form, children, className }: FormProps) {
       // Shown here (on fields or as the alert), so createQueryClient doesn't toast it too.
       markErrorHandled(error)
       const fields = errors.toFieldErrors(error)
-      const visibleFields: Record<string, string> = {}
+      const hasFieldErrors = Boolean(fields && Object.keys(fields).length > 0)
       const hiddenFields: Record<string, string> = {}
       if (fields) {
         for (const [name, message] of Object.entries(fields)) {
-          if (form.fieldInfo[name]?.instance) visibleFields[name] = message
-          else hiddenFields[name] = message
+          if (!form.fieldInfo[name]?.instance) hiddenFields[name] = message
         }
       }
-      const hasVisible = Object.keys(visibleFields).length > 0
-      const hasHidden = Object.keys(hiddenFields).length > 0
       setHiddenServerErrors(hiddenFields)
+      // Keep every field error in onServer.fields so stepped forms can detect an error on an
+      // earlier step and jump to it; if it stays unmounted, FormError shows it in the alert.
       form.setErrorMap({
         onServer: {
-          form: hasVisible || hasHidden ? undefined : errors.toMessage(error),
-          fields: hasVisible ? visibleFields : {},
+          form: hasFieldErrors ? undefined : errors.toMessage(error),
+          fields: hasFieldErrors ? fields! : {},
         },
       })
       warnHidden(hiddenFields)
