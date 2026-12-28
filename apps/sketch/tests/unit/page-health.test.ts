@@ -11,14 +11,14 @@ import { browserLaunchOptions } from '../../server/env.ts'
 import { introducedErrors } from '../../server/lint/provenance.ts'
 
 // One browser for the file: a cold Chromium start on a busy CI runner can take most of a test's
-// budget, so it is paid once, in a hook with its own generous timeout.
+// budget, so it is paid once, in hooks with their own generous timeouts (closing is slow there too).
 let browser: Browser
 beforeAll(async () => {
   browser = await chromium.launch(browserLaunchOptions())
 }, 60_000)
 afterAll(async () => {
   await browser?.close()
-})
+}, 30_000)
 
 const table = {
   table: 'Copied table',
