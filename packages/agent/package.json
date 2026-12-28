@@ -53,7 +53,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json && node scripts/build-css.mjs",
+    "build": "vite build && tsc -p tsconfig.build.json && node ../ui/scripts/fix-dts-aliases.mjs && node scripts/build-css.mjs",
     "test": "vitest run",
     "check-types": "tsc --noEmit"
   },

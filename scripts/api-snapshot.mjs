@@ -7,8 +7,12 @@
 // Left out, because they can change without breaking an app: comments, and the Tailwind classes
 // that tailwind-variants puts in its types. See docs/versioning.md.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join, relative } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import {
+  isRelativeSpecifier,
+  mapDeclarationSpecifiers,
+} from '../packages/ui/scripts/fix-dts-aliases.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const write = process.argv.includes('--write')
@@ -34,6 +38,19 @@ const stripComments = (code) =>
 const stripClasses = (code) =>
   code.replace(/^(\}, undefined, )"(?:\\.|[^"\\])*"/gm, '$1"…"')
 
+/** Keep the snapshot's extensionless spelling for local declaration imports. */
+const normalizeSpecifiers = (code, file) =>
+  mapDeclarationSpecifiers(code, (specifier) => {
+    if (!isRelativeSpecifier(specifier)) return specifier
+    const extensionless = specifier.replace(/\.js$/, '')
+    if (!specifier.endsWith('/index.js')) return extensionless
+    const directory = extensionless.slice(0, -'/index'.length)
+    // A sibling declaration takes precedence over the directory index.
+    return existsSync(`${resolve(dirname(file), directory)}.d.ts`)
+      ? extensionless
+      : directory
+  })
+
 const snapshot = (name) => {
   const dist = join(root, 'packages', name, 'dist')
   const pkg = JSON.parse(
@@ -43,7 +60,10 @@ const snapshot = (name) => {
     .map(([subpath, target]) => `${subpath} -> ${target.types ?? 'file'}`)
     .join('\n')
   const files = declarations(dist).map((file) => {
-    const code = stripClasses(stripComments(readFileSync(file, 'utf8')))
+    const code = normalizeSpecifiers(
+      stripClasses(stripComments(readFileSync(file, 'utf8'))),
+      file,
+    )
       .split('\n')
       .map((line) => line.trimEnd())
       .filter(Boolean)
