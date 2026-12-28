@@ -91,10 +91,10 @@ html:has(.intro) {
   line-height: 1.12;
   text-wrap: balance;
 }
-.section-title:lang(en, de, fr, es) {
+.section-title:is(:lang(en), :lang(de), :lang(fr), :lang(es)) {
   letter-spacing: -0.036em;
 }
-.section-title:lang(fa, ar) {
+.section-title:is(:lang(fa), :lang(ar)) {
   line-height: 1.35;
   font-weight: 700;
 }
@@ -359,7 +359,7 @@ main :is(pre, .overflow-x-auto, [data-slot='table-container']) {
     margin-block-end: -0.11em;
   }
 }
-.headline:lang(fa, ar) {
+.headline:is(:lang(fa), :lang(ar)) {
   line-height: 1.22;
   letter-spacing: normal;
   font-weight: 750;
