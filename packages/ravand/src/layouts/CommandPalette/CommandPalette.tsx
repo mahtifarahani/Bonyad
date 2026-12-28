@@ -83,12 +83,12 @@ export function CommandPalette({ children }: CommandPaletteProps) {
         type="button"
         variant="outline"
         size="sm"
-        className="h-9 gap-2 px-3 text-muted-foreground hover:text-foreground max-sm:size-9 max-sm:border-transparent max-sm:bg-transparent max-sm:px-0 max-sm:shadow-none sm:w-52 sm:min-w-0 sm:shrink lg:w-64"
+        className="h-9 gap-2 px-3 text-muted-foreground hover:text-foreground max-sm:size-9 max-sm:border-transparent max-sm:bg-transparent max-sm:px-0 max-sm:shadow-none sm:max-w-80 sm:min-w-0 sm:shrink lg:min-w-64"
         aria-keyshortcuts={formatForAria(ravandHotkeys.commandPalette)}
         onClick={() => setOpen(true)}
       >
         <IconSearch className="size-4 shrink-0" aria-hidden />
-        <span className="sr-only truncate text-xs sm:not-sr-only">
+        <span className="sr-only text-xs sm:not-sr-only sm:min-w-0 sm:truncate">
           {t.commandPalette}
         </span>
         <HotkeyKbd
