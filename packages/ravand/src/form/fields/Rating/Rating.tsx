@@ -21,7 +21,6 @@ export function Rating({
   label,
   description,
   required,
-  agent,
   ...props
 }: RatingProps) {
   const field = useFieldProps<number | null>({
@@ -30,7 +29,7 @@ export function Rating({
     emptyValue: null,
   })
   return (
-    <FieldFrame field={field} description={description} agent={agent}>
+    <FieldFrame field={field} description={description}>
       <UiRating
         {...props}
         id={field.id}

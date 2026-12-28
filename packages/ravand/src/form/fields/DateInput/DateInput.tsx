@@ -25,12 +25,11 @@ export function DateInput({
   label,
   description,
   required,
-  agent,
   ...props
 }: DateInputProps) {
   const field = useTypedField({ label, required })
   return (
-    <FieldFrame field={field} description={description} agent={agent}>
+    <FieldFrame field={field} description={description}>
       <UiDateInput
         {...props}
         id={field.id}

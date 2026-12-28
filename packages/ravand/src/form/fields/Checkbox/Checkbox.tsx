@@ -9,7 +9,6 @@ import {
   FieldLabel,
 } from '@bonyad/ui/field'
 
-import { agentFieldProps } from '../../../app/agentParts'
 import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import type { Bound, FieldOptions } from '../FieldFrame'
 
@@ -30,16 +29,11 @@ export function Checkbox({
   label,
   description,
   required = false,
-  agent,
   ...props
 }: CheckboxProps) {
   const field = useFieldProps<boolean>({ label, required })
   return (
-    <Field
-      orientation="horizontal"
-      data-invalid={field.invalid || undefined}
-      {...agentFieldProps(field, agent)}
-    >
+    <Field orientation="horizontal" data-invalid={field.invalid || undefined}>
       <UiCheckbox
         {...props}
         id={field.id}

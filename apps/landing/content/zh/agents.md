@@ -90,7 +90,7 @@ POST 请求体上限为 1 MiB（超限返回 413，非法 JSON 返回 400）。�
 
 | 规则              | 校验内容                                                                                                          |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `package-subpath` | 仅允许导入 `@bonyad/ravand/{app,router,table,form,layouts,dialog,agent}` 和 `@bonyad/ui/<name>`                   |
+| `package-subpath` | 仅允许导入 `@bonyad/ravand/{app,router,table,form,layouts,dialog}` 和 `@bonyad/ui/<name>`                         |
 | `module-import`   | 跨模块、共享目录（`@/components`、`@/hooks`、`@/utils`）及路由到模块的导入使用 `@/...`；模块内部导入使用相对路径  |
 | `module-folder`   | `modules/` 下的每个功能与嵌套子模块都必须是 PascalCase 目录（`modules/<Feature>/modules/<Sub>/`）                 |
 | `route-file`      | 路由文件只允许导出 `Route`（不能包含 Hook、组件或辅助函数）                                                       |

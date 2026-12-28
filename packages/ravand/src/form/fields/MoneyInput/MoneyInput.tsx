@@ -35,7 +35,6 @@ export function MoneyInput({
   label,
   description,
   required,
-  agent,
   ...props
 }: MoneyInputProps) {
   const field = useFieldProps<number | undefined>({
@@ -44,7 +43,7 @@ export function MoneyInput({
     emptyValue: undefined,
   })
   return (
-    <FieldFrame field={field} description={description} agent={agent}>
+    <FieldFrame field={field} description={description}>
       <UiMoneyInput
         clamp={false}
         {...props}

@@ -35,13 +35,12 @@ export function FileDropzone({
   label,
   description,
   required,
-  agent,
   dropTitle,
   ...props
 }: FileDropzoneProps) {
   const field = useFieldProps<File[]>({ label, required, emptyValue: [] })
   return (
-    <FieldFrame field={field} description={description} agent={agent}>
+    <FieldFrame field={field} description={description}>
       <UiFileDropzone
         {...props}
         title={dropTitle}

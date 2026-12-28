@@ -104,7 +104,6 @@ const ROUTE_TITLES = {
   discountEdit: { fa: 'ویرایش تخفیف', en: 'Edit Discount' },
   logs: { fa: 'لاگ‌ها', en: 'Logs' },
   reports: { fa: 'گزارش‌ها', en: 'Reports' },
-  assistant: { fa: 'دستیار', en: 'Assistant' },
   settings: { fa: 'تنظیمات', en: 'Settings' },
   settingsGeneral: { fa: 'عمومی', en: 'General' },
   settingsNotifications: { fa: 'اعلان‌ها', en: 'Notifications' },

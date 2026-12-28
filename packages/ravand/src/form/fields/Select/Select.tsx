@@ -52,7 +52,6 @@ export function Select({
   label,
   description,
   required,
-  agent,
   options,
   placeholder,
   disabled,
@@ -65,7 +64,7 @@ export function Select({
     emptyValue: undefined,
   })
   return (
-    <FieldFrame field={field} description={description} agent={agent}>
+    <FieldFrame field={field} description={description}>
       <UiSelect
         name={field.name}
         items={[...list]}

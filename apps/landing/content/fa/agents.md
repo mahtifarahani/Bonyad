@@ -90,7 +90,7 @@
 
 | قاعده             | چه می‌خواهد                                                                                                                      |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `package-subpath` | فقط از `@bonyad/ravand/{app,router,table,form,layouts,dialog,agent}` و `@bonyad/ui/<name>` ‏import شود                           |
+| `package-subpath` | فقط از `@bonyad/ravand/{app,router,table,form,layouts,dialog}` و `@bonyad/ui/<name>` ‏import شود                                 |
 | `module-import`   | import بین ماژول‌ها، از پوشه‌های مشترک (`@/components`، ‏`@/hooks`، ‏`@/utils`) و از روت به ماژول با `@/...` باشد و داخل ماژول نسبی |
 | `module-folder`   | هر فیچر و زیرماژول زیر `modules/` پوشه‌ای PascalCase باشد (`modules/<Feature>/modules/<Sub>/`)                                   |
 | `route-file`      | فایل روت فقط `Route` را export کند (نه هوک، کامپوننت یا تابع کمکی)                                                              |

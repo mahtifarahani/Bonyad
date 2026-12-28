@@ -10,7 +10,6 @@ import {
 } from '@tanstack/react-hotkeys'
 
 import { ravandHotkeys, useRavandStrings } from '../../../app'
-import { agentConfirmText } from '../../../app/agentParts'
 import { useFormContext } from '../../formContext'
 import { FormElementIdContext } from '../Form/formElementId'
 
@@ -55,8 +54,6 @@ export function SubmitButton({
     <Button
       aria-keyshortcuts={formatForAria(ravandHotkeys.submitForm, { platform })}
       focusableWhenDisabled={isSubmitting}
-      // An assistant fills the form in; a person saves it.
-      data-agent-confirm={agentConfirmText(children ?? t.save)}
       {...props}
       type="submit"
       form={use(FormElementIdContext)}

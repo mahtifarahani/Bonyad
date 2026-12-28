@@ -9,7 +9,6 @@ import {
 } from '@bonyad/ui/field'
 import { Switch as UiSwitch } from '@bonyad/ui/switch'
 
-import { agentFieldProps } from '../../../app/agentParts'
 import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import type { Bound, FieldOptions } from '../FieldFrame'
 
@@ -30,16 +29,11 @@ export function Switch({
   label,
   description,
   required = false,
-  agent,
   ...props
 }: SwitchProps) {
   const field = useFieldProps<boolean>({ label, required })
   return (
-    <Field
-      orientation="horizontal"
-      data-invalid={field.invalid || undefined}
-      {...agentFieldProps(field, agent)}
-    >
+    <Field orientation="horizontal" data-invalid={field.invalid || undefined}>
       <FieldContent>
         <FieldLabel htmlFor={field.id}>{field.label}</FieldLabel>
         {description && <FieldDescription>{description}</FieldDescription>}

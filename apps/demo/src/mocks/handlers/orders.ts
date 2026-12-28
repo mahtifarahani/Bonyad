@@ -142,45 +142,6 @@ const list = http.get('/api/orders', async ({ request }) => {
   })
 })
 
-/**
- * GET /api/orders/totals?created_from&created_to&by=day|status — how many orders and how much money
- * (cancelled orders left out), whole and split.
- */
-const totals = http.get('/api/orders/totals', async ({ request }) => {
-  await delay(250)
-  const params = new URL(request.url).searchParams
-  const from = params.get('created_from') ?? ''
-  const to = params.get('created_to') ?? '9999'
-  const by = params.get('by')
-
-  const matching = orders.filter(
-    (o) => o.createdAt >= from && o.createdAt <= to,
-  )
-  const sum = (list: Order[]) => ({
-    count: list.length,
-    revenue: list
-      .filter((o) => o.status !== 'cancelled')
-      .reduce((total, o) => total + o.total, 0),
-  })
-  const days: string[] = []
-  for (let day = from; from && day <= to && days.length < 400;) {
-    days.push(day)
-    const next = new Date(`${day}T00:00:00Z`)
-    next.setUTCDate(next.getUTCDate() + 1)
-    day = next.toISOString().slice(0, 10)
-  }
-  const keys = by === 'day' ? days : by === 'status' ? STATUSES : []
-  return HttpResponse.json({
-    ...sum(matching),
-    points: keys.map((key) => ({
-      key,
-      ...sum(
-        matching.filter((o) => (by === 'day' ? o.createdAt : o.status) === key),
-      ),
-    })),
-  })
-})
-
 /** GET /api/orders/next-code — suggests the next unused `ORD-XXXX` code. */
 const nextCode = http.get('/api/orders/next-code', () => {
   const max = orders.reduce((highest, order) => {
@@ -339,7 +300,6 @@ const exportCsv = http.get('/api/orders/export', async ({ request }) => {
 export const orderHandlers = [
   list,
   exportCsv,
-  totals,
   nextCode,
   removeMany,
   setStatus,

@@ -12,7 +12,6 @@ import {
 import { Button } from '@bonyad/ui/button'
 
 import { useRavandStrings } from '../../app'
-import { agentConfirmText } from '../../app/agentParts'
 import {
   createModal,
   modalDialogProps,
@@ -67,7 +66,6 @@ const ConfirmDialog = createModal(
             <Button
               variant={confirmVariant}
               color={confirmColor}
-              data-agent-confirm={agentConfirmText(title, description)}
               onClick={() => answer(true)}
             >
               {confirmLabel ?? t.confirm}

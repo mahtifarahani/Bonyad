@@ -38,7 +38,6 @@ export function Autocomplete({
   label,
   description,
   required,
-  agent,
   placeholder,
   dir,
   inputMode,
@@ -48,7 +47,7 @@ export function Autocomplete({
 }: AutocompleteProps) {
   const field = useFieldProps<string>({ label, required, emptyValue: '' })
   return (
-    <FieldFrame field={field} description={description} agent={agent}>
+    <FieldFrame field={field} description={description}>
       <UiAutocomplete
         {...props}
         name={field.name}

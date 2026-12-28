@@ -15,7 +15,6 @@ import type { Row } from '@tanstack/react-table'
 import { cn } from 'tailwind-variants'
 
 import { useRavandStrings } from '../../../app'
-import { agentTableRef } from '../../agentTables'
 import { DataTableColumnHeader } from '../../headers/DataTableColumnHeader/DataTableColumnHeader'
 import { getTableSearch } from '../../search/useTableSearch/useTableSearch'
 import { type RavandTableFeatures, useTableContext } from '../../tableContexts'
@@ -141,9 +140,6 @@ export function DataTable({
   useEffect(() => {
     if (pastEnd) table.setPageIndex(lastPage)
   }, [pastEnd, lastPage, table])
-
-  // For `createPanelAgent`: the table behind this element, as last rendered.
-  useEffect(() => agentTableRef(table, query)(container.current))
 
   if (cards) {
     return (

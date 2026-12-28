@@ -1,16 +1,9 @@
 // UI SDK's agent bridge (WebMCP) sees and fills every control by its name, in Persian too.
 import { createAgent } from '@ui-sdk/react/agent'
-import { createHistory } from '@ui-sdk/react/history'
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { DatePicker } from '@/components/bonyad/date-picker'
-import {
-  DateRangePicker,
-  type DateRangeValue,
-} from '@/components/bonyad/date-range-picker'
 import { FileDropzone } from '@/components/bonyad/file-dropzone'
 import { MoneyInput } from '@/components/bonyad/money-input'
 import { NumberInput } from '@/components/bonyad/number-input'
@@ -194,130 +187,5 @@ describe('agent bridge', () => {
       'b.pdf',
     ])
     expect(screen.queryByText('a.pdf')).toBeNull()
-  })
-
-  const datePicker = (label: string) =>
-    agent
-      .snapshot()
-      .find((one) => one.component === 'date-picker' && one.label === label)
-  /** As in a browser: inside `act`, React would hold the new value back until the step has given up. */
-  const live = async <T,>(run: () => Promise<T>) => {
-    const env = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-    env.IS_REACT_ACT_ENVIRONMENT = false
-    try {
-      return await run()
-    } finally {
-      env.IS_REACT_ACT_ENVIRONMENT = true
-    }
-  }
-  /** The error of one step, if any. */
-  const step = async (label: string, action: string, ...args: unknown[]) =>
-    (await live(() => agent.act({ steps: [{ ref: label, action, args }] })))
-      .error?.message
-
-  it('fills a date picker by its label, without opening the calendar', async () => {
-    const onValueChange = vi.fn<(value: string | null) => void>()
-    show(
-      <Field>
-        <FieldLabel htmlFor="due">سررسید</FieldLabel>
-        <DatePicker
-          id="due"
-          defaultValue="2026-12-01"
-          onValueChange={onValueChange}
-        />
-      </Field>,
-    )
-    expect(datePicker('سررسید')).toMatchObject({
-      value: '2026-12-01',
-      actions: ['setValue', 'clear'],
-    })
-    expect(await step('سررسید', 'setValue', '2026-12-27')).toBeUndefined()
-    expect(onValueChange).toHaveBeenLastCalledWith('2026-12-27')
-    const trigger = screen.getByRole('button', { name: /سررسید/ })
-    expect(trigger.textContent).toContain('۶ دی ۱۴۰۵')
-    expect(screen.queryByRole('grid')).toBeNull()
-
-    expect(await step('سررسید', 'clear')).toBeUndefined()
-    expect(onValueChange).toHaveBeenLastCalledWith(null)
-    // The button keeps its own press.
-    expect(await step('سررسید', 'press')).toBeUndefined()
-    expect(await screen.findByRole('grid')).toBeTruthy()
-  })
-
-  it('refuses a date the calendar would not let a person pick, and says why', async () => {
-    const onValueChange = vi.fn<(value: string | null) => void>()
-    show(
-      <>
-        <DatePicker
-          aria-label="روز رزرو"
-          onValueChange={onValueChange}
-          calendarProps={{
-            disabled: [{ before: new Date(2026, 11, 1) }, { dayOfWeek: [5] }],
-            // Up to the end of Dey 1405.
-            endMonth: new Date(2027, 0, 1),
-          }}
-        />
-        <DatePicker aria-label="بسته" disabled />
-      </>,
-    )
-    for (const date of ['2026-11-30', '2026-12-04', '2027-01-21'])
-      expect(await step('روز رزرو', 'setValue', date)).toContain(
-        "can't be picked",
-      )
-    for (const text of ['2026-13-45', '۱۴۰۵/۱۰/۰۶', 5, ['2026-12-05']])
-      expect(await step('روز رزرو', 'setValue', text)).toContain('ISO date')
-    expect(onValueChange).not.toHaveBeenCalled()
-    expect(await step('روز رزرو', 'setValue', '2027-01-20')).toBeUndefined()
-    expect(datePicker('بسته')).toMatchObject({ disabled: true, actions: [] })
-  })
-
-  it('fills a date range as its two dates', async () => {
-    const onValueChange = vi.fn<(value: DateRangeValue | null) => void>()
-    show(
-      <DateRangePicker
-        aria-label="بازه"
-        onValueChange={onValueChange}
-        calendarProps={{ max: 30 }}
-      />,
-    )
-    expect(
-      await step('بازه', 'setValue', ['2026-12-01', '2026-12-27']),
-    ).toBeUndefined()
-    expect(onValueChange).toHaveBeenLastCalledWith({
-      from: '2026-12-01',
-      to: '2026-12-27',
-    })
-    expect(datePicker('بازه')?.value).toEqual(['2026-12-01', '2026-12-27'])
-    expect(
-      await step('بازه', 'setValue', ['2026-12-27', '2026-12-01']),
-    ).toContain('ends before')
-    expect(
-      await step('بازه', 'setValue', ['2026-12-01', '2027-03-01']),
-    ).toContain('at most 30')
-    expect(await step('بازه', 'setValue', '2026-12-01')).toContain(
-      '[start, end]',
-    )
-    expect(onValueChange).toHaveBeenCalledOnce()
-  })
-
-  it("undoes the agent's date, and keeps the one a person picked after it", async () => {
-    show(
-      <>
-        <DatePicker aria-label="شروع" defaultValue="2026-12-01" />
-        <DatePicker aria-label="پایان" defaultValue="2026-12-01" />
-      </>,
-    )
-    const history = createHistory(agent)
-    await step('شروع', 'setValue', '2026-12-05')
-    await step('پایان', 'setValue', '2026-12-05')
-    await userEvent.click(screen.getByRole('button', { name: /پایان/ }))
-    const grid = await screen.findByRole('grid')
-    await userEvent.click(
-      within(grid).getByRole('button', { name: / ۱۵-ام آذر/ }),
-    )
-    await live(() => history.undoSource('agent'))
-    history.destroy()
-    expect(datePicker('شروع')?.value).toBe('2026-12-01')
-    expect(datePicker('پایان')?.value).toBe('2026-12-06')
   })
 })

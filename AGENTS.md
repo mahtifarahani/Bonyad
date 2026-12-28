@@ -6,8 +6,7 @@ Persian gets extra care (Jalali calendar, numbers in words, YekanBakh). Its pack
 
 - `@bonyad/ui`: shadcn on UI SDK (`@ui-sdk/react`) with a HeroUI-inspired theme.
 - `@bonyad/ravand`: the TanStack panel layer.
-- `@bonyad/agent`: real UI inside an AI assistant's chat (not published yet).
-- An MCP server for `ui` and one for `ravand`.
+- An MCP server for each package.
 
 The design source of truth is `docs/specs/2026-12-01-bonyad-structure.md`. Read it before changing
 a public API.
@@ -31,17 +30,12 @@ a public API.
 - `apps/landing`: the public site and its docs, in several languages. Read `apps/landing/AGENTS.md`
   before changing it.
 - `packages/ravand`: `@bonyad/ravand`. See `packages/ravand/README.md`. One subpath per module
-  (`app`, `router`, `table`, `form`, `layouts`, `dialog`, `agent`), each re-exported only through its
-  `index.ts`. Dependencies point one way: `form → dialog → app`, `layouts → router → app`, `agent → table, router, app`.
-  - `agent/createPanelAgent` lets an app's assistant work the page. A new control that saves, sends or
-    deletes carries `data-agent-confirm`; a new field passes `agent` to `FieldFrame`.
+  (`app`, `router`, `table`, `form`, `layouts`, `dialog`), each re-exported only through its
+  `index.ts`. Dependencies point one way: `form → dialog → app`, `layouts → router → app`.
   - Every public component or hook has its own folder `<Name>/<Name>.tsx` + `<Name>.test.tsx`.
   - `form/fields/<Name>`: one field per `@bonyad/ui` input, named after it (`field.Input`,
     `field.DatePicker`), all rendering shadcn's Field markup through `FieldFrame`.
   - Ravand imports UI only from `@bonyad/ui/<name>` and never re-implements a shadcn component.
-- `packages/agent`: `@bonyad/agent`, the tool that lets an app's own AI assistant show `@bonyad/ui` in its
-  chat. See `packages/agent/README.md`. The model only names sources; the app loads the data. Its schema
-  stays within what strict hosts take (a test checks it). `"private": true` until the owner publishes it.
 - `apps/demo`: a full panel on an MSW mock API, and the source of the recipes. Read
   `apps/demo/AGENTS.md` before changing it.
 - `apps/sketch`: Sketch, the chat-driven prototyping tool (based on Sketch by Vigen, 47vigen.com:

@@ -66,13 +66,4 @@ export const GUIDE_STEPS: GuideStep[] = [
       en: 'A store manager can’t open Reports. Switch to Super Admin in the account menu.',
     },
   },
-  {
-    to: '/assistant',
-    source: 'modules/Assistant',
-    title: { fa: 'دستیاری که صفحه می‌سازد', en: 'An assistant that shows UI' },
-    text: {
-      fa: 'سؤالی را بزنید: مدل فقط می‌گوید چه چیزی نشان داده شود، پنل داده را می‌آورد و می‌کشد.',
-      en: 'Ask a question: the model only names what to show, the panel loads the data and draws it.',
-    },
-  },
 ]

@@ -26,12 +26,10 @@ const MODULE_SUMMARIES = {
     'MainLayout (sidebar from useMenu), PageLayout (title + breadcrumbs + actions), CreateButton (a list\'s "new" button, pressed with C), TabLayout, RecordPager, MainLayoutError.',
   dialog:
     'Modals opened from code (createModal/showModal), showConfirm, ConfirmButton and FormDialog (Dialog on desktop, Drawer on mobile).',
-  agent:
-    'createPanelAgent: the tools an app gives its own AI assistant to read and fill in the page a person is on. Saving stays with the person.',
 }
 
 export const RAVAND_RULES = [
-  'Import from subpaths only: `@bonyad/ravand/{app,router,table,form,layouts,dialog,agent}`, `@bonyad/ui/<name>`.',
+  'Import from subpaths only: `@bonyad/ravand/{app,router,table,form,layouts,dialog}`, `@bonyad/ui/<name>`.',
   'Keep route files thin (`createFileRoute` options only). Put pages in `src/modules/<Feature>/Page.tsx` (`<Feature>Page`), child pages in `modules/<Sub>/Page.tsx` exporting `<Feature><Sub>Page`, HTTP calls only in `api.ts`, and components in `components/<Name>/<Name>.tsx` + `index.ts`.',
   'Across modules use `@/…`; inside one feature module (including `modules/<Sub>/`) use relative paths (`./…`, `../…`), never `@/modules/<Same>/…`.',
   'Lists: `tableSearch` → `validateSearch` + `tableSearchMiddlewares` → `useTableSearch(route, schema)` spread into `useAppTable`. Set `meta: { card: "title" | "subtitle" | "badge" }` for phone cards. The "new" button is `CreateButton`.',

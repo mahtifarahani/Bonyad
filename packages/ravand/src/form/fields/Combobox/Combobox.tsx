@@ -49,7 +49,6 @@ export function Combobox({
   label,
   description,
   required,
-  agent,
   options,
   multiple = false,
   placeholder,
@@ -99,7 +98,7 @@ export function Combobox({
   if (multiple) {
     const selected = Array.isArray(field.value) ? field.value : []
     return (
-      <FieldFrame field={field} description={description} agent={agent}>
+      <FieldFrame field={field} description={description}>
         <UiCombobox
           {...common}
           multiple
@@ -133,7 +132,7 @@ export function Combobox({
   }
 
   return (
-    <FieldFrame field={field} description={description} agent={agent}>
+    <FieldFrame field={field} description={description}>
       <UiCombobox
         {...common}
         value={

@@ -70,7 +70,6 @@ export function AsyncCombobox<TItem, TQueryKey extends QueryKey = QueryKey>({
   label,
   description,
   required,
-  agent,
   query,
   getLabel,
   getValue,
@@ -110,7 +109,7 @@ export function AsyncCombobox<TItem, TQueryKey extends QueryKey = QueryKey>({
   }
 
   return (
-    <FieldFrame field={field} description={description} agent={agent}>
+    <FieldFrame field={field} description={description}>
       <UiCombobox
         name={field.name}
         items={(options.data ?? []).map((item) => ({

@@ -676,11 +676,6 @@ export const TOPICS: Topic[] = [
       'mock|mock api|mock data|msw|fake backend|fake api|no backend|without backend|test data|sample data|demo data|prototype without server|seed data',
     targets: ['mock-api', 'setup'],
   },
-  {
-    aliases:
-      'assistant|ai assistant|panel assistant|agent|ai fill form|chat with panel|assistant tools|chat',
-    targets: ['createPanelAgent'],
-  },
 
   // Pages
   {

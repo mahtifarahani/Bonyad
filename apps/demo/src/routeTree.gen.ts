@@ -16,7 +16,6 @@ import { Route as appDiscounts_layoutRouteImport } from './routes/(app)/discount
 import { Route as appOrders_layoutRouteImport } from './routes/(app)/orders/__layout'
 import { Route as appSettings_layoutRouteImport } from './routes/(app)/settings/__layout'
 import { Route as LoginIndexRouteImport } from './routes/login/index'
-import { Route as appAssistantIndexRouteImport } from './routes/(app)/assistant/index'
 import { Route as appCustomersIndexRouteImport } from './routes/(app)/customers/index'
 import { Route as appCustomersId_layoutRouteImport } from './routes/(app)/customers/$id/__layout'
 import { Route as appDashboardIndexRouteImport } from './routes/(app)/dashboard/index'
@@ -76,11 +75,6 @@ const LoginIndexRoute = LoginIndexRouteImport.update({
   id: '/login/',
   path: '/login/',
   getParentRoute: () => rootRouteImport,
-} as any)
-const appAssistantIndexRoute = appAssistantIndexRouteImport.update({
-  id: '/assistant/',
-  path: '/assistant/',
-  getParentRoute: () => app_layoutRoute,
 } as any)
 const appCustomersIndexRoute = appCustomersIndexRouteImport.update({
   id: '/',
@@ -225,7 +219,6 @@ export interface FileRoutesByFullPath {
   '/settings/roles': typeof appSettingsRolesRoute
   '/settings/security': typeof appSettingsSecurityRoute
   '/settings/team': typeof appSettingsTeamRoute
-  '/assistant/': typeof appAssistantIndexRoute
   '/customers/': typeof appCustomersIndexRoute
   '/dashboard/': typeof appDashboardIndexRoute
   '/discounts/': typeof appDiscountsIndexRoute
@@ -253,7 +246,6 @@ export interface FileRoutesByTo {
   '/settings/roles': typeof appSettingsRolesRoute
   '/settings/security': typeof appSettingsSecurityRoute
   '/settings/team': typeof appSettingsTeamRoute
-  '/assistant': typeof appAssistantIndexRoute
   '/customers': typeof appCustomersIndexRoute
   '/dashboard': typeof appDashboardIndexRoute
   '/discounts': typeof appDiscountsIndexRoute
@@ -289,7 +281,6 @@ export interface FileRoutesById {
   '/(app)/settings/roles': typeof appSettingsRolesRoute
   '/(app)/settings/security': typeof appSettingsSecurityRoute
   '/(app)/settings/team': typeof appSettingsTeamRoute
-  '/(app)/assistant/': typeof appAssistantIndexRoute
   '/(app)/customers/': typeof appCustomersIndexRoute
   '/(app)/dashboard/': typeof appDashboardIndexRoute
   '/(app)/discounts/': typeof appDiscountsIndexRoute
@@ -325,7 +316,6 @@ export interface FileRouteTypes {
     | '/settings/roles'
     | '/settings/security'
     | '/settings/team'
-    | '/assistant/'
     | '/customers/'
     | '/dashboard/'
     | '/discounts/'
@@ -353,7 +343,6 @@ export interface FileRouteTypes {
     | '/settings/roles'
     | '/settings/security'
     | '/settings/team'
-    | '/assistant'
     | '/customers'
     | '/dashboard'
     | '/discounts'
@@ -388,7 +377,6 @@ export interface FileRouteTypes {
     | '/(app)/settings/roles'
     | '/(app)/settings/security'
     | '/(app)/settings/team'
-    | '/(app)/assistant/'
     | '/(app)/customers/'
     | '/(app)/dashboard/'
     | '/(app)/discounts/'
@@ -463,13 +451,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/login/'
       preLoaderRoute: typeof LoginIndexRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/(app)/assistant/': {
-      id: '/(app)/assistant/'
-      path: '/assistant'
-      fullPath: '/assistant/'
-      preLoaderRoute: typeof appAssistantIndexRouteImport
-      parentRoute: typeof app_layoutRoute
     }
     '/(app)/customers/': {
       id: '/(app)/customers/'
@@ -749,7 +730,6 @@ interface app_layoutRouteChildren {
   appOrders_layoutRoute: typeof appOrders_layoutRouteWithChildren
   appSettings_layoutRoute: typeof appSettings_layoutRouteWithChildren
   appReturnsNewRoute: typeof appReturnsNewRoute
-  appAssistantIndexRoute: typeof appAssistantIndexRoute
   appDashboardIndexRoute: typeof appDashboardIndexRoute
   appLogsIndexRoute: typeof appLogsIndexRoute
   appProductsIndexRoute: typeof appProductsIndexRoute
@@ -763,7 +743,6 @@ const app_layoutRouteChildren: app_layoutRouteChildren = {
   appOrders_layoutRoute: appOrders_layoutRouteWithChildren,
   appSettings_layoutRoute: appSettings_layoutRouteWithChildren,
   appReturnsNewRoute: appReturnsNewRoute,
-  appAssistantIndexRoute: appAssistantIndexRoute,
   appDashboardIndexRoute: appDashboardIndexRoute,
   appLogsIndexRoute: appLogsIndexRoute,
   appProductsIndexRoute: appProductsIndexRoute,

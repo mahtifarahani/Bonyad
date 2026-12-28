@@ -21,12 +21,11 @@ export function ColorPicker({
   label,
   description,
   required,
-  agent,
   ...props
 }: ColorPickerProps) {
   const field = useFieldProps<string>({ label, required, emptyValue: '' })
   return (
-    <FieldFrame field={field} description={description} agent={agent}>
+    <FieldFrame field={field} description={description}>
       <UiColorPicker
         {...props}
         id={field.id}

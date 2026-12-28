@@ -10,7 +10,6 @@ import stylingGuidelines from '../../../../docs/styling-guidelines.md?raw'
 import testing from '../../../../docs/testing.md?raw'
 import migrating from '../../../../docs/migrating-to-2.md?raw'
 import versioning from '../../../../docs/versioning.md?raw'
-import agentReadme from '../../../../packages/agent/README.md?raw'
 import evalsReadme from '../../../../tooling/evals/README.md?raw'
 import ravandMcpReadme from '../../../../packages/ravand-mcp/README.md?raw'
 import ravandReadme from '../../../../packages/ravand/README.md?raw'
@@ -44,15 +43,6 @@ export const wikiArticles: WikiArticle[] = [
     group: 'Packages',
     path: 'packages/ravand/README.md',
     content: ravandReadme,
-  },
-  {
-    slug: 'agent',
-    title: 'Using @bonyad/agent',
-    description:
-      'Real UI inside the chat of the AI assistant you already have: sources, the view, styles.',
-    group: 'Packages',
-    path: 'packages/agent/README.md',
-    content: agentReadme,
   },
   {
     slug: 'ui-mcp',

@@ -1,6 +1,5 @@
 import type { AnyRoute } from '@tanstack/react-router'
 
-import { createAgent } from '@ui-sdk/react/agent'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
@@ -37,16 +36,6 @@ describe('TabLayout', () => {
     fireEvent.keyDown(first, { key: 'ArrowLeft' })
     await waitFor(() => expect(document.activeElement).toBe(second))
     expect(router.state.location.pathname).toBe('/orders/7')
-  })
-
-  it('lets the UI SDK agent bridge open a tab', async () => {
-    const router = renderApp('/orders/7')
-    await screen.findAllByRole('tab')
-    const result = await createAgent().act({
-      steps: [{ ref: 'بخش‌های صفحه', action: 'setValue', args: ['اقلام'] }],
-    })
-    expect(result.error).toBeUndefined()
-    expect(router.state.location.pathname).toBe('/orders/7/items')
   })
 
   it('shows a tab that needs a permission to a user who has it', async () => {

@@ -24,7 +24,6 @@ export function DateRangePicker({
   label,
   description,
   required,
-  agent,
   ...props
 }: DateRangePickerProps) {
   const field = useFieldProps<DateRangeValue | undefined>({
@@ -33,7 +32,7 @@ export function DateRangePicker({
     emptyValue: undefined,
   })
   return (
-    <FieldFrame field={field} description={description} agent={agent}>
+    <FieldFrame field={field} description={description}>
       <UiDateRangePicker
         {...props}
         id={field.id}

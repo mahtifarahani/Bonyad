@@ -7,7 +7,6 @@ import {
 import { Slider as UiSlider } from '@bonyad/ui/slider'
 
 import { useRavandStrings } from '../../../app'
-import { agentFieldProps } from '../../../app/agentParts'
 import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import type { FieldOptions } from '../FieldFrame'
 
@@ -32,7 +31,6 @@ export function Slider({
   label,
   description,
   required,
-  agent,
   min = 0,
   max = 100,
   step = 1,
@@ -44,10 +42,7 @@ export function Slider({
   const value = field.value ?? min
   const labelId = `${field.id}-label`
   return (
-    <Field
-      data-invalid={field.invalid || undefined}
-      {...agentFieldProps(field, agent)}
-    >
+    <Field data-invalid={field.invalid || undefined}>
       <div className="flex items-center justify-between gap-2">
         <FieldLabel id={labelId} htmlFor={field.id}>
           {field.label}

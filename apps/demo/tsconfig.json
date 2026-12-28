@@ -19,6 +19,6 @@
     "paths": {
       "@/*": ["./src/*", "../../packages/ui/src/*"]
     },
-    "customConditions": ["ravand-source", "bonyad-source", "agent-source"]
+    "customConditions": ["ravand-source", "bonyad-source"]
   }
 }

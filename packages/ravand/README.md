@@ -137,9 +137,9 @@ Because Ravand exposes TanStack's own APIs in a strict, predictable module struc
 
 ---
 
-## Seven focused subpaths
+## Six focused subpaths
 
-Import only the layer you need — dependencies point one way (`form → dialog → app`, `layouts → router → app`, `table → app`, `agent → table, router, app`), with no root barrel:
+Import only the layer you need — dependencies point one way (`form → dialog → app`, `layouts → router → app`, `table → app`), with no root barrel:
 
 | Subpath                  | What it provides                                                                                                                                                                                                                                                                                                                                 |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -149,7 +149,6 @@ Import only the layer you need — dependencies point one way (`form → dialog 
 | `@bonyad/ravand/form`    | `useAppForm` with the bound `@bonyad/ui` fields (`field.Input`, `field.DatePicker`, …), each also exported (`InputField`, …) for lighter hooks, `Form`, `FormActions`, `useLeaveGuard`                                                                                                                                                           |
 | `@bonyad/ravand/layouts` | `MainLayout` (sidebar from route metadata), `MainLayoutError` (keeps sidebar on 403), `PageLayout` (breadcrumbs + title + actions), `CreateButton` (a list's "new" button with the `C` key), `TabLayout`, `CommandPalette` (`Mod+K`)                                                                                                             |
 | `@bonyad/ravand/dialog`  | Imperative modals (`createModal`, `showModal`, `useModal`), `showConfirm`, `ConfirmButton`, responsive `FormDialog`, `ModalHotkeysScope`                                                                                                                                                                                                         |
-| `@bonyad/ravand/agent`   | `createPanelAgent`: the tools your own AI assistant needs to read and fill in the page a person is on. Saving stays with the person                                                                                                                                                                                                              |
 
 ---
 
@@ -709,40 +708,6 @@ import { CreateButton } from '@bonyad/ravand/layouts'
 
 Pass TanStack's provider props through `RavandProvider`'s `hotkeys` (e.g. to save the single-key
 switch with `suspendCharacterKeys` / `onSuspendCharacterKeysChange`).
-
----
-
-## Let an assistant work the page
-
-`createPanelAgent` gives the model behind your own assistant five tools: `read_page`, `find`,
-`set_fields`, `press` and `open_page`. It brings no model and no chat window.
-
-```ts
-import { createPanelAgent } from '@bonyad/ravand/agent'
-
-import { router } from '@/router'
-
-export const panelAgent = createPanelAgent({ router })
-
-// The model called a tool:
-const tool = panelAgent.tools.find(({ name }) => name === call.name)
-const result = await tool?.run(call.arguments, { signal })
-```
-
-- **A person saves.** `SubmitButton`, the answers of `ConfirmButton` and `showConfirm`, and a destructive
-  `RowAction` refuse the assistant. So does any TanStack mutation that starts from what it pressed or
-  changed. Mark what saves in another way, such as a plain `fetch` or after a pause:
-  `data-agent-confirm="Sends the invoice"`.
-- **Form fields are private.** The assistant can fill them, and is told only whether each is empty, filled
-  or invalid. `<field.Select agent="readable" />` shows it one's value, `agent="hidden"` takes one away.
-  Filters and tables are readable, so put `data-agent-hidden` around what it must not read.
-- **Undo.** `panelAgent.changes()` lists what it changed (`subscribe` fits `useSyncExternalStore`),
-  `undo()` puts it back and leaves what the person changed after it, `keep()` forgets the list.
-- **Its own window** isn't modal and carries `data-agent-hidden`. Reload the page on sign-out: the bridge
-  can't be taken apart.
-
-Text it reads from the page was written by people. The tools say so to the model, but what keeps a page
-safe is that no tool can save.
 
 ---
 

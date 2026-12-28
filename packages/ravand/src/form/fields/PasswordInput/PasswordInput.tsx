@@ -20,12 +20,11 @@ export function PasswordInput({
   label,
   description,
   required,
-  agent,
   ...props
 }: PasswordInputProps) {
   const field = useFieldProps<string>({ label, required, emptyValue: '' })
   return (
-    <FieldFrame field={field} description={description} agent={agent}>
+    <FieldFrame field={field} description={description}>
       <UiPasswordInput
         {...props}
         id={field.id}

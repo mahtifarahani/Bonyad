@@ -1,5 +1,2 @@
 @import '@bonyad/ui/styles.css';
 @import '@bonyad/ravand/styles.css';
-
-/* The assistant's views: this app has Tailwind and the theme, so only their classes are needed. */
-@source '../../../../packages/agent/src';

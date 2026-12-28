@@ -13,16 +13,10 @@ export type InputProps = Bound<ComponentProps<typeof UiInput>> & FieldOptions
  * @example
  * <form.AppField name="code">{(field) => <field.Input label="کد سفارش" dir="ltr" />}</form.AppField>
  */
-export function Input({
-  label,
-  description,
-  required,
-  agent,
-  ...props
-}: InputProps) {
+export function Input({ label, description, required, ...props }: InputProps) {
   const field = useFieldProps<string>({ label, required, emptyValue: '' })
   return (
-    <FieldFrame field={field} description={description} agent={agent}>
+    <FieldFrame field={field} description={description}>
       <UiInput
         {...props}
         id={field.id}

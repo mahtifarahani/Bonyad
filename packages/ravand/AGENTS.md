@@ -2,7 +2,7 @@
 
 ## @bonyad/ravand (admin panel)
 
-- TanStack's API, shadcn's names. Subpaths only: `@bonyad/ravand/{app,router,table,form,layouts,dialog,agent}`, `@bonyad/ui/<name>`.
+- TanStack's API, shadcn's names. Subpaths only: `@bonyad/ravand/{app,router,table,form,layouts,dialog}`, `@bonyad/ui/<name>`.
 - **Layout:** thin `src/routes/` (only `staticData`, `beforeLoad`, `validateSearch`, `search.middlewares`, `loader`, `component`) + recursive PascalCase `src/modules/<Feature>/` (`Page.tsx` exporting `<Feature>Page`, `modules/<Sub>/Page.tsx` exporting `<Feature><Sub>Page`, `api.ts`, `schemas.ts`, `constants.ts`, `types.ts`, `components/<Name>/<Name>.tsx` + `index.ts`) + `src/modules/Panel/` (`auth.ts`, `errors.ts`).
 - **Imports:** across modules (and shared `@/components`, `@/hooks`, `@/utils`) use `@/…`; **inside one feature module (including `modules/<Sub>/`) always use relative paths (`./…`, `../…`), never `@/modules/<Same>/…`**.
 - **Data & permissions:** only `api.ts` calls the HTTP client (`queryOptions`/`mutationOptions`); mutations use `meta: { successMessage, invalidates }` instead of try/catch + toast. Permissions live in `staticData.permission`; `guard()` runs once on the protected layout.
@@ -17,6 +17,5 @@
   - **Schemas match the API:** only require fields the API requires. Keep optional API fields `.optional()` and empty by default — never invent defaults (e.g. today's date) the user didn't pick.
 - **Record pages:** show each fact (especially status) once — edit status inline or in one control instead of repeating a status badge and a separate status card. Link any mentioned record that already has a page; don't invent a page just to link. Use `useRememberList('name', search)` on the list and `pager={<RecordPager {...useRecordPager({ … })} record="…" />}` on the detail page (`clearRememberedLists()` on sign-out).
 - **Hotkeys:** use TanStack's `useHotkey` with `meta: { name }` (never raw `keydown` listeners). Give every menu entry `staticData.hotkey: ['G', 'X']`, every tab `['G', '1'…]`, and and make every list's "new" button (table, cards, tree or calendar; a link or a dialog) `<CreateButton>` from `@bonyad/ravand/layouts`, which has the `C` key.
-- **The app's own AI assistant** works the page through `createPanelAgent({ router })` from `@bonyad/ravand/agent`. It never saves. Mark a control that saves without a TanStack mutation `data-agent-confirm="what it does"`; form fields are private unless `agent="readable"`.
 - **Verify before finishing:** run `vite build` (regenerates `src/routeTree.gen.ts`), `tsc --noEmit`, and `pnpm exec ravand check` (or `npx ravand check`; mark deliberate exceptions `// ravand-escape: <reason>`). Scaffold features with `pnpm exec ravand add list|form|dialog|tabs <Feature>` (`dialog` for a short form, `form` for one with its own page).
 - **Reference:** `node_modules/@bonyad/ravand/dist/llms.txt`, `dist/docs/{fields,table,form,dialog,layouts,staticData,page-ideas}.md`, `dist/docs/recipes/*.md`; MCP: `@bonyad/ravand-mcp` + `@bonyad/ui-mcp`. Skills: `ravand-setup`, `ravand-list-page`, `ravand-form`, `ravand-routes`, `ravand-dialogs`, `ravand-hotkeys`.

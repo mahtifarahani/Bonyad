@@ -32,7 +32,6 @@ export function TokenInput({
   label,
   description,
   required,
-  agent,
   ...props
 }: TokenInputProps) {
   const own = useFieldProps<string[]>({ label, required, emptyValue: [] })
@@ -40,7 +39,7 @@ export function TokenInput({
   const errorMessage = own.errorMessage ?? itemError
   const field = { ...own, errorMessage, invalid: errorMessage !== undefined }
   return (
-    <FieldFrame field={field} description={description} agent={agent}>
+    <FieldFrame field={field} description={description}>
       <UiTokenInput
         {...props}
         id={field.id}

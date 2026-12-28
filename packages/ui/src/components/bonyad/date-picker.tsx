@@ -5,10 +5,7 @@ import { IconCalendar } from '@tabler/icons-react'
 import { cn } from 'tailwind-variants'
 
 import { useLocale } from '@/components/bonyad/locale'
-import {
-  DatePickerButton,
-  useDatePickerControl,
-} from '@/components/bonyad/shared/date-picker-control'
+import { DatePickerButton } from '@/components/bonyad/shared/date-picker-button'
 import { PickerCalendar } from '@/components/bonyad/shared/picker-calendar'
 import { parseValidISODate } from '@/components/bonyad/shared/valid-date'
 import type { Button } from '@/components/ui/button'
@@ -50,8 +47,7 @@ type DatePickerProps = Omit<
  * Jalali in `fa-IR` (`۱۰ آذر ۱۴۰۵`), Gregorian in `en-US` (`Dec 1, 2026`) or
  * `de-DE` (`1. Dez. 2026`). The value is an ISO date string (`yyyy-MM-dd`) in
  * every language, ready for APIs and zod. Other props go to the trigger
- * `Button` (id, name, aria-invalid, onBlur, …). UI SDK's agent bridge reads it as a
- * `date-picker` and sets an ISO date the calendar allows.
+ * `Button` (id, name, aria-invalid, onBlur, …).
  *
  * @example
  * <Field>
@@ -102,17 +98,12 @@ function DatePicker({
   const current = value !== undefined ? value : uncontrolled
   const selected = current ? parseValidISODate(current) : undefined
 
-  const control = useDatePickerControl({
-    mode: 'single',
-    value: current,
-    onValueChange: (next) => {
-      const date = next as string | null
-      if (value === undefined) setUncontrolled(date)
-      onValueChange?.(date)
-    },
-    disabled,
-    limits: calendarProps,
-  })
+  const select = (date: Date | undefined) => {
+    const next = date ? toISODate(date) : null
+    if (value === undefined) setUncontrolled(next)
+    onValueChange?.(next)
+    setOpen(false)
+  }
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -120,7 +111,6 @@ function DatePicker({
         disabled={disabled}
         render={
           <DatePickerButton
-            handle={control}
             valueId={valueId}
             data-empty={!selected || undefined}
             className={cn(
@@ -132,7 +122,7 @@ function DatePicker({
         }
       >
         <IconCalendar data-icon="inline-start" />
-        <span id={valueId} data-agent-secret="" className="min-w-0 truncate">
+        <span id={valueId} className="min-w-0 truncate">
           {selected ? formatDate(selected) : placeholder}
         </span>
       </PopoverTrigger>
@@ -152,10 +142,7 @@ function DatePicker({
           mode="single"
           selected={selected}
           defaultMonth={selected}
-          onSelect={(date, _day, _modifiers, event) => {
-            control.api.pick(date ? toISODate(date) : null, event.nativeEvent)
-            setOpen(false)
-          }}
+          onSelect={select}
           {...calendarProps}
         />
       </PopoverContent>

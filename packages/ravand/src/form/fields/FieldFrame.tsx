@@ -7,7 +7,6 @@ import {
   FieldLabel,
 } from '@bonyad/ui/field'
 
-import { type AgentAccess, agentFieldProps } from '../../app/agentParts'
 import type { FieldProps } from '../hooks/useFieldProps/useFieldProps'
 
 /** The options every Ravand field takes besides its control's own props. */
@@ -18,13 +17,6 @@ export interface FieldOptions {
   description?: ReactNode
   /** Overrides the required flag derived from the form's zod schema. */
   required?: boolean
-  /**
-   * What an assistant connected with `createPanelAgent` gets of this field: `private` lets it fill
-   * the field and see only whether it is empty, filled or invalid, `readable` also its value,
-   * `hidden` nothing.
-   * @default 'private'
-   */
-  agent?: AgentAccess
 }
 
 /** A control's props minus what the field binding owns. */
@@ -42,17 +34,9 @@ export type Bound<P> = Omit<
 
 export interface FieldFrameProps {
   /** What `useFieldProps` returned. */
-  field: Pick<
-    FieldProps<unknown>,
-    'id' | 'label' | 'invalid' | 'errorMessage'
-  > & {
-    value?: unknown
-    onChange?: (value: never) => void
-  }
+  field: Pick<FieldProps<unknown>, 'id' | 'label' | 'invalid' | 'errorMessage'>
   /** Help text under the control. */
   description?: ReactNode
-  /** What an assistant gets of the field, as in `FieldOptions`. @default 'private' */
-  agent?: AgentAccess
   /** The control, with `id={field.id}` and `aria-invalid`. */
   children: ReactNode
 }
@@ -82,17 +66,9 @@ export interface FieldFrameProps {
  *   )
  * }
  */
-export function FieldFrame({
-  field,
-  description,
-  agent,
-  children,
-}: FieldFrameProps) {
+export function FieldFrame({ field, description, children }: FieldFrameProps) {
   return (
-    <Field
-      data-invalid={field.invalid || undefined}
-      {...agentFieldProps(field, agent)}
-    >
+    <Field data-invalid={field.invalid || undefined}>
       {field.label != null && (
         <FieldLabel id={`${field.id}-label`} htmlFor={field.id}>
           {field.label}

@@ -11,7 +11,6 @@ import {
   RadioGroup as UiRadioGroup,
 } from '@bonyad/ui/radio-group'
 
-import { agentFieldProps } from '../../../app/agentParts'
 import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import type { FieldOptions } from '../FieldFrame'
 import { type SelectOptions, toOptionList } from '../options'
@@ -45,7 +44,6 @@ export function RadioGroup({
   label,
   description,
   required,
-  agent,
   options,
   disabled,
   orientation = 'vertical',
@@ -57,7 +55,7 @@ export function RadioGroup({
   })
   const invalid = field.invalid || undefined
   return (
-    <FieldSet data-invalid={invalid} {...agentFieldProps(field, agent)}>
+    <FieldSet data-invalid={invalid}>
       <FieldLegend variant="label">{field.label}</FieldLegend>
       {description && <FieldDescription>{description}</FieldDescription>}
       <UiRadioGroup
