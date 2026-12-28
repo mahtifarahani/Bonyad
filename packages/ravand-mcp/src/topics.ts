@@ -436,6 +436,12 @@ export const TOPICS: Topic[] = [
   },
   {
     aliases:
+      'field row|fields side by side|fields in one row|button beside field|button next to input|align fields|error moves fields|error breaks row|line items row',
+    targets: ['FieldRow', 'form'],
+    note: '`<FieldRow>` keeps the controls on one line when a field shows its error.',
+  },
+  {
+    aliases:
       'split form|large form|long form|reuse fields|field group|form section|form part|sticky form buttons|sticky button|save bar',
     targets: ['FormActions', 'withForm', 'withFieldGroup', 'form'],
     note: '`<FormActions sticky>` keeps the buttons of a long form in view.',

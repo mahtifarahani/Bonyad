@@ -38,6 +38,14 @@ export const ORDER_STATUS_COLORS: Record<OrderStatus, BadgeProps['color']> = {
   cancelled: 'destructive',
 }
 
+/** The same colours in a chart: a large area takes the livelier `--chart-N` shade of the badge's colour. */
+export const ORDER_STATUS_CHART_COLORS: Record<OrderStatus, string> = {
+  pending: 'var(--chart-3)',
+  paid: 'var(--chart-2)',
+  shipped: 'var(--chart-1)',
+  cancelled: 'var(--chart-5)',
+}
+
 export const ORDER_STATUSES = Object.keys(ORDER_STATUS_LABELS) as [
   OrderStatus,
   ...OrderStatus[],

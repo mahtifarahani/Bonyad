@@ -134,7 +134,10 @@ files/routes.tsx last.
   @bonyad/ravand/form; zod schemas; FormActions; mutations declare meta { successMessage,
   invalidates }. Dialogs: FormDialog / showConfirm / ConfirmButton from @bonyad/ravand/dialog.
   Keep FormDialog to ~6–8 fields; forms with 10+ fields belong on a dedicated page
-  (PageLayout width="wide"). Never pass onCancel or render a second Cancel button inside FormDialog
+  (PageLayout width="wide"). On a page the form is in a card, never bare on the background: the page
+  writes <Card><CardContent><OrderForm /></CardContent></Card>. Every page form looks the same: one card, its sections as
+  <FieldSet><FieldLegend>, <FormActions> last in it (Cancel, then Save) as its footer. Fields side by
+  side with a button go in <FieldRow> (@bonyad/ravand/form), never items-end. Never pass onCancel or render a second Cancel button inside FormDialog
   (FormDialog already renders Cancel).
 - Status is a soft Badge, <Badge variant="secondary" color="success"> (StatusCell: labels and
   colors), with labels and colours in constants.ts. variant is the shape, color the meaning: success (done, approved), warning (needs attention), info (in progress), destructive
@@ -155,7 +158,8 @@ files/routes.tsx last.
 - Charts: @bonyad/ui/chart (Chart with @tanstack/charts defineChart), each in a Card, titled by what
   it draws (never repeat a top KPI card's exact headline+delta inside the chart header directly
   below it). Series are var(--chart-N) (dual-axis charts use two clearly distinct hues:
-  var(--chart-1) + var(--chart-3)); a status has its badge's colour, var(--success) and so on, with
+  var(--chart-1) + var(--chart-3)); a status takes the chart shade of its badge colour (success
+  --chart-2, warning --chart-3, info --chart-1, destructive --chart-5), with
   no two statuses sharing the exact same colour token in a chart. Stack a donut's centre across two
   radialText marks (bold count on top with dy: -8 above a short muted unit label with dy: 12 and
   fill: 'var(--muted-foreground)') so strings like «25 subscriptions» never overlap the donut ring.

@@ -226,7 +226,7 @@ Split repeating sections out with `withForm` and TanStack Form's `mode="array"`:
 
 ```tsx
 // src/modules/Orders/components/OrderForm/OrderItems.tsx
-import { withForm } from '@bonyad/ravand/form'
+import { FieldRow, withForm } from '@bonyad/ravand/form'
 import { Button } from '@bonyad/ui/button'
 import { FieldLegend, FieldSet } from '@bonyad/ui/field'
 import { IconPlus, IconTrash } from '@tabler/icons-react'
@@ -243,14 +243,14 @@ export const OrderItems = withForm({
             {items.state.value.map((_, i) => (
               <div
                 key={i}
-                className="flex flex-col gap-2 md:flex-row md:items-end"
+                className="flex flex-col gap-2 md:flex-row md:items-start"
               >
                 <div className="min-w-0 md:flex-1">
                   <form.AppField name={`items[${i}].name`}>
                     {(field) => <field.Input label="کالا" />}
                   </form.AppField>
                 </div>
-                <div className="flex items-end gap-2 md:basis-1/3">
+                <FieldRow className="md:basis-1/3">
                   <div className="min-w-0 flex-1">
                     <form.AppField name={`items[${i}].qty`}>
                       {(field) => <field.NumberInput label="تعداد" min={1} />}
@@ -266,7 +266,7 @@ export const OrderItems = withForm({
                   >
                     <IconTrash />
                   </Button>
-                </div>
+                </FieldRow>
               </div>
             ))}
             <div>

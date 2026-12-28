@@ -70,7 +70,7 @@ src/
   for a page-long form and `narrow` for settings, search and short forms. All tabs of a `TabLayout`
   share one width, the one its widest tab needs, and a notice only some tabs have goes below the
   tabs, so nothing moves when the tab changes.
-- **Long forms** use `<FormActions sticky>` to keep buttons in view on a solid `bg-card` bar. On a phone it takes the place of the bottom navigation.
+- **Long forms** use `<FormActions sticky>` to keep the card's footer with the buttons in view. On a phone it takes the place of the bottom navigation.
 - **Records:**
   - a list calls `useRememberList('name', search)`, and its detail page passes
     `pager={<RecordPager {...useRecordPager({ … })} record="…" />}` to `PageLayout` / `TabLayout`
@@ -85,7 +85,8 @@ src/
     `lg:grid-cols-2`) for dense side-by-side detail cards and `sm:grid-cols-2 xl:grid-cols-4` for
     KPI strips.
 - **Numbers and charts** (`ravand check` rules in brackets; working code in the `dashboard-page` recipe):
-  - a status has its badge's colour in a chart too, taken from the same record (`status-color`), and
+  - a status takes the chart shade of its badge colour, livelier on a large area: success `--chart-2`,
+    warning `--chart-3`, info `--chart-1`, destructive `--chart-5` (`status-color`), and
     no two statuses share the same colour token in a chart (`duplicate-chart-color`);
   - dual-axis charts use two clearly distinct hues (`--chart-1` + `--chart-3`);
   - a donut shows count and percent in its legend (with an explicit unit on counts such as `۴ نفر`
@@ -133,6 +134,14 @@ src/
   - a form component is only a form: it works on a page and in `FormDialog`;
   - keep `FormDialog` to ~6–8 fields; forms with 10+ fields belong on a dedicated page
     (`PageLayout width="wide"`);
+  - on a page or an edit tab the form is in a card, never bare on the canvas: the page writes
+    `<Card><CardContent><OrderForm /></CardContent></Card>`, and the form stays without a card so it
+    also fits `FormDialog` (`form-card`);
+  - every page form looks the same: one card, its sections as `<FieldSet><FieldLegend>…`, and
+    `<FormActions>` last in it (Cancel, then Save), where it becomes the card's footer by itself
+    (`form-footer`);
+  - fields side by side with a button or text go in `<FieldRow>`, never `items-end` or a margin by
+    hand: an error under one field must not move the others (`field-row`);
   - `FormActions` moves into the dialog footer by itself; never pass `onCancel` or render a second
     Cancel button inside `FormDialog`, because `FormDialog` already provides Cancel (`dialog-cancel`);
   - the backend's error format is known only to `errors.ts`.

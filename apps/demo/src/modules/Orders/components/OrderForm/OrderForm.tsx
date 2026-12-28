@@ -8,7 +8,6 @@ import {
   useLeaveGuard,
 } from '@bonyad/ravand/form'
 import { Button } from '@bonyad/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@bonyad/ui/card'
 import { FieldGroup } from '@bonyad/ui/field'
 import { Separator } from '@bonyad/ui/separator'
 import { useMutation, useQuery } from '@tanstack/react-query'
@@ -188,13 +187,9 @@ export function OrderForm({
           const shipping = Math.max(0, shippingFee ?? 0)
           const grandTotal = itemsSubtotal + shipping
           return (
-            <Card size="sm">
-              <CardHeader>
-                <CardTitle className="text-sm font-medium">
-                  {t.form.totalsTitle}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-2 text-sm">
+            <section className="flex flex-col gap-4 rounded-lg bg-muted/50 p-4">
+              <h2 className="text-sm font-medium">{t.form.totalsTitle}</h2>
+              <div className="flex flex-col gap-2 text-sm">
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-muted-foreground">
                     {t.fields.subtotal}
@@ -216,8 +211,8 @@ export function OrderForm({
                     {formatMoney(grandTotal)}
                   </span>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </section>
           )
         }}
       </form.Subscribe>

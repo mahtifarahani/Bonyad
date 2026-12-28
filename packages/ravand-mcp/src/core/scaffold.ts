@@ -547,12 +547,12 @@ export function ${c.Item}Form({ ${c.item}, onSuccess, onCancel }: ${c.Item}FormP
       </FieldGroup>
 
       <FormActions>
-        ${english ? '<form.SubmitButton>Save</form.SubmitButton>' : '<form.SubmitButton />'}
         {onCancel && (
-          <Button type="button" variant="ghost" onClick={onCancel}>
+          <Button type="button" variant="outline" onClick={onCancel}>
             ${label(c, 'انصراف', 'Cancel')}
           </Button>
         )}
+        ${english ? '<form.SubmitButton>Save</form.SubmitButton>' : '<form.SubmitButton />'}
       </FormActions>
     </Form>
   )
@@ -562,6 +562,7 @@ export function ${c.Item}Form({ ${c.item}, onSuccess, onCancel }: ${c.Item}FormP
 
 function createPage(c: Context) {
   return `import { PageLayout } from '@bonyad/ravand/layouts'
+import { Card, CardContent } from '@bonyad/ui/card'
 import { useNavigate } from '@tanstack/react-router'
 
 import { ${c.Item}Form } from '../../components/${c.Item}Form'
@@ -572,7 +573,11 @@ export function ${c.Page}CreatePage() {
 
   return (
     <PageLayout width="narrow">
-      <${c.Item}Form onSuccess={back} onCancel={back} />
+      <Card>
+        <CardContent>
+          <${c.Item}Form onSuccess={back} onCancel={back} />
+        </CardContent>
+      </Card>
     </PageLayout>
   )
 }
@@ -667,7 +672,8 @@ export function ${c.Item}Summary() {
 }
 
 function editPage(c: Context) {
-  return `import { useSuspenseQuery } from '@tanstack/react-query'
+  return `import { Card, CardContent } from '@bonyad/ui/card'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 
 import { ${c.item}Query } from '../../api'
@@ -675,14 +681,20 @@ import { ${c.Item}Form } from '../../components/${c.Item}Form'
 
 const route = getRouteApi('${routeId(c, '/$id/edit')}')
 
-/** The edit tab: only the form (the page around it is the TabLayout's). */
+/** The edit tab: the form in a card (the page around it is the TabLayout's). */
 export function ${c.Page}EditPage() {
   const { id } = route.useParams()
   const { data: ${c.item} } = useSuspenseQuery(${c.item}Query(id))
   const navigate = useNavigate()
   const back = () => navigate({ to: '/${c.path}/$id', params: { id } })
 
-  return <${c.Item}Form ${c.item}={${c.item}} onSuccess={back} onCancel={back} />
+  return (
+    <Card>
+      <CardContent>
+        <${c.Item}Form ${c.item}={${c.item}} onSuccess={back} onCancel={back} />
+      </CardContent>
+    </Card>
+  )
 }
 `
 }

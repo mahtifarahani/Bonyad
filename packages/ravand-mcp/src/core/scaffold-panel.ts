@@ -674,11 +674,12 @@ function statusCard() {
 import { useLocale } from '@bonyad/ui/locale'
 import { cn } from 'tailwind-variants'
 
+/** The chart shade of each badge colour: livelier than the badge's text colour on a large area. */
 const FILL = {
-  success: 'bg-success',
-  warning: 'bg-warning',
-  info: 'bg-info',
-  destructive: 'bg-destructive',
+  success: 'bg-chart-2',
+  warning: 'bg-chart-3',
+  info: 'bg-chart-1',
+  destructive: 'bg-chart-5',
   secondary: 'bg-muted-foreground',
 }
 

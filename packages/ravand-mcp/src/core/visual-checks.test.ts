@@ -7,6 +7,9 @@ import {
   dialogDuplicateCancel,
   donutNumbers,
   duplicateChartColors,
+  fieldRows,
+  formCards,
+  formFooters,
   longMenuTitles,
   menuEntries,
   namedBadgeColors,
@@ -37,7 +40,7 @@ describe('status-color', () => {
   it('compares a chart with the badges of the same statuses', () => {
     expect(
       run(
-        `const C: Record<Status, string> = { paid: 'var(--chart-2)', late: 'var(--destructive)', draft: 'var(--muted-foreground)' }`,
+        `const C: Record<Status, string> = { paid: 'var(--chart-1)', late: 'var(--destructive)', draft: 'var(--muted-foreground)' }`,
       ),
     ).toBe(1)
     expect(
@@ -51,6 +54,12 @@ describe('status-color', () => {
     expect(
       run(
         `const C = { paid: 'var(--success)', late: 'var(--color-destructive)', draft: 'var(--chart-5)' }`,
+      ),
+    ).toBe(0)
+    // The chart shades of the same colours.
+    expect(
+      run(
+        `const C = { paid: 'var(--chart-2)', late: 'var(--chart-5)', draft: 'var(--muted-foreground)' }`,
       ),
     ).toBe(0)
     expect(
@@ -331,4 +340,68 @@ describe('wide-table', () => {
       ),
     ).toBe(1)
   })
+})
+
+it('form-card: a form on a page is in a card', () => {
+  const page = 'modules/Orders/modules/Create/Page.tsx'
+  const form = `export function OrderForm() { return <Form form={form}><form.AppField name="code" /></Form> }`
+  const hits = (text: string, source = form, file = page) =>
+    formCards(file, text, new Map([['OrderForm.tsx', source]])).length
+  const bare = '<PageLayout><OrderForm /></PageLayout>'
+  expect(hits(bare)).toBe(1)
+  expect(
+    hits(
+      '<PageLayout><Card><CardContent><OrderForm /></CardContent></Card></PageLayout>',
+    ),
+  ).toBe(0)
+  // A form that brings its own card; a card below the fields doesn't count.
+  expect(
+    hits(bare, form.replace('<form.AppField', '<Card><form.AppField')),
+  ).toBe(0)
+  expect(hits(bare, form.replace('</Form>', '<Card /></Form>'))).toBe(1)
+  // Fields written in the page itself.
+  expect(hits('<Form form={form}><form.AppField name="q" /></Form>')).toBe(1)
+  expect(
+    hits('<Card><Form form={form}><form.AppField name="q" /></Form></Card>'),
+  ).toBe(0)
+  // A dialog is a surface of its own; a form without fields we can see is left alone.
+  expect(hits('<FormDialog><OrderForm /></FormDialog>')).toBe(0)
+  expect(hits(bare, 'export const other = 1')).toBe(0)
+  expect(
+    hits(bare, form, 'modules/Orders/components/OrderDialog/OrderDialog.tsx'),
+  ).toBe(0)
+})
+
+it('field-row: fields side by side are aligned at the top', () => {
+  const row = (classes: string, body = '<field.Input label="Qty" />') =>
+    count(fieldRows(`<div className="${classes}"><div>x</div>${body}</div>`))
+  expect(row('flex items-end gap-2')).toBe(1)
+  expect(row('flex flex-col md:flex-row md:items-end')).toBe(1)
+  expect(row('flex items-start gap-2')).toBe(0)
+  // No labelled field inside, or only after the row.
+  expect(row('flex items-end', '<Button />')).toBe(0)
+  expect(
+    count(
+      fieldRows(
+        '<div className="flex items-end"><Button /></div><field.Input label="Qty" />',
+      ),
+    ),
+  ).toBe(0)
+})
+
+it('form-footer: the buttons are in the card of the fields', () => {
+  const field = '<form.AppField name="code" />'
+  const actions = '<FormActions sticky><form.SubmitButton /></FormActions>'
+  expect(
+    count(
+      formFooters(`<Card><CardContent>${field}</CardContent></Card>${actions}`),
+    ),
+  ).toBe(1)
+  expect(
+    count(
+      formFooters(`<Card><CardContent>${field}${actions}</CardContent></Card>`),
+    ),
+  ).toBe(0)
+  // The page puts the card around this one.
+  expect(count(formFooters(`<Form>${field}${actions}</Form>`))).toBe(0)
 })

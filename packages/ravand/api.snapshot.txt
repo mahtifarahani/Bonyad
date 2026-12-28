@@ -327,6 +327,11 @@ export interface ShowConfirmOptions {
 }
 export declare function showConfirm(options: ShowConfirmOptions): Promise<boolean>;
 
+=== form/components/FieldRow/FieldRow.d.ts
+import type { ComponentProps } from 'react';
+export type FieldRowProps = ComponentProps<'div'>;
+export declare function FieldRow({ className, ...props }: FieldRowProps): import("react").JSX.Element;
+
 === form/components/Form/Form.d.ts
 import { type ReactNode } from 'react';
 import { type AnyFormApi } from '@tanstack/react-form';
@@ -3752,6 +3757,7 @@ export declare function useLeaveGuard(form: AnyFormApi): void;
 
 === form/index.d.ts
 export { Form, type FormProps } from './components/Form/Form';
+export { FieldRow, type FieldRowProps } from './components/FieldRow/FieldRow';
 export { FormActions, type FormActionsProps, } from './components/FormActions/FormActions';
 export { FormActionsTarget } from '../dialog';
 export { SubmitButton, type SubmitButtonProps, } from './components/SubmitButton/SubmitButton';

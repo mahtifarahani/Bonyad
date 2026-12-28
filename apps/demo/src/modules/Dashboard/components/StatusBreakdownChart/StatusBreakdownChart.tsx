@@ -22,15 +22,11 @@ import {
   type ChartConfig,
 } from '@bonyad/ui/chart'
 
-import { ORDER_STATUS_COLORS } from '@/modules/Orders/constants'
+import { ORDER_STATUS_CHART_COLORS } from '@/modules/Orders/constants'
 import { useDemoLocale } from '@/modules/Panel/i18n'
 
 import { useDashboardCopy } from '../../messages'
-import type { OrderStatus, StatusBreakdownItem } from '../../types'
-
-/** The colour of the status's badge in the tables (for a `secondary` badge: `var(--muted-foreground)`). */
-const statusColor = (status: OrderStatus) =>
-  `var(--${ORDER_STATUS_COLORS[status]})`
+import type { StatusBreakdownItem } from '../../types'
 
 interface StatusBreakdownChartProps {
   data: StatusBreakdownItem[]
@@ -55,7 +51,7 @@ export function StatusBreakdownChart({
     for (const item of data) {
       config[item.status] = {
         label: copy.statuses[item.status],
-        color: statusColor(item.status),
+        color: ORDER_STATUS_CHART_COLORS[item.status],
       }
     }
     return config
@@ -122,7 +118,7 @@ export function StatusBreakdownChart({
       scales: { x: null, y: null },
       color: {
         domain: chartRows.map((row) => row.status),
-        range: chartRows.map((row) => statusColor(row.status)),
+        range: chartRows.map((row) => ORDER_STATUS_CHART_COLORS[row.status]),
       },
       tooltip,
     })
@@ -170,7 +166,7 @@ export function StatusBreakdownChart({
                               </span>
                             </span>
                           ),
-                          color: statusColor(datum.status),
+                          color: ORDER_STATUS_CHART_COLORS[datum.status],
                         },
                         {
                           label: copy.statusChart.revenueLabel,
@@ -189,7 +185,9 @@ export function StatusBreakdownChart({
                   <span
                     aria-hidden
                     className="size-2.5 rounded-[3px]"
-                    style={{ backgroundColor: statusColor(row.status) }}
+                    style={{
+                      backgroundColor: ORDER_STATUS_CHART_COLORS[row.status],
+                    }}
                   />
                   {row.label}
                   <span className="ms-auto font-medium">

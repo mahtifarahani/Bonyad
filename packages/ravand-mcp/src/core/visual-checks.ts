@@ -91,7 +91,7 @@ export function duplicateChartColors(
       hits.push({
         index,
         message: `${name} gives both "${first}" and "${second}" ${token}: two statuses share one colour in the chart`,
-        fix: `Give "${first}" and "${second}" distinct colour tokens (e.g. success, warning, info, destructive, muted-foreground, or distinct --chart-N tokens).`,
+        fix: `Give "${first}" and "${second}" distinct colour tokens (distinct --chart-N tokens, or muted-foreground).`,
       })
     }
   }
@@ -213,6 +213,14 @@ export function wideTables(
   return hits
 }
 
+/** The livelier shade of each badge colour, for the large areas of a chart. */
+const CHART_SHADE: Record<string, string> = {
+  success: 'var(--chart-2)',
+  warning: 'var(--chart-3)',
+  info: 'var(--chart-1)',
+  destructive: 'var(--chart-5)',
+}
+
 /** A chart's own colours for a status that has other colours on its badges. */
 export function statusColors(text: string, badges: ColorMap[]): VisualHit[] {
   if (!text.includes('var(--')) return []
@@ -229,7 +237,10 @@ export function statusColors(text: string, badges: ColorMap[]): VisualHit[] {
           [...colors].filter(
             ([key, value]) =>
               STATUS_COLOR.test(badge.get(key)!) &&
-              value.replace('--color-', '--') !== `var(--${badge.get(key)})`,
+              ![
+                `var(--${badge.get(key)})`,
+                CHART_SHADE[badge.get(key)!],
+              ].includes(value.replace('--color-', '--')),
           ),
         )
       // Another record with the same keys may agree with the chart.
@@ -239,7 +250,7 @@ export function statusColors(text: string, badges: ColorMap[]): VisualHit[] {
         {
           index,
           message: `${name} gives "${key}" ${value}, but its badge has another colour: one status, two colours`,
-          fix: `Take the chart's colours from the badge's record: \`var(--\${STATUS_COLORS[status]})\` (for "secondary": var(--muted-foreground)).`,
+          fix: 'Give the status the chart shade of its badge colour: success var(--chart-2), warning var(--chart-3), info var(--chart-1), destructive var(--chart-5), secondary var(--muted-foreground).',
         },
       ]
     },
@@ -407,6 +418,99 @@ export function phoneCards(file: string, text: string): VisualHit[] {
         'two number cards share a row on a phone: a long amount is cut in the middle',
       fix: 'One column on a phone: grid gap-4 sm:grid-cols-2 xl:grid-cols-4.',
     }))
+}
+
+/** The fields of a page's form lie bare on the grey canvas: neither the page nor the form has a card around them. */
+export function formCards(
+  file: string,
+  text: string,
+  sources: Map<string, string>,
+): VisualHit[] {
+  if (!/(?:^|\/)Page\.tsx$/.test(file)) return []
+  // The first card opens before the first field.
+  const carded = (source: string, field: RegExp) => {
+    const card = source.search(/<Card\b/)
+    return card !== -1 && card < source.search(field)
+  }
+  const fix =
+    'Put the form in a card on the page: <Card><CardContent><XForm /></CardContent></Card> (@bonyad/ui/card). The form itself stays without one, so it also fits a FormDialog.'
+  const hits: VisualHit[] = []
+  const inline = text.search(/<\w+\.AppField\b/)
+  if (inline !== -1 && !carded(text, /<\w+\.AppField\b/))
+    hits.push({
+      index: inline,
+      message: "this page's form fields are not in a card",
+      fix,
+    })
+  for (const { index, 1: name } of text.matchAll(/<(\w+Form)\b/g)) {
+    if (carded(text, new RegExp(`<${name}\\b`))) continue
+    if (/<FormDialog\b/.test(text.slice(0, index))) continue
+    const declared = new RegExp(`\\b(?:function|const)\\s+${name}\\b`)
+    const source = [...sources.values()].find((other) => declared.test(other))
+    if (
+      !source ||
+      !/<\w+\.AppField\b/.test(source) ||
+      carded(source, /<\w+\.AppField\b/)
+    )
+      continue
+    hits.push({ index, message: `<${name}> is not in a card`, fix })
+  }
+  return hits
+}
+
+/**
+ * A page form of its own design: its buttons float outside the card its fields are in, so the page
+ * has another button bar than every other form.
+ */
+export function formFooters(text: string): VisualHit[] {
+  const actions = text.search(/<FormActions\b/)
+  const field = text.search(/<\w+\.AppField\b/)
+  if (actions === -1 || field === -1) return []
+  /** How many cards are open at this point. */
+  const cards = (end: number) =>
+    [...text.slice(0, end).matchAll(/<(\/?)Card\b[^<>]*?(\/?)>/g)].reduce(
+      (depth, tag) => depth + (tag[1] ? -1 : tag[2] ? 0 : 1),
+      0,
+    )
+  if (cards(field) < 1 || cards(actions) > 0) return []
+  return [
+    {
+      index: actions,
+      message: "the form's buttons are outside the card its fields are in",
+      fix: "One form is one card: its sections are <FieldSet><FieldLegend>…</FieldLegend>…</FieldSet> in one <CardContent>, and <FormActions> comes last in it, where it becomes the card's footer.",
+    },
+  ]
+}
+
+/** Fields aligned at the bottom: an error under one of them pushes the others down. */
+export function fieldRows(text: string): VisualHit[] {
+  const hits: VisualHit[] = []
+  for (const open of text.matchAll(
+    /<div\b[^<>]*\bclassName=['"][^'"]*\bitems-(?:end|center|baseline)\b[^'"]*['"][^<>]*>/g,
+  )) {
+    // What this <div> holds, up to its own closing tag.
+    let depth = 1
+    let end = text.length
+    const start = open.index + open[0].length
+    for (const tag of text
+      .slice(start)
+      .matchAll(/<div\b[^<>]*?(\/?)>|<\/div>/g)) {
+      if (tag[0] === '</div>') depth--
+      else if (!tag[1]) depth++
+      if (!depth) {
+        end = start + tag.index
+        break
+      }
+    }
+    if (!/<field\.\w+[^<>]*\blabel=/.test(text.slice(start, end))) continue
+    hits.push({
+      index: open.index,
+      message:
+        'these fields are aligned at the bottom: an error under one of them pushes the others down',
+      fix: 'Use <FieldRow> (@bonyad/ravand/form) for fields with a button or text beside them; for fields only, items-start.',
+    })
+  }
+  return hits
 }
 
 interface MenuEntry {

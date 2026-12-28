@@ -20,6 +20,9 @@ import {
   dialogDuplicateCancel,
   donutNumbers,
   duplicateChartColors,
+  fieldRows,
+  formCards,
+  formFooters,
   longMenuTitles,
   menuEntries,
   namedBadgeColors,
@@ -86,8 +89,17 @@ export type RuleId =
   | 'dialog-cancel'
   | 'duplicate-chart-color'
   | 'wide-table'
+  | 'form-card'
+  | 'form-footer'
+  | 'field-row'
 
 export const RULES: Record<RuleId, string> = {
+  'field-row':
+    'Fields side by side are aligned at the top (FieldRow from @bonyad/ravand/form, or items-start), so an error under one moves no other.',
+  'form-footer':
+    'Every page form looks the same: one card, sections as FieldSet, and FormActions last in it as the footer.',
+  'form-card':
+    'A form on a page is in a Card: the page (or the edit tab) wraps it, and the form itself stays without one so it also fits a FormDialog.',
   'package-subpath':
     'Packages are imported by subpath: @bonyad/ravand/<app|router|table|form|layouts|dialog>, @bonyad/ui/<name>.',
   'module-import':
@@ -152,7 +164,7 @@ export const RULES: Record<RuleId, string> = {
   'conditional-required':
     'A required form schema field rendered only under a condition blocks saving silently when hidden: make it optional in the schema and check it in superRefine when active.',
   'status-color':
-    'A status has one colour everywhere: a chart takes it from the record of badge colours.',
+    'A status has one colour everywhere: a chart takes the --chart-N shade of its badge colour (success 2, warning 3, info 1, destructive 5).',
   'chart-numbers':
     'A donut shows its numbers without a hover: count and percent per row in its legend, and a unit beside the total.',
   'bar-zero': 'The axis of a bar chart starts at zero.',
@@ -1219,6 +1231,11 @@ export function check(
       visual('chart-numbers', donutNumbers(stripped), 'dashboard-page')
       visual('bar-zero', barsFromZero(stripped))
       visual('phone-cards', phoneCards(file, stripped), 'dashboard-page')
+      if (stripped.includes('<field.'))
+        visual('field-row', fieldRows(stripped), 'form')
+      visual('form-footer', formFooters(stripped), 'form')
+      if (/(?:^|\/)Page\.tsx$/.test(file) && /Form\b/.test(stripped))
+        visual('form-card', formCards(file, stripped, sources()), 'form')
       if (/\bmenu\s*:/.test(stripped))
         visual(
           'short-title',

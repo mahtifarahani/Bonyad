@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 
 import { useRavandStrings } from '@bonyad/ravand/app'
-import { withForm } from '@bonyad/ravand/form'
+import { FieldRow, withForm } from '@bonyad/ravand/form'
 import { Button } from '@bonyad/ui/button'
 import { FieldLegend, FieldSet } from '@bonyad/ui/field'
 import { IconPlus, IconTrash } from '@tabler/icons-react'
@@ -57,7 +57,7 @@ export const OrderItems = withForm({
               return (
                 <div
                   key={i}
-                  className="flex flex-col gap-2 md:flex-row md:items-end"
+                  className="flex flex-col gap-2 md:flex-row md:items-start"
                 >
                   <div className="min-w-0 md:flex-1">
                     <form.AppField name={`items[${i}].productId`}>
@@ -70,7 +70,7 @@ export const OrderItems = withForm({
                       )}
                     </form.AppField>
                   </div>
-                  <div className="flex items-end gap-2 md:basis-2/5">
+                  <FieldRow className="md:basis-2/5">
                     <div className="min-w-0 flex-1">
                       <form.AppField name={`items[${i}].qty`}>
                         {(field) => (
@@ -93,7 +93,7 @@ export const OrderItems = withForm({
                     >
                       <IconTrash />
                     </Button>
-                  </div>
+                  </FieldRow>
                 </div>
               )
             })}
