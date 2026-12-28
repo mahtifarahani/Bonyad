@@ -94,4 +94,27 @@ describe('TabLayout', () => {
     expect(await screen.findByText('توضیح صریح')).toBeTruthy()
     expect(screen.queryByText('پروندهٔ مشتری')).toBeNull()
   })
+
+  it('stops a tab that is a form at the wide width, and nothing else', async () => {
+    renderApp('/orders/7/items')
+    const content = (await screen.findByText('محتوای اقلام')).parentElement!
+    expect(content.dataset.slot).toBe('tab-layout-content')
+    const limited = /\[(:is\(.+)\]:max-w-6xl/.exec(content.className)![1]
+    const matches = (html: string) => {
+      content.innerHTML = html
+      const selector = limited.replaceAll('&', '[data-slot=tab-layout-content]')
+      return [...document.querySelectorAll(selector)].map((el) => el.id)
+    }
+    const card = (id: string, inner: string) =>
+      `<div id="${id}" data-slot="card"><div data-slot="card-content">${inner}</div></div>`
+    expect(matches('<form id="form"></form>')).toEqual(['form'])
+    expect(matches(card('card', '<form></form>'))).toEqual(['card'])
+    expect(
+      matches(
+        '<section data-slot="page-layout"><form id="form"></form></section>',
+      ),
+    ).toEqual(['form'])
+    expect(matches(card('list', '<table></table>'))).toEqual([])
+    expect(matches(`<div>${card('grid', '<form></form>')}</div>`)).toEqual([])
+  })
 })
