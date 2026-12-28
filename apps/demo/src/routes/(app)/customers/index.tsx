@@ -12,7 +12,13 @@ export const Route = createFileRoute('/(app)/customers/')({
       return routeTitle('customers')
     },
     icon: IconUsers,
-    menu: { order: 3 },
+    menu: {
+      order: 3,
+      // The phone's bottom bar has room for about eight letters.
+      get shortTitle() {
+        return routeTitle('customersShort')
+      },
+    },
     hotkey: ['G', 'C'],
   },
   validateSearch: customersSearch,

@@ -84,6 +84,7 @@ export function pick<T>(locale: Locale, values: { fa: T; en: T }): T {
 
 const ROUTE_TITLES = {
   dashboard: { fa: 'داشبورد', en: 'Dashboard' },
+  dashboardShort: { fa: 'داشبورد', en: 'Home' },
   orders: { fa: 'سفارش‌ها', en: 'Orders' },
   orderNew: { fa: 'سفارش جدید', en: 'New Order' },
   orderDetail: { fa: 'سفارش', en: 'Order' },
@@ -92,6 +93,7 @@ const ROUTE_TITLES = {
   orderEdit: { fa: 'ویرایش', en: 'Edit' },
   orderHistory: { fa: 'تاریخچه', en: 'History' },
   customers: { fa: 'مشتریان', en: 'Customers' },
+  customersShort: { fa: 'مشتریان', en: 'Clients' },
   customerDetail: { fa: 'مشتری', en: 'Customer' },
   customerOverview: { fa: 'نمای کلی', en: 'Overview' },
   customerOrders: { fa: 'سفارش‌ها', en: 'Orders' },

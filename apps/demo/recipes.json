@@ -28,7 +28,18 @@
     "modules/Returns/components/NoteField/index.ts": "a note whose `@` suggests teammates (`@bonyad/ui/trigger-menu`); `field.Textarea` if you don't need it",
     "modules/Returns/components/ReturnContextPane/index.ts": "your own pane with what helps to decide (the customer, the order)",
     "modules/Returns/components/ReturnDetailPane/index.ts": "your own pane with the open request and its Approve and Reject buttons",
-    "modules/Reports/schemas.ts": "the report page's own search schema (its date range)"
+    "modules/Reports/schemas.ts": "the report page's own search schema (its date range)",
+    "modules/Dashboard/types.ts": "the shape of the dashboard's answer; write your own API's",
+    "modules/Dashboard/schemas.ts": "the page's search schema: one `range` key",
+    "modules/Dashboard/messages.ts": "demo copy dictionary; replace with plain strings in a single-language panel",
+    "modules/Dashboard/components/WaitingQueue/index.ts": "optional cards of work that waits, each a link to its filtered list",
+    "modules/Dashboard/components/RecentOrdersCard/RecentOrdersCard.tsx": "optional card with the last rows of a list and a link to all of them",
+    "modules/Dashboard/components/LowStockCard/LowStockCard.tsx": "optional card with the rows that need attention",
+    "modules/Customers/api.ts": "`customerQuery(id)`, `customersQuery(search)` and `customerOrdersQuery(id)`, as api.ts in `offset-list`",
+    "modules/Customers/constants.ts": "status and tier labels with their badge colours",
+    "modules/Customers/messages.ts": "demo copy dictionary; replace with plain strings in a single-language panel",
+    "modules/Customers/components/CustomerDialog/index.ts": "a FormDialog that edits the record (see recipe form)",
+    "modules/Customers/modules/Detail/components/CustomerSummary/index.ts": "barrel export of CustomerSummary.tsx"
   },
   "recipes": [
     {
@@ -63,7 +74,7 @@
         "schemas.ts declares the URL contract; .meta() describes the filter bar.",
         "api.ts is the one place that maps the search to API parameters.",
         "A filter whose choices come from the server (a doctor): z.string().optional().meta({ label }) without options in schemas.ts, and useTableSearch(route, schema, { options: { doctorId: names } }) in the page, with names = { [id]: name } from a useQuery (undefined while it loads).",
-        "One <table.AppTable> goes around the toolbar, the table and the pagination: a part outside it crashes the page.",
+        "One <table.AppTable> goes around the toolbar, the table and the pagination: a part outside it crashes the page. More buttons, such as a table/board switch, go in DataTableToolbar's `actions`, not beside it.",
         "A phone number or national ID in a column: <cell.LtrCell digits />, in the panel's own digits.",
         "Filter and sort changes go back to page 1 and replace the history entry.",
         "columns.tsx sets meta: { card: 'title' | 'subtitle' | 'badge' } for phone cards and links the record identifier directly (omit an eye-icon action when the name links and there are no other row actions)."
@@ -177,6 +188,45 @@
         "modules/Orders/modules/Detail/components/OrderItemsTable/index.ts",
         "routes/(app)/orders/$id/edit.tsx",
         "modules/Orders/modules/Edit/Page.tsx"
+      ]
+    },
+    {
+      "slug": "dashboard-page",
+      "title": "Dashboard with numbers and charts",
+      "summary": "Numbers with their change, a two-axis chart from zero, and a donut with its counts, all from one query.",
+      "demoPath": "/dashboard",
+      "points": [
+        "Every number comes from the same rows, also in mock data: the total is the sum of the chart, and a change is counted from this period and the one before.",
+        "A status has the colour of its badge: `var(--${ORDER_STATUS_COLORS[status]})`, never `var(--chart-N)`. The legend is a list with count and percent, and the donut's centre says what it counts.",
+        "Two series on one chart: one axis each, both from zero with the same number of ticks (`axisTicks`), and the legend says which axis. The title names only what is drawn, and a period that is not over says so. Points on every line or on none; an empty period shows a message, not empty axes.",
+        "Whole amounts have no cents in a tooltip: formatNumber(value, { style: 'currency', currency: 'USD', trailingZeroDisplay: 'stripIfInteger' }) (toman has none).",
+        "A link in a card's header is `buttonVariants({ variant: 'link', size: 'sm', className: '-my-0.5 h-6 px-0!' })`, so it lines up with the title and the card's edge.",
+        "One gap (`gap-4`) between rows and columns. Number cards are one per row on a phone (`grid gap-4 sm:grid-cols-2 xl:grid-cols-4`), so a long amount is never cut."
+      ],
+      "files": [
+        "modules/Dashboard/api.ts",
+        "modules/Dashboard/Page.tsx",
+        "modules/Dashboard/components/KpiGrid/KpiGrid.tsx",
+        "modules/Dashboard/components/RevenueChart/RevenueChart.tsx",
+        "modules/Dashboard/components/StatusBreakdownChart/StatusBreakdownChart.tsx"
+      ]
+    },
+    {
+      "slug": "record-page",
+      "title": "Record page that fills its screen",
+      "summary": "The record's name in the title and breadcrumb, its numbers in one strip, related rows and a chart beside contact and notes.",
+      "demoPath": "/customers/1",
+      "points": [
+        "The section's __layout.tsx has the list's title and the record's route has `head` with its name: the breadcrumb is then «Customers / Ali Rezaei».",
+        "Beside the facts comes what people open the record for: its related rows, a trend, notes. One card of facts leaves half the page blank.",
+        "Tabs: see the `tabs` recipe."
+      ],
+      "files": [
+        "routes/(app)/customers/__layout.tsx",
+        "routes/(app)/customers/$id/__layout.tsx",
+        "routes/(app)/customers/$id/index.tsx",
+        "modules/Customers/modules/Detail/Page.tsx",
+        "modules/Customers/modules/Detail/components/CustomerSummary/CustomerSummary.tsx"
       ]
     },
     {

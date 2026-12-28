@@ -11,7 +11,6 @@ import {
 import {
   Chart,
   ChartContainer,
-  ChartLegend,
   ChartTooltipContent,
   defineChart,
   pie,
@@ -23,17 +22,15 @@ import {
   type ChartConfig,
 } from '@bonyad/ui/chart'
 
+import { ORDER_STATUS_COLORS } from '@/modules/Orders/constants'
 import { useDemoLocale } from '@/modules/Panel/i18n'
 
 import { useDashboardCopy } from '../../messages'
 import type { OrderStatus, StatusBreakdownItem } from '../../types'
 
-const STATUS_COLORS: Record<OrderStatus, string> = {
-  shipped: 'var(--chart-1)',
-  paid: 'var(--chart-2)',
-  pending: 'var(--chart-3)',
-  cancelled: 'var(--chart-5)',
-}
+/** The colour of the status's badge in the tables (for a `secondary` badge: `var(--muted-foreground)`). */
+const statusColor = (status: OrderStatus) =>
+  `var(--${ORDER_STATUS_COLORS[status]})`
 
 interface StatusBreakdownChartProps {
   data: StatusBreakdownItem[]
@@ -58,7 +55,7 @@ export function StatusBreakdownChart({
     for (const item of data) {
       config[item.status] = {
         label: copy.statuses[item.status],
-        color: STATUS_COLORS[item.status],
+        color: statusColor(item.status),
       }
     }
     return config
@@ -75,8 +72,11 @@ export function StatusBreakdownChart({
     [data, copy.statuses],
   )
 
+  // The number with its unit: a bare number doesn't say what it counts.
+  const centerLabel = `${t.formatNumber(totalCount)} ${copy.statusChart.totalLabel}`
+
   const definition = useMemo(() => {
-    const slices = pie(chartRows, { value: 'count', gapAngle: 0.03 })
+    const slices = pie(chartRows, { value: 'count', gapAngle: 0.015 })
     return defineChart({
       marks: [
         polar({
@@ -85,16 +85,17 @@ export function StatusBreakdownChart({
           marks: [
             radialArc(slices, {
               innerRadius: ({ radius }) => radius * 0.62,
-              cornerRadius: 4,
+              cornerRadius: 3,
               color: 'status',
               key: 'status',
+              stroke: 'none',
             }),
-            radialText([{ label: t.formatNumber(totalCount) }], {
+            radialText([{ label: centerLabel }], {
               angle: 0,
               radius: 0,
               text: 'label',
               fill: 'var(--foreground)',
-              fontSize: 22,
+              fontSize: 18,
               fontWeight: 700,
               anchor: 'middle',
               baseline: 'middle',
@@ -109,11 +110,11 @@ export function StatusBreakdownChart({
       scales: { x: null, y: null },
       color: {
         domain: chartRows.map((row) => row.status),
-        range: chartRows.map((row) => STATUS_COLORS[row.status]),
+        range: chartRows.map((row) => statusColor(row.status)),
       },
       tooltip,
     })
-  }, [chartRows, totalCount, t])
+  }, [chartRows, centerLabel])
 
   return (
     <Card className={className}>
@@ -122,48 +123,76 @@ export function StatusBreakdownChart({
         <CardDescription>{copy.statusChart.description}</CardDescription>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={chartConfig}>
-          <Chart
-            definition={definition}
-            ariaLabel={copy.statusChart.ariaLabel}
-            height={260}
-            renderTooltipBody={({ points }) => {
-              const point = points[0]
-              if (!point || !('status' in point.datum)) return null
-              const datum = point.datum
-              return (
-                <ChartTooltipContent
-                  dir={dir}
-                  title={datum.label}
-                  rows={[
-                    {
-                      label: copy.statusChart.countLabel,
-                      value: (
-                        <span className="inline-flex items-center gap-1">
-                          <span>{t.formatNumber(datum.count)}</span>
-                          <span className="text-muted-foreground">
-                            (
-                            {t.formatNumber(datum.fraction, {
-                              style: 'percent',
-                              maximumFractionDigits: 1,
-                            })}
-                            )
-                          </span>
-                        </span>
-                      ),
-                      color: STATUS_COLORS[datum.status],
-                    },
-                    {
-                      label: copy.statusChart.revenueLabel,
-                      value: t.formatMoney(datum.revenue),
-                    },
-                  ]}
-                />
-              )
-            }}
-          />
-          <ChartLegend />
-        </ChartContainer>
+        {totalCount === 0 ? (
+          <p className="py-12 text-center text-sm text-muted-foreground">
+            {copy.revenueChart.empty}
+          </p>
+        ) : (
+          <>
+            <ChartContainer config={chartConfig}>
+              <Chart
+                definition={definition}
+                ariaLabel={copy.statusChart.ariaLabel}
+                height={210}
+                renderTooltipBody={({ points }) => {
+                  const point = points[0]
+                  if (!point || !('status' in point.datum)) return null
+                  const datum = point.datum
+                  return (
+                    <ChartTooltipContent
+                      dir={dir}
+                      title={datum.label}
+                      rows={[
+                        {
+                          label: copy.statusChart.countLabel,
+                          value: (
+                            <span className="inline-flex items-center gap-1">
+                              <span>{t.formatNumber(datum.count)}</span>
+                              <span className="text-muted-foreground">
+                                (
+                                {t.formatNumber(datum.fraction, {
+                                  style: 'percent',
+                                  maximumFractionDigits: 1,
+                                })}
+                                )
+                              </span>
+                            </span>
+                          ),
+                          color: statusColor(datum.status),
+                        },
+                        {
+                          label: copy.statusChart.revenueLabel,
+                          value: t.formatMoney(datum.revenue),
+                        },
+                      ]}
+                    />
+                  )
+                }}
+              />
+            </ChartContainer>
+            {/* The legend with its numbers, so nobody has to hover to read a slice. */}
+            <ul className="divide-y divide-border/70">
+              {chartRows.map((row) => (
+                <li key={row.status} className="flex items-center gap-2 py-2">
+                  <span
+                    aria-hidden
+                    className="size-2.5 rounded-[3px]"
+                    style={{ backgroundColor: statusColor(row.status) }}
+                  />
+                  {row.label}
+                  <span className="ms-auto font-medium">
+                    {t.formatNumber(row.count)}
+                  </span>
+                  <span className="w-10 text-end text-xs text-muted-foreground">
+                    {t.formatNumber(totalCount ? row.count / totalCount : 0, {
+                      style: 'percent',
+                    })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </CardContent>
     </Card>
   )
