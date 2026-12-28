@@ -19,6 +19,15 @@ A few cases that are easy to misjudge:
 - **A bug fix** that makes a component do what its documentation says is a patch, even if an app relied on the bug.
 - **Types of TanStack, UI SDK and Zod** show through by design. A new major version of one of them is a new major version here.
 
+## UI SDK (beta)
+
+`@bonyad/ui` and `@bonyad/ravand` currently depend on `@ui-sdk/react` in `0.1.0-beta.*`. What that means for apps:
+
+- **Exact pin.** We pin `@ui-sdk/react` to an exact beta version instead of a caret range, so a routine install or lockfile refresh will not pull an untested beta.
+- **Breaking changes follow our semver.** When a new UI SDK beta changes an internal detail, we adapt our wrappers in a patch or minor release. If a change alters the public props or types that show through `@bonyad/ui`, we treat it as a breaking change and ship it in a new major version of Bonyad, checked against `api.snapshot.txt`.
+- **Stick to documented props.** Apps that use `@bonyad/ui`'s documented props and exports are shielded from most beta churn; apps that reach into undocumented `@ui-sdk/react` props should read the release notes before upgrading.
+- **If UI SDK breaks or stops.** `@bonyad/ui` keeps shadcn's component names, props and markup as its public contract. If UI SDK were abandoned or diverged too far, we can replace the primitive layer underneath (such as Base UI or Radix) behind the same `@bonyad/ui/*` exports, and any app can eject a single component at any time.
+
 ## What is supported
 
 | Runtime      | Versions                                                                                                |
