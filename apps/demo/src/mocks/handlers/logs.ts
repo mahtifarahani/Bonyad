@@ -1,3 +1,4 @@
+import { normalizeSearchText } from '@bonyad/ui/lib/locale'
 import { delay, HttpResponse, http } from 'msw'
 
 import {
@@ -79,7 +80,7 @@ const list = http.get('/api/logs', async ({ request }) => {
   const cursor = params.get('cursor')
   const level = params.get('level')
   const sources = params.get('source')?.split(',').filter(Boolean) ?? []
-  const q = params.get('q')?.trim().toLowerCase()
+  const q = normalizeSearchText(params.get('q') ?? '')
   const from = params.get('created_from')
   const to = params.get('created_to')
 
@@ -90,17 +91,17 @@ const list = http.get('/api/logs', async ({ request }) => {
     if (from && date < from) return false
     if (to && date > to) return false
     if (q) {
-      const hay = [
-        String(entry.id),
-        entry.message,
-        entry.messageEn,
-        entry.actor,
-        entry.actorEn,
-        entry.requestId,
-        entry.orderCode ?? '',
-      ]
-        .join(' ')
-        .toLowerCase()
+      const hay = normalizeSearchText(
+        [
+          String(entry.id),
+          entry.message,
+          entry.messageEn,
+          entry.actor,
+          entry.actorEn,
+          entry.requestId,
+          entry.orderCode ?? '',
+        ].join(' '),
+      )
       if (!hay.includes(q)) return false
     }
     return true

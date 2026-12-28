@@ -11,6 +11,8 @@ import {
   CommandList,
   CommandShortcut,
 } from '@bonyad/ui/command'
+import { normalizeSearchText } from '@bonyad/ui/lib/locale'
+import { useLocale } from '@bonyad/ui/locale'
 import { IconMoon, IconSearch, IconSun } from '@tabler/icons-react'
 import {
   HotkeysProvider,
@@ -134,6 +136,7 @@ function PaletteBody({
   children: CommandPaletteProps['children']
 }) {
   const t = useRavandStrings()
+  const { locale } = useLocale()
   const navigate = useNavigate()
   const menu = useMenu()
   const { resolvedTheme, setTheme } = useTheme()
@@ -148,7 +151,21 @@ function PaletteBody({
   useHotkey(ravandHotkeys.commandPalette, close, { requireReset: true })
 
   return (
-    <Command>
+    <Command
+      filter={(item, query) => {
+        const q = normalizeSearchText(query, locale)
+        if (!q) return true
+        return (
+          normalizeSearchText(item.label, locale).includes(q) ||
+          normalizeSearchText(String(item.value), locale).includes(q) ||
+          Boolean(
+            item.keywords?.some((kw) =>
+              normalizeSearchText(kw, locale).includes(q),
+            ),
+          )
+        )
+      }}
+    >
       <CommandInput placeholder={t.commandPlaceholder} />
       {/* Outside the list: a listbox holds only its options. */}
       <CommandEmpty>{t.noMatches}</CommandEmpty>

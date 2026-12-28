@@ -1,4 +1,5 @@
 import { parseDateRange } from '@bonyad/ravand/table'
+import { normalizeSearchText } from '@bonyad/ui/lib/locale'
 import { mutationOptions, queryOptions } from '@tanstack/react-query'
 
 import { request, toSearchParams } from '@/modules/API/client'
@@ -57,7 +58,7 @@ function buildOrdersParams(
     page,
     size,
     sort: field && `${field}.${dir}`,
-    q: search.q,
+    q: search.q ? normalizeSearchText(search.q, getLocale()) : undefined,
     status: search.status?.join(','),
     created_from: created?.from,
     created_to: created?.to,

@@ -123,4 +123,14 @@ describe('Autocomplete', () => {
     expect(field().value).toBe('مشاور')
     expect(read()?.value).toBe('مشاور')
   })
+
+  it('matches Persian items when typed with Arabic ی/ک and digits', async () => {
+    show({ items: ['علی کریمی', 'سفارش ۱۲۳', 'مدیر محصول'] })
+    await userEvent.type(field(), 'علي ك')
+    expect(screen.getAllByRole('option')).toHaveLength(1)
+    expect(screen.getByRole('option', { name: 'علی کریمی' })).toBeTruthy()
+    expect(screen.getByRole('option').querySelector('mark')?.textContent).toBe(
+      'علی ک',
+    )
+  })
 })

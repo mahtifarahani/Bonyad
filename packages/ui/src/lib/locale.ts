@@ -220,6 +220,41 @@ export function toLatinDigits(value: string): string {
   })
 }
 
+/**
+ * Normalises text for search comparison across Persian and Arabic keyboards:
+ * Arabic «ي» / «ى» → «ی», «ك» → «ک», «ۀ» → «ه», digits of every script → Latin,
+ * diacritics and tatweel stripped, ZWNJ/ZWJ folded to a space, whitespace collapsed, and lowercased.
+ * When `locale` is Arabic (`ar`), also folds hamza/alef variants (`أإآٱ` → `ا`, `ؤ` → `و`, `ئ` → `ی`)
+ * and teh marbuta (`ة` → `ه`).
+ *
+ * Use only for comparing or sending a search query (`q`), never to rewrite what a person typed into
+ * a form field. Your backend should apply the same folding to stored columns (for PostgreSQL:
+ * `translate(lower(col), 'يكى٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹', 'یکی01234567890123456789')`).
+ *
+ * @example
+ * normalizeSearchText('علي ۱۲۳') === normalizeSearchText('علی 123') // true
+ * normalizeSearchText('می‌شود') === normalizeSearchText('می شود') // true
+ * normalizeSearchText('أحمد', 'ar-EG') === normalizeSearchText('احمد', 'ar-EG') // true
+ */
+export function normalizeSearchText(value: string, locale?: string): string {
+  let text = toLatinDigits(value.normalize('NFKC'))
+    .replace(/[\u064b-\u065f\u0670\u0640]/g, '')
+    .replace(/[\u200c\u200d]+/g, ' ')
+    .replace(/[يى]/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/ۀ/g, 'ه')
+  if (locale && resolveLocale(locale).language === 'ar') {
+    text = text
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/ؤ/g, 'و')
+      .replace(/ئ/g, 'ی')
+  }
+  return (locale ? text.toLocaleLowerCase(locale) : text.toLowerCase())
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 const toDate = (value: DateValue): Date =>
   value instanceof Date
     ? value

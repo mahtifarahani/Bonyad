@@ -1,3 +1,4 @@
+import { normalizeSearchText } from '@bonyad/ui/lib/locale'
 import { toPersianDigits } from '@bonyad/ui/lib/persian'
 import { delay, HttpResponse, http } from 'msw'
 
@@ -102,16 +103,16 @@ const list = http.get('/api/orders', async ({ request }) => {
     'asc' | 'desc',
   ]
 
-  const needle = q?.toLowerCase()
+  const needle = q ? normalizeSearchText(q) : ''
   // Everything except the status filter: the status strip counts over this set.
   const matching = orders
     .filter((o) => (!from || o.createdAt >= from) && (!to || o.createdAt <= to))
     .filter(
       (o) =>
         !needle ||
-        o.code.toLowerCase().includes(needle) ||
-        o.customer.toLowerCase().includes(needle) ||
-        o.customerEn.toLowerCase().includes(needle),
+        normalizeSearchText(o.code).includes(needle) ||
+        normalizeSearchText(o.customer).includes(needle) ||
+        normalizeSearchText(o.customerEn).includes(needle),
     )
   const counts = Object.fromEntries(
     STATUSES.map((s) => [s, matching.filter((o) => o.status === s).length]),
