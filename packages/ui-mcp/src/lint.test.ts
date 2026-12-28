@@ -285,6 +285,33 @@ describe('lintUiSource', () => {
     ).toEqual([])
   })
 
+  it('reports a phone or an ID shown as the server gives it', () => {
+    const digits = (source: string) =>
+      lintUiSource('src/a.tsx', source, { persianDigits: true })
+        .filter((issue) => issue.check === 'digits')
+        .map(({ message }) => /: (\S+) is shown/.exec(message)?.[1])
+    expect(
+      digits(
+        'const a = `${patient.phone} — کد ملی ${patient.nationalId}`\nconst b = <p>موبایل: {row.original.guardian_phone}</p>',
+      ),
+    ).toEqual([
+      'patient.phone',
+      'patient.nationalId',
+      'row.original.guardian_phone',
+    ])
+    expect(
+      digits(
+        [
+          'const a = `کد ملی ${toPersianDigits(patient.nationalId)}`',
+          'const b = `موبایل ${phone}`',
+          'const c = `tel:${patient.phone}`',
+          'const d = `مدل ${item.phoneModel}`',
+          'const e = `${p.name} — ${p.phone}`',
+        ].join('\n'),
+      ),
+    ).toEqual([])
+  })
+
   it('flags an icon-only button without a name', () => {
     const lines = (jsx: string) =>
       checks(

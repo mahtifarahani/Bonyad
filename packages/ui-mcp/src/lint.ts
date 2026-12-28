@@ -465,9 +465,26 @@ function isPlainNumber(code: string, at: number, expression: string): boolean {
   return /[-*/%]/.test(e) || operands.some(isNumber)
 }
 
-/** `${…}` that puts a plain number in a Persian template literal. */
-function numbersInPersian(code: string): { index: number; text: string }[] {
-  const found: { index: number; text: string }[] = []
+// `patient.nationalId`, `row.original.guardian_phone`: the server's digits. A bare `phone` may be formatted already.
+const DIGITS_FIELD =
+  /^\w+(?:(?:\?|!)?\.\w+)*(?:\?|!)?\.(?:(?:\w*_)?(?:phone|mobile|tel|telephone|(?:phone|mobile)_?number|national_?(?:id|code)|postal_?code)|\w*[a-z](?:Phone|Mobile|Tel|Telephone|(?:Phone|Mobile)Number|National(?:Id|ID|Code)|PostalCode)|(?:phone|mobile)Number|national(?:Id|ID|Code)|postalCode)$/
+
+/** `کد ملی {patient.nationalId}` in JSX text: a phone number or an ID as the server gives it. */
+function digitFieldsInJsx(code: string): { index: number; text: string }[] {
+  const text = new RegExp(
+    `(?<=[>}])[^<>{}"'\`;=$]*${PERSIAN}[^<>{}"'\`;=$]*\\{\\s*([\\w.?!]+)\\s*\\}`,
+    'gu',
+  )
+  return [...code.matchAll(text)]
+    .filter((m) => DIGITS_FIELD.test(m[1]!))
+    .map((m) => ({ index: m.index + m[0].lastIndexOf(m[1]!), text: m[1]! }))
+}
+
+/** `${…}` that puts a plain number, a phone number or an ID in a Persian template literal. */
+function numbersInPersian(
+  code: string,
+): { index: number; text: string; digits?: boolean }[] {
+  const found: { index: number; text: string; digits?: boolean }[] = []
   const persian = new RegExp(PERSIAN, 'u')
   const scan = (from: number, to: number) => {
     for (let i = from; i < to;) {
@@ -498,6 +515,8 @@ function numbersInPersian(code: string): { index: number; text: string }[] {
         const expression = code.slice(open, end)
         if (shown && isPlainNumber(code, open, expression))
           found.push({ index: open, text: expression.trim() })
+        else if (shown && DIGITS_FIELD.test(expression.trim()))
+          found.push({ index: open, text: expression.trim(), digits: true })
         else scan(open, end)
       }
     }
@@ -804,14 +823,28 @@ export function lintUiSource(
   }
 
   if (options.persianDigits)
-    for (const { index, text } of numbersInPersian(code))
-      add(
-        'warn',
-        'digits',
-        index,
-        `Latin digits in Persian text: \${${text}} is a plain number.`,
-        `Write \${formatNumber(${/^String\(/.test(text) ? text.slice(7, -1) : text})}: from useLocale(), or '@bonyad/ui/lib/persian' outside a component (toPersianDigits for a code or a year).`,
-      )
+    for (const { index, text, digits } of [
+      ...numbersInPersian(code),
+      ...(/\.[jt]sx$/.test(file)
+        ? digitFieldsInJsx(code).map((hit) => ({ ...hit, digits: true }))
+        : []),
+    ])
+      if (digits)
+        add(
+          'warn',
+          'digits',
+          index,
+          `Latin digits in Persian text: ${text} is shown as the server gives it.`,
+          `Write formatDigits(${text}), from useLocale(), or toPersianDigits(${text}) from '@bonyad/ui/lib/persian' outside a component.`,
+        )
+      else
+        add(
+          'warn',
+          'digits',
+          index,
+          `Latin digits in Persian text: \${${text}} is a plain number.`,
+          `Write \${formatNumber(${/^String\(/.test(text) ? text.slice(7, -1) : text})}: from useLocale(), or '@bonyad/ui/lib/persian' outside a component (toPersianDigits for a code or a year).`,
+        )
 
   if (/\.[jt]sx$/.test(file))
     for (const index of handMadeBars(code))
