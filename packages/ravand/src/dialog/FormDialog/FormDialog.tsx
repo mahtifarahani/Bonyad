@@ -105,7 +105,7 @@ export function FormDialog({
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
-        <div className="-mx-3 min-h-0 overflow-x-hidden overflow-y-auto px-3">
+        <div className="-mx-3 -my-1 min-h-0 overflow-x-hidden overflow-y-auto px-3 py-1">
           {body}
         </div>
         <DialogFooter>

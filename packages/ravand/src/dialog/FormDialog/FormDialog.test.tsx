@@ -79,6 +79,17 @@ describe('FormDialog', () => {
     expect(footerButtons(footer)).toEqual(['انصراف', 'ذخیره'])
   })
 
+  it('pads the scrollable body so focus rings on the first and last inputs are not clipped', async () => {
+    render(<RavandProvider locale="fa-IR">{null}</RavandProvider>)
+    open()
+    const dialog = await screen.findByRole('dialog')
+    const body = dialog.querySelector('.overflow-y-auto')
+    expect(body?.className).toContain('py-1')
+    expect(body?.className).toContain('-my-1')
+    expect(body?.className).toContain('px-3')
+    expect(body?.className).toContain('-mx-3')
+  })
+
   describe('on mobile', () => {
     const width = window.innerWidth
     afterEach(() => {
