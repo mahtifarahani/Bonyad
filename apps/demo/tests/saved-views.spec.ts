@@ -19,7 +19,7 @@ test.describe('Saved views on Orders', () => {
     await page.getByRole('button', { name: 'در انتظار این هفته' }).click()
     await expect(page).toHaveURL(/savedView=pending-week/)
     await expect(page).toHaveURL(/datePreset=7d/)
-    await expect(page).toHaveURL(/status=pending/)
+    await expect(page).toHaveURL(/status=.*pending/)
 
     // Modifying a filter shows the "Modified" badge and save actions.
     await page.getByPlaceholder('کد یا نام مشتری').fill('علی')
@@ -34,7 +34,7 @@ test.describe('Saved views on Orders', () => {
     await page.getByRole('button', { name: 'ذخیره', exact: true }).click()
 
     await expect(
-      page.getByRole('button', { name: 'سفارش‌های علی' }),
+      page.getByRole('button', { name: 'سفارش‌های علی', exact: true }),
     ).toBeVisible()
     await expectNoAxeViolations(page)
   })

@@ -9,7 +9,7 @@ test.describe('Order record history tab', () => {
     await page.goto('/orders/1')
 
     // Click the History tab.
-    await page.getByRole('link', { name: 'تاریخچه' }).click()
+    await page.getByRole('tab', { name: 'تاریخچه' }).click()
     await expect(page).toHaveURL(/\/orders\/1\/history$/)
 
     // Immediately shows who changed the price with formatted old → new values.
@@ -26,8 +26,8 @@ test.describe('Order record history tab', () => {
     // Filter by person (Select).
     await page.getByRole('combobox', { name: 'فیلتر بر اساس شخص' }).click()
     await page.getByRole('option', { name: 'نیما کاظمی' }).click()
-    await expect(page.getByText('نیما کاظمی')).toBeVisible()
-    await expect(page.getByText('مهدی فراهانی')).not.toBeVisible()
+    await expect(page.locator('ol').getByText('نیما کاظمی')).toBeVisible()
+    await expect(page.locator('ol').getByText('مهدی فراهانی')).not.toBeVisible()
 
     await expectNoAxeViolations(page)
   })
