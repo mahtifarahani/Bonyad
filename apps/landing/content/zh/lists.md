@@ -70,7 +70,7 @@
 | 单元格             | 渲染内容                                                                 | 额外属性                                                                        |
 | ------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
 | `cell.TextCell`    | 纯文本字符串                                                             | —                                                                               |
-| `cell.LtrCell`     | RTL 页面中的从左到右文本（编码、邮箱、手机号）                           | —                                                                               |
+| `cell.LtrCell`     | RTL 页面中的从左到右文本（编码、邮箱、手机号）                           | `digits`                                                                        |
 | `cell.NumberCell`  | 带分组分隔符的本地化数字（`tabular-nums`）                               | `options?: Intl.NumberFormatOptions`                                            |
 | `cell.MoneyCell`   | 按 `locale` 和 `currency` 格式化的金额（`$1,250.00`、`۱٬۲۵۰٬۰۰۰ تومان`） | `unit?: string`, `currency?: string`                                            |
 | `cell.DateCell`    | 本地化日期（`Dec 1, 2026`、`۱۰ آذر ۱۴۰۵`）                               | `withTime?: boolean`                                                            |

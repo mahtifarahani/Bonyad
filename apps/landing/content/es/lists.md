@@ -70,7 +70,7 @@ Componentes de celda integrados (todos renderizan `—` para `null`, `undefined`
 | Celda              | Qué renderiza                                                                   | Props extra                                                                    |
 | ------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | `cell.TextCell`    | Cadena de texto simple                                                          | —                                                                              |
-| `cell.LtrCell`     | Texto de izquierda a derecha dentro de RTL (códigos, correos, teléfonos)        | —                                                                              |
+| `cell.LtrCell`     | Texto de izquierda a derecha dentro de RTL (códigos, correos, teléfonos)        | `digits`                                                                       |
 | `cell.NumberCell`  | Dígitos del locale con separador de miles (`tabular-nums`)                      | `options?: Intl.NumberFormatOptions`                                           |
 | `cell.MoneyCell`   | Importe formateado según `locale` y `currency` (`$1,250.00`, `۱٬۲۵۰٬۰۰۰ تومان`) | `unit?: string`, `currency?: string`                                           |
 | `cell.DateCell`    | Fecha en el locale (`Dec 1, 2026`, `۱۰ آذر ۱۴۰۵`)                               | `withTime?: boolean`                                                           |

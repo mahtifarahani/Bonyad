@@ -193,7 +193,7 @@ Built-in cell components (all render `—` for `null`, `undefined` or `''`):
 | Cell               | Renders                                                                      | Extra props                                                                    |
 | ------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | `cell.TextCell`    | Plain string                                                                 | —                                                                              |
-| `cell.LtrCell`     | Left-to-right text inside RTL (codes, emails, phones)                        | —                                                                              |
+| `cell.LtrCell`     | Left-to-right text inside RTL (codes, emails, phones)                        | `digits`                                                                       |
 | `cell.NumberCell`  | Locale digits with grouping (`tabular-nums`)                                 | `options?: Intl.NumberFormatOptions`                                           |
 | `cell.MoneyCell`   | Formatted money for `locale` and `currency` (`$1,250.00`, `۱٬۲۵۰٬۰۰۰ تومان`) | `unit?: string`, `currency?: string`                                           |
 | `cell.DateCell`    | Locale date (`Dec 1, 2026`, `۱۰ آذر ۱۴۰۵`)                                   | `withTime?: boolean`                                                           |

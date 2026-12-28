@@ -310,8 +310,9 @@ export const TOPICS: Topic[] = [
   },
   {
     aliases:
-      'code left to right|order code|phone number column|code column|email column|ltr cell|ltr text in rtl|tracking code|phone number cell',
+      'code left to right|order code|phone number column|code column|email column|ltr cell|ltr text in rtl|tracking code|phone number cell|phone column|mobile number column|national id column|persian digits column',
     targets: ['LtrCell'],
+    note: "`<cell.LtrCell />` keeps the text as it is; `<cell.LtrCell digits />` shows a phone number or national ID in the panel's own digits.",
   },
   {
     aliases:

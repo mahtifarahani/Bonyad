@@ -116,7 +116,7 @@ export const orderColumns = col.columns([
 ])
 ```
 
-Cells: `TextCell`, `NumberCell`, `MoneyCell`, `DateCell`, `StatusCell`, `BooleanCell`, `LtrCell`.
+Cells: `TextCell`, `NumberCell`, `MoneyCell`, `DateCell`, `StatusCell`, `BooleanCell`, `LtrCell` (codes, emails; phones and national IDs: `<cell.LtrCell digits />`).
 
 Text that may be long (an address, a file's title) uses `<cell.TextCell truncate />` (or
 `truncate="max-w-48"`) — or `<Truncate className="max-w-48">` from `@bonyad/ui/truncate` for custom

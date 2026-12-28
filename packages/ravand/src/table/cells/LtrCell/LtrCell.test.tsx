@@ -54,6 +54,21 @@ describe('LtrCell', () => {
     )
   })
 
+  it("shows the panel's digits when asked", () => {
+    renderTable({
+      columns: col.columns([
+        col.accessor('sku', {
+          header: 'موبایل',
+          cell: ({ cell }) => <cell.LtrCell digits />,
+        }),
+      ]),
+      data: [{ id: '1', sku: '0912 334 8754' }],
+    })
+    const cell = screen.getByText('۰۹۱۲ ۳۳۴ ۸۷۵۴')
+    expect(cell.getAttribute('dir')).toBe('ltr')
+    expect(cell.getAttribute('title')).toBe('۰۹۱۲ ۳۳۴ ۸۷۵۴')
+  })
+
   it('shows «—» for an empty value', () => {
     renderTable({
       columns: col.columns([

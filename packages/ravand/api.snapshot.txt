@@ -4152,8 +4152,10 @@ export declare function DateCell({ withTime }: {
 
 === table/cells/LtrCell/LtrCell.d.ts
 import type { ComponentProps } from 'react';
-export type LtrCellProps = Omit<ComponentProps<'span'>, 'children' | 'dir'>;
-export declare function LtrCell({ className, title, ...props }: LtrCellProps): import("react").JSX.Element;
+export interface LtrCellProps extends Omit<ComponentProps<'span'>, 'children' | 'dir'> {
+    digits?: boolean;
+}
+export declare function LtrCell({ digits, className, title, ...props }: LtrCellProps): import("react").JSX.Element;
 
 === table/cells/MoneyCell/MoneyCell.d.ts
 export declare function MoneyCell({ unit, currency, }: {
