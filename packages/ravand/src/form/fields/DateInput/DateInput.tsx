@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps } from 'react'
 
 import { DateInput as UiDateInput } from '@bonyad/ui/date-input'

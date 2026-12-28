@@ -1,3 +1,5 @@
+'use client'
+
 import { type ReactNode, useRef } from 'react'
 
 import { useIsMobile } from '@bonyad/ui/hooks/use-mobile'

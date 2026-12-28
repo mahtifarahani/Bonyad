@@ -1,3 +1,5 @@
+'use client'
+
 import { useHotkeys, type UseHotkeyDefinition } from '@tanstack/react-hotkeys'
 import {
   useMatches,

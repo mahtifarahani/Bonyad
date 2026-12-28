@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps } from 'react'
 
 import { MoneyInput as UiMoneyInput } from '@bonyad/ui/money-input'

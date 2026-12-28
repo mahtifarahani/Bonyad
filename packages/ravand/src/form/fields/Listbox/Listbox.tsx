@@ -1,3 +1,5 @@
+'use client'
+
 import type { FocusEvent } from 'react'
 
 import { ListboxItem, Listbox as UiListbox } from '@bonyad/ui/listbox'

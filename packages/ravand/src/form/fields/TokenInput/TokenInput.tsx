@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps } from 'react'
 
 import { TokenInput as UiTokenInput } from '@bonyad/ui/token-input'

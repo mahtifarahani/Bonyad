@@ -1,3 +1,5 @@
+'use client'
+
 const FOCUSABLE =
   'input:not([type="hidden"]):not([aria-hidden="true"]), button, select, textarea, [tabindex="0"]'
 

@@ -1,3 +1,5 @@
+'use client'
+
 // @bonyad/ravand/layouts — panel shell and page chrome, driven by route staticData.
 export {
   CommandPalette,

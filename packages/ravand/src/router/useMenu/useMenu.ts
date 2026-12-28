@@ -1,3 +1,5 @@
+'use client'
+
 import type { Hotkey } from '@tanstack/react-hotkeys'
 import {
   type AnyRoute,

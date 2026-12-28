@@ -1,3 +1,5 @@
+'use client'
+
 import { Spinner } from '@bonyad/ui/spinner'
 
 import { useRavandStrings } from '../../../app'

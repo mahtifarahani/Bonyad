@@ -1,3 +1,5 @@
+'use client'
+
 // @bonyad/ravand/table — TanStack Table v9 (createTableHook) with shadcn's data-table parts and
 // the list's state (filters, sort, paging) in the URL.
 export { BooleanCell } from './cells/BooleanCell/BooleanCell'

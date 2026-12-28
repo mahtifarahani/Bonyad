@@ -1,4 +1,5 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { request as httpRequest } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -9,6 +10,7 @@ import {
   isLocalhostUrl,
   playwrightInstallHint,
   routePattern,
+  serveDist,
   smoke,
 } from './smoke.js'
 
@@ -73,5 +75,61 @@ describe('ravand smoke', () => {
       '[desktop] /members/22/edit  save-no-request-no-error',
     )
     expect(text).toContain('12 routes, 2 edit forms submitted, 1 finding')
+  })
+
+  it('rejects sibling-prefix path traversal and malformed percent-encoding in serveDist', async () => {
+    const base = mkdtempSync(join(tmpdir(), 'ravand-smoke-dist-'))
+    dirs.push(base)
+    const distDir = join(base, 'dist')
+    const siblingDir = join(base, 'dist-secret')
+    mkdirSync(distDir)
+    mkdirSync(siblingDir)
+    writeFileSync(join(distDir, 'index.html'), '<html>ok</html>')
+    writeFileSync(join(siblingDir, 'secret.txt'), 'TOP_SECRET')
+
+    const server = await serveDist(distDir)
+    const get = (rawPath: string) =>
+      new Promise<{ status: number; body: string }>((resolveReq, rejectReq) => {
+        const url = new URL(server.url)
+        const req = httpRequest(
+          {
+            hostname: url.hostname,
+            port: Number(url.port),
+            path: rawPath,
+            method: 'GET',
+          },
+          (res) => {
+            const chunks: Buffer[] = []
+            res.on('data', (chunk: Buffer) => chunks.push(chunk))
+            res.on('end', () =>
+              resolveReq({
+                status: res.statusCode ?? 0,
+                body: Buffer.concat(chunks).toString('utf8'),
+              }),
+            )
+          },
+        )
+        req.on('error', rejectReq)
+        req.end()
+      })
+
+    try {
+      const traversal = await get('/../dist-secret/secret.txt')
+      expect(traversal.status).toBe(403)
+      expect(traversal.body).not.toContain('TOP_SECRET')
+
+      const encodedTraversal = await get('/%2e%2e/dist-secret/secret.txt')
+      expect(encodedTraversal.status).toBe(403)
+      expect(encodedTraversal.body).not.toContain('TOP_SECRET')
+
+      const malformed = await get('/%E0%A4%A')
+      expect(malformed.status).toBe(400)
+
+      const index = await get('/')
+      expect(index.status).toBe(200)
+      expect(index.body).toContain('<html>ok</html>')
+    } finally {
+      await server.close()
+    }
   })
 })

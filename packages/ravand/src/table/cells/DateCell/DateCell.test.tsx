@@ -38,6 +38,37 @@ describe('DateCell', () => {
     expect(cellText()).toBe('—')
   })
 
+  it('shows «—» for invalid dates instead of throwing', () => {
+    renderTable({ columns, data: [{ id: '1', value: 'not-a-date' }] })
+    expect(cellText()).toBe('—')
+  })
+
+  it('shows «—» for invalid Date instances and NaN timestamps', () => {
+    interface AnyDateRow {
+      id: string
+      value: string | number | Date | null
+    }
+    const anyCol = createAppColumnHelper<AnyDateRow>()
+    const anyColumns = anyCol.columns([
+      anyCol.accessor('value', {
+        header: 'Date',
+        cell: ({ cell }) => <cell.DateCell />,
+      }),
+    ])
+    renderTable({
+      columns: anyColumns,
+      data: [
+        { id: '1', value: new Date('invalid') },
+        { id: '2', value: Number.NaN },
+      ],
+      locale: 'en-US',
+    })
+    expect(screen.getAllByRole('cell').map((c) => c.textContent)).toEqual([
+      '—',
+      '—',
+    ])
+  })
+
   it('adds the time with `withTime`', () => {
     renderTable({
       columns: col.columns([

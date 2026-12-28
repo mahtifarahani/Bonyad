@@ -1,3 +1,5 @@
+'use client'
+
 // @bonyad/ravand/dialog — modals opened from code, ConfirmButton and FormDialog, on shadcn's
 // Dialog, AlertDialog and Drawer.
 export {

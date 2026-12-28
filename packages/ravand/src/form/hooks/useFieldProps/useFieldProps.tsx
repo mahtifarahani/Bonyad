@@ -1,3 +1,5 @@
+'use client'
+
 import { type ReactNode, useEffect, useId } from 'react'
 
 import * as z from 'zod'

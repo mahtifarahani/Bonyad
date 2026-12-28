@@ -1,3 +1,5 @@
+'use client'
+
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
 import { Button } from '@bonyad/ui/button'
@@ -111,10 +113,14 @@ export function FormDialog({
       confirmLabel: t.leaveConfirm,
       cancelLabel: t.leaveCancel,
       confirmVariant: 'destructive',
-    }).then((discard) => {
-      confirmingRef.current = false
-      if (discard) void modal.hide()
     })
+      .then((discard) => {
+        if (discard) void modal.hide()
+      })
+      .catch(() => {})
+      .finally(() => {
+        confirmingRef.current = false
+      })
   }
 
   const dialogProps = modalDialogProps(modal)

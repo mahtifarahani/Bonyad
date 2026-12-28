@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps } from 'react'
 
 import { TimeInput as UiTimeInput } from '@bonyad/ui/time-input'

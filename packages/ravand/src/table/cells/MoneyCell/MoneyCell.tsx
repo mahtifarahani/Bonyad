@@ -1,3 +1,5 @@
+'use client'
+
 import { useLocale } from '@bonyad/ui/locale'
 
 import { useRavandStrings } from '../../../app'
@@ -29,13 +31,16 @@ export function MoneyCell({
   const t = useRavandStrings()
   const { formatMoney } = useLocale()
   const value = useCellContext<number | null | undefined>().getValue()
+  if (isEmptyValue(value))
+    return <span className="whitespace-nowrap tabular-nums">{EMPTY_CELL}</span>
+  const num = Number(value)
   return (
     <span className="whitespace-nowrap tabular-nums">
-      {isEmptyValue(value)
+      {!Number.isFinite(num)
         ? EMPTY_CELL
         : currency
-          ? formatMoney(Number(value), { unit, currency })
-          : t.formatMoney(Number(value), unit)}
+          ? formatMoney(num, { unit, currency })
+          : t.formatMoney(num, unit)}
     </span>
   )
 }

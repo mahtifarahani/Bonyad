@@ -1,3 +1,5 @@
+'use client'
+
 import {
   type Hotkey,
   type HotkeyRegistrationStatus,

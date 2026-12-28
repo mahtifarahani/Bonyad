@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps } from 'react'
 
 import { NumberInput as UiNumberInput } from '@bonyad/ui/number-input'

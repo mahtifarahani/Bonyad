@@ -1,3 +1,5 @@
+'use client'
+
 import {
   SegmentedControlItem,
   SegmentedControl as UiSegmentedControl,

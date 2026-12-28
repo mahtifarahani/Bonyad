@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps } from 'react'
 
 import { Checkbox as UiCheckbox } from '@bonyad/ui/checkbox'

@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useState } from 'react'
 
 import {
@@ -17,7 +19,7 @@ import {
   useQuery,
 } from '@tanstack/react-query'
 
-import { useRavandStrings } from '../../../app'
+import { useErrors, useRavandStrings } from '../../../app'
 import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import { FieldFrame, type FieldOptions } from '../FieldFrame'
 import { type SelectOption } from '../options'
@@ -78,6 +80,7 @@ export function AsyncCombobox<TItem, TQueryKey extends QueryKey = QueryKey>({
   disabled,
 }: AsyncComboboxProps<TItem, TQueryKey>) {
   const t = useRavandStrings()
+  const errors = useErrors()
   const field = useFieldProps<string | undefined>({
     label,
     description,
@@ -143,7 +146,15 @@ export function AsyncCombobox<TItem, TQueryKey extends QueryKey = QueryKey>({
         />
         <ComboboxContent>
           <ComboboxEmpty>
-            {options.isFetching ? <Spinner aria-hidden /> : t.noMatches}
+            {options.isFetching ? (
+              <Spinner aria-hidden />
+            ) : options.isError ? (
+              <span className="text-destructive">
+                {errors.toMessage(options.error)}
+              </span>
+            ) : (
+              t.noMatches
+            )}
           </ComboboxEmpty>
           <ComboboxList>
             {({ value, label: optionLabel }: SelectOption) => (

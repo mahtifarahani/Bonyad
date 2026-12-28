@@ -1,3 +1,5 @@
+'use client'
+
 import {
   Rating as UiRating,
   type RatingProps as UiRatingProps,

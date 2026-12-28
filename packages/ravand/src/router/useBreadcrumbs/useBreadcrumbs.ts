@@ -1,3 +1,5 @@
+'use client'
+
 import { useMatches } from '@tanstack/react-router'
 
 export interface Breadcrumb {

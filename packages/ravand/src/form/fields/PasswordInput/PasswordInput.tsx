@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps } from 'react'
 
 import { PasswordInput as UiPasswordInput } from '@bonyad/ui/password-input'

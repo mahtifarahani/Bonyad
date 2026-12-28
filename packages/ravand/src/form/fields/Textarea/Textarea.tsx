@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps } from 'react'
 
 import { Textarea as UiTextarea } from '@bonyad/ui/textarea'

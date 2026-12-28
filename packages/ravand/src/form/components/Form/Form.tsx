@@ -1,3 +1,5 @@
+'use client'
+
 import { type ReactNode, use, useEffect, useId, useRef, useState } from 'react'
 
 import { Alert, AlertDescription } from '@bonyad/ui/alert'
@@ -217,30 +219,31 @@ function FormError({
 }) {
   const form = useFormContext()
   const t = useRavandStrings()
-  const { onServer, fieldMeta, submissionAttempts } = useStore(
-    form.store,
-    (s) => ({
-      onServer: s.errorMap.onServer,
-      fieldMeta: s.fieldMeta as Record<
-        string,
-        { errors?: unknown[] } | undefined
-      >,
-      submissionAttempts: s.submissionAttempts,
-    }),
-  )
+  const onServer = useStore(form.store, (s) => s.errorMap.onServer)
+  const submissionAttempts = useStore(form.store, (s) => s.submissionAttempts)
+  const hasHiddenServer = Object.keys(hiddenServerErrors).length > 0
+  const hiddenSerialized = useStore(form.store, (s) => {
+    if (s.submissionAttempts === 0 && !hasHiddenServer) return ''
+    const hidden = getHiddenFieldErrors(
+      form,
+      s.fieldMeta as Record<string, { errors?: unknown[] } | undefined>,
+      hiddenServerErrors,
+    )
+    if (hidden.length === 0) return ''
+    const list: string[] = []
+    let hasUnknown = false
+    for (const item of hidden) {
+      if (item.label) list.push(`${item.label}: ${item.message}`)
+      else hasUnknown = true
+    }
+    if (hasUnknown) list.push(t.hiddenFieldError)
+    return JSON.stringify(list)
+  })
 
   const messages: string[] = []
   if (typeof onServer === 'string' && onServer) messages.push(onServer)
-
-  const hasHiddenServer = Object.keys(hiddenServerErrors).length > 0
-  if (submissionAttempts > 0 || hasHiddenServer) {
-    const hidden = getHiddenFieldErrors(form, fieldMeta, hiddenServerErrors)
-    let hasUnknown = false
-    for (const item of hidden) {
-      if (item.label) messages.push(`${item.label}: ${item.message}`)
-      else hasUnknown = true
-    }
-    if (hasUnknown) messages.push(t.hiddenFieldError)
+  if ((submissionAttempts > 0 || hasHiddenServer) && hiddenSerialized) {
+    messages.push(...(JSON.parse(hiddenSerialized) as string[]))
   }
 
   if (messages.length === 0) return null

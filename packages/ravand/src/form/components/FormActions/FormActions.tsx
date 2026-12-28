@@ -1,3 +1,5 @@
+'use client'
+
 import { type ReactNode, use } from 'react'
 import { createPortal } from 'react-dom'
 

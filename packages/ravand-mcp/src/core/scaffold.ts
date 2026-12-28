@@ -946,7 +946,19 @@ function inferLocale(
   return { copy: /\p{Script=Arabic}/u.test(given) ? 'fa' : 'en' }
 }
 
+const LAYOUT_PATTERN = /^\(?[A-Za-z0-9_-]+\)?$/
+
+function validateLayout(layout: string): string {
+  if (!LAYOUT_PATTERN.test(layout))
+    throw new Error(
+      `Invalid layout "${layout}": expected a route group name such as "(app)" or "protected".`,
+    )
+  return layout
+}
+
 export function scaffold(options: ScaffoldOptions): ScaffoldResult {
+  const layout =
+    options.layout !== undefined ? validateLayout(options.layout) : undefined
   const kinds = new Set(options.kinds)
   if (!kinds.size)
     throw new Error(`Pick at least one of: ${SCAFFOLD_KINDS.join(', ')}`)
@@ -972,7 +984,7 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
     title: options.title ?? sentence(wordsOf(names.Feature)),
     itemTitle: options.itemTitle ?? wordsOf(names.Item),
     Page: singular(names.Feature),
-    layout: options.layout ?? '(app)',
+    layout: layout ?? '(app)',
     client: options.client ?? '@/modules/API/client',
     endpoint: `${apiPrefix(options.apiPrefix ?? '/api')}/${names.path}`,
     kinds,

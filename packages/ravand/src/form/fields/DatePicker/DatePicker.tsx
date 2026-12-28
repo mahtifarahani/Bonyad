@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps } from 'react'
 
 import { DatePicker as UiDatePicker } from '@bonyad/ui/date-picker'

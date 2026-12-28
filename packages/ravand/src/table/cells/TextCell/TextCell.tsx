@@ -1,3 +1,5 @@
+'use client'
+
 import { Truncate } from '@bonyad/ui/truncate'
 import { cn } from 'tailwind-variants'
 

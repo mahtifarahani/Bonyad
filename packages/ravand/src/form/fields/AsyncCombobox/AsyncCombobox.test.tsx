@@ -117,4 +117,31 @@ describe('AsyncCombobox', () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(2))
     expect(onSubmit).toHaveBeenLastCalledWith('3')
   })
+
+  it('shows the error message instead of noMatches when the query fails', async () => {
+    const failingQuery = (text: string) =>
+      queryOptions({
+        queryKey: ['failing-customers', text],
+        queryFn: async (): Promise<Customer[]> => {
+          throw new Error('Failed to load customers')
+        },
+        retry: false,
+      })
+    renderField<string | undefined>({
+      defaultValue: undefined,
+      field: (f) => (
+        <f.AsyncCombobox
+          label="مشتری"
+          query={failingQuery}
+          getLabel={(c) => c.name}
+          getValue={(c) => c.id}
+        />
+      ),
+    })
+    const input = screen.getByRole('combobox', { name: /مشتری/ })
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+    const message = await screen.findByText('Failed to load customers')
+    expect(message.className).toContain('text-destructive')
+    expect(screen.queryByText('موردی پیدا نشد')).toBeNull()
+  })
 })

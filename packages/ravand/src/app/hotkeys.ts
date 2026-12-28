@@ -1,3 +1,5 @@
+'use client'
+
 import { hotkey } from '@tanstack/react-hotkeys'
 
 /**

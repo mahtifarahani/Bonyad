@@ -132,7 +132,7 @@ export const orderColumns = col.columns([
 
 Cells: `TextCell`, `NumberCell`, `MoneyCell`, `DateCell`, `StatusCell`, `BooleanCell`, `LtrCell` (codes, emails; phones and national IDs: `<cell.LtrCell digits />`).
 
-- **Phone cards & column `meta`:** always set `meta: { card: 'title' | 'subtitle' | 'badge' }` on the name (a code only when the row has no name), secondary (e.g. email/customer), and status columns so phone cards group cleanly without orphan cells. Use `meta.align: 'end'` for numeric/money columns, `meta.hideBelow` (`'sm' | 'md' | 'lg' | 'xl'`) only on secondary columns (never the sorted or primary column), and `meta.cardFullWidth: true` for wide phone-card values.
+- **Phone cards & column `meta`:** always set `meta: { card: 'title' | 'subtitle' | 'badge' }` on the name (a code only when the row has no name), secondary (e.g. email/customer), and status columns so phone cards group cleanly without orphan cells. Use `meta.align: 'end'` for numeric/money columns, `meta.hideBelow` (`'md' | 'lg' | 'xl'`) only on secondary columns (never the sorted or primary column), and `meta.cardFullWidth: true` for wide phone-card values.
 - **Keep rows single-line & unclipped:** show ~5–7 columns on desktop so the last column never clips behind `actionsColumn`; cap long text with `<cell.TextCell truncate />` or `<Truncate className="max-w-48">` (`@bonyad/ui/truncate`), and keep tag lists to one line (show 2–3 badges + `+N`, never wrapping stacks).
 - **Direct record links, no eye-icon clutter:** link the record's name/code directly instead of adding an eye-icon "View" column. Omit `actionsColumn` when there are no other row actions; otherwise use `actionsColumn` + `<RowAction label="…" />` and `ConfirmButton`'s `tooltip` prop.
 

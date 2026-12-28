@@ -1,3 +1,5 @@
+'use client'
+
 // @bonyad/ravand/router — typed route metadata, the guard, read hooks and default pages.
 export { ErrorPage } from './components/ErrorPage/ErrorPage'
 export { NotFoundPage } from './components/NotFoundPage/NotFoundPage'

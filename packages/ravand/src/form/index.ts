@@ -1,3 +1,5 @@
+'use client'
+
 // @bonyad/ravand/form — TanStack Form with every @bonyad/ui input bound.
 // Fields are used as `field.Input` inside `form.AppField`. The fields are also exported one by one
 // (`InputField`, …) only for apps that register a smaller set with their own `createFormHook`.

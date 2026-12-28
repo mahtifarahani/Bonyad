@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps } from 'react'
 
 import { FileDropzone as UiFileDropzone } from '@bonyad/ui/file-dropzone'

@@ -1,3 +1,5 @@
+'use client'
+
 import { createFormHook } from '@tanstack/react-form'
 
 import { SubmitButton } from './components/SubmitButton/SubmitButton'

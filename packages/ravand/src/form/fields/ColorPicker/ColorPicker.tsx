@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps } from 'react'
 
 import { ColorPicker as UiColorPicker } from '@bonyad/ui/color-picker'

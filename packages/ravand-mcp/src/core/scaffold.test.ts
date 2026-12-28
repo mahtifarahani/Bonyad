@@ -620,4 +620,16 @@ describe('scaffold', () => {
       /at least one/,
     )
   })
+
+  it.each(['../evil', 'a/b', '(app)/../x', "app'inject", ''])(
+    'rejects invalid layout %j',
+    (layout) => {
+      expect(() =>
+        scaffold({ feature: 'Customers', kinds: ['list'], layout }),
+      ).toThrow(/Invalid layout/)
+      expect(() => scaffold({ kinds: ['panel'], layout })).toThrow(
+        /Invalid layout/,
+      )
+    },
+  )
 })
