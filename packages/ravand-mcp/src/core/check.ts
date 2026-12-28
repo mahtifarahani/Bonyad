@@ -13,6 +13,19 @@ import {
   missingTabIndex,
   utcDayCalls,
 } from './static-checks.js'
+import {
+  badgeColors,
+  barsFromZero,
+  cardTitles,
+  donutNumbers,
+  longMenuTitles,
+  menuEntries,
+  phoneCards,
+  recordTitles,
+  rialTexts,
+  statusColors,
+  type VisualHit,
+} from './visual-checks.js'
 import { partsOutside } from './wrappers.js'
 
 export const RAVAND_MODULES = [
@@ -58,6 +71,14 @@ export type RuleId =
   | 'tab-index'
   | 'utc-day'
   | 'conditional-required'
+  | 'status-color'
+  | 'chart-numbers'
+  | 'bar-zero'
+  | 'record-title'
+  | 'card-title'
+  | 'money-unit'
+  | 'phone-cards'
+  | 'short-title'
 
 export const RULES: Record<RuleId, string> = {
   'package-subpath':
@@ -108,7 +129,7 @@ export const RULES: Record<RuleId, string> = {
   wrapper:
     'The parts of a table are inside its <table.AppTable>, and form.SubmitButton is inside <Form> or <form.AppForm>: outside them the page crashes in the browser, which no type or build shows.',
   'cell-digits':
-    'In a Persian table a phone number or a national ID is <cell.LtrCell digits />: without digits it is in Latin digits.',
+    'In a Persian panel a phone number or a national ID is in Persian digits: <cell.LtrCell digits /> in a table, formatDigits(value) elsewhere.',
   'mock-path':
     'The paths api.ts requests are the ones the mock handlers answer, with the same prefix.',
   'blank-page':
@@ -123,6 +144,21 @@ export const RULES: Record<RuleId, string> = {
     'Do not build a local calendar day with toISOString().slice(0, 10): it returns the UTC day, which is yesterday after midnight in positive timezones.',
   'conditional-required':
     'A required form schema field rendered only under a condition blocks saving silently when hidden: make it optional in the schema and check it in superRefine when active.',
+  'status-color':
+    'A status has one colour everywhere: a chart takes it from the record of badge colours.',
+  'chart-numbers':
+    'A donut shows its numbers without a hover: count and percent per row in its legend, and a unit beside the total.',
+  'bar-zero': 'The axis of a bar chart starts at zero.',
+  'record-title':
+    "The breadcrumb of a record's page is the list, then the record's own name: a titled section route, and head on the record's route.",
+  'card-title':
+    "On a phone, a row's card is titled by the name people say, not by its code.",
+  'money-unit':
+    'A Persian panel shows money in toman; a text that says rial beside it is ten times off.',
+  'phone-cards':
+    'Number cards are one per row on a phone, so a long amount is never cut.',
+  'short-title':
+    "A menu title that is too long for the phone's bottom bar has a shortTitle.",
 }
 
 export interface Problem {
@@ -618,7 +654,16 @@ function isHttpClient(srcDir: string, target: string): boolean {
   )
 }
 
-export function check(srcDir: string, only?: string[]): CheckResult {
+export interface CheckOptions {
+  /** The panel's locale, when no `RavandProvider` in `srcDir` says it. */
+  locale?: string
+}
+
+export function check(
+  srcDir: string,
+  only?: string[],
+  options: CheckOptions = {},
+): CheckResult {
   const all = sourceFiles(srcDir)
   const allSet = new Set(all)
   const providerMissingCurrency = findProviderMissingCurrency(srcDir, all)
@@ -650,9 +695,21 @@ export function check(srcDir: string, only?: string[]): CheckResult {
     (loaded ??= new Map(
       all.map((path) => [path, stripComments(readText(join(srcDir, path)))]),
     ))
-  let digits: boolean | undefined
+  let locale: string | undefined
   const persianDigits = () =>
-    (digits ??= /^fa\b(?!.*-nu-)/i.test(panelLocale(srcDir) ?? ''))
+    /^fa\b(?!.*-nu-)/i.test(
+      (locale ??= options.locale ?? panelLocale(srcDir) ?? ''),
+    )
+  let badges: ReturnType<typeof badgeColors> | undefined
+  let toman: boolean | undefined
+  let menu: ReturnType<typeof menuEntries> | undefined
+  // A panel that names another currency or unit anywhere knows what it writes.
+  const inToman = () =>
+    (toman ??=
+      persianDigits() &&
+      ![...sources().values()].some((text) =>
+        /\bcurrency\s*[=:]|\bunit\s*[=:]\s*\{?\s*['"]ریال|\bIRR\b/.test(text),
+      ))
   let handlers: string[] | null | undefined
   const mocked = () => {
     if (handlers === undefined)
@@ -1082,7 +1139,7 @@ export function check(srcDir: string, only?: string[]): CheckResult {
           cell &&
           !/\bdigits\b|\.\.\./.test(tagAttributes(column, cell.index))
         )
-          suggest(
+          report(
             'cell-digits',
             lineOf(stripped, open + cell.index),
             `"${m[1]}" shows Latin digits in a Persian table`,
@@ -1090,6 +1147,42 @@ export function check(srcDir: string, only?: string[]): CheckResult {
             'offset-list',
           )
       }
+
+    if (file.endsWith('.tsx') && persianDigits())
+      for (const m of stripped.matchAll(/>\s*\{((?:\w+\??\.)+(\w+))\}\s*</g))
+        if (isDigitsName(m[2]))
+          report(
+            'cell-digits',
+            lineOf(stripped, m.index + m[0].indexOf('{')),
+            `"${m[1]}" shows Latin digits in a Persian page`,
+            `Write <span dir="ltr">{formatDigits(${m[1]})}</span>, with formatDigits from useLocale() (@bonyad/ui/locale).`,
+          )
+
+    // What people see at once: visual-checks.ts.
+    const visual = (rule: RuleId, hits: VisualHit[], recipe?: string) => {
+      for (const { index, message, fix } of hits)
+        report(rule, lineOf(stripped, index), message, fix, recipe)
+    }
+    if (!isCopiedUi) {
+      if (stripped.includes('var(--'))
+        visual(
+          'status-color',
+          statusColors(stripped, (badges ??= badgeColors(sources()))),
+          'dashboard-page',
+        )
+      visual('chart-numbers', donutNumbers(stripped), 'dashboard-page')
+      visual('bar-zero', barsFromZero(stripped))
+      visual('phone-cards', phoneCards(file, stripped), 'dashboard-page')
+      if (/\bmenu\s*:/.test(stripped))
+        visual(
+          'short-title',
+          longMenuTitles((menu ??= menuEntries(sources())), file),
+        )
+      visual('record-title', recordTitles(file, stripped, allSet), 'tabs')
+      visual('card-title', cardTitles(stripped), 'offset-list')
+      if (stripped.includes('ریال') && inToman())
+        visual('money-unit', rialTexts(stripped))
+    }
 
     // error-message: `error instanceof Error ? error.message` shows "Failed to fetch" to the user.
     const anyMessage =

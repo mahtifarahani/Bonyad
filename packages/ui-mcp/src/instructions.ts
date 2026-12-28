@@ -4,7 +4,7 @@ Order of work (instead of reading node_modules):
 1. ui_find_component({ needs: [...] }) with up to 10 needs in any words. It says when there is no such component and what to build it from, and when it is not sure: don't treat a guess as an answer.
 2. ui_get_component({ names: [...] }) with up to 10 names for imports, props and an example. Never guess a prop. More patterns: detail: "examples". It also takes any export or type an answer mentions. A long answer stops at a whole component and ends with the exact call for the rest: make it.
 3. ui_doctor on the app's folder after editing.
-In a Ravand app, forms (field.<Name>), tables, routes, page layouts and confirms come from the bonyad-ravand server (@bonyad/ravand-mcp): ravand_find first.
+In a Ravand app, forms (field.<Name>), tables, routes, page layouts and confirms come from the bonyad-ravand server (@bonyad/ravand-mcp): ravand_find first. If you don't have its tools, that server did not start: stop and tell the user before you build.
 
 App setup (once; ui_doctor checks it):
 - One .css file (src/index.css) with @import "@bonyad/ui/styles.css"; and import './index.css' in the entry. Don't import tailwindcss again, or the package's stylesheet from a .ts/.tsx file.

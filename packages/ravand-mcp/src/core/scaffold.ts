@@ -627,7 +627,10 @@ import { ${C}_STATUS_LABELS, ${C}_STATUS_COLORS } from '../../../../constants'
 
 const route = getRouteApi('${routeId(c, '/$id/')}')
 
-/** The summary tab. */
+/**
+ * The summary tab: the record's facts. Below this card goes what people open the record for: its
+ * related rows, history or notes, side by side in a grid, so the page isn't one card and a blank half.
+ */
 export function ${c.Item}Summary() {
   const { formatDate } = useLocale()
   const { id } = route.useParams()
@@ -635,7 +638,7 @@ export function ${c.Item}Summary() {
   return (
     <Card>
       <CardContent>
-        <dl className="grid gap-4 sm:grid-cols-2">
+        <dl className="grid gap-4 sm:grid-cols-3">
           <div className="flex flex-col gap-1">
             <dt className="text-sm text-muted-foreground">${label(c, 'نام', 'Name')}</dt>
             <dd className="font-medium">{${c.item}.name}</dd>
@@ -727,6 +730,10 @@ import { ${c.Page}DetailPage } from '@/modules/${c.Feature}/modules/Detail/Page'
     options: `  staticData: { title: ${quote(sentence(c.itemTitle))} },
   loader: ({ context, params }) =>
     context.queryClient.ensureQueryData(${c.item}Query(params.id)),
+  // The record's name in the breadcrumb and the browser tab.
+  head: ({ loaderData }) => ({
+    meta: loaderData ? [{ title: loaderData.name }] : undefined,
+  }),
   component: ${c.Page}DetailPage,
 `,
   }

@@ -686,6 +686,7 @@ export const TOPICS: Topic[] = [
     aliases:
       'dashboard|overview|overview page|home page|first page|home|kpi|monitoring|stat card|statistic page|صفحه اصلی|مانیتورینگ',
     targets: [
+      'dashboard-page',
       'page:dashboard',
       'ui:chart',
       'page:states-and-numbers',
@@ -701,6 +702,7 @@ export const TOPICS: Topic[] = [
       'detail page|detail|record page|profile page|activity timeline|show record|record detail|پرونده',
     targets: [
       'tabs',
+      'record-page',
       'page:detail',
       'TabLayout',
       'PageLayout',

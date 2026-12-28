@@ -909,13 +909,29 @@ col.accessor('phoneModel', { cell: ({ cell }) => <cell.LtrCell /> })
 `,
       }),
     )
-      .suggestions.filter(({ rule }) => rule === 'cell-digits')
+      .problems.filter(({ rule }) => rule === 'cell-digits')
       .map(({ line }) => line)
 
-  it('suggests digits for phones and IDs, only in Persian', () => {
+  it('wants digits for phones and IDs, only in Persian', () => {
     expect(lines('fa-IR')).toEqual([1, 2])
     expect(lines('fa-IR-u-nu-latn')).toEqual([])
     expect(lines('en-US')).toEqual([])
+  })
+
+  it('takes the locale from the caller when no provider says it', () => {
+    const dir = app({
+      'modules/A/components/T/T.tsx': `<dd>{patient.phone}</dd>
+<dd>{formatDigits(patient.phone)}</dd>
+<dd>{patient.name}</dd>
+<dd>مبلغ به ریال</dd>`,
+      'modules/A/components/T/index.ts': '',
+    })
+    const found = (locale?: string) =>
+      check(dir, undefined, { locale }).problems.map(
+        ({ rule, line }) => `${rule} ${line}`,
+      )
+    expect(found('fa-IR')).toEqual(['cell-digits 1', 'money-unit 4'])
+    expect(found()).toEqual([])
   })
 })
 
@@ -1089,6 +1105,7 @@ describe('suggestions', () => {
 describe('tab-index', () => {
   it('flags a tab layout route without an index route', () => {
     const dir = app({
+      'routes/(app)/orders/__layout.tsx': '',
       'modules/Orders/modules/Detail/Page.tsx': `import { TabLayout } from '@bonyad/ravand/layouts'\nexport function OrderDetailPage() { return <TabLayout /> }\n`,
       'routes/(app)/orders/$id/__layout.tsx': `import { createFileRoute } from '@tanstack/react-router'\nimport { OrderDetailPage } from '@/modules/Orders/modules/Detail/Page'\nexport const Route = createFileRoute('/(app)/orders/$id')({ component: OrderDetailPage })\n`,
       'routes/(app)/orders/$id/overview.tsx': `import { createFileRoute } from '@tanstack/react-router'\nexport const Route = createFileRoute('/(app)/orders/$id/overview')({ staticData: { tab: { label: 'Overview', order: 1 } } })\n`,
