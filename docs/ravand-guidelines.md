@@ -63,6 +63,8 @@ src/
     sidebar.
 - **Page headers:** every control in `PageLayout`'s `actions` keeps its default size (40px), so
   headers match from page to page. `size="sm"` is for controls inside cards, tables and bars.
+- **Bottom bar on a phone:** a menu title longer than about eight letters gets `menu.shortTitle`
+  (`ravand check`: `short-title`).
 - **Page width:** `PageLayout`'s `width` decides it, never a `max-w-*` on the content. Pages with a lot
   of data (lists, dashboards, records) stay `full`; pages with little on them are centred, `wide`
   for a page-long form and `narrow` for settings, search and short forms. All tabs of a `TabLayout`
@@ -74,14 +76,24 @@ src/
     `pager={<RecordPager {...useRecordPager({ … })} record="…" />}` to `PageLayout` / `TabLayout`
     for next (`ArrowRight`) and previous (`ArrowLeft`) navigation in that list's order, filters and
     pages;
-  - a mentioned record that already has a page links to it; a page is never created only for a link.
+  - a mentioned record that already has a page links to it; a page is never created only for a link;
+  - the breadcrumb is the list, then the record's own name: a titled section `__layout.tsx`, and
+    `head` on the record's route (`ravand check`: `record-title`).
+- **Numbers and charts** (`ravand check` rules in brackets; working code in the `dashboard-page` recipe):
+  - a status has its badge's colour in a chart too, taken from the same record (`status-color`);
+  - a donut shows count and percent in its legend, and a unit beside its total (`chart-numbers`);
+  - bars start at zero (`bar-zero`);
+  - number cards are one per row on a phone, so a long amount is not cut (`phone-cards`);
+  - Persian text says toman, as `formatMoney` does (`money-unit`), and phone numbers are in Persian
+    digits (`cell-digits`).
 - **Cut text** uses `<cell.TextCell truncate />` or `<Truncate>` (`@bonyad/ui/truncate`) so
   overflowing text shows in full in a `Tooltip`; row actions use `actionsColumn()` + `<RowAction label="…" />`.
 - **Lists:** `tableSearch` in `schemas.ts`, then `validateSearch` and
   `search.middlewares: tableSearchMiddlewares(schema)` on the route, then `useTableSearch` +
   `useAppTable` on the page. Write plain string column headers (`header: 'مبلغ'`): `DataTable`
   wraps fields in `tableSearch`'s `sort` with `DataTableColumnHeader` automatically and reuses the
-  title in cards, card sort and the Columns menu (custom JSX headers need `meta: { label }`). For
+  title in cards, card sort and the Columns menu (custom JSX headers need `meta: { label }`). A phone
+  card is titled by the row's name, not its code (`card-title`). For
   server-loaded filter choices, keep the schema static (`z.string()` or `z.array(z.string())`) and
   pass `{ options }` to `useTableSearch`; mark non-toolbar URL keys such as saved-view tabs with
   `.meta({ hidden: true })`.

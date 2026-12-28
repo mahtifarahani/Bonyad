@@ -40,6 +40,7 @@ export const Route = createFileRoute('/(app)/orders/')({
 
 - `staticData`: `title` (heading, breadcrumb, menu, tab), `description` (subtitle), `menu: { order, bottom?, shortTitle? }` + `icon` (sidebar & mobile bottom bar), `permission` (enforced by `guard()`, hides menu/tabs), `tab: { order }` (child tab of `TabLayout`), `hotkey: ['G', 'O']`.
 - `__layout.tsx`: folder layout route (breadcrumb title, section permission). `loader`: `context.queryClient.ensureQueryData(…)`.
+- A record's route (`$id`) also has, after its `loader`, `head: ({ loaderData }) => ({ meta: loaderData ? [{ title: loaderData.name }] : undefined })`: the breadcrumb is then the list and the record's name.
 - No hooks, JSX components, fetching, or extra exports in route files.
 
 ## Module layout & imports
