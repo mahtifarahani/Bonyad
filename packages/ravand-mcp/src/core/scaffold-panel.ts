@@ -771,6 +771,13 @@ export async function request<T>(
       body.errors ?? null,
     )
   }
+  if (res.headers.get('content-type')?.includes('text/html')) {
+    // The app's own index.html, or a login page, where JSON should be.
+    console.error(
+      \`\${init.method ?? 'GET'} \${path} answered with an HTML page, not JSON: no mock handler (src/mocks/handlers) and no backend has this path.\`,
+    )
+    throw new ApiError('${t(locale, 'درخواست ناموفق بود.', 'Request failed.')}', 502, null)
+  }
   // 204 No Content (deletes) has no body.
   return (res.status === 204 ? undefined : res.json()) as Promise<T>
 }

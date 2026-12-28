@@ -30,6 +30,7 @@ export async function request<T>(
   { json, headers, ...init }: RequestInit & { json?: unknown } = {},
 ): Promise<T> {
   const locale = getLocale()
+  const failed = locale === 'en' ? 'Request failed.' : 'درخواست ناموفق بود.'
   const res = await fetch(path, {
     ...init,
     headers: {
@@ -43,12 +44,14 @@ export async function request<T>(
   if (!res.ok) {
     const body: { message?: string; errors?: Record<string, string> } =
       await res.json().catch(() => ({}))
-    throw new ApiError(
-      body.message ??
-        (locale === 'en' ? 'Request failed.' : 'درخواست ناموفق بود.'),
-      res.status,
-      body.errors ?? null,
+    throw new ApiError(body.message ?? failed, res.status, body.errors ?? null)
+  }
+  if (res.headers.get('content-type')?.includes('text/html')) {
+    // The app's own index.html, or a login page, where JSON should be.
+    console.error(
+      `${init.method ?? 'GET'} ${path} answered with an HTML page, not JSON: no mock handler (src/mocks/handlers) and no backend has this path.`,
     )
+    throw new ApiError(failed, 502, null)
   }
   // 204 No Content (deletes) has no body.
   return (res.status === 204 ? undefined : res.json()) as Promise<T>
