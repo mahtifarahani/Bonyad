@@ -106,6 +106,36 @@ const textOf = (value: unknown, max: number) =>
   typeof value === 'string' ? value.slice(0, max) : ''
 
 /**
+ * The first of `keys` that was sent. Some hosts call a tool without showing the model its parameters,
+ * so models send what they saw in a result: `ref` or `name`, `path` or `title`. Any of them is clear.
+ */
+const nameIn = (args: Record<string, unknown>, ...keys: string[]) =>
+  textOf(keys.map((key) => args[key]).find(Boolean), MAX.name).trim()
+
+/** `[{ field, value }]`, or `{ field: value }` as models also send it. */
+function fieldsIn(fields: unknown): { name: string; value: unknown }[] {
+  if (Array.isArray(fields))
+    return (fields as unknown[]).map((one) => {
+      const field = (one ?? {}) as Record<string, unknown>
+      return { name: nameIn(field, 'field', 'ref', 'name'), value: field.value }
+    })
+  return fields && typeof fields === 'object'
+    ? Object.entries(fields).map(([name, value]) => ({
+        name: textOf(name, MAX.name).trim(),
+        value,
+      }))
+    : []
+}
+
+/** A value as the text `set_fields` takes. */
+const valueText = (value: unknown) =>
+  typeof value === 'number' || typeof value === 'boolean'
+    ? String(value)
+    : Array.isArray(value) && value.every((one) => typeof one === 'string')
+      ? value.join('\n')
+      : value
+
+/**
  * Lets an assistant work the page a person is on: read it, set its fields and filters, press its
  * buttons and open another page of the menu. Everything runs in the person's session, on what they
  * can reach themselves.
@@ -533,14 +563,18 @@ export function createPanelAgent({
       ),
     },
     async (args, signal) => {
-      const fields = Array.isArray(args.fields) ? args.fields : []
-      if (!fields.length) return { error: 'Send at least one field.' }
+      const fields = fieldsIn(args.fields)
+      if (!fields.length)
+        return {
+          error:
+            'Send at least one field: { "fields": [{ "field": "its ref or name", "value": "text" }] }.',
+        }
       const results: string[] = []
-      for (const one of fields.slice(0, MAX.fields) as unknown[]) {
-        const { field, value } = (one ?? {}) as Record<string, unknown>
-        const name = textOf(field, MAX.name).trim()
+      for (const { name, value: sent } of fields.slice(0, MAX.fields)) {
+        const value = valueText(sent)
         try {
           if (signal?.aborted) throw new Error('Cancelled.')
+          if (!name) throw new Error('Send its ref or name as `field`.')
           if (typeof value !== 'string')
             throw new Error('`value` has to be a string.')
           await setField(name, value.slice(0, MAX.value), signal)
@@ -572,8 +606,9 @@ export function createPanelAgent({
       ),
     },
     async (args, signal) => {
+      const name = nameIn(args, 'button', 'ref', 'name')
+      if (!name) return { error: 'Send its ref or name as `button`.' }
       await settle(RENDER_MS, signal)
-      const name = textOf(args.button, MAX.name).trim()
       const row = textOf(args.row, MAX.name).trim()
       const [ref, action, ...rest] = findButton(name, row)
       await step(ref, action, rest, signal)
@@ -594,14 +629,16 @@ export function createPanelAgent({
       ),
     },
     async (args, signal) => {
-      const name = textOf(args.page, MAX.name)
+      const name = nameIn(args, 'page', 'path', 'title')
       const items = menuItems(router)
+      const path = (to: string) => to.replace(/(?<=.)\/$/, '')
       const item = items.find(
-        ({ to, title }) => to === name.trim() || fold(title) === fold(name),
+        ({ to, title }) =>
+          path(to) === path(name) || fold(title) === fold(name),
       )
       if (!item)
         return {
-          error: `No page "${name}". Pages: ${items.map(({ title, to }) => `${title} (${to})`).join(', ')}.`,
+          error: `${name ? `No page "${name}".` : 'Send its path or title as `page`.'} Pages: ${items.map(({ title, to }) => `${title} (${to})`).join(', ')}.`,
         }
       const from = router.state.location.href
       // Not awaited: with unsaved changes it waits for the person's answer.

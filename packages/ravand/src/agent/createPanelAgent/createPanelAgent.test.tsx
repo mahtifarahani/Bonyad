@@ -607,6 +607,30 @@ describe('createPanelAgent', () => {
     ).toEqual([])
   })
 
+  it('takes the names models send when a host hides the parameters, and names the right one', async () => {
+    const { run, router } = setup('/settings')
+    expect(await run('open_page', { path: '/orders/' })).toMatchObject({
+      opened: '/orders',
+    })
+    expect(await run('press', {})).toEqual({
+      error: 'Send its ref or name as `button`.',
+    })
+    const { error } = await run('open_page', {})
+    expect(error).toContain('Send its path or title as `page`.')
+    await run('open_page', { title: 'سفارش جدید' })
+    expect(router.state.location.pathname).toBe('/create')
+    for (const fields of [
+      { مشتری: 'مریم', مبلغ: 20 },
+      [
+        { name: 'مشتری', value: 'مریم' },
+        { ref: 'مبلغ', value: 20 },
+      ],
+    ])
+      expect(await run('set_fields', { fields })).toMatchObject({
+        results: ['مشتری: set', 'مبلغ: set'],
+      })
+  })
+
   it('answers wrong arguments instead of throwing, and stops when cancelled', async () => {
     const { run, agent } = setup('/settings')
     for (const [name, args] of [
