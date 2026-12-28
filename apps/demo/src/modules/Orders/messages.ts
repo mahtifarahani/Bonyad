@@ -137,6 +137,41 @@ const fa = {
     removedMany: 'سفارش‌ها حذف شدند.',
     statusChanged: 'وضعیت سفارش به‌روزرسانی شد.',
   },
+  views: {
+    label: 'نماهای ذخیره‌شده',
+    all: 'همهٔ سفارش‌ها',
+    modified: 'تغییر کرده',
+    save: 'ذخیرهٔ تغییرات',
+    saveAsNew: 'ذخیره به عنوان نمای جدید',
+    saveView: 'ذخیرهٔ نما',
+    dialogTitle: 'ذخیرهٔ نمای جدید',
+    nameLabel: 'نام نما',
+    namePlaceholder: 'مثلاً سفارش‌های معوق این هفته',
+    nameRequired: 'نام نما را وارد کنید',
+    scopeLabel: 'دسترسی نما',
+    scopePrivate: 'شخصی',
+    scopeShared: 'اشتراکی با تیم',
+    defaultLabel: 'نمای پیش‌فرض',
+    defaultDescription:
+      'هنگام باز کردن فهرست، این نما به صورت خودکار اعمال شود.',
+    relativeDate: 'بازهٔ نسبی',
+    presets: {
+      today: 'امروز',
+      '7d': '۷ روز گذشته',
+      '30d': '۳۰ روز گذشته',
+    },
+    clearPreset: 'حذف بازهٔ نسبی',
+    setDefault: 'تنظیم به عنوان پیش‌فرض',
+    deleteView: 'حذف نما',
+    viewActions: (name: string) => `گزینه‌های نمای ${name}`,
+    droppedFilters:
+      'برخی فیلترهای قدیمی این نما دیگر معتبر نیستند و نادیده گرفته شدند.',
+    toasts: {
+      created: 'نمای جدید ذخیره شد.',
+      updated: 'نمای ذخیره‌شده به‌روزرسانی شد.',
+      deleted: 'نمای ذخیره‌شده حذف شد.',
+    },
+  },
 }
 
 const en: typeof fa = {
@@ -274,6 +309,40 @@ const en: typeof fa = {
     removed: 'Order deleted.',
     removedMany: 'Orders deleted.',
     statusChanged: 'Order status updated.',
+  },
+  views: {
+    label: 'Saved views',
+    all: 'All orders',
+    modified: 'Modified',
+    save: 'Save changes',
+    saveAsNew: 'Save as new view',
+    saveView: 'Save view',
+    dialogTitle: 'Save new view',
+    nameLabel: 'View name',
+    namePlaceholder: 'e.g. Pending orders this week',
+    nameRequired: 'Enter a name for this view',
+    scopeLabel: 'Visibility',
+    scopePrivate: 'Private',
+    scopeShared: 'Shared with team',
+    defaultLabel: 'Default view',
+    defaultDescription: 'Apply this view automatically when opening Orders.',
+    relativeDate: 'Relative date',
+    presets: {
+      today: 'Today',
+      '7d': 'Last 7 days',
+      '30d': 'Last 30 days',
+    },
+    clearPreset: 'Clear relative date',
+    setDefault: 'Set as default',
+    deleteView: 'Delete view',
+    viewActions: (name) => `Options for ${name}`,
+    droppedFilters:
+      'Some outdated filters in this saved view are no longer valid and were ignored.',
+    toasts: {
+      created: 'Saved view created.',
+      updated: 'Saved view updated.',
+      deleted: 'Saved view deleted.',
+    },
   },
 }
 

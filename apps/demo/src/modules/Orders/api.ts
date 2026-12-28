@@ -8,7 +8,7 @@ import { getLocale } from '@/modules/Panel/i18n'
 import type { Product } from '@/modules/Products/types'
 
 import { getOrdersMessages } from './messages'
-import type { OrdersSearch } from './schemas'
+import { type OrdersSearch, resolveDatePreset } from './schemas'
 import type { Order, OrderItem, OrderStatus } from './types'
 
 // The only file that touches the data source. Pages and forms use these options.
@@ -46,11 +46,16 @@ export const ordersKeys = {
 }
 
 function buildOrdersParams(
-  search: Pick<OrdersSearch, 'q' | 'status' | 'createdAt' | 'sort'>,
+  search: Pick<
+    OrdersSearch,
+    'q' | 'status' | 'createdAt' | 'datePreset' | 'sort'
+  >,
   page: number,
   size: number,
 ) {
-  const created = parseDateRange(search.createdAt)
+  const created =
+    parseDateRange(search.createdAt) ??
+    (search.datePreset ? resolveDatePreset(search.datePreset) : undefined)
   const [field, dir] = search.sort?.startsWith('-')
     ? [search.sort.slice(1), 'desc']
     : [search.sort, 'asc']
@@ -174,7 +179,10 @@ export const removeOrders = () =>
 
 /** Downloads a server-generated CSV of all orders matching the current filters. */
 export async function fetchOrdersExportCsv(
-  search: Pick<OrdersSearch, 'q' | 'status' | 'createdAt' | 'sort'>,
+  search: Pick<
+    OrdersSearch,
+    'q' | 'status' | 'createdAt' | 'datePreset' | 'sort'
+  >,
 ): Promise<string> {
   const params = buildOrdersParams(search, 1, 1000)
   params.delete('page')

@@ -17,6 +17,22 @@ import type { Order } from './types'
 export const ORDER_VIEWS = ['table', 'board'] as const
 export type OrderView = (typeof ORDER_VIEWS)[number]
 
+export const ORDER_DATE_PRESETS = ['today', '7d', '30d'] as const
+export type OrderDatePreset = (typeof ORDER_DATE_PRESETS)[number]
+
+/** Resolves a relative date preset into local ISO dates (`yyyy-MM-dd`) so saved views never go stale. */
+export function resolveDatePreset(preset: OrderDatePreset): {
+  from: string
+  to: string
+} {
+  const now = new Date()
+  const to = toISODate(now)
+  const start = new Date(now)
+  if (preset === '7d') start.setDate(start.getDate() - 6)
+  else if (preset === '30d') start.setDate(start.getDate() - 29)
+  return { from: toISODate(start), to }
+}
+
 const createOrdersSearch = (locale: Locale) => {
   const t = getOrdersMessages(locale).fields
   return tableSearch({
@@ -31,6 +47,9 @@ const createOrdersSearch = (locale: Locale) => {
       }),
       createdAt: dateRange().optional().meta({ label: t.createdAt }),
       view: z.enum(ORDER_VIEWS).optional().meta({ hidden: true }),
+      savedView: z.string().optional().meta({ hidden: true }),
+      datePreset: z.enum(ORDER_DATE_PRESETS).optional().meta({ hidden: true }),
+      cols: z.string().optional().meta({ hidden: true }),
     },
     sort: ['code', 'total', 'createdAt'],
     defaultSort: '-createdAt',

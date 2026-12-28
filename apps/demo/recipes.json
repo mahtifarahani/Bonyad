@@ -14,6 +14,7 @@
     "modules/Reports/Page.tsx": "your own page component (rendered only when the user has the route's permission)",
     "modules/Orders/components/OrdersBoard/index.ts": "optional board view of the same orders; omit it and the view switch if a table is enough",
     "modules/Orders/components/OrdersExportButton/index.ts": "optional CSV export menu (see recipe csv-export); omit if your list does not export",
+    "modules/Orders/components/OrderSavedViews/index.ts": "optional saved views bar (see recipe saved-views); omit if your list does not save views",
     "modules/Customers/components/CustomerHoverCard/index.ts": "optional preview card on the customer's name; show plain text or a Link instead",
     "modules/Logs/messages.ts": "demo copy dictionary; replace with plain strings in a single-language panel",
     "modules/Logs/components/LogDetailSheet/index.ts": "optional sheet with one log's details; omit it if the row says everything",
@@ -256,6 +257,25 @@
         "modules/Panel/errors.ts",
         "modules/Orders/api.ts",
         "modules/Logs/api.ts"
+      ]
+    },
+    {
+      "slug": "saved-views",
+      "title": "Saved views (URL presets, relative dates, columns)",
+      "summary": "A saved view is a named set of URL parameters stored by the backend: private or shared, default view, modified/save state, relative date presets and chosen columns.",
+      "demoPath": "/orders",
+      "points": [
+        "The URL stays the single source of truth: mark view-only URL keys (`savedView`, `datePreset`, `cols`) with `.meta({ hidden: true })` in `tableSearch`.",
+        "Keep relative dates (`today`, `7d`, `30d`) as a preset key resolved on each request so a saved 'this week' view never goes stale.",
+        "Sync TanStack Table's `columnVisibility` with `search.cols` so hidden columns travel in the URL and inside saved views.",
+        "Validate stored view params against the current `tableSearch` schema when applying a view, and alert the user if any outdated filter was dropped."
+      ],
+      "files": [
+        "modules/Orders/viewsApi.ts",
+        "modules/Orders/components/OrderSavedViews/OrderSavedViews.tsx",
+        "modules/Orders/components/OrderSavedViews/SaveViewDialog.tsx",
+        "modules/Orders/schemas.ts",
+        "modules/Orders/Page.tsx"
       ]
     },
     {

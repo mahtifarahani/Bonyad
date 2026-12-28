@@ -19,6 +19,7 @@ import { useMemo } from 'react'
 import { ordersBoardQuery, ordersQuery } from './api'
 import { BulkDeleteButton } from './components/BulkDeleteButton/BulkDeleteButton'
 import { CreateOrderDialog } from './components/CreateOrderDialog/CreateOrderDialog'
+import { OrderSavedViews } from './components/OrderSavedViews'
 import { OrdersBoard } from './components/OrdersBoard'
 import { OrdersExportButton } from './components/OrdersExportButton'
 import { OrderStatusStrip } from './components/OrderStatusStrip/OrderStatusStrip'
@@ -48,11 +49,39 @@ export function OrdersPage() {
     enabled: view === 'board',
   })
   const columns = useMemo(() => getOrderColumns(locale), [locale])
+  const tableSearch = useTableSearch(route, ordersSearchByLocale[locale])
+  const columnVisibility = useMemo(
+    () =>
+      Object.fromEntries(
+        (search.cols?.split(',').filter(Boolean) ?? []).map((id) => [
+          id,
+          false,
+        ]),
+      ),
+    [search.cols],
+  )
   const table = useAppTable({
     // Choices from the server (a doctor): `doctorId: z.string().optional().meta({ label })` in schemas.ts,
     // without options, and here useTableSearch(route, schema, { options: { doctorId: names } }), where
     // names is { [id]: name } from a useQuery (undefined while it loads).
-    ...useTableSearch(route, ordersSearchByLocale[locale]),
+    ...tableSearch,
+    state: {
+      ...tableSearch.state,
+      columnVisibility,
+    },
+    onColumnVisibilityChange: (updater) => {
+      const next =
+        typeof updater === 'function' ? updater(columnVisibility) : updater
+      const hidden = Object.entries(next)
+        .filter(([, visible]) => visible === false)
+        .map(([id]) => id)
+        .sort()
+        .join(',')
+      void navigate({
+        search: (previous) => ({ ...previous, cols: hidden || undefined }),
+        replace: true,
+      })
+    },
     columns,
     data: orders.data?.items ?? [],
     rowCount: orders.data?.total,
@@ -106,6 +135,17 @@ export function OrdersPage() {
             status={search.status}
             onChange={filterByStatus}
           />
+          {view === 'table' && (
+            <OrderSavedViews
+              search={search}
+              onApply={(next) =>
+                void navigate({
+                  search: (previous) => ({ ...previous, ...next }),
+                  replace: true,
+                })
+              }
+            />
+          )}
           <div className="flex flex-wrap items-start gap-2">
             <div className="min-w-0 flex-1">
               <table.DataTableToolbar
