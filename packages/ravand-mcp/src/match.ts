@@ -44,12 +44,31 @@ const GENERIC = new Set(
   ),
 )
 
+/** What follows these says when or for what, not which part. */
+const WHEN =
+  /(?<= (?:before|after|when|whenever|while|قبل از|پیش از|بعد از|هنگام|موقع|وقتی)) /
+
+/**
+ * Whether a query has a part's id in it, as people write it: `date-picker` in "date picker for…".
+ * An id of one word («select», «slider») is too often only a word.
+ */
+const calledBy = (id: string, written: string) => {
+  const name = fold(id.replace(/^\w+[:.]/, ''))
+  return name.includes(' ') && written.includes(` ${name} `)
+}
+
 /** Lower case, one form of each Persian letter, camelCase apart, punctuation and ZWNJ as spaces. */
 export function fold(text: string): string {
   return (
     text
       .normalize('NFKC')
       .replace(/([\p{Ll}\d])(\p{Lu})/gu, '$1 $2')
+      // "by typing /", "when someone types @"
+      .replace(
+        /((?:\b(?:typ(?:e|es|ing)|writ(?:e|es|ing)|press(?:es|ing)?)|تایپ|زدن|نوشتن)\s+(?:an?\s+)?["'`«]?)([/@])(?=$|[\s"'`»,.])/giu,
+        (_, before: string, sign: string) =>
+          `${before}${sign === '/' ? 'slash command' : 'mention'} `,
+      )
       // "number with + and -"
       .replace(/\+\s*(?:and|or|و|یا|\/)?\s*[-−]/g, ' plus minus ')
       .toLowerCase()
@@ -274,6 +293,9 @@ export function createMatcher(
 
   const run = (query: string, without: string[] = []): DocMatch[] => {
     const { words, unknown } = canonical(query)
+    // "confirmation before check in, check out": what is asked for, then when.
+    const [head = '', ...when] = fold(query).split(WHEN)
+    const asksFor = when.length ? new Set(canonical(head).words) : undefined
     const compact = fold(query).replaceAll(' ', '')
     const rawWords = new Set(
       query
@@ -339,7 +361,8 @@ export function createMatcher(
           phrase.weight *
           total *
           (ordered.includes(` ${phrase.words.join(' ')} `) ? 1.1 : 1) *
-          (written.includes(` ${phrase.plain} `) ? 1.1 : 1)
+          (written.includes(` ${phrase.plain} `) ? 1.1 : 1) *
+          (asksFor && phrase.words.every((word) => asksFor.has(word)) ? 1.6 : 1)
         hits.push({ text: phrase.text, value })
         const share = total / (relevant || 1)
         if (
@@ -350,6 +373,8 @@ export function createMatcher(
         if (!best || value > score) best = phrase
         if (!asWritten) score = Math.max(score, value)
       }
+      // "date picker ISO date": the words around a part's own name only say how it is used.
+      if (!asWritten && calledBy(doc.id, written)) score *= 1.5
       if (named) {
         sure = true
         if (!asWritten) score += 1

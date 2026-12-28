@@ -64,7 +64,7 @@ attachment, attach, پیوست, ضمیمه, peyvast
 upload, uploader, آپلود, اپلود, بارگزاری, uplod
 download, دانلود
 delete, remove, trash, erase, حذف, پاک, hazf, pak
-confirm, confirmation, approve, are you sure, تایید, تائید, مطمئن, آیا مطمئن هستید, taeed, taid, tayid
+confirm, confirmation, approve, are you sure, ask before, ask first, تایید, تائید, مطمئن, آیا مطمئن هستید, taeed, taid, tayid
 reject, decline, refuse, رد کردن, رد درخواست
 save, submit, send form, ذخیره, ثبت, zakhire, sabt
 yesno, yes no, yes or no, بله یا خیر, بله خیر, بله و خیر
@@ -362,7 +362,7 @@ const NAMES = {
   'date-picker':
     'date field|pick a date|delivery date|jalali date|birth date|birthday|date of birth|تاریخ|date|choose date|date input|calendar popup|deadline|due date|day field|سررسید|مهلت|expiry date|date select|choose day',
   'date-range-picker':
-    'date range|period|from to|بازه|daterange|range of dates|choose period|report period|check in check out|from date|to date|last 7 days|last month|this month|this week|filter by date range|travel dates',
+    'date range|period|from to|بازه|daterange|range of dates|choose period|report period|check in and check out dates|hotel check in check out|stay dates|from date|to date|last 7 days|last month|this month|this week|filter by date range|travel dates',
   'date-input':
     'type a date|typed date|date segments|ورود تاریخ|تایپ تاریخ|write date|date with keyboard|date by hand|تاریخ دستی|day month year boxes',
   'time-input':
@@ -386,7 +386,7 @@ const NAMES = {
   'password-input':
     'password|secret|show password|رمز|password field|hide password|reveal password|new password|login password|چشم رمز|api key field',
   'file-dropzone':
-    'upload|file input|attachment|drag and drop|فایل|آپلود|upload file|drag file|drop file|attach file|upload image|upload documents|choose file|bargozari file|loading file from computer|بارگذاری فایل|بارگذاری عکس|بارگذاری مدارک|import file|import csv|import excel|drop pdf|drop document|file picker',
+    'upload|file input|attachment|drag and drop|فایل|آپلود|upload file|drag file|drop file|attach file|upload image|upload documents|choose file|bargozari file|loading file from computer|بارگذاری فایل|بارگذاری عکس|بارگذاری مدارک|import file|import csv|import excel|drop pdf|drop document|file picker|file size limit|max file size|upload size limit',
   'input-otp':
     'otp|verification code|کد تأیید|otp field|code sent by sms|code boxes|enter code|login code|کد ورود|security code|پیامک کد|کد پیامک شده|code number|4 digit code|6 digit code',
   avatar:

@@ -257,7 +257,7 @@ export const TOPICS: Topic[] = [
   },
   {
     aliases:
-      'delete|delete record|delete item|delete confirm|confirm before delete|confirm delete|are you sure delete|dangerous action',
+      'confirm button|confirm before cancel|confirm cancel|ask before cancel|delete|delete record|delete item|delete confirm|confirm before delete|confirm delete|are you sure delete|dangerous action',
     targets: ['ConfirmButton', 'showConfirm', 'bulk-and-row-actions'],
   },
   {
@@ -624,6 +624,12 @@ export const TOPICS: Topic[] = [
   },
 
   // Panel-wide
+  {
+    aliases:
+      'gregorian calendar|locale calendar|gregorian date|change calendar|hijri|hijri calendar|islamic calendar|hijri date|jalali calendar|jalali calendar panel|calendar system|gregorian instead of jalali|latin digits|digits of locale|numbering system|تقویم میلادی|تقویم شمسی|تقویم قمری|تاریخ میلادی|تاریخ قمری',
+    targets: ['RavandProvider', 'ui:locale', 'field.DatePicker', 'DateCell'],
+    note: "`<RavandProvider locale>` chooses it for the pickers, cells and formatters together: `fa-IR` is Jalali, `th-TH` Buddhist, and the others Gregorian, `ar-SA` too (Hijri can't be shown and becomes Gregorian). For another one say it in the tag: `fa-IR-u-ca-gregory` is Persian with Gregorian dates, and `-nu-latn` gives Latin digits (`ar-SA-u-nu-latn`). The values stay ISO dates.",
+  },
   {
     aliases:
       'format number|format date|format money outside table|format value|persian digits|own component text',

@@ -258,8 +258,28 @@ describe('ui_find_component search', () => {
   })
 
   it('names only components that exist in the concepts', () => {
-    const names = [...k.components.map((c) => c.name), 'theme']
+    const names = [...k.components.map((c) => c.name), 'theme', 'lib-locale']
     for (const { targets } of CONCEPTS)
       for (const target of targets) expect(names).toContain(target)
+  })
+
+  it('puts the component a need names before a helper with the same words', () => {
+    const first = (need: string) => findTargets(k, need, 1)[0]?.target.name
+    expect(first('date picker ISO date')).toBe('date-picker')
+    expect(first('time input with Persian digits')).toBe('time-input')
+  })
+
+  it('reads a typed sign as what it opens', () => {
+    const first = (need: string) => findTargets(k, need, 1)[0]?.target.name
+    expect(first('insert a saved text into a textarea by typing /')).toBe(
+      'trigger-menu',
+    )
+    expect(first('list of people when someone types @')).toBe('trigger-menu')
+  })
+
+  it('has the one line for a file size, and still finds the upload with a limit', () => {
+    const missing = findMissing(k, 'file size formatting')
+    expect(missing?.note).toContain("unit: 'megabyte'")
+    expect(findMissing(k, 'file upload size limit')).toBeUndefined()
   })
 })

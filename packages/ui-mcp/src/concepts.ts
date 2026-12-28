@@ -13,6 +13,13 @@ export interface Concept {
 export const CONCEPTS: Concept[] = [
   // No component
   {
+    missing: 'file size formatter',
+    aliases:
+      'file size|format file size|file size format|format byte|human readable size|human readable byte|size in mb|megabyte|kilobyte|حجم فایل|نمایش حجم فایل|سایز فایل',
+    targets: ['lib-locale', 'file-dropzone'],
+    note: "One line does it: `formatNumber(bytes / 1024 ** 2, { style: 'unit', unit: 'megabyte', maximumFractionDigits: 1 })`, with `formatNumber` from `useLocale()` (`@bonyad/ui/locale`); `unit: 'kilobyte'` under a megabyte. `FileDropzone` already shows the size of the files in it, and takes `formatSize`.",
+  },
+  {
     missing: 'kanban board',
     aliases:
       'move card column|card in column|kanban|kanban board|board|task board|کانبان|برد',
@@ -327,7 +334,7 @@ export const CONCEPTS: Concept[] = [
   },
   {
     aliases:
-      'mention|mention input|user mention|slash command|slash menu|منشن|پاسخ آماده',
+      'mention|mention input|user mention|slash command|slash menu|insert snippet|insert snippet textarea|text snippet|save text insert|saved reply|canned text|منشن|پاسخ آماده|متن آماده',
     targets: ['trigger-menu'],
   },
   {

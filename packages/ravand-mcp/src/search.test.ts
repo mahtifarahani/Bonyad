@@ -231,4 +231,23 @@ describe('Ravand concept search', () => {
       summary: 'Custom route metadata',
     })
   })
+
+  it('puts what is asked for before when it happens', () => {
+    expect(ids('confirmation before check in, check out, cancel')[0]).toBe(
+      'ConfirmButton',
+    )
+    expect(ids('ask before check out')[0]).toBe('showConfirm')
+    expect(ids('check in and check out dates of a stay')[0]).toBe(
+      'field.DateRangePicker',
+    )
+  })
+
+  it('answers how the calendar is chosen', () => {
+    const [first] = searchRavand(
+      knowledge(),
+      'non-Persian locale with gregorian calendar, e.g. ar-SA Gregorian dates',
+    )
+    expect(first).toMatchObject({ id: 'RavandProvider' })
+    expect(first!.note).toContain('fa-IR-u-ca-gregory')
+  })
 })
