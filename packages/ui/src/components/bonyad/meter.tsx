@@ -117,9 +117,13 @@ function Meter({
   const hasTrack = React.Children.toArray(children).some(
     (child) => React.isValidElement(child) && child.type === MeterTrack,
   )
+  const contextValue = React.useMemo(
+    () => ({ color: resolvedColor, level }),
+    [resolvedColor, level],
+  )
 
   return (
-    <MeterContext value={{ color: resolvedColor, level }}>
+    <MeterContext value={contextValue}>
       <MeterRoot
         value={value}
         min={min}

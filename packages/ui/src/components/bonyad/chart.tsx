@@ -99,19 +99,33 @@ type ChartContainerProps = React.ComponentProps<'div'> & {
  *   <ChartLegend />
  * </ChartContainer>
  */
+const EMPTY_CHART_CONFIG: ChartConfig = {}
+
+const SAFE_CSS_IDENT = /^[A-Za-z0-9_-]+$/
+const UNSAFE_CSS_VALUE = /[<>{};]|\/\*|\*\/|[\r\n]|url\s*\(/i
+
+function isSafeCssValue(value: string | undefined): value is string {
+  return (
+    typeof value === 'string' &&
+    value.length > 0 &&
+    !UNSAFE_CSS_VALUE.test(value)
+  )
+}
+
 function ChartContainer({
   id,
   className,
   children,
-  config = {},
+  config = EMPTY_CHART_CONFIG,
   style,
   ...props
 }: ChartContainerProps) {
   const uniqueId = React.useId()
-  const chartId = `chart-${id ?? uniqueId.replace(/:/g, '')}`
+  const chartId = `chart-${id ?? uniqueId.replace(/[^A-Za-z0-9_-]/g, '')}`
+  const contextValue = React.useMemo(() => ({ config }), [config])
 
   return (
-    <ChartContext.Provider value={{ config }}>
+    <ChartContext.Provider value={contextValue}>
       <div
         data-slot="chart"
         data-chart={chartId}
@@ -131,34 +145,43 @@ function ChartContainer({
 
 /** Injects `--color-<key>` CSS variables for a chart container in light and dark themes. */
 function ChartStyle({ id, config }: { id: string; config: ChartConfig }) {
+  if (!SAFE_CSS_IDENT.test(id)) {
+    return null
+  }
+
   const colorConfig = Object.entries(config).filter(
-    ([, item]) => item.theme ?? item.color,
+    ([key, item]) => SAFE_CSS_IDENT.test(key) && (item.theme ?? item.color),
   )
 
   if (!colorConfig.length) {
     return null
   }
 
+  const blocks = Object.entries(THEMES)
+    .map(([theme, prefix]) => {
+      const declarations = colorConfig
+        .map(([key, itemConfig]) => {
+          const color =
+            itemConfig.theme?.[theme as keyof typeof itemConfig.theme] ??
+            itemConfig.color
+          return isSafeCssValue(color) ? `  --color-${key}: ${color};` : null
+        })
+        .filter(Boolean)
+        .join('\n')
+      return declarations
+        ? `\n${prefix} [data-chart=${id}] {\n${declarations}\n}\n`
+        : null
+    })
+    .filter(Boolean)
+
+  if (!blocks.length) {
+    return null
+  }
+
   return (
     <style
       dangerouslySetInnerHTML={{
-        __html: Object.entries(THEMES)
-          .map(
-            ([theme, prefix]) => `
-${prefix} [data-chart=${id}] {
-${colorConfig
-  .map(([key, itemConfig]) => {
-    const color =
-      itemConfig.theme?.[theme as keyof typeof itemConfig.theme] ??
-      itemConfig.color
-    return color ? `  --color-${key}: ${color};` : null
-  })
-  .filter(Boolean)
-  .join('\n')}
-}
-`,
-          )
-          .join('\n'),
+        __html: blocks.join('\n'),
       }}
     />
   )

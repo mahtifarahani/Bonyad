@@ -136,8 +136,9 @@ export function createFormatters(
         year: 'numeric',
       },
     ) => {
-      const format = new Intl.DateTimeFormat(dateLocale, options)
       const date = toDate(value)
+      if (!Number.isFinite(date.getTime())) return ''
+      const format = new Intl.DateTimeFormat(dateLocale, options)
       if (language !== 'fa') return format.format(date)
       const parts = format.formatToParts(date)
       return (calendar === 'persian' ? inPersianOrder(parts) : parts)
@@ -147,9 +148,12 @@ export function createFormatters(
         .join('')
     },
     formatRelative: (value, now = Date.now()) => {
+      const date = toDate(value)
+      if (!Number.isFinite(date.getTime())) return ''
       const seconds = Math.round(
-        (toDate(value).getTime() - new Date(now).getTime()) / 1000,
+        (date.getTime() - new Date(now).getTime()) / 1000,
       )
+      if (!Number.isFinite(seconds)) return ''
       const formatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
       for (const [unit, size] of RELATIVE_UNITS) {
         if (Math.abs(seconds) >= size)

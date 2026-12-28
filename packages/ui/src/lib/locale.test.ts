@@ -70,6 +70,23 @@ describe('createFormatters', () => {
     const en = createFormatters('en-US')
     expect(en.formatNumber(0.75, { style: 'percent' })).toBe('\u206875%\u2069')
   })
+
+  it('returns an empty string for invalid dates without throwing', () => {
+    for (const locale of ['en-US', 'fa-IR']) {
+      const fmt = createFormatters(locale)
+      for (const invalid of [
+        new Date(Number.NaN),
+        'invalid',
+        Number.NaN,
+        Number.POSITIVE_INFINITY,
+      ]) {
+        expect(fmt.formatDate(invalid)).toBe('')
+        expect(fmt.formatRelative(invalid)).toBe('')
+      }
+      expect(fmt.formatRelative(0, Number.NaN)).toBe('')
+      expect(fmt.formatRelative(0, new Date('invalid'))).toBe('')
+    }
+  })
 })
 
 describe('toLatinDigits', () => {

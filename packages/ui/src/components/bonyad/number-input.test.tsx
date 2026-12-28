@@ -243,4 +243,21 @@ describe('MoneyInput', () => {
     expect(price).toHaveProperty('value', '50')
     expect(onBlocked).toHaveBeenLastCalledWith(50)
   })
+
+  it('uses an explicit locale prop for currency unit placement and digits inside a Persian LocaleProvider', () => {
+    const { container } = renderPersian(
+      <MoneyInput
+        aria-label="USD amount"
+        locale="en-US"
+        currency="USD"
+        defaultValue={1250}
+      />,
+    )
+    const addon = container.querySelector('[data-slot="input-group-addon"]')
+    expect(addon?.textContent).toBe('$')
+    expect(addon?.getAttribute('data-align')).toBe('inline-start')
+    expect(
+      screen.getByRole('spinbutton', { name: 'USD amount' }),
+    ).toHaveProperty('value', '1,250')
+  })
 })

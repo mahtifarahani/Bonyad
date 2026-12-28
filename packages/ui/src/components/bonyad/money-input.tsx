@@ -58,13 +58,15 @@ const currencyLeads = (locale: string, currency: string) => {
  * <MoneyInput id="score" unit="points" value={score} onValueChange={setScore} />
  */
 function MoneyInput({
+  locale: localeProp,
   currency: currencyProp,
   unit: unitProp,
   decimal,
   className,
   ...props
 }: MoneyInputProps) {
-  const { locale, currency: appCurrency } = useLocale()
+  const { locale: appLocale, currency: appCurrency } = useLocale()
+  const locale = localeProp ?? appLocale
   const currency = currencyProp ?? appCurrency
   const unit = unitProp === undefined ? moneyUnit(locale, currency) : unitProp
   const align =
@@ -73,6 +75,7 @@ function MoneyInput({
       : 'inline-end'
   const numberProps = useNumberInput({
     ...props,
+    locale,
     decimal: decimal ?? (unitProp === undefined && hasCents(currency)),
     grouping: true,
   })

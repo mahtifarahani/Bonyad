@@ -360,4 +360,68 @@ describe('Chart', () => {
     })
     expect(tooltipEl?.hasAttribute('hidden')).toBe(true)
   })
+
+  it('rejects malicious id, config keys, and color values from injecting into <style>', () => {
+    const { container: badId } = render(
+      <ChartContainer
+        id={'x]{}</style><script>alert(1)</script>'}
+        config={sampleConfig}
+      >
+        <div />
+      </ChartContainer>,
+    )
+    expect(badId.querySelector('style')).toBeNull()
+
+    const { container: badEntries } = render(
+      <ChartContainer
+        id="safe-chart"
+        config={{
+          safe: { label: 'Safe', color: 'var(--chart-1)' },
+          'bad;}</style><script>alert(1)</script>': {
+            label: 'Bad Key',
+            color: 'red',
+          },
+          xssColor: {
+            label: 'XSS',
+            color: '</style><script>alert(1)</script>',
+          },
+          urlColor: {
+            label: 'URL',
+            color: 'red; background: url(javascript:alert(1))',
+          },
+          commentColor: {
+            label: 'Comment',
+            color: 'red /* inject */',
+          },
+          multilineColor: {
+            label: 'Multiline',
+            color: 'red\n} body { display: none }',
+          },
+          themeInject: {
+            label: 'Theme',
+            theme: {
+              light: 'URL(https://evil.example/x)',
+              dark: 'var(--chart-2)',
+            },
+          },
+        }}
+      >
+        <div />
+      </ChartContainer>,
+    )
+
+    const css = badEntries.querySelector('style')?.textContent ?? ''
+    expect(css).toContain('--color-safe: var(--chart-1);')
+    expect(css).toContain('--color-themeInject: var(--chart-2);')
+    expect(css).not.toContain('script')
+    expect(css).not.toContain('url(')
+    expect(css).not.toContain('URL(')
+    expect(css).not.toContain('javascript:')
+    expect(css).not.toContain('/*')
+    expect(css).not.toContain('display: none')
+    expect(css).not.toContain('xssColor')
+    expect(css).not.toContain('urlColor')
+    expect(css).not.toContain('commentColor')
+    expect(css).not.toContain('multilineColor')
+  })
 })

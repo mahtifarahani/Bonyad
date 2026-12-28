@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { usePhoneDrawer } from '@/components/bonyad/shared/phone-drawer'
+
 import {
   AlertDialog,
   AlertDialogContent,
@@ -221,5 +223,74 @@ describe('Combobox on a phone', () => {
         .querySelector('[data-slot="input-group"]')
         ?.getAttribute('data-disabled'),
     ).toBe('true')
+  })
+})
+
+describe('phone drawer listener cleanup', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  it('reference-counts the document input listener and detaches on unmount', () => {
+    setWidth(390)
+    const addSpy = vi.spyOn(document, 'addEventListener')
+    const removeSpy = vi.spyOn(document, 'removeEventListener')
+
+    function Subscriber() {
+      usePhoneDrawer()
+      return null
+    }
+
+    const first = render(<Subscriber />)
+    const second = render(<Subscriber />)
+
+    const inputAdds = () =>
+      addSpy.mock.calls.filter(([type]) => type === 'input')
+    const inputRemoves = () =>
+      removeSpy.mock.calls.filter(([type]) => type === 'input')
+
+    expect(inputAdds()).toHaveLength(1)
+    expect(inputRemoves()).toHaveLength(0)
+
+    first.unmount()
+    expect(inputRemoves()).toHaveLength(0)
+
+    second.unmount()
+    expect(inputRemoves()).toHaveLength(1)
+  })
+
+  it('attaches mouse drag listeners only during a grip drag and detaches on end and unmount', async () => {
+    setWidth(390)
+    const addSpy = vi.spyOn(window, 'addEventListener')
+    const removeSpy = vi.spyOn(window, 'removeEventListener')
+
+    const { unmount } = render(<Confirm onOpenChange={() => {}} />)
+    const drawer = await screen.findByRole('alertdialog', { hidden: true })
+
+    const mouseAdds = () =>
+      addSpy.mock.calls.filter(
+        ([type]) => type === 'mousemove' || type === 'mouseup',
+      )
+    const mouseRemoves = () =>
+      removeSpy.mock.calls.filter(
+        ([type]) => type === 'mousemove' || type === 'mouseup',
+      )
+
+    expect(mouseAdds()).toHaveLength(0)
+
+    // Drag starts on the grip (clientY - top <= 20; top is 0 in jsdom).
+    fireEvent.mouseDown(drawer, { button: 0, clientX: 100, clientY: 10 })
+    expect(mouseAdds()).toHaveLength(2)
+
+    fireEvent.mouseUp(window)
+    expect(mouseRemoves()).toHaveLength(2)
+
+    // Starting another drag and unmounting mid-drag also cleans up both listeners.
+    fireEvent.mouseDown(drawer, { button: 0, clientX: 100, clientY: 10 })
+    expect(mouseAdds()).toHaveLength(4)
+
+    unmount()
+    expect(mouseRemoves()).toHaveLength(4)
   })
 })

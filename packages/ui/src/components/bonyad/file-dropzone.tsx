@@ -137,10 +137,19 @@ function FileDropzone({
               event.preventDefault()
               if (!disabled) setDragging(true)
             }}
-            onDragLeave={() => setDragging(false)}
+            onDragLeave={(event) => {
+              if (
+                !event.currentTarget.contains(
+                  event.relatedTarget as Node | null,
+                )
+              ) {
+                setDragging(false)
+              }
+            }}
             onDrop={(event) => {
               event.preventDefault()
               setDragging(false)
+              if (disabled) return
               picker.api.addFiles([...event.dataTransfer.files], {
                 reason: 'drop',
                 event: event.nativeEvent,

@@ -57,11 +57,15 @@
       [data-slot='menu-content'],
       [data-slot='combobox-content'],
       [data-slot='hover-card-content'],
-      [data-slot='navigation-menu-content'],
-      [data-slot='bottom-navigation-surface']
+      [data-slot='navigation-menu-content']
     ) {
       -webkit-backdrop-filter: blur(18px) saturate(160%);
       backdrop-filter: blur(18px) saturate(160%);
+    }
+
+    :where([data-slot='bottom-navigation-surface']) {
+      -webkit-backdrop-filter: blur(10px) saturate(140%);
+      backdrop-filter: blur(10px) saturate(140%);
     }
   }
 
