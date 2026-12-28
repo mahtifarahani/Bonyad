@@ -792,6 +792,220 @@ describe('package-export', () => {
   })
 })
 
+describe('wrapper', () => {
+  const found = (page: string) =>
+    check(app({ 'modules/Orders/components/A/A.tsx': page }))
+      .problems.filter(({ rule }) => rule === 'wrapper')
+      .map(({ line, message }) => `${line} ${/<[^>]+>/.exec(message)![0]}`)
+  const table = (jsx: string, before = '') => `export function A() {
+  const table = useAppTable({ columns, data })
+  ${before}
+  return (
+    ${jsx}
+  )
+}
+`
+
+  it('flags a part of a table outside its AppTable', () => {
+    expect(
+      found(
+        table(`<PageLayout actions={can && <Button onClick={() => go()}>a</Button>}>
+      <div>{view === 'table' && <table.DataTableToolbar />}</div>
+      <table.AppTable><table.DataTable query={q} /></table.AppTable>
+      <table.DataTablePagination />
+    </PageLayout>`),
+      ),
+    ).toEqual(['6 <table.DataTableToolbar>', '8 <table.DataTablePagination>'])
+    expect(
+      found(`export function A() {
+  const table = useAppTable<Order>({ data })
+  if (small) {
+    return <table.DataTable query={q} />
+  }
+  return <table.AppTable><table.DataTable query={q} /></table.AppTable>
+}`),
+    ).toEqual(['4 <table.DataTable>'])
+  })
+
+  it('flags a submit button outside its form', () => {
+    const form = (jsx: string) => `export function A() {
+  const form = useAppForm({ defaultValues })
+  return (
+    ${jsx}
+  )
+}`
+    expect(
+      found(
+        form(
+          '<div><Form form={form}><X /></Form><FormActions><form.SubmitButton>Save</form.SubmitButton></FormActions></div>',
+        ),
+      ),
+    ).toEqual(['4 <form.SubmitButton>'])
+    for (const jsx of [
+      '<Form form={form}><FormActions><form.SubmitButton>Save</form.SubmitButton></FormActions></Form>',
+      '<form.AppForm><form.SubmitButton /></form.AppForm>',
+      '<OrderShell form={form}><form.SubmitButton /></OrderShell>',
+    ])
+      expect(found(form(jsx))).toEqual([])
+  })
+
+  it('says nothing when something else may put the part inside', () => {
+    for (const page of [
+      // A prop, a variable, a callback, an argument.
+      table('<Shell toolbar={<table.DataTableToolbar />} />'),
+      table(
+        '<table.AppTable>{bar}</table.AppTable>',
+        'const bar = <table.DataTableToolbar />',
+      ),
+      table(
+        '<table.AppTable>{bar()}</table.AppTable>',
+        'const bar = () => { return <table.DataTableToolbar /> }',
+      ),
+      table(
+        '<table.AppTable>{bar}</table.AppTable>',
+        'let bar; if (wide) bar = <table.DataTableToolbar />',
+      ),
+      table(
+        '<table.AppTable>{wrap(<table.DataTableToolbar />)}</table.AppTable>',
+      ),
+      // A component that gets the table, or one that is given it.
+      table('<Shell table={table}><table.DataTable query={q} /></Shell>'),
+      'export function A({ table }) { return <table.DataTable query={q} /> }',
+    ])
+      expect(found(page)).toEqual([])
+  })
+})
+
+describe('cell-digits', () => {
+  const lines = (locale: string) =>
+    check(
+      app({
+        'main.tsx': `<RavandProvider locale="${locale}" currency="USD" strings={s} uiStrings={u} />`,
+        'modules/A/components/T/columns.tsx': `col.accessor('guardianPhone', { header: 'a', cell: ({ cell }) => <cell.LtrCell /> })
+col.accessor('national_id', { cell: ({ cell }) => <cell.LtrCell className="x" /> })
+col.accessor('phone', { cell: ({ cell }) => <cell.LtrCell digits /> })
+col.accessor('sku', { cell: ({ cell }) => <cell.LtrCell /> })
+col.accessor('phoneModel', { cell: ({ cell }) => <cell.LtrCell /> })
+`,
+      }),
+    )
+      .suggestions.filter(({ rule }) => rule === 'cell-digits')
+      .map(({ line }) => line)
+
+  it('suggests digits for phones and IDs, only in Persian', () => {
+    expect(lines('fa-IR')).toEqual([1, 2])
+    expect(lines('fa-IR-u-nu-latn')).toEqual([])
+    expect(lines('en-US')).toEqual([])
+  })
+})
+
+describe('mock-path', () => {
+  const run = (api: string, extra: Record<string, string> = {}) => {
+    const { problems, suggestions } = check(
+      join(
+        app({
+          'src/mocks/handlers/orders.ts': `http.get('/api/orders', a)
+http.get<{ id: string }>('/api/orders/:id', b)`,
+          'src/modules/API/client.ts': `export async function request(path, init) { const res = await fetch(path, init) }`,
+          'src/modules/Orders/api.ts': `import { request } from '@/modules/API/client'\n${api}`,
+          ...extra,
+        }),
+        'src',
+      ),
+    )
+    const own = ({ rule }: { rule: string }) => rule === 'mock-path'
+    return [
+      ...problems.filter(own).map((p) => `P${p.line} ${p.fix!.split('.')[0]}`),
+      ...suggestions
+        .filter(own)
+        .map((p) => `s${p.line} ${p.message.split(':')[0]}`),
+    ]
+  }
+
+  it('names the path with the handler’s prefix', () => {
+    expect(
+      run(`request<{ items: Order[] }>(\n  \`/orders?\${toSearchParams({ a: 1 })}\`, { signal })
+request<Order>(\`/orders/\${id}\`)`),
+    ).toEqual([
+      'P3 Request /api/orders, and correct the other path of this file the same way',
+    ])
+    expect(run("request('/v1/api/orders')")).toEqual(['P2 Request /api/orders'])
+  })
+
+  it('suggests a handler for a path that has none', () => {
+    expect(run("request('/api/invoices')")).toEqual([
+      's2 no mock handler answers /api/invoices',
+    ])
+  })
+
+  it('says nothing when it is not sure', () => {
+    expect(
+      run("request('/api/orders?all=1'); request(`/api/orders/${id}`)"),
+    ).toEqual([])
+    expect(
+      run('request(`/api/${name}`); request(path); navigate("/orders")'),
+    ).toEqual([])
+    const wrong = "request('/orders')"
+    const unsure: Record<string, string>[] = [
+      {
+        'src/modules/API/client.ts':
+          'export const request = (path) => fetch(BASE + path)',
+      },
+      { 'src/mocks/handlers/more.ts': 'http.get(`${API}/x`, a)' },
+      { 'src/mocks/handlers/more.ts': "http.get('*/orders', a)" },
+      {
+        'vite.config.ts':
+          "export default { server: { proxy: { '/orders': 'x' } } }",
+      },
+    ]
+    for (const extra of unsure) expect(run(wrong, extra)).toEqual([])
+  })
+})
+
+describe('blank-page', () => {
+  const lines = (body: string) =>
+    check(
+      app({
+        'modules/Settings/Page.tsx': `export function SettingsPage() {
+${body}
+  return <PageLayout />
+}
+`,
+      }),
+    ).problems.map(
+      ({ rule, line, fix }) =>
+        `${rule}:${line} ${/useSuspenseQuery\(.*?\) without/.exec(fix!)?.[0]}`,
+    )
+
+  it('flags a page that is null until its data is there', () => {
+    expect(
+      lines(`  const settings = useQuery(settingsQuery(id))
+  if (!settings.data) return null`),
+    ).toEqual(['blank-page:3 useSuspenseQuery(settingsQuery(id)) without'])
+    expect(
+      lines(`  const { data: order } = useQuery(orderQuery())
+  if (!order) {
+    return null
+  }`),
+    ).toEqual(['blank-page:3 useSuspenseQuery(orderQuery()) without'])
+  })
+
+  it('leaves a page that shows its states, and other nulls', () => {
+    for (const body of [
+      `  const a = useQuery(q())
+  if (a.isError) return <Failed />
+  if (!a.data) return null`,
+      `  const { data: a } = useSuspenseQuery(q())
+  if (!a) return null`,
+      `  const a = useQuery(q())
+  const rows = list.map((row) => {
+    if (!a.data) return null
+  })`,
+    ])
+      expect(lines(body)).toEqual([])
+  })
+})
+
 describe('suggestions', () => {
   it('names an older way without failing the check', () => {
     const result = check(

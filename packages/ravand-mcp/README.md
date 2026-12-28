@@ -151,6 +151,10 @@ Add `pnpm ravand check` alongside `tsc` and your linter in CI so structural rule
 | `enum-labels`     | `z.enum()` in a filter takes the list of values, not the label record given to `options`                                                                             | With the record, the labels become the values and the type is only `string` |
 | `filter-options`  | A `z.enum()` filter in `tableSearch` has `options` (value → label), unless it is `hidden` or the page draws its own filters                                          | Without them the filter bar shows raw values (`in_visit`)                   |
 | `package-export`  | Every name imported from `@bonyad/ravand/<module>` exists; the fix lists the real ones                                                                               | A guessed name breaks the build                                             |
+| `wrapper`         | A table's parts are inside its `<table.AppTable>`, and `form.SubmitButton` inside `<Form>` or `<form.AppForm>`                                                       | Outside them the page crashes, which no type or build shows                 |
+| `mock-path`       | `api.ts` requests the paths the MSW handlers answer, with the same prefix; a path with no handler is a suggestion                                                    | The dev server answers it with index.html: `Unexpected token '<'`           |
+| `blank-page`      | A page doesn't return `null` until `useQuery` has data                                                                                                               | It is blank while loading, and for good after an error                      |
+| `cell-digits`     | A suggestion: a phone or national ID column in a Persian panel is `<cell.LtrCell digits />`                                                                          | It shows Latin digits otherwise                                             |
 | `error-message`   | A suggestion: `errors.toMessage` shows only an API error's own message                                                                                               | A lost connection shows the browser's English text                          |
 | `vendor-split`    | No `maxSize` in Vite's `codeSplitting` groups                                                                                                                        | Splitting libraries by size blanks the built page while dev works           |
 | `panel-strings`   | A panel in another language passes translated `strings` and `uiStrings`                                                                                              | The packages have Persian and English texts only                            |
@@ -203,7 +207,7 @@ Or if installed as a devDependency, run the pinned local binaries via `"command"
 | `ravand_scaffold`       | Generated files and integration steps for a `panel`, or a feature's `list`, `form`, `dialog`, and/or `tabs` ; with `appDir`, also the edits of the panel's own files |
 | `ravand_check`          | Runs the exact same structure check as `ravand check` on your app or selected paths under `src/`                                                                     |
 
-A long answer stops at a whole export or file, near 12 kB, and ends with the exact call for the rest.
+A long answer stops at a whole export or file, near 12 kB, and ends with the exact call for the rest. A scaffold is given whole (up to 32 kB), and starts with the shell command that writes every file by itself.
 
 ### Typical agent workflow
 

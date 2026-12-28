@@ -3,10 +3,12 @@ import { existsSync } from 'node:fs'
 import { isAbsolute, join, posix, relative } from 'node:path'
 
 import { readText, sourceFiles } from './files.js'
-import { rawFilters } from './filter-options.js'
+import { closing, rawFilters } from './filter-options.js'
+import { clientAddsNothing, mockPaths, unansweredPath } from './mock-paths.js'
 import { singular } from './names.js'
 import { unknownRavandExports } from './package-exports.js'
 import { mswInit, packageManager } from './package-manager.js'
+import { partsOutside } from './wrappers.js'
 
 export const RAVAND_MODULES = [
   'app',
@@ -45,6 +47,10 @@ export type RuleId =
   | 'filter-options'
   | 'package-export'
   | 'error-message'
+  | 'wrapper'
+  | 'cell-digits'
+  | 'mock-path'
+  | 'blank-page'
 
 export const RULES: Record<RuleId, string> = {
   'package-subpath':
@@ -92,6 +98,14 @@ export const RULES: Record<RuleId, string> = {
     'z.enum() takes the list of values, never the value → label record: with the record, the labels become the values and the type is only string.',
   'filter-options':
     'A z.enum() filter the user sees has options (value → label) in its .meta(): without them the filter bar shows the raw values.',
+  wrapper:
+    'The parts of a table are inside its <table.AppTable>, and form.SubmitButton is inside <Form> or <form.AppForm>: outside them the page crashes in the browser, which no type or build shows.',
+  'cell-digits':
+    'In a Persian table a phone number or a national ID is <cell.LtrCell digits />: without digits it is in Latin digits.',
+  'mock-path':
+    'The paths api.ts requests are the ones the mock handlers answer, with the same prefix.',
+  'blank-page':
+    'A page never returns null while its data loads or after an error: it uses useSuspenseQuery, and the router shows PendingPage and ErrorPage.',
   'package-export':
     'Only names a subpath of @bonyad/ravand really exports are imported from it.',
   'error-message':
@@ -428,16 +442,63 @@ export function panelLocale(srcDir: string): string | undefined {
     : undefined
 }
 
+/** `if (!order.data) return null` in a page component that says nothing else about loading or errors. */
+function blankPages(text: string): { query: string; index: number }[] {
+  const pages = [...text.matchAll(/^export\s+(?:function|const)\s+\w+Page\b/gm)]
+  return pages.flatMap(({ index: start }) => {
+    // The component ends at the first line that closes it.
+    const end = text.indexOf('\n}', start)
+    const body = text.slice(start, end === -1 ? undefined : end)
+    const hit = /\n  if \(!(\w+)(\.data)?\)\s*(?:\{\s*)?return null\b/.exec(
+      body,
+    )
+    if (!hit) return []
+    const name = hit[1]!
+    const before = body.slice(0, hit.index)
+    const query = new RegExp(
+      hit[2]
+        ? `\\bconst ${name} = useQuery\\(`
+        : `\\bconst \\{\\s*data(?::\\s*|(?=\\s*\\}))${name === 'data' ? '' : name}\\s*\\} = useQuery\\(`,
+    ).exec(before)
+    if (!query) return []
+    // It shows the states itself.
+    if (
+      /\b(?:isPending|isLoading|isError|isFetching|status|error)\b/.test(before)
+    )
+      return []
+    const open = query.index + query[0].length - 1
+    return [
+      {
+        query: before.slice(open + 1, closing(before, open)).trim(),
+        index: start + hit.index + 1,
+      },
+    ]
+  })
+}
+
+/** Is it a number people read digit by digit: `phone`, `guardianPhone`, `national_id`, `postalCode`? */
+const isDigitsName = (name: string) =>
+  /(?:^|_)(?:phone|mobile|tel|telephone)(?:_?number)?$|(?:^|_)(?:national_?(?:id|code)|postal_?code)$/i.test(
+    name.replace(/([a-z0-9])([A-Z])/g, '$1_$2'),
+  )
+
+const viteConfigName = (srcDir: string) =>
+  ['ts', 'mts', 'js', 'mjs']
+    .map((ext) => `vite.config.${ext}`)
+    .find((name) => existsSync(join(srcDir, '..', name)))
+
+/** The app's Vite config without comments, `''` when it has none. */
+function viteConfig(srcDir: string): string {
+  const name = viteConfigName(srcDir)
+  return name ? stripComments(readText(join(srcDir, '..', name))) : ''
+}
+
 /** Problems of the app as a whole, which no single source file shows. */
 function projectProblems(srcDir: string, all: string[]): Problem[] {
   const problems: Problem[] = []
   const app = join(srcDir, '..')
-  const configName = ['ts', 'mts', 'js', 'mjs']
-    .map((ext) => `vite.config.${ext}`)
-    .find((name) => existsSync(join(app, name)))
-  const config = configName
-    ? stripComments(readText(join(app, configName)))
-    : ''
+  const configName = viteConfigName(srcDir)
+  const config = viteConfig(srcDir)
 
   // mock-worker (`mocks/` isn't in `all`)
   const mocks = ['ts', 'tsx', 'js']
@@ -576,6 +637,19 @@ export function check(srcDir: string, only?: string[]): CheckResult {
     (loaded ??= new Map(
       all.map((path) => [path, stripComments(readText(join(srcDir, path)))]),
     ))
+  let digits: boolean | undefined
+  const persianDigits = () =>
+    (digits ??= /^fa\b(?!.*-nu-)/i.test(panelLocale(srcDir) ?? ''))
+  let handlers: string[] | null | undefined
+  const mocked = () => {
+    if (handlers === undefined)
+      handlers =
+        (!/\bproxy\s*:/.test(viteConfig(srcDir)) &&
+          clientAddsNothing(sources()) &&
+          mockPaths(srcDir, (path) => stripComments(readText(path)))) ||
+        null
+    return handlers
+  }
   const reportedMissingBarrel = new Set<string>()
 
   for (const file of files) {
@@ -790,6 +864,37 @@ export function check(srcDir: string, only?: string[]): CheckResult {
       }
     }
 
+    // mock-path: `/products` beside a handler of `/api/products` gets index.html.
+    const paths = isFeatureApi ? mocked() : null
+    const wrong = paths ? unansweredPath(stripped, paths) : undefined
+    if (wrong?.handler)
+      report(
+        'mock-path',
+        lineOf(stripped, wrong.index),
+        `no mock handler answers ${wrong.path} (the handler is ${wrong.handler}), so the app's own index.html comes back and the page shows an error`,
+        `Request ${wrong.expected}${wrong.more ? `, and correct the ${wrong.more > 1 ? `${wrong.more} other paths` : 'other path'} of this file the same way` : ''}. api.ts and src/mocks/handlers use the same full paths.`,
+        'mock-api',
+      )
+    else if (wrong)
+      suggest(
+        'mock-path',
+        lineOf(stripped, wrong.index),
+        `no mock handler answers ${wrong.path}${wrong.more ? ` (and ${wrong.more} more of this file)` : ''}: without a backend the page shows an error`,
+        'Add a handler with this path to src/mocks/handlers, unless a real backend answers it.',
+        'mock-api',
+      )
+
+    // blank-page: `if (!order.data) return null`.
+    if (/(?:^|\/)Page\.tsx$/.test(file))
+      for (const { query, index } of blankPages(stripped))
+        report(
+          'blank-page',
+          lineOf(stripped, index),
+          'the page is blank while its data loads, and stays blank after an error',
+          `Write const { data } = useSuspenseQuery(${query}) without this line: the router shows PendingPage while it loads, and ErrorPage with a retry. In the route: loader: ({ context }) => context.queryClient.ensureQueryData(…).`,
+          'tabs',
+        )
+
     if (file.endsWith('.tsx') && importsBonyadUi) {
       for (const match of stripped.matchAll(/\basChild\b/g)) {
         report(
@@ -892,7 +997,7 @@ export function check(srcDir: string, only?: string[]): CheckResult {
           'filter-options',
           lineOf(stripped, filter.index),
           `filter "${filter.key}" has no options, so the filter bar shows its raw values${shown ? ` (${shown}${filter.values.length > 3 ? ', …' : ''})` : ''}`,
-          `Write ${filter.meta}${filter.import ? ` and ${filter.import}` : ''}. A filter the page shows itself: .meta({ hidden: true }).`,
+          `Write ${filter.meta}${filter.import ? ` and ${filter.import}` : ''}. Choices that come from the server (a doctor) are z.string() without options here, and useTableSearch(route, schema, { options: { doctorId: names } }) in the page. A filter the page shows itself: .meta({ hidden: true }).`,
           'offset-list',
         )
       }
@@ -908,6 +1013,41 @@ export function check(srcDir: string, only?: string[]): CheckResult {
         `@bonyad/ravand/${from} has no ${name}, so the app does not build`,
         fix,
       )
+
+    // wrapper: `useTableContext must be used within an AppTable`, which no type or build shows.
+    if (file.endsWith('.tsx'))
+      for (const { part, owner, kind, index } of partsOutside(stripped))
+        report(
+          'wrapper',
+          lineOf(stripped, index),
+          `<${part}> is outside ${kind === 'table' ? `<${owner}.AppTable>` : `<Form form={${owner}}>`}, so the page crashes in the browser`,
+          kind === 'table'
+            ? `Put one <${owner}.AppTable> around the whole list: the toolbar, the table, the pagination and what is between them.`
+            : `Put <Form form={${owner}}> (@bonyad/ravand/form) around the fields and the button. A button outside the <form> element: <${owner}.AppForm> around it.`,
+          kind === 'table' ? 'offset-list' : 'form',
+        )
+
+    // cell-digits: a phone number in Latin digits among Persian ones.
+    if (/<cell\.LtrCell\b/.test(stripped) && persianDigits())
+      for (const m of stripped.matchAll(
+        /\baccessor\(\s*['"](\w+)['"]\s*,\s*(?=\{)/g,
+      )) {
+        if (!isDigitsName(m[1])) continue
+        const open = m.index + m[0].length
+        const column = stripped.slice(open, closing(stripped, open))
+        const cell = /<cell\.LtrCell\b/.exec(column)
+        if (
+          cell &&
+          !/\bdigits\b|\.\.\./.test(tagAttributes(column, cell.index))
+        )
+          suggest(
+            'cell-digits',
+            lineOf(stripped, open + cell.index),
+            `"${m[1]}" shows Latin digits in a Persian table`,
+            "Write <cell.LtrCell digits />: the panel's own digits, still left to right.",
+            'offset-list',
+          )
+      }
 
     // error-message: `error instanceof Error ? error.message` shows "Failed to fetch" to the user.
     const anyMessage =
