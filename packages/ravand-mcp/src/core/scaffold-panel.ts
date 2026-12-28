@@ -547,12 +547,13 @@ import {
   CardHeader,
   CardTitle,
 } from '@bonyad/ui/card'
+import { toISODate } from '@bonyad/ui/lib/locale'
 
 import { DailyChart, type DailyValue } from './components/DailyChart'
 
 // Made-up numbers: read them from the API with useQuery, or remove the card.
 const rows: DailyValue[] = [12, 18, 9, 22, 17, 25, 14].map((value, i) => ({
-  date: new Date(Date.now() - (6 - i) * 86_400_000).toISOString().slice(0, 10),
+  date: toISODate(new Date(Date.now() - (6 - i) * 86_400_000)),
   value,
 }))
 

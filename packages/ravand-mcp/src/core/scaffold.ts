@@ -298,6 +298,7 @@ function mockHandlers(c: Context) {
   const { endpoint } = c
   const missing = "HttpResponse.json({ message: 'Not found' }, { status: 404 })"
   const parts = [
+    `import { toISODate } from '@bonyad/ui/lib/locale'`,
     `import { http, HttpResponse } from 'msw'`,
     `import type { ${c.Item} } from '@/modules/${c.Feature}/types'`,
     `// Made-up rows. They live until the page reloads.
@@ -305,7 +306,7 @@ const rows: ${c.Item}[] = Array.from({ length: 24 }, (_, i) => ({
   id: String(i + 1),
   name: \`${jsText(sentence(c.itemTitle))} \${${c.locale === 'fa' ? "(i + 1).toLocaleString('fa-IR')" : 'i + 1'}}\`,
   status: i % 3 === 2 ? 'inactive' : 'active',
-  createdAt: new Date(Date.now() - i * 86_400_000).toISOString().slice(0, 10),
+  createdAt: toISODate(new Date(Date.now() - i * 86_400_000)),
 }))`,
   ]
   const names: string[] = []
@@ -353,7 +354,7 @@ const rows: ${c.Item}[] = Array.from({ length: 24 }, (_, i) => ({
   const row: ${c.Item} = {
     ...((await request.json()) as Omit<${c.Item}, 'id' | 'createdAt'>),
     id: String(rows.length + 1),
-    createdAt: new Date().toISOString().slice(0, 10),
+    createdAt: toISODate(new Date()),
   }
   rows.unshift(row)
   return HttpResponse.json(row, { status: 201 })

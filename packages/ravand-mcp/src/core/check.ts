@@ -918,7 +918,7 @@ export function check(srcDir: string, only?: string[]): CheckResult {
         'utc-day',
         lineOf(stripped, index),
         'toISOString().slice(0, 10) on a local Date returns the UTC day, not the local day (yesterday between 00:00 and 03:30 in Tehran)',
-        "Format the local date instead: const d = new Date(); `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` (or new Intl.DateTimeFormat('en-CA').format(d)).",
+        "Use toISODate(new Date()) from '@bonyad/ui/lib/locale' (or format the local year, month and day with getFullYear/getMonth/getDate).",
         'form',
       )
 
