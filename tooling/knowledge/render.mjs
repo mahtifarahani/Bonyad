@@ -477,8 +477,8 @@ export function ravandFieldsDoc(fields) {
     lines.push(`## field.${field.name}`, '')
     if (field.description) lines.push(field.description, '')
     if (field.difference) lines.push(field.difference, '')
-    if (field.example)
-      lines.push(fence(field.example.replace(/^```\w*\n?|```$/g, '')), '')
+    for (const example of field.examples)
+      lines.push(fence(example.replace(/^```\w*\n?|```$/g, '')), '')
   }
   return lines.join('\n').trimEnd() + '\n'
 }

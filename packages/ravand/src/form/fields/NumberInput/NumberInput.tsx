@@ -20,6 +20,17 @@ export type NumberInputProps = Bound<ComponentProps<typeof UiNumberInput>> &
  * qty: z.number({ error: 'تعداد را وارد کنید' })
  * // form
  * <form.AppField name="qty">{(field) => <field.NumberInput label="تعداد" />}</form.AppField>
+ *
+ * @example
+ * // Required, but empty at first: `undefined` in the form's type only, never a cast
+ * // schema: const itemSchema = z.object({ title: z.string().min(1), qty: z.number() })
+ * // type ItemForm = Omit<z.input<typeof itemSchema>, 'qty'> & { qty: number | undefined }
+ * // const emptyItem: ItemForm = { title: '', qty: undefined }
+ * const form = useAppForm({
+ *   defaultValues: emptyItem,
+ *   validators: { onChange: itemSchema },
+ *   onSubmit: ({ value }) => save.mutateAsync(itemSchema.parse(value)),
+ * })
  */
 export function NumberInput({
   label,

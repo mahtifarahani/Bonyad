@@ -19,6 +19,17 @@ export type MoneyInputProps = Bound<ComponentProps<typeof UiMoneyInput>> &
  * <form.AppField name="total">{(field) => <field.MoneyInput label="مبلغ" />}</form.AppField>
  * // A currency of its own:
  * <form.AppField name="price">{(field) => <field.MoneyInput label="Price" currency="USD" />}</form.AppField>
+ *
+ * @example
+ * // Required, but empty at first: `undefined` in the form's type only, never a cast
+ * // schema: const itemSchema = z.object({ title: z.string().min(1), price: z.number() })
+ * // type ItemForm = Omit<z.input<typeof itemSchema>, 'price'> & { price: number | undefined }
+ * // const emptyItem: ItemForm = { title: '', price: undefined }
+ * const form = useAppForm({
+ *   defaultValues: emptyItem,
+ *   validators: { onChange: itemSchema },
+ *   onSubmit: ({ value }) => save.mutateAsync(itemSchema.parse(value)),
+ * })
  */
 export function MoneyInput({
   label,

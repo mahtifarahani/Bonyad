@@ -258,7 +258,7 @@ export function ravandFields(root) {
             ? optionsDifference(name, ui.component, text)
             : undefined),
         description: component?.jsdoc?.description ?? '',
-        example: component?.jsdoc?.examples?.[0],
+        examples: component?.jsdoc?.examples ?? [],
         file: relative(join(root, 'packages/ravand'), file),
       }
     })
