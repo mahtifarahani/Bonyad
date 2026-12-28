@@ -849,6 +849,26 @@ describe('wrapper', () => {
       expect(found(form(jsx))).toEqual([])
   })
 
+  it('flags a part in a prop of a layout, whose children have the wrapper', () => {
+    const page = (jsx: string) =>
+      found(
+        `import { PageLayout } from '@bonyad/ravand/layouts'\n${table(jsx)}`,
+      )
+    const list =
+      '<table.AppTable><table.DataTable query={q} /></table.AppTable>'
+    expect(
+      page(
+        `<PageLayout actions={can && (<><table.DataTableViewOptions /></>)}>${list}</PageLayout>`,
+      ),
+    ).toEqual(['6 <table.DataTableViewOptions>'])
+    for (const jsx of [
+      `<table.AppTable><PageLayout actions={<table.DataTableViewOptions />}><table.DataTable query={q} /></PageLayout></table.AppTable>`,
+      `<PageLayout actions={<Menu extra={<table.DataTableViewOptions />} />}>${list}</PageLayout>`,
+      `<PageLayout actions={<Menu table={table}><table.DataTableViewOptions /></Menu>}>${list}</PageLayout>`,
+    ])
+      expect(page(jsx)).toEqual([])
+  })
+
   it('says nothing when something else may put the part inside', () => {
     for (const page of [
       // A prop, a variable, a callback, an argument.

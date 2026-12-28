@@ -1,6 +1,7 @@
 // Parts of a table or a form that crash the page: rendered outside `<table.AppTable>` or `<Form>`.
 // Only what is sure: the table or form is made in the same component, and the part is in the JSX it
-// returns. A part in a prop, a variable or a callback may be placed inside the wrapper by others.
+// returns. A part in a prop, a variable or a callback may be placed inside the wrapper by others;
+// only Ravand's own layouts surely render a prop (`actions`) outside their children.
 
 export interface OutsidePart {
   /** The tag as written: `table.DataTableToolbar`. */
@@ -9,6 +10,8 @@ export interface OutsidePart {
   owner: string
   kind: 'table' | 'form'
   index: number
+  /** The layout whose prop holds the part: its children, and a wrapper there, are elsewhere. */
+  layout?: string
 }
 
 const TABLE_PARTS =
@@ -75,8 +78,33 @@ function isWrapped(text: string, wrapper: RegExp, owner: string, at: number) {
 const STATEMENT =
   /\b(return|const|let|var|function|if|else|switch|for|while|throw|class)\b/g
 
-/** Is the tag at `at` in the JSX that the component which declares `owner` returns? */
-function isReturned(text: string, at: number, owner: string, hook: string) {
+/** The Ravand layout one of whose props has its value's `{` at `open`. */
+function layoutOfProp(text: string, open: number): string | undefined {
+  const tag = [
+    ...text.slice(0, open).matchAll(/(?<!\w)<([A-Za-z][\w.]*)(?=\s)/g),
+  ]
+    .filter(({ index }) => tagEnd(text, index) > open)
+    .at(-1)?.[1]
+  return tag &&
+    /^(?:PageLayout|TabLayout)$/.test(tag) &&
+    new RegExp(
+      `\\bimport\\s*\\{[^}]*\\b${tag}\\b[^}]*\\}\\s*from\\s*['"]@bonyad/ravand/layouts['"]`,
+    ).test(text)
+    ? tag
+    : undefined
+}
+
+/**
+ * Is the tag at `at` in the JSX that the component which declares `owner` returns? With the layout
+ * whose prop it is in, if any.
+ */
+function returnedIn(
+  text: string,
+  at: number,
+  owner: string,
+  hook: string,
+): { layout?: string } | false {
+  let layout: string | undefined
   const declared = new RegExp(`\\b(?:const|let)\\s+${owner}\\s*=\\s*${hook}\\b`)
   let depth = 0
   let returned = false
@@ -97,13 +125,18 @@ function isReturned(text: string, at: number, owner: string, hook: string) {
         if (called && !/^(?:return|map|flatMap)$/.test(called)) return false
       } else if (c === '{') {
         // A prop's value.
-        if (before.endsWith('=')) return false
+        if (before.endsWith('=')) {
+          layout = layoutOfProp(text, i)
+          if (!layout) return false
+          level = ''
+          continue
+        }
         const last = [...level.matchAll(STATEMENT)].at(-1)?.[1]
         if (declared.test(level))
-          return (
-            last === 'return' ||
+          return last === 'return' ||
             (returned && (last === 'if' || last === 'else'))
-          )
+            ? { layout }
+            : false
         if (last) {
           if (last !== 'return' && !(returned && /^(?:if|else)$/.test(last)))
             return false
@@ -132,13 +165,12 @@ export function partsOutside(text: string): OutsidePart[] {
         ...text.matchAll(
           new RegExp(`<((?:${owner}\\.)?(?:${parts}))(?=[\\s/>])`, 'g'),
         ),
-      ]
-        .filter(
-          ({ index }) =>
-            isReturned(text, index, owner, hook) &&
-            !isWrapped(text, wrapper, owner, index),
-        )
-        .map((m) => ({ part: m[1]!, owner, kind, index: m.index })),
+      ].flatMap((m) => {
+        const place = returnedIn(text, m.index, owner, hook)
+        return place && !isWrapped(text, wrapper, owner, m.index)
+          ? [{ part: m[1]!, owner, kind, index: m.index, ...place }]
+          : []
+      }),
     )
   })
 }

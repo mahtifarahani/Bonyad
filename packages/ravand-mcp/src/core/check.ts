@@ -1016,14 +1016,16 @@ export function check(srcDir: string, only?: string[]): CheckResult {
 
     // wrapper: `useTableContext must be used within an AppTable`, which no type or build shows.
     if (file.endsWith('.tsx'))
-      for (const { part, owner, kind, index } of partsOutside(stripped))
+      for (const { part, owner, kind, index, layout } of partsOutside(stripped))
         report(
           'wrapper',
           lineOf(stripped, index),
           `<${part}> is outside ${kind === 'table' ? `<${owner}.AppTable>` : `<Form form={${owner}}>`}, so the page crashes in the browser`,
           kind === 'table'
-            ? `Put one <${owner}.AppTable> around the whole list: the toolbar, the table, the pagination and what is between them.`
-            : `Put <Form form={${owner}}> (@bonyad/ravand/form) around the fields and the button. A button outside the <form> element: <${owner}.AppForm> around it.`,
+            ? layout
+              ? `Put <${owner}.AppTable> around <${layout}>: a prop of it is not among its children.`
+              : `Put one <${owner}.AppTable> around the whole list: the toolbar, the table, the pagination and what is between them.`
+            : `Move the button into <Form form={${owner}}> (@bonyad/ravand/form), in its <FormActions>${layout ? `, or put the <Form> around <${layout}>` : ''}. <${owner}.AppForm> alone is not enough: the button would submit nothing.`,
           kind === 'table' ? 'offset-list' : 'form',
         )
 
