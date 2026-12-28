@@ -111,6 +111,10 @@ function partitionCells(cells: AnyCell[]): CardSlots {
 const cardGridClass =
   'grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3'
 
+/** Inline links and buttons inside mobile card content get a >= 40px tap area without changing layout. */
+const cardLinkTouchClass =
+  'max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:relative max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:absolute max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:top-1/2 max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:start-1/2 max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:h-full max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:w-full max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:min-h-10 max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:min-w-10 max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:-translate-x-1/2 rtl:max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:translate-x-1/2 max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:-translate-y-1/2'
+
 const cardSurfaceClass =
   'h-full rounded-xl bg-card text-card-foreground shadow-sm ring-1 ring-border transition-[box-shadow,background-color] data-[state=selected]:bg-primary/4 data-[state=selected]:ring-primary/40 dark:data-[state=selected]:bg-primary/8'
 
@@ -339,14 +343,24 @@ export function DataTableCards({
                           {(slots.title || slots.subtitle) && (
                             <div className="min-w-0 flex-1">
                               {slots.title && (
-                                <div className="line-clamp-2 text-[15px] leading-snug font-semibold break-words">
+                                <div
+                                  className={cn(
+                                    'line-clamp-2 text-[15px] leading-snug font-semibold break-words',
+                                    cardLinkTouchClass,
+                                  )}
+                                >
                                   <AppCell cell={slots.title}>
                                     {(c) => <c.FlexRender />}
                                   </AppCell>
                                 </div>
                               )}
                               {slots.subtitle && (
-                                <div className="mt-0.5 min-w-0 text-[13px] text-muted-foreground">
+                                <div
+                                  className={cn(
+                                    'mt-0.5 min-w-0 text-[13px] text-muted-foreground [&_.flex-col>*]:min-w-0 [&_.flex-col>*]:truncate',
+                                    cardLinkTouchClass,
+                                  )}
+                                >
                                   <Truncate>
                                     <AppCell cell={slots.subtitle}>
                                       {(c) => <c.FlexRender />}
@@ -435,7 +449,12 @@ export function DataTableCards({
                           <dt className="text-xs text-muted-foreground">
                             {columnLabel(cell.column)}
                           </dt>
-                          <dd className="mt-0.5 min-w-0 overflow-hidden text-sm font-medium break-words [&_.whitespace-nowrap]:whitespace-normal">
+                          <dd
+                            className={cn(
+                              'mt-0.5 min-w-0 overflow-hidden text-sm font-medium text-ellipsis wrap-anywhere [&_.whitespace-nowrap]:whitespace-normal',
+                              cardLinkTouchClass,
+                            )}
+                          >
                             <AppCell cell={cell}>
                               {(c) => <c.FlexRender />}
                             </AppCell>
