@@ -11,6 +11,7 @@ import { cn } from 'tailwind-variants'
 
 import { useLocale } from '@/components/bonyad/locale'
 import type { Formatters } from '@/lib/locale'
+import { useUiStrings } from '@/lib/ui-strings'
 
 const THEMES = { light: '', dark: '.dark' } as const
 
@@ -186,48 +187,245 @@ function formatTick(
 }
 
 type ScaleOptions = {
-  axis?: false | { ticks?: false | { format?: unknown } }
+  channel?: 'x' | 'y'
+  side?: 'top' | 'right' | 'bottom' | 'left'
+  axis?:
+    | false
+    | {
+        ticks?:
+          | false
+          | { format?: unknown; values?: readonly unknown[]; padding?: number }
+        tickLabels?: false | { fontSize?: unknown; thin?: unknown }
+      }
 } | null
 
-/** The definition with the locale's tick labels on every axis that has no `format` of its own. */
-function withLocaleAxes<TDefinition extends object>(
-  definition: TDefinition,
-  formatters: Formatters,
-): TDefinition {
-  if ('chart' in definition && typeof definition.chart === 'function') {
-    const build = definition.chart as (context: unknown) => object
-    return {
-      ...definition,
-      chart: (context: unknown) => withLocaleAxes(build(context), formatters),
+type InitializedMark = {
+  channels?: Record<string, { scale?: string; values?: readonly unknown[] }>
+}
+
+type RawDefinition = {
+  marks?: ReadonlyArray<{
+    initialize: (ctx: { markIndex: number }) => InitializedMark
+  }>
+  scales?: Record<string, ScaleOptions | undefined>
+}
+
+function isArabicScript(locale: string): boolean {
+  try {
+    return new Intl.Locale(locale).maximize().script === 'Arab'
+  } catch {
+    return false
+  }
+}
+
+function initializeMarks(definition: RawDefinition): InitializedMark[] | null {
+  if (!Array.isArray(definition.marks) || !definition.marks.length) return null
+  try {
+    return definition.marks.map((mark, markIndex) =>
+      mark.initialize({ markIndex }),
+    )
+  } catch {
+    return null
+  }
+}
+
+/** True when a Cartesian chart's marks all have position channels (`x`/`y`) and zero rows. */
+function isEmptyCartesianChart(definition: object): boolean {
+  try {
+    const resolved = (
+      'chart' in definition && typeof definition.chart === 'function'
+        ? (
+            definition.chart as (ctx: {
+              width: number
+              height: number
+            }) => object
+          )({ width: 400, height: 240 })
+        : definition
+    ) as RawDefinition
+    const marks = initializeMarks(resolved)
+    if (!marks) return false
+    return marks.every((mark) => {
+      const x = mark.channels?.x
+      const y = mark.channels?.y
+      if (!x && !y) return false
+      return (x?.values?.length ?? 0) === 0 && (y?.values?.length ?? 0) === 0
+    })
+  } catch {
+    return false
+  }
+}
+
+/** Unique string categories mapped to a scale id across all initialized marks. */
+function collectCategories(
+  marks: InitializedMark[] | null,
+  scaleId: string,
+): string[] {
+  if (!marks) return []
+  const seen = new Set<string>()
+  for (const mark of marks) {
+    const channel = mark.channels?.x
+    if (!channel || (channel.scale ?? 'x') !== scaleId || !channel.values)
+      continue
+    for (const value of channel.values) {
+      if (typeof value === 'string') seen.add(value)
     }
   }
-  const { scales } = definition as {
-    scales?: Record<string, ScaleOptions | undefined>
-  }
+  return [...seen]
+}
+
+/**
+ * Enhances a chart definition with:
+ * - Locale-formatted axis ticks (outside English)
+ * - Readable axis label font sizes (13px for Arabic script, 11px elsewhere; never 10px)
+ * - Even every-nth thinning for crowded categorical X axes (e.g. 12 months)
+ * - Extra spacing between the last X label and a right-hand secondary Y axis's zero tick
+ */
+function enhanceResolvedDefinition(
+  definition: RawDefinition,
+  formatters: Formatters,
+  locale: string,
+  width: number | undefined,
+): RawDefinition {
+  const { scales } = definition
   if (!scales) return definition
+
+  const axisFontSize = isArabicScript(locale) ? 13 : 11
+  const localizeTicks = !/^en\b/.test(locale)
+  const hasRightYAxis = Object.entries(scales).some(
+    ([id, scale]) =>
+      scale != null &&
+      scale.axis !== false &&
+      (scale.channel === 'y' || id !== 'x') &&
+      scale.side === 'right',
+  )
+  const marks = width !== undefined ? initializeMarks(definition) : null
+
   return {
     ...definition,
     scales: Object.fromEntries(
       Object.entries(scales).map(([id, scale]) => {
-        const axis = scale?.axis
-        const ticks = axis === false ? false : axis?.ticks
-        if (!scale || ticks === false || ticks?.format) return [id, scale]
+        if (!scale || scale.axis === false) return [id, scale]
+        const axis = scale.axis
+        const ticks = axis?.ticks
+        const tickLabels = axis?.tickLabels
+        const isX =
+          scale.channel === 'x' || (scale.channel === undefined && id === 'x')
+        const isBottomX = isX && (scale.side ?? 'bottom') === 'bottom'
+        const isRightY = !isX && scale.side === 'right'
+
+        let nextTicks = ticks
+        let nextTickLabels = tickLabels
+
+        if (ticks !== false) {
+          const tickPatch: Record<string, unknown> = {}
+          if (localizeTicks && !ticks?.format) {
+            tickPatch.format = (value: ChartValue) =>
+              formatTick(formatters, value)
+          }
+          if (hasRightYAxis && isBottomX && ticks?.padding === undefined) {
+            tickPatch.padding = 10
+          } else if (isRightY && ticks?.padding === undefined) {
+            tickPatch.padding = 12
+          }
+
+          // Keep every nth label evenly on crowded categorical X axes instead of TanStack's
+          // uneven binary-subdivision thinning (also when the caller supplied `ticks.values`).
+          if (
+            isX &&
+            width !== undefined &&
+            tickLabels !== false &&
+            tickLabels?.thin !== false
+          ) {
+            const rawValues =
+              Array.isArray(ticks?.values) && ticks.values.length
+                ? ticks.values
+                : collectCategories(marks, id)
+            if (rawValues.length >= 6) {
+              const fmt =
+                typeof ticks?.format === 'function'
+                  ? (ticks.format as (v: unknown) => unknown)
+                  : undefined
+              const labels = rawValues.map((v) =>
+                String(fmt ? (fmt(v) ?? v) : v),
+              )
+              const maxLen = Math.max(...labels.map((s) => s.length))
+              const slotPx = Math.max(36, maxLen * axisFontSize * 0.52 + 12)
+              const plotWidth = Math.max(120, width - (hasRightYAxis ? 95 : 50))
+              const maxLabels = Math.max(2, Math.floor(plotWidth / slotPx))
+              if (rawValues.length > maxLabels) {
+                const step = Math.ceil(rawValues.length / maxLabels)
+                // Anchor the latest label and step backwards evenly.
+                tickPatch.values = rawValues.filter(
+                  (_, index) => (rawValues.length - 1 - index) % step === 0,
+                )
+                nextTickLabels = {
+                  ...nextTickLabels,
+                  thin: false,
+                }
+              }
+            }
+          }
+
+          if (Object.keys(tickPatch).length) {
+            nextTicks = { ...ticks, ...tickPatch }
+          }
+        }
+
+        if (
+          nextTickLabels !== false &&
+          nextTickLabels?.fontSize === undefined
+        ) {
+          nextTickLabels = { ...nextTickLabels, fontSize: axisFontSize }
+        }
+
         return [
           id,
           {
             ...scale,
             axis: {
               ...axis,
-              ticks: {
-                ...ticks,
-                format: (value: ChartValue) => formatTick(formatters, value),
-              },
+              ...(nextTicks !== ticks ? { ticks: nextTicks } : {}),
+              ...(nextTickLabels !== tickLabels
+                ? { tickLabels: nextTickLabels }
+                : {}),
             },
           },
         ]
       }),
     ),
   }
+}
+
+/** The definition with locale tick labels, readable axis sizes, even category thinning and dual-axis spacing. */
+function withLocaleAxes<TDefinition extends object>(
+  definition: TDefinition,
+  formatters: Formatters,
+  locale: string,
+): TDefinition {
+  if ('chart' in definition && typeof definition.chart === 'function') {
+    const build = definition.chart as (context: {
+      width?: number
+    }) => RawDefinition
+    return {
+      ...definition,
+      chart: (context: { width?: number }) =>
+        enhanceResolvedDefinition(
+          build(context),
+          formatters,
+          locale,
+          context?.width,
+        ),
+    } as TDefinition
+  }
+  return {
+    chart: (context: { width?: number }) =>
+      enhanceResolvedDefinition(
+        definition as RawDefinition,
+        formatters,
+        locale,
+        context?.width,
+      ),
+  } as TDefinition
 }
 
 type ChartProps<
@@ -393,16 +591,31 @@ function Chart<
 }: ChartProps<TDatum, TXValue, TYValue>) {
   const existing = React.useContext(ChartContext)
   const locale = useLocale()
-  // TanStack Charts already writes its ticks in English.
+  const strings = useUiStrings()
+  const empty = React.useMemo(
+    () => isEmptyCartesianChart(definitionProp),
+    [definitionProp],
+  )
   const definition = React.useMemo(
-    () =>
-      /^en\b/.test(locale.locale)
-        ? definitionProp
-        : withLocaleAxes(definitionProp, locale),
+    () => withLocaleAxes(definitionProp, locale, locale.locale),
     [locale, definitionProp],
   )
 
-  const surface = (
+  const surface = empty ? (
+    <section
+      aria-label={props.ariaLabel}
+      data-slot="chart-empty"
+      style={{
+        height: typeof props.height === 'number' ? props.height : 240,
+      }}
+      className={cn(
+        'flex w-full items-center justify-center rounded-md border border-dashed border-border/70 text-sm text-muted-foreground',
+        existing && !config ? className : chartClassName,
+      )}
+    >
+      {strings['No results']}
+    </section>
+  ) : (
     <div dir={dir} className="w-full">
       <TanStackChart
         className={cn(
