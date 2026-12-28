@@ -203,6 +203,8 @@ Or if installed as a devDependency, run the pinned local binaries via `"command"
 | `ravand_scaffold`       | Generated files and integration steps for a `panel`, or a feature's `list`, `form`, `dialog`, and/or `tabs` ; with `appDir`, also the edits of the panel's own files |
 | `ravand_check`          | Runs the exact same structure check as `ravand check` on your app or selected paths under `src/`                                                                     |
 
+A long answer stops at a whole export or file, near 12 kB, and ends with the exact call for the rest.
+
 ### Typical agent workflow
 
 1. **Search:** `ravand_find({ "query": "دسترسی", "limit": 5 })` or `ravand_find({ "query": "cursor pagination" })`.

@@ -16,7 +16,9 @@ From a manifest it renders `llms.txt` (index), `llms-full.txt` and `docs/*.md`.
 shadcn's examples are cleaned on the way (`cleanShadcnExample`: style-switcher classes, Next.js
 imports, remote photos, "asChild" titles). What a generated file can't say about itself is in
 `HAND_WRITTEN` (`tooling/knowledge/ui.mjs`), and `MAIN_EXAMPLE` picks the example a page shows. Keep
-pages short: agents read ten in one call, and a test holds such a batch under 16 kB.
+pages short: an agent asks for ten in one call, and an answer stops at 12 kB (about five components)
+with the exact call for the rest. The type checker reads the props that come from UI SDK
+(`tooling/knowledge/types.mjs`).
 
 | Output                                         | Built by                         | Used by                       |
 | ---------------------------------------------- | -------------------------------- | ----------------------------- |

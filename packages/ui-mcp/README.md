@@ -131,6 +131,8 @@ All tools are read-only (`readOnlyHint: true`) and return both human-readable te
 | `ui_list_components` | Lists all 54 shadcn components, Bonyad additions, and helper pages grouped by category; filterable by `kind` and `category`, with optional `includeRules`                                                                                                                                                                                                               |
 | `ui_doctor`          | Audits an app directory for setup and convention issues (dependency, stylesheet, `dir`, providers, subpath imports, Tabler icons and names that don't exist, logical RTL classes, theme colors, names a subpath doesn't export, Latin digits in Persian text, bar charts drawn with CSS, icon-only buttons without a name). Input: `appDir`, optional `srcDir`, `files` |
 
+A long answer stops at a whole component, near 12 kB, and ends with the exact call for the rest.
+
 ### Typical agent workflow
 
 1. **Discover:** `ui_find_component({ "needs": ["تاریخ شمسی", "مبلغ تومان", "confirmation modal"] })`
