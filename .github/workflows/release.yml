@@ -64,6 +64,8 @@ jobs:
           pnpm --filter @bonyad/evals sanity
           pnpm --filter @bonyad/evals baseline
 
+      # The demo's tests import its API client, which needs the built @bonyad/ui. With a path outside
+      # apps, the artifact's root is the repository's.
       - name: Keep the built sites for the browser tests
         uses: actions/upload-artifact@v4
         with:
@@ -72,6 +74,7 @@ jobs:
             apps/storybook/storybook-static
             apps/demo/dist
             apps/frontend-hub/dist
+            packages/ui/dist
           retention-days: 1
 
   browser:
@@ -120,7 +123,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: sites
-          path: apps
+          path: .
 
       - name: Test
         run: ${{ matrix.run }}
