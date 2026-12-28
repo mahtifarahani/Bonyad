@@ -337,7 +337,9 @@ describe('@bonyad/ravand-mcp', () => {
     }
     const feature = await call('ravand_scaffold', args)
     expect(feature.text).not.toContain('Left out')
-    expect(feature.text).toMatch(/^Run this in the app folder/)
+    expect(feature.text).toMatch(
+      /^Run it in the app's own folder .* pass appDir next time/,
+    )
     expect(feature.text).toContain(
       '\nnpx -y -p @bonyad/ravand-mcp ravand add list form dialog tabs Customers --title "مشتری‌ها" --api-prefix ""\n',
     )
@@ -366,6 +368,14 @@ describe('@bonyad/ravand-mcp', () => {
         appDir: dir,
       })
       expect(panel.text).toContain(`cd ${dir} && npx ravand add panel\n`)
+      expect(panel.text).toMatch(/^Run this: /)
+      writeFileSync(join(dir, 'package.json'), '{ "workspaces": ["apps/*"] }')
+      const root = await call('ravand_scaffold', {
+        kinds: ['panel'],
+        appDir: dir,
+      })
+      expect(root.isError).toBe(true)
+      expect(root.text).toContain(`${dir} is the root of a workspace`)
       expect(panel.text).toContain(
         'It stops while src/main.tsx exists: add --force to overwrite.',
       )

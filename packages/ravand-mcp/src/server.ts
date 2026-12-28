@@ -6,6 +6,7 @@ import * as z from 'zod'
 
 import { answerApi, fitSections } from './api.js'
 import { toolInput } from './arguments.js'
+import { notAnApp } from './core/app-folder.js'
 import { check, formatCheck, resolveSrc } from './core/check.js'
 import { panelNotesLeft, scaffoldInApp } from './core/in-panel.js'
 import { ravandCommand } from './core/package-manager.js'
@@ -432,6 +433,10 @@ export function createServer(k = knowledge()): McpServer {
           : isPanel
             ? resolve(appDir).replace(/(?:[\\/]src)?$/, '/src')
             : resolveSrc(resolve(appDir))
+        const problem =
+          srcDir &&
+          notAnApp(basename(srcDir) === 'src' ? dirname(srcDir) : srcDir)
+        if (problem) return fail(`${problem} Here: pass that folder as appDir.`)
         const result = srcDir
           ? scaffoldInApp(input, srcDir)
           : { ...scaffold(input), edits: [] }
@@ -510,7 +515,12 @@ export function createServer(k = knowledge()): McpServer {
             )
           : []
         const run = [
-          `Run this${srcDir ? '' : ' in the app folder'}: it writes every file below${isPanel ? '' : " and makes the edits of the panel's own files"}, so don't write them yourself.`,
+          ...(srcDir
+            ? []
+            : [
+                "Run it in the app's own folder (cd there first: it writes where the shell stands), and pass appDir next time: the command then has the folder in it.",
+              ]),
+          `Run this: it writes every file below${isPanel ? '' : " and makes the edits of the panel's own files"}, so don't write them yourself.`,
           `\`\`\`sh\n${command}\n\`\`\``,
           ...(there.length
             ? [

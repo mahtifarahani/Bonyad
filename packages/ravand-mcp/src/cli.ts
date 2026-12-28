@@ -5,8 +5,9 @@
 //   ravand check [paths...] [--json]
 import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 
+import { notAnApp } from './core/app-folder.js'
 import { check, formatCheck } from './core/check.js'
 import { panelNotesLeft, scaffoldInApp } from './core/in-panel.js'
 import {
@@ -23,6 +24,7 @@ const ADD_USAGE = `Usage:
 Writes a starter panel (panel) or a feature module (src/modules/<Feature>/) and its routes.
 In a panel that still has the starter's files it also adds the feature's permissions
 (src/modules/Panel/auth.ts), code-based routes (src/router.ts) and mock data (src/mocks/handlers/).
+Run it in the app's folder: it writes nothing in the root of a workspace.
 
 Options:
   --title <t>           List/menu title (default: the feature name), or the panel's name
@@ -35,7 +37,7 @@ Options:
                         default: the panel's own <RavandProvider locale>; for a new panel en,
                         or fa when --title is Persian)
   --routing file|code   File-based routes, or code-based ones (default: the panel's own; file for a new one)
-  --dir <src>           The app's source folder (default: src)
+  --dir <src>           The app's source folder (default: src), e.g. apps/admin/src
   --dry-run             Print the files instead of writing them
   --force               Overwrite existing files (never index.html or tsconfig.json)
   -h, --help            Show this help`
@@ -132,7 +134,17 @@ function add(args: string[]): number {
     console.error('--api-prefix expects a path, e.g. /api, /v1 or ""')
     return 2
   }
-  const srcDir = resolve(value(named, 'dir') ?? 'src')
+  const given = resolve(value(named, 'dir') ?? 'src')
+  // A panel's source is always in src/ (its index.html is beside it): `--dir apps/admin` is the app.
+  const srcDir =
+    isPanel && basename(given) !== 'src' ? join(given, 'src') : given
+  // `--dir .`: an app without src/.
+  const appDir = srcDir === process.cwd() ? srcDir : dirname(srcDir)
+  const problem = notAnApp(appDir)
+  if (problem) {
+    console.error(problem)
+    return 1
+  }
   // A feature takes what isn't given (language, routing, layout) from its panel.
   const result = scaffoldInApp(
     {
@@ -158,6 +170,9 @@ function add(args: string[]): number {
     )
     return 1
   }
+  console.log(
+    named['dry-run'] ? `Would write to ${appDir}` : `Writing to ${appDir}`,
+  )
   const kept: string[] = []
   for (const file of result.files) {
     const shown = displayPath(file.path)

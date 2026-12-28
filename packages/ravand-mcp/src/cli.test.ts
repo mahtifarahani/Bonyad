@@ -4,7 +4,9 @@ import {
   cpSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs'
@@ -295,6 +297,53 @@ describe('ravand add', () => {
     expect(added.stdout).toContain('kept your index.html')
     expect(added.stdout).toContain('wrote tsconfig.json')
     expect(readFileSync(join(dir, 'index.html'), 'utf8')).toBe('<!-- mine -->')
+  })
+
+  it.each([
+    ['pnpm-workspace.yaml', "packages:\n  - 'apps/*'\n"],
+    ['package.json', '{ "workspaces": ["apps/*"] }'],
+  ])('writes nothing in a workspace root (%s)', async (file, code) => {
+    const root = app({ [file]: code, 'apps/admin/package.json': '{}' })
+    const before = readdirSync(root)
+    for (const args of [
+      ['add', 'panel', 'Shop'],
+      ['add', 'list', 'Orders'],
+    ]) {
+      const { code: exit, stderr, stdout } = await ravand(args, root)
+      expect(exit).toBe(1)
+      expect(stdout).toBe('')
+      expect(stderr).toContain(
+        `${realpathSync(root)} is the root of a workspace (`,
+      )
+      expect(stderr).toContain('--dir <app folder>/src')
+    }
+    expect(readdirSync(root)).toEqual(before)
+    // An app in the workspace, from its folder or by --dir, and the first line names it.
+    const admin = join(realpathSync(root), 'apps/admin')
+    const added = await ravand(
+      ['add', 'panel', 'Shop', '--dir', 'apps/admin/src'],
+      root,
+    )
+    expect(added.code).toBe(0)
+    expect(added.stdout.split('\n')[0]).toBe(`Writing to ${admin}`)
+    expect(readFileSync(join(admin, 'index.html'), 'utf8')).toContain('Shop')
+    expect((await ravand(['add', 'list', 'Orders'], admin)).code).toBe(0)
+    // The app's folder without src/ is the same app.
+    await ravand(['add', 'panel', '--dir', 'apps/shop'], root)
+    expect(readdirSync(join(root, 'apps')).sort()).toEqual(['admin', 'shop'])
+    expect(readdirSync(join(root, 'apps/shop'))).toContain('index.html')
+  })
+
+  it('writes in a single app that has a workspace file or is the root itself', async () => {
+    const settings = app({
+      'pnpm-workspace.yaml': 'allowBuilds:\n  esbuild: true\n',
+    })
+    expect((await ravand(['add', 'panel'], settings)).code).toBe(0)
+    const rootApp = app({
+      'package.json': '{ "workspaces": ["packages/*"] }',
+      'vite.config.ts': 'export default {}',
+    })
+    expect((await ravand(['add', 'list', 'Orders'], rootApp)).code).toBe(0)
   })
 
   it('rejects --api-prefix without a value', async () => {
