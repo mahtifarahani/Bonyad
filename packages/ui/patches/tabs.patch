@@ -11,9 +11,6 @@ Why:
    fade. Without scroll timelines that utility fades both edges for good, so there it is off.
 3. UI SDK keeps the panel that leaves on the page for a moment, for an exit animation. There is
    none, and the two panels would share the space, so it hides at once.
-4. Horizontal line tabs have no capsule background, so their list drops horizontal padding and
-   shifts inline-start by the trigger's horizontal padding (`-ms-3`) to align flush with the page
-   title and cards below while keeping every trigger's padding and active underline symmetric.
 
 --- a/packages/ui/src/components/ui/tabs.tsx
 +++ b/packages/ui/src/components/ui/tabs.tsx
@@ -26,9 +23,8 @@ Why:
      variants: {
        variant: {
 -        default: "bg-muted",
--        line: "gap-1 bg-transparent",
 +        default: "bg-muted ring-1 ring-border/60 ring-inset",
-+        line: "gap-1 bg-transparent group-data-horizontal/tabs:-ms-3 group-data-horizontal/tabs:px-0",
+         line: "gap-1 bg-transparent",
        },
      },
 @@ -35,18 +35,41 @@

@@ -126,7 +126,7 @@
 }
 
 /* Native Bonyad elevation, description, close button and semantic surfaces for Sonner.
-   Every semantic surface is an opaque mix over --popover so stacked toasts never bleed through. */
+   A semantic toast keeps the plain --popover surface: its 2px border has the icon's colour. */
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
   box-shadow: var(--shadow-overlay);
 }
@@ -148,53 +148,34 @@
   border-color: var(--normal-border);
 }
 
+/* Room for the 20px icon of a semantic toast (Sonner's box is 16px). */
+[data-sonner-toaster]
+  [data-sonner-toast][data-styled='true']
+  [data-icon]:has(> svg.size-5) {
+  width: 20px;
+  height: 20px;
+}
+
 [data-sonner-toaster]
   [data-sonner-toast][data-styled='true'][data-type='success'] {
-  --toast-tone: var(--success-soft);
+  --normal-border: var(--success);
+  border-width: 2px;
 }
 
 [data-sonner-toaster]
   [data-sonner-toast][data-styled='true'][data-type='info'] {
-  --toast-tone: var(--info-soft);
+  --normal-border: var(--info);
+  border-width: 2px;
 }
 
 [data-sonner-toaster]
   [data-sonner-toast][data-styled='true'][data-type='warning'] {
-  --toast-tone: var(--warning-soft);
+  --normal-border: var(--warning);
+  border-width: 2px;
 }
 
 [data-sonner-toaster]
   [data-sonner-toast][data-styled='true'][data-type='error'] {
-  --toast-tone: var(--destructive-soft);
-}
-
-[data-sonner-toaster]
-  [data-sonner-toast][data-styled='true']:is(
-    [data-type='success'],
-    [data-type='info'],
-    [data-type='warning'],
-    [data-type='error']
-  ) {
-  --normal-bg: color-mix(in oklab, var(--popover) 86%, var(--toast-tone) 14%);
-  --normal-border: color-mix(
-    in oklab,
-    var(--popover) 45%,
-    var(--toast-tone) 55%
-  );
-}
-
-.dark
-  [data-sonner-toaster]
-  [data-sonner-toast][data-styled='true']:is(
-    [data-type='success'],
-    [data-type='info'],
-    [data-type='warning'],
-    [data-type='error']
-  ) {
-  --normal-bg: color-mix(in oklab, var(--popover) 88%, var(--toast-tone) 12%);
-  --normal-border: color-mix(
-    in oklab,
-    var(--popover) 68%,
-    var(--toast-tone) 32%
-  );
+  --normal-border: var(--destructive);
+  border-width: 2px;
 }

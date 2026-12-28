@@ -26,7 +26,7 @@ const tabsListVariants = tv({
     variants: {
       variant: {
         default: "bg-muted ring-1 ring-border/60 ring-inset",
-        line: "gap-1 bg-transparent group-data-horizontal/tabs:-ms-3 group-data-horizontal/tabs:px-0",
+        line: "gap-1 bg-transparent",
       },
     },
     defaultVariants: {

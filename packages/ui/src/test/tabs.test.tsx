@@ -1,11 +1,11 @@
-// What patches/tabs.patch adds for horizontal line tabs.
+// Horizontal line tabs stay inside the page's edge: the active underline never sticks out of it.
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 describe('Tabs line variant', () => {
-  it('keeps symmetric trigger padding and aligns the list flush with -ms-3', () => {
+  it('keeps symmetric trigger padding and never pulls the list past the content edge', () => {
     render(
       <Tabs defaultValue="a">
         <TabsList variant="line">
@@ -18,8 +18,7 @@ describe('Tabs line variant', () => {
     )
 
     const list = screen.getByRole('tablist')
-    expect(list.className).toContain('group-data-horizontal/tabs:px-0')
-    expect(list.className).toContain('group-data-horizontal/tabs:-ms-3')
+    expect(list.className).not.toContain('-ms-')
 
     const triggers = screen.getAllByRole('tab')
     for (const trigger of triggers) {

@@ -68,21 +68,18 @@ describe('Toaster semantic styling', () => {
     expect(spinner?.getAttribute('class')).toContain('animate-spin')
   })
 
-  it('defines opaque OKLab semantic surfaces and borders over --popover for light and dark themes', () => {
+  it("keeps the popover surface and draws a 2px border in the icon's colour", () => {
     for (const [type, token] of [
-      ['success', '--success-soft'],
-      ['info', '--info-soft'],
-      ['warning', '--warning-soft'],
-      ['error', '--destructive-soft'],
-    ]) {
-      expect(surfacesCss).toContain(`[data-type='${type}']`)
-      expect(surfacesCss).toContain(`--toast-tone: var(${token})`)
-    }
-    expect(surfacesCss).toMatch(
-      /--normal-bg:\s*color-mix\(in oklab,\s*var\(--popover\)/,
-    )
-    expect(surfacesCss).toMatch(
-      /\.dark[\s\S]*--normal-bg:\s*color-mix\(in oklab,\s*var\(--popover\)/,
-    )
+      ['success', '--success'],
+      ['info', '--info'],
+      ['warning', '--warning'],
+      ['error', '--destructive'],
+    ])
+      expect(surfacesCss).toMatch(
+        new RegExp(
+          `\\[data-type='${type}'\\] \\{\\s*--normal-border: var\\(${token}\\);\\s*border-width: 2px;\\s*\\}`,
+        ),
+      )
+    expect(surfacesCss).not.toMatch(/--normal-bg:/)
   })
 })
