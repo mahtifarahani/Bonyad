@@ -7,5 +7,8 @@ export const Route = createFileRoute('/(app)/customers/$id')({
   staticData: { title: 'مشتری' },
   loader: ({ context, params }) =>
     context.queryClient.ensureQueryData(customerQuery(params.id)),
+  head: ({ loaderData }) => ({
+    meta: loaderData ? [{ title: loaderData.name }] : undefined,
+  }),
   component: CustomerDetailPage,
 })
