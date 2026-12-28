@@ -952,6 +952,30 @@ request<Order>(\`/orders/\${id}\`)`),
     expect(run("request('/v1/api/orders')")).toEqual(['P2 Request /api/orders'])
   })
 
+  it('takes only a plain prefix for the same path, not another resource', () => {
+    const handlers = (...paths: string[]) => ({
+      'src/mocks/handlers/orders.ts': paths
+        .map((path) => `http.get('${path}', a)`)
+        .join('\n'),
+    })
+    const missing = ['s2 no mock handler answers /status']
+    for (const paths of [
+      ['/api/orders', '/api/orders/:id/status'],
+      ['/api/orders/status', '/api/orders'],
+      ['/api/orders/status'],
+    ])
+      expect(run("request('/status')", handlers(...paths))).toEqual(missing)
+    expect(run("request('/api/orders/1/status')", handlers('/status'))).toEqual(
+      ['s2 no mock handler answers /api/orders/1/status'],
+    )
+    expect(run("request('/products')", handlers('/api/v1/products'))).toEqual([
+      'P2 Request /api/v1/products',
+    ])
+    expect(
+      run("request('/products')", handlers('/shop/products', '/shop/orders')),
+    ).toEqual(['P2 Request /shop/products'])
+  })
+
   it('suggests a handler for a path that has none', () => {
     expect(run("request('/api/invoices')")).toEqual([
       's2 no mock handler answers /api/invoices',

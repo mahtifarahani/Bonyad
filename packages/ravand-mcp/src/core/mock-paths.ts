@@ -26,6 +26,20 @@ const same = (a: string[], b: string[]) =>
       part === b[i] || /^[:*]/.test(part) || /^[:*]/.test(b[i] ?? ''),
   )
 
+/**
+ * Are these segments where an API lives (`/api/v1`), not a resource (`/api/orders/:id`)? Other words
+ * only when every handler starts with them, and goes on to different things.
+ */
+const isPrefix = (parts: string[], handlers: string[][] = []) =>
+  parts.every((part) => /^(?:api|rest|v\d+)$/i.test(part)) ||
+  (!parts.some((part) => /^[:*]/.test(part)) &&
+    handlers.every(
+      (handler) =>
+        handler.length > parts.length &&
+        parts.every((part, i) => part === handler[i]),
+    ) &&
+    new Set(handlers.map((handler) => handler[parts.length])).size > 1)
+
 /** The handlers' paths; `undefined` when one isn't written as a plain text, so nothing is sure. */
 export function mockPaths(
   srcDir: string,
@@ -140,13 +154,14 @@ export function unansweredPath(
     const under = known.findIndex(
       (handler) =>
         handler.length > asked.length &&
-        !/^[:*]/.test(handler[handler.length - asked.length]!) &&
+        isPrefix(handler.slice(0, -asked.length), known) &&
         same(handler.slice(-asked.length), asked),
     )
     const above = known.findIndex(
       (handler) =>
         asked.length > handler.length &&
         handler.some((part) => !/^[:*]/.test(part)) &&
+        isPrefix(asked.slice(0, -handler.length)) &&
         same(handler, asked.slice(-handler.length)),
     )
     const hit = under === -1 ? above : under
