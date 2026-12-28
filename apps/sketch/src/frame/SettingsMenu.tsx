@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { usePalette } from '@/lib/commands'
 import { useConnection } from '@/lib/connection'
@@ -7,7 +7,11 @@ import { EFFORT_LABELS, modelLabel } from '@/lib/labels'
 import { effectiveDefaults, useModelDefaults } from '@/lib/prefs'
 import { SHORTCUTS } from '@/lib/shortcuts'
 import { useModels } from '@/lib/use-models'
-import { useTheme } from '@bonyad/ravand/app'
+import {
+  type ThemeTransitionOrigin,
+  transitionTheme,
+  useTheme,
+} from '@bonyad/ravand/app'
 import { useFormatForDisplay } from '@tanstack/react-hotkeys'
 import {
   DropdownMenu,
@@ -43,6 +47,16 @@ export function SettingsMenu() {
   const palette = usePalette()
   const connection = useConnection()
   const [connectionOpen, setConnectionOpen] = useState(false)
+  const themeOrigin = useRef<ThemeTransitionOrigin>(null)
+  const captureElementCenter = (element: Element) => {
+    const rect = element.getBoundingClientRect()
+    if (rect.width > 0 || rect.height > 0) {
+      themeOrigin.current = {
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+      }
+    }
+  }
   const label = tx('تنظیمات', 'Settings')
   return (
     <SidebarMenu>
@@ -91,13 +105,34 @@ export function SettingsMenu() {
               <DropdownMenuLabel>{tx('پوسته', 'Theme')}</DropdownMenuLabel>
               <DropdownMenuRadioGroup
                 value={resolvedTheme}
-                onValueChange={(value) => setTheme(value)}
+                onValueChange={(value) => {
+                  if (value === resolvedTheme) return
+                  const origin = themeOrigin.current
+                  themeOrigin.current = null
+                  transitionTheme(() => setTheme(value), origin)
+                }}
               >
-                <DropdownMenuRadioItem value="light">
+                <DropdownMenuRadioItem
+                  value="light"
+                  onPointerDown={(event) => {
+                    themeOrigin.current = { x: event.clientX, y: event.clientY }
+                  }}
+                  onKeyDown={(event) =>
+                    captureElementCenter(event.currentTarget)
+                  }
+                >
                   <Icon name="sun" />
                   {tx('پوستهٔ روشن', 'Light')}
                 </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="dark">
+                <DropdownMenuRadioItem
+                  value="dark"
+                  onPointerDown={(event) => {
+                    themeOrigin.current = { x: event.clientX, y: event.clientY }
+                  }}
+                  onKeyDown={(event) =>
+                    captureElementCenter(event.currentTarget)
+                  }
+                >
                   <Icon name="moon" />
                   {tx('پوستهٔ تیره', 'Dark')}
                 </DropdownMenuRadioItem>

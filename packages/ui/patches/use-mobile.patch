@@ -1,0 +1,37 @@
+Why: shadcn's hook answers "desktop" on the first render and corrects itself in an effect. What
+picks a dialog or a drawer with it (Ravand's FormDialog) mounted the drawer already open, and UI SDK
+doesn't slide in a sheet that mounts open. `useSyncExternalStore` is right from the first render, and
+still answers "desktop" on the server and while hydrating.
+
+--- a/packages/ui/src/hooks/use-mobile.ts
++++ b/packages/ui/src/hooks/use-mobile.ts
+@@ -4,18 +4,16 @@
+ 
+ const MOBILE_BREAKPOINT = 768
+ 
++function subscribe(onChange: () => void) {
++  const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`)
++  mql.addEventListener("change", onChange)
++  return () => mql.removeEventListener("change", onChange)
++}
++
+ export function useIsMobile() {
+-  const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined)
+-
+-  React.useEffect(() => {
+-    const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`)
+-    const onChange = () => {
+-      setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)
+-    }
+-    mql.addEventListener("change", onChange)
+-    setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)
+-    return () => mql.removeEventListener("change", onChange)
+-  }, [])
+-
+-  return !!isMobile
++  return React.useSyncExternalStore(
++    subscribe,
++    () => window.innerWidth < MOBILE_BREAKPOINT,
++    () => false
++  )
+ }

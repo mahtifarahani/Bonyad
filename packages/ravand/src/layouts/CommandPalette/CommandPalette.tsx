@@ -13,7 +13,13 @@ import {
 } from '@bonyad/ui/command'
 import { normalizeSearchText } from '@bonyad/ui/lib/locale'
 import { useLocale } from '@bonyad/ui/locale'
-import { IconMoon, IconSearch, IconSun } from '@tabler/icons-react'
+import {
+  IconBolt,
+  IconKeyboard,
+  IconMoon,
+  IconSearch,
+  IconSun,
+} from '@tabler/icons-react'
 import {
   HotkeysProvider,
   useFormatForAria,
@@ -24,6 +30,7 @@ import { useNavigate } from '@tanstack/react-router'
 import {
   HotkeyKbd,
   ravandHotkeys,
+  transitionTheme,
   useRavandStrings,
   useShortcuts,
   useTheme,
@@ -85,7 +92,7 @@ export function CommandPalette({ children }: CommandPaletteProps) {
         type="button"
         variant="outline"
         size="sm"
-        className="h-9 gap-2 px-3 text-muted-foreground hover:text-foreground max-sm:size-9 max-sm:border-transparent max-sm:bg-transparent max-sm:px-0 max-sm:shadow-none sm:max-w-80 sm:min-w-0 sm:shrink lg:min-w-64"
+        className="h-9 gap-2 px-3 text-muted-foreground hover:text-foreground max-md:h-10 max-sm:size-10 max-sm:border-transparent max-sm:bg-transparent max-sm:px-0 max-sm:shadow-none sm:max-w-80 sm:min-w-0 sm:shrink lg:min-w-64"
         aria-keyshortcuts={formatForAria(ravandHotkeys.commandPalette)}
         onClick={() => setOpen(true)}
       >
@@ -169,7 +176,7 @@ function PaletteBody({
       <CommandInput placeholder={t.commandPlaceholder} />
       {/* Outside the list: a listbox holds only its options. */}
       <CommandEmpty>{t.noMatches}</CommandEmpty>
-      <CommandList>
+      <CommandList className="max-h-96 [--scroll-fade-reveal:1.5rem] [--scroll-fade-size:2.5rem] supports-[animation-timeline:scroll()]:scroll-fade-y">
         {menu.length > 0 && (
           <CommandGroup heading={t.commandPages}>
             {menu.map(({ to, title, icon: Icon, hotkey }) => (
@@ -178,7 +185,11 @@ function PaletteBody({
                 value={`${title} ${to}`}
                 onSelect={() => run(() => void navigate({ to }))}
               >
-                {Icon && <Icon aria-hidden />}
+                {Icon ? (
+                  <Icon aria-hidden />
+                ) : (
+                  <span className="size-4 shrink-0" aria-hidden />
+                )}
                 <span>{title}</span>
                 {hotkey && (
                   <CommandShortcut>
@@ -190,21 +201,34 @@ function PaletteBody({
           </CommandGroup>
         )}
         <CommandGroup heading={t.commandActions}>
-          {commands.map((command) => (
-            <CommandItem
-              key={command.id}
-              value={`${command.name} ${command.id}`}
-              onSelect={() => run(() => command.trigger())}
-            >
-              <span>{command.name}</span>
-              <CommandShortcut>
-                <HotkeyKbd hotkey={command.hotkey} aria-hidden />
-              </CommandShortcut>
-            </CommandItem>
-          ))}
+          {commands.map((command) => {
+            const CommandIcon =
+              command.name === t.keyboardShortcuts
+                ? IconKeyboard
+                : command.name === t.focusSearch
+                  ? IconSearch
+                  : IconBolt
+            return (
+              <CommandItem
+                key={command.id}
+                value={`${command.name} ${command.id}`}
+                onSelect={() => run(() => command.trigger())}
+              >
+                <CommandIcon aria-hidden />
+                <span>{command.name}</span>
+                <CommandShortcut>
+                  <HotkeyKbd hotkey={command.hotkey} aria-hidden />
+                </CommandShortcut>
+              </CommandItem>
+            )
+          })}
           <CommandItem
             value={isDark ? t.switchToLight : t.switchToDark}
-            onSelect={() => run(() => setTheme(isDark ? 'light' : 'dark'))}
+            onSelect={() =>
+              run(() =>
+                transitionTheme(() => setTheme(isDark ? 'light' : 'dark')),
+              )
+            }
           >
             {isDark ? <IconSun aria-hidden /> : <IconMoon aria-hidden />}
             <span>{isDark ? t.switchToLight : t.switchToDark}</span>

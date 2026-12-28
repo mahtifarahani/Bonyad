@@ -148,9 +148,13 @@ export function DataTableToolbar({
       data-slot="data-table-toolbar"
       className="flex flex-col gap-2.5"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        {children ? children(bind, generated) : generated}
-        <div className="ms-auto flex items-center gap-2">{end}</div>
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          {children ? children(bind, generated) : generated}
+        </div>
+        {(actions || viewOptions) && (
+          <div className="flex shrink-0 items-center gap-2">{end}</div>
+        )}
       </div>
       {search && <FilterChips search={search} />}
     </div>

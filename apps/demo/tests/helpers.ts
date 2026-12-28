@@ -2,17 +2,21 @@ import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
 export const bodyRows = (page: Page) =>
-  page.locator('[data-slot="data-table"] tbody tr')
+  page.locator('[data-slot="data-table"] tbody tr[data-row-index]')
 export const search = (page: Page) =>
   Object.fromEntries(new URL(page.url()).searchParams)
 
 export async function expectNoAxeViolations(page: Page) {
-  // A sheet that is still fading in has pale text; loops such as a skeleton never end.
+  // A sheet that is still fading in has pale text; loops (skeletons) and scroll-driven fades never end.
   await page.evaluate(() =>
     Promise.allSettled(
       document
         .getAnimations()
-        .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime))
+        .filter(
+          (a) =>
+            a.timeline instanceof DocumentTimeline &&
+            Number.isFinite(a.effect?.getComputedTiming().endTime),
+        )
         .map((a) => a.finished),
     ).then(() => undefined),
   )

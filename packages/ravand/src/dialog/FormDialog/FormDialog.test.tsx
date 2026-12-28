@@ -79,6 +79,77 @@ describe('FormDialog', () => {
     expect(footerButtons(footer)).toEqual(['انصراف', 'ذخیره'])
   })
 
+  it('pads the scrollable body so focus rings on the first and last inputs are not clipped', async () => {
+    render(<RavandProvider locale="fa-IR">{null}</RavandProvider>)
+    open()
+    const dialog = await screen.findByRole('dialog')
+    const body = dialog.querySelector('.overflow-y-auto')
+    expect(body?.className).toContain('py-1')
+    expect(body?.className).toContain('-my-1')
+    expect(body?.className).toContain('px-3')
+    expect(body?.className).toContain('-mx-3')
+  })
+
+  it('asks for confirmation before discarding unsaved edits on desktop', async () => {
+    render(<RavandProvider locale="fa-IR">{null}</RavandProvider>)
+    open()
+    await screen.findByRole('dialog', { name: 'سفارش جدید' })
+    fireEvent.change(title(), { target: { value: 'پیش‌نویس' } })
+
+    // Trying to close shows the confirm prompt and keeps the form dialog open.
+    fireEvent.click(screen.getByRole('button', { name: 'انصراف' }))
+    expect(
+      await screen.findByRole('alertdialog', { name: 'تغییرات ذخیره نشده‌اند' }),
+    ).toBeTruthy()
+
+    // Staying keeps the dialog and the typed value intact.
+    fireEvent.click(screen.getByRole('button', { name: 'ماندن' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+    expect(screen.getByRole('dialog', { name: 'سفارش جدید' })).toBeTruthy()
+    expect(title().value).toBe('پیش‌نویس')
+
+    // Confirming discard closes the form dialog.
+    fireEvent.click(screen.getByRole('button', { name: 'انصراف' }))
+    await screen.findByRole('alertdialog', { name: 'تغییرات ذخیره نشده‌اند' })
+    fireEvent.click(screen.getByRole('button', { name: 'خروج' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
+  it('asks for confirmation in English when locale is en-US and respects explicit dirty prop', async () => {
+    const ControlledDialog = createModal(({ dirty }: { dirty?: boolean }) => {
+      const modal = useModal()
+      return (
+        <FormDialog title="New order" dirty={dirty}>
+          <TitleForm onSuccess={() => modal.hide()} />
+        </FormDialog>
+      )
+    })
+
+    render(<RavandProvider locale="en-US">{null}</RavandProvider>)
+    act(() => {
+      void showModal(ControlledDialog, { dirty: true })
+    })
+    await screen.findByRole('dialog', { name: 'New order' })
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(
+      await screen.findByRole('alertdialog', {
+        name: 'You have unsaved changes',
+      }),
+    ).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Leave' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+    // Explicit dirty={false} closes immediately even after editing.
+    act(() => {
+      void showModal(ControlledDialog, { dirty: false })
+    })
+    await screen.findByRole('dialog', { name: 'New order' })
+    fireEvent.change(title(), { target: { value: 'Draft' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+  })
+
   describe('on mobile', () => {
     const width = window.innerWidth
     afterEach(() => {
@@ -96,7 +167,37 @@ describe('FormDialog', () => {
       expect(footerButtons(footer)).toEqual(['انصراف', 'ذخیره'])
       // …and, like DialogFooter on a narrow screen, the main action shows on top.
       expect(footer?.className).toContain('flex-col-reverse')
+      expect(footer?.className).toContain('border-t')
+      expect(footer?.className).toContain('border-border/60')
+      const body = drawer.querySelector('.overflow-y-auto')
+      expect(body?.className).toContain('scroll-fade-y')
+      expect(body?.className).toContain('pb-6')
       fireEvent.click(screen.getByRole('button', { name: 'انصراف' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    })
+
+    it('asks for confirmation before discarding unsaved edits on mobile drawer', async () => {
+      window.innerWidth = 500
+      render(<RavandProvider locale="fa-IR">{null}</RavandProvider>)
+      open()
+      await screen.findByRole('dialog', { name: 'سفارش جدید' })
+      fireEvent.change(title(), { target: { value: 'موبایل' } })
+
+      fireEvent.click(screen.getByRole('button', { name: 'انصراف' }))
+      expect(
+        await screen.findByRole('alertdialog', {
+          name: 'تغییرات ذخیره نشده‌اند',
+        }),
+      ).toBeTruthy()
+
+      fireEvent.click(screen.getByRole('button', { name: 'ماندن' }))
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+      expect(screen.getByRole('dialog', { name: 'سفارش جدید' })).toBeTruthy()
+      expect(title().value).toBe('موبایل')
+
+      fireEvent.click(screen.getByRole('button', { name: 'انصراف' }))
+      await screen.findByRole('alertdialog', { name: 'تغییرات ذخیره نشده‌اند' })
+      fireEvent.click(screen.getByRole('button', { name: 'خروج' }))
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     })
   })

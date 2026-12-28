@@ -453,7 +453,7 @@ describe('DataTableToolbar', () => {
     })
     const warehouseParam = encodeURIComponent(JSON.stringify(['w1']))
 
-    // While server options are still loading (`undefined`), URL values stay intact and render as raw ids.
+    // While server options are still loading (`undefined`), URL values stay intact and raw ids stay hidden.
     const loading = renderList({
       search: serverSchema,
       columns,
@@ -463,17 +463,19 @@ describe('DataTableToolbar', () => {
         options: { assignee: undefined, warehouses: undefined },
       },
     })
+    const assigneeTrigger = await screen.findByRole('combobox', {
+      name: 'مسئول',
+    })
+    expect(within(assigneeTrigger).queryByText('d1')).toBeNull()
+    const warehouseTrigger = screen.getByRole('button', { name: 'انبار' })
+    expect(within(warehouseTrigger).queryByText('w1')).toBeNull()
     expect(
-      within(await screen.findByRole('combobox', { name: 'مسئول' })).getByText(
-        'd1',
-      ),
-    ).toBeTruthy()
+      screen.queryByRole('button', { name: 'حذف فیلتر مسئول: d1' }),
+    ).toBeNull()
     expect(
-      screen.getByRole('button', { name: 'حذف فیلتر مسئول: d1' }),
-    ).toBeTruthy()
-    expect(
-      screen.getByRole('button', { name: 'حذف فیلتر انبار: w1' }),
-    ).toBeTruthy()
+      screen.queryByRole('button', { name: 'حذف فیلتر انبار: w1' }),
+    ).toBeNull()
+    expect(screen.queryByRole('group', { name: 'فیلترهای فعال' })).toBeNull()
     expect(screen.getByRole('combobox', { name: 'منطقه' })).toBeTruthy()
     expect(loading.search()).toEqual({ assignee: 'd1', warehouses: ['w1'] })
     loading.unmount()
@@ -558,5 +560,18 @@ describe('DataTableToolbar', () => {
     expect(screen.getByRole('combobox', { name: 'وضعیت' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'فقط پرداخت‌شده' }))
     await waitFor(() => expect(search()).toEqual({ status: 'paid' }))
+  })
+
+  it('sizes the search box flexibly on tablet and desktop so filters stay on one row', async () => {
+    renderList({
+      search: richSearch,
+      columns,
+      fetch: fetchRows,
+    })
+    const box = await screen.findByRole('searchbox', { name: 'جستجو' })
+    const group = box.closest('[data-slot="input-group"]')
+    expect(group?.className).toContain('sm:min-w-36')
+    expect(group?.className).toContain('sm:max-w-80')
+    expect(group?.className).toContain('sm:flex-1')
   })
 })

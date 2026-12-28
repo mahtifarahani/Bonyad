@@ -1,6 +1,5 @@
 import type { InlineConfig } from 'vite'
 
-import { existsSync, realpathSync } from 'node:fs'
 import { isAbsolute, join, resolve, sep } from 'node:path'
 
 import tailwindcss from '@tailwindcss/vite'
@@ -10,6 +9,7 @@ import { defaultClientConditions } from 'vite'
 import {
   APP_ROOT,
   DEMOS_DIR,
+  diskPath,
   PANEL_ROOT,
   RAVAND_DIR,
   REPO_ROOT,
@@ -20,12 +20,7 @@ import { jsxSourcePlugin } from './selector/jsx-shim.ts'
 
 const uiSrc = join(UI_DIR, 'src')
 // Vite reports importers by real path, which differs when the demos dir sits behind a symlink.
-const demoRoots = () => [
-  ...new Set([
-    DEMOS_DIR,
-    existsSync(DEMOS_DIR) ? realpathSync(DEMOS_DIR) : DEMOS_DIR,
-  ]),
-]
+const demoRoots = () => [...new Set([DEMOS_DIR, diskPath(DEMOS_DIR)])]
 
 export function previewConfig({
   port,
@@ -103,10 +98,7 @@ export function previewConfig({
         enforce: 'pre',
         transform(code, id) {
           if (!id.split('?')[0]!.endsWith('/preview/preview.css')) return null
-          const demos = existsSync(DEMOS_DIR)
-            ? realpathSync(DEMOS_DIR)
-            : DEMOS_DIR
-          return code.replace('__SKETCH_DEMOS_DIR__', demos)
+          return code.replace('__SKETCH_DEMOS_DIR__', diskPath(DEMOS_DIR))
         },
       },
       react(),

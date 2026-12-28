@@ -2,14 +2,15 @@ import { useState } from 'react'
 
 import { useRavandStrings } from '@bonyad/ravand/app'
 import {
+  FieldRow,
   Form,
   FormActions,
   useAppForm,
   useLeaveGuard,
 } from '@bonyad/ravand/form'
 import { Button } from '@bonyad/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@bonyad/ui/card'
-import { FieldGroup } from '@bonyad/ui/field'
+import { Card, CardContent } from '@bonyad/ui/card'
+import { FieldGroup, FieldLegend, FieldSet } from '@bonyad/ui/field'
 import { IconSparkles } from '@tabler/icons-react'
 import { useMutation } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -109,14 +110,12 @@ export function DiscountForm({ discount, onSuccess }: DiscountFormProps) {
       form={form}
       className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]"
     >
-      <div className="flex flex-col gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>{t.sectionBasics}</CardTitle>
-          </CardHeader>
-          <CardContent>
+      <Card>
+        <CardContent className="flex flex-col gap-8">
+          <FieldSet>
+            <FieldLegend>{t.sectionBasics}</FieldLegend>
             <FieldGroup>
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+              <FieldRow>
                 <div className="min-w-0 flex-1">
                   <form.AppField name="code">
                     {(field) => (
@@ -134,7 +133,6 @@ export function DiscountForm({ discount, onSuccess }: DiscountFormProps) {
                 <Button
                   type="button"
                   variant="outline"
-                  className="sm:mt-7 shrink-0"
                   onClick={() =>
                     form.setFieldValue('code', generateCouponCode())
                   }
@@ -142,7 +140,7 @@ export function DiscountForm({ discount, onSuccess }: DiscountFormProps) {
                   <IconSparkles data-icon="inline-start" />
                   {t.generate}
                 </Button>
-              </div>
+              </FieldRow>
 
               <form.AppField name="title">
                 {(field) => (
@@ -201,14 +199,10 @@ export function DiscountForm({ discount, onSuccess }: DiscountFormProps) {
                 )}
               </form.AppField>
             </FieldGroup>
-          </CardContent>
-        </Card>
+          </FieldSet>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{t.sectionTargeting}</CardTitle>
-          </CardHeader>
-          <CardContent>
+          <FieldSet>
+            <FieldLegend>{t.sectionTargeting}</FieldLegend>
             <FieldGroup>
               <form.AppField name="categories">
                 {(field) => (
@@ -276,18 +270,18 @@ export function DiscountForm({ discount, onSuccess }: DiscountFormProps) {
                 )}
               </form.AppField>
             </FieldGroup>
-          </CardContent>
-        </Card>
+          </FieldSet>
 
-        <FormActions sticky>
-          <Button variant="outline" render={<Link to="/discounts" />}>
-            {t.cancel}
-          </Button>
-          <form.SubmitButton>
-            {discount ? t.saveEdit : t.saveCreate}
-          </form.SubmitButton>
-        </FormActions>
-      </div>
+          <FormActions sticky>
+            <Button variant="outline" render={<Link to="/discounts" />}>
+              {t.cancel}
+            </Button>
+            <form.SubmitButton>
+              {discount ? t.saveEdit : t.saveCreate}
+            </form.SubmitButton>
+          </FormActions>
+        </CardContent>
+      </Card>
 
       <div className="lg:sticky lg:top-6">
         <form.Subscribe selector={(s) => s.values as DiscountFormValues}>

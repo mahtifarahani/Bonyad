@@ -1,6 +1,7 @@
 'use client'
 
 import type * as React from 'react'
+import { cn } from 'tailwind-variants'
 
 import { useLabelFor } from '@/components/bonyad/shared/use-label-for'
 import { Button } from '@/components/ui/button'
@@ -12,6 +13,7 @@ import { Button } from '@/components/ui/button'
 export function DatePickerButton({
   valueId,
   id,
+  className,
   'aria-labelledby': labelledby,
   ...props
 }: React.ComponentProps<typeof Button> & { valueId: string | undefined }) {
@@ -23,6 +25,7 @@ export function DatePickerButton({
       variant="outline"
       {...props}
       id={id}
+      className={cn('text-base md:text-sm', className)}
       aria-labelledby={name && valueId ? `${name} ${valueId}` : labelledby}
     />
   )

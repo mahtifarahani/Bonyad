@@ -17,7 +17,7 @@ import {
 import { DIR, tx } from '@/lib/i18n'
 import { modalOpen, SHORTCUT_GROUP, SHORTCUTS } from '@/lib/shortcuts'
 import { ENTER } from '@/lib/motion'
-import { useTheme } from '@bonyad/ravand/app'
+import { transitionTheme, useTheme } from '@bonyad/ravand/app'
 import { SidebarInset, SidebarProvider } from '@bonyad/ui/sidebar'
 import { useHotkey } from '@tanstack/react-hotkeys'
 
@@ -145,7 +145,7 @@ function FrameContents() {
       icon: 'sun',
       keywords: tx('تم روز', 'theme day').split(' '),
       checked: resolvedTheme === 'light',
-      run: () => setTheme('light'),
+      run: () => transitionTheme(() => setTheme('light')),
     },
     {
       id: 'theme-dark',
@@ -154,7 +154,7 @@ function FrameContents() {
       icon: 'moon',
       keywords: tx('تم شب', 'theme night').split(' '),
       checked: resolvedTheme === 'dark',
-      run: () => setTheme('dark'),
+      run: () => transitionTheme(() => setTheme('dark')),
     },
   ])
   const [headerSlot, setHeaderSlot] = useState<HTMLDivElement | null>(null)

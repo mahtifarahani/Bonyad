@@ -67,7 +67,15 @@ export function lintSources(files: Source[]): string[] {
 /** `ravand check` (packages/ravand-mcp) on the demo's files/, Ravand's app-structure rules. */
 export function lintStructure(demo: string): string[] {
   if (!existsSync(join(demo, 'files'))) return []
-  const result = check(join(demo, 'files'))
+  // The provider is MiniPanel's, so its locale is in example.tsx (Persian without one).
+  const example = join(demo, 'example.tsx')
+  const locale =
+    (existsSync(example) &&
+      /<MiniPanel\b[^>]*?\blocale=\{?['"]([\w-]+)['"]/.exec(
+        readFileSync(example, 'utf8'),
+      )?.[1]) ||
+    'fa-IR'
+  const result = check(join(demo, 'files'), undefined, { locale })
   return result.problems.map(
     ({ rule, file, line, message }) =>
       `design: files/${file}:${line}: [${rule}] ${message}`,

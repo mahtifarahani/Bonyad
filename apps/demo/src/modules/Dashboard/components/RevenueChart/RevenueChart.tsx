@@ -33,6 +33,17 @@ import { useDemoLocale } from '@/modules/Panel/i18n'
 import { useDashboardCopy } from '../../messages'
 import type { DashboardKpis, RevenuePoint } from '../../types'
 
+const INTERVALS = 5
+
+/** Round ticks from zero past `max`, always the same number, so both axes share the gridlines. */
+function axisTicks(max: number) {
+  const raw = Math.max(max, INTERVALS) / INTERVALS
+  const power = 10 ** Math.floor(Math.log10(raw))
+  const step =
+    ([1, 2, 3, 4, 5, 6, 8].find((n) => n * power >= raw) ?? 10) * power
+  return Array.from({ length: INTERVALS + 1 }, (_, i) => i * step)
+}
+
 interface RevenueChartProps {
   data: RevenuePoint[]
   kpis: Pick<DashboardKpis, 'totalRevenue' | 'revenueChangePct'>
@@ -47,11 +58,15 @@ export function RevenueChart({ data, kpis, className }: RevenueChartProps) {
   const chartConfig = useMemo<ChartConfig>(
     () => ({
       revenue: {
-        label: copy.revenueChart.seriesRevenue,
+        label: copy.revenueChart.axisRevenue,
         color: 'var(--chart-1)',
       },
+      orders: {
+        label: copy.revenueChart.axisOrders,
+        color: 'var(--chart-2)',
+      },
     }),
-    [copy.revenueChart.seriesRevenue],
+    [copy.revenueChart],
   )
 
   const rows = useMemo(
@@ -66,58 +81,92 @@ export function RevenueChart({ data, kpis, className }: RevenueChartProps) {
     [data],
   )
 
-  const definition = useMemo(
-    () =>
-      defineChart({
-        marks: [
-          areaY(rows, {
-            x: 'key',
-            y: 'revenue',
-            fill: 'var(--color-revenue)',
-            fillOpacity: 0.18,
-          }),
-          lineY(rows, {
-            x: 'key',
-            y: 'revenue',
-            stroke: 'var(--color-revenue)',
-            strokeWidth: 2,
-            points: true,
-          }),
-        ],
-        scales: {
-          x: {
-            scale: () => scalePoint<string>().padding(0.2),
-            axis: {
-              line: false,
-              ticks: {
-                size: 0,
-                format: (value) =>
-                  rows.find((row) => row.key === value)?.label ?? String(value),
-              },
+  const definition = useMemo(() => {
+    // The larger headroom keeps the orders line away from the revenue line.
+    const revenueTicks = axisTicks(
+      Math.max(...rows.map((row) => row.revenue)) * 1.15,
+    )
+    const ordersTicks = axisTicks(
+      Math.max(...rows.map((row) => row.orders)) * 1.7,
+    )
+    return defineChart({
+      marks: [
+        areaY(rows, {
+          x: 'key',
+          y: 'revenue',
+          fill: 'var(--color-revenue)',
+          fillOpacity: 0.18,
+        }),
+        lineY(rows, {
+          x: 'key',
+          y: 'revenue',
+          stroke: 'var(--color-revenue)',
+          strokeWidth: 2,
+          points: true,
+        }),
+        lineY(rows, {
+          x: 'key',
+          y: 'orders',
+          yScale: 'orders',
+          stroke: 'var(--color-orders)',
+          strokeWidth: 2,
+          points: true,
+        }),
+      ],
+      scales: {
+        x: {
+          // Room at each end, so no month touches an axis' zero.
+          scale: () => scalePoint<string>().padding(0.5),
+          axis: {
+            line: false,
+            ticks: {
+              size: 0,
+              // Every second label once there are many, so none collide.
+              values: rows
+                .filter(
+                  (_, i) => rows.length <= 6 || (rows.length - i) % 2 === 1,
+                )
+                .map((row) => row.key),
+              format: (value) =>
+                rows.find((row) => row.key === value)?.label ?? String(value),
             },
           },
-          y: {
-            scale: scaleLinear,
-            nice: true,
-            grid: true,
-            axis: {
-              line: false,
-              ticks: {
-                size: 0,
-                format: (value) => {
-                  const millions = Number(value) / 1_000_000
-                  return `${t.formatNumber(millions, { maximumFractionDigits: 1 })}${copy.revenueChart.millionSuffix}`
-                },
+        },
+        y: {
+          scale: scaleLinear().domain([0, revenueTicks[INTERVALS]!]),
+          grid: true,
+          axis: {
+            line: false,
+            ticks: {
+              size: 0,
+              values: revenueTicks,
+              format: (value) => {
+                const millions = Number(value) / 1_000_000
+                return `${t.formatNumber(millions, { maximumFractionDigits: 1 })}${copy.revenueChart.millionSuffix}`
               },
             },
           },
         },
-        focus: 'nearest-x',
-        tooltip,
-      }),
-    [rows, t, copy.revenueChart.millionSuffix],
-  )
+        orders: {
+          channel: 'y',
+          side: 'right',
+          scale: scaleLinear().domain([0, ordersTicks[INTERVALS]!]),
+          axis: {
+            line: false,
+            ticks: {
+              size: 0,
+              values: ordersTicks,
+              format: (value) => t.formatNumber(Number(value)),
+            },
+          },
+        },
+      },
+      focus: 'nearest-x',
+      tooltip,
+    })
+  }, [rows, t, copy.revenueChart.millionSuffix])
 
+  const current = rows.at(-1)
   const change = kpis.revenueChangePct
   const changeColor =
     change === null
@@ -203,7 +252,7 @@ export function RevenueChart({ data, kpis, className }: RevenueChartProps) {
                       {
                         label: copy.revenueChart.seriesOrders,
                         value: t.formatNumber(point.datum.orders),
-                        color: 'var(--chart-2)',
+                        color: 'var(--color-orders)',
                       },
                     ]}
                   />
@@ -211,6 +260,11 @@ export function RevenueChart({ data, kpis, className }: RevenueChartProps) {
               }}
             />
             <ChartLegend />
+            {current?.partial && (
+              <p className="text-center text-xs text-muted-foreground">
+                {current.label}: {copy.revenueChart.partialNote}
+              </p>
+            )}
           </ChartContainer>
         )}
       </CardContent>

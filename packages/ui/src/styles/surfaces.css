@@ -8,18 +8,30 @@
   /* On macOS this thins every stem. Light text on a dark page glows and Inter is heavy enough, but
      dark YekanBakh on a light page turns thin and grey: there it keeps the system's smoothing. */
   html.dark,
-  html:not(:lang(fa, ar, ur, ckb, ps, sd, ug)) {
+  html:not(
+    :lang(fa),
+    :lang(ar),
+    :lang(ur),
+    :lang(ckb),
+    :lang(ps),
+    :lang(sd),
+    :lang(ug)
+  ) {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* globals.css sets outline-ring/50 on *, which leaves plain text links at ~2.4:1 on focus.
+     Give links a full-strength ring outline; controls styled as links use outline-none in
+     @layer utilities and keep their own focus ring. */
+  a:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
   }
 }
 
 @layer components {
-  /* Firm typography on solid primary buttons so white Persian text stays crisp. */
-  :where([data-slot='button'].bg-primary) {
-    font-weight: 600;
-  }
-
   /* A disabled button that keeps the focus (`focusableWhenDisabled`, e.g. while saving) has no
      `disabled` attribute, so Button's own `disabled:opacity-50` misses it. */
   :where([data-slot='button'][data-disabled]) {
@@ -111,4 +123,59 @@
 [data-sonner-toaster],
 [data-sonner-toast] {
   font-family: var(--ui-font-sans) !important;
+}
+
+/* Native Bonyad elevation, description, close button and semantic surfaces for Sonner.
+   A semantic toast keeps the plain --popover surface: its 2px border has the icon's colour. */
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
+  box-shadow: var(--shadow-overlay);
+}
+
+[data-sonner-toaster]
+  [data-sonner-toast][data-styled='true']
+  [data-description] {
+  color: var(--muted-foreground);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-cancel] {
+  background: color-mix(in oklab, var(--normal-text) 10%, transparent);
+}
+
+[data-sonner-toaster]
+  [data-sonner-toast][data-styled='true']:hover
+  [data-close-button]:hover {
+  background: color-mix(in oklab, var(--normal-bg) 92%, var(--normal-text) 8%);
+  border-color: var(--normal-border);
+}
+
+/* Room for the 20px icon of a semantic toast (Sonner's box is 16px). */
+[data-sonner-toaster]
+  [data-sonner-toast][data-styled='true']
+  [data-icon]:has(> svg.size-5) {
+  width: 20px;
+  height: 20px;
+}
+
+[data-sonner-toaster]
+  [data-sonner-toast][data-styled='true'][data-type='success'] {
+  --normal-border: var(--success);
+  border-width: 2px;
+}
+
+[data-sonner-toaster]
+  [data-sonner-toast][data-styled='true'][data-type='info'] {
+  --normal-border: var(--info);
+  border-width: 2px;
+}
+
+[data-sonner-toaster]
+  [data-sonner-toast][data-styled='true'][data-type='warning'] {
+  --normal-border: var(--warning);
+  border-width: 2px;
+}
+
+[data-sonner-toaster]
+  [data-sonner-toast][data-styled='true'][data-type='error'] {
+  --normal-border: var(--destructive);
+  border-width: 2px;
 }

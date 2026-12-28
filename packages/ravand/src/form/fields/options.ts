@@ -26,8 +26,16 @@ export function toOptionList(options: SelectOptions): readonly SelectOption[] {
       )
 }
 
-/** The picked value for a ui select: `null` for none. `''` is none too, unless an option has it. */
+/**
+ * The picked value for a ui select: `null` for none. `''` is none too, unless an option has it. So is
+ * any value while there are no options yet (they are loading): the select would show the raw id. The
+ * form keeps the value, and one that loaded options don't have still shows.
+ */
 export const pickedOf = (
   value: string | undefined,
   options: readonly SelectOption[] = [],
-) => value || (options.some((option) => option.value === value) ? value! : null)
+) =>
+  options.length > 0 &&
+  (value || options.some((option) => option.value === value))
+    ? value!
+    : null

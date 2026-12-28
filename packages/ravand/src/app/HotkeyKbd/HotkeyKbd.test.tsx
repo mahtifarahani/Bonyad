@@ -15,7 +15,9 @@ describe('HotkeyKbd', () => {
   it('shows one keycap per key, with the platform’s modifier', () => {
     renderOn('mac', 'Mod+K')
     const keys = screen.getByTestId('keys')
-    expect(keys.getAttribute('dir')).toBe('ltr')
+    // Outer element inherits direction so `ms-auto` aligns to inline-end in RTL; inner wrapper locks LTR key order.
+    expect(keys.hasAttribute('dir')).toBe(false)
+    expect(keys.querySelector('[dir="ltr"]')).toBeTruthy()
     expect(
       [...keys.querySelectorAll('[data-slot="kbd"]')].map((k) => k.textContent),
     ).toEqual(['⌘', 'K'])

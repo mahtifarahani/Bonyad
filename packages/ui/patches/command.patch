@@ -4,10 +4,14 @@ Why:
    for it are English. A status beside the list says the number of results in the page's language.
 3. shadcn's classic CommandDialog holds the Command itself, so its input and list stand right in the
    dialog. They crashed here when it opened; such children now get their Command.
+4. Limit CommandDialog's height to the space left below `top-1/3` so short screens (landscape phones,
+   short desktops) keep the last items reachable by scrolling CommandList.
+5. Mark keyboard-opened CommandDialog with `data-instant` so keyboard shortcuts (⌘K) open instantly
+   while mouse clicks keep modal motion.
 
 --- a/packages/ui/src/components/ui/command.tsx
 +++ b/packages/ui/src/components/ui/command.tsx
-@@ -17,11 +17,16 @@ import {
+@@ -17,11 +17,16 @@
  } from "@/components/ui/input-group"
  import { IconSearch, IconCheck } from "@tabler/icons-react"
  import { UiStringsContext } from "@/lib/ui-strings"
@@ -25,7 +29,7 @@ Why:
    return (
      <CommandPrimitive.Command
        className={cn(
-@@ -29,13 +34,18 @@ function Command({
+@@ -29,16 +34,54 @@
          className
        )}
        {...props}
@@ -39,6 +43,37 @@ Why:
    )
  }
  
++// Tracks whether the latest user gesture was a key press or pointer press so keyboard shortcuts
++// (⌘K) open the command palette instantly while mouse clicks animate.
++let lastInputModality: "keyboard" | "pointer" = "pointer"
++let modalityListeners = 0
++
++function onKeyDown() {
++  lastInputModality = "keyboard"
++}
++
++function onPointerDown() {
++  lastInputModality = "pointer"
++}
++
++function useInputModality() {
++  React.useEffect(() => {
++    if (modalityListeners === 0) {
++      document.addEventListener("keydown", onKeyDown, true)
++      document.addEventListener("pointerdown", onPointerDown, true)
++    }
++    modalityListeners += 1
++    return () => {
++      modalityListeners -= 1
++      if (modalityListeners === 0) {
++        document.removeEventListener("keydown", onKeyDown, true)
++        document.removeEventListener("pointerdown", onPointerDown, true)
++        lastInputModality = "pointer"
++      }
++    }
++  }, [])
++}
++
  function CommandDialog({
 -  title = React.use(UiStringsContext)["Command Palette"],
 -  description = React.use(UiStringsContext)["Search for a command to run..."],
@@ -47,20 +82,47 @@ Why:
    children,
    className,
    showCloseButton = false,
-@@ -47,6 +57,12 @@ function CommandDialog({
++  open,
++  onOpenChange,
+   ...props
+ }: Omit<React.ComponentProps<typeof Dialog>, "children"> & {
+   title?: string
+@@ -47,20 +90,43 @@
    showCloseButton?: boolean
    children: React.ReactNode
  }) {
++  useInputModality()
 +  const strings = React.use(UiStringsContext)
++  const [prevOpen, setPrevOpen] = React.useState(Boolean(open))
++  const [instant, setInstant] = React.useState(false)
++  if (open !== undefined && Boolean(open) !== prevOpen) {
++    setPrevOpen(Boolean(open))
++    if (open) setInstant(lastInputModality === "keyboard")
++  }
 +  const bare = React.Children.toArray(children).some(
 +    (child) =>
 +      React.isValidElement(child) &&
 +      (child.type === CommandInput || child.type === CommandList)
 +  )
    return (
-     <Dialog {...props}>
+-    <Dialog {...props}>
++    <Dialog
++      open={open}
++      onOpenChange={(next, details) => {
++        if (next && open === undefined) {
++          setInstant(lastInputModality === "keyboard")
++        }
++        onOpenChange?.(next, details)
++      }}
++      {...props}
++    >
        <DialogContent
-@@ -57,10 +73,10 @@ function CommandDialog({
++        data-instant={instant ? "" : undefined}
+         className={cn(
+-          "top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0",
++          "top-1/3 max-h-[calc(66.667dvh-1rem)] translate-y-0 grid-rows-[minmax(0,1fr)] overflow-hidden rounded-xl! p-0",
+           className
+         )}
          showCloseButton={showCloseButton}
        >
          <DialogHeader className="sr-only">
@@ -74,15 +136,16 @@ Why:
        </DialogContent>
      </Dialog>
    )
-@@ -70,19 +86,20 @@ function CommandInput({
+@@ -70,19 +136,20 @@
    className,
    ...props
  }: React.ComponentProps<typeof CommandPrimitive.CommandInput>) {
 +  const strings = React.use(UiStringsContext)
    return (
-     <div data-slot="command-input-wrapper" className="p-1 pb-0">
+-    <div data-slot="command-input-wrapper" className="p-1 pb-0">
 -      <InputGroup className="h-8! rounded-lg! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:ps-2!">
-+      <InputGroup className="h-8! rounded-lg! border-(--control-border-strong) shadow-none! focus-within:border-ring *:data-[slot=input-group-addon]:ps-2!">
++    <div data-slot="command-input-wrapper" className="shrink-0 p-1 pb-0">
++      <InputGroup className="h-8! max-md:h-10! rounded-lg! border-(--control-border-strong) shadow-none! focus-within:border-ring *:data-[slot=input-group-addon]:ps-2!">
          <CommandPrimitive.CommandInput
 -          aria-label={props.placeholder || "Search"}
 +          aria-label={props.placeholder || strings["Search for a command to run..."]}
@@ -99,7 +162,16 @@ Why:
          </InputGroupAddon>
        </InputGroup>
      </div>
-@@ -110,6 +127,13 @@ function CommandEmpty({
+@@ -96,7 +163,7 @@
+   return (
+     <CommandPrimitive.CommandList
+       className={cn(
+-        "no-scrollbar max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none",
++        "no-scrollbar min-h-0 max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none",
+         className
+       )}
+       {...props}
+@@ -110,6 +177,13 @@
  }: React.ComponentProps<typeof CommandPrimitive.CommandEmpty>) {
    return (
      <CommandPrimitive.CommandEmpty
@@ -113,7 +185,7 @@ Why:
        className={cn("py-6 text-center text-sm not-data-empty:py-0", className)}
        {...props}
      />
-@@ -172,7 +196,7 @@ function CommandItem({
+@@ -172,7 +246,7 @@
    return (
      <CommandPrimitive.CommandItem
        className={cn(

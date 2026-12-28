@@ -155,4 +155,20 @@ describe('MoneyInput', () => {
         ?.getAttribute('data-disabled'),
     ).toBe('true')
   })
+
+  it('places leading currency symbols at inline-start (USD in en-US) and trailing units at inline-end (toman in fa-IR)', () => {
+    const { container: usd } = render(
+      <MoneyInput aria-label="Salary" currency="USD" defaultValue={120000} />,
+    )
+    const usdAddon = usd.querySelector('[data-slot="input-group-addon"]')
+    expect(usdAddon?.textContent).toBe('$')
+    expect(usdAddon?.getAttribute('data-align')).toBe('inline-start')
+
+    const { container: toman } = renderPersian(
+      <MoneyInput aria-label="مبلغ" defaultValue={120000} />,
+    )
+    const tomanAddon = toman.querySelector('[data-slot="input-group-addon"]')
+    expect(tomanAddon?.textContent).toBe('تومان')
+    expect(tomanAddon?.getAttribute('data-align')).toBe('inline-end')
+  })
 })

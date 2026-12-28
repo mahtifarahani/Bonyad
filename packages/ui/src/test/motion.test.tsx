@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { render } from '@testing-library/react'
+import { fireEvent, render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -13,6 +13,12 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
+import {
+  CommandDialog,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 const stylesDir = join(import.meta.dirname, '../styles')
@@ -73,5 +79,88 @@ describe('motion system', () => {
     expect(icons[0].getAttribute('class')).toContain(
       'group-aria-expanded/accordion-trigger:rotate-180',
     )
+  })
+
+  it('transitions individual translate/rotate properties and covers autocomplete/trigger-menu in motion.css', () => {
+    const motionCss = readFileSync(join(stylesDir, 'motion.css'), 'utf8')
+
+    // Switch thumb moves with Tailwind `translate`, not `transform`.
+    expect(motionCss).toMatch(
+      /\[data-slot='switch-thumb'\]\s*\{[^}]*translate\s+200ms/s,
+    )
+    // NavigationMenu chevron flips with Tailwind `rotate`, not `transform`.
+    expect(motionCss).toMatch(
+      /\[data-slot='navigation-menu-trigger'\]\s*>\s*svg\s*\{[^}]*rotate\s+180ms/s,
+    )
+    // Autocomplete and TriggerMenu popups use opacity + transform only, and reduced motion.
+    expect(
+      motionCss.match(/\[data-slot='autocomplete-content'\]/g),
+    ).toHaveLength(2)
+    expect(
+      motionCss.match(/\[data-slot='trigger-menu-content'\]/g),
+    ).toHaveLength(2)
+    // 0ms command palette rule is gated behind [data-instant] (keyboard shortcut only).
+    expect(motionCss).toContain(
+      "[data-slot='dialog-content'][data-instant]:has([data-slot='command'])",
+    )
+    // Reduced motion aligns dialog backdrop with dialog content.
+    expect(motionCss).toMatch(
+      /@media \(prefers-reduced-motion: reduce\)[\s\S]*\[data-slot='dialog-backdrop'\]/,
+    )
+  })
+
+  it('marks CommandDialog with data-instant on keyboard open only and caps height for short screens', () => {
+    const { rerender } = render(
+      <CommandDialog open={false}>
+        <CommandInput />
+        <CommandList>
+          <CommandItem value="one">One</CommandItem>
+        </CommandList>
+      </CommandDialog>,
+    )
+
+    // Pointer open -> animated (no data-instant)
+    fireEvent.pointerDown(document.body)
+    rerender(
+      <CommandDialog open={true}>
+        <CommandInput />
+        <CommandList>
+          <CommandItem value="one">One</CommandItem>
+        </CommandList>
+      </CommandDialog>,
+    )
+    const contentAfterClick = document.querySelector(
+      '[data-slot="dialog-content"]',
+    )
+    expect(contentAfterClick).not.toBeNull()
+    expect(contentAfterClick?.hasAttribute('data-instant')).toBe(false)
+    expect(contentAfterClick?.className).toContain(
+      'max-h-[calc(66.667dvh-1rem)]',
+    )
+    const list = document.querySelector('[data-slot="command-list"]')
+    expect(list?.className).toContain('min-h-0')
+
+    // Close, then keyboard open -> instant (data-instant present)
+    rerender(
+      <CommandDialog open={false}>
+        <CommandInput />
+        <CommandList>
+          <CommandItem value="one">One</CommandItem>
+        </CommandList>
+      </CommandDialog>,
+    )
+    fireEvent.keyDown(document.body, { key: 'k', metaKey: true })
+    rerender(
+      <CommandDialog open={true}>
+        <CommandInput />
+        <CommandList>
+          <CommandItem value="one">One</CommandItem>
+        </CommandList>
+      </CommandDialog>,
+    )
+    const contentAfterKbd = document.querySelector(
+      '[data-slot="dialog-content"]',
+    )
+    expect(contentAfterKbd?.hasAttribute('data-instant')).toBe(true)
   })
 })

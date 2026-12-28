@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 
 import { Button } from '@bonyad/ui/button'
 import {
@@ -24,6 +24,7 @@ import { cn } from 'tailwind-variants'
 
 import { useRavandStrings } from '../../app'
 import { modalDialogProps, useModal } from '../modal/modal'
+import { showConfirm } from '../showConfirm/showConfirm'
 import { FormActionsTarget } from './formActionsTarget'
 
 export interface FormDialogProps {
@@ -31,6 +32,12 @@ export interface FormDialogProps {
   description?: ReactNode
   /** The form. Its `FormActions` render in the footer, after «انصراف» ("Cancel"). */
   children: ReactNode
+  /**
+   * Whether the form has unsaved edits. When omitted, `FormDialog` watches for user input inside
+   * it and asks for confirmation before discarding on backdrop click, Escape, swipe or Cancel.
+   * Pass a boolean to control the guard explicitly (e.g. from `form.state.isDirty`).
+   */
+  dirty?: boolean
   /** Classes for the desktop dialog, e.g. a width: `sm:max-w-2xl` (default `sm:max-w-lg`). */
   className?: string
 }
@@ -58,30 +65,73 @@ export function FormDialog({
   title,
   description,
   children,
+  dirty,
   className,
 }: FormDialogProps) {
   const t = useRavandStrings()
   const modal = useModal()
   const isMobile = useIsMobile()
   const [footer, setFooter] = useState<HTMLElement | null>(null)
+  const editedRef = useRef(false)
+  const confirmingRef = useRef(false)
+
+  useEffect(() => {
+    if (!modal.visible) editedRef.current = false
+  }, [modal.visible])
+
+  const markEdited = () => {
+    editedRef.current = true
+  }
+
+  const handleOpenChange = (
+    open: boolean,
+    details?: { cancel?: () => void },
+  ) => {
+    if (open) return
+    const isDirty = dirty ?? editedRef.current
+    if (!isDirty) {
+      void modal.hide()
+      return
+    }
+    details?.cancel?.()
+    if (confirmingRef.current) return
+    confirmingRef.current = true
+    void showConfirm({
+      title: t.leaveTitle,
+      description: t.leaveDescription,
+      confirmLabel: t.leaveConfirm,
+      cancelLabel: t.leaveCancel,
+      confirmVariant: 'destructive',
+    }).then((discard) => {
+      confirmingRef.current = false
+      if (discard) void modal.hide()
+    })
+  }
+
+  const dialogProps = modalDialogProps(modal)
   const footerSlot = <span ref={setFooter} className="contents" />
   const body = <FormActionsTarget value={footer}>{children}</FormActionsTarget>
 
   if (isMobile) {
     return (
-      <Drawer showSwipeHandle {...modalDialogProps(modal)}>
-        <DrawerContent className="max-h-[88dvh]">
+      <Drawer showSwipeHandle {...dialogProps} onOpenChange={handleOpenChange}>
+        {/* `--available-height` is UI SDK's: the screen without the keyboard. */}
+        <DrawerContent className="max-h-[min(88dvh,calc(var(--available-height,100dvh)-1.5rem))]">
           <DrawerHeader className="border-b pb-4">
             <DrawerTitle>{title}</DrawerTitle>
             {description && (
               <DrawerDescription>{description}</DrawerDescription>
             )}
           </DrawerHeader>
-          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 py-4">
+          <div
+            onInputCapture={markEdited}
+            onChangeCapture={markEdited}
+            className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pt-4 pb-6 [--scroll-fade-reveal:1.5rem] [--scroll-fade-size:2.5rem] supports-[animation-timeline:scroll()]:scroll-fade-y"
+          >
             {body}
           </div>
           {/* Same order as the dialog: cancel, then the actions (stacked, the actions on top). */}
-          <DrawerFooter className="flex-col-reverse border-t pt-4">
+          <DrawerFooter className="flex-col-reverse border-t border-border/60 bg-popover pt-4">
             <DrawerClose render={<Button type="button" variant="outline" />}>
               {t.cancel}
             </DrawerClose>
@@ -93,7 +143,7 @@ export function FormDialog({
   }
 
   return (
-    <Dialog {...modalDialogProps(modal)}>
+    <Dialog {...dialogProps} onOpenChange={handleOpenChange}>
       <DialogContent
         className={cn(
           'max-h-[90svh] grid-rows-[auto_1fr_auto] sm:max-w-lg',
@@ -104,7 +154,11 @@ export function FormDialog({
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
-        <div className="-mx-3 min-h-0 overflow-x-hidden overflow-y-auto px-3">
+        <div
+          onInputCapture={markEdited}
+          onChangeCapture={markEdited}
+          className="-mx-3 -my-1 min-h-0 overflow-x-hidden overflow-y-auto px-3 py-1 [--scroll-fade-reveal:1.5rem] [--scroll-fade-size:2.5rem] supports-[animation-timeline:scroll()]:scroll-fade-y"
+        >
           {body}
         </div>
         <DialogFooter>

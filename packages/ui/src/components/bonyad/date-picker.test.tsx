@@ -155,6 +155,17 @@ describe('DatePicker', () => {
     expect(label?.className).toContain('truncate')
     expect(label?.className).toContain('min-w-0')
   })
+
+  it('uses mobile 16px text scaling (text-base md:text-sm) and fixed 6-week calendar rows', async () => {
+    renderPersian(<DatePicker aria-label="تاریخ" defaultValue="2026-12-01" />)
+    const trigger = screen.getByRole('button', { name: /تاریخ/ })
+    expect(trigger.className).toContain('text-base')
+    expect(trigger.className).toContain('md:text-sm')
+
+    await userEvent.click(trigger)
+    const grid = await screen.findByRole('grid', { name: 'آذر ۱۴۰۵' })
+    expect(grid.querySelectorAll('tbody tr')).toHaveLength(6)
+  })
 })
 
 describe('DateRangePicker', () => {

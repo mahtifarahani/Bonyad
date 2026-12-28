@@ -73,7 +73,7 @@ export function OrdersExportButton({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="outline" size="sm" disabled={exportAll.isPending}>
+          <Button variant="outline" disabled={exportAll.isPending}>
             <IconDownload />
             {t.list.export}
           </Button>

@@ -59,6 +59,24 @@ describe('DataTable', () => {
     expect(document.querySelector('[data-slot="skeleton"]')).toBeNull()
   })
 
+  it.each([
+    [10, 10],
+    [100, 20],
+  ])(
+    'draws a skeleton row per row of a %i-row page, up to a screenful',
+    async (pageSize, expected) => {
+      renderList<Row>({
+        search: listSearch,
+        columns,
+        fetch: () => new Promise<ListPage<Row>>(() => {}),
+        url: `/list?pageSize=${pageSize}`,
+      })
+      await waitFor(() =>
+        expect(document.querySelectorAll('tbody tr')).toHaveLength(expected),
+      )
+    },
+  )
+
   it('shows the error with a retry that refetches', async () => {
     const fetch = vi
       .fn<typeof fetchRows>()
@@ -233,6 +251,118 @@ describe('DataTable', () => {
         layout: 'table',
       })
       expect(await screen.findByRole('table')).toBeTruthy()
+    })
+
+    it('places badges on the title row, actions in the card footer, and resets nowrap/end-aligned field values on cards', async () => {
+      const col = createAppColumnHelper<Row>()
+      const withActions = col.columns([
+        selectColumn<Row>(),
+        col.accessor('code', {
+          header: 'کد',
+          cell: ({ cell }) => <cell.LtrCell />,
+          meta: { card: 'title' },
+        }),
+        col.accessor('status', {
+          header: 'وضعیت',
+          cell: ({ cell }) => <cell.StatusCell labels={STATUS_LABELS} />,
+          meta: { card: 'badge' },
+        }),
+        col.accessor('total', {
+          header: 'مبلغ',
+          cell: ({ cell }) => <cell.MoneyCell />,
+        }),
+        col.display({
+          id: 'actions',
+          cell: () => <button type="button">حذف</button>,
+        }),
+      ])
+
+      renderList({
+        search: listSearch,
+        columns: withActions,
+        fetch: () => ({ items: rows.slice(0, 1), total: 1 }),
+        layout: 'cards',
+      })
+      expect(await screen.findByText('ORD-1000')).toBeTruthy()
+      const card = screen.getAllByRole('listitem')[0]
+      const header = card.querySelector('[data-slot="data-table-card-header"]')
+      const badges = card.querySelector('[data-slot="data-table-card-badges"]')
+      const actions = card.querySelector(
+        '[data-slot="data-table-card-actions"]',
+      )
+      expect(header?.contains(badges)).toBe(true)
+      expect(badges?.className).toContain('shrink-0')
+      expect(badges?.className).toContain('ms-auto')
+      expect(actions).toBeTruthy()
+      expect(header?.contains(actions)).toBe(false)
+      expect(actions?.className).toContain('border-t')
+      const moneyDd = card.querySelector('dd')
+      expect(moneyDd?.className).toContain(
+        '[&_.whitespace-nowrap]:whitespace-normal',
+      )
+      expect(moneyDd?.className).toContain('[&_.text-end]:text-start')
+    })
+
+    it('spans a cardFullWidth field over both columns, unless it is the only field', async () => {
+      const col = createAppColumnHelper<Row>()
+      const code = col.accessor('code', {
+        header: 'کد',
+        meta: { card: 'title' },
+      })
+      const customer = col.accessor('customer', { header: 'مشتری' })
+      const total = col.accessor('total', {
+        header: 'مبلغ',
+        meta: { cardFullWidth: true },
+      })
+      const fetch = () => ({ items: rows.slice(0, 1), total: 1 })
+      const field = (label: string) =>
+        within(screen.getByRole('listitem')).getByText(label).parentElement!
+
+      const { unmount } = renderList<Row>({
+        search: listSearch,
+        columns: col.columns([code, customer, total]),
+        fetch,
+        layout: 'cards',
+      })
+      await screen.findByText('ORD-1000')
+      expect(field('مبلغ').className).toContain('col-span-2')
+      expect(field('مشتری').className).not.toContain('col-span-2')
+      unmount()
+
+      renderList<Row>({
+        search: listSearch,
+        columns: col.columns([code, total]),
+        fetch,
+        layout: 'cards',
+      })
+      await screen.findByText('ORD-1000')
+      expect(field('مبلغ').className).not.toContain('col-span-2')
+    })
+
+    it('lets a truncated title wrap to two lines and keeps its link tap area outside the clamp', async () => {
+      const col = createAppColumnHelper<Row>()
+      renderList<Row>({
+        search: listSearch,
+        columns: col.columns([
+          col.accessor('code', {
+            header: 'کد',
+            cell: ({ cell }) => (
+              <a href="/x" aria-label="ORD-1000">
+                <cell.TextCell truncate />
+              </a>
+            ),
+            meta: { card: 'title' },
+          }),
+        ]),
+        fetch: () => ({ items: rows.slice(0, 1), total: 1 }),
+        layout: 'cards',
+      })
+      const title = (await screen.findByRole('link', { name: 'ORD-1000' }))
+        .parentElement!
+      expect(title.className).toContain('line-clamp-2')
+      expect(title.className).toMatch(/\[&_\.truncate\S*\]:whitespace-normal/)
+      expect(title.className).toMatch(/:is\(a,button\)~\*\)\]:static/)
+      expect(title.parentElement!.className).toBe('relative')
     })
 
     it('shows skeleton cards while loading on mobile', async () => {
@@ -467,15 +597,234 @@ describe('DataTable string sortable headers', () => {
       const actions = document.querySelector(
         '[data-slot="data-table-card-actions"]',
       )
-      expect(header?.className).toContain('flex-wrap')
-      expect(actions?.className).toContain('ms-auto')
       const badges = document.querySelector(
         '[data-slot="data-table-card-badges"]',
       )
-      expect(badges?.className).toContain('basis-full')
+      expect(header?.className).toContain('flex-wrap')
+      expect(header?.contains(badges)).toBe(true)
+      expect(actions?.className).toContain('flex-wrap')
+      expect(actions?.className).toContain('justify-end')
       expect(screen.getByRole('button', { name: 'Inspect' })).toBeTruthy()
       expect(screen.getByRole('button', { name: 'Refund' })).toBeTruthy()
       view.unmount()
     }
+  })
+
+  it('sets data-end-overflow only while content overflows past the inline-end edge', async () => {
+    renderList<Row>({
+      search: listSearch,
+      columns: stringHeaderColumns,
+      fetch: () => ({ items: rows.slice(0, 2), total: 2 }),
+      layout: 'table',
+    })
+    await screen.findByText('ORD-1000')
+    const dataTable = document.querySelector(
+      '[data-slot="data-table"]',
+    ) as HTMLElement
+    const scroller = dataTable.querySelector(
+      '[data-slot="table-container"]',
+    ) as HTMLElement
+
+    // No horizontal overflow initially (scrollWidth === clientWidth === 0 in jsdom).
+    expect(dataTable.hasAttribute('data-end-overflow')).toBe(false)
+
+    // Simulate horizontal overflow with content past the inline-end edge.
+    Object.defineProperty(scroller, 'scrollWidth', {
+      configurable: true,
+      value: 800,
+    })
+    Object.defineProperty(scroller, 'clientWidth', {
+      configurable: true,
+      value: 500,
+    })
+    Object.defineProperty(scroller, 'scrollLeft', {
+      configurable: true,
+      writable: true,
+      value: 0,
+    })
+    fireEvent.scroll(scroller)
+    expect(dataTable.hasAttribute('data-end-overflow')).toBe(true)
+
+    // Scrolled all the way to the inline-end edge (LTR: +300, RTL: -300): no more overflow.
+    scroller.scrollLeft = 300
+    fireEvent.scroll(scroller)
+    expect(dataTable.hasAttribute('data-end-overflow')).toBe(false)
+
+    scroller.scrollLeft = -100
+    fireEvent.scroll(scroller)
+    expect(dataTable.hasAttribute('data-end-overflow')).toBe(true)
+
+    scroller.scrollLeft = -300
+    fireEvent.scroll(scroller)
+    expect(dataTable.hasAttribute('data-end-overflow')).toBe(false)
+  })
+
+  it('styles the Columns drawer header consistently with the Sort by header on phones', async () => {
+    setViewportWidth(375)
+    renderList<Row>({
+      search: listSearch,
+      columns: stringHeaderColumns,
+      fetch: () => ({ items: rows.slice(0, 2), total: 2 }),
+      layout: 'cards',
+    })
+    await screen.findByText('ORD-1000')
+    fireEvent.click(screen.getByRole('button', { name: 'ستون‌ها' }))
+    const label = await screen.findByText('نمایش ستون‌ها')
+    expect(label.className).toContain('max-md:text-center')
+    expect(label.className).toContain('max-md:text-sm')
+    expect(label.className).toContain('max-md:font-medium')
+    expect(label.className).toContain('max-md:text-foreground')
+    expect(label.className).toContain('max-md:border-b')
+  })
+
+  it('shows a phone-only sort drawer header and active checkmark in both locales', async () => {
+    setViewportWidth(375)
+    for (const [locale, label] of [
+      ['fa-IR', 'مرتب‌سازی'],
+      ['en-US', 'Sort by'],
+    ] as const) {
+      const view = renderList({
+        search: listSearch,
+        columns,
+        fetch: fetchRows,
+        locale,
+      })
+      expect(await screen.findByText('ORD-1044')).toBeTruthy()
+
+      const sortTrigger = screen.getByRole('combobox', { name: label })
+      fireEvent.click(sortTrigger)
+
+      const options = await screen.findAllByRole('option')
+      const header = document.querySelector('[data-slot="select-group-label"]')
+      expect(header?.textContent).toBe(label)
+      expect(header?.className).toContain('md:hidden')
+
+      const active = options.find(
+        (option) => option.getAttribute('aria-selected') === 'true',
+      )
+      expect(active).toBeTruthy()
+      expect(active?.className).toContain('aria-selected:font-medium')
+      expect(
+        active?.querySelector('[data-slot="select-item-indicator"] svg'),
+      ).toBeTruthy()
+
+      view.unmount()
+    }
+  })
+
+  it('applies meta.align="end" to both header and cell, aligns sortable trigger to end, and keeps cards start-aligned', async () => {
+    const alignedColumns = col.columns([
+      col.accessor('code', {
+        header: 'کد سفارش',
+        cell: ({ cell }) => <cell.LtrCell />,
+      }),
+      col.accessor('total', {
+        header: 'مبلغ کل',
+        cell: ({ cell }) => <cell.MoneyCell />,
+        meta: { align: 'end' },
+      }),
+      col.accessor('customer', {
+        header: 'مشتری',
+        cell: ({ cell }) => <cell.TextCell />,
+        meta: { align: 'end' },
+      }),
+    ])
+
+    const view = renderList<Row>({
+      search: listSearch,
+      columns: alignedColumns,
+      fetch: () => ({ items: rows.slice(0, 1), total: 1 }),
+      layout: 'table',
+    })
+    await screen.findByText('ORD-1000')
+
+    const codeHead = screen.getByRole('columnheader', { name: 'کد سفارش' })
+    expect(codeHead.className).not.toContain('text-end')
+
+    const totalButton = screen.getByRole('button', { name: /مبلغ کل/ })
+    const totalHead = totalButton.closest('th')!
+    expect(totalHead.className).toContain('text-end')
+    expect(totalButton.className).toContain('-me-2')
+    expect(totalButton.className).toContain('ms-auto')
+    expect(totalButton.className).toContain('justify-end')
+    expect(totalButton.className).not.toContain('-ms-2')
+
+    const customerHead = screen.getByRole('columnheader', { name: 'مشتری' })
+    expect(customerHead.className).toContain('text-end')
+
+    const cells = within(bodyRows()[0]).getAllByRole('cell')
+    expect(cells[0].className).not.toContain('text-end')
+    expect(cells[1].className).toContain('text-end')
+    expect(cells[2].className).toContain('text-end')
+
+    view.unmount()
+
+    renderList<Row>({
+      search: listSearch,
+      columns: alignedColumns,
+      fetch: () => ({ items: rows.slice(0, 1), total: 1 }),
+      layout: 'cards',
+    })
+    await screen.findByText('ORD-1000')
+    const card = screen.getAllByRole('listitem')[0]
+    for (const dd of card.querySelectorAll('dd')) {
+      expect(dd.className).not.toContain(' text-end')
+    }
+  })
+
+  it('applies meta.hideBelow classes to both headers and cells', async () => {
+    const responsiveColumns = col.columns([
+      col.accessor('code', {
+        header: 'کد',
+        cell: ({ cell }) => <cell.LtrCell />,
+      }),
+      col.accessor('customer', {
+        header: 'مشتری',
+        cell: ({ cell }) => <cell.TextCell />,
+        meta: { hideBelow: 'md' },
+      }),
+      col.accessor('status', {
+        header: 'وضعیت',
+        cell: ({ cell }) => <cell.TextCell />,
+        meta: { hideBelow: 'lg' },
+      }),
+      col.accessor('total', {
+        header: 'مبلغ',
+        cell: ({ cell }) => <cell.MoneyCell />,
+        meta: { hideBelow: 'xl' },
+      }),
+    ])
+
+    renderList<Row>({
+      search: listSearch,
+      columns: responsiveColumns,
+      fetch: () => ({ items: rows.slice(0, 1), total: 1 }),
+      layout: 'table',
+    })
+    await screen.findByText('ORD-1000')
+
+    const dataTable = document.querySelector('[data-slot="data-table"]')
+    expect(dataTable?.className).toContain('@container/table')
+
+    const heads = screen.getAllByRole('columnheader')
+    const cells = within(bodyRows()[0]).getAllByRole('cell')
+
+    expect(heads[0].className).not.toContain('hidden')
+    expect(cells[0].className).not.toContain('hidden')
+
+    expect(heads[1].className).toContain('hidden')
+    expect(heads[1].className).toContain('@2xl/table:table-cell')
+    expect(cells[1].className).toContain('hidden')
+    expect(cells[1].className).toContain('@2xl/table:table-cell')
+
+    expect(heads[2].className).toContain('hidden')
+    expect(heads[2].className).toContain('@3xl/table:table-cell')
+    expect(cells[2].className).toContain('hidden')
+    expect(cells[2].className).toContain('@3xl/table:table-cell')
+
+    expect(heads[3].className).toContain('hidden')
+    expect(heads[3].className).toContain('@4xl/table:table-cell')
+    expect(cells[3].className).toContain('hidden')
+    expect(cells[3].className).toContain('@4xl/table:table-cell')
   })
 })

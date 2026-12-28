@@ -41,7 +41,11 @@ export function LowStockCard({ products }: LowStockCardProps) {
           <Link
             to="/products"
             search={{ sort: 'stock' }}
-            className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+            className={buttonVariants({
+              variant: 'link',
+              size: 'sm',
+              className: '-my-0.5 h-6 px-0!',
+            })}
           >
             {copy.lowStock.viewAll}
             <ArrowIcon data-icon="inline-end" aria-hidden="true" />

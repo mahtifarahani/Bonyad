@@ -1,5 +1,6 @@
-Why: a tinted header with small muted column labels, roomier cells (px-3 py-2.5), hairline row
-dividers and a primary-tinted selected row.
+Why: a tinted header with small muted column labels, responsive cell padding (tighter at md..xl for
+1024px tables, roomier at xl+ with clean outer edges), hairline row dividers and a primary-tinted
+selected row.
 
 --- a/packages/ui/src/components/ui/table.tsx
 +++ b/packages/ui/src/components/ui/table.tsx
@@ -26,7 +27,7 @@ dividers and a primary-tinted selected row.
        data-slot="table-head"
        className={cn(
 -        "h-10 px-2 text-start align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pe-0",
-+        "h-11 px-3 text-start align-middle text-xs font-medium whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pe-0",
++        "h-11 px-2.5 xl:px-3.5 first:ps-3 last:pe-3 xl:first:ps-4 xl:last:pe-4 text-start align-middle text-xs font-medium whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pe-0",
          className
        )}
        {...props}
@@ -35,7 +36,7 @@ dividers and a primary-tinted selected row.
        data-slot="table-cell"
        className={cn(
 -        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0",
-+        "px-3 py-2.5 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0",
++        "px-2.5 xl:px-3.5 first:ps-3 last:pe-3 xl:first:ps-4 xl:last:pe-4 py-2.5 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0",
          className
        )}
        {...props}

@@ -61,6 +61,15 @@ describe('createFormatters', () => {
       '10 آذر 1405',
     )
   })
+
+  it('isolates formatted percents so the sign stays on the same side next to Persian words', () => {
+    const fa = createFormatters('fa-IR')
+    const pct = fa.formatNumber(0.75, { style: 'percent' })
+    expect(pct).toBe('\u2068۷۵٪\u2069')
+    expect(`نرخ ${pct} است`).toContain('\u2068۷۵٪\u2069')
+    const en = createFormatters('en-US')
+    expect(en.formatNumber(0.75, { style: 'percent' })).toBe('\u206875%\u2069')
+  })
 })
 
 describe('toLatinDigits', () => {

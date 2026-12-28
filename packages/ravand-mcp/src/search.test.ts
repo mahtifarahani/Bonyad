@@ -182,8 +182,13 @@ describe('Ravand concept search', () => {
   })
 
   it('finds page ideas in both languages, and every section is reachable', () => {
-    expect(ids('dashboard')[0]).toBe('page:dashboard')
-    expect(ids('داشبورد مدیریتی')[0]).toBe('page:dashboard')
+    // The working recipe, then the ideas.
+    for (const query of ['dashboard', 'داشبورد مدیریتی'])
+      expect(ids(query).slice(0, 2)).toEqual([
+        'dashboard-page',
+        'page:dashboard',
+      ])
+    expect(ids('detail page')).toContain('record-page')
     expect(ids('گزارش فروش')[0]).toBe('page:report')
     expect(ids('کارتابل').slice(0, 2)).toEqual([
       'work-queue',

@@ -56,9 +56,9 @@ ui-setup, the setup recipe and ui_doctor; Sketch runs ravand check and the @bony
    list → ravand-list-page + offset-list (cursor-list for logs/feeds, bulk-and-row-actions for row
    and bulk actions, keyboard-shortcuts for its «new» key); form page or form dialog → ravand-form +
    ravand-dialogs + form; detail with sections → ravand-routes + tabs; a permission-gated page →
-   denied. No recipe, read the demo module instead: dashboard or report (KPI cards, charts) →
-   modules/Dashboard and modules/Reports; settings (several forms on one page) → modules/Settings;
-   a detail page with a summary and a related list → modules/Customers/modules/Detail/Page.tsx.
+   denied; dashboard or report (KPI cards, charts) → dashboard-page; a record's page with a summary and
+   a related list → record-page. No recipe, read the demo module instead: settings (several forms
+   on one page) → modules/Settings.
 4. Once, before the first write: ask_user for a screen-changing choice left open
    (filters, bulk actions, roles), each with a default; else record_plan. After the first version
    do not ask: use the default and say so in the summary.
@@ -122,21 +122,52 @@ files/routes.tsx last.
 - Lists: tableSearch in schemas.ts, validateSearch + tableSearchMiddlewares on the route,
   useTableSearch + useAppTable on the page, DataTable parts from @bonyad/ravand/table. The table
   turns into cards on a phone and FormDialog into a drawer by themselves: no second mobile layout.
+  Use DataTable's built-in meta.card slots instead of custom renderCard (custom renderCard often
+  drops row checkboxes, Select All and 40px touch targets).
+  Hide low-priority columns via initialState.columnVisibility when a table has >6 data columns.
+  Put destructive row actions (ConfirmButton / useConfirm) inside actionsColumn() so they stay
+  reachable on phone cards in the card footer.
 - Keys: a list's «new» button is CreateButton from @bonyad/ravand/layouts (it has the C key); other
   shortcuts use useHotkey (@tanstack/react-hotkeys, with meta { name }), never a keydown listener.
   Route shortcuts (staticData.hotkey) only when asked.
 - Forms: useAppForm and field.<Component> (field.Input, field.Select, field.DatePicker…) from
   @bonyad/ravand/form; zod schemas; FormActions; mutations declare meta { successMessage,
   invalidates }. Dialogs: FormDialog / showConfirm / ConfirmButton from @bonyad/ravand/dialog.
+  Keep FormDialog to ~6–8 fields; forms with 10+ fields belong on a dedicated page
+  (PageLayout width="wide"). On a page the form is in a card, never bare on the background: the page
+  writes <Card><CardContent><OrderForm /></CardContent></Card>. Every page form looks the same: one card, its sections as
+  <FieldSet><FieldLegend>, <FormActions> last in it (Cancel, then Save) as its footer. Fields side by
+  side with a button go in <FieldRow> (@bonyad/ravand/form), never items-end. Never pass onCancel or render a second Cancel button inside FormDialog
+  (FormDialog already renders Cancel).
 - Status is a soft Badge, <Badge variant="secondary" color="success"> (StatusCell: labels and
   colors), with labels and colours in constants.ts. variant is the shape, color the meaning: success (done, approved), warning (needs attention), info (in progress), destructive
   (failed, delete); never as decoration.
-- Latin codes (SKU, invoice number) in a table are LtrCell; elsewhere an inline <span dir="ltr">,
-  never a block with dir="ltr" (it moves to the other side of its cell).
+- Latin codes & short IDs (SKU, PR-2026-24, SUP-4077) in a table are LtrCell; elsewhere an inline
+  <span dir="ltr" className="whitespace-nowrap">, never a block with dir="ltr" (it moves to the
+  other side of its cell) and always whitespace-nowrap in dashboard cards and lists so they never
+  wrap mid-token.
+- Detail Summary grids: put min-w-0 on each <dl> item and min-w-0 break-all (or <Truncate>) on
+  email/URL/long <dd> values so 3-column summary grids at 1024px never clip sideways.
+- Sidebar-aware grid breakpoints: at 1024px the sidebar leaves ~768px of content width, so KPI rows
+  use grid gap-4 sm:grid-cols-2 xl:grid-cols-4 and dense side-by-side dashboard/detail cards use
+  xl:grid-cols-2 (or xl:grid-cols-3) — never lg:grid-cols-4 or lg:grid-cols-2.
+- Card header actions («مشاهده همه» / «View all»): keep inline on the header row with shrink-0
+  (never dropping below the subtitle at 1024px).
 - Numbers, money and dates: formatNumber, formatMoney, formatDate from useRavandStrings() (or
   useLocale() from @bonyad/ui/locale); inputs: NumberInput, MoneyInput, DatePicker, DateRangePicker.
-- Charts: @bonyad/ui/chart (Chart with @tanstack/charts defineChart and var(--chart-N) colours),
-  each in a Card; KPI figures in Card size="sm" with formatNumber / formatMoney.
+- Charts: @bonyad/ui/chart (Chart with @tanstack/charts defineChart), each in a Card, titled by what
+  it draws (never repeat a top KPI card's exact headline+delta inside the chart header directly
+  below it). Series are var(--chart-N) (dual-axis charts use two clearly distinct hues:
+  var(--chart-1) + var(--chart-3)); a status takes the chart shade of its badge colour (success
+  --chart-2, warning --chart-3, info --chart-1, destructive --chart-5), with
+  no two statuses sharing the exact same colour token in a chart. Stack a donut's centre across two
+  radialText marks (bold count on top with dy: -8 above a short muted unit label with dy: 12 and
+  fill: 'var(--muted-foreground)') so strings like «25 subscriptions» never overlap the donut ring.
+  Give donut legend counts an explicit unit (e.g. «۴ نفر» / «4 staff») when paired with a
+  different-basis percentage, and use largest-remainder rounding so donut percentages sum to 100%
+  (not 99%).
+  KPI figures in Card size="sm" with formatNumber / formatMoney; totals and changes are counted from
+  the mock rows, never typed.
 - Tailwind: logical classes only (ms-, me-, ps-, pe-, start-, end-, text-start), theme tokens
   only (primary, secondary, muted, accent, destructive, border, card): no hex, no palette colours.
 - Icons: @tabler/icons-react only. Class helpers: cn and tv from tailwind-variants.

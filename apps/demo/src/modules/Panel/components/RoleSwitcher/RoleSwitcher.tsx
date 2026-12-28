@@ -1,6 +1,11 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useRef } from 'react'
 
-import { useRavandStrings, useTheme } from '@bonyad/ravand/app'
+import {
+  type ThemeTransitionOrigin,
+  transitionTheme,
+  useRavandStrings,
+  useTheme,
+} from '@bonyad/ravand/app'
 import { Avatar, AvatarFallback } from '@bonyad/ui/avatar'
 import { Badge } from '@bonyad/ui/badge'
 import { Button } from '@bonyad/ui/button'
@@ -90,6 +95,7 @@ export function RoleSwitcher({
   const router = useRouter()
   const { locale, toggleLocale } = useDemoLocale()
   const { theme = 'system', setTheme } = useTheme()
+  const themeOrigin = useRef<ThemeTransitionOrigin>(null)
   const strings = useRavandStrings()
   const { role, user, setRole } = useDemoRole()
   const unread = useQuery(notificationsQuery()).data?.unreadCount ?? 0
@@ -273,13 +279,30 @@ export function RoleSwitcher({
           <DropdownMenuRadioGroup
             className="grid grid-cols-3 gap-1 rounded-2xl border bg-muted/40 p-1"
             value={theme}
-            onValueChange={setTheme}
+            onValueChange={(value) => {
+              if (value === theme) return
+              const origin = themeOrigin.current
+              themeOrigin.current = null
+              transitionTheme(() => setTheme(value), origin)
+            }}
           >
             {THEMES.map(({ value, icon: Icon, ...label }) => (
               <DropdownMenuRadioItem
                 key={value}
                 value={value}
                 className={phoneChoice}
+                onPointerDown={(event) => {
+                  themeOrigin.current = { x: event.clientX, y: event.clientY }
+                }}
+                onKeyDown={(event) => {
+                  const rect = event.currentTarget.getBoundingClientRect()
+                  if (rect.width > 0 || rect.height > 0) {
+                    themeOrigin.current = {
+                      x: rect.left + rect.width / 2,
+                      y: rect.top + rect.height / 2,
+                    }
+                  }
+                }}
               >
                 <Icon aria-hidden />
                 {pick(locale, label)}

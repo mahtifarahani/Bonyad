@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { transitionTheme } from '@bonyad/ravand/app'
 import { useRouter } from '@tanstack/react-router'
 import { Button, buttonVariants } from '@bonyad/ui/button'
 import {
@@ -128,7 +129,7 @@ export function Navbar() {
           <Button
             variant="ghost"
             size="icon-sm"
-            onClick={toggleTheme}
+            onClick={(event) => transitionTheme(toggleTheme, event)}
             aria-label={dark ? nav.lightMode : nav.darkMode}
           >
             {dark ? <IconSun /> : <IconMoon />}

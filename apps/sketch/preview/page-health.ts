@@ -20,6 +20,20 @@ export function emptyDefaultIssue(s: DataSurfaces): string | undefined {
   return 'design: the default view is empty: no table rows, no chart data, no KPI values. Widen the default range or filter (for example the last 30 days), or make the mock data cover the default, so the first screen shows data.'
 }
 
+// A record's page that is one card of facts and then nothing.
+export function sparseRecordIssue(
+  health: Pick<
+    ReturnType<typeof inspectPreviewContent>,
+    'firstScreen' | 'forms' | 'surfaces' | 'blank' | 'emptyStates'
+  >,
+): string | undefined {
+  const { contentBottom, viewportHeight } = health.firstScreen
+  if (health.blank || health.forms || health.emptyStates) return undefined
+  if (health.surfaces?.loading || health.surfaces?.emptyTexts) return undefined
+  if (!(contentBottom < viewportHeight * 0.65)) return undefined
+  return `design: this record's page ends at ${Math.round(contentBottom)}px of a ${viewportHeight}px screen, and the rest is blank. Add what people open the record for beside its facts: related rows, history, a trend or notes (recipe record-page).`
+}
+
 export function tableLayoutIssues(
   table: Omit<
     ReturnType<typeof inspectPreviewContent>['tables'][number],
@@ -274,6 +288,13 @@ export function inspectPreviewContent() {
     ),
   }
   const documentHeight = document.documentElement.scrollHeight
+  // Where the page's own content ends, for a record page that leaves its lower half empty.
+  const contentBottom = Math.max(
+    0,
+    ...[...(content?.querySelectorAll('*') ?? [])]
+      .filter((element) => !element.children.length && visible(element))
+      .map((element) => element.getBoundingClientRect().bottom + scrollY),
+  )
   return {
     surfaces,
     blank: !content || (text.length < 3 && controls.length === 0),
@@ -289,6 +310,7 @@ export function inspectPreviewContent() {
       path: location.pathname,
       viewportHeight: innerHeight,
       documentHeight,
+      contentBottom,
       verticalScroll: documentHeight > innerHeight,
     },
   }

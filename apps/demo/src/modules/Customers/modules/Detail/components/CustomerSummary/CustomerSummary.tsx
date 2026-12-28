@@ -263,13 +263,13 @@ export function CustomerSummary() {
 
       <Card size="sm">
         <CardContent>
-          <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:divide-x lg:divide-border">
+          <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 xl:divide-x xl:divide-border">
             {metrics.map((metric, idx) => (
               <div
                 key={metric.label}
                 className={
                   idx > 0
-                    ? 'flex flex-col gap-1 lg:ps-4'
+                    ? 'flex flex-col gap-1 xl:ps-4'
                     : 'flex flex-col gap-1'
                 }
               >
@@ -323,8 +323,9 @@ export function CustomerSummary() {
                       to="/customers/$id/orders"
                       params={{ id: customer.id }}
                       className={buttonVariants({
-                        variant: 'ghost',
+                        variant: 'link',
                         size: 'sm',
+                        className: '-my-0.5 h-6 px-0!',
                       })}
                     >
                       {t.viewAllOrders}

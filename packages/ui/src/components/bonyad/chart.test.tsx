@@ -146,4 +146,97 @@ describe('Chart', () => {
     expect(screen.getByText('۱۸۶')).toBeTruthy()
     expect(screen.getByText('موبایل')).toBeTruthy()
   })
+
+  it('uses 13px axis labels in Arabic script and 11px elsewhere', () => {
+    const fa = renderPersian(
+      <Chart
+        definition={sampleDefinition}
+        ariaLabel="chart"
+        width={300}
+        height={200}
+      />,
+    )
+    const faSizes = [
+      ...fa.container.querySelectorAll('.ts-chart__axes text'),
+    ].map((el) => el.getAttribute('font-size'))
+    expect(faSizes.length).toBeGreaterThan(0)
+    expect(faSizes.every((s) => s === '13')).toBe(true)
+    fa.unmount()
+
+    const en = render(
+      <Chart
+        definition={sampleDefinition}
+        ariaLabel="chart"
+        width={300}
+        height={200}
+      />,
+    )
+    const enSizes = [
+      ...en.container.querySelectorAll('.ts-chart__axes text'),
+    ].map((el) => el.getAttribute('font-size'))
+    expect(enSizes.length).toBeGreaterThan(0)
+    expect(enSizes.every((s) => s === '11')).toBe(true)
+  })
+
+  it('thins 12-month categorical labels evenly by every nth label', () => {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ]
+    const def = defineChart({
+      marks: [
+        barY(
+          months.map((m, i) => ({ m, v: (i + 1) * 10 })),
+          { x: 'm', y: 'v' },
+        ),
+      ],
+      scales: {
+        x: { scale: () => scaleBand<string>().padding(0.2) },
+        y: { scale: scaleLinear, nice: true },
+      },
+    })
+    const { container } = render(
+      <Chart definition={def} ariaLabel="months" width={360} height={220} />,
+    )
+    const xLabels = [...container.querySelectorAll('.ts-chart__axes text')]
+      .map((el) => el.textContent ?? '')
+      .filter((t) => months.includes(t))
+    expect(xLabels.length).toBeGreaterThanOrEqual(2)
+    expect(xLabels.length).toBeLessThan(12)
+    const indices = xLabels.map((m) => months.indexOf(m))
+    const diffs = indices.slice(1).map((v, i) => v - indices[i])
+    expect(new Set(diffs).size).toBe(1)
+  })
+
+  it('renders a sensible empty state instead of a 0-1 scale when a Cartesian chart has no rows', () => {
+    const emptyDef = defineChart({
+      marks: [
+        barY([] as Array<{ month: string; total: number }>, {
+          x: 'month',
+          y: 'total',
+        }),
+      ],
+      scales: {
+        x: { scale: () => scaleBand<string>() },
+        y: { scale: scaleLinear },
+      },
+    })
+    const { container } = renderPersian(
+      <Chart definition={emptyDef} ariaLabel="فروش" width={400} height={220} />,
+    )
+    expect(
+      container.querySelector('[data-slot="chart-empty"]')?.textContent,
+    ).toBe('موردی پیدا نشد')
+    expect(container.querySelector('svg')).toBeNull()
+  })
 })

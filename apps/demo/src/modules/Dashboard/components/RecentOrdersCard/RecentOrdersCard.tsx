@@ -13,20 +13,11 @@ import { IconArrowLeft, IconArrowRight } from '@tabler/icons-react'
 import { Link } from '@tanstack/react-router'
 
 import { CustomerHoverCard } from '@/modules/Customers/components/CustomerHoverCard'
+import { ORDER_STATUS_COLORS } from '@/modules/Orders/constants'
 import { useDemoLocale } from '@/modules/Panel/i18n'
 
 import { useDashboardCopy } from '../../messages'
-import type { OrderStatus, RecentOrderSummary } from '../../types'
-
-const STATUS_COLORS = {
-  pending: 'warning',
-  paid: 'success',
-  shipped: 'info',
-  cancelled: 'destructive',
-} as const satisfies Record<
-  OrderStatus,
-  'warning' | 'success' | 'info' | 'destructive'
->
+import type { RecentOrderSummary } from '../../types'
 
 interface RecentOrdersCardProps {
   orders: RecentOrderSummary[]
@@ -46,7 +37,11 @@ export function RecentOrdersCard({ orders }: RecentOrdersCardProps) {
         <CardAction>
           <Link
             to="/orders"
-            className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+            className={buttonVariants({
+              variant: 'link',
+              size: 'sm',
+              className: '-my-0.5 h-6 px-0!',
+            })}
           >
             {copy.recentOrders.viewAll}
             <ArrowIcon data-icon="inline-end" aria-hidden="true" />
@@ -82,7 +77,7 @@ export function RecentOrdersCard({ orders }: RecentOrdersCardProps) {
                       </Link>
                       <Badge
                         variant="secondary"
-                        color={STATUS_COLORS[order.status]}
+                        color={ORDER_STATUS_COLORS[order.status]}
                       >
                         {copy.statuses[order.status]}
                       </Badge>

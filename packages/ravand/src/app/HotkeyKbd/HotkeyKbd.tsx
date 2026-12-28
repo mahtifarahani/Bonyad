@@ -20,7 +20,7 @@ const CONTROL =
 
 /** Without it a "New order" button is called "New order C". An explicit `aria-hidden` wins. */
 function hideInControl(key: HTMLElement | null) {
-  const keys = key?.parentElement
+  const keys = key?.closest('[data-slot="hotkey-kbd"]')
   if (keys && !keys.hasAttribute('aria-hidden') && keys.closest(CONTROL))
     keys.setAttribute('aria-hidden', 'true')
 }
@@ -45,15 +45,17 @@ export function HotkeyKbd({ hotkey, className, ...props }: HotkeyKbdProps) {
   return (
     <KbdGroup
       data-slot="hotkey-kbd"
-      dir="ltr"
       className={cn('[@media(hover:none)]:hidden', className)}
       {...props}
     >
-      {keys.map((key, i) => (
-        <Kbd key={i} ref={i === 0 ? hideInControl : undefined}>
-          {key}
-        </Kbd>
-      ))}
+      {/* Keep `dir="ltr"` inside so logical margins (e.g. `ms-auto`) on `HotkeyKbd` follow the parent's direction. */}
+      <span dir="ltr" className="inline-flex items-center gap-[inherit]">
+        {keys.map((key, i) => (
+          <Kbd key={i} ref={i === 0 ? hideInControl : undefined}>
+            {key}
+          </Kbd>
+        ))}
+      </span>
     </KbdGroup>
   )
 }

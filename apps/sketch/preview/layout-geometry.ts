@@ -8,6 +8,10 @@ export type GeometryCheck =
   | 'clipped'
   | 'chart-labels'
   | 'page-overflow'
+  | 'card-action'
+  | 'card-blank'
+  | 'names-cut'
+  | 'placeholder-cut'
 
 export interface GeometryElement {
   tag: string
@@ -48,6 +52,10 @@ export async function inspectLayoutGeometry(): Promise<GeometryResult> {
     maxHeaderLines: 2,
     clip: 1,
     overflow: 1,
+    cardAction: 4,
+    cardActionInset: 8,
+    cardBlank: 80,
+    cutNames: 3,
   }
   const panel = document.querySelector('[data-mini-panel]')
   const content: Element =
@@ -553,6 +561,117 @@ export async function inspectLayoutGeometry(): Promise<GeometryResult> {
       `The page scrolls sideways by ${px(Math.max(pageOver, mainOver))}; the widest element is <${widest.tagName.toLowerCase()}> «${label(widest, 30)}». Wrap it so it fits the page width (flex-wrap, a grid with responsive columns such as sm:grid-cols-2, min-w-0 instead of a fixed width); only a table scrolls inside its own container.`,
       widest,
     )
+  }
+
+  // card-action, card-blank: what a card's header and its stretched body show at once.
+  for (const card of content.querySelectorAll('[data-slot="card"]')) {
+    if (!visible(card)) continue
+    const heading = card.querySelector('[data-slot="card-title"]')
+    const name = heading ? label(heading) : label(card, 20)
+    const control = card.querySelector(
+      '[data-slot="card-action"] a, [data-slot="card-action"] button',
+    )
+    if (heading && control && visible(control)) {
+      const title = heading.getBoundingClientRect()
+      const box = control.getBoundingClientRect()
+      const delta = Math.abs(
+        box.top + box.height / 2 - (title.top + title.height / 2),
+      )
+      // Below the title, as on a narrow card: another row, not a crooked one.
+      if (box.top < title.bottom) {
+        // A link without a fill shows only its words: they, not its padding, end at the card's edge.
+        const header = control.closest('[data-slot="card-header"]') ?? card
+        const edge = header.getBoundingClientRect()
+        const inner = getComputedStyle(header)
+        const shown = [
+          ...textRects(control),
+          ...[...control.querySelectorAll('svg')].map((icon) =>
+            icon.getBoundingClientRect(),
+          ),
+        ]
+        const inset =
+          surfaceFill(control) ||
+          parseFloat(getComputedStyle(control).borderTopWidth)
+            ? 0
+            : sideOf(card) === 'right'
+              ? Math.min(...shown.map((rect) => rect.left)) -
+                edge.left -
+                parseFloat(inner.paddingLeft)
+              : edge.right -
+                parseFloat(inner.paddingRight) -
+                Math.max(...shown.map((rect) => rect.right))
+        measure('card-action', name, delta)
+        measure('card-action', `${name} edge`, inset)
+        if (delta > T.cardAction || inset > T.cardActionInset)
+          fail(
+            'card-action',
+            `The link «${label(control)}» is ${px(delta)} off the line of its card title «${name}», and ends ${px(inset)} inside the card's edge. Give it className={buttonVariants({ variant: 'link', size: 'sm', className: '-my-0.5 h-6 px-0!' })}.`,
+            control,
+          )
+      }
+    }
+    // Images, charts and inputs fill a card without any text.
+    const parts = [...card.querySelectorAll('*')].filter(
+      (part) => (!part.children.length || part.matches('svg')) && visible(part),
+    )
+    if (!parts.length) continue
+    const blank =
+      card.getBoundingClientRect().bottom -
+      parseFloat(getComputedStyle(card).paddingBottom) -
+      Math.max(...parts.map((part) => part.getBoundingClientRect().bottom))
+    measure('card-blank', name, blank)
+    if (blank > T.cardBlank)
+      fail(
+        'card-blank',
+        `The card «${name}» ends in ${px(blank)} of blank space, because the card beside it is taller. Give it more to show, stack two shorter cards beside the tall one, or put items-start on the grid.`,
+        card,
+      )
+  }
+
+  // names-cut: the linked name of row after row ends in «…», while the table has other columns to shrink.
+  for (const table of content.querySelectorAll('table')) {
+    const cut = new Map<number, Element[]>()
+    for (const cell of table.querySelectorAll('tbody td')) {
+      const link = cell.querySelector('a')
+      if (!link || !visible(link)) continue
+      const hidden = [link, ...link.querySelectorAll('*'), link.parentElement!]
+        .filter((part) => getComputedStyle(part).textOverflow === 'ellipsis')
+        .some((part) => part.scrollWidth > part.clientWidth + T.clip)
+      const column = (cell as HTMLTableCellElement).cellIndex
+      if (hidden) cut.set(column, [...(cut.get(column) ?? []), link])
+    }
+    for (const links of cut.values()) {
+      measure('names-cut', label(links[0]!), links.length)
+      if (links.length >= T.cutNames)
+        fail(
+          'names-cut',
+          `${links.length} names in one column are cut («${label(links[0]!)}»). Give the name more room: a larger max-w-* on its Truncate, one column fewer, or a second line for the rest.`,
+          links[0]!,
+        )
+    }
+  }
+
+  // placeholder-cut: a search box narrower than its own hint.
+  for (const input of content.querySelectorAll<HTMLInputElement>(
+    'input[placeholder]',
+  )) {
+    if (!visible(input) || input.value) continue
+    const style = getComputedStyle(input)
+    const pen = document.createElement('canvas').getContext('2d')
+    if (!pen) continue
+    pen.font = style.font
+    const past =
+      pen.measureText(input.placeholder).width -
+      (input.clientWidth -
+        parseFloat(style.paddingLeft) -
+        parseFloat(style.paddingRight))
+    measure('placeholder-cut', input.placeholder, past)
+    if (past > slack)
+      fail(
+        'placeholder-cut',
+        `The placeholder «${input.placeholder}» is cut by ${px(past)}. Shorten it to what is searched (.meta({ placeholder }) in schemas.ts).`,
+        input,
+      )
   }
 
   // Source locations: the preview's own resolver, when this page is a demo.

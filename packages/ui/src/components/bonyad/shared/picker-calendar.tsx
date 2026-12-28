@@ -94,6 +94,7 @@ export function PickerCalendar({
     dir: direction,
     numerals: numberingSystem as Numerals,
     weekStartsOn: weekStart(locale),
+    fixedWeeks: true,
     ...props,
     formatters: { ...texts?.formatters, ...formatters },
     labels: { ...texts?.labels, ...labels },

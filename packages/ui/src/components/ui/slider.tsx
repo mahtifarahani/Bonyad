@@ -52,7 +52,7 @@ function Slider({
       thumbAlignment="edge"
       {...props}
     >
-      <SliderControl className="relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col">
+      <SliderControl className="relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col before:absolute data-horizontal:before:inset-x-0 data-horizontal:before:-inset-y-2.5 data-vertical:before:inset-y-0 data-vertical:before:-inset-x-2.5">
         <SliderTrack className="relative grow overflow-hidden rounded-full bg-foreground/10 select-none data-horizontal:h-1.5 data-horizontal:w-full data-vertical:h-full data-vertical:w-1.5">
           <SliderIndicator className="bg-primary select-none data-horizontal:h-full data-vertical:w-full" />
         </SliderTrack>

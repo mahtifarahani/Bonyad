@@ -78,6 +78,50 @@ describe('filterValues', () => {
     expect(chips[1]?.valueText).toBe('No')
   })
 
+  it('omits select and multiSelect chips while their options are empty (loading), and keeps unknown values once loaded', () => {
+    expect(
+      activeFilterChips(
+        [
+          { key: 'assignee', kind: 'select', label: 'مسئول', options: {} },
+          {
+            key: 'warehouses',
+            kind: 'multiSelect',
+            label: 'انبار',
+            options: {},
+          },
+          { key: 'q', kind: 'text', label: 'جستجو' },
+        ],
+        { assignee: 'd1', warehouses: ['w1'], q: 'ORD' },
+        faRavandStrings,
+      ),
+    ).toEqual([
+      {
+        id: 'q',
+        key: 'q',
+        label: 'جستجو',
+        valueText: 'ORD',
+        removeValue: undefined,
+        isText: true,
+      },
+    ])
+
+    // Once options are loaded, an unknown value still renders.
+    expect(
+      activeFilterChips(
+        [
+          {
+            key: 'assignee',
+            kind: 'select',
+            label: 'مسئول',
+            options: { d2: 'دکتر رضا' },
+          },
+        ],
+        { assignee: 'd1' },
+        faRavandStrings,
+      ),
+    ).toMatchObject([{ key: 'assignee', valueText: 'd1' }])
+  })
+
   it('counts active filter keys ignoring empty values', () => {
     expect(
       countActiveFilters(filters, {

@@ -198,7 +198,7 @@ function StepperIndicator({
     <StepperPrimitive.StepperIndicator
       data-error={error ? '' : undefined}
       className={mergeClassName(
-        'flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-card text-xs font-semibold text-muted-foreground tabular-nums transition-colors data-[complete]:border-primary data-[complete]:bg-primary data-[complete]:text-primary-foreground data-[current]:border-primary data-[current]:bg-primary data-[current]:text-primary-foreground data-[current]:shadow-(--shadow-primary) data-[disabled]:opacity-50 data-[error]:border-destructive data-[error]:bg-destructive data-[error]:text-destructive-foreground [&_svg]:size-4',
+        'flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-card text-xs font-semibold text-muted-foreground tabular-nums transition-colors data-[complete]:border-primary data-[complete]:bg-primary data-[complete]:text-primary-foreground data-[current]:border-primary data-[current]:bg-primary data-[current]:text-primary-foreground data-[current]:shadow-(--shadow-primary) data-[error]:border-destructive data-[error]:bg-destructive data-[error]:text-destructive-foreground [&_svg]:size-4',
         className,
       )}
       {...props}

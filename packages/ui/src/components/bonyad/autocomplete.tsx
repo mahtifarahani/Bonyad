@@ -285,7 +285,7 @@ function AutocompleteContent({
       align={align}
       className={cn(
         // Nothing to show (no match and no AutocompleteEmpty) is no box either.
-        'relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-border duration-100 data-[presentation=popover]:not-has-[[role=option]:not([hidden]),[data-slot=autocomplete-empty]:is([data-empty],[data-loading]),[data-slot=autocomplete-status]]:invisible data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+        'relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-border data-[presentation=popover]:not-has-[[role=option]:not([hidden]),[data-slot=autocomplete-empty]:is([data-empty],[data-loading]),[data-slot=autocomplete-status]]:invisible data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
         className,
       )}
       {...props}

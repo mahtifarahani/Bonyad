@@ -2,6 +2,7 @@
 // Fields are used as `field.Input` inside `form.AppField`. The fields are also exported one by one
 // (`InputField`, …) only for apps that register a smaller set with their own `createFormHook`.
 export { Form, type FormProps } from './components/Form/Form'
+export { FieldRow, type FieldRowProps } from './components/FieldRow/FieldRow'
 export {
   FormActions,
   type FormActionsProps,

@@ -80,6 +80,18 @@ describe('PasswordInput', () => {
     expect(toggle.getAttribute('aria-pressed')).toBe('true')
   })
 
+  it('transitions opacity and scale on the eye icons and respects reduced motion', () => {
+    render(<PasswordInput aria-label="Password" defaultValue="secret" />)
+    const toggle = screen.getByRole('button', { name: 'Show password' })
+    const icons = toggle.querySelectorAll('svg')
+    expect(icons).toHaveLength(2)
+    for (const icon of icons) {
+      const classes = icon.getAttribute('class') ?? ''
+      expect(classes).toContain('transition-[opacity,scale]')
+      expect(classes).toContain('motion-reduce:transition-none')
+    }
+  })
+
   it('says when Caps Lock is on', () => {
     renderPersian(<PasswordInput aria-label="رمز عبور" />)
     const input = screen.getByLabelText('رمز عبور')

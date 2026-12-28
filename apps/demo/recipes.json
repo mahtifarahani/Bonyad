@@ -28,7 +28,18 @@
     "modules/Returns/components/NoteField/index.ts": "a note whose `@` suggests teammates (`@bonyad/ui/trigger-menu`); `field.Textarea` if you don't need it",
     "modules/Returns/components/ReturnContextPane/index.ts": "your own pane with what helps to decide (the customer, the order)",
     "modules/Returns/components/ReturnDetailPane/index.ts": "your own pane with the open request and its Approve and Reject buttons",
-    "modules/Reports/schemas.ts": "the report page's own search schema (its date range)"
+    "modules/Reports/schemas.ts": "the report page's own search schema (its date range)",
+    "modules/Dashboard/types.ts": "the shape of the dashboard's answer; write your own API's",
+    "modules/Dashboard/schemas.ts": "the page's search schema: one `range` key",
+    "modules/Dashboard/messages.ts": "demo copy dictionary; replace with plain strings in a single-language panel",
+    "modules/Dashboard/components/WaitingQueue/index.ts": "optional cards of work that waits, each a link to its filtered list",
+    "modules/Dashboard/components/RecentOrdersCard/RecentOrdersCard.tsx": "optional card with the last rows of a list and a link to all of them",
+    "modules/Dashboard/components/LowStockCard/LowStockCard.tsx": "optional card with the rows that need attention",
+    "modules/Customers/api.ts": "`customerQuery(id)`, `customersQuery(search)` and `customerOrdersQuery(id)`, as api.ts in `offset-list`",
+    "modules/Customers/constants.ts": "status and tier labels with their badge colours",
+    "modules/Customers/messages.ts": "demo copy dictionary; replace with plain strings in a single-language panel",
+    "modules/Customers/components/CustomerDialog/index.ts": "a FormDialog that edits the record (see recipe form)",
+    "modules/Customers/modules/Detail/components/CustomerSummary/index.ts": "barrel export of CustomerSummary.tsx"
   },
   "recipes": [
     {
@@ -63,10 +74,12 @@
         "schemas.ts declares the URL contract; .meta() describes the filter bar.",
         "api.ts is the one place that maps the search to API parameters.",
         "A filter whose choices come from the server (a doctor): z.string().optional().meta({ label }) without options in schemas.ts, and useTableSearch(route, schema, { options: { doctorId: names } }) in the page, with names = { [id]: name } from a useQuery (undefined while it loads).",
-        "One <table.AppTable> goes around the toolbar, the table and the pagination: a part outside it crashes the page.",
-        "A phone number or national ID in a column: <cell.LtrCell digits />, in the panel's own digits.",
+        "One <table.AppTable> goes around the toolbar, the table and the pagination: a part outside it crashes the page. More buttons, such as a table/board switch, go in DataTableToolbar's `actions`, not beside it.",
+        "A phone number or national ID in a column: <cell.LtrCell digits />, in the panel's own digits. Short codes/IDs (e.g. `PR-2026-24`, `SUP-4077`) get `whitespace-nowrap` so they never wrap mid-token.",
         "Filter and sort changes go back to page 1 and replace the history entry.",
-        "columns.tsx sets meta: { card: 'title' | 'subtitle' | 'badge' } for phone cards and links the record identifier directly (omit an eye-icon action when the name links and there are no other row actions)."
+        "columns.tsx sets meta: { card: 'title' | 'subtitle' | 'badge' } for phone cards (prefer DataTable's built-in `meta.card` slots over a custom `renderCard`, which easily drops row checkboxes, Select All and 40px touch targets) and links the record identifier directly (omit an eye-icon action when the name links and there are no other row actions). When a table has >6 data columns, hide low-priority ones by default via `initialState: { columnVisibility }` so 1440px screens never clip behind sticky actions.",
+        "On tablets, `meta.hideBelow: 'md'` (or unset) keeps a column visible; use 'lg' / 'xl' only for truly secondary columns, and never hide the sorted column or the one the page is about. `meta.cardFullWidth: true` gives a wide phone-card value (deposit + rent) the full row.",
+        "Keep the search placeholder to 2–3 words (`Search tickets...`, `جستجو در املاک...`) so it stays readable on tablets."
       ],
       "files": [
         "modules/Orders/types.ts",
@@ -87,7 +100,7 @@
       "summary": "selectColumn + DataTableSelectionBar, and ConfirmButton for anything destructive.",
       "demoPath": "/orders",
       "points": [
-        "ConfirmButton shows a pending state and keeps a server refusal inside the dialog.",
+        "ConfirmButton shows a pending state and keeps a server refusal inside the dialog. Put destructive row actions (ConfirmButton / useConfirm) inside `actionsColumn()` so they are also reachable on phone cards in the card footer.",
         "Mutations declare meta.successMessage and meta.invalidates; the query client does the rest."
       ],
       "files": [
@@ -121,8 +134,11 @@
       "demoPath": "/orders/new",
       "points": [
         "Fields are named after the @bonyad/ui component they render: field.Input, field.MoneyInput, field.DatePicker.",
-        "Short forms (<= 5 fields) belong in FormDialog over the list, not a sparse full page.",
-        "Always wrap form.SubmitButton in FormActions (never a bare button or div inside FormDialog, or Save and Cancel stack). Use sticky ONLY on long forms taller than the screen (like OrderForm here), never on short forms.",
+        "Short forms (<= ~6–8 fields) belong in FormDialog over the list, not a sparse full page; forms with 10+ fields belong on a dedicated page (`PageLayout width=\"wide\"`).",
+        "On a page or an edit tab the form is in a card, never bare on the background: the page writes `<Card><CardContent><OrderForm /></CardContent></Card>`. The form itself has no card, so it also fits FormDialog.",
+        "Every page form looks the same: one card, its sections as FieldSet + FieldLegend, and FormActions last in it (Cancel, then Save), where it becomes the card's footer.",
+        "Fields side by side with a button or text (the order's items) go in FieldRow, never `items-end` or a margin by hand: an error under one field must not move the others.",
+        "Always wrap form.SubmitButton in FormActions (never a bare button or div inside FormDialog, or Save and Cancel stack) and omit `onCancel` / any extra Cancel button inside FormDialog (FormDialog renders its own). Use sticky ONLY on long forms taller than the screen (like OrderForm here), never on short forms.",
         "Starts empty, required on submit: a text, a date and a picked id start as `''` with `z.string({ error }).min(1, error)`; a number and an enum start as `undefined` with `z.number({ error })` / `z.enum(X, { error })`. Optional API fields stay `.optional()` and empty. Type the values as `z.input<typeof schema>` and loosen only those numbers and enums.",
         "Create and edit with different rules: one `createSchema(isEdit)` whose field differs (`password: isEdit ? z.string() : z.string().min(8)`), not a ternary of two schemas of different shapes, which doesn't type.",
         "A dependent field (cancel reason) uses listeners + form.Subscribe; failed submits focus the first invalid field (server field errors included)."
@@ -177,6 +193,46 @@
         "modules/Orders/modules/Detail/components/OrderItemsTable/index.ts",
         "routes/(app)/orders/$id/edit.tsx",
         "modules/Orders/modules/Edit/Page.tsx"
+      ]
+    },
+    {
+      "slug": "dashboard-page",
+      "title": "Dashboard with numbers and charts",
+      "summary": "Numbers with their change, a two-axis chart from zero, and a donut with its counts, all from one query.",
+      "demoPath": "/dashboard",
+      "points": [
+        "Every number comes from the same rows, also in mock data: the total is the sum of the chart, and a change is counted from this period and the one before.",
+        "A status in a chart takes the chart shade of its badge colour, because the badge's own token is dull and dark on a large area: success `var(--chart-2)`, warning `var(--chart-3)`, info `var(--chart-1)`, destructive `var(--chart-5)`, secondary `var(--muted-foreground)` (`ORDER_STATUS_CHART_COLORS`), and every status in a chart has a distinct colour token (no two statuses sharing one colour). The legend is a list with count and percent (give counts an explicit unit like `۴ نفر` / `4 staff` when paired with a different-basis percentage, and use largest-remainder rounding so percentages sum to 100%, not 99%), and the donut's centre stacks two `radialText` marks: the bold count on top (`dy: -8`, `fontSize: 20`, `fontWeight: 700`) above a short muted unit label (`dy: 12`, `fontSize: 11`, `fill: 'var(--muted-foreground)'`) so strings like `25 subscriptions` never overlap the donut ring.",
+        "Two series on one chart: one axis each, both from zero with the same number of ticks (`axisTicks`), two clearly distinct hues (`var(--chart-1)` + `var(--chart-3)`), and the legend says which axis. The title names only what is drawn (never repeat a top KPI card's exact headline+delta inside the chart header directly below it), and a period that is not over says so. Points on every line or on none; an empty period shows a message, not empty axes.",
+        "Whole amounts have no cents in a tooltip: formatNumber(value, { style: 'currency', currency: 'USD', trailingZeroDisplay: 'stripIfInteger' }) (toman has none).",
+        "A link in a card's header (`View all`, `مشاهده همه`) is `buttonVariants({ variant: 'link', size: 'sm', className: '-my-0.5 h-6 shrink-0 px-0!' })`, kept inline on the header row (never dropping below the subtitle at 1024px). Short codes/IDs (`PR-2026-24`, `SUP-4077`) in dashboard cards get `whitespace-nowrap`.",
+        "One gap (`gap-4`) between rows and columns. At 1024px the sidebar leaves ~768px of content width: use `grid gap-4 sm:grid-cols-2 xl:grid-cols-4` for KPI rows (one per row on a phone so long amounts are never cut, never `lg:grid-cols-4`) and `xl:grid-cols-2` (or `xl:grid-cols-3`, never `lg:grid-cols-2`) for dense side-by-side dashboard cards."
+      ],
+      "files": [
+        "modules/Dashboard/api.ts",
+        "modules/Dashboard/Page.tsx",
+        "modules/Dashboard/components/KpiGrid/KpiGrid.tsx",
+        "modules/Dashboard/components/RevenueChart/RevenueChart.tsx",
+        "modules/Dashboard/components/StatusBreakdownChart/StatusBreakdownChart.tsx"
+      ]
+    },
+    {
+      "slug": "record-page",
+      "title": "Record page that fills its screen",
+      "summary": "The record's name in the title and breadcrumb, its numbers in one strip, related rows and a chart beside contact and notes.",
+      "demoPath": "/customers/1",
+      "points": [
+        "The section's __layout.tsx has the list's title and the record's route has `head` with its name: the breadcrumb is then «Customers / Ali Rezaei».",
+        "Beside the facts comes what people open the record for: its related rows, a trend, notes. One card of facts leaves half the page blank. Use `xl:grid-cols-2` for dense side-by-side detail cards and `sm:grid-cols-2 xl:grid-cols-4` for KPI strips (at 1024px the sidebar leaves ~768px of content width, so dense cards stay stacked until `xl`).",
+        "In 3-column detail Summary `<dl>` grids, put `min-w-0` on each cell and `min-w-0 break-all` (or `<Truncate>`) on email, URL, or long `<dd>` values so they never clip sideways at 1024px.",
+        "Tabs: see the `tabs` recipe."
+      ],
+      "files": [
+        "routes/(app)/customers/__layout.tsx",
+        "routes/(app)/customers/$id/__layout.tsx",
+        "routes/(app)/customers/$id/index.tsx",
+        "modules/Customers/modules/Detail/Page.tsx",
+        "modules/Customers/modules/Detail/components/CustomerSummary/CustomerSummary.tsx"
       ]
     },
     {

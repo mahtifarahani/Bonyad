@@ -68,7 +68,7 @@ describe('ImageCropper', () => {
       screen
         .getByRole('slider', { name: 'بزرگ‌نمایی' })
         .getAttribute('aria-valuetext'),
-    ).toMatch(/^[۰-۹]+٪$/)
+    ).toMatch(/^\u2068[۰-۹]+٪\u2069$/)
     await userEvent.click(screen.getByRole('button', { name: 'چرخاندن' }))
     expect(onCropChange.mock.lastCall?.[0].rotation).toBe(90)
     await userEvent.click(screen.getByRole('button', { name: 'قرینه کردن' }))

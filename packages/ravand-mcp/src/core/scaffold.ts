@@ -547,12 +547,12 @@ export function ${c.Item}Form({ ${c.item}, onSuccess, onCancel }: ${c.Item}FormP
       </FieldGroup>
 
       <FormActions>
-        ${english ? '<form.SubmitButton>Save</form.SubmitButton>' : '<form.SubmitButton />'}
         {onCancel && (
-          <Button type="button" variant="ghost" onClick={onCancel}>
+          <Button type="button" variant="outline" onClick={onCancel}>
             ${label(c, 'انصراف', 'Cancel')}
           </Button>
         )}
+        ${english ? '<form.SubmitButton>Save</form.SubmitButton>' : '<form.SubmitButton />'}
       </FormActions>
     </Form>
   )
@@ -562,6 +562,7 @@ export function ${c.Item}Form({ ${c.item}, onSuccess, onCancel }: ${c.Item}FormP
 
 function createPage(c: Context) {
   return `import { PageLayout } from '@bonyad/ravand/layouts'
+import { Card, CardContent } from '@bonyad/ui/card'
 import { useNavigate } from '@tanstack/react-router'
 
 import { ${c.Item}Form } from '../../components/${c.Item}Form'
@@ -572,7 +573,11 @@ export function ${c.Page}CreatePage() {
 
   return (
     <PageLayout width="narrow">
-      <${c.Item}Form onSuccess={back} onCancel={back} />
+      <Card>
+        <CardContent>
+          <${c.Item}Form onSuccess={back} onCancel={back} />
+        </CardContent>
+      </Card>
     </PageLayout>
   )
 }
@@ -627,7 +632,12 @@ import { ${C}_STATUS_LABELS, ${C}_STATUS_COLORS } from '../../../../constants'
 
 const route = getRouteApi('${routeId(c, '/$id/')}')
 
-/** The summary tab. */
+/**
+ * The summary tab: the record's facts. Below this card goes what people open the record for: its
+ * related rows, history or notes, side by side in an \`xl:grid-cols-2\` grid (at 1024px the sidebar
+ * leaves ~768px of content width, so dense cards stay stacked until \`xl\`), so the page isn't one
+ * card and a blank half.
+ */
 export function ${c.Item}Summary() {
   const { formatDate } = useLocale()
   const { id } = route.useParams()
@@ -635,12 +645,13 @@ export function ${c.Item}Summary() {
   return (
     <Card>
       <CardContent>
-        <dl className="grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-1">
+        {/* Put min-w-0 break-all (or <Truncate>) on email/URL/long values so 3-column grids never clip sideways. */}
+        <dl className="grid gap-4 sm:grid-cols-3">
+          <div className="flex min-w-0 flex-col gap-1">
             <dt className="text-sm text-muted-foreground">${label(c, 'نام', 'Name')}</dt>
-            <dd className="font-medium">{${c.item}.name}</dd>
+            <dd className="min-w-0 break-words font-medium">{${c.item}.name}</dd>
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex min-w-0 flex-col gap-1">
             <dt className="text-sm text-muted-foreground">${label(c, 'وضعیت', 'Status')}</dt>
             <dd>
               <Badge variant="secondary" color={${C}_STATUS_COLORS[${c.item}.status]}>
@@ -648,9 +659,9 @@ export function ${c.Item}Summary() {
               </Badge>
             </dd>
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex min-w-0 flex-col gap-1">
             <dt className="text-sm text-muted-foreground">${label(c, 'تاریخ ثبت', 'Date created')}</dt>
-            <dd className="font-medium">{formatDate(${c.item}.createdAt)}</dd>
+            <dd className="min-w-0 font-medium">{formatDate(${c.item}.createdAt)}</dd>
           </div>
         </dl>
       </CardContent>
@@ -661,7 +672,8 @@ export function ${c.Item}Summary() {
 }
 
 function editPage(c: Context) {
-  return `import { useSuspenseQuery } from '@tanstack/react-query'
+  return `import { Card, CardContent } from '@bonyad/ui/card'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 
 import { ${c.item}Query } from '../../api'
@@ -669,14 +681,20 @@ import { ${c.Item}Form } from '../../components/${c.Item}Form'
 
 const route = getRouteApi('${routeId(c, '/$id/edit')}')
 
-/** The edit tab: only the form (the page around it is the TabLayout's). */
+/** The edit tab: the form in a card (the page around it is the TabLayout's). */
 export function ${c.Page}EditPage() {
   const { id } = route.useParams()
   const { data: ${c.item} } = useSuspenseQuery(${c.item}Query(id))
   const navigate = useNavigate()
   const back = () => navigate({ to: '/${c.path}/$id', params: { id } })
 
-  return <${c.Item}Form ${c.item}={${c.item}} onSuccess={back} onCancel={back} />
+  return (
+    <Card>
+      <CardContent>
+        <${c.Item}Form ${c.item}={${c.item}} onSuccess={back} onCancel={back} />
+      </CardContent>
+    </Card>
+  )
 }
 `
 }
@@ -727,6 +745,10 @@ import { ${c.Page}DetailPage } from '@/modules/${c.Feature}/modules/Detail/Page'
     options: `  staticData: { title: ${quote(sentence(c.itemTitle))} },
   loader: ({ context, params }) =>
     context.queryClient.ensureQueryData(${c.item}Query(params.id)),
+  // The record's name in the breadcrumb and the browser tab.
+  head: ({ loaderData }) => ({
+    meta: loaderData ? [{ title: loaderData.name }] : undefined,
+  }),
   component: ${c.Page}DetailPage,
 `,
   }

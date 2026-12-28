@@ -28,7 +28,7 @@ const route = getRouteApi('/(app)/dashboard/')
 
 function DashboardSkeleton() {
   return (
-    <div className="flex flex-col gap-6" aria-busy="true">
+    <div className="flex flex-col gap-4" aria-busy="true">
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 4 }, (_, idx) => (
           <Skeleton key={idx} className="h-[74px] w-full rounded-xl" />
@@ -59,7 +59,7 @@ function DashboardSkeleton() {
           </Card>
         </div>
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 xl:grid-cols-2">
         {Array.from({ length: 2 }, (_card, idx) => (
           <Card key={idx}>
             <CardHeader>
@@ -142,7 +142,7 @@ export function DashboardPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4">
           <WaitingQueue waiting={dashboard.data.waiting} />
 
           <div className="grid gap-4 xl:grid-cols-3">

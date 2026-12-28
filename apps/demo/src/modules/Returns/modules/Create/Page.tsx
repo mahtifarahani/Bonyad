@@ -1,4 +1,5 @@
 import { PageLayout } from '@bonyad/ravand/layouts'
+import { Card, CardContent } from '@bonyad/ui/card'
 import { useNavigate } from '@tanstack/react-router'
 
 import { ReturnForm } from './components/ReturnForm'
@@ -8,11 +9,15 @@ export function ReturnCreatePage() {
 
   return (
     <PageLayout width="narrow">
-      <ReturnForm
-        onSuccess={(created) =>
-          navigate({ to: '/returns', search: { id: created.id } })
-        }
-      />
+      <Card>
+        <CardContent>
+          <ReturnForm
+            onSuccess={(created) =>
+              navigate({ to: '/returns', search: { id: created.id } })
+            }
+          />
+        </CardContent>
+      </Card>
     </PageLayout>
   )
 }

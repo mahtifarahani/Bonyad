@@ -15,8 +15,23 @@ import { withFirstChild } from '@/components/bonyad/shared/with-first-child'
 /** Below this width every overlay is a drawer at the bottom; the same line as `useIsMobile`. */
 const PHONE = '(max-width: 767px)'
 
+/**
+ * Typing in a drawer's search shortens its list. The drawer keeps the height it has at that moment
+ * (`phone-drawer.css`), so the field doesn't move down with every letter.
+ */
+function holdSearchHeight({ target }: Event) {
+  if (!(target instanceof Element)) return
+  const drawer = target.closest<HTMLElement>(
+    '[data-presentation="sheet"]:not([data-slot$="-viewport"])',
+  )
+  drawer?.style.setProperty('--drawer-held-height', `${drawer.offsetHeight}px`)
+}
+
 const subscribe = (onChange: () => void) => {
   allowBackdropAnimation()
+  // One listener for every drawer: adding the same one again does nothing. It runs before the list
+  // is filtered.
+  document.addEventListener('input', holdSearchHeight, true)
   const query = window.matchMedia(PHONE)
   query.addEventListener('change', onChange)
   return () => query.removeEventListener('change', onChange)
@@ -25,7 +40,7 @@ const subscribe = (onChange: () => void) => {
 /**
  * Whether an overlay opens as a drawer: UI SDK's `presentation="sheet"`. Its own `"auto"` also asks
  * for a touch screen; Bonyad's rule is the width alone. Right from the first render, for an overlay
- * that mounts open (`useIsMobile` learns it one render later).
+ * that mounts open.
  */
 export function usePhoneDrawer() {
   return useSyncExternalStore(
@@ -62,7 +77,36 @@ export function withPhoneDrawerGrip<State>(
   return withFirstChild(<PhoneDrawerGrip />, children)
 }
 
-type SubmenuChange = { reason: MenuOpenChangeReason; cancel: () => void }
+type SubmenuChange = {
+  reason: MenuOpenChangeReason
+  event?: Event
+  cancel: () => void
+}
+
+/**
+ * A submenu takes the place of its menu's rows, so the drawer gets another height at once. Holds the
+ * height it has now, then glides to the new one. Does nothing without a UI SDK sheet around the row.
+ */
+function glideToNewHeight(target: EventTarget | null | undefined) {
+  if (!(target instanceof Element)) return
+  const sheet = target.closest<HTMLElement>(
+    '[data-presentation="sheet"]:not([data-nested], [data-slot$="-viewport"])',
+  )
+  if (!sheet || window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    return
+  const from = sheet.offsetHeight
+  sheet.style.height = `${from}px`
+  requestAnimationFrame(() => {
+    sheet.style.height = ''
+    // The whole menu closes: it only slides out.
+    if ('closed' in sheet.dataset) return
+    const height = [`${from}px`, `${sheet.offsetHeight}px`]
+    sheet.animate({ height }, { duration: 240, easing: EASE_DRAWER })
+  })
+}
+
+/** `--ease-drawer` in theme.css; the Web Animations API takes no variable. */
+const EASE_DRAWER = 'cubic-bezier(0.32, 0.72, 0, 1)'
 
 /** A submenu's drawer opens on a tap, never because the pointer passed over its row. */
 export function useSubmenuPress<Details extends SubmenuChange>(
@@ -70,8 +114,9 @@ export function useSubmenuPress<Details extends SubmenuChange>(
 ) {
   const phone = usePhoneDrawer()
   return (open: boolean, details: Details) => {
-    if (phone && details.reason === 'trigger-hover') details.cancel()
-    else onOpenChange?.(open, details)
+    if (phone && details.reason === 'trigger-hover') return details.cancel()
+    if (phone) glideToNewHeight(details.event?.target)
+    onOpenChange?.(open, details)
   }
 }
 
@@ -157,12 +202,30 @@ function useDragToClose(ref: RefObject<HTMLSpanElement | null>) {
     }
 
     // A confirm ignores a press outside it, but a drawer that stays open under a tap feels stuck.
-    // UI SDK keeps the click of such a press to itself; its pointer events still arrive.
+    // UI SDK keeps the click of a mouse press to itself; its pointer events still arrive. On touch,
+    // dismissing on `pointerup` would let the browser's synthesized `click` land on the page below,
+    // so swallow that single click (cleared as soon as the next press starts).
     const overlay = popup.parentElement?.querySelector(
       ':scope > [data-slot="alert-dialog-backdrop"]',
     )
-    const onOverlayPress = () => {
-      if (window.matchMedia?.(PHONE).matches) dismiss()
+    const onOverlayPress = (event: Event) => {
+      if (!window.matchMedia?.(PHONE).matches) return
+      if (event instanceof PointerEvent && event.pointerType === 'touch') {
+        const timer = window.setTimeout(clear, 400)
+        function clear() {
+          window.clearTimeout(timer)
+          window.removeEventListener('click', swallow, true)
+          window.removeEventListener('pointerdown', clear, true)
+        }
+        function swallow(click: Event) {
+          click.preventDefault()
+          click.stopPropagation()
+          clear()
+        }
+        window.addEventListener('click', swallow, true)
+        window.addEventListener('pointerdown', clear, true)
+      }
+      dismiss()
     }
 
     overlay?.addEventListener('pointerup', onOverlayPress)

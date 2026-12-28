@@ -7,7 +7,7 @@
     "target": "ES2023",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "customConditions": ["bonyad-source"],
+    "customConditions": ["ravand-source", "bonyad-source"],
     "jsx": "react-jsx",
     "verbatimModuleSyntax": true,
     "resolveJsonModule": true,

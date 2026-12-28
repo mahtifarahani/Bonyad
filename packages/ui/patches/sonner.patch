@@ -5,6 +5,9 @@ Why:
   press on it closes nothing.
 - Name the region and the close button in the app's language, and keep them when an app passes
   `toastOptions`.
+- Colour each semantic toast icon with Bonyad's status tokens (`text-success`, `text-info`,
+  `text-warning`, `text-destructive`) and keep the loading spinner muted (`text-muted-foreground`).
+  They are 20px with a 2px line, as thick as the toast's border (surfaces.css).
 
 --- a/packages/ui/src/components/ui/sonner.tsx
 +++ b/packages/ui/src/components/ui/sonner.tsx
@@ -85,11 +88,11 @@ Why:
 +        theme={theme as ToasterProps["theme"]}
 +        className="toaster group"
 +        icons={{
-+          success: <IconCircleCheck className="size-4" />,
-+          info: <IconInfoCircle className="size-4" />,
-+          warning: <IconAlertTriangle className="size-4" />,
-+          error: <IconAlertOctagon className="size-4" />,
-+          loading: <IconLoader className="size-4 animate-spin" />,
++          success: <IconCircleCheck className="size-5 text-success" stroke={2.4} />,
++          info: <IconInfoCircle className="size-5 text-info" stroke={2.4} />,
++          warning: <IconAlertTriangle className="size-5 text-warning" stroke={2.4} />,
++          error: <IconAlertOctagon className="size-5 text-destructive" stroke={2.4} />,
++          loading: <IconLoader className="size-4 animate-spin text-muted-foreground" />,
 +        }}
 +        style={
 +          {

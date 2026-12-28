@@ -146,36 +146,41 @@ export function OrdersPage() {
               }
             />
           )}
-          <div className="flex flex-wrap items-start gap-2">
-            <div className="min-w-0 flex-1">
-              <table.DataTableToolbar
-                viewOptions={view === 'table'}
-                actions={
-                  view === 'table' && (
-                    <OrdersExportButton
-                      rows={orders.data?.items ?? []}
-                      selected={table
-                        .getSelectedRowModel()
-                        .rows.map((row) => row.original)}
-                      search={search}
-                    />
-                  )
-                }
-              />
-            </div>
-            <SegmentedControl
-              aria-label={t.list.viewMode}
-              value={view}
-              onValueChange={(next) => next && setView(next)}
-            >
-              <SegmentedControlItem value="table" aria-label={t.list.tableView}>
-                <IconTable />
-              </SegmentedControlItem>
-              <SegmentedControlItem value="board" aria-label={t.list.boardView}>
-                <IconLayoutKanban />
-              </SegmentedControlItem>
-            </SegmentedControl>
-          </div>
+          <table.DataTableToolbar
+            viewOptions={view === 'table'}
+            actions={
+              <>
+                {view === 'table' && (
+                  <OrdersExportButton
+                    rows={orders.data?.items ?? []}
+                    selected={table
+                      .getSelectedRowModel()
+                      .rows.map((row) => row.original)}
+                    search={search}
+                  />
+                )}
+                {/* Part of the toolbar, so it wraps with the other buttons and not beside them. */}
+                <SegmentedControl
+                  aria-label={t.list.viewMode}
+                  value={view}
+                  onValueChange={(next) => next && setView(next)}
+                >
+                  <SegmentedControlItem
+                    value="table"
+                    aria-label={t.list.tableView}
+                  >
+                    <IconTable />
+                  </SegmentedControlItem>
+                  <SegmentedControlItem
+                    value="board"
+                    aria-label={t.list.boardView}
+                  >
+                    <IconLayoutKanban />
+                  </SegmentedControlItem>
+                </SegmentedControl>
+              </>
+            }
+          />
           {view === 'table' ? (
             <>
               <table.DataTableSelectionBar>

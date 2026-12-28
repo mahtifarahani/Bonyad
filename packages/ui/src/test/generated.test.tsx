@@ -117,6 +117,27 @@ describe('tailwind-variants codemod', () => {
     expect(classes).toContain('px-10')
     expect(classes).not.toContain('px-4')
   })
+
+  it('uses bg-clip-border on borderless buttons and bg-clip-padding on bordered/tinted ones', () => {
+    expect(buttonVariants({ variant: 'default' }).split(' ')).toContain(
+      'bg-clip-border',
+    )
+    expect(buttonVariants({ variant: 'secondary' }).split(' ')).toContain(
+      'bg-clip-border',
+    )
+    expect(buttonVariants({ variant: 'ghost' }).split(' ')).toContain(
+      'bg-clip-border',
+    )
+    expect(buttonVariants({ variant: 'outline' }).split(' ')).toContain(
+      'bg-clip-padding',
+    )
+    expect(buttonVariants({ variant: 'destructive' }).split(' ')).toContain(
+      'bg-clip-padding',
+    )
+    expect(
+      buttonVariants({ variant: 'secondary', color: 'primary' }).split(' '),
+    ).toContain('bg-clip-padding')
+  })
 })
 
 describe('state className patch', () => {
@@ -170,6 +191,22 @@ describe('calendar ref patch', () => {
     expect(document.activeElement?.getAttribute('aria-label')).toMatch(
       /December 6,/,
     )
+  })
+
+  it('elevates the focused day cell and button above adjacent day cells', () => {
+    render(
+      <Calendar
+        mode="single"
+        defaultMonth={new Date(2026, 11, 1)}
+        selected={new Date(2026, 11, 5)}
+      />,
+    )
+    const button = screen.getByRole('button', { name: /December 5,/ })
+    const cell = button.closest('td')
+    expect(cell?.className).toContain('data-[focused=true]:z-20')
+    expect(cell?.className).toContain('has-focus-visible:z-20')
+    expect(button.className).toContain('group-data-[focused=true]/day:z-20')
+    expect(button.className).toContain('focus-visible:z-20')
   })
 })
 

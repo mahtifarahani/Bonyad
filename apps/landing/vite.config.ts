@@ -110,7 +110,7 @@ export default defineConfig({
     },
   },
   resolve: {
-    conditions: ['bonyad-source', ...defaultClientConditions],
+    conditions: ['ravand-source', 'bonyad-source', ...defaultClientConditions],
     alias: [
       {
         find: '@bonyad/ui/styles.css',
@@ -130,7 +130,13 @@ export default defineConfig({
   },
   // The prerender build reads the packages' source too: a deploy has no built packages.
   ssr: {
-    resolve: { conditions: ['bonyad-source', ...defaultServerConditions] },
+    resolve: {
+      conditions: [
+        'ravand-source',
+        'bonyad-source',
+        ...defaultServerConditions,
+      ],
+    },
   },
   server: { port: 5185, fs: { allow: [root] } },
   preview: { port: 5185 },

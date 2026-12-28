@@ -1,4 +1,5 @@
 import { PageLayout } from '@bonyad/ravand/layouts'
+import { Card, CardContent } from '@bonyad/ui/card'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 
@@ -12,11 +13,15 @@ export function OrderCreatePage() {
 
   return (
     <PageLayout width="wide">
-      <OrderForm
-        defaultCode={data.code}
-        onSuccess={backToList}
-        onCancel={backToList}
-      />
+      <Card>
+        <CardContent>
+          <OrderForm
+            defaultCode={data.code}
+            onSuccess={backToList}
+            onCancel={backToList}
+          />
+        </CardContent>
+      </Card>
     </PageLayout>
   )
 }

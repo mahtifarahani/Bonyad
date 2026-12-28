@@ -14,7 +14,13 @@ import { closeStep } from './close.ts'
 import { agentConfigured, readEnv } from './env.ts'
 import { createApi } from './http/app.ts'
 import { MetricsStore } from './metrics/store.ts'
-import { APP_ROOT, REPO_ROOT, shotsDir, STATE_DIR } from './paths.ts'
+import {
+  APP_ROOT,
+  missingMcpServers,
+  REPO_ROOT,
+  shotsDir,
+  STATE_DIR,
+} from './paths.ts'
 import { closeBrowser } from './preview/browser.ts'
 import { startPreviewServer } from './preview/server.ts'
 import { QuestionBroker } from './tools/ask-user.ts'
@@ -26,6 +32,14 @@ import { QuestionBroker } from './tools/ask-user.ts'
 async function main() {
   if (!agentConfigured()) {
     console.log('sketch: no .env.local (see .env.example); not starting')
+    return
+  }
+  const missing = missingMcpServers()
+  if (missing.length) {
+    console.error(
+      `sketch: not starting, ${missing.join(' and ')} not built, so the agent would have no component or recipe docs. Run pnpm build in the repository root.`,
+    )
+    process.exitCode = 1
     return
   }
   const env = readEnv()

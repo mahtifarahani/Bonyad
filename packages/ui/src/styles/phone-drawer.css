@@ -43,6 +43,17 @@
   }
 }
 
+/*
+ * UI SDK loads the code that moves a `Drawer` on its first use. Until it runs (`data-driver`), the page
+ * must not be dimmed yet: it flashed, for as long as the download takes.
+ */
+[data-slot='drawer-backdrop']:has(
+  + [data-slot='drawer-viewport']
+    > [data-slot='drawer-content']:not([data-driver])
+) {
+  opacity: 0;
+}
+
 @media (width < 48rem) {
   /*
    * The look of every drawer. `:not(#_)` outranks the popups' own classes and motion.css.
@@ -63,7 +74,11 @@
     min-width: 0;
     max-width: none;
     height: auto;
-    max-height: min(85dvh, calc(var(--available-height, 100dvh) - 1.5rem));
+    --drawer-max-height: min(
+      85dvh,
+      calc(var(--available-height, 100dvh) - 1.5rem)
+    );
+    max-height: var(--drawer-max-height);
     margin: 0;
     overflow: hidden auto;
     overscroll-behavior: contain;
@@ -96,6 +111,27 @@
   [data-presentation='sheet']:not([data-slot$='-viewport']):not(#_) {
     translate: none;
     scale: none;
+
+    /* The popup's own fade (motion.css) would hide it before it slides out. */
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 1;
+    }
+  }
+
+  /*
+   * A drawer on its way out no longer takes the taps meant for the page. UI SDK writes its own
+   * `pointer-events` on the element, and puts `data-closed` on the popup inside the viewport rather
+   * than on the viewport itself, so both forms are matched here.
+   */
+  [data-slot$='-viewport']:is([data-closed], :has(> [data-closed])),
+  [data-slot$='-viewport']:is([data-closed], :has(> [data-closed])) > *,
+  [data-slot$='-viewport']:is([data-closed], :has(> [data-closed]))::backdrop,
+  :is(
+    [data-slot='dialog-backdrop'],
+    [data-slot='drawer-backdrop'],
+    [data-slot='alert-dialog-backdrop']
+  )[data-closed] {
+    pointer-events: none !important;
   }
 
   /*
@@ -111,6 +147,26 @@
     + [data-slot$='-viewport']
   ) {
     transition: none;
+  }
+
+  /*
+   * Every phone bottom sheet shares the same scrim + blur backdrop, whether it uses a dedicated
+   * backdrop part (dialog, drawer, alert-dialog, sheet) or the top-layer `::backdrop` (select,
+   * menu, popover, combobox, autocomplete, context-menu).
+   */
+  @supports (backdrop-filter: blur(1px)) {
+    [data-slot$='-viewport']:not(
+        [data-slot='dialog-viewport'],
+        [data-slot='drawer-viewport']
+      ):has(> [data-presentation='sheet'])::backdrop,
+    :has(> [data-slot='phone-drawer-grip']):not(
+        [data-presentation='sheet'],
+        [data-slot='alert-dialog-content'],
+        [data-nested]
+      )::backdrop {
+      -webkit-backdrop-filter: blur(var(--blur-sm, 8px));
+      backdrop-filter: blur(var(--blur-sm, 8px));
+    }
   }
 
   /* A submenu takes the place of its menu's rows, inside the same drawer. */
@@ -144,6 +200,7 @@
     max-height: min(85dvh, calc(100dvh - var(--keyboard-inset, 0px) - 1.5rem));
     opacity: 1;
     translate: none;
+    scale: none;
     transform: translate3d(0, var(--drawer-pull, 0px), 0);
     transition: transform var(--duration-sheet) var(--ease-drawer);
 
@@ -245,7 +302,10 @@
     min-height: 2.75rem;
   }
 
-  /* A search keeps its drawer's height while its list gets shorter. */
+  /*
+   * A search fits its list, and the list scrolls when it is longer than the drawer. From the first
+   * letter on, the drawer keeps its height (`holdSearchHeight`): the field stays where it is.
+   */
   :is(
       [data-slot='combobox-content'],
       [data-slot='autocomplete-content']
@@ -253,7 +313,7 @@
   [data-slot='dialog-content'][data-presentation='sheet']:has(
       [data-slot='command']
     ):not(#_) {
-    height: 70dvh;
+    min-height: min(var(--drawer-held-height, 0px), var(--drawer-max-height));
     overflow: hidden;
   }
 
@@ -272,7 +332,10 @@
       [data-slot='combobox-content'],
       [data-slot='autocomplete-content']
     )[data-presentation='sheet']:not(#_) {
-    max-height: calc(var(--available-height, 200dvh) - 100dvh - 1.5rem);
+    --drawer-max-height: min(
+      85dvh,
+      calc(var(--available-height, 200dvh) - 100dvh - 1.5rem)
+    );
   }
 
   [data-slot='combobox-content']:not(#_),

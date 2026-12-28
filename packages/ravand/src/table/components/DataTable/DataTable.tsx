@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 
 import { useIsMobile } from '@bonyad/ui/hooks/use-mobile'
 import { Skeleton } from '@bonyad/ui/skeleton'
@@ -17,7 +17,11 @@ import { cn } from 'tailwind-variants'
 import { useRavandStrings } from '../../../app'
 import { DataTableColumnHeader } from '../../headers/DataTableColumnHeader/DataTableColumnHeader'
 import { getTableSearch } from '../../search/useTableSearch/useTableSearch'
-import { type RavandTableFeatures, useTableContext } from '../../tableContexts'
+import {
+  type RavandColumnMeta,
+  type RavandTableFeatures,
+  useTableContext,
+} from '../../tableContexts'
 import { DataTableCards } from './DataTableCards'
 import { DataTableMessage } from './DataTableMessage'
 import { useRowHotkeys } from './useRowHotkeys'
@@ -83,12 +87,27 @@ type AppParts = {
 const SELECT_COLUMN = 'select'
 /** The column that holds row actions stays visible at the inline end while scrolling. */
 const ACTIONS_COLUMN = 'actions'
+/** The page's rows, so the table keeps its height when they arrive, up to a screenful. */
+const MAX_SKELETON_ROWS = 20
+/** By the table's own width: 672, 768 and 896px (about 720 on a tablet, 976 on a 1280px laptop). */
+const hideBelowClass: Record<'md' | 'lg' | 'xl', string> = {
+  md: 'hidden @2xl/table:table-cell',
+  lg: 'hidden @3xl/table:table-cell',
+  xl: 'hidden @4xl/table:table-cell',
+}
 // Opaque so scrolled cells pass under it; matches the card surface, row hover (40% muted) and
-// selection (6% primary), mixed in oklab like Tailwind's `/6` (oklch turns the blue pink), with the inner divider flipped for RTL.
-const stickyCellClass =
-  'sticky end-0 bg-card shadow-[inset_1px_0_0_var(--border)] rtl:shadow-[inset_-1px_0_0_var(--border)] transition-colors [tr:hover>&]:bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))] [tr:has([aria-expanded=true])>&]:bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))] [tr[data-state=selected]>&]:bg-[color-mix(in_oklab,var(--primary)_6%,var(--card))]'
-const stickyHeadClass =
-  'sticky end-0 bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))] shadow-[inset_1px_0_0_var(--border)] rtl:shadow-[inset_-1px_0_0_var(--border)]'
+// selection (6% primary), mixed in oklab like Tailwind's `/6` (oklch turns the blue pink), with
+// the inner divider flipped for RTL, and a scroll shadow shown only when content sits past the inline-end edge.
+const stickyEdgeShadow =
+  'z-1 before:pointer-events-none before:absolute before:inset-y-0 before:end-full before:w-4 before:bg-linear-to-l before:from-foreground/[0.06] before:to-transparent before:opacity-0 before:transition-opacity rtl:before:bg-linear-to-r dark:before:from-black/30 [[data-slot=data-table][data-end-overflow]_&]:before:opacity-100'
+const stickyCellClass = cn(
+  'sticky end-0 bg-card shadow-[inset_1px_0_0_var(--border)] rtl:shadow-[inset_-1px_0_0_var(--border)] transition-colors [tr:hover>&]:bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))] [tr:has([aria-expanded=true])>&]:bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))] [tr[data-state=selected]>&]:bg-[color-mix(in_oklab,var(--primary)_6%,var(--card))]',
+  stickyEdgeShadow,
+)
+const stickyHeadClass = cn(
+  'sticky end-0 bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))] shadow-[inset_1px_0_0_var(--border)] rtl:shadow-[inset_-1px_0_0_var(--border)]',
+  stickyEdgeShadow,
+)
 
 /**
  * The table itself (shadcn `Table` on desktop, responsive cards on mobile by default), with
@@ -123,6 +142,8 @@ export function DataTable({
   const container = useRef<HTMLDivElement>(null)
   const cards = layout === 'cards' || (layout === 'auto' && isMobile)
   const rows = table.getRowModel().rows
+  const columns = table.getVisibleLeafColumns()
+  const [hasEndOverflow, setHasEndOverflow] = useState(false)
   useRowHotkeys(container, {
     enabled: !cards && !query?.isPending && rows.length > 0,
     toggle: (index) => {
@@ -130,6 +151,36 @@ export function DataTable({
       if (row?.getCanSelect()) row.toggleSelected()
     },
   })
+
+  useEffect(() => {
+    if (cards) return
+    const scroller = container.current?.querySelector<HTMLElement>(
+      '[data-slot="table-container"]',
+    )
+    if (!scroller) return
+    const update = () => {
+      setHasEndOverflow(
+        scroller.scrollWidth -
+          scroller.clientWidth -
+          Math.abs(scroller.scrollLeft) >
+          1,
+      )
+    }
+    update()
+    scroller.addEventListener('scroll', update, { passive: true })
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? undefined
+        : new ResizeObserver(update)
+    observer?.observe(scroller)
+    if (scroller.firstElementChild) {
+      observer?.observe(scroller.firstElementChild)
+    }
+    return () => {
+      scroller.removeEventListener('scroll', update)
+      observer?.disconnect()
+    }
+  }, [cards])
 
   // The page is past the end (its last rows were deleted, or the link is old) while the server
   // still counts rows: show the last page that exists instead of an empty list.
@@ -152,12 +203,14 @@ export function DataTable({
     )
   }
 
-  const columns = table.getVisibleLeafColumns()
   const refreshing = query && query.isFetching && !query.isPending
 
   const message = (content: ReactNode) => (
     <TableRow className="hover:bg-transparent">
-      <TableCell colSpan={columns.length} className="p-0">
+      <TableCell
+        colSpan={columns.length}
+        className="p-0 first:ps-0 last:pe-0 xl:px-0 xl:first:ps-0 xl:last:pe-0"
+      >
         {content}
       </TableCell>
     </TableRow>
@@ -166,14 +219,32 @@ export function DataTable({
   let body: ReactNode
   if (query?.isPending) {
     body = Array.from(
-      { length: Math.min(table.state.pagination.pageSize, 8) },
+      { length: Math.min(table.state.pagination.pageSize, MAX_SKELETON_ROWS) },
       (_, i) => (
         <TableRow key={i} className="hover:bg-transparent">
-          {columns.map((column) => (
-            <TableCell key={column.id}>
-              <Skeleton className="h-4 w-full max-w-32" />
-            </TableCell>
-          ))}
+          {columns.map((column) => {
+            const meta = column.columnDef.meta as RavandColumnMeta | undefined
+            return (
+              <TableCell
+                key={column.id}
+                className={cn(
+                  meta?.align === 'end' && 'text-end',
+                  meta?.hideBelow && hideBelowClass[meta.hideBelow],
+                )}
+              >
+                {/* As tall as the cell will be: a line of text, or a row action's button. */}
+                <div
+                  className={cn(
+                    'flex items-center',
+                    meta?.align === 'end' && 'justify-end',
+                    column.id === ACTIONS_COLUMN ? 'h-8.5' : 'h-lh',
+                  )}
+                >
+                  <Skeleton className="h-4 w-full max-w-32" />
+                </div>
+              </TableCell>
+            )
+          })}
         </TableRow>
       ),
     )
@@ -199,14 +270,23 @@ export function DataTable({
         tabIndex={-1}
         className="outline-none focus-visible:bg-muted/40 focus-visible:shadow-[inset_0_0_0_2px_var(--ring)]"
       >
-        {row.getVisibleCells().map((cell) => (
-          <TableCell
-            key={cell.id}
-            className={cn(cell.column.id === ACTIONS_COLUMN && stickyCellClass)}
-          >
-            <app.AppCell cell={cell}>{(c) => <c.FlexRender />}</app.AppCell>
-          </TableCell>
-        ))}
+        {row.getVisibleCells().map((cell) => {
+          const meta = cell.column.columnDef.meta as
+            | RavandColumnMeta
+            | undefined
+          return (
+            <TableCell
+              key={cell.id}
+              className={cn(
+                cell.column.id === ACTIONS_COLUMN && stickyCellClass,
+                meta?.align === 'end' && 'text-end',
+                meta?.hideBelow && hideBelowClass[meta.hideBelow],
+              )}
+            >
+              <app.AppCell cell={cell}>{(c) => <c.FlexRender />}</app.AppCell>
+            </TableCell>
+          )
+        })}
       </TableRow>
     ))
   }
@@ -216,9 +296,10 @@ export function DataTable({
       ref={container}
       data-slot="data-table"
       data-layout="table"
+      data-end-overflow={hasEndOverflow ? '' : undefined}
       aria-busy={query?.isFetching || undefined}
       className={cn(
-        'relative overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border',
+        '@container/table relative overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border',
         className,
       )}
     >
@@ -251,6 +332,9 @@ export function DataTable({
                         ? 'descending'
                         : 'none'
                     : undefined
+                const meta = header.column.columnDef.meta as
+                  | RavandColumnMeta
+                  | undefined
                 return (
                   <TableHead
                     key={header.id}
@@ -258,6 +342,8 @@ export function DataTable({
                     aria-sort={ariaSort}
                     className={cn(
                       header.column.id === ACTIONS_COLUMN && stickyHeadClass,
+                      meta?.align === 'end' && 'text-end',
+                      meta?.hideBelow && hideBelowClass[meta.hideBelow],
                     )}
                   >
                     {header.isPlaceholder ? null : (

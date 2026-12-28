@@ -1,4 +1,5 @@
 import { PageLayout } from '@bonyad/ravand/layouts'
+import { Card, CardContent } from '@bonyad/ui/card'
 import { useNavigate } from '@tanstack/react-router'
 
 import { CustomerForm } from '../../components/CustomerForm'
@@ -9,7 +10,11 @@ export function CustomerCreatePage() {
 
   return (
     <PageLayout>
-      <CustomerForm onSuccess={back} onCancel={back} />
+      <Card>
+        <CardContent>
+          <CustomerForm onSuccess={back} onCancel={back} />
+        </CardContent>
+      </Card>
     </PageLayout>
   )
 }

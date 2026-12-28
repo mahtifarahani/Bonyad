@@ -71,8 +71,8 @@ matter beat eight. Show a short list with "view all", not the whole table. Sever
 one card, split by dividers, and take far less room than a card each.
 
 Building blocks: `PageLayout` with the period in `actions`, `card`, `item` for work lists, `badge`,
-`chart`, `table`. There is no stat card component on purpose: compose it from `card` to fit the
-number.
+`chart`, `table`; working code in the `dashboard-page` recipe. There is no stat card component on purpose:
+compose it from `card` to fit the number.
 
 ## Report
 
@@ -144,7 +144,7 @@ row of that list, and the other records it names should be links. In a history, 
 new value, and let people filter out system events. Keep the main action in the header and dangerous
 ones in a menu.
 
-Building blocks: `TabLayout` and the `tabs` recipe, `PageLayout` `actions`, `item` and `separator` for
+Building blocks: `TabLayout` and the `tabs` and `record-page` recipes, `PageLayout` `actions`, `item` and `separator` for
 a history, `ConfirmButton`.
 
 ## Work queue

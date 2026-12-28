@@ -1,6 +1,10 @@
 import { HotkeyManager } from '@tanstack/react-hotkeys'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach } from 'vitest'
+
+// findBy* and waitFor give up after 1s by default; a first table render takes longer than that
+// when every package's tests run at once (the pre-push hook).
+configure({ asyncUtilTimeout: 5_000 })
 
 // Vitest runs without globals, so Testing Library can't register its own cleanup.
 afterEach(() => {

@@ -170,3 +170,45 @@ test('a y-axis label that runs past the svg edge is cut; a wide enough axis pass
   expect(bad[0]!.message).toMatch(/cut off by [\d.]+px/)
   expect(await inspect(chart(ticks, 140))).toEqual([])
 })
+
+const numberCard = (body: string, height = 0) =>
+  `<main><section data-slot="card" style="padding:16px;box-sizing:border-box;min-height:${height}px">${body}</section></main>`
+
+test('a card link off its title line fails; on the line, or on a row of its own, it passes', async () => {
+  const header = (top: number, inset = 0) =>
+    numberCard(
+      `<div style="position:relative;height:80px"><div data-slot="card-title" style="height:20px">Orders</div><div data-slot="card-action"><a href="#" style="position:absolute;left:0;padding-left:${inset}px;top:${top}px;height:20px">All</a></div></div>`,
+    )
+  expect(checks(await inspect(header(8)))).toEqual(['card-action'])
+  expect(checks(await inspect(header(0, 13)))).toEqual(['card-action'])
+  expect(await inspect(header(1))).toEqual([])
+  expect(await inspect(header(40))).toEqual([])
+})
+
+test('a stretched card with a blank end fails; a full one passes', async () => {
+  const body = '<div data-slot="card-title">Status</div><p>12 orders</p>'
+  expect(checks(await inspect(numberCard(body, 300)))).toEqual(['card-blank'])
+  expect(await inspect(numberCard(body, 90))).toEqual([])
+})
+
+test('three cut names in a column fail; one long name is only a long name', async () => {
+  const table = (names: string[]) =>
+    `<main><table><tbody>${names
+      .map(
+        (name) =>
+          `<tr><td><a href="#" style="display:block;width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${name}</a></td></tr>`,
+      )
+      .join('')}</tbody></table></main>`
+  const long = 'A very long supplier name'
+  expect(checks(await inspect(table([long, long, long])))).toEqual([
+    'names-cut',
+  ])
+  expect(await inspect(table([long, 'Ali', 'Sara']))).toEqual([])
+})
+
+test('a placeholder wider than its input fails', async () => {
+  const input = (width: number) =>
+    `<main><input placeholder="Search by name, phone or code" style="width:${width}px;padding:0 8px" /></main>`
+  expect(checks(await inspect(input(90)))).toEqual(['placeholder-cut'])
+  expect(await inspect(input(400))).toEqual([])
+})

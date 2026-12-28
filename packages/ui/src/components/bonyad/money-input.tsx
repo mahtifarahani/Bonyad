@@ -27,11 +27,23 @@ const hasCents = (currency: string | undefined) =>
   new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions()
     .maximumFractionDigits !== 0
 
+const currencyLeads = (locale: string, currency: string) => {
+  const parts = new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+  }).formatToParts(0)
+  const symbol = parts.findIndex((part) => part.type === 'currency')
+  const number = parts.findIndex((part) => part.type === 'integer')
+  return symbol !== -1 && number !== -1 && symbol < number
+}
+
 /**
  * An amount of money: `NumberInput` behaviour (thousands separators, `min` / `max` / `step`,
- * `locale`) inside shadcn's `InputGroup`, with the unit as an addon at the inline end. The value is
- * a `number`, or `null` when empty. Digits and unit follow `LocaleProvider`; a currency with cents
- * takes a fractional part (`decimal={false}` turns it off).
+ * `locale`) inside shadcn's `InputGroup`, with the unit as an addon placed according to
+ * `Intl.NumberFormat`'s currency order (`inline-start` for leading symbols like `$` in `en-US`,
+ * `inline-end` for trailing symbols like `€` in `de-DE`, `تومان` in `fa-IR`, or custom `unit`s).
+ * The value is a `number`, or `null` when empty. Digits and unit follow `LocaleProvider`; a
+ * currency with cents takes a fractional part (`decimal={false}` turns it off).
  *
  * @example
  * // `۱٬۲۵۰٬۰۰۰ تومان` in fa-IR, `1.250.000 €` in de-DE with currency="EUR"
@@ -55,6 +67,10 @@ function MoneyInput({
   const { locale, currency: appCurrency } = useLocale()
   const currency = currencyProp ?? appCurrency
   const unit = unitProp === undefined ? moneyUnit(locale, currency) : unitProp
+  const align =
+    unitProp === undefined && currency && currencyLeads(locale, currency)
+      ? 'inline-start'
+      : 'inline-end'
   const numberProps = useNumberInput({
     ...props,
     decimal: decimal ?? (unitProp === undefined && hasCents(currency)),
@@ -69,7 +85,7 @@ function MoneyInput({
     >
       <InputGroupInput {...numberProps} />
       {unit != null && (
-        <InputGroupAddon align="inline-end">
+        <InputGroupAddon align={align}>
           <InputGroupText>{unit}</InputGroupText>
         </InputGroupAddon>
       )}

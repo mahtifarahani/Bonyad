@@ -63,4 +63,26 @@ describe('SubmitButton', () => {
       expect(onSubmit).toHaveBeenLastCalledWith({ status: 'draft' }),
     )
   })
+
+  it('keeps its text in place under the spinner, so its width and name stay', async () => {
+    function Harness() {
+      const form = useAppForm({
+        defaultValues: {},
+        onSubmit: () => new Promise<void>(() => {}),
+      })
+      return (
+        <Form form={form}>
+          <form.SubmitButton>ثبت</form.SubmitButton>
+        </Form>
+      )
+    }
+    render(<Harness />)
+    fireEvent.click(screen.getByRole('button', { name: 'ثبت' }))
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="spinner"], svg')).toBeTruthy(),
+    )
+    expect(screen.getByRole('button', { name: 'ثبت' }).ariaBusy).toBe('true')
+    // Transparent, not hidden: `hidden` would drop the room, `invisible` the name.
+    expect(screen.getByText('ثبت').className).toContain('opacity-0')
+  })
 })

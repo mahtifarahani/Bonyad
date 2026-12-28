@@ -74,7 +74,11 @@ export function DataTablePagination({ cursors }: DataTablePaginationProps) {
             value={pageSize}
             onValueChange={(size) => setPageSize(Number(size))}
           >
-            <SelectTrigger size="sm" className="w-20" aria-labelledby={labelId}>
+            <SelectTrigger
+              size="sm"
+              className="w-20 max-md:data-[size=sm]:h-10"
+              aria-labelledby={labelId}
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -93,6 +97,7 @@ export function DataTablePagination({ cursors }: DataTablePaginationProps) {
             <Button
               variant="outline"
               size="sm"
+              className="max-md:h-10"
               disabled={cursors?.prev === null || cursors?.prev === undefined}
               onClick={() => search?.setCursor(cursors?.prev ?? undefined)}
             >
@@ -105,6 +110,7 @@ export function DataTablePagination({ cursors }: DataTablePaginationProps) {
             <Button
               variant="outline"
               size="sm"
+              className="max-md:h-10"
               disabled={!cursors?.next}
               onClick={() => search?.setCursor(cursors?.next ?? undefined)}
             >
@@ -137,6 +143,7 @@ export function DataTablePagination({ cursors }: DataTablePaginationProps) {
               <Button
                 variant="outline"
                 size="icon-sm"
+                className="max-md:size-10"
                 aria-label={t.previousPage}
                 disabled={!table.getCanPreviousPage()}
                 onClick={() => table.previousPage()}
@@ -146,6 +153,7 @@ export function DataTablePagination({ cursors }: DataTablePaginationProps) {
               <Button
                 variant="outline"
                 size="icon-sm"
+                className="max-md:size-10"
                 aria-label={t.nextPage}
                 disabled={!table.getCanNextPage()}
                 onClick={() => table.nextPage()}

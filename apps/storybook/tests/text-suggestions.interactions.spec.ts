@@ -32,7 +32,9 @@ const characterRect = (field: Locator, index: number) =>
 
 const placeOf = async (list: Locator) => {
   await expect(list).toBeVisible()
-  return list.evaluate((el) => {
+  return list.evaluate(async (el) => {
+    // Where it rests, not a frame of its opening.
+    await Promise.allSettled(el.getAnimations().map((a) => a.finished))
     const { left, right, top, bottom } = el.getBoundingClientRect()
     return { left, right, top, bottom }
   })

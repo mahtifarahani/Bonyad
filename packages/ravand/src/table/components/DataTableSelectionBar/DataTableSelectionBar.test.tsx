@@ -60,4 +60,20 @@ describe('DataTableSelectionBar', () => {
       await screen.findByText('۲۰ ردیف انتخاب شده', { selector: 'output' }),
     ).toBeTruthy()
   })
+
+  it('keeps the name of the clear button, which is only an icon on a phone', async () => {
+    renderList({
+      search: listSearch,
+      columns,
+      fetch: fetchRows,
+      bulk: () => null,
+    })
+    await screen.findByText('ORD-1044')
+    fireEvent.click(screen.getAllByRole('checkbox', { name: 'انتخاب ردیف' })[0])
+    const bar = await screen.findByRole('region', { name: 'عملیات گروهی' })
+    fireEvent.click(within(bar).getByRole('button', { name: 'لغو انتخاب' }))
+    await waitFor(() =>
+      expect(screen.queryByRole('region', { name: 'عملیات گروهی' })).toBeNull(),
+    )
+  })
 })

@@ -12,7 +12,13 @@ export const Route = createFileRoute('/(app)/dashboard/')({
     },
     icon: IconLayoutDashboard,
     permission: 'dashboard.read',
-    menu: { order: 1 },
+    menu: {
+      order: 1,
+      // The phone's bottom bar has room for about eight letters.
+      get shortTitle() {
+        return routeTitle('dashboardShort')
+      },
+    },
     hotkey: ['G', 'D'],
   },
   validateSearch: dashboardSearch,

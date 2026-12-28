@@ -13,10 +13,11 @@ import {
   IconArrowsSort,
   IconEyeOff,
 } from '@tabler/icons-react'
+import { cn } from 'tailwind-variants'
 
 import { useRavandStrings } from '../../../app'
 import { getTableSearch } from '../../search/useTableSearch/useTableSearch'
-import { useHeaderContext } from '../../tableContexts'
+import { type RavandColumnMeta, useHeaderContext } from '../../tableContexts'
 
 /**
  * A column title with a sort menu (shadcn data-table recipe): ascending, descending, hide. On a
@@ -47,6 +48,8 @@ export function DataTableColumnHeader({ title }: { title: ReactNode }) {
   if (!canSort) return <>{title}</>
 
   const sorted = column.getIsSorted()
+  const alignEnd =
+    (column.columnDef.meta as RavandColumnMeta | undefined)?.align === 'end'
   const Icon =
     sorted === 'asc'
       ? IconArrowUp
@@ -61,7 +64,10 @@ export function DataTableColumnHeader({ title }: { title: ReactNode }) {
             variant="ghost"
             size="sm"
             // The padding equals the negative margin, so the title lines up with the cells.
-            className="-ms-2 h-8 px-2 text-xs data-open:bg-accent"
+            className={cn(
+              'h-8 px-2 text-xs data-open:bg-accent',
+              alignEnd ? '-me-2 ms-auto justify-end' : '-ms-2',
+            )}
             aria-label={
               typeof title === 'string'
                 ? t.sortButtonLabel(title, sorted)
@@ -76,7 +82,7 @@ export function DataTableColumnHeader({ title }: { title: ReactNode }) {
           className={sorted ? undefined : 'text-muted-foreground'}
         />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start">
+      <DropdownMenuContent align={alignEnd ? 'end' : 'start'}>
         <DropdownMenuItem onClick={() => column.toggleSorting(false)}>
           <IconArrowUp />
           {t.sortAscending}

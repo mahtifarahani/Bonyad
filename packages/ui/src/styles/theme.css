@@ -172,13 +172,29 @@
   --ui-font-sans: var(--ui-font-en);
 }
 
-:lang(fa, ar, ur, ckb, ps, sd, ug) {
+:is(
+  :lang(fa),
+  :lang(ar),
+  :lang(ur),
+  :lang(ckb),
+  :lang(ps),
+  :lang(sd),
+  :lang(ug)
+) {
   --ui-font-sans: var(--ui-font-fa);
 }
 
 /* YekanBakh's tabular digits are up to twice as wide as its normal ones, so `tabular-nums` tears a
    number into separate digits. This is the variable Tailwind's own utility sets. */
-.tabular-nums:lang(fa, ar, ur, ckb, ps, sd, ug) {
+.tabular-nums:is(
+  :lang(fa),
+  :lang(ar),
+  :lang(ur),
+  :lang(ckb),
+  :lang(ps),
+  :lang(sd),
+  :lang(ug)
+) {
   --tw-numeric-spacing: proportional-nums;
 }
 
@@ -189,7 +205,15 @@
    whole pixels and no letter-spacing (it breaks or crushes the joins).
    In the theme layer, so an app's own `:root { --text-sm: … }` wins. */
 @layer theme {
-  [lang]:lang(fa, ar, ur, ckb, ps, sd, ug) {
+  [lang]:is(
+    :lang(fa),
+    :lang(ar),
+    :lang(ur),
+    :lang(ckb),
+    :lang(ps),
+    :lang(sd),
+    :lang(ug)
+  ) {
     --text-xs: 0.8125rem;
     --text-xs--line-height: calc(1.25 / 0.8125);
     --text-sm--line-height: calc(1.375 / 0.875);
@@ -238,7 +262,15 @@
 }
 
 @layer base {
-  html:lang(fa, ar, ur, ckb, ps, sd, ug) {
+  html:is(
+    :lang(fa),
+    :lang(ar),
+    :lang(ur),
+    :lang(ckb),
+    :lang(ps),
+    :lang(sd),
+    :lang(ug)
+  ) {
     line-height: var(--leading-normal);
   }
 

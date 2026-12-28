@@ -314,7 +314,7 @@ const dashboardData = (copy: 'fa' | 'en') => `staticData: {
     title: '${t(copy, 'داشبورد', 'Dashboard')}',
     icon: IconLayoutDashboard,
     permission: 'dashboard.read',
-    menu: { order: 1 },
+    menu: { order: 1${copy === 'en' ? ", shortTitle: 'Home'" : ''} },
     hotkey: ['G', 'D'],
   }`
 
@@ -550,33 +550,193 @@ import {
 import { toISODate } from '@bonyad/ui/lib/locale'
 
 import { DailyChart, type DailyValue } from './components/DailyChart'
+import { StatCard } from './components/StatCard'
+import { StatusCard, type StatusCount } from './components/StatusCard'
 
-// Made-up numbers: read them from the API with useQuery, or remove the card.
-const rows: DailyValue[] = [12, 18, 9, 22, 17, 25, 14].map((value, i) => ({
-  date: toISODate(new Date(Date.now() - (6 - i) * 86_400_000)),
+// Made-up numbers: read them from the API with useQuery. Every number on the page is counted from
+// the same rows, so the cards, the chart and the statuses never contradict each other.
+const days: DailyValue[] = [
+  9, 14, 11, 16, 12, 19, 13, 12, 18, 9, 22, 17, 25, 14,
+].map((value, i) => ({
+  date: toISODate(new Date(Date.now() - (13 - i) * 86_400_000)),
   value,
 }))
+const week = days.slice(-7)
+const sum = (rows: DailyValue[]) =>
+  rows.reduce((total, row) => total + row.value, 0)
+const total = sum(week)
+const previous = sum(days.slice(0, 7))
+const late = 8
+const open = 31
+
+// The colours are those of the badges in the lists: take them from the feature's constants.ts.
+const statuses: StatusCount[] = [
+  { label: '${t(locale, 'انجام‌شده', 'Done')}', count: total - open - late, color: 'success' },
+  { label: '${t(locale, 'در جریان', 'In progress')}', count: open, color: 'info' },
+  { label: '${t(locale, 'دیرکرده', 'Late')}', count: late, color: 'destructive' },
+]
 
 export function DashboardPage() {
   return (
     <PageLayout>
-      <Card>
-        <CardHeader>
-          <CardTitle>${t(locale, 'هفت روز گذشته', 'Last seven days')}</CardTitle>
-          <CardDescription>${t(locale, 'نمونه، با عددهای ساختگی', 'A sample, with made-up numbers')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <DailyChart rows={rows} label="${t(locale, 'تعداد', 'Count')}" />
-        </CardContent>
-      </Card>
+      {/* One gap between everything: rows and columns. */}
+      <div className="flex flex-col gap-4">
+        {/* At 1024px the sidebar leaves ~768px of content width: use sm:grid-cols-2 xl:grid-cols-4 for 4 KPI cards (xl:grid-cols-3 for 3). */}
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <StatCard label="${t(locale, 'کل هفته', 'This week')}" value={total} previous={previous} />
+          <StatCard label="${t(locale, 'در جریان', 'In progress')}" value={open} previous={27} />
+          <StatCard label="${t(locale, 'دیرکرده', 'Late')}" value={late} previous={11} lowerIsBetter />
+        </div>
+        <div className="grid gap-4 xl:grid-cols-3">
+          <Card className="xl:col-span-2">
+            <CardHeader>
+              <CardTitle>${t(locale, 'هفت روز گذشته', 'Last seven days')}</CardTitle>
+              <CardDescription>${t(locale, 'نمونه، با عددهای ساختگی', 'A sample, with made-up numbers')}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <DailyChart rows={week} label="${t(locale, 'تعداد', 'Count')}" />
+            </CardContent>
+          </Card>
+          <StatusCard title="${t(locale, 'وضعیت این هفته', 'This week by status')}" rows={statuses} />
+        </div>
+      </div>
     </PageLayout>
   )
 }
 `
 }
 
+/** A number and its change, counted here: a hand-written "+12%" ends up contradicting the number. */
+function statCard(locale: 'fa' | 'en') {
+  return `import { Badge } from '@bonyad/ui/badge'
+import { Card, CardContent } from '@bonyad/ui/card'
+import { useLocale } from '@bonyad/ui/locale'
+
+interface StatCardProps {
+  label: string
+  value: number
+  /** The same number one period earlier: the change is counted from it. */
+  previous?: number
+  /** Less is better (late, cancelled): a rise is then red. */
+  lowerIsBetter?: boolean
+  /** For money, formatMoney. @default formatNumber */
+  format?: (value: number) => string
+}
+
+/** One number, and under it how it changed. The change has its own line, so it never wraps. */
+export function StatCard({
+  label,
+  value,
+  previous,
+  lowerIsBetter,
+  format,
+}: StatCardProps) {
+  const { formatNumber } = useLocale()
+  const change = previous === undefined ? undefined : value - previous
+  // A percent of a small number says nothing (1 to 2 is +100%): show the difference.
+  const asPercent = previous !== undefined && previous >= 20
+  const good = lowerIsBetter ? (change ?? 0) < 0 : (change ?? 0) > 0
+  return (
+    <Card size="sm">
+      <CardContent className="gap-1">
+        <span className="text-sm text-muted-foreground">{label}</span>
+        <span className="text-2xl font-semibold">
+          {(format ?? formatNumber)(value)}
+        </span>
+        {change !== undefined && previous !== undefined && (
+          <span className="flex items-center gap-2 text-xs whitespace-nowrap text-muted-foreground">
+            <Badge
+              variant="secondary"
+              color={change === 0 ? 'secondary' : good ? 'success' : 'destructive'}
+            >
+              <span dir="ltr">
+                {asPercent
+                  ? formatNumber(change / previous, {
+                      style: 'percent',
+                      signDisplay: 'exceptZero',
+                    })
+                  : formatNumber(change, { signDisplay: 'exceptZero' })}
+              </span>
+            </Badge>
+            ${t(locale, 'نسبت به هفتهٔ قبل', 'vs last week')}
+          </span>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+`
+}
+
+/** Shares of a whole, readable without a hover: the first choice before a donut. */
+function statusCard() {
+  return `import { Card, CardContent, CardHeader, CardTitle } from '@bonyad/ui/card'
+import { useLocale } from '@bonyad/ui/locale'
+import { cn } from 'tailwind-variants'
+
+/** The chart shade of each badge colour: livelier than the badge's text colour on a large area. */
+const FILL = {
+  success: 'bg-chart-2',
+  warning: 'bg-chart-3',
+  info: 'bg-chart-1',
+  destructive: 'bg-chart-5',
+  secondary: 'bg-muted-foreground',
+}
+
+export interface StatusCount {
+  label: string
+  count: number
+  /** The colour of the status's badge. */
+  color: keyof typeof FILL
+}
+
+interface StatusCardProps {
+  title: string
+  rows: StatusCount[]
+}
+
+/**
+ * How a total splits by status: one bar, then a row each with its count and percent.
+ * If you swap this bar for a donut (\`radialArc\`), stack two \`radialText\` marks in the centre —
+ * the bold count (\`dy: -8\`) above a short muted unit label (\`dy: 12\`, \`fill: 'var(--muted-foreground)'\`) —
+ * so strings like "25 subscriptions" never overlap the donut ring.
+ */
+export function StatusCard({ title, rows }: StatusCardProps) {
+  const { formatNumber } = useLocale()
+  const total = rows.reduce((sum, row) => sum + row.count, 0)
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+      </CardHeader>
+      {/* The rows share the height of the card beside it, so none of it is blank. */}
+      <CardContent className="flex flex-1 flex-col">
+        <div aria-hidden className="flex h-2.5 gap-0.5 overflow-hidden rounded-full">
+          {rows.map(({ label, count, color }) => (
+            <span key={label} className={FILL[color]} style={{ flexGrow: count }} />
+          ))}
+        </div>
+        <ul className="flex flex-1 flex-col divide-y divide-border">
+          {rows.map(({ label, count, color }) => (
+            <li key={label} className="flex flex-1 items-center gap-2 py-2.5">
+              <span aria-hidden className={cn('size-2 rounded-full', FILL[color])} />
+              {label}
+              <span className="ms-auto font-medium">{formatNumber(count)}</span>
+              <span className="w-10 text-end text-xs text-muted-foreground">
+                {formatNumber(total ? count / total : 0, { style: 'percent' })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
+  )
+}
+`
+}
+
 /** One working chart, so the next one is copied from it and not drawn with CSS. */
-function dailyChart() {
+function dailyChart(locale: 'fa' | 'en') {
   return `import { useMemo } from 'react'
 
 import {
@@ -649,6 +809,12 @@ export function DailyChart({ rows, label }: DailyChartProps) {
     [rows, formatDate, formatNumber],
   )
 
+  if (!rows.length)
+    return (
+      <p className="py-12 text-center text-sm text-muted-foreground">
+        ${t(locale, 'در این بازه چیزی ثبت نشده است.', 'Nothing in this period.')}
+      </p>
+    )
   return (
     <Chart
       definition={definition}
@@ -924,7 +1090,7 @@ export const packagesNote = (
     .filter(Boolean)
     .join(
       ' and ',
-    )}. Charts need nothing more: copy \`src/modules/Dashboard/components/DailyChart/\` (from \`@bonyad/ui/chart\`).`
+    )}. Charts need nothing more. Build the dashboard from \`src/modules/Dashboard/components/\`: StatCard (counts the change itself), StatusCard and DailyChart.`
 
 export function scaffoldPanel(
   options: Pick<
@@ -985,9 +1151,16 @@ export function scaffoldPanel(
     { path: 'modules/Dashboard/Page.tsx', code: dashboardPage(copy) },
     ...component(
       'DailyChart',
-      dailyChart(),
+      dailyChart(copy),
       'Dashboard',
       'DailyChart, type DailyValue',
+    ),
+    ...component('StatCard', statCard(copy), 'Dashboard'),
+    ...component(
+      'StatusCard',
+      statusCard(),
+      'Dashboard',
+      'StatusCard, type StatusCount',
     ),
     ...component('PanelBrand', panelBrand(title)),
     ...component('PanelToolbar', panelToolbar()),
