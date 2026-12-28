@@ -1,10 +1,13 @@
-import { dirname, resolve } from 'node:path'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { beforeAll, describe, expect, it } from 'vitest'
 
+import { scaffold } from './core/scaffold.js'
 import { knowledge } from './knowledge.js'
 import { createServer } from './server.js'
 
@@ -426,6 +429,33 @@ describe('@bonyad/ravand-mcp', () => {
     expect(inferredEn.isError).toBe(false)
     expect(inferredEn.text).not.toMatch(/\p{Script=Arabic}/u)
     expect(inferredEn.text).toMatch(/^> REQUIRED.*'vehicles\.read'/)
+
+    // In an app, the edits of the panel's own files come with the new ones.
+    const app = mkdtempSync(join(tmpdir(), 'ravand-server-'))
+    try {
+      for (const file of scaffold({ kinds: ['panel'], routing: 'code' })
+        .files) {
+        mkdirSync(dirname(join(app, 'src', file.path)), { recursive: true })
+        writeFileSync(join(app, 'src', file.path), file.code)
+      }
+      const inApp = await call('ravand_scaffold', {
+        feature: 'Orders',
+        kinds: ['list'],
+        appDir: app,
+      })
+      expect(inApp.text).toMatch(
+        /^> REQUIRED: .*edit src\/modules\/Panel\/auth\.ts and src\/router\.ts/,
+      )
+      expect(inApp.text).toContain('--- src/modules/Orders/routes.tsx')
+      expect(inApp.text).toContain(
+        "with\n```ts\nexport type Permission = 'dashboard.read' | 'orders.read'\n```",
+      )
+      expect(inApp.text).toContain(
+        'panelRoute.addChildren([dashboardRoute, ordersRoutes])',
+      )
+    } finally {
+      rmSync(app, { recursive: true, force: true })
+    }
 
     const result = await call('ravand_check', { appDir: demo })
     expect(result.text).toMatch(/0 problems/)

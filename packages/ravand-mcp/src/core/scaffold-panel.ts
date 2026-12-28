@@ -736,6 +736,52 @@ const component = (name: string, code: string): ScaffoldFile[] => [
 ]
 
 /** Generates a minimal single-language starter panel that compiles as is. */
+/** What the starter panel imports and builds with. */
+export function requiredPackages(routing: Routing) {
+  return {
+    dependencies: [
+      '@bonyad/ui',
+      '@bonyad/ravand',
+      'react',
+      'react-dom',
+      '@tanstack/react-query',
+      '@tanstack/react-router',
+      '@tanstack/react-table',
+      '@tanstack/react-form',
+      '@tanstack/react-hotkeys',
+      '@tabler/icons-react',
+      'sonner',
+      'tailwind-variants',
+      'zod',
+    ],
+    devDependencies: [
+      ...(routing === 'file' ? ['@tanstack/router-plugin'] : []),
+      '@tailwindcss/vite',
+      '@vitejs/plugin-react',
+      'tailwindcss',
+      'typescript',
+      'vite',
+      'msw',
+      '@types/node',
+      '@types/react',
+      '@types/react-dom',
+    ],
+  }
+}
+
+export const packagesNote = ({
+  dependencies,
+  devDependencies,
+}: ReturnType<typeof requiredPackages>) =>
+  `Install the packages package.json lacks: ${[
+    dependencies.length && `\`pnpm add ${dependencies.join(' ')}\``,
+    devDependencies.length && `\`pnpm add -D ${devDependencies.join(' ')}\``,
+  ]
+    .filter(Boolean)
+    .join(
+      ' and ',
+    )}. Charts need nothing more: import them from \`@bonyad/ui/chart\`.`
+
 export function scaffoldPanel(
   options: Pick<ScaffoldOptions, 'layout' | 'locale' | 'title' | 'routing'>,
 ): ScaffoldResult {
@@ -797,13 +843,21 @@ export function scaffoldPanel(
     routing === 'code'
       ? 'src/modules/Panel/routes.tsx'
       : 'src/routes/__root.tsx'
+  const steps: ScaffoldResult['steps'] = {
+    mockWorker:
+      'REQUIRED for the mock API: run `pnpm exec msw init public --save` once. It creates `public/mockServiceWorker.js`; without it the page only shows an error.',
+    projectFiles: `\`index.html\` and \`tsconfig.json\` are kept when they were there already: set \`<html lang="${parsed.htmlLang}" dir="${parsed.dir}">\`, \`<title>\` and \`<div id="root">\` in the first, and the \`@/*\` path and \`"types": ["node", "vite/client"]\` in the second.`,
+    packages: packagesNote(requiredPackages(routing)),
+  }
   const notes = [
-    "REQUIRED for the mock API: run `pnpm exec msw init public --save` once. It creates `public/mockServiceWorker.js`; without it the page only shows an error. (Have a backend already? Remove the MSW block in `src/main.tsx` and `src/mocks/` instead.) The mocks run in `vite dev`; to try a build without a backend, use `vite build --mode mock`, then `vite preview`. Don't edit the condition in `src/main.tsx`.",
-    `If \`index.html\` or \`tsconfig.json\` was there already, it is kept: set \`<html lang="${parsed.htmlLang}" dir="${parsed.dir}">\`, \`<title>\` and \`<div id="root">\` in the first, and the \`@/*\` path and \`"types": ["node", "vite/client"]\` in the second.`,
-    `Install required packages if missing: \`@bonyad/ui\`, \`@bonyad/ravand\`, \`react\`, \`react-dom\`, \`@tanstack/react-query\`, \`@tanstack/react-router\`, \`@tanstack/react-table\`, \`@tanstack/react-form\`, \`@tanstack/react-hotkeys\`, \`@tabler/icons-react\`, \`sonner\`, \`tailwind-variants\`, \`zod\`; devDependencies: ${routing === 'file' ? '`@tanstack/router-plugin`, ' : ''}\`@tailwindcss/vite\`, \`@vitejs/plugin-react\`, \`tailwindcss\`, \`typescript\`, \`vite\`, \`msw\`, \`@types/node\`, \`@types/react\`, \`@types/react-dom\`. Charts need nothing more: import them from \`@bonyad/ui/chart\`.`,
+    steps.mockWorker!,
+    steps.projectFiles!,
+    steps.packages!,
+    "The mock API runs in `vite dev`; to try a build without a backend, use `vite build --mode mock`, then `vite preview`. Don't edit the condition in `src/main.tsx`. (Have a backend already? Remove the MSW block in `src/main.tsx` and `src/mocks/`.)",
     `The shell shows "${title}" (PanelBrand; pass \`title\` for another name) and a stand-in user (\`currentUser\` in \`src/modules/Panel/auth.ts\`): choose the panel's icon in PanelBrand.`,
+    `Add a feature with \`ravand add list form <Feature>\` (or \`ravand_scaffold\` with \`appDir\`): it reads the language and the routing from the panel, and adds the permissions${routing === 'code' ? ', the routes' : ''} and mock data itself.`,
     routing === 'code'
-      ? "Add a feature with `routing: 'code'` too (`ravand add … --routing code`), then put its routes beside `dashboardRoute` in `src/router.ts`. Finish with `tsc --noEmit` and `ravand check`."
+      ? 'Finish with `tsc --noEmit` and `ravand check`.'
       : 'Run `vite build` (or the dev server) before `tsc --noEmit` to generate `src/routeTree.gen.ts`, then `ravand check`.',
   ]
 
@@ -819,5 +873,5 @@ export function scaffoldPanel(
     )
   }
 
-  return { files, notes }
+  return { files, notes, steps, permissions: [] }
 }

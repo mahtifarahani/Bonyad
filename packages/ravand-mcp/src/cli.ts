@@ -7,10 +7,10 @@ import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 
-import { check, formatCheck, panelLocale } from './core/check.js'
+import { check, formatCheck } from './core/check.js'
+import { panelNotesLeft, scaffoldInApp } from './core/in-panel.js'
 import {
   SCAFFOLD_KINDS,
-  scaffold,
   type ScaffoldFile,
   type ScaffoldKind,
 } from './core/scaffold.js'
@@ -21,18 +21,20 @@ const ADD_USAGE = `Usage:
   ravand add <list|form|dialog|tabs>... <Feature> [options]
 
 Writes a starter panel (panel) or a feature module (src/modules/<Feature>/) and its routes.
+In a panel that still has the starter's files it also adds the feature's permissions
+(src/modules/Panel/auth.ts), code-based routes (src/router.ts) and mock data (src/mocks/handlers/).
 
 Options:
   --title <t>           List/menu title (default: the feature name), or the panel's name
   --item-title <t>      Name of one item (default: the singular feature name)
-  --layout <id>         Protected layout route group (default: (app))
+  --layout <id>         Protected layout route group (default: the panel's, else (app))
   --client <import>     Module exporting request and toSearchParams (default: @/modules/API/client)
   --api-prefix <p>      Prefix of the paths api.ts requests (default: /api). Pass "" when the
                         client's base URL already ends in /api, or e.g. /v1
   --locale <bcp47>      BCP 47 locale, e.g. fa-IR, en-US, de-DE, ar-EG (fa/en short forms work;
                         default: the panel's own <RavandProvider locale>; for a new panel en,
                         or fa when --title is Persian)
-  --routing file|code   File-based routes, or code-based ones (default: file)
+  --routing file|code   File-based routes, or code-based ones (default: the panel's own; file for a new one)
   --dir <src>           The app's source folder (default: src)
   --dry-run             Print the files instead of writing them
   --force               Overwrite existing files (never index.html or tsconfig.json)
@@ -94,6 +96,12 @@ const value = (named: Record<string, string | true>, key: string) =>
 const displayPath = (path: string) =>
   path.startsWith('../') ? path.slice(3) : `src/${path}`
 
+const prefixed = (mark: string, text: string) =>
+  text
+    .split('\n')
+    .map((line) => mark + line)
+    .join('\n')
+
 function add(args: string[]): number {
   const { positional, named } = flags(args)
   if (named.help) {
@@ -123,18 +131,21 @@ function add(args: string[]): number {
     return 2
   }
   const srcDir = resolve(value(named, 'dir') ?? 'src')
-  const result = scaffold({
-    feature,
-    kinds,
-    // A feature speaks its panel's language.
-    locale: locale ?? (isPanel ? undefined : panelLocale(srcDir)),
-    routing,
-    title: value(named, 'title'),
-    itemTitle: value(named, 'item-title'),
-    layout: value(named, 'layout'),
-    client: value(named, 'client'),
-    apiPrefix: value(named, 'api-prefix'),
-  })
+  // A feature takes what isn't given (language, routing, layout) from its panel.
+  const result = scaffoldInApp(
+    {
+      feature,
+      kinds,
+      locale,
+      routing,
+      title: value(named, 'title'),
+      itemTitle: value(named, 'item-title'),
+      layout: value(named, 'layout'),
+      client: value(named, 'client'),
+      apiPrefix: value(named, 'api-prefix'),
+    },
+    srcDir,
+  )
   const exists = (file: ScaffoldFile) => existsSync(join(srcDir, file.path))
   const existing = result.files.filter(
     (file) => !file.keepExisting && exists(file),
@@ -145,6 +156,7 @@ function add(args: string[]): number {
     )
     return 1
   }
+  const kept: string[] = []
   for (const file of result.files) {
     const shown = displayPath(file.path)
     if (named['dry-run']) {
@@ -152,6 +164,7 @@ function add(args: string[]): number {
       continue
     }
     if (file.keepExisting && exists(file)) {
+      kept.push(file.path)
       console.log(`kept your ${shown}`)
       continue
     }
@@ -160,10 +173,31 @@ function add(args: string[]): number {
     writeFileSync(target, file.code)
     console.log(`wrote ${shown}`)
   }
+  for (const edit of result.edits) {
+    const shown = displayPath(edit.path)
+    if (named['dry-run']) {
+      console.log(`--- ${shown} (edit)`)
+      for (const { from, to } of edit.changes)
+        console.log(`${prefixed('- ', from)}\n${prefixed('+ ', to)}`)
+      continue
+    }
+    writeFileSync(join(srcDir, edit.path), edit.code)
+    console.log(`changed ${shown}: ${edit.summary}`)
+  }
   if (isPanel && !named['dry-run']) writeMockWorker(dirname(srcDir))
-  console.log(
-    `\nNext:\n${result.notes.map((note) => `  - ${note}`).join('\n')}`,
-  )
+  const notes = isPanel
+    ? panelNotesLeft(
+        result,
+        srcDir,
+        named['dry-run']
+          ? result.files
+              .filter((file) => file.keepExisting && exists(file))
+              .map((file) => file.path)
+          : kept,
+        routing,
+      )
+    : result.notes
+  console.log(`\nNext:\n${notes.map((note) => `  - ${note}`).join('\n')}`)
   return 0
 }
 

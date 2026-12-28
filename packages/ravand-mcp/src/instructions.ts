@@ -1,7 +1,7 @@
 export const INSTRUCTIONS = `Ravand builds admin panels in any language (RTL or LTR) on TanStack Router, Query, Table and Form with @bonyad/ui (shadcn).
 
 Order of work:
-1. ravand_scaffold writes a new panel (kinds: ["panel"]) or the start of a feature (list, form, dialog, tabs).
+1. ravand_scaffold writes a new panel (kinds: ["panel"]) or the start of a feature (list, form, dialog, tabs). Always pass appDir for a feature: language and routing come from the panel, and the answer has the exact edits of the panel's files (permissions, code routes). Write every file and make every edit it shows.
 2. ravand_find with one need per call, in any words ("export csv", «ستون چسبان»). It names the recipe, export or field and the next call, and says so when Ravand has no ready part. If it is not sure, it says that too: don't treat a guess as an answer.
 3. ravand_get_recipe({ slug, files: [...] }) for working code (ravand_list_recipes lists the files; skip mock-api with a real API). ravand_get_api({ names: [...] }) for signatures and props: exports, "field.Select", "fields", "staticData", or a module such as "table" for all its exports with their prop names. Never guess a prop.
 4. Before a dashboard, report, detail page, queue or other page with a lot of data: ravand_get_page_ideas, then again with the kind of page. They are ideas, not templates: the user's own design comes first, and pages should not all share one skeleton.

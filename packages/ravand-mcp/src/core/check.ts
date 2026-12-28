@@ -215,7 +215,7 @@ const moduleOf = (file: string) => /^modules\/([^/]+)\//.exec(file)?.[1]
  * Replaces JS/TS line and block comments with spaces while preserving newlines,
  * so regex scans keep accurate line numbers and ignore commented-out code.
  */
-function stripComments(text: string): string {
+export function stripComments(text: string): string {
   const out: string[] = []
   let i = 0
   const n = text.length

@@ -41,6 +41,8 @@ export interface ScaffoldOptions {
   locale?: string
   /** File-based routes (default), or code-based ones (`createRoute`), for a panel and its features alike. */
   routing?: 'file' | 'code'
+  /** Also write `mocks/handlers/<feature>.ts`, for a panel whose mocks register that folder. */
+  mocks?: boolean
 }
 
 export interface ScaffoldFile {
@@ -55,6 +57,20 @@ export interface ScaffoldResult {
   files: ScaffoldFile[]
   /** What the developer still has to do (permissions, API shape, menu icon). */
   notes: string[]
+  /** Which of the `notes` an app on disk may have settled already (see `in-panel.ts`). */
+  steps: {
+    permissions?: string
+    routes?: string
+    client?: string
+    trailingSlash?: string
+    mockWorker?: string
+    projectFiles?: string
+    packages?: string
+  }
+  /** The permissions the feature's routes ask for. */
+  permissions: string[]
+  /** Code routing: the feature's routes, and where to import them from. */
+  routes?: { name: string; from: string }
 }
 
 interface Context extends FeatureNames {
@@ -86,6 +102,8 @@ const quote = (value: string) =>
     .replaceAll('\\"', '"')
     .replaceAll("'", "\\'") +
   "'"
+/** Text inside a template literal. */
+const jsText = (value: string) => value.replace(/[\\`$]/g, '\\$&')
 const jsxText = (value: string) =>
   value
     .replaceAll('&', '&amp;')
@@ -265,6 +283,83 @@ ${schemaTypes}import type { ${c.Item} } from './types'
 
 ${blocks.join('\n\n')}
 `
+}
+
+/** An in-memory API for the prototype: what `api.ts` requests, on made-up rows. */
+function mockHandlers(c: Context) {
+  const { endpoint } = c
+  const missing = "HttpResponse.json({ message: 'Not found' }, { status: 404 })"
+  const parts = [
+    `import { http, HttpResponse } from 'msw'`,
+    `import type { ${c.Item} } from '@/modules/${c.Feature}/types'`,
+    `// Made-up rows. They live until the page reloads.
+const rows: ${c.Item}[] = Array.from({ length: 24 }, (_, i) => ({
+  id: String(i + 1),
+  name: \`${jsText(c.itemTitle)} \${${c.locale === 'fa' ? "(i + 1).toLocaleString('fa-IR')" : 'i + 1'}}\`,
+  status: i % 3 === 2 ? 'inactive' : 'active',
+  createdAt: new Date(Date.now() - i * 86_400_000).toISOString().slice(0, 10),
+}))`,
+  ]
+  const names: string[] = []
+  if (has(c, 'list')) {
+    names.push('list')
+    parts.push(`const list = http.get('${endpoint}', ({ request }) => {
+  const params = new URL(request.url).searchParams
+  const page = Number(params.get('page') ?? 1)
+  const size = Number(params.get('size') ?? 20)
+  const [field, dir] = (params.get('sort') ?? 'createdAt.desc').split('.')
+  const q = params.get('q')?.toLowerCase()
+  const status = params.get('status')?.split(',')
+  const from = params.get('created_from')
+  const to = params.get('created_to')
+  const found = rows
+    .filter(
+      (row) =>
+        (!q || row.name.toLowerCase().includes(q)) &&
+        (!status || status.includes(row.status)) &&
+        (!from || row.createdAt >= from) &&
+        (!to || row.createdAt <= to),
+    )
+    .toSorted(
+      (a, b) =>
+        a[field as keyof ${c.Item}].localeCompare(b[field as keyof ${c.Item}]) *
+        (dir === 'desc' ? -1 : 1),
+    )
+  return HttpResponse.json({
+    items: found.slice((page - 1) * size, page * size),
+    total: found.length,
+  })
+})`)
+  }
+  names.push('detail')
+  parts.push(`const detail = http.get('${endpoint}/:id', ({ params }) => {
+  const row = rows.find(({ id }) => id === params.id)
+  return row
+    ? HttpResponse.json(row)
+    : ${missing}
+})`)
+  if (hasForm(c)) {
+    names.push('create', 'update')
+    parts.push(
+      `const create = http.post('${endpoint}', async ({ request }) => {
+  const row: ${c.Item} = {
+    ...((await request.json()) as Omit<${c.Item}, 'id' | 'createdAt'>),
+    id: String(rows.length + 1),
+    createdAt: new Date().toISOString().slice(0, 10),
+  }
+  rows.unshift(row)
+  return HttpResponse.json(row, { status: 201 })
+})`,
+      `const update = http.put('${endpoint}/:id', async ({ params, request }) => {
+  const row = rows.find(({ id }) => id === params.id)
+  if (!row)
+    return ${missing}
+  return HttpResponse.json(Object.assign(row, await request.json()))
+})`,
+    )
+  }
+  parts.push(`export const ${c.item}Handlers = [${names.join(', ')}]`)
+  return `${parts.join('\n\n')}\n`
 }
 
 function columns(c: Context) {
@@ -869,18 +964,36 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
   const snippet = `${m}/routes.tsx`
   if (routing === 'code')
     files.push({ path: snippet, code: codeRoutes(c, routes) })
+  if (options.mocks)
+    files.push({ path: `mocks/handlers/${c.path}.ts`, code: mockHandlers(c) })
+
+  const permissions = [
+    `${c.path}.read`,
+    ...(hasForm(c) ? [`${c.path}.write`] : []),
+  ]
+  const granted = permissions.map((name) => `'${name}'`)
+  const steps: ScaffoldResult['steps'] = {
+    permissions: `REQUIRED (won't type-check otherwise): in src/modules/Panel/auth.ts add \`${granted.map((name) => `| ${name}`).join(' ')}\` to the end of the Permission union, and add \`${granted.join(', ')}\` to the permissions of whoever may use the page (\`granted\`, or your roles).`,
+    client: `${m}/api.ts assumes ${c.client} exports request<T>(path, { signal, method, json })${has(c, 'list') ? ' and toSearchParams(query)' : ''}; adapt it to your HTTP client.`,
+    ...(routing === 'code' && {
+      routes: `REQUIRED: in src/router.ts add \`import { ${c.feature}Routes } from '@/${m}/routes'\` and put \`${c.feature}Routes\` in panelRoute's children: \`panelRoute.addChildren([dashboardRoute, ${c.feature}Routes])\` (in Sketch, the demo's routes array). If your protected route isn't \`panelRoute\` in src/modules/Panel/routes.tsx, change that import in ${snippet}, and pass its id as layout if it differs from (app).`,
+      ...(has(c, 'tabs') && {
+        trailingSlash:
+          "Set trailingSlash: 'preserve' in createRouter, for the index-tab links.",
+      }),
+    }),
+  }
   const notes = [
-    `REQUIRED (won't type-check otherwise): add '${c.path}.read'${hasForm(c) ? ` and '${c.path}.write'` : ''} to the Permission union in src/modules/Panel/auth.ts and grant ${hasForm(c) ? 'them' : 'it'}.`,
-    `${m}/types.ts is a placeholder: use the API's real types, then adjust columns, filters and the form.`,
-    `${m}/api.ts assumes ${c.client} exports request<T>(path, { signal, method, json })${has(c, 'list') ? ' and toSearchParams(query)' : ''} and requests ${c.endpoint}; adapt it to your HTTP client (apiPrefix / --api-prefix sets the path prefix).`,
+    ...[steps.permissions, steps.routes, steps.trailingSlash].filter(
+      (note) => note !== undefined,
+    ),
+    `${m}/types.ts is a placeholder: use the API's real types, then adjust columns, filters${options.mocks ? ', the form and the made-up rows in src/mocks/handlers/' + c.path + '.ts' : ' and the form'}.`,
+    steps.client!,
+    `${m}/api.ts requests ${c.endpoint}: check it against your API (apiPrefix / --api-prefix sets the path prefix).`,
     routing === 'code'
-      ? `Add ${c.feature}Routes (${snippet}) to panelRoute's children: \`panelRoute.addChildren([dashboardRoute, ${c.feature}Routes])\` in src/router.ts (in Sketch, the demo's routes array). If your protected route isn't \`panelRoute\` in src/modules/Panel/routes.tsx, change that import, and pass its id as layout if it differs from (app). Then run ravand check.`
+      ? 'Finish with `tsc --noEmit` and `ravand check`.'
       : 'Run `vite build` (or the dev server) before `tsc --noEmit` so `@tanstack/router-plugin/vite` updates `src/routeTree.gen.ts`, then `ravand check`.',
   ]
-  if (routing === 'code' && has(c, 'tabs'))
-    notes.push(
-      "If the code router is registered with TanStack Router, set trailingSlash: 'preserve' in createRouter for the index-tab links.",
-    )
   if (has(c, 'tabs'))
     notes.push(
       `Another tab is a module of its own: ${m}/modules/<Tab>/Page.tsx exporting ${c.Page}<Tab>Page (Orders → ${c.Page}OrdersPage, never …TabPage), and ${routing === 'code' ? `a route under ${c.item}DetailRoute` : `${r}/$id/<tab>.tsx`} with \`staticData: { title, tab: { order } }\`.`,
@@ -893,5 +1006,13 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
     notes.push(
       `Generated labels for "${parsed.providerLocale}" are in English: translate them in ${m}/constants.ts, ${m}/schemas.ts, ${m}/api.ts, and the generated components/routes.`,
     )
-  return { files, notes }
+  return {
+    files,
+    notes,
+    steps,
+    permissions,
+    ...(routing === 'code' && {
+      routes: { name: `${c.feature}Routes`, from: `@/${m}/routes` },
+    }),
+  }
 }

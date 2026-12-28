@@ -104,19 +104,20 @@ Writes a panel that runs: the shell with its name, command palette, user menu wi
 # Generate a Persian feature with a URL-driven list, form, and tabs
 pnpm ravand add list form tabs Customers --title "مشتری‌ها" --item-title "مشتری"
 
-# Preview output for another locale with code-based routing without writing files
-pnpm ravand add list Customers --locale de-DE --routing code --dry-run
+# Preview the files and edits without writing them
+pnpm ravand add list Customers --dry-run
 ```
 
 `ravand add`:
 
 - Writes thin route files and a clean `src/modules/<Feature>/` folder (`--dir` to change root, `--force` to overwrite).
 - Supports any combination of `list`, `form`, `dialog`, and `tabs`.
-- Supports `--locale <bcp47>` (`fa-IR`, `en-US`, `de-DE`, `ar-EG`; `fa` and `en` work as short forms; `fa*` writes Persian labels, every other language English labels to translate; when omitted, the locale of the panel's `<RavandProvider>`; without a panel, English, or Persian if `--title`/`--item-title` has Persian letters), `--routing file|code`, `--layout <routeId>` (default `(app)`), and `--client <importPath>` (default `@/modules/API/client`).
+- Supports `--locale <bcp47>` (`fa-IR`, `en-US`, `de-DE`, `ar-EG`; `fa` and `en` work as short forms; `fa*` writes Persian labels, every other language English labels to translate; when omitted, the locale of the panel's `<RavandProvider>`; without a panel, English, or Persian if `--title`/`--item-title` has Persian letters), `--routing file|code` and `--layout <routeId>` (default: the panel's own, else `file` and `(app)`), and `--client <importPath>` (default `@/modules/API/client`).
 - `--api-prefix <prefix>` sets the path prefix `api.ts` passes to `request()` (default `/api`, giving `/api/customers`). Pass `--api-prefix ""` when your client's base URL already ends in `/api` (`/customers`), or e.g. `--api-prefix /v1` (`/v1/customers`). The MCP tool takes it as `apiPrefix`.
 - Accepts a singular feature name too: `ravand add list form tabs Customer` writes `CustomerCreatePage`, `CustomerDetailPage` and `CustomerEditPage`, which pass `ravand check`.
 - `ravand add --help` lists every option.
-- Prints a concise checklist of remaining app-specific wiring (registering permissions, replacing placeholder types, adapting `api.ts`).
+- Does the wiring itself while the panel still has the starter's files, and says what it changed: registers and grants the permissions (`modules/Panel/auth.ts`), adds code-based routes (`router.ts`) and writes made-up data for the mock API (`mocks/handlers/`). A file you have reshaped is never touched: it prints the exact lines to paste.
+- Prints only what is left to do, such as replacing placeholder types. `ravand_scaffold` gives the same edits as before / after blocks when you pass `appDir`.
 
 ### Enforce architecture in CI
 
@@ -187,15 +188,15 @@ Or if installed as a devDependency, run the pinned local binaries via `"command"
 
 ### Available MCP tools
 
-| Tool                    | What it returns                                                                                                                     |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `ravand_find`           | Ranked recipes, API exports, form fields, and route metadata for an **English or Persian** query, plus next steps                   |
-| `ravand_list_recipes`   | All verified panel recipes with summaries and file counts (pass `includeRules: true` for architecture rules)                        |
-| `ravand_get_recipe`     | Real, compiling demo files and implementation notes (filter by substring with `files: ["schemas.ts", "api.ts"]`)                    |
-| `ravand_get_page_ideas` | Layout ideas from real admin panels for dashboards, reports, lists, details, queues and more: options to choose from, not templates |
-| `ravand_get_api`        | Signatures and `@example` blocks from TSDoc, module indexes with prop names, `fields` bindings, or route `staticData` (batch 1–10)  |
-| `ravand_scaffold`       | Generated files and integration steps for a `panel`, or a feature's `list`, `form`, `dialog`, and/or `tabs` (`locale`, `appDir`…)   |
-| `ravand_check`          | Runs the exact same structure check as `ravand check` on your app or selected paths under `src/`                                    |
+| Tool                    | What it returns                                                                                                                                                      |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ravand_find`           | Ranked recipes, API exports, form fields, and route metadata for an **English or Persian** query, plus next steps                                                    |
+| `ravand_list_recipes`   | All verified panel recipes with summaries and file counts (pass `includeRules: true` for architecture rules)                                                         |
+| `ravand_get_recipe`     | Real, compiling demo files and implementation notes (filter by substring with `files: ["schemas.ts", "api.ts"]`)                                                     |
+| `ravand_get_page_ideas` | Layout ideas from real admin panels for dashboards, reports, lists, details, queues and more: options to choose from, not templates                                  |
+| `ravand_get_api`        | Signatures and `@example` blocks from TSDoc, module indexes with prop names, `fields` bindings, or route `staticData` (batch 1–10)                                   |
+| `ravand_scaffold`       | Generated files and integration steps for a `panel`, or a feature's `list`, `form`, `dialog`, and/or `tabs` ; with `appDir`, also the edits of the panel's own files |
+| `ravand_check`          | Runs the exact same structure check as `ravand check` on your app or selected paths under `src/`                                                                     |
 
 ### Typical agent workflow
 

@@ -112,7 +112,7 @@ describe('scaffold', () => {
     )!
     expect(route.code).toContain("title: 'مشتری‌ها'")
     expect(route.code).toContain("createFileRoute('/(app)/customers/')")
-    expect(result.notes[0]).toContain("'customers.read' and 'customers.write'")
+    expect(result.notes[0]).toContain("| 'customers.read' | 'customers.write'")
   })
 
   it('writes English labels and messages by default', () => {
@@ -154,7 +154,7 @@ describe('scaffold', () => {
     expect(enCode).not.toMatch(/\p{Script=Arabic}/u)
     expect(enCode).toContain("label: 'Search'")
     expect(inferredEn.notes[0]).toMatch(
-      /^REQUIRED.*'vehicles\.read' and 'vehicles\.write'/,
+      /^REQUIRED.*\| 'vehicles\.read' \| 'vehicles\.write'/,
     )
 
     const inferredFa = scaffold({

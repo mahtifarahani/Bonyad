@@ -1,11 +1,12 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import * as z from 'zod'
 
 import { answerApi } from './api.js'
-import { check, formatCheck, panelLocale, resolveSrc } from './core/check.js'
+import { check, formatCheck, resolveSrc } from './core/check.js'
+import { panelNotesLeft, scaffoldInApp } from './core/in-panel.js'
 import { SCAFFOLD_KINDS, scaffold } from './core/scaffold.js'
 import { INSTRUCTIONS } from './instructions.js'
 import { knowledge } from './knowledge.js'
@@ -341,7 +342,12 @@ export function createServer(k = knowledge()): McpServer {
           .string()
           .optional()
           .describe('Name of one item, e.g. «مشتری»'),
-        layout: z.string().default('(app)'),
+        layout: z
+          .string()
+          .optional()
+          .describe(
+            "The protected layout's route group. Default: the panel's in appDir, else (app)",
+          ),
         client: z.string().default('@/modules/API/client'),
         apiPrefix: z
           .string()
@@ -357,40 +363,68 @@ export function createServer(k = knowledge()): McpServer {
           ),
         routing: z
           .enum(['file', 'code'])
-          .default('file')
+          .optional()
           .describe(
-            "file: routes in src/routes/ (TanStack's router plugin); code: createRoute, for a panel and its features alike",
+            "file: routes in src/routes/ (TanStack's router plugin); code: createRoute. Default: what the panel in appDir uses, else file. Without appDir, pass code for a feature of a code-routed panel",
           ),
         appDir: z
           .string()
           .optional()
           .describe(
-            "Absolute path of the app a feature is for: its panel's locale is then the default",
+            "Absolute path of the app. Always pass it for a feature: the locale, routing and layout then come from its panel, and the answer has the exact edits of the panel's own files (permissions, code-based routes) and a mock handler",
           ),
       },
       annotations: readOnly,
     },
     ({ appDir, ...input }) => {
       try {
-        const result = scaffold({
-          ...input,
-          locale:
-            input.locale ??
-            (appDir && !input.kinds.includes('panel')
-              ? panelLocale(resolveSrc(resolve(appDir)))
-              : undefined),
-        })
+        const isPanel = input.kinds.includes('panel')
+        // A new panel's app may have no src/ yet.
+        const srcDir = !appDir
+          ? undefined
+          : isPanel
+            ? resolve(appDir).replace(/(?:[\\/]src)?$/, '/src')
+            : resolveSrc(resolve(appDir))
+        const result = srcDir
+          ? scaffoldInApp(input, srcDir)
+          : { ...scaffold(input), edits: [] }
+        const shownPath = (path: string) =>
+          path.startsWith('../') ? path.slice(3) : `src/${path}`
+        const notes =
+          srcDir && isPanel
+            ? panelNotesLeft(
+                result,
+                srcDir,
+                result.files
+                  .filter(
+                    (file) =>
+                      file.keepExisting && existsSync(join(srcDir, file.path)),
+                  )
+                  .map((file) => file.path),
+                input.routing,
+              )
+            : result.notes
         return text(
           [
-            `> ${result.notes[0]}`,
+            result.edits.length
+              ? `> REQUIRED: besides writing the new files, edit ${result.edits.map((edit) => shownPath(edit.path)).join(' and ')} as shown under "Edit" below.`
+              : `> ${notes[0]}`,
             ...result.files.map((file) => {
-              const shown = file.path.startsWith('../')
-                ? file.path.slice(3)
-                : `src/${file.path}`
+              const shown = shownPath(file.path)
               return `--- ${shown}\n${codeFence(shown, file.code)}`
             }),
+            ...result.edits.flatMap((edit) => {
+              const shown = shownPath(edit.path)
+              return [
+                `Edit ${shown} (${edit.summary}):`,
+                ...edit.changes.map(
+                  ({ from, to }) =>
+                    `Replace\n${codeFence(shown, from)}\nwith\n${codeFence(shown, to)}`,
+                ),
+              ]
+            }),
             'Next:',
-            ...result.notes.map((note) => `- ${note}`),
+            ...notes.map((note) => `- ${note}`),
           ].join('\n\n'),
         )
       } catch (error) {

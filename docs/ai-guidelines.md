@@ -60,7 +60,8 @@ Anything that lists APIs comes from the manifest instead.
   the starting point). Keep it ideas with reasons: no code, no fixed templates, or every panel ends up
   looking the same. A new section needs aliases in `packages/ravand-mcp/src/search.ts`.
 - `ravand_scaffold` and `ravand_check` are the same code as the `ravand` CLI
-  (`packages/ravand-mcp/src/core`).
+  (`packages/ravand-mcp/src/core`). `in-panel.ts` recognises the files the starter panel writes and edits
+  them; when a template of `auth.ts` or `router.ts` changes, `pnpm test:scaffold` says whether it still does.
 
 This repo's `.mcp.json` runs both servers from their `dist/` (after `pnpm build`).
 

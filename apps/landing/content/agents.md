@@ -54,12 +54,12 @@ POST bodies are capped at 1 MiB (413 for oversized payloads, 400 for invalid JSO
 
 ## `@bonyad/ui-mcp` tools
 
-| Tool                 | What it does                                                                                                                                                                                                                                                                                  | Key arguments                                                                       |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `ui_list_components` | Lists components by category (raw shadcn vs Bonyad addition) plus `locale`, `persian` and `theme` helpers                                                                                                                                                                                     | `kind` (`shadcn` \| `addition`), `category`, `includeRules`                         |
-| `ui_find_component`  | Finds matching components and helpers for English or Persian descriptions (with normalization, stemming and fuzzy matching)                                                                                                                                                                   | `need` or `needs[]` (1–10), `limit`                                                 |
-| `ui_get_component`   | Returns import path, exports, `tv` variants, `data-slot` parts, props and examples; also resolves `locale`, `persian`, helper names (like `formatMoney`) and `theme`                                                                                                                          | `name` or `names[]` (1–10), `detail` (`compact` \| `examples` \| `full`), `example` |
-| `ui_doctor`          | Audits an app folder for dependency, stylesheet, `<html dir>` and `<html lang>`, `DirectionProvider`/`LocaleProvider`/`RavandProvider` alignment, subpath imports, UI SDK `render` vs `asChild`, Tabler icons, `tailwind-variants`, logical RTL classes, theme tokens and copied shadcn files | `appDir` (absolute path), optional `files[]`                                        |
+| Tool                 | What it does                                                                                                                                                                                                                                                                                                                    | Key arguments                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `ui_list_components` | Lists components by category (raw shadcn vs Bonyad addition) plus `locale`, `persian` and `theme` helpers                                                                                                                                                                                                                       | `kind` (`shadcn` \| `addition`), `category`, `includeRules`                         |
+| `ui_find_component`  | Finds matching components and helpers for English or Persian descriptions (with normalization, stemming and fuzzy matching)                                                                                                                                                                                                     | `need` or `needs[]` (1–10), `limit`                                                 |
+| `ui_get_component`   | Returns import path, exports, `tv` variants, `data-slot` parts, props and examples; also resolves `locale`, `persian`, helper names (like `formatMoney`) and `theme`                                                                                                                                                            | `name` or `names[]` (1–10), `detail` (`compact` \| `examples` \| `full`), `example` |
+| `ui_doctor`          | Audits an app folder for dependency, stylesheet, `<html dir>` and `<html lang>`, `DirectionProvider`/`LocaleProvider`/`RavandProvider` alignment, subpath imports, UI SDK `render` vs `asChild`, Tabler icons, `tailwind-variants`, logical RTL classes, theme tokens, icon-only buttons without a name and copied shadcn files | `appDir` (absolute path), optional `files[]`                                        |
 
 ## `@bonyad/ravand-mcp` tools
 
@@ -85,8 +85,8 @@ pnpm add -D @bonyad/ravand-mcp
 # Scaffold a Persian feature with file-based routes
 pnpm ravand add list form tabs Customers --title "مشتری‌ها" --item-title "مشتری"
 
-# Preview output for another locale with code-based routes without writing files
-pnpm ravand add list Customers --locale de-DE --routing code --dry-run
+# Preview output, edits included, without writing files
+pnpm ravand add list Customers --dry-run
 
 # Run structure checks (exits 1 if any rule fails)
 pnpm ravand check
@@ -95,21 +95,23 @@ pnpm ravand check --json
 
 ### `ravand add` options
 
-`ravand add <list|form|dialog|tabs>... <Feature>` writes under `src/` by default, refuses to overwrite existing files unless `--force` is passed, and prints the remaining integration steps (registering permissions, replacing placeholder types and adapting `api.ts`):
+`ravand add <list|form|dialog|tabs>... <Feature>` writes under `src/` by default, refuses to overwrite existing files unless `--force` is passed, and prints the remaining integration steps (such as replacing placeholder types).
+
+A feature takes its language, routing and layout from the panel. While the panel still has the files `ravand add panel` wrote, the command also registers and grants the permissions (`modules/Panel/auth.ts`), adds code-based routes to `router.ts` and writes mock data (`mocks/handlers/`), and says what it changed. In a file you have reshaped, it prints the lines to paste instead:
 
 | Flag                     | Default                                                              | Purpose                                                                                                                                                            |
 | ------------------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `--title <text>`         | Feature name                                                         | List, menu and section title                                                                                                                                       |
 | `--item-title <text>`    | Singular feature name                                                | Singular entity title for create/edit/detail views                                                                                                                 |
-| `--layout <id>`          | `(app)`                                                              | Protected layout route folder or parent route ID                                                                                                                   |
+| `--layout <id>`          | The panel's, else `(app)`                                            | Protected layout route folder or parent route ID                                                                                                                   |
 | `--client <import>`      | `@/modules/API/client`                                               | HTTP client module exporting `request` and `toSearchParams`                                                                                                        |
 | `--locale <bcp47>`       | `en-US` (or `fa-IR` if `--title`/`--item-title` has Persian letters) | BCP 47 locale (`fa-IR`, `en-US`, `de-DE`, `ar-EG`; `fa`/`en` short forms work). `fa*` writes Persian labels; every other locale writes English labels to translate |
-| `--routing <file\|code>` | `file`                                                               | File routes under `src/routes/`, or a `routes.snippet.tsx` for code-based routing                                                                                  |
+| `--routing <file\|code>` | The panel's, else `file`                                             | File routes under `src/routes/`, or `modules/<Feature>/routes.tsx` for code-based routing. Needed only for a new panel, or to override                             |
 | `--dir <path>`           | `src`                                                                | Target source directory                                                                                                                                            |
 | `--dry-run`              | `false`                                                              | Print generated files without writing                                                                                                                              |
 | `--force`                | `false`                                                              | Overwrite existing files                                                                                                                                           |
 
-When using `--routing code` with `tabs`, set `trailingSlash: 'preserve'` in `createRouter` so index-tab links type-check cleanly.
+In a code-based router of your own, set `trailingSlash: 'preserve'` in `createRouter` so index-tab links type-check cleanly. The scaffolded panel has it.
 
 ### `ravand check` rules
 

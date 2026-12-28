@@ -246,6 +246,7 @@ describe('ravand add', () => {
     expect(readFileSync(join(dir, 'vite.config.ts'), 'utf8')).toContain(
       "routeToken: '__layout'",
     )
+    expect(added.stdout).toContain('msw init public --save')
     // The check says what to run.
     const checked = await ravand(['check', dir])
     expect(checked.code).toBe(1)
@@ -262,7 +263,13 @@ describe('ravand add', () => {
     const added = await ravand(['add', 'panel', '--title', 'کلینیک مهر'], dir)
     expect(added.stdout).toContain('wrote public/mockServiceWorker.js')
     expect((await ravand(['check', dir])).stdout).toMatch(/ 0 problems/)
-    await ravand(['add', 'list', 'Patients'], dir)
+    // Written just now: no word about it, or about the files that are new.
+    expect(added.stdout).not.toMatch(/msw init|are kept/)
+    const feature = await ravand(['add', 'list', 'form', 'Patients'], dir)
+    expect(feature.stdout).toContain(
+      "changed src/modules/Panel/auth.ts: added 'patients.read' and 'patients.write'",
+    )
+    expect(feature.stdout).not.toContain('REQUIRED')
     expect(
       readFileSync(join(dir, 'src/modules/Patients/schemas.ts'), 'utf8'),
     ).toContain("label: 'جستجو'")
@@ -323,7 +330,7 @@ describe('ravand add', () => {
     expect(stdout).toContain("label: 'Search'")
     expect(stdout).not.toMatch(/\p{Script=Arabic}/u)
     expect(stdout).toContain(
-      "REQUIRED (won't type-check otherwise): add 'vehicles.read'",
+      "REQUIRED (won't type-check otherwise): in src/modules/Panel/auth.ts add `| 'vehicles.read'`",
     )
   })
 })

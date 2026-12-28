@@ -37,12 +37,12 @@ POST 请求体上限为 1 MiB（超限返回 413，非法 JSON 返回 400）。�
 
 ## `@bonyad/ui-mcp` 工具
 
-| 工具                 | 功能说明                                                                                                                                                                                                                                                   | 关键参数                                                                              |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `ui_list_components` | 按分类列出组件（原始 shadcn 组件与 Bonyad 扩展组件）以及 `locale`、`persian` 和 `theme` 辅助模块                                                                                                                                                           | `kind`（`shadcn` \| `addition`）、`category`、`includeRules`                          |
-| `ui_find_component`  | 根据英文或波斯语描述查找匹配的组件与辅助工具（支持规范化、词干提取和模糊匹配）                                                                                                                                                                             | `need` 或 `needs[]`（1–10）、`limit`                                                  |
-| `ui_get_component`   | 返回导入路径、导出项、`tv` 变体、`data-slot` 部件、属性和示例；也可解析 `locale`、`persian`、辅助函数名（如 `formatMoney`）和 `theme`                                                                                                                      | `name` 或 `names[]`（1–10）、`detail`（`compact` \| `examples` \| `full`）、`example` |
-| `ui_doctor`          | 审计应用目录：检查依赖、样式表、`<html dir>` 与 `<html lang>`、`DirectionProvider`/`LocaleProvider`/`RavandProvider` 一致性、子路径导入、UI SDK `render` 与 `asChild`、Tabler 图标、`tailwind-variants`、RTL 逻辑样式类、主题 Token 以及复制的 shadcn 文件 | `appDir`（绝对路径），可选 `files[]`                                                  |
+| 工具                 | 功能说明                                                                                                                                                                                                                                                                         | 关键参数                                                                              |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `ui_list_components` | 按分类列出组件（原始 shadcn 组件与 Bonyad 扩展组件）以及 `locale`、`persian` 和 `theme` 辅助模块                                                                                                                                                                                 | `kind`（`shadcn` \| `addition`）、`category`、`includeRules`                          |
+| `ui_find_component`  | 根据英文或波斯语描述查找匹配的组件与辅助工具（支持规范化、词干提取和模糊匹配）                                                                                                                                                                                                   | `need` 或 `needs[]`（1–10）、`limit`                                                  |
+| `ui_get_component`   | 返回导入路径、导出项、`tv` 变体、`data-slot` 部件、属性和示例；也可解析 `locale`、`persian`、辅助函数名（如 `formatMoney`）和 `theme`                                                                                                                                            | `name` 或 `names[]`（1–10）、`detail`（`compact` \| `examples` \| `full`）、`example` |
+| `ui_doctor`          | 审计应用目录：检查依赖、样式表、`<html dir>` 与 `<html lang>`、`DirectionProvider`/`LocaleProvider`/`RavandProvider` 一致性、子路径导入、UI SDK `render` 与 `asChild`、Tabler 图标、`tailwind-variants`、RTL 逻辑样式类、主题 Token 、没有名称的纯图标按钮以及复制的 shadcn 文件 | `appDir`（绝对路径），可选 `files[]`                                                  |
 
 ## `@bonyad/ravand-mcp` 工具
 
@@ -66,21 +66,23 @@ POST 请求体上限为 1 MiB（超限返回 413，非法 JSON 返回 400）。�
 
 ### `ravand add` 选项
 
-`ravand add <list|form|dialog|tabs>... <Feature>` 默认写入 `src/`，除非传入 `--force` 否则不会覆盖已有文件，并在完成后打印剩余集成步骤（注册权限、替换占位类型以及适配 `api.ts`）：
+`ravand add <list|form|dialog|tabs>... <Feature>` 默认写入 `src/`，除非传入 `--force` 否则不会覆盖已有文件，并在完成后打印剩余集成步骤（例如替换占位类型）。
+
+功能模块的语言、路由方式和布局取自面板。只要面板仍保留 `ravand add panel` 写入的文件，该命令还会注册并授予权限（`modules/Panel/auth.ts`）、把代码式路由加入 `router.ts`、写入模拟数据（`mocks/handlers/`），并说明改动内容。如果你改过文件结构，它会改为打印需要粘贴的代码行：
 
 | 参数                     | 默认值                                                          | 说明                                                                                                                               |
 | ------------------------ | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `--title <text>`         | 功能名称                                                        | 列表、菜单和分区标题                                                                                                               |
 | `--item-title <text>`    | 单数形式的功能名称                                              | 用于新建/编辑/详情视图的单数实体名称                                                                                               |
-| `--layout <id>`          | `(app)`                                                         | 受保护布局路由目录或父路由 ID                                                                                                      |
+| `--layout <id>`          | 取自面板，否则为 `(app)`                                        | 受保护布局路由目录或父路由 ID                                                                                                      |
 | `--client <import>`      | `@/modules/API/client`                                          | 导出 `request` 和 `toSearchParams` 的 HTTP 客户端模块                                                                              |
 | `--locale <bcp47>`       | `en-US`（若 `--title`/`--item-title` 含波斯语字母则为 `fa-IR`） | BCP 47 语言标签（`fa-IR`、`en-US`、`de-DE`、`ar-EG`；也支持 `fa`/`en` 简写）。`fa*` 生成波斯语标签，其余语言生成便于翻译的英文标签 |
-| `--routing <file\|code>` | `file`                                                          | 在 `src/routes/` 下生成文件式路由，或为代码式路由生成 `routes.snippet.tsx`                                                         |
+| `--routing <file\|code>` | 取自面板，否则为 `file`                                         | 在 `src/routes/` 下生成文件式路由，或为代码式路由生成 `modules/<Feature>/routes.tsx`。仅在新建面板或需要覆盖时使用                 |
 | `--dir <path>`           | `src`                                                           | 目标源码目录                                                                                                                       |
 | `--dry-run`              | `false`                                                         | 仅打印生成的文件内容而不写入磁盘                                                                                                   |
 | `--force`                | `false`                                                         | 覆盖已有文件                                                                                                                       |
 
-将 `--routing code` 与 `tabs` 一起使用时，请在 `createRouter` 中设置 `trailingSlash: 'preserve'`，以确保索引标签页链接通过类型检查。
+在你自己编写的代码式路由器中，请在 `createRouter` 中设置 `trailingSlash: 'preserve'`，以确保索引标签页链接通过类型检查。生成的面板已包含该设置。
 
 ### `ravand check` 规则
 

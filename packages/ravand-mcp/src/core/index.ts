@@ -9,6 +9,13 @@ export {
   RULES,
   type RuleId,
 } from './check.js'
+export {
+  type PanelEdit,
+  panelNotesLeft,
+  panelRouting,
+  type PanelScaffoldResult,
+  scaffoldInApp,
+} from './in-panel.js'
 export { featureNames, type FeatureNames, singular } from './names.js'
 export {
   SCAFFOLD_KINDS,

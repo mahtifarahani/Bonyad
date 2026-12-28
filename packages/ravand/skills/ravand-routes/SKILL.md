@@ -107,4 +107,6 @@ the API gives no id.
 `components/<Name>/<Name>.tsx` + `index.ts` barrel exports, and the HTTP client only in `api.ts`.
 Mark an intended exception with `// ravand-escape: <reason>` on the line above.
 
-Scaffold a feature: `pnpm ravand add list form tabs Customers` (or `ravand_scaffold`).
+Scaffold a feature: `pnpm ravand add list form tabs Customers` (or `ravand_scaffold` with
+`appDir`). It reads the language and routing from the panel, and adds the permissions, code-based routes
+and mock data itself; do what is left under «Next».
