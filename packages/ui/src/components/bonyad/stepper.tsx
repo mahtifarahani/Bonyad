@@ -10,6 +10,10 @@ import { buttonVariants } from '@/components/ui/button'
 import { useUiStrings } from '@/lib/ui-strings'
 
 const StepperItemErrorContext = React.createContext(false)
+/** Tells a `StepperTrigger` that its title is inside it. */
+const StepperTriggerContext = React.createContext<
+  ((titled: boolean) => void) | undefined
+>(undefined)
 
 function mergeClassName<S>(
   base: string,
@@ -28,6 +32,8 @@ type StepperProps<T extends string = string> = React.ComponentProps<
  * A multi-step flow (checkout, form wizard, import) with done, current, error and disabled steps.
  * Supports horizontal and vertical layouts, linear or free navigation, RTL connectors and arrow
  * keys, and locale-formatted step numbers.
+ *
+ * On a phone a horizontal one shows the numbers and only the current step's title.
  *
  * @example
  * <Stepper aria-label="Import">
@@ -123,7 +129,8 @@ function StepperItem({
       <StepperPrimitive.StepperItem
         data-error={error ? '' : undefined}
         className={mergeClassName(
-          'group/stepper-item relative flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center data-[orientation=vertical]:grid data-[orientation=vertical]:grid-cols-[2rem_minmax(0,1fr)] data-[orientation=vertical]:items-start data-[orientation=vertical]:gap-x-3 data-[orientation=vertical]:gap-y-0.5 data-[orientation=vertical]:pb-6 data-[orientation=vertical]:text-start data-[orientation=vertical]:last:pb-0',
+          // On a phone a row: the numbers with a line between them, and only the current step's title.
+          'max-sm:data-[orientation=horizontal]:self-center max-sm:data-[orientation=horizontal]:grow max-sm:data-[orientation=horizontal]:shrink-0 max-sm:data-[orientation=horizontal]:basis-auto max-sm:data-[orientation=horizontal]:data-[current]:shrink max-sm:data-[orientation=horizontal]:flex-row max-sm:data-[orientation=horizontal]:gap-2 max-sm:data-[orientation=horizontal]:last:grow-0 group/stepper-item relative flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center data-[orientation=vertical]:grid data-[orientation=vertical]:grid-cols-[2rem_minmax(0,1fr)] data-[orientation=vertical]:items-start data-[orientation=vertical]:gap-x-3 data-[orientation=vertical]:gap-y-0.5 data-[orientation=vertical]:pb-6 data-[orientation=vertical]:text-start data-[orientation=vertical]:last:pb-0',
           className,
         )}
         {...props}
@@ -148,15 +155,23 @@ type StepperTriggerProps = React.ComponentProps<
  */
 function StepperTrigger({ className, ...props }: StepperTriggerProps) {
   const error = React.use(StepperItemErrorContext)
+  const [titled, setTitled] = React.useState(false)
   return (
-    <StepperPrimitive.StepperTrigger
-      data-error={error ? '' : undefined}
-      className={mergeClassName(
-        'relative z-10 inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/35 data-[disabled]:cursor-not-allowed data-[orientation=vertical]:col-start-1 data-[orientation=vertical]:row-start-1',
-        className,
-      )}
-      {...props}
-    />
+    <StepperTriggerContext value={setTitled}>
+      <StepperPrimitive.StepperTrigger
+        data-error={error ? '' : undefined}
+        className={mergeClassName(
+          // The title may be inside too: it then stands where it would beside the trigger.
+          'has-data-[slot=stepper-title]:max-w-full has-data-[slot=stepper-title]:flex-col has-data-[slot=stepper-title]:gap-1.5 has-data-[slot=stepper-title]:rounded-md max-sm:data-[orientation=horizontal]:has-data-[slot=stepper-title]:min-w-0 max-sm:data-[orientation=horizontal]:has-data-[slot=stepper-title]:shrink max-sm:data-[orientation=horizontal]:has-data-[slot=stepper-title]:flex-row data-[orientation=vertical]:has-data-[slot=stepper-title]:col-span-2 data-[orientation=vertical]:has-data-[slot=stepper-title]:flex-row data-[orientation=vertical]:has-data-[slot=stepper-title]:gap-3 relative z-10 inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/35 data-[disabled]:cursor-not-allowed data-[orientation=vertical]:col-start-1 data-[orientation=vertical]:row-start-1',
+          className,
+        )}
+        // With the title inside, the button's text (number and title) is its name.
+        render={({ 'aria-labelledby': title, ...part }) => (
+          <button {...part} aria-labelledby={titled ? undefined : title} />
+        )}
+        {...props}
+      />
+    </StepperTriggerContext>
   )
 }
 
@@ -183,7 +198,7 @@ function StepperIndicator({
     <StepperPrimitive.StepperIndicator
       data-error={error ? '' : undefined}
       className={mergeClassName(
-        'flex size-8 items-center justify-center rounded-full border border-border bg-card text-xs font-semibold text-muted-foreground tabular-nums transition-colors data-[complete]:border-primary data-[complete]:bg-primary data-[complete]:text-primary-foreground data-[current]:border-primary data-[current]:bg-primary data-[current]:text-primary-foreground data-[current]:shadow-(--shadow-primary) data-[disabled]:opacity-50 data-[error]:border-destructive data-[error]:bg-destructive data-[error]:text-destructive-foreground [&_svg]:size-4',
+        'flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-card text-xs font-semibold text-muted-foreground tabular-nums transition-colors data-[complete]:border-primary data-[complete]:bg-primary data-[complete]:text-primary-foreground data-[current]:border-primary data-[current]:bg-primary data-[current]:text-primary-foreground data-[current]:shadow-(--shadow-primary) data-[disabled]:opacity-50 data-[error]:border-destructive data-[error]:bg-destructive data-[error]:text-destructive-foreground [&_svg]:size-4',
         className,
       )}
       {...props}
@@ -229,7 +244,7 @@ function StepperSeparator({ className, ...props }: StepperSeparatorProps) {
     <StepperPrimitive.StepperSeparator
       data-error={error ? '' : undefined}
       className={mergeClassName(
-        'pointer-events-none absolute top-4 start-[calc(50%+1.25rem)] end-[calc(-50%+1.25rem)] h-0.5 rounded-full bg-border transition-colors data-[complete]:bg-primary data-[error]:bg-destructive data-[orientation=vertical]:top-9 data-[orientation=vertical]:bottom-1 data-[orientation=vertical]:start-[calc(1rem-1px)] data-[orientation=vertical]:end-auto data-[orientation=vertical]:h-auto data-[orientation=vertical]:w-0.5',
+        'max-sm:data-[orientation=horizontal]:static max-sm:data-[orientation=horizontal]:me-2 max-sm:data-[orientation=horizontal]:min-w-2 max-sm:data-[orientation=horizontal]:flex-1 pointer-events-none absolute top-4 start-[calc(50%+1.25rem)] end-[calc(-50%+1.25rem)] h-0.5 rounded-full bg-border transition-colors data-[complete]:bg-primary data-[error]:bg-destructive data-[orientation=vertical]:top-9 data-[orientation=vertical]:bottom-1 data-[orientation=vertical]:start-[calc(1rem-1px)] data-[orientation=vertical]:end-auto data-[orientation=vertical]:h-auto data-[orientation=vertical]:w-0.5',
         className,
       )}
       {...props}
@@ -249,11 +264,16 @@ type StepperTitleProps = React.ComponentProps<
  */
 function StepperTitle({ className, ...props }: StepperTitleProps) {
   const error = React.use(StepperItemErrorContext)
+  const setTitled = React.use(StepperTriggerContext)
+  React.useLayoutEffect(() => {
+    setTitled?.(true)
+    return () => setTitled?.(false)
+  }, [setTitled])
   return (
     <StepperPrimitive.StepperTitle
       data-error={error ? '' : undefined}
       className={mergeClassName(
-        'max-w-full px-1 text-xs font-medium leading-snug max-sm:truncate text-muted-foreground transition-colors sm:text-sm data-[complete]:text-foreground data-[current]:text-foreground data-[error]:text-destructive data-[orientation=vertical]:col-start-2 data-[orientation=vertical]:row-start-1 data-[orientation=vertical]:overflow-visible data-[orientation=vertical]:px-0 data-[orientation=vertical]:pt-1 data-[orientation=vertical]:text-sm data-[orientation=vertical]:whitespace-normal',
+        'max-sm:data-[orientation=horizontal]:not-data-[current]:sr-only max-sm:data-[orientation=horizontal]:px-0 max-sm:data-[orientation=horizontal]:text-start max-sm:data-[orientation=horizontal]:text-sm max-sm:data-[orientation=horizontal]:line-clamp-2 max-w-full px-1 text-xs font-medium leading-snug wrap-break-word text-muted-foreground transition-colors sm:text-sm data-[complete]:text-foreground data-[current]:text-foreground data-[error]:text-destructive data-[orientation=vertical]:col-start-2 data-[orientation=vertical]:row-start-1 data-[orientation=vertical]:px-0 data-[orientation=vertical]:pt-1 data-[orientation=vertical]:text-sm',
         className,
       )}
       {...props}

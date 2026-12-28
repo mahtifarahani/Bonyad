@@ -128,6 +128,23 @@ describe('Stepper', () => {
     expect(screen.getByText('Upload panel')).toBeDefined()
   })
 
+  it('takes a title inside the trigger, and names it by what it shows', () => {
+    renderPersian(
+      <Stepper aria-label="رزرو">
+        <StepperList>
+          <StepperItem value="dates">
+            <StepperTrigger>
+              <StepperIndicator>{1}</StepperIndicator>
+              <StepperTitle>تاریخ سفر</StepperTitle>
+            </StepperTrigger>
+          </StepperItem>
+        </StepperList>
+      </Stepper>,
+    )
+    const trigger = screen.getByRole('button', { name: /۱.*تاریخ سفر/ })
+    expect(trigger.hasAttribute('aria-labelledby')).toBe(false)
+  })
+
   it('is visible and controllable through the UI SDK agent bridge', async () => {
     const agent = createAgent()
     renderPersian(

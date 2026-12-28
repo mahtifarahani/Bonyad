@@ -166,3 +166,26 @@ for (const overlay of [
     await expect(popup).toBeHidden()
   })
 }
+
+test('Stepper: a phone shows every number and the whole title of the current step', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openStory(page, 'bonyad-stepper--horizontal', 'light')
+
+  const steps = page.locator('[data-slot="stepper-item"]')
+  const count = await steps.count()
+  for (let index = 0; index < count; index++)
+    await expect(
+      steps.nth(index).locator('[data-slot="stepper-indicator"]'),
+    ).toBeInViewport({ ratio: 1 })
+
+  const seen = await page
+    .locator('[data-slot="stepper-title"]')
+    .evaluateAll((titles) =>
+      titles
+        .filter((title) => title.getBoundingClientRect().width > 1)
+        .map((title) => title.scrollWidth <= title.clientWidth),
+    )
+  expect(seen).toEqual([true])
+})
