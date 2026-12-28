@@ -319,7 +319,8 @@ function closingTagStart(code: string, name: string, from: number): number {
 
 // Buttons that take their name from their children. Others (`RowAction`, `CreateButton`,
 // `ConfirmButton`, `SidebarTrigger`, `DialogClose`…) are left alone: they may name themselves.
-const NAMED_BY_CHILDREN = /<(Button|InputGroupButton|button|\w+Trigger)(?=\s)/g
+const NAMED_BY_CHILDREN =
+  /<(Button|InputGroupButton|button|\w+Trigger)(?=[\s>])/g
 // `{…}` spreads may bring the name; an id may belong to a `<label htmlFor>`.
 const MAY_HAVE_NAME =
   /(?<=\s)\{\s*\.\.\.|(?<![\w.-])(?:aria-label|aria-labelledby|title|id|children)\s*=|(?<![\w.-])aria-hidden(?=[\s=/>])/
@@ -355,7 +356,11 @@ function onlyIcons(children: string): boolean {
   return !rest.replace(choice, '').trim()
 }
 
-/** Where each button is that holds only an icon and says its name nowhere. */
+// `hidden sm:inline` or `max-sm:hidden`: text that isn't there on a phone names nothing there.
+const HIDDEN_ON_PHONE =
+  /<(span|div|p)\b[^<>]*\bclassName="(?:[^"]*\s)?(?:max-(?:sm|md|lg):)?hidden(?:\s[^"]*)?"[^<>]*>[^<]*<\/\1>/g
+
+/** Where each button is that holds only an icon and says its name nowhere (at least on a phone). */
 function namelessButtons(code: string): number[] {
   const found: number[] = []
   // UI SDK's tooltip names a trigger that has no name of its own.
@@ -364,8 +369,6 @@ function namelessButtons(code: string): number[] {
     closingTagStart(code, 'Tooltip', openingTagEnd(code, index)),
   ])
   for (const m of code.matchAll(NAMED_BY_CHILDREN)) {
-    if (tooltips.some(([from, to]) => m.index > from! && m.index < to!))
-      continue
     const end = openingTagEnd(code, m.index)
     const tag = code.slice(m.index, end)
     if (tag.endsWith('/>') || MAY_HAVE_NAME.test(tag)) continue
@@ -377,8 +380,15 @@ function namelessButtons(code: string): number[] {
       )
     )
       continue
-    if (onlyIcons(code.slice(end, closingTagStart(code, m[1]!, end))))
-      found.push(m.index)
+    const children = code.slice(end, closingTagStart(code, m[1]!, end))
+    const onPhone = children.replace(HIDDEN_ON_PHONE, '')
+    // A tooltip only describes a button that has text, also when a phone doesn't show that text.
+    if (
+      onPhone === children &&
+      tooltips.some(([from, to]) => m.index > from! && m.index < to!)
+    )
+      continue
+    if (onlyIcons(onPhone)) found.push(m.index)
   }
   return found
 }
@@ -829,8 +839,8 @@ export function lintUiSource(
         'warn',
         'a11y',
         index,
-        'Icon-only button without a name: a screen reader only says "button".',
-        'Say what it does: aria-label="Close" on the button (in the app\'s language), or <span className="sr-only">Close</span> beside the icon. A Tooltip around it names it too.',
+        'Icon-only button without a name, at least on a phone: a screen reader only says "button".',
+        'Say what it does: aria-label="Close" on the button (in the app\'s language), or <span className="sr-only">Close</span> beside the icon. Text under `hidden` or `max-sm:hidden` is no name on a phone. A Tooltip names a button that has no text at all.',
       )
 
   // Only real class names: `ml-2` in copy, a label or a URL is not a class.

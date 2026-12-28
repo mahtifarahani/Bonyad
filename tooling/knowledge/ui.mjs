@@ -178,7 +178,7 @@ function ViewSwitcher() {
       '`Card` has the vertical padding and the gap between its parts, and the parts have only the side padding. So no `p-*` / `py-*` on `CardContent`: it doubles the space. For a tighter card use `size="sm"`.',
       'In a form, put `<form>` around `Card`. Inside it, the form hides the parts from the gap: then give it `className="flex flex-col gap-(--card-spacing)"`.',
       'A title with an icon: put the icon inside `CardTitle`, and mute only the icon: `<CardTitle className="flex items-center gap-2"><IconPackage className="size-4 text-muted-foreground" />سفارش‌ها</CardTitle>`. `CardTitle` takes the colour around it (so it works on `bg-primary`): inside a `text-muted-foreground` wrapper the title turns grey.',
-      '`CardTitle` is a `<div>`. Where it names a page or a section, make it a heading: `<CardTitle render={<h2 />}>`.',
+      "`CardTitle` is a `<div>`. Where it names a page or a section, make it a heading: `<CardTitle render={<h2 />}>`. Right under the page's title it is an `<h2>`; an `<h3>` only inside a section that has its own `<h2>`.",
     ],
   },
   badge: {

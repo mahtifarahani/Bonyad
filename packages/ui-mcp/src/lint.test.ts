@@ -298,6 +298,10 @@ describe('lintUiSource', () => {
       '<DropdownMenuTrigger render={<Button variant="ghost" size="icon" />}><IconDots /></DropdownMenuTrigger>',
       '<Button size="icon">{open ? <IconX /> : <IconMenu />}</Button>',
       '<InputGroupButton size="icon-xs"><IconSearch /></InputGroupButton>',
+      // No text on a phone, where a tooltip would only describe it.
+      '<Button><IconPlus /><span className="hidden sm:inline">New</span></Button>',
+      '<Button><IconPlus /><span className="ms-1 max-sm:hidden">{t.create}</span></Button>',
+      '<Tooltip><TooltipTrigger render={<Button />}><IconX /><span className="hidden md:inline">Close</span></TooltipTrigger><TooltipContent>Close</TooltipContent></Tooltip>',
     ]
     for (const jsx of nameless) expect(lines(jsx)).toEqual(['warn:a11y:3'])
 
@@ -309,6 +313,9 @@ describe('lintUiSource', () => {
       '<Button size="icon"><IconX />{label}</Button>',
       '<Button size="icon">{open ? <IconX /> : label}</Button>',
       '<Button><IconPlus /> New</Button>',
+      '<Button><IconPlus /><span className="hidden sm:inline">New order</span><span className="sm:hidden">New</span></Button>',
+      '<Button><IconPlus /><span className="overflow-hidden">New</span></Button>',
+      '<Button aria-label="New"><IconPlus /><span className="hidden sm:inline">New</span></Button>',
       '<Button size="icon" {...props}><IconX /></Button>',
       '<Button size="icon" id="find"><IconSearch /></Button>',
       '<Button size="icon" render={<Link to="/a" aria-label="Open" />}><IconEye /></Button>',
