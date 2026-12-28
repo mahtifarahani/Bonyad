@@ -239,6 +239,26 @@
       ]
     },
     {
+      "slug": "real-api",
+      "title": "Connecting a real backend (OpenAPI, RFC 9457, refresh, Supabase)",
+      "summary": "Ordinary TanStack Query code in api.ts with no data-provider layer: RFC 9457 and 422 error parsing, single-flight 401 token refresh, offset and cursor param mapping, and Hey API / Supabase wiring.",
+      "demoPath": "/orders",
+      "points": [
+        "No data-provider abstraction: each feature owns `modules/<Feature>/api.ts` exporting plain TanStack `queryOptions` and `mutationOptions`.",
+        "With OpenAPI, generate a typed client with `@hey-api/openapi-ts` (pin the version while 0.x) and call it inside `api.ts`, mapping `tableSearch` to offset (`page`, `size`, `sort`, `q` via `normalizeSearchText`) or cursor (`cursor`, `size`) params.",
+        "`problemDetails.ts` + `client.ts` parse both RFC 9457 Problem Details (`application/problem+json`: `title`, `detail`, `errors`, `invalid-params`) and standard 422 `{ message, errors }` bodies into `ApiError`.",
+        "`setSessionRefresher` deduplicates concurrent 401 responses into one refresh request and retries each failed call once.",
+        "For Supabase, call `supabase.from(...).select(..., { count: 'exact' }).range(from, to)` directly inside `api.ts`, enforce access with RLS, and never expose `service_role` in the browser. See `docs/real-backend.md`."
+      ],
+      "files": [
+        "modules/API/problemDetails.ts",
+        "modules/API/client.ts",
+        "modules/Panel/errors.ts",
+        "modules/Orders/api.ts",
+        "modules/Logs/api.ts"
+      ]
+    },
+    {
       "slug": "mock-api",
       "title": "Mock API with MSW",
       "summary": "Only for prototyping without a backend (skip if a real API exists): MSW worker setup, handler registration, offset-list and cursor handlers, and seed data.",

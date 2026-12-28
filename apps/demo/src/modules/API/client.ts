@@ -1,6 +1,8 @@
 import { getLocale } from '@/modules/Panel/i18n'
 
-/** Thrown for any non-2xx response. `fields` comes from 422 bodies: `{ errors: { field: message } }`. */
+import { parseErrorBody } from './problemDetails'
+
+/** Thrown for any non-2xx response. `fields` comes from RFC 9457 or 422 validation bodies. */
 export class ApiError extends Error {
   status: number
   fields: Record<string, string> | null
@@ -25,9 +27,39 @@ export const toSearchParams = (query: Query) =>
     ),
   )
 
+/**
+ * Optional single-flight token refresh for real backends.
+ * Register your refresh call once at startup (`setSessionRefresher`); concurrent 401 responses
+ * share one refresh request and retry once when it succeeds.
+ */
+let refresher: (() => Promise<boolean>) | null = null
+let inflightRefresh: Promise<boolean> | null = null
+
+export function setSessionRefresher(fn: (() => Promise<boolean>) | null) {
+  refresher = fn
+}
+
+function refreshOnce(): Promise<boolean> {
+  if (!refresher) return Promise.resolve(false)
+  if (!inflightRefresh) {
+    inflightRefresh = refresher()
+      .catch(() => false)
+      .finally(() => {
+        inflightRefresh = null
+      })
+  }
+  return inflightRefresh
+}
+
+export interface RequestOptions extends RequestInit {
+  json?: unknown
+  /** Internal flag to prevent infinite 401 refresh loops. */
+  _retried?: boolean
+}
+
 export async function request<T>(
   path: string,
-  { json, headers, ...init }: RequestInit & { json?: unknown } = {},
+  { json, headers, _retried, ...init }: RequestOptions = {},
 ): Promise<T> {
   const locale = getLocale()
   const failed = locale === 'en' ? 'Request failed.' : 'درخواست ناموفق بود.'
@@ -41,10 +73,17 @@ export async function request<T>(
     ...(json !== undefined && { body: JSON.stringify(json) }),
   })
 
+  if (res.status === 401 && !_retried && refresher) {
+    const refreshed = await refreshOnce()
+    if (refreshed) {
+      return request<T>(path, { json, headers, ...init, _retried: true })
+    }
+  }
+
   if (!res.ok) {
-    const body: { message?: string; errors?: Record<string, string> } =
-      await res.json().catch(() => ({}))
-    throw new ApiError(body.message ?? failed, res.status, body.errors ?? null)
+    const body = await res.json().catch(() => null)
+    const parsed = parseErrorBody(body, failed)
+    throw new ApiError(parsed.message, res.status, parsed.fields)
   }
   if (res.headers.get('content-type')?.includes('text/html')) {
     // The app's own index.html, or a login page, where JSON should be.
