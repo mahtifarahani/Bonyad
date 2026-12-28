@@ -36,11 +36,11 @@ const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
         theme={theme as ToasterProps["theme"]}
         className="toaster group"
         icons={{
-          success: <IconCircleCheck className="size-4" />,
-          info: <IconInfoCircle className="size-4" />,
-          warning: <IconAlertTriangle className="size-4" />,
-          error: <IconAlertOctagon className="size-4" />,
-          loading: <IconLoader className="size-4 animate-spin" />,
+          success: <IconCircleCheck className="size-4 text-success" />,
+          info: <IconInfoCircle className="size-4 text-info" />,
+          warning: <IconAlertTriangle className="size-4 text-warning" />,
+          error: <IconAlertOctagon className="size-4 text-destructive" />,
+          loading: <IconLoader className="size-4 animate-spin text-muted-foreground" />,
         }}
         style={
           {
