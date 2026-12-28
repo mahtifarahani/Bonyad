@@ -32,28 +32,28 @@ Bonyad एक सुविचारित एलिवेशन लैडर क
 
 | टोकन                     | यूटिलिटी उदाहरण              | लाइट (`:root:not(.dark)`) | डार्क (`.dark`)           | भूमिका                                    |
 | ------------------------ | --------------------------- | ------------------------- | ------------------------ | ---------------------------------------- |
-| `--background`           | `bg-background`             | `oklch(0.978 0.002 260)`  | `oklch(0.125 0.006 260)` | पेज कैनवास                                 |
+| `--background`           | `bg-background`             | `oklch(0.978 0.002 260)`  | `oklch(0.145 0.007 260)` | पेज कैनवास                                 |
 | `--foreground`           | `text-foreground`           | `oklch(0.175 0.01 260)`   | `oklch(0.97 0.003 260)`  | डिफ़ॉल्ट बॉडी टेक्स्ट                         |
-| `--card`                 | `bg-card`                   | `oklch(1 0 0)`            | `oklch(0.165 0.007 260)` | कार्ड्स और उभरे पैनल                         |
+| `--card`                 | `bg-card`                   | `oklch(1 0 0)`            | `oklch(0.19 0.008 260)`  | कार्ड्स और उभरे पैनल                         |
 | `--card-foreground`      | `text-card-foreground`      | `oklch(0.175 0.01 260)`   | `oklch(0.97 0.003 260)`  | कार्ड्स के अंदर टेक्स्ट                         |
-| `--popover`              | `bg-popover`                | `oklch(1 0 0)`            | `oklch(0.2 0.008 260)`   | डायलॉग, मेनू, पॉपओवर                       |
+| `--popover`              | `bg-popover`                | `oklch(1 0 0)`            | `oklch(0.225 0.009 260)` | डायलॉग, मेनू, पॉपओवर                       |
 | `--popover-foreground`   | `text-popover-foreground`   | `oklch(0.175 0.01 260)`   | `oklch(0.97 0.003 260)`  | ओवरले के अंदर टेक्स्ट                          |
-| `--primary`              | `bg-primary`                | `oklch(0.488 0.217 262)`  | `oklch(0.66 0.18 256)`   | इलेक्ट्रिक ब्लू ब्रांड एक्सेंट                     |
+| `--primary`              | `bg-primary`                | `oklch(0.488 0.217 262)`  | `oklch(0.67 0.17 256)`   | इलेक्ट्रिक ब्लू ब्रांड एक्सेंट                     |
 | `--primary-foreground`   | `text-primary-foreground`   | `oklch(1 0 0)`            | `oklch(0.125 0.006 260)` | प्राइमरी सतहों पर टेक्स्ट                     |
-| `--secondary`            | `bg-secondary`              | `oklch(0.955 0.005 260)`  | `oklch(0.24 0.009 260)`  | सॉफ्ट न्यूट्रल सतह (`variant="secondary"`)   |
+| `--secondary`            | `bg-secondary`              | `oklch(0.955 0.005 260)`  | `oklch(0.26 0.01 260)`   | सॉफ्ट न्यूट्रल सतह (`variant="secondary"`)   |
 | `--secondary-foreground` | `text-secondary-foreground` | `oklch(0.175 0.01 260)`   | `oklch(0.97 0.003 260)`  | सेकेंडरी सतहों पर टेक्स्ट                       |
-| `--muted`                | `bg-muted`                  | `oklch(0.955 0.004 260)`  | `oklch(0.215 0.008 260)` | हल्के फिल और बैंड                            |
-| `--muted-foreground`     | `text-muted-foreground`     | `oklch(0.5 0.012 260)`    | `oklch(0.71 0.01 260)`   | गौण/सहायक टेक्स्ट (AA कॉन्ट्रास्ट)             |
-| `--accent`               | `bg-accent`                 | `oklch(0.955 0.006 260)`  | `oklch(0.25 0.01 260)`   | होवर और सक्रिय आइटम बैकग्राउंड               |
+| `--muted`                | `bg-muted`                  | `oklch(0.955 0.004 260)`  | `oklch(0.24 0.009 260)`  | हल्के फिल और बैंड                            |
+| `--muted-foreground`     | `text-muted-foreground`     | `oklch(0.5 0.012 260)`    | `oklch(0.72 0.01 260)`   | गौण/सहायक टेक्स्ट (AA कॉन्ट्रास्ट)             |
+| `--accent`               | `bg-accent`                 | `oklch(0.94 0.006 260)`   | `oklch(0.27 0.011 260)`  | होवर और सक्रिय आइटम बैकग्राउंड               |
 | `--accent-foreground`    | `text-accent-foreground`    | `oklch(0.175 0.01 260)`   | `oklch(0.97 0.003 260)`  | एक्सेंट फिल पर टेक्स्ट                         |
 | `--destructive`          | `text-destructive`          | `oklch(0.535 0.215 25)`   | `oklch(0.72 0.17 22)`    | एरर और विनाशकारी कार्रवाइयां (AA कॉन्ट्रास्ट) |
 | `--success`              | `text-success`              | `oklch(0.5 0.136 150)`    | `oklch(0.77 0.18 152)`   | पूर्ण, स्वीकृत                               |
-| `--warning`              | `text-warning`              | `oklch(0.53 0.133 53)`    | `oklch(0.82 0.155 75)`   | ध्यान आवश्यक                               |
+| `--warning`              | `text-warning`              | `oklch(0.53 0.133 53)`    | `oklch(0.79 0.155 75)`   | ध्यान आवश्यक                               |
 | `--info`                 | `text-info`                 | `oklch(0.51 0.112 238)`   | `oklch(0.77 0.125 235)`  | प्रक्रिया में, तटस्थ सूचना                     |
 | `--border`               | `border-border`             | `oklch(0.905 0.004 260)`  | `oklch(1 0 0 / 8%)`      | महीन विभाजक और कार्ड रिंग्स                 |
-| `--input`                | `border-input`              | `oklch(0.88 0.006 260)`   | `oklch(1 0 0 / 12%)`     | इनपुट बॉर्डर                               |
+| `--input`                | `border-input`              | `oklch(0.83 0.008 260)`   | `oklch(1 0 0 / 18%)`     | इनपुट बॉर्डर                               |
 | `--ring`                 | `ring-ring`                 | `var(--primary)`          | `var(--primary)`         | फोकस रिंग्स                                |
-| `--sidebar`              | `bg-sidebar`                | `oklch(0.985 0.002 260)`  | `oklch(0.14 0.007 260)`  | साइडबार बैकग्राउंड                          |
+| `--sidebar`              | `bg-sidebar`                | `oklch(0.985 0.002 260)`  | `oklch(0.165 0.007 260)` | साइडबार बैकग्राउंड                          |
 
 मानक shadcn टोकन के अलावा, `theme.css` ऐसे कंट्रोल और इंटरैक्शन टोकन परिभाषित करता है जिन्हें कंपोनेंट्स आंतरिक रूप से इस्तेमाल करते हैं:
 

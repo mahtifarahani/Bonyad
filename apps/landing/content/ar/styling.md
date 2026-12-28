@@ -32,28 +32,28 @@
 
 | الرمز                    | مثال فئة                    | الفاتح (`:root:not(.dark)`) | الداكن (`.dark`)         | الدور                                  |
 | ------------------------ | --------------------------- | --------------------------- | ------------------------ | -------------------------------------- |
-| `--background`           | `bg-background`             | `oklch(0.978 0.002 260)`    | `oklch(0.125 0.006 260)` | خلفية الصفحة                           |
+| `--background`           | `bg-background`             | `oklch(0.978 0.002 260)`    | `oklch(0.145 0.007 260)` | خلفية الصفحة                           |
 | `--foreground`           | `text-foreground`           | `oklch(0.175 0.01 260)`     | `oklch(0.97 0.003 260)`  | نص المتن الافتراضي                      |
-| `--card`                 | `bg-card`                   | `oklch(1 0 0)`              | `oklch(0.165 0.007 260)` | البطاقات والألواح المرتفعة              |
+| `--card`                 | `bg-card`                   | `oklch(1 0 0)`              | `oklch(0.19 0.008 260)`  | البطاقات والألواح المرتفعة              |
 | `--card-foreground`      | `text-card-foreground`      | `oklch(0.175 0.01 260)`     | `oklch(0.97 0.003 260)`  | النص داخل البطاقات                     |
-| `--popover`              | `bg-popover`                | `oklch(1 0 0)`              | `oklch(0.2 0.008 260)`   | النوافذ المنبثقة والقوائم              |
+| `--popover`              | `bg-popover`                | `oklch(1 0 0)`              | `oklch(0.225 0.009 260)` | النوافذ المنبثقة والقوائم              |
 | `--popover-foreground`   | `text-popover-foreground`   | `oklch(0.175 0.01 260)`     | `oklch(0.97 0.003 260)`  | النص داخل الطبقات المنبثقة             |
-| `--primary`              | `bg-primary`                | `oklch(0.488 0.217 262)`    | `oklch(0.66 0.18 256)`   | لون الهوية الأزرق الساطع                |
+| `--primary`              | `bg-primary`                | `oklch(0.488 0.217 262)`    | `oklch(0.67 0.17 256)`   | لون الهوية الأزرق الساطع                |
 | `--primary-foreground`   | `text-primary-foreground`   | `oklch(1 0 0)`              | `oklch(0.125 0.006 260)` | النص فوق السطوح الأساسية                |
-| `--secondary`            | `bg-secondary`              | `oklch(0.955 0.005 260)`    | `oklch(0.24 0.009 260)`  | سطح محايد ناعم (`variant="secondary"`) |
+| `--secondary`            | `bg-secondary`              | `oklch(0.955 0.005 260)`    | `oklch(0.26 0.01 260)`   | سطح محايد ناعم (`variant="secondary"`) |
 | `--secondary-foreground` | `text-secondary-foreground` | `oklch(0.175 0.01 260)`     | `oklch(0.97 0.003 260)`  | النص فوق السطوح الثانوية               |
-| `--muted`                | `bg-muted`                  | `oklch(0.955 0.004 260)`    | `oklch(0.215 0.008 260)` | تعبئات وأشرطة هادئة                    |
-| `--muted-foreground`     | `text-muted-foreground`     | `oklch(0.5 0.012 260)`      | `oklch(0.71 0.01 260)`   | نص ثانوي ومساعد (تباين AA)             |
-| `--accent`               | `bg-accent`                 | `oklch(0.955 0.006 260)`    | `oklch(0.25 0.01 260)`   | خلفيات التمرير والعنصر النشط           |
+| `--muted`                | `bg-muted`                  | `oklch(0.955 0.004 260)`    | `oklch(0.24 0.009 260)`  | تعبئات وأشرطة هادئة                    |
+| `--muted-foreground`     | `text-muted-foreground`     | `oklch(0.5 0.012 260)`      | `oklch(0.72 0.01 260)`   | نص ثانوي ومساعد (تباين AA)             |
+| `--accent`               | `bg-accent`                 | `oklch(0.94 0.006 260)`     | `oklch(0.27 0.011 260)`  | خلفيات التمرير والعنصر النشط           |
 | `--accent-foreground`    | `text-accent-foreground`    | `oklch(0.175 0.01 260)`     | `oklch(0.97 0.003 260)`  | النص فوق تعبئات التمييز                |
 | `--destructive`          | `text-destructive`          | `oklch(0.535 0.215 25)`     | `oklch(0.72 0.17 22)`    | الأخطاء والإجراءات التدميرية (تباين AA)  |
 | `--success`              | `text-success`              | `oklch(0.5 0.136 150)`      | `oklch(0.77 0.18 152)`   | مكتمل، معتمد                           |
-| `--warning`              | `text-warning`              | `oklch(0.53 0.133 53)`      | `oklch(0.82 0.155 75)`   | يحتاج انتباهاً                          |
+| `--warning`              | `text-warning`              | `oklch(0.53 0.133 53)`      | `oklch(0.79 0.155 75)`   | يحتاج انتباهاً                          |
 | `--info`                 | `text-info`                 | `oklch(0.51 0.112 238)`     | `oklch(0.77 0.125 235)`  | قيد التنفيذ، معلومات محايدة            |
 | `--border`               | `border-border`             | `oklch(0.905 0.004 260)`    | `oklch(1 0 0 / 8%)`      | الفواصل الدقيقة وإطارات البطاقات       |
-| `--input`                | `border-input`              | `oklch(0.88 0.006 260)`     | `oklch(1 0 0 / 12%)`     | حدود الحقول                            |
+| `--input`                | `border-input`              | `oklch(0.83 0.008 260)`     | `oklch(1 0 0 / 18%)`     | حدود الحقول                            |
 | `--ring`                 | `ring-ring`                 | `var(--primary)`            | `var(--primary)`         | حلقات التركيز                          |
-| `--sidebar`              | `bg-sidebar`                | `oklch(0.985 0.002 260)`    | `oklch(0.14 0.007 260)`  | خلفية الشريط الجانبي                   |
+| `--sidebar`              | `bg-sidebar`                | `oklch(0.985 0.002 260)`    | `oklch(0.165 0.007 260)` | خلفية الشريط الجانبي                   |
 
 إضافة إلى رموز shadcn القياسية، يعرّف `theme.css` رموز تحكم وتفاعل تستخدمها المكونات داخلياً:
 

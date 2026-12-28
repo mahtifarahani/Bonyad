@@ -32,28 +32,28 @@ Bonyad suit une échelle d’élévation précise afin que les surfaces se disti
 
 | Jeton                    | Exemple d’utilitaire        | Clair (`:root:not(.dark)`) | Sombre (`.dark`)         | Rôle                                            |
 | ------------------------ | --------------------------- | -------------------------- | ------------------------ | ----------------------------------------------- |
-| `--background`           | `bg-background`             | `oklch(0.978 0.002 260)`   | `oklch(0.125 0.006 260)` | Fond de page                                    |
+| `--background`           | `bg-background`             | `oklch(0.978 0.002 260)`   | `oklch(0.145 0.007 260)` | Fond de page                                    |
 | `--foreground`           | `text-foreground`           | `oklch(0.175 0.01 260)`    | `oklch(0.97 0.003 260)`  | Texte courant par défaut                        |
-| `--card`                 | `bg-card`                   | `oklch(1 0 0)`             | `oklch(0.165 0.007 260)` | Cartes et blocs surélevés                       |
+| `--card`                 | `bg-card`                   | `oklch(1 0 0)`             | `oklch(0.19 0.008 260)`  | Cartes et blocs surélevés                       |
 | `--card-foreground`      | `text-card-foreground`      | `oklch(0.175 0.01 260)`    | `oklch(0.97 0.003 260)`  | Texte dans les cartes                           |
-| `--popover`              | `bg-popover`                | `oklch(1 0 0)`             | `oklch(0.2 0.008 260)`   | Boîtes de dialogue, menus, popovers             |
+| `--popover`              | `bg-popover`                | `oklch(1 0 0)`             | `oklch(0.225 0.009 260)` | Boîtes de dialogue, menus, popovers             |
 | `--popover-foreground`   | `text-popover-foreground`   | `oklch(0.175 0.01 260)`    | `oklch(0.97 0.003 260)`  | Texte dans les couches superposées              |
-| `--primary`              | `bg-primary`                | `oklch(0.488 0.217 262)`   | `oklch(0.66 0.18 256)`   | Bleu électrique de marque                       |
+| `--primary`              | `bg-primary`                | `oklch(0.488 0.217 262)`   | `oklch(0.67 0.17 256)`   | Bleu électrique de marque                       |
 | `--primary-foreground`   | `text-primary-foreground`   | `oklch(1 0 0)`             | `oklch(0.125 0.006 260)` | Texte sur surface primaire                      |
-| `--secondary`            | `bg-secondary`              | `oklch(0.955 0.005 260)`   | `oklch(0.24 0.009 260)`  | Surface neutre douce (`variant="secondary"`)    |
+| `--secondary`            | `bg-secondary`              | `oklch(0.955 0.005 260)`   | `oklch(0.26 0.01 260)`   | Surface neutre douce (`variant="secondary"`)    |
 | `--secondary-foreground` | `text-secondary-foreground` | `oklch(0.175 0.01 260)`    | `oklch(0.97 0.003 260)`  | Texte sur surface secondaire                    |
-| `--muted`                | `bg-muted`                  | `oklch(0.955 0.004 260)`   | `oklch(0.215 0.008 260)` | Remplissages et bandeaux discrets               |
-| `--muted-foreground`     | `text-muted-foreground`     | `oklch(0.5 0.012 260)`     | `oklch(0.71 0.01 260)`   | Texte secondaire et d’aide (contraste AA)       |
-| `--accent`               | `bg-accent`                 | `oklch(0.955 0.006 260)`   | `oklch(0.25 0.01 260)`   | Fond au survol et sur élément actif             |
+| `--muted`                | `bg-muted`                  | `oklch(0.955 0.004 260)`   | `oklch(0.24 0.009 260)`  | Remplissages et bandeaux discrets               |
+| `--muted-foreground`     | `text-muted-foreground`     | `oklch(0.5 0.012 260)`     | `oklch(0.72 0.01 260)`   | Texte secondaire et d’aide (contraste AA)       |
+| `--accent`               | `bg-accent`                 | `oklch(0.94 0.006 260)`    | `oklch(0.27 0.011 260)`  | Fond au survol et sur élément actif             |
 | `--accent-foreground`    | `text-accent-foreground`    | `oklch(0.175 0.01 260)`    | `oklch(0.97 0.003 260)`  | Texte sur fond accentué                         |
 | `--destructive`          | `text-destructive`          | `oklch(0.535 0.215 25)`    | `oklch(0.72 0.17 22)`    | Erreurs et actions destructrices (contraste AA) |
 | `--success`              | `text-success`              | `oklch(0.5 0.136 150)`     | `oklch(0.77 0.18 152)`   | Terminé, validé                                 |
-| `--warning`              | `text-warning`              | `oklch(0.53 0.133 53)`     | `oklch(0.82 0.155 75)`   | Demande de l’attention                          |
+| `--warning`              | `text-warning`              | `oklch(0.53 0.133 53)`     | `oklch(0.79 0.155 75)`   | Demande de l’attention                          |
 | `--info`                 | `text-info`                 | `oklch(0.51 0.112 238)`    | `oklch(0.77 0.125 235)`  | En cours, information neutre                    |
 | `--border`               | `border-border`             | `oklch(0.905 0.004 260)`   | `oklch(1 0 0 / 8%)`      | Séparateurs fins et contours de cartes          |
-| `--input`                | `border-input`              | `oklch(0.88 0.006 260)`    | `oklch(1 0 0 / 12%)`     | Bordures des champs de saisie                   |
+| `--input`                | `border-input`              | `oklch(0.83 0.008 260)`    | `oklch(1 0 0 / 18%)`     | Bordures des champs de saisie                   |
 | `--ring`                 | `ring-ring`                 | `var(--primary)`           | `var(--primary)`         | Anneaux de focus                                |
-| `--sidebar`              | `bg-sidebar`                | `oklch(0.985 0.002 260)`   | `oklch(0.14 0.007 260)`  | Fond de la barre latérale                       |
+| `--sidebar`              | `bg-sidebar`                | `oklch(0.985 0.002 260)`   | `oklch(0.165 0.007 260)` | Fond de la barre latérale                       |
 
 En plus des jetons standard de shadcn, `theme.css` définit des jetons de contrôle et d’interaction utilisés en interne par les composants :
 
