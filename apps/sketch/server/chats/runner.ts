@@ -622,6 +622,11 @@ export class Runner {
               })
               if (m.plugin_errors?.length)
                 console.warn('SDK plugin errors', m.plugin_errors)
+              // Without its docs the agent guesses, and nothing on the page says so.
+              const down = m.mcp_servers?.filter(
+                ({ status }) => status !== 'connected' && status !== 'pending',
+              )
+              if (down?.length) console.error('MCP servers not connected', down)
               if (this.deps.debugInit)
                 console.log(
                   'sdk init',

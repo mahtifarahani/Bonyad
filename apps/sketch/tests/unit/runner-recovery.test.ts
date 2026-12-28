@@ -118,6 +118,25 @@ test('init plugin_errors are logged instead of silently ignored', async () => {
   ])
 })
 
+test('an MCP server that did not connect is reported', async () => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+  const down = { name: 'bonyad-ui', status: 'failed' }
+  script = async function* () {
+    yield {
+      type: 'system',
+      subtype: 'init',
+      session_id: 'sdk',
+      claude_code_version: 'test',
+      mcp_servers: [{ name: 'sketch', status: 'connected' }, down],
+    } as unknown as SDKMessage
+    yield replay('first')
+    yield success
+  }
+  await runner.send('chat', 'first')
+  await runner.idle('chat')
+  expect(error).toHaveBeenCalledWith('MCP servers not connected', [down])
+})
+
 test('cancel re-queues an un-echoed steer but does not replay one that was consumed', async () => {
   let fail!: () => void
   const wait = new Promise<void>((resolve) => {

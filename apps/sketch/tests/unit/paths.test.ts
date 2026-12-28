@@ -1,13 +1,16 @@
-import { existsSync } from 'node:fs'
+import { existsSync, realpathSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { expect, test } from 'vitest'
 
 import {
   assertSessionId,
+  APP_ROOT,
   chatDir,
   demoDir,
   DEMOS_DIR,
+  diskPath,
+  missingMcpServers,
   REPO_ROOT,
   shotsDir,
 } from '../../server/paths.ts'
@@ -26,4 +29,18 @@ test('REPO_ROOT holds pnpm-workspace.yaml', () =>
 test('shots stay under their chat and reject unsafe session ids', () => {
   expect(shotsDir('abc')).toBe(join(chatDir('abc'), 'shots'))
   expect(() => shotsDir('../escape')).toThrow('invalid session id')
+})
+
+test('paths have the case on disk, so a file is always inside its own root', () => {
+  expect(APP_ROOT).toBe(realpathSync.native(APP_ROOT))
+  const other = APP_ROOT.toUpperCase()
+  // Only a case-insensitive disk opens it.
+  expect(diskPath(other)).toBe(existsSync(other) ? APP_ROOT : other)
+  expect(diskPath('/not/there')).toBe('/not/there')
+})
+
+test('an MCP server without its built file is named', () => {
+  expect(
+    missingMcpServers({ here: import.meta.filename, gone: '/not/dist.js' }),
+  ).toEqual(['gone'])
 })

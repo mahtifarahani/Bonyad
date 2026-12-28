@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import {
   emptyDefaultIssue,
   inspectPreviewContent,
+  sparseRecordIssue,
   tableLayoutIssues,
 } from '../../preview/page-health.ts'
 import { browserLaunchOptions } from '../../server/env.ts'
@@ -167,3 +168,23 @@ test('the page counts surfaces outside dialogs: rows, chart marks, empty texts, 
     await browser.close()
   }
 }, 15_000)
+
+test('a record page that leaves the lower half blank is reported', async () => {
+  const browser = await chromium.launch(browserLaunchOptions())
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1440, height: 900 },
+    })
+    const issue = async (height: number, more = '') => {
+      await page.setContent(
+        `<body style="margin:0"><p style="margin:0;height:${height}px">Facts of the record</p>${more}</body>`,
+      )
+      return sparseRecordIssue(await page.evaluate(inspectPreviewContent))
+    }
+    expect(await issue(400)).toContain('ends at 400px of a 900px screen')
+    expect(await issue(800)).toBeUndefined()
+    expect(await issue(400, '<form><input /></form>')).toBeUndefined()
+  } finally {
+    await browser.close()
+  }
+})

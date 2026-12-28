@@ -8,6 +8,7 @@ import { inspectLayoutGeometry } from '../../preview/layout-geometry.ts'
 import {
   emptyDefaultIssue,
   inspectPreviewContent,
+  sparseRecordIssue,
   tableLayoutIssues,
 } from '../../preview/page-health.ts'
 import { LAYOUT_PREFIX } from '../lint/provenance.ts'
@@ -303,6 +304,9 @@ async function inspectRoute(
       ? undefined
       : emptyDefaultIssue(health.surfaces)
   if (empty) design.push(empty)
+  // The record itself, not its tabs: a tab may be short.
+  const sparse = /\$\w+\/?$/.test(key ?? '') && sparseRecordIssue(health)
+  if (sparse) design.push(sparse)
   const { findings } = await bounded(() => page.evaluate(inspectLayoutGeometry))
   for (const { severity, message } of findings)
     if (severity === 'error') design.push(LAYOUT_PREFIX + message)

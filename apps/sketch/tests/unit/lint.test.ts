@@ -103,6 +103,21 @@ test('ravand check runs on files/', async () => {
   )
 })
 
+test('ravand check knows the panel locale from example.tsx', async () => {
+  const digits = async (locale: string) =>
+    (
+      await lintDemo(
+        demo({
+          'example.tsx': `<MiniPanel routes={routes}${locale} />`,
+          'files/modules/A/components/T/T.tsx':
+            'export const T = () => <b>{patient.phone}</b>',
+        }),
+      )
+    ).filter((error) => error.includes('[cell-digits]')).length
+  expect(await digits('')).toBe(1)
+  expect(await digits(' locale="en"')).toBe(0)
+})
+
 test('the finished fixture demo passes every lint', async () => {
   const { APP_ROOT } = await import('../../server/paths.ts')
   expect(await lintDemo(join(APP_ROOT, 'tests/fixtures/build'))).toEqual([])

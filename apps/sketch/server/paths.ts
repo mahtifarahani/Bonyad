@@ -1,7 +1,14 @@
+import { existsSync, realpathSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-export const APP_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+/** The path with the case on disk: `…/Bonyad` opens `…/bonyad` on a Mac, but isn't a prefix of its files. */
+export const diskPath = (path: string) =>
+  existsSync(path) ? realpathSync.native(path) : path
+
+export const APP_ROOT = diskPath(
+  resolve(dirname(fileURLToPath(import.meta.url)), '..'),
+)
 // The Bonyad repository: sketch sits at <repo>/apps/sketch.
 export const REPO_ROOT = resolve(
   process.env.SKETCH_REPO_ROOT ?? resolve(APP_ROOT, '../..'),
@@ -43,6 +50,10 @@ export const BONYAD_MCP = {
   'bonyad-ui': join(REPO_ROOT, 'packages/ui-mcp/dist/index.js'),
   'bonyad-ravand': join(REPO_ROOT, 'packages/ravand-mcp/dist/index.js'),
 } as const
+/** The MCP servers whose file is missing: a chat would silently have no component and recipe docs. */
+export const missingMcpServers = (
+  servers: Record<string, string> = BONYAD_MCP,
+) => Object.keys(servers).filter((name) => !existsSync(servers[name]!))
 export function inside(root: string, abs: string): boolean {
   const rel = relative(root, abs)
   return rel !== '..' && !rel.startsWith('../') && !isAbsolute(rel)

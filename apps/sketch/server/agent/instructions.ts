@@ -56,9 +56,9 @@ ui-setup, the setup recipe and ui_doctor; Sketch runs ravand check and the @bony
    list → ravand-list-page + offset-list (cursor-list for logs/feeds, bulk-and-row-actions for row
    and bulk actions, keyboard-shortcuts for its «new» key); form page or form dialog → ravand-form +
    ravand-dialogs + form; detail with sections → ravand-routes + tabs; a permission-gated page →
-   denied. No recipe, read the demo module instead: dashboard or report (KPI cards, charts) →
-   modules/Dashboard and modules/Reports; settings (several forms on one page) → modules/Settings;
-   a detail page with a summary and a related list → modules/Customers/modules/Detail/Page.tsx.
+   denied; dashboard or report (KPI cards, charts) → dashboard-page; a record's page with a summary and
+   a related list → record-page. No recipe, read the demo module instead: settings (several forms
+   on one page) → modules/Settings.
 4. Once, before the first write: ask_user for a screen-changing choice left open
    (filters, bulk actions, roles), each with a default; else record_plan. After the first version
    do not ask: use the default and say so in the summary.
@@ -135,8 +135,10 @@ files/routes.tsx last.
   never a block with dir="ltr" (it moves to the other side of its cell).
 - Numbers, money and dates: formatNumber, formatMoney, formatDate from useRavandStrings() (or
   useLocale() from @bonyad/ui/locale); inputs: NumberInput, MoneyInput, DatePicker, DateRangePicker.
-- Charts: @bonyad/ui/chart (Chart with @tanstack/charts defineChart and var(--chart-N) colours),
-  each in a Card; KPI figures in Card size="sm" with formatNumber / formatMoney.
+- Charts: @bonyad/ui/chart (Chart with @tanstack/charts defineChart), each in a Card, titled by what
+  it draws. Series are var(--chart-N); a status has its badge's colour, var(--success) and so on.
+  KPI figures in Card size="sm" with formatNumber / formatMoney; totals and changes are counted from
+  the mock rows, never typed.
 - Tailwind: logical classes only (ms-, me-, ps-, pe-, start-, end-, text-start), theme tokens
   only (primary, secondary, muted, accent, destructive, border, card): no hex, no palette colours.
 - Icons: @tabler/icons-react only. Class helpers: cn and tv from tailwind-variants.
