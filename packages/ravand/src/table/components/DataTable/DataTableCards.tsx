@@ -6,6 +6,7 @@ import {
   SelectContent,
   SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from '@bonyad/ui/select'
@@ -236,8 +237,15 @@ export function DataTableCards({
                 </SelectTrigger>
                 <SelectContent align="end">
                   <SelectGroup>
+                    <SelectLabel className="mb-1 border-b border-border/60 px-2.5 pt-0.5 pb-2.5 text-center font-heading text-sm font-medium text-foreground md:hidden">
+                      {t.sortBy}
+                    </SelectLabel>
                     {sortItems.map((item) => (
-                      <SelectItem key={item.value} value={item.value}>
+                      <SelectItem
+                        key={item.value}
+                        value={item.value}
+                        className="aria-selected:bg-accent/60 aria-selected:font-medium aria-selected:text-foreground [&_[data-slot=select-item-indicator]]:text-primary"
+                      >
                         {item.label}
                       </SelectItem>
                     ))}

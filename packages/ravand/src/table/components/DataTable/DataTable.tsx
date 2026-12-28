@@ -166,7 +166,10 @@ export function DataTable({
 
   const message = (content: ReactNode) => (
     <TableRow className="hover:bg-transparent">
-      <TableCell colSpan={columns.length} className="p-0">
+      <TableCell
+        colSpan={columns.length}
+        className="p-0 first:ps-0 last:pe-0 xl:px-0 xl:first:ps-0 xl:last:pe-0"
+      >
         {content}
       </TableCell>
     </TableRow>

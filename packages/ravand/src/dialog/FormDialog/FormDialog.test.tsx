@@ -107,6 +107,11 @@ describe('FormDialog', () => {
       expect(footerButtons(footer)).toEqual(['انصراف', 'ذخیره'])
       // …and, like DialogFooter on a narrow screen, the main action shows on top.
       expect(footer?.className).toContain('flex-col-reverse')
+      expect(footer?.className).toContain('border-t')
+      expect(footer?.className).toContain('border-border/60')
+      const body = drawer.querySelector('.overflow-y-auto')
+      expect(body?.className).toContain('scroll-fade-y')
+      expect(body?.className).toContain('pb-6')
       fireEvent.click(screen.getByRole('button', { name: 'انصراف' }))
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     })

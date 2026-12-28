@@ -78,11 +78,11 @@ export function FormDialog({
               <DrawerDescription>{description}</DrawerDescription>
             )}
           </DrawerHeader>
-          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 py-4 [--scroll-fade-reveal:1.5rem] [--scroll-fade-size:2.5rem] supports-[animation-timeline:scroll()]:scroll-fade-y">
+          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pt-4 pb-6 [--scroll-fade-reveal:1.5rem] [--scroll-fade-size:2.5rem] supports-[animation-timeline:scroll()]:scroll-fade-y">
             {body}
           </div>
           {/* Same order as the dialog: cancel, then the actions (stacked, the actions on top). */}
-          <DrawerFooter className="flex-col-reverse border-t pt-4">
+          <DrawerFooter className="flex-col-reverse border-t border-border/60 bg-popover pt-4">
             <DrawerClose render={<Button type="button" variant="outline" />}>
               {t.cancel}
             </DrawerClose>

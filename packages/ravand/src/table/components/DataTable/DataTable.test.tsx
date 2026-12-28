@@ -545,4 +545,39 @@ describe('DataTable string sortable headers', () => {
       view.unmount()
     }
   })
+
+  it('shows a phone-only sort drawer header and active checkmark in both locales', async () => {
+    setViewportWidth(375)
+    for (const [locale, label] of [
+      ['fa-IR', 'مرتب‌سازی'],
+      ['en-US', 'Sort by'],
+    ] as const) {
+      const view = renderList({
+        search: listSearch,
+        columns,
+        fetch: fetchRows,
+        locale,
+      })
+      expect(await screen.findByText('ORD-1044')).toBeTruthy()
+
+      const sortTrigger = screen.getByRole('combobox', { name: label })
+      fireEvent.click(sortTrigger)
+
+      const options = await screen.findAllByRole('option')
+      const header = document.querySelector('[data-slot="select-group-label"]')
+      expect(header?.textContent).toBe(label)
+      expect(header?.className).toContain('md:hidden')
+
+      const active = options.find(
+        (option) => option.getAttribute('aria-selected') === 'true',
+      )
+      expect(active).toBeTruthy()
+      expect(active?.className).toContain('aria-selected:font-medium')
+      expect(
+        active?.querySelector('[data-slot="select-item-indicator"] svg'),
+      ).toBeTruthy()
+
+      view.unmount()
+    }
+  })
 })
