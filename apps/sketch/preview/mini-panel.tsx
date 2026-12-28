@@ -112,7 +112,7 @@ const brand = <Brand />
 const toolbar = (
   <div className="flex min-w-0 flex-1 items-center justify-end gap-1 sm:justify-between sm:gap-2">
     <CommandPalette />
-    <ThemeToggle size="icon-sm" className="size-9" />
+    <ThemeToggle size="icon-sm" className="size-9 max-md:size-10" />
   </div>
 )
 
