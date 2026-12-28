@@ -55,7 +55,8 @@ export interface DataTableProps {
    */
   layout?: DataTableLayout
   /**
-   * Custom content for one card when in card layout. Ravand still renders the list item, card
+   * Custom content for one card when in card layout, from TanStack's `Row`: the data is
+   * `row.original`. Ravand still renders the list item, card
    * shell and selected styling around it.
    */
   // oxlint-disable-next-line typescript/no-explicit-any -- DataTable is registered without a row generic

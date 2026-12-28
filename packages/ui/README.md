@@ -279,7 +279,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
 ### Choosing digits or calendar in the locale tag
 
-BCP 47 Unicode extensions select digits (`nu`) or calendar (`ca`) without changing the language:
+A locale brings its calendar: Jalali for `fa-IR`, Buddhist for `th-TH`, Gregorian for most others, `ar-SA` included. Hijri and Hebrew can't be shown and become Gregorian. BCP 47 Unicode extensions select other digits (`nu`) or another calendar (`ca`) without changing the language:
 
 ```tsx
 // Persian texts with Gregorian calendar and Latin digits

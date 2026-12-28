@@ -107,7 +107,8 @@ export interface ActionsColumnOptions {
 /**
  * The row-actions column: pinned at the inline end by `DataTable`, hidden screen-reader header,
  * not hideable, not sortable, and cells wrapped in `RowActions` so every list in a panel shares
- * the same alignment, button size and structure.
+ * the same alignment, button size and structure. `render` gets the row's data (`order.id`), not
+ * TanStack's `Row` (`row.original.id`).
  *
  * @example
  * export const orderColumns = col.columns([

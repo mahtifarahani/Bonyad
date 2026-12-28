@@ -33,9 +33,10 @@ const LocaleContext = React.createContext(localeValue('en-US'))
 
 type LocaleProviderProps = {
   /**
-   * The language, as a BCP 47 locale (`fa-IR`, `en-US`, `de-DE`, `ar-EG`). Digits and calendar are
-   * the locale's own; ask for others in the tag: `fa-IR-u-ca-gregory-nu-latn`. Default: the locale
-   * around it, `en-US` at the top.
+   * The language, as a BCP 47 locale (`fa-IR`, `en-US`, `de-DE`, `ar-EG`). It brings its digits and
+   * its calendar: Jalali for `fa-IR`, Buddhist for `th-TH`, Gregorian for most others, `ar-SA` too.
+   * Ask for others in the tag: `fa-IR-u-ca-gregory-nu-latn`. Hijri and Hebrew can't be shown and
+   * become Gregorian. Default: the locale around it, `en-US` at the top.
    */
   locale?: string
   /** The ISO 4217 currency of `formatMoney` and `MoneyInput`: `EUR`. In Persian the default is toman. */
