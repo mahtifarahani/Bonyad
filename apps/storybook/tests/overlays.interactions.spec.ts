@@ -202,8 +202,17 @@ async function scrollTo(
   target: Locator,
   touch: boolean,
 ) {
-  for (let turn = 0; turn < 10 && !(await isHit(target)); turn += 1)
+  if (await isHit(target)) return
+  let before = ''
+  for (let turn = 0; turn < 10; turn += 1) {
+    // A finger moves a list less than a wheel does, so it goes on until the list's end.
+    const now = JSON.stringify(await boxOf(target))
+    if (touch ? now === before : await isHit(target)) return
+    before = now
     await scrollDown(page, popup, touch)
+    // The list runs on for a moment after the finger leaves it.
+    if (touch) await settle(target)
+  }
 }
 
 /** Scrolls as a person does, with a finger or a wheel over the middle of the popup. */
@@ -216,12 +225,21 @@ async function scrollDown(page: Page, popup: Locator, touch: boolean) {
     await page.mouse.wheel(0, 3000)
   } else {
     const cdp = await page.context().newCDPSession(page)
-    await cdp.send('Input.synthesizeScrollGesture', {
-      x,
-      y,
-      yDistance: -3000,
-      speed: 8000,
-      gestureSourceType: 'touch',
+    // Finger by finger: `Input.synthesizeScrollGesture` sends no move in headless Chromium on Linux.
+    const finger = (type: 'touchStart' | 'touchMove', at: number) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: [{ x, y: at }],
+      })
+    const up = Math.min(400, y - 8)
+    await finger('touchStart', y)
+    for (let step = 1; step <= 10; step += 1) {
+      await finger('touchMove', y - (up * step) / 10)
+      await page.waitForTimeout(16)
+    }
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
     })
     await cdp.detach()
   }

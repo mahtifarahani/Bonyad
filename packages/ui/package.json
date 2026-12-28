@@ -26,12 +26,12 @@
   ],
   "homepage": "https://bonyad-landing.vercel.app",
   "bugs": {
-    "url": "https://github.com/mahtifarahani/bonyad/issues"
+    "url": "https://github.com/mahtifarahani/Bonyad/issues"
   },
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mahtifarahani/bonyad.git",
+    "url": "git+https://github.com/mahtifarahani/Bonyad.git",
     "directory": "packages/ui"
   },
   "files": [

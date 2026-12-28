@@ -25,12 +25,12 @@
   ],
   "homepage": "https://bonyad-landing.vercel.app",
   "bugs": {
-    "url": "https://github.com/mahtifarahani/bonyad/issues"
+    "url": "https://github.com/mahtifarahani/Bonyad/issues"
   },
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mahtifarahani/bonyad.git",
+    "url": "git+https://github.com/mahtifarahani/Bonyad.git",
     "directory": "packages/ravand"
   },
   "files": [
@@ -131,7 +131,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json && cp src/styles.css dist/styles.css && node ../../tooling/knowledge/cli.mjs ravand dist",
+    "build": "vite build && tsc -p tsconfig.build.json && node ../ui/scripts/fix-dts-aliases.mjs && cp src/styles.css dist/styles.css && node ../../tooling/knowledge/cli.mjs ravand dist",
     "test": "vitest run",
     "check-types": "tsc --noEmit"
   },
