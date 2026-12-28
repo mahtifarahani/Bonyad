@@ -77,4 +77,22 @@ describe('Select', () => {
     submit()
     expect(await screen.findByText('وضعیت را انتخاب کنید')).toBeTruthy()
   })
+
+  it('shows the placeholder, not the raw value, while its options load', async () => {
+    const { submit, onSubmit, unmount } = renderField<string | undefined>({
+      defaultValue: 'sup-3',
+      field: (f) => <f.Select label="تأمین‌کننده" options={[]} />,
+    })
+    expect(screen.getByRole('combobox').textContent).toBe('انتخاب کنید')
+    submit()
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith('sup-3'))
+    unmount()
+
+    // Loaded, but this value is not one of them: it is not hidden.
+    renderField<string | undefined>({
+      defaultValue: 'sup-3',
+      field: (f) => <f.Select label="تأمین‌کننده" options={statuses} />,
+    })
+    expect(screen.getByRole('combobox').textContent).toContain('sup-3')
+  })
 })

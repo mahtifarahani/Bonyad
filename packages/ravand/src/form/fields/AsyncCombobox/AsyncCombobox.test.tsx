@@ -88,4 +88,33 @@ describe('AsyncCombobox', () => {
     submit()
     expect(await screen.findByText('مشتری را انتخاب کنید')).toBeTruthy()
   })
+
+  it('shows no raw id while the first options load, then the label', async () => {
+    let load: (found: Customer[]) => void = () => {}
+    const slowQuery = (text: string) =>
+      queryOptions({
+        queryKey: ['slow-customers', text],
+        queryFn: () => new Promise<Customer[]>((resolve) => (load = resolve)),
+      })
+    const { submit, onSubmit } = renderField<string | undefined>({
+      defaultValue: '3',
+      field: (f) => (
+        <f.AsyncCombobox
+          label="مشتری"
+          query={slowQuery}
+          getLabel={(c) => c.name}
+          getValue={(c) => c.id}
+        />
+      ),
+    })
+    const input = screen.getByRole<HTMLInputElement>('combobox')
+    expect(input.value).toBe('')
+    submit()
+    await waitFor(() => expect(onSubmit).toHaveBeenLastCalledWith('3'))
+    load(customers)
+    await waitFor(() => expect(input.value).toBe('رضا کریمی'))
+    submit()
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(2))
+    expect(onSubmit).toHaveBeenLastCalledWith('3')
+  })
 })

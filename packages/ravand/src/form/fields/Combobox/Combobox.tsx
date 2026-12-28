@@ -96,7 +96,9 @@ export function Combobox({
   }
 
   if (multiple) {
-    const selected = Array.isArray(field.value) ? field.value : []
+    // No chips while the options load: they would show raw ids.
+    const selected =
+      Array.isArray(field.value) && optionList.length > 0 ? field.value : []
     return (
       <FieldFrame field={field} description={description}>
         <UiCombobox

@@ -20,7 +20,7 @@ import {
 import { useRavandStrings } from '../../../app'
 import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import { FieldFrame, type FieldOptions } from '../FieldFrame'
-import { pickedOf, type SelectOption } from '../options'
+import { type SelectOption } from '../options'
 
 export interface AsyncComboboxProps<
   TItem,
@@ -119,7 +119,12 @@ export function AsyncCombobox<TItem, TQueryKey extends QueryKey = QueryKey>({
         // The server filters; show every option it returns.
         filter={false}
         itemToLabel={(id: string) => labels.get(id) ?? id}
-        value={pickedOf(field.value)}
+        // Not the raw id while the first options load without an `initialLabel`.
+        value={
+          field.value && (options.data || labels.has(field.value))
+            ? field.value
+            : null
+        }
         onValueChange={(id: string | null) => field.onChange(id ?? undefined)}
         query={search}
         onQueryChange={(next) => setSearch(next)}

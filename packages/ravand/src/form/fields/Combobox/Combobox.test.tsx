@@ -93,4 +93,28 @@ describe('Combobox', () => {
     })
     expect(screen.getByRole('button', { name: 'Show options' })).toBeTruthy()
   })
+
+  it('shows no raw value while its options load, and keeps it', async () => {
+    const one = renderField<string | undefined>({
+      defaultValue: 'sup-3',
+      field: (f) => <f.Combobox label="تأمین‌کننده" options={[]} />,
+    })
+    const input = screen.getByRole<HTMLInputElement>('combobox')
+    expect(input.value).toBe('')
+    fireEvent.focus(input)
+    fireEvent.keyDown(input, { key: 'Backspace' })
+    fireEvent.blur(input)
+    one.submit()
+    await waitFor(() => expect(one.onSubmit).toHaveBeenCalledWith('sup-3'))
+    one.unmount()
+
+    const many = renderField<string[]>({
+      defaultValue: ['sup-3'],
+      field: (f) => <f.Combobox label="تأمین‌کننده" options={[]} multiple />,
+    })
+    expect(screen.queryByText('sup-3')).toBeNull()
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Backspace' })
+    many.submit()
+    await waitFor(() => expect(many.onSubmit).toHaveBeenCalledWith(['sup-3']))
+  })
 })
