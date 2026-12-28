@@ -17,6 +17,7 @@ export {
   scaffoldInApp,
 } from './in-panel.js'
 export { featureNames, type FeatureNames, singular } from './names.js'
+export { type PackageManager, packageManager } from './package-manager.js'
 export {
   SCAFFOLD_KINDS,
   scaffold,

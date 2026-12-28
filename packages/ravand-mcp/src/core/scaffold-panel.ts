@@ -1,6 +1,7 @@
 // `ravand add panel [--title <name>] [--locale <bcp47>]`: minimal single-language starter panel.
 import { readFileSync } from 'node:fs'
 
+import { addPackages, mswInit, type PackageManager } from './package-manager.js'
 import type {
   ScaffoldFile,
   ScaffoldOptions,
@@ -167,7 +168,10 @@ start().catch((error: unknown) => {
   console.error(error)
   // Say what is wrong instead of leaving the page blank.
   root.render(
-    <main role="alert" className="grid min-h-dvh place-content-center gap-2 p-6">
+    <main
+      role="alert"
+      className="grid min-h-dvh place-content-center gap-2 p-6"
+    >
       <h1 className="text-lg font-semibold">${t(copy, 'پنل باز نشد', 'The panel could not start')}</h1>
       <p className="max-w-prose text-sm text-muted-foreground" dir="auto">
         {error instanceof Error ? error.message : String(error)}
@@ -535,14 +539,137 @@ ${ui.map((key) => `  ${/^\w+$/.test(key) ? key : quote(key)}: ${quote(key)},`).j
 
 function dashboardPage(locale: 'fa' | 'en') {
   return `import { PageLayout } from '@bonyad/ravand/layouts'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@bonyad/ui/card'
+
+import { DailyChart, type DailyValue } from './components/DailyChart'
+
+// Made-up numbers: read them from the API with useQuery, or remove the card.
+const rows: DailyValue[] = [12, 18, 9, 22, 17, 25, 14].map((value, i) => ({
+  date: new Date(Date.now() - (6 - i) * 86_400_000).toISOString().slice(0, 10),
+  value,
+}))
 
 export function DashboardPage() {
   return (
     <PageLayout>
-      <p className="text-sm text-muted-foreground">
-        ${t(locale, 'به پنل مدیریت خوش آمدید.', 'Welcome to your admin panel.')}
-      </p>
+      <Card>
+        <CardHeader>
+          <CardTitle>${t(locale, 'هفت روز گذشته', 'Last seven days')}</CardTitle>
+          <CardDescription>${t(locale, 'نمونه، با عددهای ساختگی', 'A sample, with made-up numbers')}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <DailyChart rows={rows} label="${t(locale, 'تعداد', 'Count')}" />
+        </CardContent>
+      </Card>
     </PageLayout>
+  )
+}
+`
+}
+
+/** One working chart, so the next one is copied from it and not drawn with CSS. */
+function dailyChart() {
+  return `import { useMemo } from 'react'
+
+import {
+  barY,
+  Chart,
+  ChartTooltipContent,
+  defineChart,
+  scaleBand,
+  scaleLinear,
+  tooltip,
+} from '@bonyad/ui/chart'
+import { useDirection } from '@bonyad/ui/direction'
+import { useLocale } from '@bonyad/ui/locale'
+
+export interface DailyValue {
+  /** ISO date, one row per day. */
+  date: string
+  value: number
+}
+
+interface DailyChartProps {
+  rows: DailyValue[]
+  /** What is counted: the chart's name for a screen reader, and the label in its tooltip. */
+  label: string
+}
+
+/** A bar per day. For money pass the values through formatMoney instead of formatNumber. */
+export function DailyChart({ rows, label }: DailyChartProps) {
+  const { formatDate, formatNumber } = useLocale()
+  const dir = useDirection()
+  const definition = useMemo(
+    () =>
+      defineChart({
+        marks: [
+          barY(rows, {
+            x: 'date',
+            y: 'value',
+            fill: 'var(--chart-1)',
+            radius: { end: 4 },
+          }),
+        ],
+        scales: {
+          x: {
+            scale: () => scaleBand<string>().padding(0.3),
+            axis: {
+              line: false,
+              ticks: {
+                size: 0,
+                format: (date) =>
+                  formatDate(String(date), { weekday: 'short' }),
+              },
+            },
+          },
+          y: {
+            scale: scaleLinear,
+            nice: true,
+            grid: true,
+            axis: {
+              line: false,
+              ticks: {
+                size: 0,
+                format: (value) => formatNumber(Number(value)),
+              },
+            },
+          },
+        },
+        focus: 'nearest-x',
+        tooltip,
+      }),
+    [rows, formatDate, formatNumber],
+  )
+
+  return (
+    <Chart
+      definition={definition}
+      ariaLabel={label}
+      height={240}
+      renderTooltipBody={({ points }) => {
+        const row = points[0]?.datum
+        if (!row) return null
+        return (
+          <ChartTooltipContent
+            dir={dir}
+            title={formatDate(row.date)}
+            rows={[
+              {
+                label,
+                value: formatNumber(row.value),
+                color: 'var(--chart-1)',
+              },
+            ]}
+          />
+        )
+      }}
+    />
   )
 }
 `
@@ -584,10 +711,12 @@ import { ApiError } from '@/modules/API/client'
 
 /** The only file that knows the backend's error shape. */
 export const errors = {
+  // Only an ApiError's message reaches the user: any other (a lost connection) is the browser's, in
+  // English. For your own text throw new ApiError(text, 422, null).
   toMessage: (error) =>
-    error instanceof Error
+    error instanceof ApiError
       ? error.message
-      : '${t(locale, 'خطایی رخ داد.', 'Something went wrong.')}',
+      : '${t(locale, 'خطایی رخ داد. دوباره تلاش کنید.', 'Something went wrong. Try again.')}',
   toFieldErrors: (error) => (error instanceof ApiError ? error.fields : null),
   toStatus: (error) => (error instanceof ApiError ? error.status : undefined),
 } satisfies ErrorsAdapter
@@ -648,7 +777,7 @@ export async function request<T>(
 `
 }
 
-function mocksBrowser() {
+function mocksBrowser(manager: PackageManager | undefined) {
   return `import { setupWorker } from 'msw/browser'
 import { HttpNetworkFrame } from 'msw/experimental'
 
@@ -669,7 +798,7 @@ export async function startMocks() {
     })
   } catch (cause) {
     throw new Error(
-      'The mock API did not start. If public/mockServiceWorker.js is missing, run: pnpm exec msw init public --save. Otherwise this browser window blocks service workers.',
+      'The mock API did not start. If public/mockServiceWorker.js is missing, run: ${mswInit(manager)}. Otherwise this browser window blocks service workers.',
       { cause },
     )
   }
@@ -727,11 +856,16 @@ function tsconfig() {
 }
 
 /** A component's file and its barrel. */
-const component = (name: string, code: string): ScaffoldFile[] => [
-  { path: `modules/Panel/components/${name}/${name}.tsx`, code },
+const component = (
+  name: string,
+  code: string,
+  module = 'Panel',
+  names = name,
+): ScaffoldFile[] => [
+  { path: `modules/${module}/components/${name}/${name}.tsx`, code },
   {
-    path: `modules/Panel/components/${name}/index.ts`,
-    code: `export { ${name} } from './${name}'\n`,
+    path: `modules/${module}/components/${name}/index.ts`,
+    code: `export { ${names} } from './${name}'\n`,
   },
 ]
 
@@ -769,21 +903,25 @@ export function requiredPackages(routing: Routing) {
   }
 }
 
-export const packagesNote = ({
-  dependencies,
-  devDependencies,
-}: ReturnType<typeof requiredPackages>) =>
+export const packagesNote = (
+  { dependencies, devDependencies }: ReturnType<typeof requiredPackages>,
+  manager: PackageManager = 'pnpm',
+) =>
   `Install the packages package.json lacks: ${[
-    dependencies.length && `\`pnpm add ${dependencies.join(' ')}\``,
-    devDependencies.length && `\`pnpm add -D ${devDependencies.join(' ')}\``,
+    dependencies.length && `\`${addPackages(manager, dependencies)}\``,
+    devDependencies.length &&
+      `\`${addPackages(manager, devDependencies, true)}\``,
   ]
     .filter(Boolean)
     .join(
       ' and ',
-    )}. Charts need nothing more: import them from \`@bonyad/ui/chart\`.`
+    )}. Charts need nothing more: copy \`src/modules/Dashboard/components/DailyChart/\` (from \`@bonyad/ui/chart\`).`
 
 export function scaffoldPanel(
-  options: Pick<ScaffoldOptions, 'layout' | 'locale' | 'title' | 'routing'>,
+  options: Pick<
+    ScaffoldOptions,
+    'layout' | 'locale' | 'title' | 'routing' | 'packageManager'
+  >,
 ): ScaffoldResult {
   const parsed = parseLocale(options.locale ?? 'en')
   const { copy } = parsed
@@ -826,6 +964,12 @@ export function scaffoldPanel(
     { path: 'router.ts', code: routerTs(routing) },
     ...routes,
     { path: 'modules/Dashboard/Page.tsx', code: dashboardPage(copy) },
+    ...component(
+      'DailyChart',
+      dailyChart(),
+      'Dashboard',
+      'DailyChart, type DailyValue',
+    ),
     ...component('PanelBrand', panelBrand(title)),
     ...component('PanelToolbar', panelToolbar()),
     ...component('UserMenu', userMenu(copy)),
@@ -835,7 +979,7 @@ export function scaffoldPanel(
       ? [{ path: 'modules/Panel/strings.ts', code: stringsTs(parsed) }]
       : []),
     { path: 'modules/API/client.ts', code: clientTs(copy) },
-    { path: 'mocks/browser.ts', code: mocksBrowser() },
+    { path: 'mocks/browser.ts', code: mocksBrowser(options.packageManager) },
     { path: 'mocks/handlers/index.ts', code: mocksHandlersIndex() },
   ]
 
@@ -844,10 +988,9 @@ export function scaffoldPanel(
       ? 'src/modules/Panel/routes.tsx'
       : 'src/routes/__root.tsx'
   const steps: ScaffoldResult['steps'] = {
-    mockWorker:
-      'REQUIRED for the mock API: run `pnpm exec msw init public --save` once. It creates `public/mockServiceWorker.js`; without it the page only shows an error.',
+    mockWorker: `REQUIRED for the mock API: run \`${mswInit(options.packageManager)}\` once. It creates \`public/mockServiceWorker.js\`; without it the page only shows an error.`,
     projectFiles: `\`index.html\` and \`tsconfig.json\` are kept when they were there already: set \`<html lang="${parsed.htmlLang}" dir="${parsed.dir}">\`, \`<title>\` and \`<div id="root">\` in the first, and the \`@/*\` path and \`"types": ["node", "vite/client"]\` in the second.`,
-    packages: packagesNote(requiredPackages(routing)),
+    packages: packagesNote(requiredPackages(routing), options.packageManager),
   }
   const notes = [
     steps.mockWorker!,

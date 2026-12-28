@@ -10,12 +10,14 @@ import { dirname, join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
+import { check } from './check.js'
 import {
   panelNotesLeft,
   panelRouting,
   type PanelScaffoldResult,
   scaffoldInApp,
 } from './in-panel.js'
+import { packageManager } from './package-manager.js'
 import { scaffold, type ScaffoldOptions } from './scaffold.js'
 
 const dirs: string[] = []
@@ -207,5 +209,35 @@ describe('panelNotesLeft', () => {
     expect(notes()).not.toContain('msw init')
     expect(notes()).toContain('`pnpm add @bonyad/ravand react ')
     expect(notes()).not.toMatch(/ zod/)
+  })
+})
+
+describe('package manager', () => {
+  it.each([
+    ['package-lock.json', 'npx msw init', 'npm install -D '],
+    ['yarn.lock', 'yarn msw init', 'yarn add -D '],
+    ['bun.lock', 'bunx msw init', 'bun add -d '],
+    ['pnpm-lock.yaml', 'pnpm exec msw init', 'pnpm add -D '],
+  ])('prints commands that run with a %s', (lock, init, install) => {
+    const src = panel()
+    write(src, `../${lock}`, '')
+    const result = scaffoldInApp({ kinds: ['panel'] }, src)
+    const notes = panelNotesLeft(result, src, []).join('\n')
+    expect(notes).toContain(init)
+    expect(notes).toContain(install)
+    const browser = result.files.find(({ path }) => path === 'mocks/browser.ts')
+    expect(browser!.code).toContain(init)
+    // `ravand check` says the same.
+    expect(
+      check(src).problems.find(({ rule }) => rule === 'mock-worker')!.fix,
+    ).toContain(init)
+  })
+
+  it('goes by packageManager before a lockfile, also above the app', () => {
+    const src = panel()
+    write(src, '../apps/web/package.json', '{}')
+    write(src, '../package.json', '{ "packageManager": "yarn@4.1.0" }')
+    write(src, '../package-lock.json', '')
+    expect(packageManager(join(src, '../apps/web'))).toBe('yarn')
   })
 })

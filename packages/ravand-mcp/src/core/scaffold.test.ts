@@ -115,6 +115,40 @@ describe('scaffold', () => {
     expect(result.notes[0]).toContain("| 'customers.read' | 'customers.write'")
   })
 
+  it('starts English sentences with a capital, whatever the item is called', () => {
+    const { files, notes } = scaffold({
+      feature: 'SavedReplies',
+      kinds: ['list', 'form', 'tabs'],
+      mocks: true,
+    })
+    const code = files.map((file) => file.code).join('\n')
+    expect(code).toContain("'Saved reply created.'")
+    expect(code).toContain("title: 'Saved replies'")
+    expect(code).toContain("title: 'Saved reply'")
+    expect(code).toContain('New saved reply')
+    expect(code).not.toMatch(/'saved reply/)
+    expect(notes.join('\n')).toContain(
+      'The first tab is the index route: routes/(app)/saved-replies/$id/index.tsx',
+    )
+  })
+
+  it("shows only the API's own messages", () => {
+    const errors = fileCode(scaffold({ kinds: ['panel'] }), 'Panel/errors.ts')
+    expect(errors).toMatch(/error instanceof ApiError\s*\? error\.message/)
+    expect(errors).not.toContain('instanceof Error')
+  })
+
+  it('gives the dashboard a chart to copy', () => {
+    const { files } = scaffold({ kinds: ['panel'], locale: 'fa' })
+    const paths = files.map(({ path }) => path)
+    expect(paths).toContain(
+      'modules/Dashboard/components/DailyChart/DailyChart.tsx',
+    )
+    expect(
+      files.find(({ path }) => path === 'modules/Dashboard/Page.tsx')!.code,
+    ).toContain('عددهای ساختگی')
+  })
+
   it('writes English labels and messages by default', () => {
     const options = {
       feature: 'Customers',
@@ -487,11 +521,18 @@ describe('scaffold', () => {
       scaffold({ feature: 'Rooms', kinds }).files.find(
         ({ path }) => path === 'modules/Rooms/Page.tsx',
       )!.code
-    expect(page(['list', 'form'])).toContain(
-      '<CreateButton render={<Link to="/rooms/new" />} permission="rooms.write">',
-    )
+    expect(page(['list', 'form'])).toContain(`    <PageLayout
+      actions={
+        <CreateButton
+          render={<Link to="/rooms/new" />}
+          permission="rooms.write"
+        >
+          New room
+        </CreateButton>
+      }
+    >`)
     expect(page(['list', 'dialog'])).toContain(
-      '<CreateButton onClick={() => void showModal(CreateRoomDialog)}',
+      'onClick={() => void showModal(CreateRoomDialog)}\n          permission=',
     )
     expect(page(['list', 'form', 'dialog'])).toContain('Quick add')
     expect(page(['list'])).not.toContain('CreateButton')

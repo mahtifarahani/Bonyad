@@ -6,6 +6,7 @@ import { join } from 'node:path'
 
 import { panelLocale, stripComments } from './check.js'
 import { readText, sourceFiles } from './files.js'
+import { packageManager } from './package-manager.js'
 import { packagesNote, requiredPackages } from './scaffold-panel.js'
 import {
   scaffold,
@@ -219,7 +220,14 @@ export function scaffoldInApp(
   srcDir: string,
 ): PanelScaffoldResult {
   if (options.kinds.includes('panel'))
-    return { ...scaffold(options), edits: [] }
+    return {
+      ...scaffold({
+        ...options,
+        packageManager:
+          options.packageManager ?? packageManager(join(srcDir, '..')),
+      }),
+      edits: [],
+    }
 
   const routing = options.routing ?? panelRouting(srcDir) ?? 'file'
   const mocks = read(join(srcDir, 'mocks/handlers/index.ts')) ?? ''
@@ -301,7 +309,7 @@ export function panelNotesLeft(
     if (note === steps.projectFiles) return kept.length ? [note] : []
     if (note === steps.packages)
       return missing.dependencies.length || missing.devDependencies.length
-        ? [packagesNote(missing)]
+        ? [packagesNote(missing, packageManager(app))]
         : []
     return [note]
   })

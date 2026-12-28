@@ -1,5 +1,6 @@
 // `ravand add <kinds> <Feature>`: a feature's files, following the demo's recipes.
 import { featureNames, type FeatureNames, singular } from './names.js'
+import type { PackageManager } from './package-manager.js'
 import {
   parseLocale,
   type ParsedLocale,
@@ -43,6 +44,8 @@ export interface ScaffoldOptions {
   routing?: 'file' | 'code'
   /** Also write `mocks/handlers/<feature>.ts`, for a panel whose mocks register that folder. */
   mocks?: boolean
+  /** Whose commands a panel's notes and mock error show. `scaffoldInApp` reads it from the app. @default 'pnpm' */
+  packageManager?: PackageManager
 }
 
 export interface ScaffoldFile {
@@ -95,6 +98,11 @@ const label = (c: Context, fa: string, en: string) =>
   c.locale === 'en' ? en : fa
 const newItem = (c: Context) =>
   label(c, `${c.itemTitle} جدید`, `New ${c.itemTitle}`)
+/** `saved reply` → `Saved reply`: at the start of a sentence or a title. */
+const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+/** `SavedReplies` → `saved replies` */
+const wordsOf = (name: string) =>
+  name.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase()
 const quote = (value: string) =>
   "'" +
   JSON.stringify(value)
@@ -268,7 +276,7 @@ export const save${c.Item} = (id?: string) =>
         ? request<${c.Item}>(\`${c.endpoint}/\${id}\`, { method: 'PUT', json: input })
         : request<${c.Item}>('${c.endpoint}', { method: 'POST', json: input }),
     meta: {
-      successMessage: id ? ${quote(label(c, `${c.itemTitle} ویرایش شد.`, `${c.itemTitle} updated.`))} : ${quote(label(c, `${c.itemTitle} ثبت شد.`, `${c.itemTitle} created.`))},
+      successMessage: id ? ${quote(label(c, `${c.itemTitle} ویرایش شد.`, `${sentence(c.itemTitle)} updated.`))} : ${quote(label(c, `${c.itemTitle} ثبت شد.`, `${sentence(c.itemTitle)} created.`))},
       invalidates: [${c.feature}Keys.all],
     },
   })`)
@@ -295,7 +303,7 @@ function mockHandlers(c: Context) {
     `// Made-up rows. They live until the page reloads.
 const rows: ${c.Item}[] = Array.from({ length: 24 }, (_, i) => ({
   id: String(i + 1),
-  name: \`${jsText(c.itemTitle)} \${${c.locale === 'fa' ? "(i + 1).toLocaleString('fa-IR')" : 'i + 1'}}\`,
+  name: \`${jsText(sentence(c.itemTitle))} \${${c.locale === 'fa' ? "(i + 1).toLocaleString('fa-IR')" : 'i + 1'}}\`,
   status: i % 3 === 2 ? 'inactive' : 'active',
   createdAt: new Date(Date.now() - i * 86_400_000).toISOString().slice(0, 10),
 }))`,
@@ -411,11 +419,19 @@ function listPage(c: Context) {
     `import { ${c.feature}Search } from './schemas'`,
   ].filter(Boolean)
   const openDialog = `onClick={() => void showModal(Create${c.Item}Dialog)}`
-  const createButton = `<CreateButton ${
-    has(c, 'form') ? `render={<Link to="/${c.path}/new" />}` : openDialog
-  } permission="${c.path}.write">
-            ${jsxText(newItem(c))}
-          </CreateButton>`
+  const indent = quickAdd ? '          ' : '        '
+  const attributes = [
+    has(c, 'form') ? `render={<Link to="/${c.path}/new" />}` : openDialog,
+    `permission="${c.path}.write"`,
+  ]
+  const oneLine = `<CreateButton ${attributes.join(' ')}>`
+  const opening =
+    indent.length + oneLine.length <= 80
+      ? oneLine
+      : `<CreateButton\n${attributes.map((line) => `${indent}  ${line}\n`).join('')}${indent}>`
+  const createButton = `${opening}
+${indent}  ${jsxText(newItem(c))}
+${indent}</CreateButton>`
   const actions = quickAdd
     ? `<>
           {can('${c.path}.write') && (
@@ -430,7 +446,8 @@ function listPage(c: Context) {
     ? `
       actions={
         ${actions}
-      }`
+      }
+    `
     : ''
   return `${imports.join('\n')}
 
@@ -689,7 +706,7 @@ function detailRoute(c: Context) {
     imports: `import { ${c.item}Query } from '@/modules/${c.Feature}/api'
 import { ${c.Page}DetailPage } from '@/modules/${c.Feature}/modules/Detail/Page'`,
     suffix: '/$id',
-    options: `  staticData: { title: ${quote(c.itemTitle)} },
+    options: `  staticData: { title: ${quote(sentence(c.itemTitle))} },
   loader: ({ context, params }) =>
     context.queryClient.ensureQueryData(${c.item}Query(params.id)),
   component: ${c.Page}DetailPage,
@@ -871,8 +888,8 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
   const { copy, parsed } = inferLocale(options)
   const c: Context = {
     ...names,
-    title: options.title ?? names.Feature,
-    itemTitle: options.itemTitle ?? names.Item,
+    title: options.title ?? sentence(wordsOf(names.Feature)),
+    itemTitle: options.itemTitle ?? wordsOf(names.Item),
     Page: singular(names.Feature),
     layout: options.layout ?? '(app)',
     client: options.client ?? '@/modules/API/client',
@@ -998,7 +1015,7 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
   ]
   if (has(c, 'tabs'))
     notes.push(
-      `Another tab is a module of its own: ${m}/modules/<Tab>/Page.tsx exporting ${c.Page}<Tab>Page (Orders → ${c.Page}OrdersPage, never …TabPage), and ${routing === 'code' ? `a route under ${c.item}DetailRoute` : `${r}/$id/<tab>.tsx`} with \`staticData: { title, tab: { order } }\`.`,
+      `The first tab is the index route: ${routing === 'code' ? `\`path: '/'\` under ${c.item}DetailRoute` : `${r}/$id/index.tsx`}, with \`staticData: { title, tab: { order: 1 } }\`; its address is the record's own (/${c.path}/1). Another tab is a module of its own: ${m}/modules/<Tab>/Page.tsx exporting ${c.Page}<Tab>Page (Orders → ${c.Page}OrdersPage, never …TabPage), and ${routing === 'code' ? `a route under ${c.item}DetailRoute` : `${r}/$id/<tab>.tsx`} with \`staticData: { title, tab: { order } }\`.`,
     )
   if (has(c, 'list'))
     notes.push(
