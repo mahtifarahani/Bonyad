@@ -70,7 +70,8 @@ export function FormDialog({
   if (isMobile) {
     return (
       <Drawer showSwipeHandle {...modalDialogProps(modal)}>
-        <DrawerContent className="max-h-[88dvh]">
+        {/* `--available-height` is UI SDK's: the screen without the keyboard. */}
+        <DrawerContent className="max-h-[min(88dvh,calc(var(--available-height,100dvh)-1.5rem))]">
           <DrawerHeader className="border-b pb-4">
             <DrawerTitle>{title}</DrawerTitle>
             {description && (
