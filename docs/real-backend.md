@@ -75,7 +75,7 @@ For a cursor list (`pagination: 'cursor'` in `tableSearch`), map `search.cursor`
 
 `modules/API/problemDetails.ts` and `modules/API/client.ts` parse both:
 
-- **RFC 9457 (`application/problem+json`):** `{ title, detail, status, errors: [{ field, message }] }` or `{ detail, "invalid-params": [{ name, reason }] }` (JSON Pointer paths such as `/customer/email` are mapped to `customer.email`).
+- **RFC 9457 (`application/problem+json`):** `{ title, detail, status, errors: [{ field, message }] }` or `{ detail, "invalid-params": [{ name, reason }] }` (JSON Pointers such as `#/customer/email` become `customer.email`, and `items.0.name` becomes `items[0].name`, the names the form uses).
 - **Standard 422 bodies:** `{ message, errors: { field: "message" | ["message"] } }`.
 
 `modules/Panel/errors.ts` is the only place Ravand reads error details from (`ErrorsAdapter`). Field errors land on their matching `<form.AppField>`, hidden-field errors appear in the form alert, and non-field errors toast once through `createQueryClient`.

@@ -7,11 +7,11 @@ import {
   DropdownMenuTrigger,
 } from '@bonyad/ui/dropdown-menu'
 import { IconDownload } from '@tabler/icons-react'
-import { useState } from 'react'
+import { useMutation } from '@tanstack/react-query'
 
-import { type CsvCell, downloadCsv } from '@/utils/csv'
+import { type CsvCell, downloadBlob, downloadCsv } from '@/utils/csv'
 
-import { fetchOrdersExportCsv } from '../../api'
+import { exportOrders } from '../../api'
 import { useOrdersMessages } from '../../messages'
 import type { OrdersSearch } from '../../schemas'
 import type { Order } from '../../types'
@@ -22,7 +22,10 @@ interface OrdersExportButtonProps {
   /** Currently selected rows, if any. */
   selected: readonly Order[]
   /** Active list search, sent to the server when exporting all matching rows. */
-  search: Pick<OrdersSearch, 'q' | 'status' | 'createdAt' | 'sort'>
+  search: Pick<
+    OrdersSearch,
+    'q' | 'status' | 'createdAt' | 'datePreset' | 'sort'
+  >
 }
 
 function toOrderRows(
@@ -50,7 +53,6 @@ export function OrdersExportButton({
 }: OrdersExportButtonProps) {
   const ravand = useRavandStrings()
   const { locale, t } = useOrdersMessages()
-  const [exporting, setExporting] = useState(false)
 
   const headers = [
     t.columns.code,
@@ -64,29 +66,14 @@ export function OrdersExportButton({
     downloadCsv(filename, headers, toOrderRows(list, locale))
   }
 
-  const exportAll = async () => {
-    setExporting(true)
-    try {
-      const csv = await fetchOrdersExportCsv(search)
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = 'orders-all.csv'
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-      URL.revokeObjectURL(url)
-    } finally {
-      setExporting(false)
-    }
-  }
+  // A failed export shows the panel's error toast, like any mutation.
+  const exportAll = useMutation(exportOrders())
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="outline" size="sm" disabled={exporting}>
+          <Button variant="outline" size="sm" disabled={exportAll.isPending}>
             <IconDownload />
             {t.list.export}
           </Button>
@@ -106,7 +93,13 @@ export function OrdersExportButton({
             {t.list.exportSelected(ravand.formatNumber(selected.length))}
           </DropdownMenuItem>
         )}
-        <DropdownMenuItem onSelect={() => void exportAll()}>
+        <DropdownMenuItem
+          onSelect={() =>
+            exportAll.mutate(search, {
+              onSuccess: (file) => downloadBlob('orders-all.csv', file),
+            })
+          }
+        >
           {t.list.exportAll}
         </DropdownMenuItem>
       </DropdownMenuContent>

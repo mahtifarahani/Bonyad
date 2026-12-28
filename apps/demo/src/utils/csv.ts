@@ -46,15 +46,20 @@ export function downloadCsv(
   headers: readonly string[],
   rows: readonly (readonly CsvCell[])[],
 ) {
-  const blob = new Blob([buildCsv(headers, rows)], {
-    type: 'text/csv;charset=utf-8;',
-  })
+  downloadBlob(
+    filename,
+    new Blob([buildCsv(headers, rows)], { type: 'text/csv;charset=utf-8' }),
+  )
+}
+
+/** Saves a file the server made, or one built here. */
+export function downloadBlob(filename: string, blob: Blob) {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
   link.download = filename
   document.body.appendChild(link)
   link.click()
-  document.body.removeChild(link)
+  link.remove()
   URL.revokeObjectURL(url)
 }

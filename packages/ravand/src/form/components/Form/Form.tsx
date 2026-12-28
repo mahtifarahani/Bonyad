@@ -59,7 +59,8 @@ function getHiddenFieldErrors(
   }
 
   for (const [name, message] of Object.entries(serverHidden)) {
-    if (seen.has(name) || form.fieldInfo[name]?.instance) continue
+    // With meta, the form itself knows whether the error is still there: fixed ones are not shown.
+    if (seen.has(name) || fieldMeta[name]) continue
     result.push({
       name,
       label: getFieldLabel(form, name),

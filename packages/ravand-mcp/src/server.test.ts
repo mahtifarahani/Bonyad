@@ -33,8 +33,8 @@ const call = async (name: string, args: Record<string, unknown> = {}) => {
 }
 
 /** A recipe, through every call its answers name. */
-async function wholeRecipe(slug: string) {
-  let args: Record<string, unknown> | undefined = { slug }
+async function wholeRecipe(slug: string, files?: string[]) {
+  let args: Record<string, unknown> | undefined = { slug, files }
   let text = ''
   while (args) {
     const got = await call('ravand_get_recipe', args)
@@ -125,10 +125,10 @@ describe('@bonyad/ravand-mcp', () => {
     expect(mockApi.text).toContain('## src/mocks/handlers/orders.ts')
     expect(mockApi.text).toContain('## src/mocks/handlers/logs.ts')
     expect(mockApi.text).toContain('## src/mocks/db.ts')
-    const filtered = await call('ravand_get_recipe', {
-      slug: 'offset-list',
-      files: ['schemas.ts', 'Orders/api'],
-    })
+    const filtered = await wholeRecipe('offset-list', [
+      'schemas.ts',
+      'Orders/api',
+    ])
     expect(filtered.text).toContain('## src/modules/Orders/schemas.ts')
     expect(filtered.text).toContain('## src/modules/Orders/api.ts')
     expect(filtered.text).not.toContain('## src/modules/Orders/Page.tsx')

@@ -1,4 +1,5 @@
 import { useCan } from '@bonyad/ravand/router'
+import { toISODate } from '@bonyad/ui/lib/locale'
 import { Switch } from '@bonyad/ui/switch'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
@@ -16,7 +17,7 @@ function optimisticStatus(
   discount: Discount,
   enabled: boolean,
 ): DiscountStatus {
-  const today = new Date().toISOString().slice(0, 10)
+  const today = toISODate(new Date())
   if (discount.endsAt < today) return 'ended'
   if (!enabled) return 'off'
   if (discount.startsAt > today) return 'scheduled'

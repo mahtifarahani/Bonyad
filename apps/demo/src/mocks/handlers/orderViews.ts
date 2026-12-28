@@ -1,6 +1,6 @@
 import { delay, HttpResponse, http } from 'msw'
 
-import type { SavedOrderView } from '@/modules/Orders/api'
+import type { SavedOrderView } from '@/modules/Orders/modules/SavedViews/api'
 
 import { isEnglishRequest } from '../db'
 

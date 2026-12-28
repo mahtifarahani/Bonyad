@@ -14,7 +14,7 @@
     "modules/Reports/Page.tsx": "your own page component (rendered only when the user has the route's permission)",
     "modules/Orders/components/OrdersBoard/index.ts": "optional board view of the same orders; omit it and the view switch if a table is enough",
     "modules/Orders/components/OrdersExportButton/index.ts": "optional CSV export menu (see recipe csv-export); omit if your list does not export",
-    "modules/Orders/components/OrderSavedViews/index.ts": "optional saved views bar (see recipe saved-views); omit if your list does not save views",
+    "modules/Orders/modules/SavedViews/components/OrderSavedViews/index.ts": "optional saved views bar (see recipe saved-views); omit if your list does not save views",
     "modules/Customers/components/CustomerHoverCard/index.ts": "optional preview card on the customer's name; show plain text or a Link instead",
     "modules/Logs/messages.ts": "demo copy dictionary; replace with plain strings in a single-language panel",
     "modules/Logs/components/LogDetailSheet/index.ts": "optional sheet with one log's details; omit it if the row says everything",
@@ -271,9 +271,9 @@
         "Validate stored view params against the current `tableSearch` schema when applying a view, and alert the user if any outdated filter was dropped."
       ],
       "files": [
-        "modules/Orders/api.ts",
-        "modules/Orders/components/OrderSavedViews/OrderSavedViews.tsx",
-        "modules/Orders/components/OrderSavedViews/SaveViewDialog.tsx",
+        "modules/Orders/modules/SavedViews/api.ts",
+        "modules/Orders/modules/SavedViews/components/OrderSavedViews/OrderSavedViews.tsx",
+        "modules/Orders/modules/SavedViews/components/OrderSavedViews/SaveViewDialog.tsx",
         "modules/Orders/schemas.ts",
         "modules/Orders/Page.tsx"
       ]

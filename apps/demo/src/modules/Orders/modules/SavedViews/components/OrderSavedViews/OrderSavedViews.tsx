@@ -1,4 +1,4 @@
-import { showModal } from '@bonyad/ravand/dialog'
+import { showConfirm, showModal } from '@bonyad/ravand/dialog'
 import { Alert, AlertDescription } from '@bonyad/ui/alert'
 import { Badge } from '@bonyad/ui/badge'
 import { Button } from '@bonyad/ui/button'
@@ -19,15 +19,15 @@ import {
   IconX,
 } from '@tabler/icons-react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
-import { useOrdersMessages } from '../../messages'
+import { useOrdersMessages } from '../../../../messages'
 import {
   ORDER_DATE_PRESETS,
   type OrderDatePreset,
   type OrdersSearch,
   ordersSearch,
-} from '../../schemas'
+} from '../../../../schemas'
 import {
   deleteOrderView,
   orderViewsQuery,
@@ -53,7 +53,7 @@ function pickViewParams(search: OrdersSearch): ViewParams {
   if (search.q) out.q = search.q
   if (search.status?.length) out.status = [...search.status].sort()
   if (search.createdAt) out.createdAt = search.createdAt
-  if (search.datePreset) out.datePreset = search.datePreset
+  if (search.datePreset && !search.createdAt) out.datePreset = search.datePreset
   if (search.sort && search.sort !== '-createdAt') out.sort = search.sort
   if (search.cols) out.cols = search.cols
   return out
@@ -107,25 +107,25 @@ export function OrderSavedViews({ search, onApply }: OrderSavedViewsProps) {
   const viewsQuery = useQuery(orderViewsQuery())
   const update = useMutation(updateOrderView())
   const remove = useMutation(deleteOrderView())
-  const [droppedWarning, setDroppedWarning] = useState(false)
+  const [dismissed, setDismissed] = useState<string>()
 
   const views = viewsQuery.data ?? []
   const activeView = views.find((v) => v.id === search.savedView)
   const currentParams = pickViewParams(search)
-  const activeParams = activeView
-    ? normalizeViewParams(activeView.params).params
-    : null
+  const active = activeView ? normalizeViewParams(activeView.params) : null
+  const activeParams = active?.params
   const isModified = Boolean(
     activeView && activeParams && !sameParams(currentParams, activeParams),
   )
   const hasAnyParam = Object.keys(currentParams).length > 0
+  // A picked range wins over the preset.
+  const datePreset = search.createdAt ? undefined : search.datePreset
 
   const labelOf = (view: SavedOrderView) =>
     locale === 'en' && view.nameEn ? view.nameEn : view.name
 
   const applyView = (view: SavedOrderView) => {
-    const { params, dropped } = normalizeViewParams(view.params)
-    setDroppedWarning(dropped)
+    const { params } = normalizeViewParams(view.params)
     onApply({
       q: params.q,
       status: params.status,
@@ -138,8 +138,29 @@ export function OrderSavedViews({ search, onApply }: OrderSavedViewsProps) {
     })
   }
 
+  // The default view opens with the list, unless the address already asks for something. Once:
+  // "All orders" must be able to leave it.
+  const opened = useRef(false)
+  const defaultView = views.find((view) => view.isDefault)
+  const loaded = viewsQuery.isSuccess
+  useEffect(() => {
+    if (!loaded || opened.current) return
+    opened.current = true
+    if (defaultView && !search.savedView && !hasAnyParam) applyView(defaultView)
+  })
+
+  const removeView = async (view: SavedOrderView) => {
+    const confirmed = await showConfirm({
+      title: t.views.deleteConfirm(labelOf(view)),
+      description:
+        view.scope === 'shared' ? t.views.deleteSharedDescription : undefined,
+      confirmLabel: t.views.deleteView,
+      confirmVariant: 'destructive',
+    })
+    if (confirmed) remove.mutate(view.id, { onSuccess: clearView })
+  }
+
   const clearView = () => {
-    setDroppedWarning(false)
     onApply({
       q: undefined,
       status: undefined,
@@ -164,7 +185,6 @@ export function OrderSavedViews({ search, onApply }: OrderSavedViewsProps) {
     void showModal(SaveViewDialog, {
       params: currentParams as Record<string, unknown>,
       onSaved: (saved) => {
-        setDroppedWarning(false)
         onApply({ savedView: saved.id })
       },
     })
@@ -237,11 +257,7 @@ export function OrderSavedViews({ search, onApply }: OrderSavedViewsProps) {
                     )}
                     <DropdownMenuItem
                       variant="destructive"
-                      onSelect={() => {
-                        remove.mutate(view.id, {
-                          onSuccess: () => clearView(),
-                        })
-                      }}
+                      onSelect={() => void removeView(view)}
                     >
                       <IconTrash />
                       {t.views.deleteView}
@@ -259,13 +275,13 @@ export function OrderSavedViews({ search, onApply }: OrderSavedViewsProps) {
               <Button
                 type="button"
                 size="sm"
-                variant={search.datePreset ? 'secondary' : 'outline'}
+                variant={datePreset ? 'secondary' : 'outline'}
                 className="gap-1.5 border-dashed"
               >
                 <IconCalendarClock className="size-3.5" aria-hidden />
                 <span>
-                  {search.datePreset
-                    ? t.views.presets[search.datePreset]
+                  {datePreset
+                    ? t.views.presets[datePreset]
                     : t.views.relativeDate}
                 </span>
               </Button>
@@ -280,7 +296,7 @@ export function OrderSavedViews({ search, onApply }: OrderSavedViewsProps) {
                 {t.views.presets[preset]}
               </DropdownMenuItem>
             ))}
-            {search.datePreset && (
+            {datePreset && (
               <DropdownMenuItem onSelect={() => setDatePreset(undefined)}>
                 <IconX />
                 {t.views.clearPreset}
@@ -333,7 +349,7 @@ export function OrderSavedViews({ search, onApply }: OrderSavedViewsProps) {
         )}
       </section>
 
-      {droppedWarning && (
+      {active?.dropped && dismissed !== activeView?.id && (
         <Alert color="warning">
           <AlertDescription className="flex items-center justify-between gap-2">
             <span>{t.views.droppedFilters}</span>
@@ -342,7 +358,7 @@ export function OrderSavedViews({ search, onApply }: OrderSavedViewsProps) {
               size="icon-sm"
               variant="ghost"
               aria-label={t.views.clearPreset}
-              onClick={() => setDroppedWarning(false)}
+              onClick={() => setDismissed(activeView?.id)}
             >
               <IconX className="size-3.5" />
             </Button>

@@ -163,6 +163,8 @@ const fa = {
     clearPreset: 'حذف بازهٔ نسبی',
     setDefault: 'تنظیم به عنوان پیش‌فرض',
     deleteView: 'حذف نما',
+    deleteConfirm: (name: string) => `نمای «${name}» حذف شود؟`,
+    deleteSharedDescription: 'این نما برای همهٔ تیم حذف می‌شود.',
     viewActions: (name: string) => `گزینه‌های نمای ${name}`,
     droppedFilters:
       'برخی فیلترهای قدیمی این نما دیگر معتبر نیستند و نادیده گرفته شدند.',
@@ -346,6 +348,8 @@ const en: typeof fa = {
     clearPreset: 'Clear relative date',
     setDefault: 'Set as default',
     deleteView: 'Delete view',
+    deleteConfirm: (name) => `Delete the view “${name}”?`,
+    deleteSharedDescription: 'It is deleted for the whole team.',
     viewActions: (name) => `Options for ${name}`,
     droppedFilters:
       'Some outdated filters in this saved view are no longer valid and were ignored.',

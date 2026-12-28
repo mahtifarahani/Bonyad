@@ -53,13 +53,15 @@ function refreshOnce(): Promise<boolean> {
 
 export interface RequestOptions extends RequestInit {
   json?: unknown
+  /** `blob` for a file; JSON otherwise. */
+  as?: 'blob'
   /** Internal flag to prevent infinite 401 refresh loops. */
   _retried?: boolean
 }
 
 export async function request<T>(
   path: string,
-  { json, headers, _retried, ...init }: RequestOptions = {},
+  { json, as, headers, _retried, ...init }: RequestOptions = {},
 ): Promise<T> {
   const locale = getLocale()
   const failed = locale === 'en' ? 'Request failed.' : 'درخواست ناموفق بود.'
@@ -76,7 +78,7 @@ export async function request<T>(
   if (res.status === 401 && !_retried && refresher) {
     const refreshed = await refreshOnce()
     if (refreshed) {
-      return request<T>(path, { json, headers, ...init, _retried: true })
+      return request<T>(path, { json, as, headers, ...init, _retried: true })
     }
   }
 
@@ -92,6 +94,7 @@ export async function request<T>(
     )
     throw new ApiError(failed, 502, null)
   }
+  if (as === 'blob') return (await res.blob()) as T
   // 204 No Content (deletes) has no body.
   return (res.status === 204 ? undefined : res.json()) as Promise<T>
 }

@@ -20,9 +20,19 @@ interface ProblemInvalidParam {
 function fieldNameOf(entry: ProblemInvalidParam): string | null {
   const raw = entry.field ?? entry.name ?? entry.pointer
   if (typeof raw !== 'string') return null
-  // RFC 9457 JSON Pointer (`/customer/email` → `customer.email`) or plain field name.
-  const trimmed = raw.trim().replace(/^\/+/, '').replaceAll('/', '.')
-  return trimmed || null
+  return toFieldPath(raw) || null
+}
+
+/**
+ * A server's field path as the form names it: a JSON Pointer (`#/customer/email`, as in RFC 9457,
+ * → `customer.email`) and list positions (`items.0.name` → `items[0].name`).
+ */
+function toFieldPath(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^#?\/+/, '')
+    .replaceAll('/', '.')
+    .replace(/\.(\d+)(?=\.|$)/g, '[$1]')
 }
 
 function fieldMessageOf(entry: ProblemInvalidParam): string | null {
@@ -46,13 +56,13 @@ function extractFields(raw: unknown): Record<string, string> | null {
   } else {
     for (const [key, value] of Object.entries(raw)) {
       if (typeof value === 'string' && value.trim()) {
-        fields[key] = value.trim()
+        fields[toFieldPath(key)] = value.trim()
       } else if (
         Array.isArray(value) &&
         typeof value[0] === 'string' &&
         value[0].trim()
       ) {
-        fields[key] = value[0].trim()
+        fields[toFieldPath(key)] = value[0].trim()
       }
     }
   }

@@ -20,7 +20,7 @@ sources:
 
 # List page
 
-Recipes: `offset-list`, `cursor-list`, `bulk-and-row-actions` (`dist/docs/recipes/`).
+Recipes: `offset-list`, `cursor-list`, `bulk-and-row-actions`, `saved-views`, `csv-export`, `record-history`, and `real-api` for a real backend (`dist/docs/recipes/`). Search text goes through `normalizeSearchText` (`@bonyad/ui/lib/locale`), so «ي» finds «ی».
 
 ## 1. schemas.ts — URL contract
 

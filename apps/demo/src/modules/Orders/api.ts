@@ -37,8 +37,12 @@ export interface OrdersListResponse {
 export const ordersKeys = {
   all: ['orders'] as const,
   list: (search: OrdersSearch) => ['orders', 'list', search] as const,
-  board: (search: Pick<OrdersSearch, 'q' | 'createdAt' | 'sort' | 'status'>) =>
-    ['orders', 'board', search] as const,
+  board: (
+    search: Pick<
+      OrdersSearch,
+      'q' | 'createdAt' | 'datePreset' | 'sort' | 'status'
+    >,
+  ) => ['orders', 'board', search] as const,
   detail: (id: string) => ['orders', 'detail', id] as const,
   audit: (id: string) => ['orders', 'audit', id] as const,
   nextCode: () => ['orders', 'next-code'] as const,
@@ -84,12 +88,16 @@ export const ordersQuery = (search: OrdersSearch) =>
 
 /** Board query: loads up to 80 orders matching the active search/date filters so all columns stay populated. */
 export const ordersBoardQuery = (
-  search: Pick<OrdersSearch, 'q' | 'createdAt' | 'sort' | 'status'>,
+  search: Pick<
+    OrdersSearch,
+    'q' | 'createdAt' | 'datePreset' | 'sort' | 'status'
+  >,
 ) =>
   queryOptions({
     queryKey: ordersKeys.board({
       q: search.q,
       createdAt: search.createdAt,
+      datePreset: search.datePreset,
       sort: search.sort,
       status: search.status,
     }),
@@ -186,22 +194,22 @@ export const removeOrders = () =>
     },
   })
 
-/** Downloads a server-generated CSV of all orders matching the current filters. */
-export async function fetchOrdersExportCsv(
-  search: Pick<
-    OrdersSearch,
-    'q' | 'status' | 'createdAt' | 'datePreset' | 'sort'
-  >,
-): Promise<string> {
-  const params = buildOrdersParams(search, 1, 1000)
-  params.delete('page')
-  params.delete('size')
-  const response = await fetch(`/api/orders/export?${params}`, {
-    headers: { 'Accept-Language': getLocale() === 'en' ? 'en-US' : 'fa-IR' },
+/** A server-generated CSV of all orders matching the current filters. */
+export const exportOrders = () =>
+  mutationOptions({
+    mutationFn: (
+      search: Pick<
+        OrdersSearch,
+        'q' | 'status' | 'createdAt' | 'datePreset' | 'sort'
+      >,
+    ) => {
+      const params = buildOrdersParams(search, 1, 1)
+      params.delete('page')
+      params.delete('size')
+      // A Blob, not text(): decoding would drop the BOM that Excel needs for Persian.
+      return request<Blob>(`/api/orders/export?${params}`, { as: 'blob' })
+    },
   })
-  if (!response.ok) throw new Error('Export failed')
-  return response.text()
-}
 
 /** Moves an order to another status (pending → paid → shipped, or cancelled). */
 export const updateOrderStatus = (id: string) =>
@@ -214,77 +222,5 @@ export const updateOrderStatus = (id: string) =>
     meta: {
       successMessage: getOrdersMessages(getLocale()).toasts.statusChanged,
       invalidates: [ordersKeys.all, ['dashboard'], ['reports']],
-    },
-  })
-
-// --- Saved views (stored on the backend; URL params stay the single source of truth) ---
-
-export type SavedViewScope = 'private' | 'shared'
-
-/** A backend-stored saved view: a name for a set of list URL parameters. */
-export interface SavedOrderView {
-  id: string
-  name: string
-  nameEn?: string
-  scope: SavedViewScope
-  isDefault: boolean
-  /** Stored URL parameters (filters, sort, relative date preset, hidden columns). */
-  params: Record<string, unknown>
-}
-
-export interface SaveOrderViewInput {
-  name: string
-  scope: SavedViewScope
-  isDefault: boolean
-  params: Record<string, unknown>
-}
-
-export const orderViewsKeys = {
-  all: ['orders', 'views'] as const,
-}
-
-export const orderViewsQuery = () =>
-  queryOptions({
-    queryKey: orderViewsKeys.all,
-    queryFn: ({ signal }) =>
-      request<SavedOrderView[]>('/api/orders/views', { signal }),
-  })
-
-export const createOrderView = () =>
-  mutationOptions({
-    mutationFn: (input: SaveOrderViewInput) =>
-      request<SavedOrderView>('/api/orders/views', {
-        method: 'POST',
-        json: input,
-      }),
-    meta: {
-      successMessage: getOrdersMessages(getLocale()).views.toasts.created,
-      invalidates: [orderViewsKeys.all],
-    },
-  })
-
-export const updateOrderView = () =>
-  mutationOptions({
-    mutationFn: ({
-      id,
-      ...input
-    }: Partial<SaveOrderViewInput> & { id: string }) =>
-      request<SavedOrderView>(`/api/orders/views/${id}`, {
-        method: 'PUT',
-        json: input,
-      }),
-    meta: {
-      successMessage: getOrdersMessages(getLocale()).views.toasts.updated,
-      invalidates: [orderViewsKeys.all],
-    },
-  })
-
-export const deleteOrderView = () =>
-  mutationOptions({
-    mutationFn: (id: string) =>
-      request<void>(`/api/orders/views/${id}`, { method: 'DELETE' }),
-    meta: {
-      successMessage: getOrdersMessages(getLocale()).views.toasts.deleted,
-      invalidates: [orderViewsKeys.all],
     },
   })

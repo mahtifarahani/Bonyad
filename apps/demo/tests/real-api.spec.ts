@@ -20,6 +20,7 @@ test.describe('parseErrorBody (RFC 9457 and 422)', () => {
         status: 422,
         'invalid-params': [
           { pointer: '/customer/email', reason: 'Invalid email' },
+          { pointer: '#/items/0/qty', detail: 'Too many' },
           { name: 'code', message: 'Already exists' },
         ],
       },
@@ -28,6 +29,7 @@ test.describe('parseErrorBody (RFC 9457 and 422)', () => {
     expect(parsed.message).toBe('Some fields are invalid.')
     expect(parsed.fields).toEqual({
       'customer.email': 'Invalid email',
+      'items[0].qty': 'Too many',
       code: 'Already exists',
     })
   })

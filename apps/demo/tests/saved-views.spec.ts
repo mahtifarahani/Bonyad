@@ -38,4 +38,34 @@ test.describe('Saved views on Orders', () => {
     ).toBeVisible()
     await expectNoAxeViolations(page)
   })
+
+  test('opens the default view with the list, lets "All" leave it, and asks before deleting', async ({
+    page,
+  }) => {
+    await page.goto('/orders')
+    await page.getByRole('button', { name: 'سفارش‌های کلان' }).click()
+    await page.getByRole('button', { name: /گزینه‌های نمای/ }).click()
+    await page.getByRole('menuitem', { name: 'تنظیم به عنوان پیش‌فرض' }).click()
+    await expect(page.getByText('نمای ذخیره‌شده به‌روزرسانی شد.')).toBeVisible()
+
+    // Inside the app: a reload would reset the mock data.
+    const menu = page.getByRole('navigation').first()
+    await menu.getByRole('link', { name: 'مشتریان' }).click()
+    await expect(page).toHaveURL(/\/customers/)
+    await menu.getByRole('link', { name: 'سفارش‌ها' }).click()
+    await expect(page).toHaveURL(/savedView=high-value/)
+    await page.getByRole('button', { name: 'همهٔ سفارش‌ها' }).click()
+    await expect(page).not.toHaveURL(/savedView/)
+
+    await page.getByRole('button', { name: 'سفارش‌های کلان' }).click()
+    await page.getByRole('button', { name: /گزینه‌های نمای/ }).click()
+    await page.getByRole('menuitem', { name: 'حذف نما' }).click()
+    await expect(
+      page.getByText('این نما برای همهٔ تیم حذف می‌شود.'),
+    ).toBeVisible()
+    await page.getByRole('button', { name: 'حذف نما' }).click()
+    await expect(
+      page.getByRole('button', { name: 'سفارش‌های کلان' }),
+    ).toHaveCount(0)
+  })
 })

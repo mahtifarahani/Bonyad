@@ -417,6 +417,52 @@ describe('Form', () => {
   })
 })
 
+describe('Form server errors across steps', () => {
+  it('drops the alert once the field was fixed and is off screen again', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    function Steps({ step }: { step: 1 | 2 }) {
+      const form = useAppForm({
+        defaultValues: { code: 'A1', note: '' },
+        onSubmit: async () => {
+          throw new FieldsError({ code: 'تکراری است' })
+        },
+      })
+      return (
+        <Form form={form}>
+          {step === 1 ? (
+            <form.AppField name="code">
+              {(f) => <f.Input label="کد" />}
+            </form.AppField>
+          ) : (
+            <form.AppField name="note">
+              {(f) => <f.Input label="یادداشت" />}
+            </form.AppField>
+          )}
+          <form.SubmitButton />
+        </Form>
+      )
+    }
+    const at = (step: 1 | 2) => (
+      <RavandProvider locale="fa-IR" errors={errors}>
+        <Steps step={step} />
+      </RavandProvider>
+    )
+    const { rerender } = render(at(1))
+    rerender(at(2))
+    fireEvent.click(screen.getByRole('button', { name: 'ذخیره' }))
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'کد: تکراری است',
+    )
+    rerender(at(1))
+    fireEvent.change(screen.getByRole('textbox', { name: 'کد' }), {
+      target: { value: 'A2' },
+    })
+    rerender(at(2))
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
+    warn.mockRestore()
+  })
+})
+
 describe('Form keyboard shortcut', () => {
   function TwoForms({
     first,

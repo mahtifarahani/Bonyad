@@ -76,7 +76,7 @@ In a Ravand form, use `field.<Name>` from `@bonyad/ravand/form` instead.
 | mobile nav / toolbar       | `BottomNavigation` (`bottom-navigation`), `Toolbar` (`toolbar`)       | Composable (`render`)                          |
 | tree / open list / trace   | `Tree`, `Listbox`, `Waterfall`                                        | `string` / `string[]` / span                   |
 
-Additions take `value`/`onValueChange` (except `PasswordInput`: `onChange`), forward `id`/`aria-invalid`/`disabled` to the focusable control, and follow `LocaleProvider` automatically. Format with `useLocale()` or `@bonyad/ui/lib/locale` (`@bonyad/ui/lib/persian` for `numberToWords`, `parseJalaliDate`). In Persian text, format every digit: `${formatNumber(65)} متری`, `formatDigits('13:30')`.
+Additions take `value`/`onValueChange` (except `PasswordInput`: `onChange`), forward `id`/`aria-invalid`/`disabled` to the focusable control, and follow `LocaleProvider` automatically. Format with `useLocale()` or `@bonyad/ui/lib/locale` (`@bonyad/ui/lib/persian` for `numberToWords`, `parseJalaliDate`). Compare search text with `normalizeSearchText` (`@bonyad/ui/lib/locale`). In Persian text, format every digit: `${formatNumber(65)} متری`, `formatDigits('13:30')`.
 
 ## Status colours
 

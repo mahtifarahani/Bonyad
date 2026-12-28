@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises'
+
 import { expect, test } from '@playwright/test'
 
 import { buildCsv, escapeCsvCell } from '../src/utils/csv'
@@ -71,5 +73,8 @@ test.describe('Orders CSV export and keyboard-normalised search', () => {
       page.getByRole('menuitem', { name: 'همهٔ نتایج فیلترشده' }).click(),
     ])
     expect(allDownload.suggestedFilename()).toBe('orders-all.csv')
+    // Excel reads Persian only with the BOM.
+    const file = await readFile(await allDownload.path())
+    expect([...file.subarray(0, 3)]).toEqual([0xef, 0xbb, 0xbf])
   })
 })
