@@ -17,6 +17,9 @@
       "cache": false,
       "persistent": true
     },
+    "@bonyad/knowledge#test": {
+      "cache": false
+    },
     "@bonyad/ui#build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**"],

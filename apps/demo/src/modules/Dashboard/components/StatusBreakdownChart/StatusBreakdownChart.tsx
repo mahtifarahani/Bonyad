@@ -22,11 +22,19 @@ import {
   type ChartConfig,
 } from '@bonyad/ui/chart'
 
-import { ORDER_STATUS_CHART_COLORS } from '@/modules/Orders/constants'
+import type { OrderStatus } from '@/modules/Orders/types'
 import { useDemoLocale } from '@/modules/Panel/i18n'
 
 import { useDashboardCopy } from '../../messages'
 import type { StatusBreakdownItem } from '../../types'
+
+/** The status badge's colours, in the livelier `--chart-N` shade a large area needs. */
+const ORDER_STATUS_CHART_COLORS: Record<OrderStatus, string> = {
+  pending: 'var(--chart-3)',
+  paid: 'var(--chart-2)',
+  shipped: 'var(--chart-1)',
+  cancelled: 'var(--chart-5)',
+}
 
 interface StatusBreakdownChartProps {
   data: StatusBreakdownItem[]
