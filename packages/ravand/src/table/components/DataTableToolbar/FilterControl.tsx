@@ -441,7 +441,10 @@ function DateRangeFilter({
     <DateRangePicker
       id={id}
       aria-label={
-        rangeText ? t.filterValue(filter.label, rangeText) : filter.label
+        // What the button shows has to be in its name.
+        (rangeText ?? filter.placeholder)
+          ? t.filterValue(filter.label, (rangeText ?? filter.placeholder)!)
+          : filter.label
       }
       placeholder={filter.placeholder ?? filter.label}
       clearable
