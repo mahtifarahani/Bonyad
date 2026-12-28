@@ -5,7 +5,7 @@ import * as React from 'react'
 import { cn, tv, type VariantProps } from 'tailwind-variants'
 
 const segmentedControlVariants = tv({
-  base: 'group/segmented-control relative isolate inline-flex w-fit max-w-full items-center rounded-lg bg-muted p-1 text-muted-foreground ring-1 ring-border/60 ring-inset data-[disabled]:opacity-50 data-[orientation=vertical]:h-fit data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch aria-invalid:ring-destructive/60 dark:aria-invalid:ring-destructive/50',
+  base: 'group/segmented-control relative isolate inline-flex w-fit max-w-full items-center rounded-lg bg-muted p-1 text-muted-foreground ring-1 ring-border/60 ring-inset data-[orientation=vertical]:h-fit data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch aria-invalid:ring-destructive/60 dark:aria-invalid:ring-destructive/50',
   variants: {
     size: {
       sm: 'h-8.5 text-[13px]',
@@ -73,6 +73,13 @@ function SegmentedControl<T extends string = string>({
   )
 }
 
+// The capsule is 32px tall inside a 40px shell. On phones each option takes touches over 40px without
+// growing: in a row over the shell's own padding, in a column by its height.
+const segmentedControlItemClass = cn(
+  "relative z-10 inline-flex h-full flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent px-3 py-1 font-medium whitespace-nowrap text-foreground/65 transition-colors outline-none select-none hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/35 data-[checked]:text-foreground data-[disabled]:pointer-events-none data-[disabled]:text-foreground data-[disabled]:opacity-50 group-not-has-[[data-slot=segmented-control-indicator][data-visible]]/segmented-control:data-[checked]:bg-card group-not-has-[[data-slot=segmented-control-indicator][data-visible]]/segmented-control:data-[checked]:shadow-sm dark:text-muted-foreground dark:hover:text-foreground dark:data-[checked]:text-foreground dark:data-[disabled]:text-foreground dark:group-not-has-[[data-slot=segmented-control-indicator][data-visible]]/segmented-control:data-[checked]:bg-accent [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  'max-md:group-data-[orientation=vertical]/segmented-control:min-h-10 max-md:group-data-[orientation=horizontal]/segmented-control:after:absolute max-md:group-data-[orientation=horizontal]/segmented-control:after:-inset-x-px max-md:group-data-[orientation=horizontal]/segmented-control:after:top-1/2 max-md:group-data-[orientation=horizontal]/segmented-control:after:h-10 max-md:group-data-[orientation=horizontal]/segmented-control:after:-translate-y-1/2',
+)
+
 type SegmentedControlItemProps = React.ComponentProps<
   typeof SegmentedControlPrimitive.SegmentedControlItem
 >
@@ -92,15 +99,8 @@ function SegmentedControlItem({
     <SegmentedControlPrimitive.SegmentedControlItem
       className={
         typeof className === 'function'
-          ? (state) =>
-              cn(
-                "relative z-10 inline-flex h-full flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent px-3 py-1 font-medium whitespace-nowrap text-foreground/65 transition-colors outline-none select-none hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/35 data-[checked]:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 group-not-has-[[data-slot=segmented-control-indicator][data-visible]]/segmented-control:data-[checked]:bg-card group-not-has-[[data-slot=segmented-control-indicator][data-visible]]/segmented-control:data-[checked]:shadow-sm dark:text-muted-foreground dark:hover:text-foreground dark:data-[checked]:text-foreground dark:group-not-has-[[data-slot=segmented-control-indicator][data-visible]]/segmented-control:data-[checked]:bg-accent [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-                className(state),
-              )
-          : cn(
-              "relative z-10 inline-flex h-full flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent px-3 py-1 font-medium whitespace-nowrap text-foreground/65 transition-colors outline-none select-none hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/35 data-[checked]:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 group-not-has-[[data-slot=segmented-control-indicator][data-visible]]/segmented-control:data-[checked]:bg-card group-not-has-[[data-slot=segmented-control-indicator][data-visible]]/segmented-control:data-[checked]:shadow-sm dark:text-muted-foreground dark:hover:text-foreground dark:data-[checked]:text-foreground dark:group-not-has-[[data-slot=segmented-control-indicator][data-visible]]/segmented-control:data-[checked]:bg-accent [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-              className,
-            )
+          ? (state) => cn(segmentedControlItemClass, className(state))
+          : cn(segmentedControlItemClass, className)
       }
       {...props}
     />

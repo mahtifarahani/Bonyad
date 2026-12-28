@@ -190,6 +190,19 @@ describe('Combobox on a phone', () => {
     expect(field().value).toBe('تهران')
   })
 
+  it('keeps its height while a search shortens the list', async () => {
+    render(combobox())
+    await act(async () => fireEvent.click(field()))
+    const drawer = field().closest<HTMLElement>('[data-slot=combobox-content]')!
+    const held = () => drawer.style.getPropertyValue('--drawer-held-height')
+    vi.spyOn(drawer, 'offsetHeight', 'get').mockReturnValue(320)
+    expect(held()).toBe('')
+    await act(async () =>
+      fireEvent.input(field(), { target: { value: 'تهر' } }),
+    )
+    expect(held()).toBe('320px')
+  })
+
   it('keeps the value when the search is emptied', async () => {
     const onValueChange = vi.fn<(value: string | null) => void>()
     render(combobox(onValueChange))
