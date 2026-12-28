@@ -59,7 +59,7 @@ function DashboardSkeleton() {
           </Card>
         </div>
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 xl:grid-cols-2">
         {Array.from({ length: 2 }, (_card, idx) => (
           <Card key={idx}>
             <CardHeader>

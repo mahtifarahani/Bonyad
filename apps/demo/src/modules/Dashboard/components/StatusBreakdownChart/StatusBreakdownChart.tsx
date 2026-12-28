@@ -72,8 +72,8 @@ export function StatusBreakdownChart({
     [data, copy.statuses],
   )
 
-  // The number with its unit: a bare number doesn't say what it counts.
-  const centerLabel = `${t.formatNumber(totalCount)} ${copy.statusChart.totalLabel}`
+  // Stack the bold count above a short muted unit label so longer units never overlap the donut ring.
+  const totalText = t.formatNumber(totalCount)
 
   const definition = useMemo(() => {
     const slices = pie(chartRows, { value: 'count', gapAngle: 0.015 })
@@ -90,13 +90,25 @@ export function StatusBreakdownChart({
               key: 'status',
               stroke: 'none',
             }),
-            radialText([{ label: centerLabel }], {
+            radialText([{ label: totalText }], {
               angle: 0,
               radius: 0,
+              dy: -8,
               text: 'label',
               fill: 'var(--foreground)',
-              fontSize: 18,
+              fontSize: 20,
               fontWeight: 700,
+              anchor: 'middle',
+              baseline: 'middle',
+            }),
+            radialText([{ label: copy.statusChart.totalLabel }], {
+              angle: 0,
+              radius: 0,
+              dy: 12,
+              text: 'label',
+              fill: 'var(--muted-foreground)',
+              fontSize: 11,
+              fontWeight: 500,
               anchor: 'middle',
               baseline: 'middle',
             }),
@@ -114,7 +126,7 @@ export function StatusBreakdownChart({
       },
       tooltip,
     })
-  }, [chartRows, centerLabel])
+  }, [chartRows, totalText, copy.statusChart.totalLabel])
 
   return (
     <Card className={className}>
