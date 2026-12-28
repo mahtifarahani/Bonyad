@@ -114,7 +114,7 @@ function PasswordInput({
                 <IconEye
                   aria-hidden="true"
                   className={cn(
-                    'size-4 transition-[opacity,transform] duration-150 motion-reduce:transition-opacity',
+                    'size-4 transition-[opacity,scale] duration-150 motion-reduce:transition-none',
                     visible
                       ? 'scale-75 opacity-0 motion-reduce:scale-100'
                       : 'scale-100 opacity-100',
@@ -123,7 +123,7 @@ function PasswordInput({
                 <IconEyeOff
                   aria-hidden="true"
                   className={cn(
-                    'absolute inset-0 size-4 transition-[opacity,transform] duration-150 motion-reduce:transition-opacity',
+                    'absolute inset-0 size-4 transition-[opacity,scale] duration-150 motion-reduce:transition-none',
                     visible
                       ? 'scale-100 opacity-100'
                       : 'scale-75 opacity-0 motion-reduce:scale-100',
