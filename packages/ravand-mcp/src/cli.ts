@@ -17,7 +17,7 @@ import {
 import { resolveCheckTargets } from './core/targets.js'
 
 const ADD_USAGE = `Usage:
-  ravand add panel [--title <name>] [--locale <bcp47>] [--layout <id>] [--routing file|code] [--dir src] [--dry-run] [--force]
+  ravand add panel [<name>] [--locale <bcp47>] [--layout <id>] [--routing file|code] [--dir src] [--dry-run] [--force]
   ravand add <list|form|dialog|tabs>... <Feature> [options]
 
 Writes a starter panel (panel) or a feature module (src/modules/<Feature>/) and its routes.
@@ -51,7 +51,8 @@ Options:
   -h, --help            Show this help`
 
 const USAGE = `Usage:
-  ravand add <${SCAFFOLD_KINDS.join('|')}>... <Feature> [--title <t>] [--item-title <t>] [--layout <id>] [--client <import>] [--api-prefix <prefix>] [--locale <bcp47>] [--routing file|code] [--dir src] [--dry-run] [--force]
+  ravand add panel [<name>] [--locale <bcp47>] [--routing file|code]
+  ravand add <${SCAFFOLD_KINDS.filter((kind) => kind !== 'panel').join('|')}>... <Feature> [--title <t>] [--item-title <t>] [--layout <id>] [--client <import>] [--api-prefix <prefix>] [--locale <bcp47>] [--routing file|code] [--dir src] [--dry-run] [--force]
   ravand check [paths...] [--json]
 
 Run ravand <command> --help for details.`
@@ -108,9 +109,10 @@ function add(args: string[]): number {
     console.log(ADD_USAGE)
     return 0
   }
-  const isPanel = positional.length === 1 && positional[0] === 'panel'
-  const feature = isPanel ? undefined : positional.pop()
-  const kinds = (isPanel ? ['panel'] : positional) as ScaffoldKind[]
+  const isPanel = positional.includes('panel')
+  // `add panel "Harbor Clinic"`: the word after `panel` is the panel's name.
+  const feature = positional.at(-1) === 'panel' ? undefined : positional.pop()
+  const kinds = positional as ScaffoldKind[]
   if ((!isPanel && !feature) || !kinds.length) {
     console.error(ADD_USAGE)
     return 2

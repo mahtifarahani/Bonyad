@@ -275,6 +275,18 @@ describe('ravand add', () => {
     ).toContain("label: 'جستجو'")
   })
 
+  it("takes a name after `panel` as the panel's name, with the same steps done", async () => {
+    const dir = app({ 'node_modules/msw/mockServiceWorker.js': '// worker' })
+    writeFileSync(join(dir, 'package.json'), '{}')
+    const added = await ravand(['add', 'panel', 'کلینیک مهر'], dir)
+    expect(added.code).toBe(0)
+    expect(added.stdout).toContain('wrote public/mockServiceWorker.js')
+    expect(added.stdout).not.toContain('msw init')
+    const html = readFileSync(join(dir, 'index.html'), 'utf8')
+    expect(html).toContain('<html lang="fa" dir="rtl">')
+    expect(html).toContain('<title>کلینیک مهر</title>')
+  })
+
   it('keeps an index.html and tsconfig.json that are already there', async () => {
     const dir = app({})
     writeFileSync(join(dir, 'index.html'), '<!-- mine -->')

@@ -16,7 +16,7 @@ export const SCAFFOLD_KINDS = [
 export type ScaffoldKind = (typeof SCAFFOLD_KINDS)[number]
 
 export interface ScaffoldOptions {
-  /** PascalCase feature name (e.g. "Customers"). Omit when scaffolding `panel`. */
+  /** PascalCase feature name (e.g. "Customers"). For `panel`, its name, like `title`. */
   feature?: string
   kinds: ScaffoldKind[]
   /** The list/menu title, e.g. «مشتری‌ها» (defaults to the feature name); for `panel`, the panel's name. */
@@ -858,9 +858,11 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
   if (kinds.has('panel')) {
     if (kinds.size > 1)
       throw new Error('Scaffold "panel" on its own, then scaffold features.')
+    // A name given as the feature is the panel's name.
+    const panel = { ...options, title: options.title ?? options.feature }
     return scaffoldPanel({
-      ...options,
-      locale: options.locale ?? inferLocale(options).copy,
+      ...panel,
+      locale: options.locale ?? inferLocale(panel).copy,
     })
   }
   if (!options.feature)
