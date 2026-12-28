@@ -74,12 +74,12 @@ describe('Toaster semantic styling', () => {
     expect(spinner?.getAttribute('class')).toContain('animate-spin')
   })
 
-  it('defines HeroUI-style soft card tints, 1px borders, and 2rem circular icon badges', () => {
+  it('defines HeroUI-style soft card tints, 1px borders, semantic text, and bare icons', () => {
     expect(surfacesCss).toMatch(/box-shadow: var\(--shadow-overlay\);/)
     expect(surfacesCss).toMatch(/gap: 0\.75rem;/)
     expect(surfacesCss).toMatch(/padding: 0\.75rem 1rem;/)
 
-    for (const [type, tone, accent] of [
+    for (const [type, tone, text] of [
       ['success', '--success-soft', '--success'],
       ['info', '--info-soft', '--info'],
       ['warning', '--warning-soft', '--warning'],
@@ -87,7 +87,7 @@ describe('Toaster semantic styling', () => {
     ]) {
       expect(surfacesCss).toMatch(
         new RegExp(
-          `\\[data-type='${type}'\\]\\s*\\{\\s*--toast-tone: var\\(${tone}\\);\\s*--toast-accent: var\\(${accent}\\);\\s*\\}`,
+          `\\[data-type='${type}'\\]\\s*\\{\\s*--toast-tone: var\\(${tone}\\);\\s*--toast-text: var\\(${text}\\);\\s*\\}`,
         ),
       )
     }
@@ -104,16 +104,19 @@ describe('Toaster semantic styling', () => {
     expect(surfacesCss).toMatch(
       /--normal-border: color-mix\(\s*in oklab,\s*var\(--popover\) 70%,\s*var\(--toast-tone\) 30%\s*\);/,
     )
+    expect(surfacesCss).toMatch(
+      /--normal-text: color-mix\(\s*in oklab,\s*var\(--toast-text\) 72%,\s*var\(--popover-foreground\) 28%\s*\);/,
+    )
+    expect(surfacesCss).toMatch(
+      /--normal-text: color-mix\(\s*in oklab,\s*var\(--toast-text\) 82%,\s*var\(--popover-foreground\) 18%\s*\);/,
+    )
+    expect(surfacesCss).toMatch(
+      /color: color-mix\(in oklab, var\(--normal-text\) 80%, transparent\);/,
+    )
 
-    expect(surfacesCss).toMatch(
-      /width: 2rem;\s*height: 2rem;\s*border-radius: 9999px;/,
-    )
-    expect(surfacesCss).toMatch(
-      /background: color-mix\(in oklab, var\(--toast-accent\) 13%, transparent\);/,
-    )
-    expect(surfacesCss).toMatch(
-      /background: color-mix\(in oklab, var\(--toast-accent\) 18%, transparent\);/,
-    )
+    expect(surfacesCss).toMatch(/width: 1\.25rem;\s*height: 1\.25rem;/)
+    expect(surfacesCss).not.toMatch(/border-radius:\s*9999px/)
+    expect(surfacesCss).not.toMatch(/--toast-accent/)
     expect(surfacesCss).not.toMatch(/border-width:\s*2px/)
   })
 })

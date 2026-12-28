@@ -199,14 +199,29 @@ type ScaleOptions = {
       }
 } | null
 
+type SceneNodeLike = {
+  kind?: string
+  key?: string
+  className?: string
+  children?: readonly SceneNodeLike[]
+}
+
+type RenderResultLike = {
+  nodes?: readonly SceneNodeLike[]
+  points?: ReadonlyArray<{ markId?: string }>
+}
+
 type InitializedMark = {
   channels?: Record<string, { scale?: string; values?: readonly unknown[] }>
+  render?: (ctx: unknown) => RenderResultLike
+}
+
+type RawMark = {
+  initialize: (ctx: { markIndex: number }) => InitializedMark
 }
 
 type RawDefinition = {
-  marks?: ReadonlyArray<{
-    initialize: (ctx: { markIndex: number }) => InitializedMark
-  }>
+  marks?: ReadonlyArray<RawMark>
   scales?: Record<string, ScaleOptions | undefined>
 }
 
@@ -273,8 +288,70 @@ function collectCategories(
   return [...seen]
 }
 
+function hasClassName(className: string | undefined, token: string): boolean {
+  return typeof className === 'string' && className.split(/\s+/).includes(token)
+}
+
+function collectRadialTextMarkIds(
+  nodes: readonly SceneNodeLike[] | undefined,
+  ids: Set<string>,
+) {
+  if (!nodes) return
+  for (const node of nodes) {
+    if (node.kind !== 'group') continue
+    if (
+      hasClassName(node.className, 'ts-chart__radial-text') &&
+      typeof node.key === 'string'
+    ) {
+      ids.add(node.key)
+      continue
+    }
+    collectRadialTextMarkIds(node.children, ids)
+  }
+}
+
+/**
+ * Keeps decorative `radialText` labels (such as a donut's centre count and unit) out of
+ * TanStack Charts' focus and tooltip point list, so hovering the centre never paints a focus
+ * ring or tooltip over the label text.
+ */
+function stripPolarTextPoints(mark: RawMark): RawMark {
+  return {
+    ...mark,
+    initialize: (ctx) => {
+      const initialized = mark.initialize(ctx)
+      const originalRender = initialized.render
+      if (typeof originalRender !== 'function') return initialized
+      return {
+        ...initialized,
+        render: (renderCtx) => {
+          const result = originalRender(renderCtx)
+          if (
+            !result?.points?.length ||
+            !result.nodes?.some(
+              (node) =>
+                node.kind === 'group' &&
+                hasClassName(node.className, 'ts-chart__polar'),
+            )
+          ) {
+            return result
+          }
+          const textMarkIds = new Set<string>()
+          collectRadialTextMarkIds(result.nodes, textMarkIds)
+          if (!textMarkIds.size) return result
+          const points = result.points.filter(
+            (point) => !point.markId || !textMarkIds.has(point.markId),
+          )
+          return { ...result, points }
+        },
+      }
+    },
+  }
+}
+
 /**
  * Enhances a chart definition with:
+ * - Non-interactive polar `radialText` labels (no focus ring or tooltip over donut centre text)
  * - Locale-formatted axis ticks (outside English)
  * - Readable axis label font sizes (13px for Arabic script, 11px elsewhere; never 10px)
  * - Even every-nth thinning for crowded categorical X axes (e.g. 12 months)
@@ -286,8 +363,15 @@ function enhanceResolvedDefinition(
   locale: string,
   width: number | undefined,
 ): RawDefinition {
+  const enhancedMarks = Array.isArray(definition.marks)
+    ? definition.marks.map(stripPolarTextPoints)
+    : definition.marks
   const { scales } = definition
-  if (!scales) return definition
+  if (!scales) {
+    return enhancedMarks === definition.marks
+      ? definition
+      : { ...definition, marks: enhancedMarks }
+  }
 
   const axisFontSize = isArabicScript(locale) ? 13 : 11
   const localizeTicks = !/^en\b/.test(locale)
@@ -302,6 +386,7 @@ function enhanceResolvedDefinition(
 
   return {
     ...definition,
+    ...(enhancedMarks !== definition.marks ? { marks: enhancedMarks } : {}),
     scales: Object.fromEntries(
       Object.entries(scales).map(([id, scale]) => {
         if (!scale || scale.axis === false) return [id, scale]
@@ -417,7 +502,13 @@ function withLocaleAxes<TDefinition extends object>(
         ),
     } as TDefinition
   }
+  const {
+    marks: _marks,
+    scales: _scales,
+    ...topLevel
+  } = definition as RawDefinition & Record<string, unknown>
   return {
+    ...topLevel,
     chart: (context: { width?: number }) =>
       enhanceResolvedDefinition(
         definition as RawDefinition,

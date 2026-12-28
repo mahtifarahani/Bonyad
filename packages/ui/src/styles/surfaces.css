@@ -128,7 +128,7 @@
 /* Native Bonyad elevation, spacing, description, and close button polish for Sonner.
    Default and loading toasts stay neutral (--popover / --border); semantic toasts
    use a HeroUI-style soft card (light status tint, crisp 1px soft-tinted border,
-   and a 2rem circular icon badge). */
+   and a bare coloured icon). */
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
   gap: 0.75rem;
   padding: 0.75rem 1rem;
@@ -163,25 +163,25 @@
 [data-sonner-toaster]
   [data-sonner-toast][data-styled='true'][data-type='success'] {
   --toast-tone: var(--success-soft);
-  --toast-accent: var(--success);
+  --toast-text: var(--success);
 }
 
 [data-sonner-toaster]
   [data-sonner-toast][data-styled='true'][data-type='info'] {
   --toast-tone: var(--info-soft);
-  --toast-accent: var(--info);
+  --toast-text: var(--info);
 }
 
 [data-sonner-toaster]
   [data-sonner-toast][data-styled='true'][data-type='warning'] {
   --toast-tone: var(--warning-soft);
-  --toast-accent: var(--warning);
+  --toast-text: var(--warning);
 }
 
 [data-sonner-toaster]
   [data-sonner-toast][data-styled='true'][data-type='error'] {
   --toast-tone: var(--destructive-soft);
-  --toast-accent: var(--destructive);
+  --toast-text: var(--destructive);
 }
 
 [data-sonner-toaster]
@@ -196,6 +196,11 @@
     in oklab,
     var(--popover) 65%,
     var(--toast-tone) 35%
+  );
+  --normal-text: color-mix(
+    in oklab,
+    var(--toast-text) 72%,
+    var(--popover-foreground) 28%
   );
 }
 
@@ -213,6 +218,22 @@
     var(--popover) 70%,
     var(--toast-tone) 30%
   );
+  --normal-text: color-mix(
+    in oklab,
+    var(--toast-text) 82%,
+    var(--popover-foreground) 18%
+  );
+}
+
+[data-sonner-toaster]
+  [data-sonner-toast][data-styled='true']:is(
+    [data-type='success'],
+    [data-type='info'],
+    [data-type='warning'],
+    [data-type='error']
+  )
+  [data-description] {
+  color: color-mix(in oklab, var(--normal-text) 80%, transparent);
 }
 
 [data-sonner-toaster]
@@ -225,29 +246,11 @@
   [data-icon] {
   --toast-svg-margin-start: 0px;
   --toast-svg-margin-end: 0px;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 9999px;
+  width: 1.25rem;
+  height: 1.25rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   margin: 0;
-  background: color-mix(in oklab, var(--toast-accent) 13%, transparent);
-  box-shadow: inset 0 0 0 1px
-    color-mix(in oklab, var(--toast-accent) 16%, transparent);
-}
-
-.dark
-  [data-sonner-toaster]
-  [data-sonner-toast][data-styled='true']:is(
-    [data-type='success'],
-    [data-type='info'],
-    [data-type='warning'],
-    [data-type='error']
-  )
-  [data-icon] {
-  background: color-mix(in oklab, var(--toast-accent) 18%, transparent);
-  box-shadow: inset 0 0 0 1px
-    color-mix(in oklab, var(--toast-accent) 24%, transparent);
 }
