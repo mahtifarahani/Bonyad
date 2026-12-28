@@ -261,8 +261,10 @@ jobs:
             printf '\n//registry.npmjs.org/:_authToken=%s\n' "${NPM_TOKEN}" >> .npmrc
           fi
 
+          # Provenance needs this repository public, `id-token: write`, and each package's
+          # repository.url spelled exactly like the GitHub name (npm compares the case too).
           for p in ${PENDING}; do
-            pnpm --filter "$p" publish --ignore-scripts --no-git-checks --access public --tag "${NPM_DIST_TAG}" --registry https://registry.npmjs.org/
+            pnpm --filter "$p" publish --provenance --ignore-scripts --no-git-checks --access public --tag "${NPM_DIST_TAG}" --registry https://registry.npmjs.org/
           done
 
       - name: Create GitHub Release
