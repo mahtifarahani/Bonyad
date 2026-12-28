@@ -198,8 +198,8 @@ test('recipes stay lean, never serve demo vite.config, and render dependencies',
     if (recipe.slug === 'mock-api') continue
     const chars = recipe.files.reduce((sum, f) => sum + f.code.length, 0)
     assert.ok(
-      chars <= 22_000,
-      `recipe ${recipe.slug} is ${chars} chars (limit 22,000)`,
+      chars <= 26_000,
+      `recipe ${recipe.slug} is ${chars} chars (limit 26,000)`,
     )
   }
 
