@@ -285,6 +285,44 @@ describe('lintUiSource', () => {
     ).toEqual([])
   })
 
+  it('flags an icon-only button without a name', () => {
+    const lines = (jsx: string) =>
+      checks(
+        `import { Button } from '@bonyad/ui/button'\nconst a = (\n${jsx}\n)`,
+      )
+    const nameless = [
+      '<Button size="icon"><IconX /></Button>',
+      '<Button size="icon-sm" className="[&>svg]:size-4" onClick={() => remove(item.id)}><IconX aria-hidden /></Button>',
+      '<button type="button" onClick={close}><svg viewBox="0 0 8 8"><path d="M0 0" /></svg></button>',
+      '<Button size="icon" render={<Link to="/a/$id" params={{ id: row.id }} />}><IconEye /></Button>',
+      '<DropdownMenuTrigger render={<Button variant="ghost" size="icon" />}><IconDots /></DropdownMenuTrigger>',
+      '<Button size="icon">{open ? <IconX /> : <IconMenu />}</Button>',
+      '<InputGroupButton size="icon-xs"><IconSearch /></InputGroupButton>',
+    ]
+    for (const jsx of nameless) expect(lines(jsx)).toEqual(['warn:a11y:3'])
+
+    const fine = [
+      '<Button size="icon" aria-label="بستن"><IconX /></Button>',
+      '<Button size="icon" title={t.close}><IconX /></Button>',
+      '<Button size="icon"><IconX /><span className="sr-only">Close</span></Button>',
+      '<Button size="icon"><IconX aria-label="Close" /></Button>',
+      '<Button size="icon"><IconX />{label}</Button>',
+      '<Button size="icon">{open ? <IconX /> : label}</Button>',
+      '<Button><IconPlus /> New</Button>',
+      '<Button size="icon" {...props}><IconX /></Button>',
+      '<Button size="icon" id="find"><IconSearch /></Button>',
+      '<Button size="icon" render={<Link to="/a" aria-label="Open" />}><IconEye /></Button>',
+      '<DialogTrigger render={<Button size="icon" aria-label="Edit" />}><IconPencil /></DialogTrigger>',
+      '<Tooltip><TooltipTrigger render={<Button size="icon" />}><IconX /></TooltipTrigger><TooltipContent>Close</TooltipContent></Tooltip>',
+      // They name themselves.
+      '<RowAction label="Edit" size="icon"><IconPencil /></RowAction>',
+      '<ConfirmButton size="icon" tooltip="Delete"><IconTrash /></ConfirmButton>',
+      '<SidebarTrigger><IconMenu /></SidebarTrigger>',
+      '<ThemeToggle size="icon-sm" />',
+    ]
+    for (const jsx of fine) expect(lines(jsx)).toEqual([])
+  })
+
   it('ignores non-code files', () => {
     expect(lint('bg-red-500', {}, 'README.md')).toEqual([])
   })

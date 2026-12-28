@@ -272,21 +272,7 @@ function mutedCardTitles(code: string): number[] {
     // `**:[svg]:text-muted-foreground` and `hover:…` don't colour the text inside.
     if (tag.endsWith('/>') || !/(?<=["'`\s])text-muted-foreground\b/.test(tag))
       continue
-    // The matching closing tag, past nested elements of the same name.
-    const name = m[1]!.replace('.', '\\.')
-    let depth = 1
-    let close = code.length
-    for (const t of code
-      .slice(end)
-      .matchAll(new RegExp(`<(/?)${name}(?=[\\s>/])`, 'g'))) {
-      const at = end + t.index
-      if (t[1]) depth--
-      else if (!code.slice(at, openingTagEnd(code, at)).endsWith('/>')) depth++
-      if (depth === 0) {
-        close = at
-        break
-      }
-    }
+    const close = closingTagStart(code, m[1]!, end)
     for (const title of code
       .slice(end, close)
       .matchAll(/<CardTitle(?=[\s>])/g)) {
@@ -298,15 +284,103 @@ function mutedCardTitles(code: string): number[] {
   return [...found]
 }
 
-/** End (exclusive) of the JSX opening tag at `start`: its `>` outside braces. */
+/** End (exclusive) of the JSX opening tag at `start`: its `>` outside braces and quotes. */
 function openingTagEnd(code: string, start: number): number {
   let depth = 0
   for (let i = start; i < code.length; i++) {
-    if (code[i] === '{') depth++
-    else if (code[i] === '}') depth--
-    else if (code[i] === '>' && depth === 0) return i + 1
+    const c = code[i]!
+    if (c === '{') depth++
+    else if (c === '}') depth--
+    else if (depth === 0 && (c === '"' || c === "'")) {
+      // `className="[&>svg]:size-4"`
+      const close = code.indexOf(c, i + 1)
+      if (close === -1) return code.length
+      i = close
+    } else if (c === '>' && depth === 0) return i + 1
   }
   return code.length
+}
+
+/** Start of the tag that closes `<name>` whose children begin at `from`, past nested ones. */
+function closingTagStart(code: string, name: string, from: number): number {
+  let depth = 1
+  for (const t of code
+    .slice(from)
+    .matchAll(
+      new RegExp(`<(/?)${name.replaceAll('.', '\\.')}(?=[\\s>/])`, 'g'),
+    )) {
+    const at = from + t.index
+    if (t[1]) depth--
+    else if (!code.slice(at, openingTagEnd(code, at)).endsWith('/>')) depth++
+    if (depth === 0) return at
+  }
+  return code.length
+}
+
+// Buttons that take their name from their children. Others (`RowAction`, `CreateButton`,
+// `ConfirmButton`, `SidebarTrigger`, `DialogClose`…) are left alone: they may name themselves.
+const NAMED_BY_CHILDREN = /<(Button|InputGroupButton|button|\w+Trigger)(?=\s)/g
+// `{…}` spreads may bring the name; an id may belong to a `<label htmlFor>`.
+const MAY_HAVE_NAME =
+  /(?<=\s)\{\s*\.\.\.|(?<![\w.-])(?:aria-label|aria-labelledby|title|id|children)\s*=|(?<![\w.-])aria-hidden(?=[\s=/>])/
+const ICON = /<(?:[\w.]+\.)?(?:Icon[A-Z\d]?\w*|\w+Icon|icon)(?=[\s/>])/g
+
+/** `children` are only icons: `<IconX />`, an `<svg>`, or a choice between them. */
+function onlyIcons(children: string): boolean {
+  let rest = children
+  let icons = 0
+  for (;;) {
+    ICON.lastIndex = 0
+    const m = ICON.exec(rest)
+    if (!m) break
+    const end = openingTagEnd(rest, m.index)
+    const tag = rest.slice(m.index, end)
+    if (
+      !tag.endsWith('/>') ||
+      MAY_HAVE_NAME.test(tag.replace('aria-hidden', ''))
+    )
+      return false
+    rest = rest.slice(0, m.index) + rest.slice(end)
+    icons++
+  }
+  rest = rest.replace(/<svg\b[\s\S]*?<\/svg>/g, (svg) => {
+    if (/<(?:title|text)\b|aria-label/.test(svg)) return svg
+    icons++
+    return ''
+  })
+  if (!icons) return false
+  // What is left of `{open ? <IconX /> : <IconMenu />}` and `{busy && <IconLoader />}`.
+  const choice =
+    /\{\s*(?:[^{}<>?'"`]+\?\s*(?:\(\s*\))?\s*:\s*(?:\(\s*\)|null)?|[^{}<>'"`]+&&\s*(?:\(\s*\))?|)\s*\}/g
+  return !rest.replace(choice, '').trim()
+}
+
+/** Where each button is that holds only an icon and says its name nowhere. */
+function namelessButtons(code: string): number[] {
+  const found: number[] = []
+  // UI SDK's tooltip names a trigger that has no name of its own.
+  const tooltips = [...code.matchAll(/<Tooltip(?=[\s>])/g)].map(({ index }) => [
+    index,
+    closingTagStart(code, 'Tooltip', openingTagEnd(code, index)),
+  ])
+  for (const m of code.matchAll(NAMED_BY_CHILDREN)) {
+    if (tooltips.some(([from, to]) => m.index > from! && m.index < to!))
+      continue
+    const end = openingTagEnd(code, m.index)
+    const tag = code.slice(m.index, end)
+    if (tag.endsWith('/>') || MAY_HAVE_NAME.test(tag)) continue
+    // A trigger may name itself (`SidebarTrigger`), unless it renders one of our buttons.
+    if (
+      m[1]!.endsWith('Trigger') &&
+      !/\brender=\{\s*\(?\s*<(?:Button|InputGroupButton|button)\b[^<]*\/>\s*\)?\s*\}/.test(
+        tag,
+      )
+    )
+      continue
+    if (onlyIcons(code.slice(end, closingTagStart(code, m[1]!, end))))
+      found.push(m.index)
+  }
+  return found
 }
 
 const isCode = (file: string) => /\.[cm]?[jt]sx?$/.test(file)
@@ -559,6 +633,16 @@ export function lintUiSource(
         index,
         'CardTitle is inside a text-muted-foreground element, so the title is grey, unlike other cards.',
         'Put the muted colour on the icon or the description only, e.g. <CardTitle className="flex items-center gap-2"><IconPackage className="size-4 text-muted-foreground" />…</CardTitle>.',
+      )
+
+  if (importsUi && /\.[jt]sx$/.test(file))
+    for (const index of namelessButtons(code))
+      add(
+        'warn',
+        'a11y',
+        index,
+        'Icon-only button without a name: a screen reader only says "button".',
+        'Say what it does: aria-label="Close" on the button (in the app\'s language), or <span className="sr-only">Close</span> beside the icon. A Tooltip around it names it too.',
       )
 
   // Only real class names: `ml-2` in copy, a label or a URL is not a class.
