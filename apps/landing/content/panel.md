@@ -71,8 +71,12 @@ import type { ErrorsAdapter } from '@bonyad/ravand/app'
 import { ApiError } from '@/modules/API/client'
 
 export const errors = {
+  // Only an ApiError's message reaches the user: any other (a lost connection) is the browser's, in
+  // English. For your own text throw new ApiError(text, 422, null).
   toMessage: (error) =>
-    error instanceof Error ? error.message : 'خطای ناشناخته',
+    error instanceof ApiError
+      ? error.message
+      : 'خطایی رخ داد. دوباره تلاش کنید.',
   toFieldErrors: (error) => (error instanceof ApiError ? error.fields : null),
   toStatus: (error) => (error instanceof ApiError ? error.status : undefined),
 } satisfies ErrorsAdapter

@@ -4,6 +4,7 @@
     "modules/Panel/i18n.ts": "demo locale store; drop for a single-language panel (pass locale directly to RavandProvider, dir defaults to its direction, and use plain strings in titles)",
     "modules/Panel/components/PanelBrand/PanelBrand.tsx": "your own sidebar brand element (optional `brand` prop on MainLayout)",
     "modules/Panel/components/MocksUnavailable/index.ts": "the demo's message for a browser without service workers; a panel with a real API doesn't need it",
+    "modules/Orders/modules/Detail/components/OrderSummary/index.ts": "the summary tab's own content: a component that shows the record's fields in cards",
     "mocks/orderHistory.ts": "when each demo order reached its statuses; a real API sends the history",
     "mocks/traces.ts": "made-up steps of the request behind each demo log entry",
     "mocks/seeds.ts": "the demo shop's names, products and log texts; write your own seed data",
@@ -155,6 +156,7 @@
       "summary": "TabLayout turns child routes with staticData.tab into tabs that are links.",
       "demoPath": "/orders/1",
       "points": [
+        "The first tab is the index route, $id/index.tsx with staticData: { title, tab: { order: 1 } }: it opens at the record's own address (/orders/1). The others are $id/<tab>.tsx with order 2, 3….",
         "A tab with a permission is hidden from users without it, and guard() denies its URL.",
         "PageLayout shows the breadcrumb trail from each route's `head` meta `title` (from `loaderData`, e.g. `order.code`) falling back to `staticData.title`."
       ],
@@ -163,6 +165,7 @@
         "modules/Orders/modules/Detail/Page.tsx",
         "modules/Orders/modules/Detail/components/OrderStatusAction/OrderStatusAction.tsx",
         "modules/Orders/modules/Detail/components/OrderStatusAction/index.ts",
+        "routes/(app)/orders/$id/index.tsx",
         "routes/(app)/orders/$id/items.tsx",
         "modules/Orders/modules/Detail/components/OrderItemsTable/OrderItemsTable.tsx",
         "modules/Orders/modules/Detail/components/OrderItemsTable/index.ts",
