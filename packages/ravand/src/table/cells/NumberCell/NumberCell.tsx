@@ -16,7 +16,7 @@ export function NumberCell({
   const t = useRavandStrings()
   const value = useCellContext<number | null | undefined>().getValue()
   return (
-    <span className="tabular-nums">
+    <span className="block text-end tabular-nums">
       {isEmptyValue(value)
         ? EMPTY_CELL
         : t.formatNumber(Number(value), options)}

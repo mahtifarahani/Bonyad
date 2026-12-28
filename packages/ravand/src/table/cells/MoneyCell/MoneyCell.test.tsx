@@ -19,9 +19,12 @@ const columns = col.columns([
 const cellText = () => screen.getByRole('cell').textContent
 
 describe('MoneyCell', () => {
-  it('formats in Persian, in toman', () => {
+  it('formats in Persian, in toman, end-aligned with tabular numerals', () => {
     renderTable({ columns, data: [{ id: '1', value: 1250000 }] })
     expect(cellText()).toBe('۱٬۲۵۰٬۰۰۰ تومان')
+    const span = screen.getByText('۱٬۲۵۰٬۰۰۰ تومان')
+    expect(span.className).toContain('text-end')
+    expect(span.className).toContain('tabular-nums')
   })
 
   it('formats in English, with no unit of its own', () => {

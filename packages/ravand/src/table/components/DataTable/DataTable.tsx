@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 
 import { useIsMobile } from '@bonyad/ui/hooks/use-mobile'
 import { Skeleton } from '@bonyad/ui/skeleton'
@@ -87,15 +87,15 @@ const ACTIONS_COLUMN = 'actions'
 const MAX_SKELETON_ROWS = 20
 // Opaque so scrolled cells pass under it; matches the card surface, row hover (70% muted) and
 // selection (10% primary), mixed in oklab like Tailwind's `/10` (oklch turns the blue pink), with
-// the inner divider and scroll-overflow shadow flipped for RTL.
+// the inner divider and scroll-overflow shadow shown only when content sits past the inline-end edge.
 const stickyEdgeShadow =
-  'z-1 before:pointer-events-none before:absolute before:inset-y-0 before:end-full before:w-4 before:bg-linear-to-l before:from-foreground/[0.06] before:to-transparent before:opacity-0 before:transition-opacity rtl:before:bg-linear-to-r dark:before:from-black/30 [[data-slot=table-container][tabindex="0"]_&]:before:opacity-100'
+  'z-1 before:pointer-events-none before:absolute before:inset-y-0 before:end-full before:w-4 before:bg-linear-to-l before:from-foreground/[0.06] before:to-transparent before:opacity-0 before:transition-opacity rtl:before:bg-linear-to-r dark:before:from-black/30 [[data-slot=data-table][data-end-overflow]_&]:shadow-[inset_1px_0_0_var(--border)] rtl:[[data-slot=data-table][data-end-overflow]_&]:shadow-[inset_-1px_0_0_var(--border)] [[data-slot=data-table][data-end-overflow]_&]:before:opacity-100'
 const stickyCellClass = cn(
-  'sticky end-0 bg-card shadow-[inset_1px_0_0_var(--border)] rtl:shadow-[inset_-1px_0_0_var(--border)] transition-colors [tr:hover>&]:bg-[color-mix(in_oklab,var(--muted)_70%,var(--card))] [tr:has([aria-expanded=true])>&]:bg-[color-mix(in_oklab,var(--muted)_70%,var(--card))] [tr[data-state=selected]>&]:bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))]',
+  'sticky end-0 bg-card transition-colors [tr:hover>&]:bg-[color-mix(in_oklab,var(--muted)_70%,var(--card))] [tr:has([aria-expanded=true])>&]:bg-[color-mix(in_oklab,var(--muted)_70%,var(--card))] [tr[data-state=selected]>&]:bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))]',
   stickyEdgeShadow,
 )
 const stickyHeadClass = cn(
-  'sticky end-0 bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))] shadow-[inset_1px_0_0_var(--border)] rtl:shadow-[inset_-1px_0_0_var(--border)]',
+  'sticky end-0 bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))]',
   stickyEdgeShadow,
 )
 
@@ -132,6 +132,8 @@ export function DataTable({
   const container = useRef<HTMLDivElement>(null)
   const cards = layout === 'cards' || (layout === 'auto' && isMobile)
   const rows = table.getRowModel().rows
+  const columns = table.getVisibleLeafColumns()
+  const [hasEndOverflow, setHasEndOverflow] = useState(false)
   useRowHotkeys(container, {
     enabled: !cards && !query?.isPending && rows.length > 0,
     toggle: (index) => {
@@ -139,6 +141,36 @@ export function DataTable({
       if (row?.getCanSelect()) row.toggleSelected()
     },
   })
+
+  useEffect(() => {
+    if (cards) return
+    const scroller = container.current?.querySelector<HTMLElement>(
+      '[data-slot="table-container"]',
+    )
+    if (!scroller) return
+    const update = () => {
+      setHasEndOverflow(
+        scroller.scrollWidth -
+          scroller.clientWidth -
+          Math.abs(scroller.scrollLeft) >
+          1,
+      )
+    }
+    update()
+    scroller.addEventListener('scroll', update, { passive: true })
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? undefined
+        : new ResizeObserver(update)
+    observer?.observe(scroller)
+    if (scroller.firstElementChild) {
+      observer?.observe(scroller.firstElementChild)
+    }
+    return () => {
+      scroller.removeEventListener('scroll', update)
+      observer?.disconnect()
+    }
+  }, [cards])
 
   // The page is past the end (its last rows were deleted, or the link is old) while the server
   // still counts rows: show the last page that exists instead of an empty list.
@@ -161,7 +193,6 @@ export function DataTable({
     )
   }
 
-  const columns = table.getVisibleLeafColumns()
   const refreshing = query && query.isFetching && !query.isPending
 
   const message = (content: ReactNode) => (
@@ -236,6 +267,7 @@ export function DataTable({
       ref={container}
       data-slot="data-table"
       data-layout="table"
+      data-end-overflow={hasEndOverflow ? '' : undefined}
       aria-busy={query?.isFetching || undefined}
       className={cn(
         'relative overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border',

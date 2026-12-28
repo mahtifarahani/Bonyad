@@ -49,8 +49,10 @@ export function DataTableViewOptions() {
       )}
       <DropdownMenuContent align="end" className="w-44">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>{t.toggleColumns}</DropdownMenuLabel>
-          <DropdownMenuSeparator />
+          <DropdownMenuLabel className="max-md:mb-1 max-md:border-b max-md:border-border/60 max-md:px-2.5 max-md:pt-0.5 max-md:pb-2.5 max-md:text-center max-md:font-heading max-md:text-sm max-md:font-medium max-md:text-foreground">
+            {t.toggleColumns}
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator className="max-md:hidden" />
           {columns.map((column) => (
             <DropdownMenuCheckboxItem
               key={column.id}

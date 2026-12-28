@@ -253,7 +253,7 @@ describe('DataTable', () => {
       expect(await screen.findByRole('table')).toBeTruthy()
     })
 
-    it('keeps badges and row actions on one row and lets nowrap field values wrap on narrow cards', async () => {
+    it('places badges on the title row, actions in the card footer, and resets nowrap/end-aligned field values on cards', async () => {
       const col = createAppColumnHelper<Row>()
       const withActions = col.columns([
         selectColumn<Row>(),
@@ -285,18 +285,22 @@ describe('DataTable', () => {
       })
       expect(await screen.findByText('ORD-1000')).toBeTruthy()
       const card = screen.getAllByRole('listitem')[0]
-      const metaRow = card.querySelector('[data-slot="data-table-card-meta"]')
-      expect(metaRow).toBeTruthy()
-      expect(
-        metaRow?.querySelector('[data-slot="data-table-card-badges"]'),
-      ).toBeTruthy()
-      expect(
-        metaRow?.querySelector('[data-slot="data-table-card-actions"]'),
-      ).toBeTruthy()
+      const header = card.querySelector('[data-slot="data-table-card-header"]')
+      const badges = card.querySelector('[data-slot="data-table-card-badges"]')
+      const actions = card.querySelector(
+        '[data-slot="data-table-card-actions"]',
+      )
+      expect(header?.contains(badges)).toBe(true)
+      expect(badges?.className).toContain('shrink-0')
+      expect(badges?.className).toContain('ms-auto')
+      expect(actions).toBeTruthy()
+      expect(header?.contains(actions)).toBe(false)
+      expect(actions?.className).toContain('border-t')
       const moneyDd = card.querySelector('dd')
       expect(moneyDd?.className).toContain(
         '[&_.whitespace-nowrap]:whitespace-normal',
       )
+      expect(moneyDd?.className).toContain('[&_.text-end]:text-start')
     })
 
     it('shows skeleton cards while loading on mobile', async () => {
@@ -531,19 +535,84 @@ describe('DataTable string sortable headers', () => {
       const actions = document.querySelector(
         '[data-slot="data-table-card-actions"]',
       )
-      expect(header?.className).toContain('flex-wrap')
-      expect(actions?.className).toContain('ms-auto')
-      const meta = document.querySelector('[data-slot="data-table-card-meta"]')
       const badges = document.querySelector(
         '[data-slot="data-table-card-badges"]',
       )
-      expect(meta?.className).toContain('basis-full')
-      expect(meta?.contains(badges)).toBe(true)
-      expect(meta?.contains(actions)).toBe(true)
+      expect(header?.className).toContain('flex-wrap')
+      expect(header?.contains(badges)).toBe(true)
+      expect(actions?.className).toContain('flex-wrap')
+      expect(actions?.className).toContain('justify-end')
       expect(screen.getByRole('button', { name: 'Inspect' })).toBeTruthy()
       expect(screen.getByRole('button', { name: 'Refund' })).toBeTruthy()
       view.unmount()
     }
+  })
+
+  it('sets data-end-overflow only while content overflows past the inline-end edge', async () => {
+    renderList<Row>({
+      search: listSearch,
+      columns: stringHeaderColumns,
+      fetch: () => ({ items: rows.slice(0, 2), total: 2 }),
+      layout: 'table',
+    })
+    await screen.findByText('ORD-1000')
+    const dataTable = document.querySelector(
+      '[data-slot="data-table"]',
+    ) as HTMLElement
+    const scroller = dataTable.querySelector(
+      '[data-slot="table-container"]',
+    ) as HTMLElement
+
+    // No horizontal overflow initially (scrollWidth === clientWidth === 0 in jsdom).
+    expect(dataTable.hasAttribute('data-end-overflow')).toBe(false)
+
+    // Simulate horizontal overflow with content past the inline-end edge.
+    Object.defineProperty(scroller, 'scrollWidth', {
+      configurable: true,
+      value: 800,
+    })
+    Object.defineProperty(scroller, 'clientWidth', {
+      configurable: true,
+      value: 500,
+    })
+    Object.defineProperty(scroller, 'scrollLeft', {
+      configurable: true,
+      writable: true,
+      value: 0,
+    })
+    fireEvent.scroll(scroller)
+    expect(dataTable.hasAttribute('data-end-overflow')).toBe(true)
+
+    // Scrolled all the way to the inline-end edge (LTR: +300, RTL: -300): no more overflow.
+    scroller.scrollLeft = 300
+    fireEvent.scroll(scroller)
+    expect(dataTable.hasAttribute('data-end-overflow')).toBe(false)
+
+    scroller.scrollLeft = -100
+    fireEvent.scroll(scroller)
+    expect(dataTable.hasAttribute('data-end-overflow')).toBe(true)
+
+    scroller.scrollLeft = -300
+    fireEvent.scroll(scroller)
+    expect(dataTable.hasAttribute('data-end-overflow')).toBe(false)
+  })
+
+  it('styles the Columns drawer header consistently with the Sort by header on phones', async () => {
+    setViewportWidth(375)
+    renderList<Row>({
+      search: listSearch,
+      columns: stringHeaderColumns,
+      fetch: () => ({ items: rows.slice(0, 2), total: 2 }),
+      layout: 'cards',
+    })
+    await screen.findByText('ORD-1000')
+    fireEvent.click(screen.getByRole('button', { name: 'ستون‌ها' }))
+    const label = await screen.findByText('نمایش ستون‌ها')
+    expect(label.className).toContain('max-md:text-center')
+    expect(label.className).toContain('max-md:text-sm')
+    expect(label.className).toContain('max-md:font-medium')
+    expect(label.className).toContain('max-md:text-foreground')
+    expect(label.className).toContain('max-md:border-b')
   })
 
   it('shows a phone-only sort drawer header and active checkmark in both locales', async () => {

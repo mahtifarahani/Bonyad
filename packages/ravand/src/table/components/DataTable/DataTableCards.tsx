@@ -117,7 +117,7 @@ const cardLinkTouchClass =
   'max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:relative max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:absolute max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:top-1/2 max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:start-1/2 max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:h-full max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:w-full max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:min-h-10 max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:min-w-10 max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:-translate-x-1/2 rtl:max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:translate-x-1/2 max-md:[&_:is(a,button):not([role=switch],[role=checkbox])]:after:-translate-y-1/2'
 
 const cardSurfaceClass =
-  'h-full rounded-xl bg-card text-card-foreground shadow-sm ring-1 ring-border transition-[box-shadow,background-color] data-[state=selected]:bg-primary/4 data-[state=selected]:ring-primary/40 dark:data-[state=selected]:bg-primary/8'
+  'flex h-full flex-col rounded-xl bg-card text-card-foreground shadow-sm ring-1 ring-border transition-[box-shadow,background-color] data-[state=selected]:bg-primary/4 data-[state=selected]:ring-primary/40 dark:data-[state=selected]:bg-primary/8'
 
 /**
  * Responsive card list for `DataTable`: renders a select-all + sort bar above the cards,
@@ -316,8 +316,7 @@ export function DataTableCards({
               slots.select ||
               slots.title ||
               slots.subtitle ||
-              slots.badges.length > 0 ||
-              slots.actions,
+              slots.badges.length > 0,
             )
 
             return (
@@ -335,7 +334,7 @@ export function DataTableCards({
                       data-slot="data-table-card-header"
                       className={cn(
                         'flex flex-wrap items-start gap-x-3 gap-y-2 p-4',
-                        slots.fields.length > 0 && 'pb-3',
+                        (slots.fields.length > 0 || slots.actions) && 'pb-3',
                       )}
                     >
                       {(slots.select || slots.title || slots.subtitle) && (
@@ -381,62 +380,16 @@ export function DataTableCards({
                         </div>
                       )}
 
-                      {slots.badges.length > 0 && !slots.actions && (
+                      {slots.badges.length > 0 && (
                         <div
                           data-slot="data-table-card-badges"
-                          className="ms-auto flex shrink-0 flex-wrap items-center gap-1.5"
+                          className="ms-auto flex shrink-0 flex-wrap items-center justify-end gap-1.5"
                         >
                           {slots.badges.map((cell) => (
                             <AppCell key={cell.id} cell={cell}>
                               {(c) => <c.FlexRender />}
                             </AppCell>
                           ))}
-                        </div>
-                      )}
-
-                      {slots.actions && slots.badges.length === 0 && (
-                        <div
-                          data-slot="data-table-card-actions"
-                          className={cn(
-                            '-my-1 -me-1.5 ms-auto flex max-w-full flex-wrap items-center justify-end gap-1 max-md:-my-2',
-                            phoneButtonsClass,
-                          )}
-                        >
-                          <AppCell cell={slots.actions}>
-                            {(c) => <c.FlexRender />}
-                          </AppCell>
-                        </div>
-                      )}
-
-                      {slots.badges.length > 0 && slots.actions && (
-                        <div
-                          data-slot="data-table-card-meta"
-                          className={cn(
-                            'flex basis-full flex-wrap items-center justify-between gap-2',
-                            slots.select && 'ps-7',
-                          )}
-                        >
-                          <div
-                            data-slot="data-table-card-badges"
-                            className="flex flex-wrap items-center gap-1.5"
-                          >
-                            {slots.badges.map((cell) => (
-                              <AppCell key={cell.id} cell={cell}>
-                                {(c) => <c.FlexRender />}
-                              </AppCell>
-                            ))}
-                          </div>
-                          <div
-                            data-slot="data-table-card-actions"
-                            className={cn(
-                              '-my-1 -me-1.5 ms-auto flex max-w-full flex-wrap items-center justify-end gap-1 max-md:-my-2',
-                              phoneButtonsClass,
-                            )}
-                          >
-                            <AppCell cell={slots.actions}>
-                              {(c) => <c.FlexRender />}
-                            </AppCell>
-                          </div>
                         </div>
                       )}
                     </div>
@@ -459,7 +412,7 @@ export function DataTableCards({
                           </dt>
                           <dd
                             className={cn(
-                              'mt-0.5 min-w-0 overflow-hidden text-sm font-medium text-ellipsis wrap-anywhere [&_.whitespace-nowrap]:whitespace-normal',
+                              'mt-0.5 min-w-0 overflow-hidden text-sm font-medium text-ellipsis wrap-anywhere [&_.text-end]:text-start [&_.whitespace-nowrap]:whitespace-normal',
                               cardLinkTouchClass,
                             )}
                           >
@@ -470,6 +423,22 @@ export function DataTableCards({
                         </div>
                       ))}
                     </dl>
+                  )}
+
+                  {slots.actions && (
+                    <div
+                      data-slot="data-table-card-actions"
+                      className={cn(
+                        'mt-auto flex flex-wrap items-center justify-end gap-1 px-4 py-2',
+                        (hasCardHeader || slots.fields.length > 0) &&
+                          'border-t border-border/70',
+                        phoneButtonsClass,
+                      )}
+                    >
+                      <AppCell cell={slots.actions}>
+                        {(c) => <c.FlexRender />}
+                      </AppCell>
+                    </div>
                   )}
                 </article>
               </li>
@@ -505,13 +474,8 @@ function CardSkeleton() {
           )}
         </div>
         {slots.badges.length > 0 && (
-          <div className={cn(slots.actions && 'basis-full')}>
-            <Skeleton
-              className={cn(
-                'h-6 w-16 rounded-full',
-                slots.actions && slots.select && 'ms-7',
-              )}
-            />
+          <div className="ms-auto shrink-0">
+            <Skeleton className="h-6 w-16 rounded-full" />
           </div>
         )}
       </div>

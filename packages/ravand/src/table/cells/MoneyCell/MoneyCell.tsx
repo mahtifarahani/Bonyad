@@ -30,7 +30,7 @@ export function MoneyCell({
   const { formatMoney } = useLocale()
   const value = useCellContext<number | null | undefined>().getValue()
   return (
-    <span className="whitespace-nowrap tabular-nums">
+    <span className="block text-end whitespace-nowrap tabular-nums">
       {isEmptyValue(value)
         ? EMPTY_CELL
         : currency

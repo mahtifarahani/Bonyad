@@ -52,6 +52,15 @@ describe('CommandPalette', () => {
 
     press({ key: 'k', code: 'KeyK', ctrlKey: true })
     const dialog = await screen.findByRole('dialog')
+    const list = dialog.querySelector('[role="listbox"]')
+    expect(list?.className).toContain('max-h-96')
+    expect(list?.className).toContain('scroll-fade-y')
+    // Built-in commands render an icon slot so labels align cleanly with the theme switch.
+    expect(
+      screen
+        .getByRole('option', { name: /میانبرهای صفحه‌کلید/ })
+        .querySelector('svg'),
+    ).toBeTruthy()
     const options = () =>
       screen.getAllByRole('option').map((option) => option.textContent)
     expect(options()).toEqual(

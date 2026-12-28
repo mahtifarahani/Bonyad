@@ -26,7 +26,7 @@ const tabsListVariants = tv({
     variants: {
       variant: {
         default: "bg-muted ring-1 ring-border/60 ring-inset",
-        line: "gap-1 bg-transparent",
+        line: "gap-1 bg-transparent group-data-horizontal/tabs:px-0",
       },
     },
     defaultVariants: {
@@ -81,7 +81,7 @@ function TabsTrigger({
     <TabsPrimitive.TabsTab
       className={cn(
         "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-3 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:text-foreground disabled:opacity-50 has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 aria-disabled:pointer-events-none aria-disabled:text-foreground aria-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground dark:disabled:text-foreground dark:aria-disabled:text-foreground group-data-[variant=default]/tabs-list:data-selected:shadow-sm group-data-[variant=line]/tabs-list:data-selected:shadow-none max-md:group-data-vertical/tabs:min-h-10 max-md:group-data-horizontal/tabs:before:absolute max-md:group-data-horizontal/tabs:before:-inset-x-px max-md:group-data-horizontal/tabs:before:top-1/2 max-md:group-data-horizontal/tabs:before:h-10 max-md:group-data-horizontal/tabs:before:-translate-y-1/2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-[selected]:bg-transparent dark:group-data-[variant=line]/tabs-list:data-[selected]:border-transparent dark:group-data-[variant=line]/tabs-list:data-[selected]:bg-transparent",
+        "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-[selected]:bg-transparent dark:group-data-[variant=line]/tabs-list:data-[selected]:border-transparent dark:group-data-[variant=line]/tabs-list:data-[selected]:bg-transparent group-data-horizontal/tabs:group-data-[variant=line]/tabs-list:first:ps-0",
         "data-[selected]:bg-card data-[selected]:text-foreground dark:data-[selected]:border-border dark:data-[selected]:bg-accent dark:data-[selected]:text-foreground",
         "after:absolute after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:-bottom-1 group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-end-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-[selected]:after:opacity-100",
         className
