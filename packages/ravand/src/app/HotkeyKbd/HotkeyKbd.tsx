@@ -15,14 +15,25 @@ export interface HotkeyKbdProps extends ComponentProps<typeof KbdGroup> {
   hotkey: Parameters<typeof formatForDisplay>[0]
 }
 
+const CONTROL =
+  'button, a, :is([role="button"], [role="link"], [role="tab"], [role="option"], [role^="menuitem"])'
+
+/** Without it a "New order" button is called "New order C". An explicit `aria-hidden` wins. */
+function hideInControl(key: HTMLElement | null) {
+  const keys = key?.parentElement
+  if (keys && !keys.hasAttribute('aria-hidden') && keys.closest(CONTROL))
+    keys.setAttribute('aria-hidden', 'true')
+}
+
 /**
  * A shortcut's keycaps for this platform: shadcn `Kbd`s in a `KbdGroup`, one per key (`⌘` `K` on
  * macOS, `Ctrl` `K` elsewhere; a sequence shows its steps in order). Always left to right, even in
- * an RTL panel. Inside a button, pass `aria-hidden` and put `aria-keyshortcuts` on the button.
+ * an RTL panel. Inside a button, link, tab or menu item it hides itself from screen readers, so the
+ * control's name stays its own text; put `aria-keyshortcuts` on the control.
  *
  * @example
  * <Button onClick={open} aria-keyshortcuts="Control+K">
- *   جستجو <HotkeyKbd hotkey={ravandHotkeys.commandPalette} aria-hidden />
+ *   جستجو <HotkeyKbd hotkey={ravandHotkeys.commandPalette} />
  * </Button>
  */
 export function HotkeyKbd({ hotkey, className, ...props }: HotkeyKbdProps) {
@@ -39,7 +50,9 @@ export function HotkeyKbd({ hotkey, className, ...props }: HotkeyKbdProps) {
       {...props}
     >
       {keys.map((key, i) => (
-        <Kbd key={i}>{key}</Kbd>
+        <Kbd key={i} ref={i === 0 ? hideInControl : undefined}>
+          {key}
+        </Kbd>
       ))}
     </KbdGroup>
   )

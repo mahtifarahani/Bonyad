@@ -2,7 +2,6 @@ import { type ReactNode, useRef } from 'react'
 
 import { useIsMobile } from '@bonyad/ui/hooks/use-mobile'
 import { useHotkey } from '@tanstack/react-hotkeys'
-import { cn } from 'tailwind-variants'
 
 import { ravandHotkeys, useRavandStrings } from '../../../app'
 import { countActiveFilters } from '../../search/filterValues/filterValues'
@@ -107,7 +106,8 @@ export function DataTableToolbar({
       >
         <div className="flex flex-wrap items-center gap-2">
           {primary && (
-            <div className="min-w-0 flex-1">
+            // Beside a wide action the search box keeps its room, and the action takes the next line.
+            <div className="min-w-40 flex-1">
               <FilterControl
                 filter={primary}
                 {...bind(primary.key)}
@@ -131,9 +131,7 @@ export function DataTableToolbar({
           ) : (
             !search && children?.(bind, null)
           )}
-          <div className={cn('flex items-center gap-2', !primary && 'ms-auto')}>
-            {end}
-          </div>
+          <div className="ms-auto flex items-center gap-2">{end}</div>
         </div>
         {search && <FilterChips search={search} />}
       </div>

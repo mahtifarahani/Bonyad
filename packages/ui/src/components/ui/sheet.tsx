@@ -4,6 +4,7 @@ import { useDirection } from "@/components/bonyad/direction"
 import * as React from "react"
 import * as SheetPrimitive from "@ui-sdk/react/dialog"
 import { cn } from "tailwind-variants"
+import { closeTopOnly } from "@/components/bonyad/shared/close-top-only"
 import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
 
 import { Button } from "@/components/ui/button"
@@ -11,12 +12,14 @@ import { IconX } from "@tabler/icons-react"
 import { UiStringsContext } from "@/lib/ui-strings"
 
 function Sheet({
+  onOpenChange,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Dialog>) {
   const phone = usePhoneDrawer()
   return (
     <SheetPrimitive.Dialog
       presentation={phone ? "sheet" : "dialog"}
+      onOpenChange={closeTopOnly(onOpenChange)}
       {...props}
     />
   )

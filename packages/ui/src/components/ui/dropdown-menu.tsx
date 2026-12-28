@@ -3,6 +3,7 @@
 import * as React from "react"
 import * as MenuPrimitive from "@ui-sdk/react/menu"
 import { cn } from "tailwind-variants"
+import { closeTopOnly } from "@/components/bonyad/shared/close-top-only"
 import {
   LabelScope,
   useLabelPart,
@@ -15,11 +16,13 @@ import {
 import { IconChevronRight, IconCheck } from "@tabler/icons-react"
 
 function DropdownMenu({
+  onOpenChange,
   ...props
 }: React.ComponentProps<typeof MenuPrimitive.Menu>) {
   const phone = usePhoneDrawer()
   return (
     <MenuPrimitive.Menu
+      onOpenChange={closeTopOnly(onOpenChange)}
       presentation={phone ? "sheet" : "popover"}
       {...props}
     />

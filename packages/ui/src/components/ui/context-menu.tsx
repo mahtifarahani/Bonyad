@@ -3,6 +3,7 @@
 import * as React from "react"
 import * as MenuPrimitive from "@ui-sdk/react/menu"
 import { cn } from "tailwind-variants"
+import { closeTopOnly } from "@/components/bonyad/shared/close-top-only"
 import {
   LabelScope,
   useLabelPart,
@@ -14,9 +15,15 @@ import {
 import { IconChevronRight, IconCheck } from "@tabler/icons-react"
 
 function ContextMenu({
+  onOpenChange,
   ...props
 }: React.ComponentProps<typeof MenuPrimitive.Menu>) {
-  return <MenuPrimitive.Menu {...props} />
+  return (
+    <MenuPrimitive.Menu
+      onOpenChange={closeTopOnly(onOpenChange)}
+      {...props}
+    />
+  )
 }
 
 function ContextMenuTrigger({

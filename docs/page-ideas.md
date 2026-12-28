@@ -110,14 +110,17 @@ Find records, compare them and act on several. The table is the page, so give it
 - **Cards instead of rows.** When a picture or a description decides, and there are few. Seen in
   Remote's roles. Poor for comparing numbers.
 
-Keep in mind: the first column is what people call the record, and it links to it. Show the five to
-eight columns that decide something and leave the rest to the Columns menu. A second muted line in a
-cell (name, then email) saves a column. Bulk actions appear on selection. A quick look can open in a
-`sheet` so the place in the list is kept; full work deserves its own page.
+Keep in mind: the first column is what people call the record, and it links to it directly (don't
+add an eye-icon "View" column; omit `actionsColumn` when there are no other row actions). Show the
+five to seven single-line columns that decide something so nothing clips behind row actions, and
+leave the rest to the Columns menu. A second muted line in a cell (name, then email) saves a column,
+and tag lists stay on one line (2–3 chips + `+N`, never wrapping stacks). Bulk actions appear on
+selection. A quick look can open in a `sheet` so the place in the list is kept; full work deserves
+its own page.
 
 Building blocks: recipes `offset-list`, `cursor-list`, `bulk-and-row-actions`. A view tab is a URL
 filter hidden from the toolbar with `.meta({ hidden: true })`. `DataTable` turns rows into cards on
-phones, and `renderCard` changes them.
+phones using `meta: { card: 'title' | 'subtitle' | 'badge' }` (or `renderCard`).
 
 ## Detail
 
@@ -134,10 +137,12 @@ One record: what it is, what state it is in, what happened, and what to do now.
 - **The state leads.** When a record moves through steps (order, claim, shipment), show the step, how
   long it has been there and the one next action, before any field.
 
-Keep in mind: do not print the database row. Group facts by the question they answer and leave out
-empty ones. Opened from a list, a record should lead to the next and previous row of that list, and the
-other records it names should be links. In a history, write the old and the new value, and let people filter out system events.
-Keep the main action in the header and dangerous ones in a menu.
+Keep in mind: do not print the database row. Group facts by the question they answer, show each fact
+(especially status) only once (edit status inline rather than repeating a badge and a separate status
+card), and leave out empty ones. Opened from a list, a record should lead to the next and previous
+row of that list, and the other records it names should be links. In a history, write the old and the
+new value, and let people filter out system events. Keep the main action in the header and dangerous
+ones in a menu.
 
 Building blocks: `TabLayout` and the `tabs` recipe, `PageLayout` `actions`, `item` and `separator` for
 a history, `ConfirmButton`.

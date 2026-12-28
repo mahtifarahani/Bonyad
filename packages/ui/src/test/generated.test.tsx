@@ -384,6 +384,122 @@ describe('sidebar-rtl patch', () => {
   })
 })
 
+describe('RTL logical classes', () => {
+  const srcDir = join(import.meta.dirname, '..')
+  const walk = (dir: string): string[] =>
+    readdirSync(join(srcDir, dir), { withFileTypes: true }).flatMap((entry) => {
+      const rel = join(dir, entry.name)
+      if (entry.isDirectory()) return walk(rel)
+      return /\.tsx?$/.test(entry.name) && !entry.name.includes('.test.')
+        ? [rel]
+        : []
+    })
+  const files = [...walk('components/ui'), ...walk('components/bonyad')]
+
+  const splitToken = (token: string): [string, string] => {
+    let depth = 0
+    let lastColon = -1
+    for (let i = 0; i < token.length; i++) {
+      const ch = token[i]
+      if (ch === '[' || ch === '(') depth++
+      else if (ch === ']' || ch === ')') depth--
+      else if (ch === ':' && depth === 0) lastColon = i
+    }
+    return lastColon === -1
+      ? ['', token]
+      : [token.slice(0, lastColon), token.slice(lastColon + 1)]
+  }
+
+  const physicalPrefix =
+    /^(?:-?(?:left|right|ml|mr|pl|pr|inset-l|inset-r|scroll-ml|scroll-mr|scroll-pl|scroll-pr|border-l|border-r|rounded-l|rounded-r|rounded-tl|rounded-tr|rounded-bl|rounded-br)-|slide-(?:in-from|out-to)-(?:left|right))/
+  const physicalExact =
+    /^(?:border-[lr]|rounded-[lr]|rounded-[tb][lr]|text-(?:left|right)|float-(?:left|right)|clear-(?:left|right)|origin-(?:(?:top|bottom)-)?(?:left|right)|cursor-[ew]-resize|cn-rtl-flip)$/
+  const physicalSideVariant =
+    /(?:data-\[side=(?:left|right)\]|\[data-side=(?:left|right)\]|data-\[swipe-direction=(?:left|right)\])/
+
+  // Physical classes that are right as they are because their element is positioned physically.
+  const allowed: Record<string, Set<string>> = {
+    // SidebarRail is positioned physically from `data-[side=left|right]` (sidebar-rtl.patch).
+    'components/ui/sidebar.tsx': new Set([
+      'after:left-1/2',
+      '-translate-x-1/2',
+      'group-data-[collapsible=offcanvas]:translate-x-0',
+    ]),
+    // ImageCropperHandle is positioned with physical `left: px(...)` by UI SDK.
+    'components/bonyad/image-cropper.tsx': new Set(['-translate-x-1/2']),
+  }
+
+  // Matches quoted string literals and static template chunks (skipping comments).
+  const stringLiterals = (code: string) => {
+    const stripped = code
+      .replaceAll(/\/\*[\s\S]*?\*\//g, '')
+      .replaceAll(/(^|[^:\\])\/\/.*/g, '$1')
+    const strings: string[] = []
+    for (const match of stripped.matchAll(
+      /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/g,
+    )) {
+      const raw = match[0].slice(1, -1).replaceAll(/\$\{[^}]*\}/g, ' ')
+      strings.push(raw)
+    }
+    return strings
+  }
+
+  const findPhysicalViolations = (file: string, code: string) => {
+    const violations: string[] = []
+    for (const literal of stringLiterals(code)) {
+      const tokens = literal.split(/\s+/).filter(Boolean)
+      const tokenSet = new Set(tokens)
+      for (const token of tokens) {
+        if (allowed[file]?.has(token)) continue
+        const [variant, util] = splitToken(token)
+        if (
+          /(?:^|:)(?:rtl|ltr)(?:$|:)/.test(variant) ||
+          physicalSideVariant.test(variant)
+        )
+          continue
+
+        if (physicalPrefix.test(util) || physicalExact.test(util)) {
+          violations.push(`${file}: ${token}`)
+          continue
+        }
+
+        if (/^-?translate-x-/.test(util)) {
+          const flipped = util.startsWith('-') ? util.slice(1) : `-${util}`
+          const mirrored = variant
+            ? `rtl:${variant}:${flipped}`
+            : `rtl:${flipped}`
+          if (!tokenSet.has(mirrored)) {
+            violations.push(`${file}: ${token} (missing ${mirrored})`)
+          }
+        }
+      }
+    }
+    return violations
+  }
+
+  it('has no unguarded physical direction classes in generated or hand-written components', () => {
+    const violations = files.flatMap((file) =>
+      findPhysicalViolations(file, readFileSync(join(srcDir, file), 'utf8')),
+    )
+    expect(violations).toEqual([])
+  })
+
+  it('catches physical classes and unmirrored horizontal translates', () => {
+    expect(
+      findPhysicalViolations(
+        'test.tsx',
+        `const cls = "right-3 ml-2 text-left border-r -translate-x-px data-[side=left]:border-r rtl:translate-x-2"`,
+      ),
+    ).toEqual([
+      'test.tsx: right-3',
+      'test.tsx: ml-2',
+      'test.tsx: text-left',
+      'test.tsx: border-r',
+      'test.tsx: -translate-x-px (missing rtl:translate-x-px)',
+    ])
+  })
+})
+
 describe('calendar-direction patch', () => {
   it('moves to the next day with ArrowLeft in RTL', async () => {
     render(

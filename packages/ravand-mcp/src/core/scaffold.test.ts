@@ -566,6 +566,29 @@ describe('scaffold', () => {
     expect([...ZOD_LOCALES].sort()).toEqual(Object.keys(z.locales).sort())
   })
 
+  it('adds phone card roles, links names when tabs exist, and uses a primary CTA for dialog-only lists', () => {
+    const dialogOnly = scaffold({
+      feature: 'Customers',
+      kinds: ['list', 'dialog'],
+    })
+    const cols = fileCode(dialogOnly, '/columns.tsx')
+    expect(cols).toContain("meta: { card: 'title' }")
+    expect(cols).toContain("meta: { card: 'badge' }")
+    expect(cols).not.toContain('<Link')
+    const page = fileCode(dialogOnly, '/Page.tsx')
+    expect(page).toContain(
+      'onClick={() => void showModal(CreateCustomerDialog)}',
+    )
+    expect(page).toContain('<CreateButton')
+    expect(page).not.toContain('variant="outline"')
+
+    const withTabs = scaffold({
+      feature: 'Customers',
+      kinds: ['list', 'tabs'],
+    })
+    expect(fileCode(withTabs, '/columns.tsx')).toContain('to="/customers/$id"')
+  })
+
   it('rejects unknown kinds', () => {
     expect(() =>
       scaffold({ feature: 'Customers', kinds: ['grid' as never] }),

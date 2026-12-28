@@ -2,7 +2,10 @@ import { expect, test } from '@playwright/test'
 
 import { openStory, stories, themes } from './stories'
 
-for (const story of stories) {
+// `no-screenshot` marks a page that only a test uses.
+for (const story of stories.filter(
+  ({ tags }) => !tags?.includes('no-screenshot'),
+)) {
   for (const theme of themes) {
     test(`${story.title} / ${story.name} / ${theme}`, async ({ page }) => {
       // shadcn's calendar example opens on the current month; the screenshots stay in one.

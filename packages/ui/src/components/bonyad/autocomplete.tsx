@@ -9,6 +9,8 @@ import {
   renderListData,
   useListAnnouncement,
 } from '@/components/bonyad/shared/list-data'
+import { closeTopOnly } from '@/components/bonyad/shared/close-top-only'
+import { useDrawerFocus } from '@/components/bonyad/shared/drawer-focus'
 import { usePhoneDrawer } from '@/components/bonyad/shared/phone-drawer'
 import {
   InputGroup,
@@ -70,8 +72,20 @@ const FieldContext = React.createContext<{
  *   </AutocompleteContent>
  * </Autocomplete>
  */
-function Autocomplete(props: AutocompleteProps) {
+function Autocomplete({
+  controller,
+  onOpenChange,
+  onOpenChangeComplete,
+  ...props
+}: AutocompleteProps) {
   const phone = usePhoneDrawer()
+  const [ownController] = React.useState(() =>
+    AutocompletePrimitive.createAutocompleteController(),
+  )
+  const autocomplete = controller ?? ownController
+  const sheet =
+    (props.presentation ?? (phone ? 'sheet' : 'popover')) === 'sheet'
+  const drawerFocus = useDrawerFocus(sheet, () => autocomplete.focus())
   const announcement = useListAnnouncement()
   const [field, setField] = React.useState<HTMLElement | null>(null)
   const context = React.useMemo(() => ({ field, setField }), [field])
@@ -81,6 +95,22 @@ function Autocomplete(props: AutocompleteProps) {
         presentation={phone ? 'sheet' : 'popover'}
         announcement={announcement}
         {...props}
+        controller={autocomplete}
+        onOpenChange={closeTopOnly((open, details) => {
+          // With `openOnFocus`, the focus that a closed drawer gives back would open it again.
+          if (
+            open &&
+            details.reason === 'trigger-focus' &&
+            drawerFocus.isReturning()
+          )
+            return details.cancel()
+          onOpenChange?.(open, details)
+          if (!details.canceled) drawerFocus.change(open, details.reason)
+        })}
+        onOpenChangeComplete={(open) => {
+          drawerFocus.complete(open)
+          onOpenChangeComplete?.(open)
+        }}
       />
     </FieldContext>
   )

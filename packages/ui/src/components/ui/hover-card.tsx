@@ -7,11 +7,18 @@ import {
   HoverCardTrigger as HoverCardTriggerPrimitive,
 } from "@ui-sdk/react/hover-card"
 import { cn } from "tailwind-variants"
+import { closeTopOnly } from "@/components/bonyad/shared/close-top-only"
 
 function HoverCard({
+  onOpenChange,
   ...props
 }: React.ComponentProps<typeof HoverCardPrimitive>) {
-  return <HoverCardPrimitive {...props} />
+  return (
+    <HoverCardPrimitive
+      onOpenChange={closeTopOnly(onOpenChange)}
+      {...props}
+    />
+  )
 }
 
 function HoverCardTrigger({

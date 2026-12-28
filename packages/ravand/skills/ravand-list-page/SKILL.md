@@ -20,9 +20,9 @@ sources:
 
 # List page
 
-Recipes with the full files: `offset-list`, `cursor-list`, `bulk-and-row-actions`.
+Recipes: `offset-list`, `cursor-list`, `bulk-and-row-actions` (`dist/docs/recipes/`).
 
-## 1. schemas.ts — the URL contract
+## 1. schemas.ts — URL contract
 
 ```ts
 export const ordersSearch = tableSearch({
@@ -44,27 +44,25 @@ export const ordersSearch = tableSearch({
 export type OrdersSearch = z.infer<typeof ordersSearch>
 ```
 
-Filter controls are generated from the schema: `z.string()` → text (or select when `.meta({ options })`
-is set or `{ options }` is passed to `useTableSearch`), `z.enum` → select,
-`z.array(z.enum)` / `z.array(z.string())` → multi-select, `z.boolean()` → yes/no select,
-`z.number()` → number, `dateRange()` → locale-aware date range. Mark URL keys controlled outside the toolbar
-(such as saved-view tabs) with `.meta({ hidden: true })` so the toolbar skips them and
-«Clear filters» keeps them. A cursor list passes `pagination: 'cursor'`.
+Controls come from the schema: `z.string()` → text (or select with `.meta({ options })` / `useTableSearch(..., { options })`), `z.enum` → select, `z.array(…)` → multi-select, `z.boolean()` → yes/no, `z.number()` → number, `dateRange()` → date range. Use `.meta({ hidden: true })` for non-toolbar params (e.g. view tabs). Cursor lists pass `pagination: 'cursor'`.
 
-## 2. The route
+## 2. Route & api.ts
 
 ```tsx
+// route: src/routes/(app)/orders/index.tsx
 export const Route = createFileRoute('/(app)/orders/')({
-  staticData: { title: 'سفارش‌ها', icon: IconPackage, menu: { order: 1 } },
+  staticData: {
+    title: 'سفارش‌ها',
+    icon: IconPackage,
+    menu: { order: 1 },
+    hotkey: ['G', 'O'],
+  },
   validateSearch: ordersSearch,
   search: { middlewares: tableSearchMiddlewares(ordersSearch) },
   component: OrdersPage,
 })
-```
 
-## 3. api.ts — search → API params, in one place
-
-```ts
+// api.ts — map URL search → API params in one place
 export const ordersQuery = (search: OrdersSearch) =>
   queryOptions({
     queryKey: ['orders', 'list', search],
@@ -85,15 +83,30 @@ export const ordersQuery = (search: OrdersSearch) =>
   })
 ```
 
-## 4. Columns
+## 3. Columns & phone cards
 
 ```tsx
 const col = createAppColumnHelper<Order>()
 export const orderColumns = col.columns([
   selectColumn<Order>(),
   col.accessor('code', {
-    header: 'کد', // plain string: DataTable adds DataTableColumnHeader automatically for fields in `sort`
-    cell: ({ cell }) => <cell.LtrCell />,
+    header: 'کد', // plain string: DataTable adds sort menu for fields in tableSearch.sort
+    cell: ({ row }) => (
+      <Link
+        to="/orders/$id"
+        params={{ id: row.original.id }}
+        dir="ltr"
+        className="font-medium underline-offset-4 hover:underline"
+      >
+        {row.original.code}
+      </Link>
+    ),
+    meta: { card: 'title' },
+  }),
+  col.accessor('customer', {
+    header: 'مشتری',
+    cell: ({ cell }) => <cell.TextCell truncate />,
+    meta: { card: 'subtitle' },
   }),
   col.accessor('status', {
     header: 'وضعیت',
@@ -103,6 +116,7 @@ export const orderColumns = col.columns([
         colors={ORDER_STATUS_COLORS}
       />
     ),
+    meta: { card: 'badge' },
   }),
   col.accessor('total', {
     header: 'مبلغ',
@@ -118,16 +132,11 @@ export const orderColumns = col.columns([
 
 Cells: `TextCell`, `NumberCell`, `MoneyCell`, `DateCell`, `StatusCell`, `BooleanCell`, `LtrCell` (codes, emails; phones and national IDs: `<cell.LtrCell digits />`).
 
-Text that may be long (an address, a file's title) uses `<cell.TextCell truncate />` (or
-`truncate="max-w-48"`) — or `<Truncate className="max-w-48">` from `@bonyad/ui/truncate` for custom
-cells and links — which opens a `Tooltip` only when the text actually overflows
-(`scrollWidth > clientWidth`).
+- **Phone cards:** always set `meta: { card: 'title' | 'subtitle' | 'badge' }` on the name/code, secondary (e.g. email/customer), and status columns so phone cards group cleanly without orphan cells.
+- **Keep rows single-line & unclipped:** show ~5–7 columns on desktop so the last column never clips behind `actionsColumn`; cap long text with `<cell.TextCell truncate />` or `<Truncate className="max-w-48">` (`@bonyad/ui/truncate`), and keep tag lists to one line (show 2–3 badges + `+N`, never wrapping stacks).
+- **Direct record links, no eye-icon clutter:** link the record's name/code directly instead of adding an eye-icon "View" column. Omit `actionsColumn` when there are no other row actions; otherwise use `actionsColumn` + `<RowAction label="…" />` and `ConfirmButton`'s `tooltip` prop.
 
-The actions column uses `actionsColumn<Order>((order) => …)` as the last column, with `<RowAction label="…" />`
-(one `label` drives both `Tooltip` and `aria-label`) and `ConfirmButton`'s `tooltip` prop for
-destructive actions.
-
-## 5. The page
+## 4. The page
 
 ```tsx
 const route = getRouteApi('/(app)/orders/')
@@ -139,7 +148,6 @@ export function OrdersPage() {
     placeholderData: keepPreviousData,
   })
   const table = useAppTable({
-    // Pass `{ options: { assignee: assigneeLabels } }` for server-loaded select/multi-select filters.
     ...useTableSearch(route, ordersSearch),
     columns: orderColumns,
     data: orders.data?.items ?? [],
@@ -173,17 +181,14 @@ export function OrdersPage() {
 }
 ```
 
-Cursor list: `<table.DataTablePagination cursors={{ next: data?.next, prev: data?.prev }} />`.
-An in-memory table (a tab, a dialog): `useAppTable({ columns, data })` + `<table.DataTable />`.
+Cursor list: `<table.DataTablePagination cursors={{ next, prev }} />`. In-memory table: `useAppTable({ columns, data })` + `<table.DataTable />`.
 
-`CreateButton` (`@bonyad/ravand/layouts`) is the "new" button of every list, also of cards, a tree or a
-calendar: `C` presses it. For a dialog give it `onClick={() => void showModal(CreateOrderDialog)}`.
+`CreateButton` (`@bonyad/ravand/layouts`) is the "new" button of every list, also of cards, a tree or a calendar: `C` presses it. For a short form in a dialog give it `onClick={() => void showModal(CreateOrderDialog)}`.
 
 ## Mistakes
 
-- `useState` for filters/sort/page: the URL is the state.
-- `z.enum(STATUS_LABELS)`: the labels become the values and the type is only `string`. Give it the list
-  (`z.enum(STATUSES)`) and the record to `.meta({ options: STATUS_LABELS })`.
-- Missing `tableSearchMiddlewares`: defaults get written into the URL.
-- `table.getState()`: v9 uses `table.state`.
-- Building the API URL in the page: it belongs in `api.ts`.
+- `useState` for filters/sort/page (URL is the state) or missing `tableSearchMiddlewares`.
+- `z.enum(STATUS_LABELS)`: the labels become the values. Give it the list (`z.enum(STATUSES)`) and the record to `.meta({ options: STATUS_LABELS })`.
+- `table.getState()` (TanStack Table v9 uses `table.state`).
+- Building API URLs in `Page.tsx` (belongs in `api.ts`).
+- Omitting `meta.card`, adding an eye-icon column when the name could link, or stacking wrapping badges inside table cells.

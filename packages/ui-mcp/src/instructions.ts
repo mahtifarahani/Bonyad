@@ -14,6 +14,7 @@ App setup (once; ui_doctor checks it):
 Rules:
 - One import per component: @bonyad/ui/<name>. There is no root import. A shadcn example works with @/components/ui/<name> changed to @bonyad/ui/<name>.
 - The render prop, never asChild: <Button render={<Link to="/orders" />}>. There is no nativeButton prop. It is not Radix or Base UI.
+- <Select items={items}> ({ value, label }[] or string[]) makes SelectValue show the label, not the value.
 - cn and tv come from tailwind-variants (never cva, clsx or @/lib/utils). Icons come from @tabler/icons-react (never lucide-react); ui_doctor lists the names that don't exist.
 - Logical classes only (ms-, me-, ps-, pe-, start-, end-, text-start), never ml-, mr-, left-, right-, text-left.
 - No hex colours and no Tailwind palette classes. Button, Badge and Alert take a colour by meaning in color, and a shape in variant: <Badge variant="secondary" color="success">. Elsewhere use the class (text-success). Always with a word or an icon too:
@@ -25,5 +26,6 @@ Rules:
   - destructive #cd0522: an error, delete, reject.
   Dark values and recipes: ui_get_component({ name: "theme" }).
 - On a phone every menu, select, date picker, dialog and sheet becomes a bottom drawer by itself. Use the normal components: don't swap them with useIsMobile or position them by hand.
+- Buttons that repeat are named by what they act on (aria-label="Change status", not three "Change"). When a dialog's action removes or disables the button that opened it, move the focus to what remains (a heading, a tab, the next control).
 - For dates, money, numbers, passwords and files use Bonyad's components, not a plain input. Values stay plain: a number, an ISO date.
 - Format with useLocale() (formatNumber, formatMoney, formatDate, formatRelative, formatDigits). Money is toman in Persian; elsewhere set currency. In Persian text no digit is Latin, also in labels and mock data: \`\${formatNumber(65)} متری\`, toPersianDigits('13:30') from @bonyad/ui/lib/persian.`

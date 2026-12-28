@@ -14,10 +14,13 @@ Why:
   chosen label.
 - Screen readers hear the number of results and a removed chip in the page's language: UI SDK's own
   words are English.
+- With a ComboboxTrigger the popup belongs to that button. UI SDK places it against the input, which
+  is then inside the popup: it moved and grew without end.
+- One press outside closes one overlay (popover.patch).
 
 --- a/packages/ui/src/components/ui/combobox.tsx
 +++ b/packages/ui/src/components/ui/combobox.tsx
-@@ -1,8 +1,11 @@
+@@ -1,8 +1,12 @@
  "use client"
  
 +import { UiStringsContext } from "@/lib/ui-strings"
@@ -25,11 +28,12 @@ Why:
  import * as ComboboxPrimitive from "@ui-sdk/react/combobox"
  import { cn } from "tailwind-variants"
 +import { useListAnnouncement } from "@/components/bonyad/shared/list-data"
++import { closeTopOnly } from "@/components/bonyad/shared/close-top-only"
 +import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
  
  import { Button } from "@/components/ui/button"
  import {
-@@ -12,8 +15,80 @@
+@@ -12,8 +16,97 @@
  } from "@/components/ui/input-group"
  import { IconChevronDown, IconX, IconCheck } from "@tabler/icons-react"
  
@@ -37,6 +41,12 @@ Why:
 +/** Whether a ComboboxInput sits in the popup, under a ComboboxTrigger, and not on the page. */
 +const InPopupContext = React.createContext(false)
  
++/** The ComboboxTrigger that opens the popup; without one the popup belongs to the input. */
++const TriggerContext = React.createContext<{
++  trigger: HTMLElement | null
++  setTrigger: React.Dispatch<React.SetStateAction<HTMLElement | null>>
++}>({ trigger: null, setTrigger: () => {} })
++
 +function Combobox<T = string, Multiple extends boolean | undefined = false>({
 +  controller,
 +  onOpenChange,
@@ -51,10 +61,18 @@ Why:
 +  )
 +  const combobox = controller ?? ownController
 +  const returnFocus = React.useRef<(() => void) | null>(null)
++  const leftWithTab = React.useRef(false)
++  const [trigger, setTrigger] = React.useState<HTMLElement | null>(null)
++  const triggerContext = React.useMemo(
++    () => ({ trigger, setTrigger }),
++    [trigger]
++  )
 +
 +  const changeOpen: typeof onOpenChange = (open, details) => {
 +    onOpenChange?.(open, details)
-+    if (!open || details.canceled) return
++    if (details.canceled) return
++    leftWithTab.current = details.reason === "focus-out"
++    if (!open) return
 +    const { event } = details
 +    const trigger =
 +      event?.target instanceof Element
@@ -78,7 +96,8 @@ Why:
 +    }
 +  }
 +  const completeOpenChange = (open: boolean) => {
-+    if (!open && (phone || document.activeElement === document.body))
++    const lost = document.activeElement === document.body
++    if (!open && (lost || (phone && !leftWithTab.current)))
 +      returnFocus.current?.()
 +    onOpenChangeComplete?.(open)
 +  }
@@ -94,32 +113,61 @@ Why:
 +  }
 +
 +  return (
-+    <ComboboxPrimitive.Combobox<T, Multiple>
-+      {...({
-+        announcement,
-+        presentation: phone ? "sheet" : "popover",
-+        ...props,
-+        controller: combobox,
-+        onOpenChange: changeOpen,
-+        onOpenChangeComplete: completeOpenChange,
-+        onValueChange: changeValue,
-+      } as ComboboxPrimitive.ComboboxProps<T, Multiple>)}
-+    />
++    <TriggerContext value={triggerContext}>
++      <ComboboxPrimitive.Combobox<T, Multiple>
++        {...({
++          announcement,
++          presentation: phone ? "sheet" : "popover",
++          ...props,
++          controller: combobox,
++          onOpenChange: closeTopOnly(changeOpen),
++          onOpenChangeComplete: completeOpenChange,
++          onValueChange: changeValue,
++        } as ComboboxPrimitive.ComboboxProps<T, Multiple>)}
++      />
++    </TriggerContext>
 +  )
 +}
 +
  function ComboboxValue({
    children,
    ...props
-@@ -45,6 +120,7 @@
+@@ -36,6 +129,7 @@
+ function ComboboxTrigger({
+   className,
+   children,
++  ref,
+   ...props
+ }: Omit<
+   React.ComponentProps<typeof ComboboxPrimitive.ComboboxTrigger>,
+@@ -43,8 +137,26 @@
+ > & {
+   children?: React.ReactNode
  }) {
++  const { setTrigger } = React.use(TriggerContext)
++  const shareTrigger = React.useCallback(
++    (node: HTMLButtonElement | null) => {
++      setTrigger(node)
++      const cleanup = typeof ref === "function" ? ref(node) : undefined
++      if (ref && typeof ref !== "function") ref.current = node
++      // React calls a ref with a cleanup without null at the end, so this one always has one.
++      return () => {
++        setTrigger((now) => (now === node ? null : now))
++        if (typeof cleanup === "function") cleanup()
++        else if (typeof ref === "function") ref(null)
++        else if (ref) ref.current = null
++      }
++    },
++    [ref, setTrigger]
++  )
    return (
      <ComboboxPrimitive.ComboboxTrigger
++      ref={shareTrigger}
 +      data-combobox-popup-trigger=""
        className={cn("[&_svg:not([class*='size-'])]:size-4", className)}
        {...props}
      >
-@@ -60,6 +136,7 @@
+@@ -60,6 +172,7 @@
  }: React.ComponentProps<typeof ComboboxPrimitive.ComboboxClear>) {
    return (
      <ComboboxPrimitive.ComboboxClear
@@ -127,7 +175,7 @@ Why:
        render={<InputGroupButton variant="ghost" size="icon-xs" />}
        className={cn(className)}
        {...props}
-@@ -75,20 +152,28 @@
+@@ -75,20 +188,28 @@
    disabled = false,
    showTrigger = true,
    showClear = false,
@@ -158,7 +206,7 @@ Why:
            />
          }
          {...props}
-@@ -96,6 +181,7 @@
+@@ -96,6 +217,7 @@
        <InputGroupAddon align="inline-end">
          {showTrigger && (
            <ComboboxPrimitive.ComboboxTrigger
@@ -166,7 +214,7 @@ Why:
              render={<InputGroupButton size="icon-xs" variant="ghost" />}
              className="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent [&_svg:not([class*='size-'])]:size-4"
              disabled={disabled}
-@@ -117,11 +203,13 @@
+@@ -117,15 +239,18 @@
    align = "start",
    alignOffset = 0,
    anchor,
@@ -181,8 +229,17 @@ Why:
    anchor?:
      | React.ComponentProps<typeof ComboboxPrimitive.ComboboxContent>["anchor"]
      | React.RefObject<HTMLElement | null>
-@@ -138,9 +226,11 @@
-           : anchor
+ }) {
++  const { trigger } = React.use(TriggerContext)
+   return (
+     <ComboboxPrimitive.ComboboxContent
+       side={side}
+@@ -135,12 +260,14 @@
+       anchor={
+         typeof anchor === "object" && anchor !== null && "current" in anchor
+           ? anchor.current
+-          : anchor
++          : (anchor ?? trigger ?? undefined)
        }
        data-chips={!!anchor}
 -      className={cn("group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) overflow-hidden rounded-md bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[chips=true]:min-w-(--anchor-width) data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
@@ -195,7 +252,7 @@ Why:
    )
  }
  
-@@ -157,8 +247,9 @@
+@@ -157,8 +284,9 @@
  }) {
    return (
      <ComboboxPrimitive.ComboboxList
@@ -206,7 +263,7 @@ Why:
          className
        )}
        {...props}
-@@ -183,7 +274,7 @@
+@@ -183,7 +311,7 @@
    return (
      <ComboboxPrimitive.ComboboxItem
        className={cn(
@@ -215,7 +272,7 @@ Why:
          className
        )}
        {...props}
-@@ -251,7 +342,7 @@
+@@ -251,7 +379,7 @@
    return (
      <ComboboxPrimitive.ComboboxChips
        className={cn(
@@ -224,7 +281,7 @@ Why:
          className
        )}
        {...props}
-@@ -285,7 +376,7 @@
+@@ -285,7 +413,7 @@
          <ComboboxPrimitive.ComboboxChipRemove
            render={<Button variant="ghost" size="icon-xs" />}
            className="-ms-1 opacity-50 hover:opacity-100"

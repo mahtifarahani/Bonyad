@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { expectNoAxeViolations } from './helpers'
+import { expectNoAxeViolations, mod } from './helpers'
 
 test('the demo guide opens a page and links to its code', async ({ page }) => {
   await page.goto('/dashboard')
@@ -134,6 +134,57 @@ test('the header fits on every width', async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
     await expect(account).toBeInViewport({ ratio: 0.99 })
   }
+})
+
+test('on a phone the sidebar drawer closes when a menu link is followed', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/dashboard')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('داشبورد')
+
+  const shortcut = `${await mod(page)}+b`
+  const drawer = page.getByRole('dialog', { name: 'منوی کناری' })
+
+  // Tapping a different menu link navigates and closes the drawer.
+  await page.keyboard.press(shortcut)
+  await expect(drawer).toBeVisible()
+  await drawer.getByRole('link', { name: 'سفارش‌ها', exact: true }).click()
+  await expect(page).toHaveURL(/\/orders$/)
+  await expect(drawer).toHaveCount(0)
+
+  // Tapping the link for the page already open also closes the drawer.
+  await page.keyboard.press(shortcut)
+  await expect(drawer).toBeVisible()
+  await drawer.getByRole('link', { name: 'سفارش‌ها', exact: true }).click()
+  await expect(page).toHaveURL(/\/orders$/)
+  await expect(drawer).toHaveCount(0)
+
+  // Following a link with the keyboard navigates, closes the drawer, and gives the focus back.
+  const before = page.locator('header button:visible').first()
+  await before.focus()
+  await page.keyboard.press(shortcut)
+  await expect(drawer).toBeVisible()
+  const customers = drawer.getByRole('link', { name: 'مشتریان', exact: true })
+  await customers.focus()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/customers$/)
+  await expect(drawer).toHaveCount(0)
+  // Back where it was, not lost on the body.
+  await expect(before).toBeFocused()
+
+  // A modified click (new tab) keeps the drawer open on the current page.
+  await page.keyboard.press(shortcut)
+  await expect(drawer).toBeVisible()
+  const [newTab] = await Promise.all([
+    page.context().waitForEvent('page'),
+    drawer
+      .getByRole('link', { name: 'سفارش‌ها', exact: true })
+      .click({ modifiers: ['ControlOrMeta'] }),
+  ])
+  await newTab.close()
+  await expect(drawer).toBeVisible()
+  await expect(page).toHaveURL(/\/customers$/)
 })
 
 test('says why when the browser refuses the mock API', async ({ page }) => {

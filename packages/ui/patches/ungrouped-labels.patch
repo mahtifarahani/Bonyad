@@ -4,7 +4,7 @@ a heading, with the same look; in a group it still names the group.
 
 --- a/packages/ui/src/components/ui/combobox.tsx
 +++ b/packages/ui/src/components/ui/combobox.tsx
-@@ -4,6 +4,10 @@ import { UiStringsContext } from "@/lib/ui-strings"
+@@ -4,6 +4,10 @@
  import * as React from "react"
  import * as ComboboxPrimitive from "@ui-sdk/react/combobox"
  import { cn } from "tailwind-variants"
@@ -13,9 +13,9 @@ a heading, with the same look; in a group it still names the group.
 +  useLabelPart,
 +} from "@/components/bonyad/shared/group-label"
  import { useListAnnouncement } from "@/components/bonyad/shared/list-data"
+ import { closeTopOnly } from "@/components/bonyad/shared/close-top-only"
  import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
- 
-@@ -292,7 +296,9 @@ function ComboboxGroup({
+@@ -329,7 +333,9 @@
    ...props
  }: React.ComponentProps<typeof ComboboxPrimitive.ComboboxGroup>) {
    return (
@@ -26,7 +26,7 @@ a heading, with the same look; in a group it still names the group.
    )
  }
  
-@@ -300,8 +306,9 @@ function ComboboxLabel({
+@@ -337,8 +343,9 @@
    className,
    ...props
  }: React.ComponentProps<typeof ComboboxPrimitive.ComboboxGroupLabel>) {
@@ -39,18 +39,18 @@ a heading, with the same look; in a group it still names the group.
      />
 --- a/packages/ui/src/components/ui/context-menu.tsx
 +++ b/packages/ui/src/components/ui/context-menu.tsx
-@@ -3,6 +3,10 @@
- import * as React from "react"
- import * as MenuPrimitive from "@ui-sdk/react/menu"
+@@ -5,6 +5,10 @@
  import { cn } from "tailwind-variants"
-+import {
+ import { closeTopOnly } from "@/components/bonyad/shared/close-top-only"
+ import {
 +  LabelScope,
 +  useLabelPart,
 +} from "@/components/bonyad/shared/group-label"
- import {
++import {
    useSubmenuPress,
    withPhoneDrawerGrip,
-@@ -53,7 +57,11 @@ function ContextMenuContent({
+ } from "@/components/bonyad/shared/phone-drawer"
+@@ -60,7 +64,11 @@
  function ContextMenuGroup({
    ...props
  }: React.ComponentProps<typeof MenuPrimitive.MenuGroup>) {
@@ -63,7 +63,7 @@ a heading, with the same look; in a group it still names the group.
  }
  
  function ContextMenuLabel({
-@@ -63,8 +71,9 @@ function ContextMenuLabel({
+@@ -70,8 +78,9 @@
  }: React.ComponentProps<typeof MenuPrimitive.MenuGroupLabel> & {
    inset?: boolean
  }) {
@@ -74,7 +74,7 @@ a heading, with the same look; in a group it still names the group.
        data-inset={inset}
        className={cn(
          "px-2.5 py-1.5 text-xs font-medium text-muted-foreground data-inset:ps-8",
-@@ -146,16 +155,18 @@ function ContextMenuSubContent({
+@@ -153,16 +162,18 @@
    ...props
  }: React.ComponentProps<typeof MenuPrimitive.MenuSubContent>) {
    return (
@@ -103,7 +103,7 @@ a heading, with the same look; in a group it still names the group.
    )
  }
  
-@@ -201,7 +212,11 @@ function ContextMenuCheckboxItem({
+@@ -208,7 +219,11 @@
  function ContextMenuRadioGroup({
    ...props
  }: React.ComponentProps<typeof MenuPrimitive.MenuRadioGroup>) {
@@ -118,18 +118,18 @@ a heading, with the same look; in a group it still names the group.
  function ContextMenuRadioItem({
 --- a/packages/ui/src/components/ui/dropdown-menu.tsx
 +++ b/packages/ui/src/components/ui/dropdown-menu.tsx
-@@ -3,6 +3,10 @@
- import * as React from "react"
- import * as MenuPrimitive from "@ui-sdk/react/menu"
+@@ -5,6 +5,10 @@
  import { cn } from "tailwind-variants"
-+import {
+ import { closeTopOnly } from "@/components/bonyad/shared/close-top-only"
+ import {
 +  LabelScope,
 +  useLabelPart,
 +} from "@/components/bonyad/shared/group-label"
- import {
++import {
    usePhoneDrawer,
    useSubmenuPress,
-@@ -54,7 +58,11 @@ function DropdownMenuContent({
+   withPhoneDrawerGrip,
+@@ -57,7 +61,11 @@
  function DropdownMenuGroup({
    ...props
  }: React.ComponentProps<typeof MenuPrimitive.MenuGroup>) {
@@ -142,7 +142,7 @@ a heading, with the same look; in a group it still names the group.
  }
  
  function DropdownMenuLabel({
-@@ -64,8 +72,9 @@ function DropdownMenuLabel({
+@@ -67,8 +75,9 @@
  }: React.ComponentProps<typeof MenuPrimitive.MenuGroupLabel> & {
    inset?: boolean
  }) {
@@ -153,7 +153,7 @@ a heading, with the same look; in a group it still names the group.
        data-inset={inset}
        className={cn(
          "px-2.5 py-1.5 text-xs font-medium text-muted-foreground data-inset:ps-8",
-@@ -147,16 +156,18 @@ function DropdownMenuSubContent({
+@@ -150,16 +159,18 @@
    ...props
  }: React.ComponentProps<typeof MenuPrimitive.MenuSubContent>) {
    return (
@@ -182,7 +182,7 @@ a heading, with the same look; in a group it still names the group.
    )
  }
  
-@@ -202,7 +213,11 @@ function DropdownMenuCheckboxItem({
+@@ -205,7 +216,11 @@
  function DropdownMenuRadioGroup({
    ...props
  }: React.ComponentProps<typeof MenuPrimitive.MenuRadioGroup>) {
@@ -197,10 +197,10 @@ a heading, with the same look; in a group it still names the group.
  function DropdownMenuRadioItem({
 --- a/packages/ui/src/components/ui/select.tsx
 +++ b/packages/ui/src/components/ui/select.tsx
-@@ -3,6 +3,10 @@
- import * as React from "react"
+@@ -4,6 +4,10 @@
  import * as SelectPrimitive from "@ui-sdk/react/select"
  import { cn } from "tailwind-variants"
+ import { closeTopOnly } from "@/components/bonyad/shared/close-top-only"
 +import {
 +  LabelScope,
 +  useLabelPart,
@@ -208,7 +208,7 @@ a heading, with the same look; in a group it still names the group.
  import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
  import { IconSelector, IconCheck } from "@tabler/icons-react"
  
-@@ -31,10 +35,12 @@ function SelectGroup({
+@@ -34,10 +38,12 @@
    ...props
  }: React.ComponentProps<typeof SelectPrimitive.SelectGroup>) {
    return (
@@ -225,7 +225,7 @@ a heading, with the same look; in a group it still names the group.
    )
  }
  
-@@ -104,8 +110,9 @@ function SelectLabel({
+@@ -107,8 +113,9 @@
    className,
    ...props
  }: React.ComponentProps<typeof SelectPrimitive.SelectGroupLabel>) {

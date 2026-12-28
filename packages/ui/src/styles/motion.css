@@ -196,9 +196,13 @@
   }
 }
 
+/* `translate` has its own rule: Lightning CSS drops it when a `transform` follows it. */
+[data-slot='dialog-content'][data-side]:not([data-presentation='sheet']) {
+  translate: none;
+}
+
 [data-slot='dialog-content'][data-side] {
   opacity: 1;
-  translate: none;
   transform: translate3d(0, 0, 0);
   transition: transform var(--duration-sheet) var(--ease-drawer);
 

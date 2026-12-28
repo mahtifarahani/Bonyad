@@ -63,7 +63,8 @@
         "A filter whose choices come from the server (a doctor): z.string().optional().meta({ label }) without options in schemas.ts, and useTableSearch(route, schema, { options: { doctorId: names } }) in the page, with names = { [id]: name } from a useQuery (undefined while it loads).",
         "One <table.AppTable> goes around the toolbar, the table and the pagination: a part outside it crashes the page.",
         "A phone number or national ID in a column: <cell.LtrCell digits />, in the panel's own digits.",
-        "Filter and sort changes go back to page 1 and replace the history entry."
+        "Filter and sort changes go back to page 1 and replace the history entry.",
+        "columns.tsx sets meta: { card: 'title' | 'subtitle' | 'badge' } for phone cards and links the record identifier directly (omit an eye-icon action when the name links and there are no other row actions)."
       ],
       "files": [
         "modules/Orders/types.ts",
@@ -118,11 +119,11 @@
       "demoPath": "/orders/new",
       "points": [
         "Fields are named after the @bonyad/ui component they render: field.Input, field.MoneyInput, field.DatePicker.",
-        "A dependent field (the cancel reason) is TanStack Form’s own listeners + form.Subscribe.",
-        "FormActions renders in place on a page and moves into the dialog footer by itself.",
-        "Starts empty, required on submit: a text, a date and a picked id start as `''` with `z.string({ error }).min(1, error)`; a number and an enum start as `undefined` with `z.number({ error })` / `z.enum(X, { error })`. Type the values as `z.input<typeof schema>` and loosen only those numbers and enums.",
+        "Short forms (<= 5 fields) belong in FormDialog over the list, not a sparse full page.",
+        "Always wrap form.SubmitButton in FormActions (never a bare button or div inside FormDialog, or Save and Cancel stack). Use sticky ONLY on long forms taller than the screen (like OrderForm here), never on short forms.",
+        "Starts empty, required on submit: a text, a date and a picked id start as `''` with `z.string({ error }).min(1, error)`; a number and an enum start as `undefined` with `z.number({ error })` / `z.enum(X, { error })`. Optional API fields stay `.optional()` and empty. Type the values as `z.input<typeof schema>` and loosen only those numbers and enums.",
         "Create and edit with different rules: one `createSchema(isEdit)` whose field differs (`password: isEdit ? z.string() : z.string().min(8)`), not a ternary of two schemas of different shapes, which doesn't type.",
-        "A failed submit focuses the first invalid field, also for server field errors."
+        "A dependent field (cancel reason) uses listeners + form.Subscribe; failed submits focus the first invalid field (server field errors included)."
       ],
       "files": [
         "modules/Orders/components/OrderForm/OrderForm.tsx",

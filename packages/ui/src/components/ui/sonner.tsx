@@ -2,8 +2,7 @@
 
 import { useDirection } from "@/components/bonyad/direction"
 import { createPortal } from "react-dom"
-import { useRef, useEffect } from "react"
-import { bindPersistentLayer } from "@ui-sdk/core"
+import { useToastLayer } from "@/components/bonyad/shared/toast-layer"
 import { useUiStrings } from "@/lib/ui-strings"
 import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
@@ -20,13 +19,7 @@ const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
   const strings = useUiStrings()
   const { theme = "system" } = useTheme()
 
-  const layer = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const element = layer.current
-    if (!element) return
-    element.showPopover?.()
-    return bindPersistentLayer(element)
-  }, [])
+  const layer = useToastLayer()
 
   if (typeof document === "undefined") return null
 
@@ -35,7 +28,7 @@ const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
       ref={layer}
       data-bonyad-toast-layer=""
       popover="manual"
-      className="pointer-events-none fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible border-0 bg-transparent [&_[data-sonner-toast]]:pointer-events-auto"
+      className="pointer-events-none fixed inset-0 m-0 block size-full max-h-none max-w-none overflow-visible border-0 bg-transparent [&_[data-sonner-toast]]:pointer-events-auto"
     >
       <Sonner
         dir={direction}

@@ -21,92 +21,65 @@ sources:
 
 # Routes and modules
 
-## A route file holds only route options
+## Thin route files (route options only)
 
 ```tsx
 // src/routes/(app)/orders/index.tsx
 export const Route = createFileRoute('/(app)/orders/')({
-  staticData: { title: 'سفارش‌ها', icon: IconPackage, menu: { order: 1 } },
+  staticData: {
+    title: 'سفارش‌ها',
+    icon: IconPackage,
+    menu: { order: 1 },
+    hotkey: ['G', 'O'],
+  },
   validateSearch: ordersSearch,
   search: { middlewares: tableSearchMiddlewares(ordersSearch) },
   component: OrdersPage,
 })
 ```
 
-- `staticData.title`: page title, breadcrumb, menu and tab label.
-- `staticData.description`: the text under the title in `PageLayout` / `TabLayout`.
-- `staticData.menu: { order, bottom?, shortTitle? }` + `icon`: a sidebar entry (`useMenu`); when `MainLayout` enables `bottomNavigation`, routes with `bottom: true` are pinned to the mobile bottom bar (or the first items fill the bar with a "More" overflow button opening the whole menu in a bottom drawer). `shortTitle` is the label there when the title is long («مدیریت مرسولات» → «مرسولات»).
-- `staticData.permission`: checked by `guard()`; hidden from the menu and tabs without it. A list needs all of them.
-- `staticData.tab: { order }` on a child route: a tab of the parent's `TabLayout`.
-- `staticData.hotkey: ['G', 'O']`: a shortcut that opens the route (`MainLayout` registers it; a
-  tab's key works while its parent page is open).
-- A folder's `__layout.tsx` is its layout route (title for breadcrumbs, a section-wide permission).
-- `loader` prefetches with `context.queryClient.ensureQueryData(xQuery(params.id))`.
+- `staticData`: `title` (heading, breadcrumb, menu, tab), `description` (subtitle), `menu: { order, bottom?, shortTitle? }` + `icon` (sidebar & mobile bottom bar), `permission` (enforced by `guard()`, hides menu/tabs), `tab: { order }` (child tab of `TabLayout`), `hotkey: ['G', 'O']`.
+- `__layout.tsx`: folder layout route (breadcrumb title, section permission). `loader`: `context.queryClient.ensureQueryData(…)`.
+- No hooks, JSX components, fetching, or extra exports in route files.
 
-No hooks, no JSX components, no fetching and no other exports in route files.
-
-## The module
+## Module layout & imports
 
 ```
 src/modules/Customers/
-  api.ts        queryOptions / mutationOptions — the only file that calls the HTTP client
+  api.ts        queryOptions / mutationOptions (only file calling HTTP client)
   schemas.ts    tableSearch + form schema + defaults
   constants.ts  labels, Badge colours
   types.ts
   Page.tsx      export function CustomersPage()
-  components/
-    CustomerForm/
-      CustomerForm.tsx
-      index.ts  barrel export (required)
-  hooks/        optional feature-local hooks
-  utils/        optional feature-local helpers
-  modules/      recursive sub-modules for child routes
-    Create/
-      Page.tsx  export function CustomerCreatePage()
-    Detail/
-      Page.tsx  export function CustomerDetailPage()   (TabLayout)
-      components/CustomerSummary/{CustomerSummary.tsx,index.ts}
-    Edit/
-      Page.tsx  export function CustomerEditPage()
+  components/CustomerForm/{CustomerForm.tsx, index.ts}
+  modules/
+    Create/Page.tsx   export function CustomerCreatePage()
+    Detail/Page.tsx   export function CustomerDetailPage()
+    Edit/Page.tsx     export function CustomerEditPage()
 ```
 
-- Pages read route data with `getRouteApi('/(app)/customers/')` (no import of the route file).
-- After adding or renaming route files, run `vite build` (or the dev server) before `tsc --noEmit` so `@tanstack/router-plugin/vite` regenerates `src/routeTree.gen.ts`.
-- `PageLayout` (title from staticData, breadcrumbs, `actions`) wraps a page;
-  `component: TabLayout` (title and description from its staticData; or
-  `() => <TabLayout title={entityName} />`) is the parent route of tab children.
-  The first tab is the parent's index route (`orders/$id/index.tsx`): without one, opening the page
-  shows no tab's content.
-- Across modules (and shared `@/components`, `@/hooks`, `@/utils`): use `@/...`; inside a feature module (including its nested `modules/<Sub>/`): use relative imports.
+- Read route state in pages via `getRouteApi('/(app)/customers/')` (never import the route file).
+- **Import direction (`ravand check` enforces this):** use `@/…` across modules and for shared `@/components`, `@/hooks`, `@/utils`; **inside one feature module (including nested `modules/<Sub>/`) always use relative paths (`./…`, `../…`), NEVER `@/modules/<Same>/…`**.
+- `PageLayout` wraps a page; `TabLayout` wraps tab children (first tab must be the index route `$id/index.tsx`).
 
-## Width
+## Page width & record pages
 
-| Page                                                | `PageLayout` / `TabLayout` |
-| --------------------------------------------------- | -------------------------- |
-| A lot of data: list, dashboard, report, record      | nothing (`full`)           |
-| A page-long form                                    | `width="wide"`, centred    |
-| Little on it: settings, account, search, short form | `width="narrow"`, centred  |
+| Page                                                 | `PageLayout` / `TabLayout` |
+| ---------------------------------------------------- | -------------------------- |
+| Data-heavy: list, dashboard, report, record          | default (`full`)           |
+| Page-long form                                       | `width="wide"`             |
+| Sparse standalone page: settings, search, short form | `width="narrow"`           |
 
-Never put your own `max-w-*` on the content: the page then sits at one side while its title spans the
-screen.
+- Never put custom `max-w-*` on page content (leaves it stuck to one side). Short create/edit forms (≤ ~5 fields) belong in `FormDialog` rather than a full page.
+- Keep one width across all tabs of a `TabLayout`, and place shared notices in `children` above `<Outlet />`.
+- **Record pages:** show each fact (especially status) **once** — edit status inline or in one control instead of repeating a status badge and a separate status card. Link any mentioned record that already has a page (`useCan`); never invent a page just to have a link target.
 
-Give all tabs of a `TabLayout` one width, the one its widest tab needs, and put a notice that only some
-tabs have below the tabs (in `children`, above `<Outlet />`): nothing may move when the tab changes.
+## Check & scaffold
 
-## Link what has a page
+After adding or renaming routes, always run:
 
-Where a page names another record (the customer of an order, the file a row came from) and that record
-already has a page the user may open (`useCan`), make its name a `Link`, with a small link icon beside
-it outside tables. Don't create a page only to have something to link to, and leave plain text when
-the API gives no id.
+1. `vite build` (regenerates `src/routeTree.gen.ts`)
+2. `tsc --noEmit`
+3. `pnpm exec ravand check` (or `npx ravand check`; deliberate exceptions: `// ravand-escape: <reason>` on the line above)
 
-## Check
-
-`pnpm ravand check` (or `ravand_check`) enforces: route-file contents, subpath-only package imports,
-`@/…` across modules, PascalCase recursive `modules/<Feature>/modules/<Sub>/`, `Page.tsx` exports,
-`components/<Name>/<Name>.tsx` + `index.ts` barrel exports, and the HTTP client only in `api.ts`.
-Mark an intended exception with `// ravand-escape: <reason>` on the line above.
-
-Scaffold a feature: `pnpm ravand add list form tabs Customers` (or `ravand_scaffold` with
-`appDir`). It reads the language and routing from the panel, and adds the permissions, code-based routes
-and mock data itself; do what is left under «Next».
+Scaffold a feature: `pnpm exec ravand add list form tabs Customers` (or `ravand_scaffold` with `appDir`). `dialog` is a short form over the list, `form` one with its own page. It reads the language and routing from the panel, and adds the permissions, code-based routes and mock data itself; do what is left under «Next».

@@ -372,7 +372,22 @@ const rows: ${c.Item}[] = Array.from({ length: 24 }, (_, i) => ({
 
 function columns(c: Context) {
   const C = constName(c)
-  return `import { createAppColumnHelper } from '@bonyad/ravand/table'
+  const linkDetail = has(c, 'tabs')
+  const routerImport = linkDetail
+    ? "\nimport { Link } from '@tanstack/react-router'"
+    : ''
+  const nameCell = linkDetail
+    ? `({ row }) => (
+      <Link
+        to="/${c.path}/$id"
+        params={{ id: row.original.id }}
+        className="font-medium underline-offset-4 hover:underline"
+      >
+        {row.original.name}
+      </Link>
+    )`
+    : '({ cell }) => <cell.TextCell />'
+  return `import { createAppColumnHelper } from '@bonyad/ravand/table'${routerImport}
 
 import { ${C}_STATUS_LABELS, ${C}_STATUS_COLORS } from '../../constants'
 import type { ${c.Item} } from '../../types'
@@ -382,13 +397,15 @@ const col = createAppColumnHelper<${c.Item}>()
 export const ${c.item}Columns = col.columns([
   col.accessor('name', {
     header: '${label(c, 'نام', 'Name')}',
-    cell: ({ cell }) => <cell.TextCell />,
+    cell: ${nameCell},
+    meta: { card: 'title' },
   }),
   col.accessor('status', {
     header: '${label(c, 'وضعیت', 'Status')}',
     cell: ({ cell }) => (
       <cell.StatusCell labels={${C}_STATUS_LABELS} colors={${C}_STATUS_COLORS} />
     ),
+    meta: { card: 'badge' },
   }),
   col.accessor('createdAt', {
     header: '${label(c, 'تاریخ ثبت', 'Date created')}',

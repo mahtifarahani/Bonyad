@@ -285,9 +285,9 @@ describe('@bonyad/ui-mcp', () => {
     ]
     const got = await call('ui_get_component', { names })
     expect(got.isError).toBe(false)
-    expect(got.text).toContain('# Tabs')
+    expect(got.text).toContain('# Select')
     expect(got.text).not.toContain('# Drawer')
-    expect(nextCall(got.text).names).toEqual(names.slice(-6))
+    expect(nextCall(got.text).names).toEqual(names.slice(5))
 
     const found = await call('ui_find_component', { needs: names, limit: 1 })
     expect(found.isError).toBe(false)

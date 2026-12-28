@@ -1,4 +1,12 @@
-import { type CSSProperties, type ReactNode, useState } from 'react'
+import {
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 
 import {
   BottomNavigation,
@@ -32,7 +40,7 @@ import {
 } from '@bonyad/ui/sidebar'
 import { IconDots } from '@tabler/icons-react'
 import { useHotkey } from '@tanstack/react-hotkeys'
-import { Outlet } from '@tanstack/react-router'
+import { Outlet, useRouterState } from '@tanstack/react-router'
 import { cn } from 'tailwind-variants'
 
 import { ravandHotkeys, useRavandStrings } from '../../app'
@@ -98,7 +106,6 @@ export function MainLayout({
 }: MainLayoutProps) {
   const menu = useMenu()
   const activePath = useActivePath(menu)
-  const t = useRavandStrings()
   const bottomNavOptions: MainLayoutBottomNavOptions | undefined =
     bottomNavigation === true
       ? {}
@@ -118,31 +125,7 @@ export function MainLayout({
   return (
     <SidebarProvider className="h-dvh overflow-hidden">
       <PanelHotkeys />
-      {/* shadcn's Sidebar is a raw div: name it as the navigation landmark. */}
-      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role */}
-      <Sidebar role="navigation" aria-label={t.mainMenu}>
-        {brand && <SidebarHeader>{brand}</SidebarHeader>}
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupContent>
-              <SidebarMenu className="gap-1.5">
-                {menu.map(({ to, title, icon: Icon }) => (
-                  <SidebarMenuItem key={to}>
-                    <SidebarMenuButton
-                      className="h-10 gap-2.5 rounded-lg px-3 text-sm [&_svg]:size-[18px]"
-                      isActive={to === activePath}
-                      render={<MenuLink to={to} active={to === activePath} />}
-                    >
-                      {Icon && <Icon />}
-                      <span>{title}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
-      </Sidebar>
+      <MainSidebar brand={brand} menu={menu} activePath={activePath} />
       <SidebarInset
         className="group/main min-h-0 overflow-hidden"
         style={insetStyle}
@@ -294,6 +277,7 @@ function MenuDrawer({
   const [open, setOpen] = useState(false)
   // The drawer is portaled, so the bar's `md:hidden` doesn't hide it on a wider window.
   if (open && !isMobile) setOpen(false)
+  const closeOnFollow = useCloseOnFollow(useCallback(() => setOpen(false), []))
 
   return (
     <Drawer showSwipeHandle open={open} onOpenChange={setOpen}>
@@ -313,7 +297,7 @@ function MenuDrawer({
               key={to}
               to={to}
               active={to === activePath}
-              onClick={() => setOpen(false)}
+              onClick={(event) => closeOnFollow(event, to)}
               className="flex min-h-20 min-w-0 flex-col items-center justify-center gap-2 rounded-2xl bg-muted/50 px-2 py-3 text-center text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-(--primary-hover)"
             >
               {Icon && <Icon className="size-6" />}
@@ -323,6 +307,88 @@ function MenuDrawer({
         </nav>
       </DrawerContent>
     </Drawer>
+  )
+}
+
+/**
+ * Closes a phone's menu drawer when the page changes, so a navigation that the app blocks leaves it
+ * open. Returns the links' `onClick`: a link to the page that is already open changes nothing, and
+ * closes the drawer by itself.
+ */
+function useCloseOnFollow(close: () => void) {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
+  const shown = useRef(pathname)
+  useEffect(() => {
+    if (shown.current === pathname) return
+    shown.current = pathname
+    close()
+  }, [pathname, close])
+
+  return (event: MouseEvent<HTMLAnchorElement>, to: string) => {
+    const { target } = event.currentTarget
+    const plain =
+      !event.defaultPrevented &&
+      event.button === 0 &&
+      !(event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) &&
+      (!target || target === '_self')
+    if (plain && trimPath(to) === trimPath(pathname)) close()
+  }
+}
+
+const trimPath = (path: string) => path.replace(/\/+$/, '')
+
+/** The panel sidebar: closes its mobile drawer when a link is followed, leaving desktop alone. */
+function MainSidebar({
+  brand,
+  menu,
+  activePath,
+}: {
+  brand?: ReactNode
+  menu: MenuItem[]
+  activePath: string | undefined
+}) {
+  const t = useRavandStrings()
+  const { isMobile, setOpenMobile } = useSidebar()
+  const closeOnFollow = useCloseOnFollow(
+    useCallback(() => {
+      if (isMobile) setOpenMobile(false)
+    }, [isMobile, setOpenMobile]),
+  )
+
+  return (
+    // shadcn's Sidebar is a raw div: name it as the navigation landmark.
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+    <Sidebar role="navigation" aria-label={t.mainMenu}>
+      {brand && <SidebarHeader>{brand}</SidebarHeader>}
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu className="gap-1.5">
+              {menu.map(({ to, title, icon: Icon }) => (
+                <SidebarMenuItem key={to}>
+                  <SidebarMenuButton
+                    className="h-10 gap-2.5 rounded-lg px-3 text-sm [&_svg]:size-[18px]"
+                    isActive={to === activePath}
+                    render={
+                      <MenuLink
+                        to={to}
+                        active={to === activePath}
+                        onClick={(event) => closeOnFollow(event, to)}
+                      />
+                    }
+                  >
+                    {Icon && <Icon />}
+                    <span>{title}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+    </Sidebar>
   )
 }
 

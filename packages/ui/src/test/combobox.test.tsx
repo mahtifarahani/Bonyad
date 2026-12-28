@@ -10,6 +10,7 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
+  ComboboxTrigger,
 } from '@/components/ui/combobox'
 import { LocaleProvider } from '@/components/bonyad/locale'
 
@@ -62,4 +63,24 @@ it('says how many results there are in the page’s language', async () => {
     () => expect(document.body.textContent).toContain('نتیجه‌ها: ۲'),
     { timeout: 4_000 },
   )
+})
+
+it('cleans up a trigger ref once, whichever kind it is', () => {
+  const calls: string[] = []
+  const withCleanup = (node: HTMLElement | null) => {
+    calls.push(node ? 'on' : 'null')
+    return () => void calls.push('off')
+  }
+  const plain = { current: null as HTMLButtonElement | null }
+  const both = (shown: boolean) => (
+    <Combobox items={['a']}>
+      {shown && <ComboboxTrigger ref={withCleanup}>a</ComboboxTrigger>}
+      {shown && <ComboboxTrigger ref={plain}>b</ComboboxTrigger>}
+    </Combobox>
+  )
+  const { rerender } = render(both(true))
+  expect(plain.current?.textContent).toBe('b')
+  rerender(both(false))
+  expect(calls).toEqual(['on', 'off'])
+  expect(plain.current).toBeNull()
 })
