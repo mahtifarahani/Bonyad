@@ -223,7 +223,7 @@ function TokenInput({
                         <ComboboxPrimitive.ComboboxChipRemove
                           render={<Button variant="ghost" size="icon-xs" />}
                           aria-label={`${strings.Remove} ${token}`}
-                          className="-ms-1 opacity-60 hover:opacity-100"
+                          className="-ms-1 opacity-60 hover:opacity-100 disabled:opacity-60"
                         >
                           <IconX className="pointer-events-none" />
                         </ComboboxPrimitive.ComboboxChipRemove>

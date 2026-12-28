@@ -184,4 +184,29 @@ describe('Stepper', () => {
         .getAttribute('aria-current'),
     ).toBe('step')
   })
+
+  it('does not double-fade muted upcoming step indicators when disabled', () => {
+    const { container } = renderPersian(
+      <Stepper aria-label="درون‌ریزی">
+        <StepperList>
+          <StepperItem value="a">
+            <StepperTrigger>
+              <StepperIndicator>{1}</StepperIndicator>
+            </StepperTrigger>
+            <StepperTitle>الف</StepperTitle>
+          </StepperItem>
+          <StepperItem value="b" disabled>
+            <StepperTrigger>
+              <StepperIndicator>{2}</StepperIndicator>
+            </StepperTrigger>
+            <StepperTitle>ب</StepperTitle>
+          </StepperItem>
+        </StepperList>
+      </Stepper>,
+    )
+    const indicators = container.querySelectorAll(
+      '[data-slot="stepper-indicator"]',
+    )
+    expect(indicators[1]?.className).not.toContain('data-[disabled]:opacity-50')
+  })
 })

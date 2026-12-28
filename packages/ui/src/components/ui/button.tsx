@@ -8,7 +8,7 @@ const buttonVariants = tv({
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-(--shadow-primary) hover:bg-(--primary-hover) aria-expanded:bg-(--primary-hover)",
+          "bg-primary font-semibold text-primary-foreground shadow-(--shadow-primary) hover:bg-(--primary-hover) aria-expanded:bg-(--primary-hover)",
         outline:
           "border-border bg-card text-foreground shadow-xs hover:border-(--input-hover) hover:bg-accent/60 aria-expanded:bg-accent/60 aria-expanded:text-foreground dark:hover:bg-accent",
         secondary:

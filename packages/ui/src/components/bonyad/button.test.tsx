@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { LocaleProvider } from '@/components/bonyad/locale'
 import { Button } from '@/components/ui/button'
+import { Kbd } from '@/components/ui/kbd'
 import { PaginationLink } from '@/components/ui/pagination'
 
 const RouterLink = ({
@@ -65,5 +66,24 @@ describe('Button (patched)', () => {
     )
     await act(async () => finish())
     expect(button.hasAttribute('aria-busy')).toBe(false)
+  })
+
+  it('uses semibold weight on primary default buttons and dir="auto" on Kbd', () => {
+    const { container } = render(
+      <>
+        <Button>Primary</Button>
+        <Button variant="outline">Outline</Button>
+        <Kbd>⌘K</Kbd>
+      </>,
+    )
+    expect(screen.getByRole('button', { name: 'Primary' }).className).toContain(
+      'font-semibold',
+    )
+    expect(screen.getByRole('button', { name: 'Outline' }).className).toContain(
+      'font-medium',
+    )
+    expect(
+      container.querySelector('[data-slot="kbd"]')?.getAttribute('dir'),
+    ).toBe('auto')
   })
 })

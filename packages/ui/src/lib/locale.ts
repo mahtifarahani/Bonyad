@@ -110,8 +110,13 @@ export function createFormatters(
   { currency }: { currency?: string } = {},
 ): Formatters {
   const { dateLocale, language, calendar } = resolveLocale(locale)
-  const formatNumber: Formatters['formatNumber'] = (value, options) =>
-    new Intl.NumberFormat(locale, options).format(value)
+  const formatNumber: Formatters['formatNumber'] = (value, options) => {
+    const formatted = new Intl.NumberFormat(locale, options).format(value)
+    // In RTL, UAX #9 turns EN digits after a Persian/Arabic word into AN, detaching the percent
+    // sign (`ET`) so `۷۵٪` flips sides between standing alone and sitting inside a sentence.
+    // Isolating the formatted percent keeps the sign on the same side everywhere.
+    return options?.style === 'percent' ? `\u2068${formatted}\u2069` : formatted
+  }
   const digits = Array.from({ length: 10 }, (_, digit) => formatNumber(digit))
 
   return {

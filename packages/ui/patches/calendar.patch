@@ -1,8 +1,59 @@
-Why: a day's props carry the HTML `color` attribute (any string), which is not Button's `color`.
+Why:
+1. Weekday and week-number labels used `text-[0.8rem]` (12.8px), below Bonyad's 13px floor for
+   Arabic script; `text-xs` resolves to 13px in Persian and 12px elsewhere.
+2. `today` shared `bg-muted` with `range_middle`, making today look like part of a selected range;
+   mark today with an inset primary ring instead.
+3. `disabled` faded `text-muted-foreground` with `opacity-50` on the cell while `CalendarDayButton`
+   also applied Button's `disabled:opacity-50` (double-fading muted text to 25%); keep disabled
+   days as crisp `text-muted-foreground` with `disabled:opacity-100`.
+4. A day's props carry the HTML `color` attribute (any string), which is not Button's `color`.
 
 --- a/packages/ui/src/components/ui/calendar.tsx
 +++ b/packages/ui/src/components/ui/calendar.tsx
-@@ -219,6 +219,8 @@
+@@ -89,16 +89,16 @@
+         month_grid: cn("w-full border-collapse", defaultClassNames.month_grid),
+         weekdays: cn("flex", defaultClassNames.weekdays),
+         weekday: cn(
+-          "flex-1 rounded-(--cell-radius) text-[0.8rem] font-normal text-muted-foreground select-none",
++          "flex-1 rounded-(--cell-radius) text-xs font-normal text-muted-foreground select-none",
+           defaultClassNames.weekday
+         ),
+         week: cn("mt-2 flex w-full", defaultClassNames.week),
+         week_number_header: cn(
+           "w-(--cell-size) select-none",
+           defaultClassNames.week_number_header
+         ),
+         week_number: cn(
+-          "text-[0.8rem] text-muted-foreground select-none",
++          "text-xs text-muted-foreground select-none",
+           defaultClassNames.week_number
+         ),
+         day: cn(
+@@ -115,15 +115,15 @@
+           defaultClassNames.range_end
+         ),
+         today: cn(
+-          "rounded-(--cell-radius) bg-muted text-foreground data-[selected=true]:rounded-none",
++          "rounded-(--cell-radius) font-semibold text-foreground ring-1 ring-inset ring-primary/70 data-[selected=true]:rounded-none data-[selected=true]:ring-0",
+           defaultClassNames.today
+         ),
+         outside: cn(
+           "text-muted-foreground aria-selected:text-muted-foreground",
+           defaultClassNames.outside
+         ),
+         disabled: cn(
+-          "text-muted-foreground opacity-50",
++          "text-muted-foreground",
+           defaultClassNames.disabled
+         ),
+         hidden: cn("invisible", defaultClassNames.hidden),
+@@ -214,11 +214,13 @@
+       data-range-end={modifiers.range_end}
+       data-range-middle={modifiers.range_middle}
+       className={cn(
+-        "relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 border-0 leading-none font-normal group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-[3px] group-data-[focused=true]/day:ring-ring/50 data-[range-end=true]:rounded-(--cell-radius) data-[range-end=true]:rounded-e-(--cell-radius) data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-muted data-[range-middle=true]:text-foreground data-[range-start=true]:rounded-(--cell-radius) data-[range-start=true]:rounded-s-(--cell-radius) data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground dark:hover:text-foreground [&>span]:text-xs [&>span]:opacity-70",
++        "relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 border-0 leading-none font-normal disabled:opacity-100 group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-[3px] group-data-[focused=true]/day:ring-ring/50 data-[range-end=true]:rounded-(--cell-radius) data-[range-end=true]:rounded-e-(--cell-radius) data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-muted data-[range-middle=true]:text-foreground data-[range-start=true]:rounded-(--cell-radius) data-[range-start=true]:rounded-s-(--cell-radius) data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground dark:hover:text-foreground [&>span]:text-xs [&>span]:opacity-70",
+         defaultClassNames.day,
          className
        )}
        {...props}

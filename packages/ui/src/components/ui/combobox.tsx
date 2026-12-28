@@ -178,7 +178,7 @@ function ComboboxClear({
     <ComboboxPrimitive.ComboboxClear
       aria-label={React.use(UiStringsContext)["Clear"]}
       render={<InputGroupButton variant="ghost" size="icon-xs" />}
-      className={cn(className)}
+      className={cn("disabled:opacity-100", className)}
       {...props}
     >
       <IconX className="pointer-events-none" />
@@ -223,7 +223,7 @@ function ComboboxInput({
           <ComboboxPrimitive.ComboboxTrigger
             aria-label={React.use(UiStringsContext)["Show options"]}
             render={<InputGroupButton size="icon-xs" variant="ghost" />}
-            className="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent [&_svg:not([class*='size-'])]:size-4"
+            className="group-has-data-[slot=combobox-clear]/input-group:hidden disabled:opacity-100 data-pressed:bg-transparent [&_svg:not([class*='size-'])]:size-4"
             disabled={disabled}
           >
             <IconChevronDown className="pointer-events-none size-4 text-muted-foreground" />
@@ -386,7 +386,7 @@ function ComboboxChips({
   return (
     <ComboboxPrimitive.ComboboxChips
       className={cn(
-        "flex min-h-10 flex-wrap items-center gap-1.5 rounded-md border border-input bg-(--field-surface) bg-clip-padding px-3.5 py-1.5 text-sm shadow-xs transition-[color,background-color,border-color,box-shadow] hover:border-(--input-hover) focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/20 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1.5 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40",
+        "flex min-h-10 flex-wrap items-center gap-1.5 rounded-md border border-input bg-(--field-surface) bg-clip-padding px-3.5 py-1.5 text-sm shadow-xs transition-[color,background-color,border-color,box-shadow] hover:border-(--input-hover) focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/20 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1.5 data-disabled:opacity-50 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40",
         className
       )}
       {...props}
@@ -410,7 +410,7 @@ function ComboboxChip({
   return (
     <ComboboxPrimitive.ComboboxChip
       className={cn(
-        "flex h-[calc(--spacing(5.5))] w-fit items-center justify-center gap-1 rounded-sm bg-muted px-1.5 text-xs font-medium whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=button]:pe-0 has-data-[slot=combobox-chip-remove]:pe-0",
+        "flex h-[calc(--spacing(5.5))] w-fit items-center justify-center gap-1 rounded-sm bg-muted px-1.5 text-xs font-medium whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-data-[slot=button]:pe-0 has-data-[slot=combobox-chip-remove]:pe-0",
         className
       )}
       {...props}
@@ -419,7 +419,7 @@ function ComboboxChip({
       {showRemove && (
         <ComboboxPrimitive.ComboboxChipRemove
           render={<Button variant="ghost" size="icon-xs" />}
-          className="-ms-1 opacity-50 hover:opacity-100"
+          className="-ms-1 opacity-50 hover:opacity-100 disabled:opacity-50"
           aria-label={[React.use(UiStringsContext)["Remove"], typeof children === "string" && children].filter(Boolean).join(" ")}
         >
           <IconX className="pointer-events-none" />
@@ -435,7 +435,7 @@ function ComboboxChipsInput({
 }: React.ComponentProps<typeof ComboboxPrimitive.ComboboxInput>) {
   return (
     <ComboboxPrimitive.ComboboxInput
-      className={cn("min-w-16 flex-1 outline-none", className)}
+      className={cn("min-w-16 flex-1 outline-none placeholder:text-muted-foreground", className)}
       {...props}
     />
   )

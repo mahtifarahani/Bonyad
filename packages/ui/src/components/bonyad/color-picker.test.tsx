@@ -58,15 +58,17 @@ describe('ColorPicker', () => {
     )
     const text = (name: string) =>
       screen.getByRole('slider', { name }).getAttribute('aria-valuetext')
-    expect(text('اشباع و روشنایی')).toBe('اشباع ۱۰۰٪ و روشنایی ۱۰۰٪')
+    expect(text('اشباع و روشنایی')).toBe(
+      'اشباع \u2068۱۰۰٪\u2069 و روشنایی \u2068۱۰۰٪\u2069',
+    )
     expect(text('فام')).toBe('۰ درجه')
-    expect(text('شفافیت')).toBe('۱۰۰٪')
+    expect(text('شفافیت')).toBe('\u2068۱۰۰٪\u2069')
 
     // Right to left, so the arrow to the left goes up.
     screen.getByRole('slider', { name: 'شفافیت' }).focus()
     await userEvent.keyboard('{Home}')
     expect(onValueChange.mock.lastCall?.[0]).toBe('#ff000000')
-    expect(text('شفافیت')).toBe('۰٪')
+    expect(text('شفافیت')).toBe('\u2068۰٪\u2069')
   })
 
   it('picks a ready color, named by the app or by its code', async () => {

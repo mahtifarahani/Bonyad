@@ -173,4 +173,15 @@ describe('TokenInput', () => {
     )
     expect(onValueChange).toHaveBeenLastCalledWith(['یک', 'تازه'])
   })
+
+  it('styles placeholder with muted-foreground and fades disabled chips only once', () => {
+    const { container } = show({
+      defaultValue: ['یک'],
+      placeholder: 'افزودن...',
+      disabled: true,
+    })
+    expect(field().className).toContain('placeholder:text-muted-foreground')
+    const chip = container.querySelector('[data-slot="combobox-chip"]')
+    expect(chip?.className).not.toContain('has-disabled:opacity-50')
+  })
 })
