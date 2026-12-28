@@ -47,6 +47,169 @@ export const badgeColors = (sources: Map<string, string>): ColorMap[] =>
     colorMaps(text, BADGE_COLOR).map(({ colors }) => colors),
   )
 
+/** Named badge colour records (`const X = { status: 'success', … }`), for `duplicateChartColors`. */
+export function namedBadgeColors(
+  sources: Map<string, string>,
+): Map<string, ColorMap> {
+  const out = new Map<string, ColorMap>()
+  for (const text of sources.values())
+    for (const { name, colors } of colorMaps(text, BADGE_COLOR))
+      out.set(name, colors)
+  return out
+}
+
+function firstDuplicateColor(
+  colors: ColorMap,
+  normalize: (value: string) => string,
+): [string, string, string] | undefined {
+  const seen = new Map<string, string>()
+  for (const [key, raw] of colors) {
+    const token = normalize(raw)
+    const prev = seen.get(token)
+    if (prev) return [prev, key, token]
+    seen.set(token, key)
+  }
+  return undefined
+}
+
+/** Two different statuses assigned the exact same colour token in a donut or chart map. */
+export function duplicateChartColors(
+  text: string,
+  namedBadges: Map<string, ColorMap>,
+): VisualHit[] {
+  const hits: VisualHit[] = []
+  if (text.includes('var(--')) {
+    for (const { name, index, colors } of colorMaps(
+      text,
+      /^var\(--[\w-]+\)$/,
+    )) {
+      const dup = firstDuplicateColor(colors, (v) =>
+        v.replace('--color-', '--'),
+      )
+      if (!dup) continue
+      const [first, second, token] = dup
+      hits.push({
+        index,
+        message: `${name} gives both "${first}" and "${second}" ${token}: two statuses share one colour in the chart`,
+        fix: `Give "${first}" and "${second}" distinct colour tokens (e.g. success, warning, info, destructive, muted-foreground, or distinct --chart-N tokens).`,
+      })
+    }
+  }
+  if (/\b(?:radialArc|defineChart)\(/.test(text) || /<Chart\b/.test(text)) {
+    const nonImport = text.replace(
+      /^import\b[\s\S]*?from\s+['"][^'"]+['"]/gm,
+      (m) => m.replace(/[^\n]/g, ' '),
+    )
+    for (const [name, colors] of namedBadges) {
+      const ref = new RegExp(`\\b${name}\\b`).exec(nonImport)
+      if (!ref) continue
+      const dup = firstDuplicateColor(colors, (v) => v)
+      if (!dup) continue
+      const [first, second, token] = dup
+      hits.push({
+        index: ref.index,
+        message: `${name} gives both "${first}" and "${second}" "${token}", so two statuses share one colour in this chart`,
+        fix: `Give "${first}" and "${second}" distinct colours in ${name}, or map one to a distinct token (e.g. var(--chart-3) or var(--muted-foreground)) in the chart.`,
+      })
+    }
+  }
+  return hits
+}
+
+/** A FormDialog whose child form renders a second Cancel button alongside FormDialog's built-in one. */
+export function dialogDuplicateCancel(
+  text: string,
+  sources?: Map<string, string>,
+): VisualHit[] {
+  if (!text.includes('<FormDialog')) return []
+  const hits: VisualHit[] = []
+  const cancelBtn = /<Button\b[^>]*>\s*(?:Cancel|انصراف)\s*<\/Button>/i
+  for (const open of text.matchAll(/<FormDialog\b/g)) {
+    const tagEnd = text.indexOf('>', open.index)
+    if (tagEnd === -1 || text[tagEnd - 1] === '/') continue
+    const closeIdx = text.indexOf('</FormDialog>', tagEnd + 1)
+    const bodyStart = tagEnd + 1
+    const body = text.slice(bodyStart, closeIdx === -1 ? undefined : closeIdx)
+
+    const onCancel = /\bonCancel\s*=/.exec(body)
+    if (onCancel) {
+      hits.push({
+        index: bodyStart + onCancel.index,
+        message:
+          'FormDialog already renders its own Cancel button: passing onCancel creates a duplicate Cancel button',
+        fix: 'Omit onCancel inside <FormDialog>; only pass onCancel when rendering the form on a standalone page.',
+      })
+      continue
+    }
+
+    const directCancel =
+      /<(?:DialogClose|DrawerClose)\b/.exec(body) ?? cancelBtn.exec(body)
+    if (directCancel) {
+      hits.push({
+        index: bodyStart + directCancel.index,
+        message:
+          'FormDialog already renders its own Cancel button: rendering another Cancel button inside it duplicates it',
+        fix: 'Remove the extra Cancel button inside <FormDialog> and keep only <FormActions><form.SubmitButton /></FormActions>.',
+      })
+      continue
+    }
+
+    if (!sources) continue
+    for (const child of body.matchAll(/<([A-Z]\w*Form)\b/g)) {
+      const compName = child[1]!
+      const decl = new RegExp(`\\b(?:function|const)\\s+${compName}\\b`)
+      const formSrc = [...sources.values()].find((src) => decl.test(src))
+      if (formSrc && cancelBtn.test(formSrc) && !/\bonCancel\b/.test(formSrc)) {
+        hits.push({
+          index: bodyStart + child.index,
+          message: `${compName} renders its own Cancel button, which duplicates FormDialog's built-in Cancel button`,
+          fix: `Gate the Cancel button in ${compName} behind an optional onCancel prop ({onCancel && <Button ...>Cancel</Button>}) and omit onCancel inside <FormDialog>.`,
+        })
+        break
+      }
+    }
+  }
+  return hits
+}
+
+/** A table with >6 data columns and no default `columnVisibility` can clip behind sticky actions at 1440px. */
+export function wideTables(
+  file: string,
+  text: string,
+  sources: Map<string, string>,
+): VisualHit[] {
+  if (!/\bcolumns\s*\(\s*\[/.test(text)) return []
+  const modPrefix = /^modules\/[^/]+\//.exec(file)?.[0]
+  const hasVisibility =
+    /\bcolumnVisibility\b/.test(text) ||
+    [...sources].some(
+      ([path, src]) =>
+        (modPrefix ? path.startsWith(modPrefix) : path === file) &&
+        /\bcolumnVisibility\b/.test(src),
+    )
+  if (hasVisibility) return []
+
+  const hits: VisualHit[] = []
+  for (const match of text.matchAll(/\bcolumns\s*\(\s*\[/g)) {
+    const open = match.index + match[0].length - 1
+    const body = text.slice(open + 1, closing(text, open))
+    let count = [...body.matchAll(/\baccessor\s*\(/g)].length
+    for (const disp of body.matchAll(/\bdisplay\s*\(\s*(?=\{)/g)) {
+      const brace = disp.index + disp[0].length
+      const opts = body.slice(brace, closing(body, brace) + 1)
+      if (!/\bid\s*:\s*['"](?:select|actions)['"]/.test(opts)) count++
+    }
+    if (count > 6) {
+      hits.push({
+        index: match.index,
+        message: `table defines ${count} data columns without default hidden columns: at 1440px the last column can clip behind sticky actions`,
+        fix: 'Hide low-priority columns by default via initialState: { columnVisibility: { colId: false } } in useAppTable (users can re-enable them from the Columns menu), or trim to <= 6 data columns.',
+      })
+    }
+  }
+  return hits
+}
+
 /** A chart's own colours for a status that has other colours on its badges. */
 export function statusColors(text: string, badges: ColorMap[]): VisualHit[] {
   if (!text.includes('var(--')) return []

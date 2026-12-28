@@ -638,12 +638,13 @@ export function ${c.Item}Summary() {
   return (
     <Card>
       <CardContent>
+        {/* Put min-w-0 break-all (or <Truncate>) on email/URL/long values so 3-column grids never clip sideways. */}
         <dl className="grid gap-4 sm:grid-cols-3">
-          <div className="flex flex-col gap-1">
+          <div className="flex min-w-0 flex-col gap-1">
             <dt className="text-sm text-muted-foreground">${label(c, 'نام', 'Name')}</dt>
-            <dd className="font-medium">{${c.item}.name}</dd>
+            <dd className="min-w-0 break-words font-medium">{${c.item}.name}</dd>
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex min-w-0 flex-col gap-1">
             <dt className="text-sm text-muted-foreground">${label(c, 'وضعیت', 'Status')}</dt>
             <dd>
               <Badge variant="secondary" color={${C}_STATUS_COLORS[${c.item}.status]}>
@@ -651,9 +652,9 @@ export function ${c.Item}Summary() {
               </Badge>
             </dd>
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex min-w-0 flex-col gap-1">
             <dt className="text-sm text-muted-foreground">${label(c, 'تاریخ ثبت', 'Date created')}</dt>
-            <dd className="font-medium">{formatDate(${c.item}.createdAt)}</dd>
+            <dd className="min-w-0 font-medium">{formatDate(${c.item}.createdAt)}</dd>
           </div>
         </dl>
       </CardContent>

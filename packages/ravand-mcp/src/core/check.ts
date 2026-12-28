@@ -17,13 +17,17 @@ import {
   badgeColors,
   barsFromZero,
   cardTitles,
+  dialogDuplicateCancel,
   donutNumbers,
+  duplicateChartColors,
   longMenuTitles,
   menuEntries,
+  namedBadgeColors,
   phoneCards,
   recordTitles,
   rialTexts,
   statusColors,
+  wideTables,
   type VisualHit,
 } from './visual-checks.js'
 import { partsOutside } from './wrappers.js'
@@ -79,6 +83,9 @@ export type RuleId =
   | 'money-unit'
   | 'phone-cards'
   | 'short-title'
+  | 'dialog-cancel'
+  | 'duplicate-chart-color'
+  | 'wide-table'
 
 export const RULES: Record<RuleId, string> = {
   'package-subpath':
@@ -159,6 +166,12 @@ export const RULES: Record<RuleId, string> = {
     'Number cards are one per row on a phone, so a long amount is never cut.',
   'short-title':
     "A menu title that is too long for the phone's bottom bar has a shortTitle.",
+  'dialog-cancel':
+    'FormDialog already renders its own Cancel button: forms inside FormDialog must not pass onCancel or render a second Cancel button.',
+  'duplicate-chart-color':
+    'Every status in a donut or chart map needs a distinct colour token so two statuses do not look identical.',
+  'wide-table':
+    'Tables with more than 6 data columns should hide low-priority columns by default via columnVisibility so 1440px screens do not clip behind sticky actions.',
 }
 
 export interface Problem {
@@ -701,6 +714,7 @@ export function check(
       (locale ??= options.locale ?? panelLocale(srcDir) ?? ''),
     )
   let badges: ReturnType<typeof badgeColors> | undefined
+  let namedBadges: ReturnType<typeof namedBadgeColors> | undefined
   let toman: boolean | undefined
   let menu: ReturnType<typeof menuEntries> | undefined
   // A panel that names another currency or unit anywhere knows what it writes.
@@ -1170,6 +1184,38 @@ export function check(
           statusColors(stripped, (badges ??= badgeColors(sources()))),
           'dashboard-page',
         )
+      if (
+        stripped.includes('var(--') ||
+        /\b(?:radialArc|defineChart)\(/.test(stripped) ||
+        /<Chart\b/.test(stripped)
+      )
+        visual(
+          'duplicate-chart-color',
+          duplicateChartColors(
+            stripped,
+            (namedBadges ??= namedBadgeColors(sources())),
+          ),
+          'dashboard-page',
+        )
+      if (file.endsWith('.tsx') && stripped.includes('<FormDialog'))
+        visual(
+          'dialog-cancel',
+          dialogDuplicateCancel(stripped, sources()),
+          'form',
+        )
+      if (/\bcolumns\s*\(\s*\[/.test(stripped))
+        for (const { index, message, fix } of wideTables(
+          file,
+          stripped,
+          sources(),
+        ))
+          suggest(
+            'wide-table',
+            lineOf(stripped, index),
+            message,
+            fix,
+            'offset-list',
+          )
       visual('chart-numbers', donutNumbers(stripped), 'dashboard-page')
       visual('bar-zero', barsFromZero(stripped))
       visual('phone-cards', phoneCards(file, stripped), 'dashboard-page')

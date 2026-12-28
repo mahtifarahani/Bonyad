@@ -4,13 +4,17 @@ import {
   badgeColors,
   barsFromZero,
   cardTitles,
+  dialogDuplicateCancel,
   donutNumbers,
+  duplicateChartColors,
   longMenuTitles,
   menuEntries,
+  namedBadgeColors,
   phoneCards,
   recordTitles,
   rialTexts,
   statusColors,
+  wideTables,
 } from './visual-checks.js'
 
 const count = (hits: unknown[]) => hits.length
@@ -179,4 +183,119 @@ it('short-title: only titles the bottom bar shows and cuts', () => {
       ...rest,
     ),
   ).toEqual(['تأمین‌کنندگان'])
+})
+
+describe('dialog-cancel', () => {
+  it('flags onCancel passed to a form inside FormDialog', () => {
+    const code = `
+      <FormDialog title="ثبت ملک">
+        <PropertyForm onSuccess={() => void modal.hide()} onCancel={() => void modal.hide()} />
+      </FormDialog>
+    `
+    expect(count(dialogDuplicateCancel(code))).toBe(1)
+  })
+
+  it('flags a direct Cancel button or DialogClose inside FormDialog', () => {
+    const code = `
+      <FormDialog title="Create">
+        <Form form={form}>
+          <FormActions>
+            <Button type="button" variant="ghost">انصراف</Button>
+            <form.SubmitButton />
+          </FormActions>
+        </Form>
+      </FormDialog>
+    `
+    expect(count(dialogDuplicateCancel(code))).toBe(1)
+  })
+
+  it('flags a form component with an unconditional Cancel button used inside FormDialog', () => {
+    const dialogCode = `<FormDialog title="New"><ItemForm onSuccess={modal.hide} /></FormDialog>`
+    const badForm = `export function ItemForm() { return <FormActions><form.SubmitButton /><Button>Cancel</Button></FormActions> }`
+    const goodForm = `export function ItemForm({ onCancel }: Props) { return <FormActions><form.SubmitButton />{onCancel && <Button onClick={onCancel}>Cancel</Button>}</FormActions> }`
+    expect(
+      count(
+        dialogDuplicateCancel(dialogCode, new Map([['ItemForm.tsx', badForm]])),
+      ),
+    ).toBe(1)
+    expect(
+      count(
+        dialogDuplicateCancel(
+          dialogCode,
+          new Map([['ItemForm.tsx', goodForm]]),
+        ),
+      ),
+    ).toBe(0)
+  })
+
+  it('accepts FormDialog with FormActions and no duplicate cancel', () => {
+    const code = `
+      <FormDialog title="New">
+        <OrderForm onSuccess={() => void modal.hide()} />
+      </FormDialog>
+    `
+    expect(count(dialogDuplicateCancel(code))).toBe(0)
+  })
+})
+
+describe('duplicate-chart-color', () => {
+  const named = namedBadgeColors(
+    new Map([
+      [
+        'constants.ts',
+        `export const PROPERTY_STATUS_COLORS = { available: 'success', reserved: 'warning', sold: 'info', rented: 'info', archived: 'secondary' }
+         export const ORDER_STATUS_COLORS = { pending: 'warning', paid: 'success', shipped: 'info', cancelled: 'destructive' }`,
+      ],
+    ]),
+  )
+
+  it('flags duplicate var(--...) colour tokens in an inline chart map', () => {
+    const bad = `const CHART_COLORS = { sold: 'var(--info)', rented: 'var(--color-info)', available: 'var(--success)' }`
+    const good = `const CHART_COLORS = { sold: 'var(--info)', rented: 'var(--chart-3)', available: 'var(--success)' }`
+    expect(count(duplicateChartColors(bad, named))).toBe(1)
+    expect(count(duplicateChartColors(good, named))).toBe(0)
+  })
+
+  it('flags a chart using a badge status-colour map with duplicate colours', () => {
+    const badChart = `import { PROPERTY_STATUS_COLORS } from '@/modules/Properties/constants'
+      const c = (s) => PROPERTY_STATUS_COLORS[s]
+      radialArc(slices, {})`
+    const goodChart = `import { ORDER_STATUS_COLORS } from '@/modules/Orders/constants'
+      const c = (s) => ORDER_STATUS_COLORS[s]
+      radialArc(slices, {})`
+    expect(count(duplicateChartColors(badChart, named))).toBe(1)
+    expect(count(duplicateChartColors(goodChart, named))).toBe(0)
+  })
+})
+
+describe('wide-table', () => {
+  const makeCols = (n: number) =>
+    `export const cols = col.columns([${Array.from({ length: n }, (_, i) => `col.accessor('f${i}', {})`).join(', ')}, actionsColumn(() => null)])`
+
+  it('suggests columnVisibility when >6 data columns have no hidden defaults', () => {
+    const file = 'modules/Orders/components/OrdersTable/columns.tsx'
+    const cols7 = makeCols(7)
+    const cols6 = makeCols(6)
+    expect(count(wideTables(file, cols7, new Map([[file, cols7]])))).toBe(1)
+    expect(count(wideTables(file, cols6, new Map([[file, cols6]])))).toBe(0)
+  })
+
+  it('passes when the module configures columnVisibility', () => {
+    const file = 'modules/Orders/components/OrdersTable/columns.tsx'
+    const page = 'modules/Orders/Page.tsx'
+    const cols8 = makeCols(8)
+    const pageSrc = `useAppTable({ initialState: { columnVisibility: { f7: false } } })`
+    expect(
+      count(
+        wideTables(
+          file,
+          cols8,
+          new Map([
+            [file, cols8],
+            [page, pageSrc],
+          ]),
+        ),
+      ),
+    ).toBe(0)
+  })
 })
