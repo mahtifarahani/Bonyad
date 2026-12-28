@@ -22,3 +22,7 @@ it('hides a Drawer backdrop until UI SDK attaches its driver', () => {
 it('releases pointer events on a closing viewport whose child has data-closed', () => {
   expect(css).toContain(':has(> [data-closed])')
 })
+
+it('applies backdrop-filter blur to top-layer phone sheet backdrops', () => {
+  expect(css).toContain('backdrop-filter: blur(var(--blur-sm, 8px))')
+})

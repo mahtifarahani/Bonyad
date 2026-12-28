@@ -11,9 +11,42 @@ Why:
    focused day's 3px focus ring (and `range_start`/`range_end` cells trap z-index in `z-0`).
    Elevate both the focused `<td>` (`data-[focused=true]:z-20 has-focus-visible:z-20`) and button
    (`group-data-[focused=true]/day:z-20 focus-visible:z-20`).
+6. Use a roomier 36px cell size (`--spacing(9)`) and `md:gap-6` between side-by-side months so
+   single-month and 2-month range pickers breathe without overflowing 320px phone drawers.
 
 --- a/packages/ui/src/components/ui/calendar.tsx
 +++ b/packages/ui/src/components/ui/calendar.tsx
+@@ -35,28 +35,28 @@
+     <DayPicker
+       showOutsideDays={showOutsideDays}
+       className={cn(
+-        "group/calendar bg-background p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(8)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
++        "group/calendar bg-background p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(9)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
+         String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
+         String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
+         className
+       )}
+       captionLayout={captionLayout}
+       locale={locale}
+       // "December 29, 2026" holds the number people see and say; "29th" doesn't.
+       labels={
+         (locale?.code ?? "en").startsWith("en")
+           ? { labelDayButton: dayLabel(locale?.code ?? "en-US"), ...labels }
+           : labels
+       }
+       formatters={{
+         formatMonthDropdown: (date) =>
+           date.toLocaleString(locale?.code, { month: "short" }),
+         ...formatters,
+       }}
+       classNames={{
+         root: cn("w-fit", defaultClassNames.root),
+         months: cn(
+-          "relative flex flex-col gap-4 md:flex-row",
++          "relative flex flex-col gap-4 md:flex-row md:gap-6",
+           defaultClassNames.months
+         ),
+         month: cn("flex w-full flex-col gap-4", defaultClassNames.month),
 @@ -89,19 +89,20 @@
          month_grid: cn("w-full border-collapse", defaultClassNames.month_grid),
          weekdays: cn("flex", defaultClassNames.weekdays),

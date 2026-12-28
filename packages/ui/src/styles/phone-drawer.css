@@ -149,6 +149,26 @@
     transition: none;
   }
 
+  /*
+   * Every phone bottom sheet shares the same scrim + blur backdrop, whether it uses a dedicated
+   * backdrop part (dialog, drawer, alert-dialog, sheet) or the top-layer `::backdrop` (select,
+   * menu, popover, combobox, autocomplete, context-menu).
+   */
+  @supports (backdrop-filter: blur(1px)) {
+    [data-slot$='-viewport']:not(
+        [data-slot='dialog-viewport'],
+        [data-slot='drawer-viewport']
+      ):has(> [data-presentation='sheet'])::backdrop,
+    :has(> [data-slot='phone-drawer-grip']):not(
+        [data-presentation='sheet'],
+        [data-slot='alert-dialog-content'],
+        [data-nested]
+      )::backdrop {
+      -webkit-backdrop-filter: blur(var(--blur-sm, 8px));
+      backdrop-filter: blur(var(--blur-sm, 8px));
+    }
+  }
+
   /* A submenu takes the place of its menu's rows, inside the same drawer. */
   [data-slot='menu-content'][data-presentation='sheet'][data-nested]:not(#_) {
     max-height: none;
