@@ -47,20 +47,50 @@ const wordsOf = (name: string) =>
     .split(/(?=[A-Z])|(?<=\D)(?=\d)/)
     .filter(Boolean)
 
-/** Up to three real icons for a wrong name: a slip of the finger first, then shared words. */
+/** Common Lucide or guessed names mapped to their real Tabler icon name. */
+const ICON_ALIASES: Record<string, string> = {
+  IconSave: 'IconDeviceFloppy',
+  IconMoreHorizontal: 'IconDots',
+  IconMoreVertical: 'IconDotsVertical',
+  IconTrash2: 'IconTrash',
+  IconEdit2: 'IconEdit',
+  IconEdit3: 'IconPencil',
+  IconLogOut: 'IconLogout',
+  IconLogIn: 'IconLogin',
+  IconBarChart2: 'IconChartBar',
+  IconBarChart3: 'IconChartBar',
+  IconPieChart: 'IconChartPie',
+  IconLineChart: 'IconChartLine',
+}
+
+/** Up to three real icons for a wrong name: alias or word-order match first, then typo and shared words. */
 export function closestIcons(name: string, icons: Iterable<string>): string[] {
+  const list = [...icons]
+  const alias = ICON_ALIASES[name]
   const wanted = wordsOf(name)
-  return [...icons]
+  const wantedKey = [...wanted].sort().join('|')
+  const ranked = list
     .map((icon) => {
       const words = wordsOf(icon)
       const shared = words.filter((word) => wanted.includes(word)).length
+      const sameWords =
+        words.length === wanted.length &&
+        [...words].sort().join('|') === wantedKey
+          ? 12
+          : 0
       const typo = Math.max(0, 3 - distance(name, icon, 2))
-      return { icon, score: typo * 5 + shared * 2 - words.length * 0.5 }
+      const aliasBonus = alias === icon ? 20 : 0
+      return {
+        icon,
+        score:
+          aliasBonus + sameWords + typo * 5 + shared * 2 - words.length * 0.5,
+      }
     })
     .filter(({ score }) => score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, 3)
     .map(({ icon }) => icon)
+  return ranked
 }
 
 const TABLER_IMPORT =

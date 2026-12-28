@@ -1,11 +1,13 @@
 import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import * as z from 'zod'
 
 import { toolInput } from './arguments.js'
 import { doctor, formatFindings } from './doctor.js'
+import { closestIcons, installedIcons } from './icons.js'
 import { INSTRUCTIONS } from './instructions.js'
 import {
   knowledge,
@@ -116,9 +118,9 @@ function fitExamples(doc: string, name: string, room: number): string {
 
 /**
  * A page as one of a batch: without what the server's instructions or the page itself say already,
- * the rare props, and the examples after the first, with the call that has them.
+ * the rare props, and (in larger batches) the example block so that up to 10 components fit in one answer.
  */
-function batchPage(page: string, name: string): string {
+function batchPage(page: string, name: string, omitExample = false): string {
   const doc = page
     .replace(
       /^- UI SDK, not Radix or Base UI: [^,]*, never `asChild` or `nativeButton`\.\n/m,
@@ -127,6 +129,7 @@ function batchPage(page: string, name: string): string {
     .replace(/^## Notes\n\n(?=\n|## )/m, '')
     .replace(/^ {2}\/\/ rarely: .*\n/gm, '')
     .replace(/^- Type import: .*\n/m, '')
+    .replace(/^- More examples: .*\n/m, '')
     .replace("; see @bonyad/ravand's `fields.md`", '')
     // The `Import:` line has them.
     .replace(
@@ -134,7 +137,11 @@ function batchPage(page: string, name: string): string {
       '',
     )
   const [head, first, ...rest] = doc.split(/^## Example$/m)
-  if (first === undefined || rest.length === 0) return doc
+  if (first === undefined) return doc
+  if (omitExample) {
+    return `${head.trimEnd()}\n\nExamples: \`ui_get_component({ name: "${name}", detail: "examples" })\`.\n`
+  }
+  if (rest.length === 0) return doc
   return `${head}## Example${first.trimEnd()}\n\n${rest.length} more: \`ui_get_component({ name: "${name}", detail: "examples" })\`.\n`
 }
 
@@ -444,7 +451,7 @@ export function createServer(): McpServer {
     {
       title: 'Get @bonyad/ui component(s)',
       description:
-        'The API of up to 10 components in one call (about 5 with long pages: 12 kB): imports, variants, parts, props and an example. Takes a component ("date-picker"), any export or type name an answer shows ("CardHeader", "UiStrings", "formatMoney"), and the helper pages "locale", "lib-locale", "persian" and "theme". What does not fit is named at the end, with the call that gets it.',
+        'The API of up to 10 components in one call (12 kB): imports, variants, parts, props (and an example for 1–4 names; pass detail: "examples" for more). Takes a component ("date-picker"), any export or type name ("CardHeader", "UiStrings", "formatMoney"), a Tabler icon name ("IconTriangleAlert"), and the helper pages "locale", "lib-locale", "persian" and "theme". What does not fit is named at the end, with the call that gets it.',
       inputSchema: toolInput('ui_get_component', {
         name: z
           .string()
@@ -456,7 +463,7 @@ export function createServer(): McpServer {
           .array(z.string())
           .optional()
           .describe(
-            'Up to 10 component or helper names; more are not answered. An answer holds 12 kB, about 5 components, and ends with the call for the rest',
+            'Up to 10 component or helper names; more are not answered. An answer holds 12 kB (up to 10 compact components) and ends with the call for the rest',
           ),
         detail: z
           .enum(['compact', 'examples', 'full'])
@@ -505,6 +512,27 @@ export function createServer(): McpServer {
           if (/^(?:cn|tv)$/i.test(raw)) {
             errors.push(
               `"${raw}" is not a @bonyad/ui export: import { ${raw.toLowerCase()} } from 'tailwind-variants'.`,
+            )
+            continue
+          }
+          if (/^Icon[A-Z]/.test(raw)) {
+            const here = dirname(fileURLToPath(import.meta.url))
+            const icons =
+              installedIcons(process.cwd()) ??
+              installedIcons(here) ??
+              installedIcons(resolve(here, '../../ui'))
+            if (icons?.has(raw)) {
+              add(
+                raw,
+                `# ${raw}\n\nTabler icon: \`import { ${raw} } from '@tabler/icons-react'\`.`,
+              )
+              continue
+            }
+            const close = icons ? closestIcons(raw, icons) : []
+            errors.push(
+              close.length
+                ? `"${raw}" is not in @tabler/icons-react. Closest Tabler icons: ${close.join(', ')}.`
+                : `"${raw}" is not in @tabler/icons-react.`,
             )
             continue
           }
@@ -574,7 +602,9 @@ export function createServer(): McpServer {
         }
 
         const doc =
-          batch.length > 1 ? batchPage(baseDoc, component.name) : baseDoc
+          batch.length > 1
+            ? batchPage(baseDoc, component.name, batch.length > 4)
+            : baseDoc
         add(raw, appendRavandHint(doc, component).trimEnd())
       }
 
@@ -715,7 +745,9 @@ export function createServer(): McpServer {
       inputSchema: toolInput('ui_doctor', {
         appDir: z
           .string()
+          .optional()
           .describe('Absolute path of the app (the folder with package.json)'),
+        dir: z.string().optional().describe('Alias for appDir'),
         srcDir: z
           .string()
           .optional()
@@ -732,9 +764,14 @@ export function createServer(): McpServer {
       outputSchema: doctorOutputSchema,
       annotations: readOnly,
     },
-    ({ appDir, srcDir, files }) => {
+    ({ appDir, dir, srcDir, files }) => {
+      const target = appDir ?? dir
+      if (!target)
+        return fail(
+          'Pass appDir (or dir): absolute path of the app (the folder with package.json).',
+        )
       try {
-        const findings = doctor(resolve(appDir), {
+        const findings = doctor(resolve(target), {
           ...(files ? { files } : {}),
           ...(srcDir !== undefined ? { srcDir } : {}),
         })

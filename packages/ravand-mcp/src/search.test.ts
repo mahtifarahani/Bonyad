@@ -252,4 +252,20 @@ describe('Ravand concept search', () => {
     expect(first).toMatchObject({ id: 'RavandProvider' })
     expect(first!.note).toContain('fa-IR-u-ca-gregory')
   })
+
+  it('answers the real search phrases that previously failed in panel runs', () => {
+    const cases: [string, string][] = [
+      ['day view', 'missing:scheduler-or-map'],
+      ['date picker ISO date', 'field.DatePicker'],
+      ['confirmation before check in', 'showConfirm'],
+      ['insert saved snippet by typing /', 'ui:trigger-menu'],
+      ['file size', 'field.FileDropzone'],
+    ]
+    for (const [query, expected] of cases) {
+      const [first] = searchRavand(k, query, 3)
+      expect(first, `query "${query}"`).toBeDefined()
+      expect(first!.weak, `query "${query}" should not be weak`).toBeFalsy()
+      expect(first!.id, `query "${query}"`).toBe(expected)
+    }
+  })
 })

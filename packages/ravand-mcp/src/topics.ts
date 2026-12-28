@@ -85,9 +85,9 @@ export const TOPICS: Topic[] = [
   {
     missing: 'scheduler or map',
     aliases:
-      'scheduler|schedule|weekly schedule|week calendar|event calendar|gantt|map|resource calendar|shift plan',
+      'scheduler|schedule|day view|daily view|daily schedule|day schedule|weekly schedule|week calendar|event calendar|gantt|map|resource calendar|shift plan',
     targets: ['page:board-schedule-and-map', 'ui:calendar', 'ui:table'],
-    note: 'Use a library for it inside `PageLayout`.',
+    note: 'Use a library for it inside `PageLayout`, or build a day view from `@bonyad/ui/calendar` and `@bonyad/ui/card` / `@bonyad/ui/table`.',
   },
   {
     missing: 'login page',
@@ -243,6 +243,7 @@ export const TOPICS: Topic[] = [
       'DataTableSelectionBar',
       'ConfirmButton',
     ],
+    note: 'Add `selectColumn<Row>()` to columns, then `<table.DataTableSelectionBar>{(rows, clear) => …}</table.DataTableSelectionBar>` inside `<table.AppTable>`: `children` is a function receiving the raw `TData[]` rows and `clear`.',
   },
   {
     aliases:

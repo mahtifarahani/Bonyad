@@ -286,8 +286,9 @@ describe('@bonyad/ui-mcp', () => {
     const got = await call('ui_get_component', { names })
     expect(got.isError).toBe(false)
     expect(got.text).toContain('# Select')
+    expect(got.text).toContain('# Sheet')
     expect(got.text).not.toContain('# Drawer')
-    expect(nextCall(got.text).names).toEqual(names.slice(5))
+    expect(nextCall(got.text).names).toEqual(['drawer', 'popover'])
 
     const found = await call('ui_find_component', { needs: names, limit: 1 })
     expect(found.isError).toBe(false)
@@ -355,14 +356,26 @@ describe('@bonyad/ui-mcp', () => {
     expect(next.text).toContain('Example:')
   })
 
-  it('says which parameters a tool has when one is misnamed', async () => {
-    const doctor = await call('ui_doctor', { dir: '/app' })
+  it('says which parameters a tool has when one is misnamed, and suggests closest Tabler icon', async () => {
+    const doctor = await call('ui_doctor', { folder: '/app' })
     expect(doctor.isError).toBe(true)
     expect(doctor.text).toContain(
-      'ui_doctor has no parameter "dir". Its parameters: appDir (required), srcDir, files',
+      'ui_doctor has no parameter "folder". Its parameters: appDir, dir, srcDir, files',
     )
     const get = await call('ui_get_component', { component: 'button' })
     expect(get.text).toContain('Its parameters: name, names, detail, example')
+
+    const guessedIcon = await call('ui_get_component', {
+      name: 'IconTriangleAlert',
+    })
+    expect(guessedIcon.isError).toBe(true)
+    expect(guessedIcon.text).toContain('IconAlertTriangle')
+
+    const realIcon = await call('ui_get_component', {
+      name: 'IconAlertTriangle',
+    })
+    expect(realIcon.isError).toBe(false)
+    expect(realIcon.text).toContain('@tabler/icons-react')
   })
 
   it('gives a page once in a batch, and the long version on request', async () => {
@@ -425,19 +438,22 @@ describe('@bonyad/ui-mcp', () => {
     expect(Array.isArray(res.structuredContent?.findings)).toBe(true)
   })
 
-  it('takes ui_doctor srcDir as documented', async () => {
+  it('takes ui_doctor dir alias and srcDir as documented', async () => {
     const { tools } = await client.listTools()
     const schema = tools.find((t) => t.name === 'ui_doctor')!.inputSchema
     expect(Object.keys(schema.properties ?? {}).sort()).toEqual([
       'appDir',
+      'dir',
       'files',
       'srcDir',
     ])
-    expect(schema.required).toEqual(['appDir'])
     const demo = resolve(
       dirname(fileURLToPath(import.meta.url)),
       '../../../apps/demo',
     )
+    const byDir = await call('ui_doctor', { dir: demo })
+    expect(byDir.isError).toBe(false)
+    expect(byDir.structuredContent).toMatchObject({ errors: 0 })
     const res = await call('ui_doctor', { appDir: demo, srcDir: 'src' })
     expect(res.structuredContent).toMatchObject({ errors: 0 })
     const missing = await call('ui_doctor', { appDir: demo, srcDir: 'web' })

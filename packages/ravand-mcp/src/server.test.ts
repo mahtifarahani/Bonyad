@@ -313,17 +313,23 @@ describe('@bonyad/ravand-mcp', () => {
     expect(text).toContain(
       '`header.DataTableColumnHeader` { title } (the column comes from the header)',
     )
+    expect(text).toContain(
+      '`table.DataTableSelectionBar` { children: (rows: TData[], clear: () => void) => ReactNode }',
+    )
     expect(text).toContain('actionsColumn(render: (row: TData) => ReactNode')
     const field = await call('ravand_get_api', {
       name: 'field.SegmentedControl',
     })
     expect(field.text).toContain('it takes `<SegmentedControlItem>` children')
 
-    const check = await call('ravand_check', { dir: '/app' })
+    const check = await call('ravand_check', { folder: '/app' })
     expect(check.isError).toBe(true)
     expect(check.text).toContain(
-      'ravand_check has no parameter "dir". Its parameters: appDir (required), files',
+      'ravand_check has no parameter "folder". Its parameters: appDir, dir, files',
     )
+    const byDir = await call('ravand_check', { dir: demo })
+    expect(byDir.isError).toBe(false)
+    expect(byDir.text).toMatch(/0 problems/)
     const ideas = await call('ravand_get_page_ideas', { name: 'report' })
     expect(ideas.text).toContain('Its parameters: page')
   })

@@ -91,14 +91,24 @@ const stripComments = (code: string) =>
 /** The own members of a props type, and the components whose props it takes too. */
 function propsOfType(signature: string): string[] {
   const code = stripComments(signature)
-  const members = [...code.matchAll(/^( +)(?:readonly )?'?([\w-]+)'?\??:/gm)]
+  const members = [
+    ...code.matchAll(/^( +)(?:readonly )?'?([\w-]+)'?(\??):\s*(.+)$/gm),
+  ]
   // The source is formatted, so the outermost members have the smallest indent.
   const indent = Math.min(...members.map((match) => match[1]!.length))
   return [
     ...new Set([
       ...members
         .filter((match) => match[1]!.length === indent)
-        .map((match) => match[2]!),
+        .map((match) => {
+          const name = match[2]!
+          const type = match[4]!.trim()
+          // Keep function-child signatures visible in the outline (e.g. DataTableSelectionBar).
+          if (name === 'children' && /^\(.*=>/.test(type)) {
+            return `children: ${type.replace(/\s+/g, ' ')}`
+          }
+          return name
+        }),
       ...[
         ...code.matchAll(/ComponentProps<\s*typeof (?:Ui(?=[A-Z]))?(\w+)/g),
       ].map((match) => `…${match[1]} props`),
@@ -128,8 +138,12 @@ export function outline(entry: RavandExport, siblings: RavandExport[]): string {
           .filter((part) => !part.startsWith('...'))
           .map((part) => /^[\w$]+/.exec(part)?.[0] ?? '')
       : []
+  const fromType = type ? propsOfType(type.signature ?? '') : []
+  const typedNames = new Set(
+    fromType.filter((p) => p.includes(':')).map((p) => p.split(':')[0]!),
+  )
   const props = [
-    ...new Set([...own, ...(type ? propsOfType(type.signature ?? '') : [])]),
+    ...new Set([...own.filter((name) => !typedNames.has(name)), ...fromType]),
   ].filter(Boolean)
   const { context } = entry
   const name = context ? `${context.prefix}.${entry.name}` : entry.name

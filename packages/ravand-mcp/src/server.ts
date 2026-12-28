@@ -413,6 +413,7 @@ export function createServer(k = knowledge()): McpServer {
           .describe(
             "Absolute path of the app. Always pass it for a feature: the locale, routing and layout then come from its panel, and the answer has the exact edits of the panel's own files (permissions, code-based routes) and a mock handler",
           ),
+        dir: z.string().optional().describe('Alias for appDir'),
         files: z
           .array(z.string().min(1))
           .min(1)
@@ -423,8 +424,9 @@ export function createServer(k = knowledge()): McpServer {
       }),
       annotations: readOnly,
     },
-    ({ files, ...args }) => {
-      const { appDir, ...input } = args
+    ({ files, dir, ...args }) => {
+      const { appDir: rawAppDir, ...input } = args
+      const appDir = rawAppDir ?? dir
       try {
         const isPanel = input.kinds.includes('panel')
         // A new panel's app may have no src/ yet.
@@ -577,7 +579,9 @@ export function createServer(k = knowledge()): McpServer {
       inputSchema: toolInput('ravand_check', {
         appDir: z
           .string()
+          .optional()
           .describe('Absolute path of the app (the folder with src/)'),
+        dir: z.string().optional().describe('Alias for appDir'),
         files: z
           .array(z.string())
           .optional()
@@ -617,9 +621,14 @@ export function createServer(k = knowledge()): McpServer {
       },
       annotations: readOnly,
     },
-    ({ appDir, files }) => {
+    ({ appDir, dir, files }) => {
+      const target = appDir ?? dir
+      if (!target)
+        return fail(
+          'Pass appDir (or dir): absolute path of the app (the folder with src/).',
+        )
       try {
-        const result = check(resolveSrc(resolve(appDir)), files)
+        const result = check(resolveSrc(resolve(target)), files)
         return {
           ...text(formatCheck(result) || 'No problems.'),
           structuredContent: { ...result },

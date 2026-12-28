@@ -36,5 +36,11 @@ import { IconMine } from './icons'`
       expect(icons.has(name)).toBe(true)
     }
     expect(closestIcons('IconPluss', icons)[0]).toBe('IconPlus')
+    expect(closestIcons('IconTriangleAlert', icons)[0]).toBe(
+      'IconAlertTriangle',
+    )
+    expect(closestIcons('IconXCircle', icons)[0]).toBe('IconCircleX')
+    expect(closestIcons('IconSave', icons)[0]).toBe('IconDeviceFloppy')
+    expect(closestIcons('IconMoreHorizontal', icons)[0]).toBe('IconDots')
   })
 })
