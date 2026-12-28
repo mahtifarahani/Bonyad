@@ -1,7 +1,7 @@
 export const INSTRUCTIONS = `Ravand builds admin panels in any language (RTL or LTR) on TanStack Router, Query, Table and Form with @bonyad/ui (shadcn).
 
 Order of work:
-1. ravand_scaffold writes a new panel (kinds: ["panel"]) or the start of a feature (list, form, dialog, tabs). Always pass appDir for a feature: language and routing come from the panel, and the answer has the exact edits of the panel's files (permissions, code routes). Write every file and make every edit it shows.
+1. Start a new panel, and each feature, with the CLI when you have a shell. In the app folder: npx -y -p @bonyad/ravand-mcp ravand add panel "My shop" --locale fa-IR, then ... ravand add list form Customers --title «مشتری‌ها» --item-title «مشتری» (kinds: list, form, dialog, tabs). It writes every file, edits the panel's own (permissions, routes, mock data) and prints what is left. Don't write those files yourself. Without a shell: ravand_scaffold gives the same files; write all of them and make every edit it shows. Always pass appDir for a feature.
 2. ravand_find with one need per call, in any words ("export csv", «ستون چسبان»). It names the recipe, export or field and the next call, and says so when Ravand has no ready part. If it is not sure, it says that too: don't treat a guess as an answer.
 3. ravand_get_recipe({ slug, files: [...] }) for working code (ravand_list_recipes lists the files; skip mock-api with a real API). ravand_get_api({ names: [...] }) for signatures and props: exports, "field.Select", "fields", "staticData", or a module such as "table" for all its exports with their prop names. Never guess a prop. A long answer ends with the exact call for the rest: make it.
 4. Before a dashboard, report, detail page, queue or other page with a lot of data: ravand_get_page_ideas, then again with the kind of page. They are ideas, not templates: the user's own design comes first, and pages should not all share one skeleton.
@@ -10,9 +10,9 @@ Components (buttons, cards, dialogs, charts) are on the bonyad-ui server: ui_fin
 
 Files:
 - Routes are thin. A page is modules/<Feature>/Page.tsx exporting <Feature>Page; a child page is modules/<Feature>/modules/<Sub>/Page.tsx exporting <Feature><Sub>Page, singular allowed (modules/Orders/modules/Create/Page.tsx: OrderCreatePage).
-- A component is components/<Name>/<Name>.tsx with an index.ts. Import other modules and shared folders with @/…, and files of the same feature with relative paths.
+- Every component, from the first one, is two files: components/<Name>/<Name>.tsx and components/<Name>/index.ts (export { <Name> } from './<Name>'). Import other modules and shared folders with @/…, and files of the same feature with relative paths.
 - Only api.ts calls the HTTP client. Mutations carry meta: { successMessage, invalidates }.
-- A list keeps its state in the URL: tableSearch, then useTableSearch(route, schema). Use the render prop, never asChild.
+- A list keeps its state in the URL: tableSearch, then useTableSearch(route, schema). One <table.AppTable> goes around the toolbar, the table and the pagination. Use the render prop, never asChild.
 
 On every page, without being asked:
 1. Lists, dashboards and record pages use the full width. A page with little on it is centred: <PageLayout width="narrow"> (settings, a short form) or width="wide" (a page-long form). Never your own max-w-*.

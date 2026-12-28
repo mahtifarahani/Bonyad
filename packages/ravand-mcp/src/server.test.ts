@@ -328,24 +328,53 @@ describe('@bonyad/ravand-mcp', () => {
     expect(ideas.text).toContain('Its parameters: page')
   })
 
-  it('scaffolds in as many answers as it needs, with the steps in the first', async () => {
+  it('scaffolds in one answer, which starts with the command that writes the files', async () => {
     const args = {
       feature: 'Customers',
       kinds: ['list', 'form', 'dialog', 'tabs'],
+      title: 'مشتری‌ها',
+      apiPrefix: '',
     }
-    const first = await call('ravand_scaffold', args)
-    expect(Buffer.byteLength(first.text)).toBeLessThan(14_000)
-    expect(first.text).toContain('After writing the files:')
-    const next = JSON.parse(
-      /Call ravand_scaffold\((\{.*\})\)/.exec(first.text)![1]!,
-    ) as { files: string[] }
-    expect(next).toMatchObject(args)
-    const rest = await call('ravand_scaffold', next)
-    for (const file of next.files) {
-      expect(first.text).not.toContain(`--- ${file}\n`)
-      expect(rest.text).toContain(`--- ${file}\n`)
+    const feature = await call('ravand_scaffold', args)
+    expect(feature.text).not.toContain('Left out')
+    expect(feature.text).toMatch(/^Run this in the app folder/)
+    expect(feature.text).toContain(
+      '\nnpx -y -p @bonyad/ravand-mcp ravand add list form dialog tabs Customers --title "مشتری‌ها" --api-prefix ""\n',
+    )
+    for (const locale of ['fa-IR', 'en-US', 'ar-EG']) {
+      const panel = await call('ravand_scaffold', {
+        kinds: ['panel'],
+        title: "Mahdi's shop",
+        locale,
+      })
+      expect(panel.text).not.toContain('Left out')
+      expect(panel.text).toContain(
+        `ravand add panel "Mahdi's shop" --locale ${locale}\n`,
+      )
     }
-    expect(rest.text).not.toContain('After writing the files:')
+
+    const dir = mkdtempSync(join(tmpdir(), 'ravand-server-'))
+    try {
+      mkdirSync(join(dir, 'node_modules/@bonyad/ravand-mcp'), {
+        recursive: true,
+      })
+      mkdirSync(join(dir, 'src'))
+      writeFileSync(join(dir, 'package-lock.json'), '{}')
+      writeFileSync(join(dir, 'src/main.tsx'), '')
+      const panel = await call('ravand_scaffold', {
+        kinds: ['panel'],
+        appDir: dir,
+      })
+      expect(panel.text).toContain(`cd ${dir} && npx ravand add panel\n`)
+      expect(panel.text).toContain(
+        'It stops while src/main.tsx exists: add --force to overwrite.',
+      )
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+
+    const part = await call('ravand_scaffold', { ...args, files: ['types.ts'] })
+    expect(part.text).toMatch(/^--- src\/modules\/Customers\/types\.ts/)
     const none = await call('ravand_scaffold', { ...args, files: ['nope.ts'] })
     expect(none.text).toContain('This scaffold has: src/modules/Customers/')
   })
@@ -483,7 +512,7 @@ describe('@bonyad/ravand-mcp', () => {
     })
     expect(inferredEn.isError).toBe(false)
     expect(inferredEn.text).not.toMatch(/\p{Script=Arabic}/u)
-    expect(inferredEn.text).toMatch(/^> REQUIRED.*'vehicles\.read'/)
+    expect(inferredEn.text).toMatch(/\n> REQUIRED.*'vehicles\.read'/)
 
     // In an app, the edits of the panel's own files come with the new ones.
     const app = mkdtempSync(join(tmpdir(), 'ravand-server-'))
@@ -499,7 +528,7 @@ describe('@bonyad/ravand-mcp', () => {
         appDir: app,
       })
       expect(inApp.text).toMatch(
-        /^> REQUIRED: .*edit src\/modules\/Panel\/auth\.ts and src\/router\.ts/,
+        /\n> REQUIRED: .*edit src\/modules\/Panel\/auth\.ts and src\/router\.ts/,
       )
       expect(inApp.text).toContain('--- src/modules/Orders/routes.tsx')
       expect(inApp.text).toContain(

@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import * as z from 'zod'
@@ -8,6 +8,7 @@ import { answerApi, fitSections } from './api.js'
 import { toolInput } from './arguments.js'
 import { check, formatCheck, resolveSrc } from './core/check.js'
 import { panelNotesLeft, scaffoldInApp } from './core/in-panel.js'
+import { ravandCommand } from './core/package-manager.js'
 import { SCAFFOLD_KINDS, scaffold } from './core/scaffold.js'
 import { INSTRUCTIONS } from './instructions.js'
 import { knowledge } from './knowledge.js'
@@ -17,6 +18,9 @@ import {
   searchRavand,
   type SearchMatch,
 } from './search.js'
+
+/** A part of a scaffold is worse than a long answer: agents invent the files they don't see. */
+const SCAFFOLD_BYTES = 32_000
 
 const text = (value: string) => ({
   content: [{ type: 'text' as const, text: value }],
@@ -355,7 +359,7 @@ export function createServer(k = knowledge()): McpServer {
     {
       title: 'Scaffold a Ravand panel or feature',
       description:
-        'The files for a starter panel (`kinds: ["panel"]`) or a feature module and its routes (list, form, dialog, tabs), following the recipes. Returns the steps, then the files to write (it writes nothing); files past 12 kB are named with the call that gets them. Same output as `ravand add`.',
+        'The files for a starter panel (`kinds: ["panel"]`) or a feature module and its routes (list, form, dialog, tabs), following the recipes. It writes nothing. The answer starts with the shell command that writes every file by itself (`ravand add …`): run that one when you have a shell. The steps and the files below it are for an agent without a shell.',
       inputSchema: toolInput('ravand_scaffold', {
         feature: z
           .string()
@@ -463,8 +467,61 @@ export function createServer(k = knowledge()): McpServer {
           return fail(
             `No matching files. This scaffold has: ${written.map(({ name }) => name).join(', ')}`,
           )
-        // The steps come first: they are read even when the files need a second call.
+        // With a shell, one command writes it all: nothing to copy, nothing to leave out.
+        const inSrc = srcDir && basename(srcDir) !== 'src'
+        const command = ravandCommand(
+          [
+            'add',
+            ...(isPanel ? ['panel'] : input.kinds),
+            ...(isPanel
+              ? input.title
+                ? [input.title]
+                : []
+              : [input.feature!]),
+            ...(
+              [
+                ['--title', isPanel ? undefined : input.title],
+                ['--item-title', input.itemTitle],
+                ['--locale', input.locale],
+                ['--routing', input.routing],
+                ['--layout', input.layout],
+                [
+                  '--client',
+                  input.client === '@/modules/API/client'
+                    ? undefined
+                    : input.client,
+                ],
+                [
+                  '--api-prefix',
+                  input.apiPrefix === '/api' ? undefined : input.apiPrefix,
+                ],
+                ['--dir', inSrc ? '.' : undefined],
+              ] as const
+            ).flatMap(([flag, value]) =>
+              value === undefined ? [] : [flag, value],
+            ),
+          ],
+          srcDir && (inSrc ? srcDir : dirname(srcDir)),
+        )
+        const there = srcDir
+          ? result.files.filter(
+              (file) =>
+                !file.keepExisting && existsSync(join(srcDir, file.path)),
+            )
+          : []
+        const run = [
+          `Run this${srcDir ? '' : ' in the app folder'}: it writes every file below${isPanel ? '' : " and makes the edits of the panel's own files"}, so don't write them yourself.`,
+          `\`\`\`sh\n${command}\n\`\`\``,
+          ...(there.length
+            ? [
+                `It stops while ${there.length > 3 ? `${there.length} of these files` : there.map(({ path }) => shownPath(path)).join(', ')} exist${there.length === 1 ? 's' : ''}: add --force to overwrite.`,
+              ]
+            : []),
+          'Then do the steps it prints. Everything below is only for an agent without a shell: write all of these files, exactly as they are.',
+        ]
+        // The steps come before the files: they are read even when the files need a second call.
         const steps = [
+          ...run,
           result.edits.length
             ? `> REQUIRED: besides writing the new files, edit ${result.edits.map((edit) => shownPath(edit.path)).join(' and ')} as shown under "Edit" below.`
             : `> ${notes[0]}`,
@@ -482,17 +539,23 @@ export function createServer(k = knowledge()): McpServer {
           ...notes.map((note) => `- ${note}`),
           `The files (${written.length}):`,
         ].join('\n\n')
-        return text(
-          fitSections(
-            wanted.map((file, i) =>
-              i === 0 && !files
-                ? { ...file, text: `${steps}\n\n${file.text}` }
-                : file,
-            ),
-            [],
-            (left) =>
-              `Call ravand_scaffold(${JSON.stringify({ ...args, files: left })}).`,
+        let more = ''
+        const rest = (left: string[]) =>
+          (more = `Call ravand_scaffold(${JSON.stringify({ ...args, files: left })}).`)
+        const answer = fitSections(
+          wanted.map((file, i) =>
+            i === 0 && !files
+              ? { ...file, text: `${steps}\n\n${file.text}` }
+              : file,
           ),
+          [],
+          rest,
+          SCAFFOLD_BYTES,
+        )
+        return text(
+          more
+            ? `> Only some of the files are here. For the others: ${more}\n\n${answer}`
+            : answer,
         )
       } catch (error) {
         return fail(String(error instanceof Error ? error.message : error))

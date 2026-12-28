@@ -49,6 +49,33 @@ const ADD = {
   bun: 'bun add',
 }
 
+const quote = (value: string) =>
+  /^[\w@%+=:,./-]+$/.test(value)
+    ? value
+    : /["$`\\!]/.test(value)
+      ? `'${value.replaceAll("'", "'\\''")}'`
+      : `"${value}"`
+
+/**
+ * A `ravand` command for the app: with its own package manager when `@bonyad/ravand-mcp` is
+ * installed there, else through npx, which every Node has.
+ *
+ * @example
+ * ravandCommand(['add', 'panel', 'My shop'], '/app') // cd /app && pnpm exec ravand add panel "My shop"
+ */
+export function ravandCommand(args: string[], appDir?: string): string {
+  const installed =
+    appDir && existsSync(join(appDir, 'node_modules/@bonyad/ravand-mcp'))
+  const run = installed
+    ? `${EXEC[packageManager(appDir)]} ravand`
+    : 'npx -y -p @bonyad/ravand-mcp ravand'
+  return [
+    ...(appDir ? ['cd', quote(appDir), '&&'] : []),
+    run,
+    ...args.map(quote),
+  ].join(' ')
+}
+
 /** Copies MSW's worker into `public/`, with the app's own package manager. */
 export const mswInit = (manager: PackageManager = 'pnpm') =>
   `${EXEC[manager]} msw init public --save`
