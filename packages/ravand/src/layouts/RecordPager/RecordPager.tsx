@@ -1,4 +1,5 @@
 import { Button } from '@bonyad/ui/button'
+import { useDirection } from '@bonyad/ui/direction'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@bonyad/ui/tooltip'
 import { IconArrowLeft, IconArrowRight } from '@tabler/icons-react'
 import { useFormatForAria, useHotkey } from '@tanstack/react-hotkeys'
@@ -30,8 +31,10 @@ export interface RecordPagerProps {
 
 /**
  * Previous / next navigation for a record's detail page: two arrow buttons, the position counter
- * («۳ از ۹۴» / `"3 of 94"`), and `ArrowRight` / `ArrowLeft` shortcuts (in RTL too, matching the
- * keyboard keys and listed in `?`). Pair it with `useRecordPager` + `useRememberList`, or pass
+ * («۳ از ۹۴» / `"3 of 94"`), and `ArrowRight` / `ArrowLeft` shortcuts (listed in `?`). Arrows and
+ * their shortcuts follow the reading direction: in LTR `ArrowRight` goes next and `ArrowLeft` goes
+ * previous; in RTL the arrows flip (`rtl:rotate-180`) and the shortcuts swap so `ArrowLeft` goes
+ * next and `ArrowRight` goes previous. Pair it with `useRecordPager` + `useRememberList`, or pass
  * `index`, `total`, `onNext` and `onPrevious` directly.
  *
  * @example
@@ -55,15 +58,22 @@ export function RecordPager({
   className,
 }: RecordPagerProps) {
   const t = useRavandStrings()
+  const isRtl = useDirection() === 'rtl'
   const formatForAria = useFormatForAria()
   const resolvedNextLabel = nextLabel ?? t.nextRecord(record)
   const resolvedPreviousLabel = previousLabel ?? t.previousRecord(record)
+  const nextHotkey = isRtl
+    ? ravandHotkeys.previousRecord
+    : ravandHotkeys.nextRecord
+  const previousHotkey = isRtl
+    ? ravandHotkeys.nextRecord
+    : ravandHotkeys.previousRecord
 
-  useHotkey(ravandHotkeys.nextRecord, () => onNext?.(), {
+  useHotkey(nextHotkey, () => onNext?.(), {
     enabled: () => Boolean(onNext) && outsideOverlay(),
     meta: { name: resolvedNextLabel, group: t.shortcutsNavigation },
   })
-  useHotkey(ravandHotkeys.previousRecord, () => onPrevious?.(), {
+  useHotkey(previousHotkey, () => onPrevious?.(), {
     enabled: () => Boolean(onPrevious) && outsideOverlay(),
     meta: { name: resolvedPreviousLabel, group: t.shortcutsNavigation },
   })
@@ -84,57 +94,54 @@ export function RecordPager({
       data-slot="record-pager"
       aria-label={t.recordNavigation}
       className={cn(
-        'inline-flex h-10 items-center text-sm text-muted-foreground md:h-8.5',
+        'inline-flex h-10 items-center gap-1 text-sm text-muted-foreground md:h-8.5',
         className,
       )}
     >
-      {/* Keep `dir="ltr"` inside so logical margins (e.g. `ms-auto`) on `RecordPager` follow the parent's direction. */}
-      <div dir="ltr" className="inline-flex items-center gap-1">
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                type="button"
-                variant="outline"
-                size="icon-sm"
-                className="max-md:size-10"
-                aria-label={resolvedPreviousLabel}
-                aria-keyshortcuts={formatForAria(ravandHotkeys.previousRecord)}
-                disabled={!onPrevious}
-                onClick={onPrevious}
-              >
-                <IconArrowLeft />
-              </Button>
-            }
-          />
-          <TooltipContent>{resolvedPreviousLabel}</TooltipContent>
-        </Tooltip>
-        <span
-          dir="auto"
-          className="min-w-18 px-1 text-center text-xs font-medium whitespace-nowrap tabular-nums"
-        >
-          {t.recordOf(index, total)}
-        </span>
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                type="button"
-                variant="outline"
-                size="icon-sm"
-                className="max-md:size-10"
-                aria-label={resolvedNextLabel}
-                aria-keyshortcuts={formatForAria(ravandHotkeys.nextRecord)}
-                disabled={!onNext}
-                onClick={onNext}
-              >
-                <IconArrowRight />
-              </Button>
-            }
-          />
-          <TooltipContent>{resolvedNextLabel}</TooltipContent>
-        </Tooltip>
-      </div>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              className="max-md:size-10"
+              aria-label={resolvedPreviousLabel}
+              aria-keyshortcuts={formatForAria(previousHotkey)}
+              disabled={!onPrevious}
+              onClick={onPrevious}
+            >
+              <IconArrowLeft className="rtl:rotate-180" />
+            </Button>
+          }
+        />
+        <TooltipContent>{resolvedPreviousLabel}</TooltipContent>
+      </Tooltip>
+      <span
+        dir="auto"
+        className="min-w-18 px-1 text-center text-xs font-medium whitespace-nowrap tabular-nums"
+      >
+        {t.recordOf(index, total)}
+      </span>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              className="max-md:size-10"
+              aria-label={resolvedNextLabel}
+              aria-keyshortcuts={formatForAria(nextHotkey)}
+              disabled={!onNext}
+              onClick={onNext}
+            >
+              <IconArrowRight className="rtl:rotate-180" />
+            </Button>
+          }
+        />
+        <TooltipContent>{resolvedNextLabel}</TooltipContent>
+      </Tooltip>
     </nav>
   )
 }

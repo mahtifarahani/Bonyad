@@ -15,13 +15,13 @@ import {
 } from './listMemory'
 import { RecordPager, useRecordPager } from './RecordPager'
 
-function renderWithQuery(ui: ReactNode, locale = 'fa-IR') {
+function renderWithQuery(ui: ReactNode, locale = 'fa-IR', dir?: 'rtl' | 'ltr') {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
   return render(
     <QueryClientProvider client={client}>
-      <RavandProvider locale={locale} theme={false}>
+      <RavandProvider locale={locale} dir={dir} theme={false}>
         {ui}
       </RavandProvider>
     </QueryClientProvider>,
@@ -86,8 +86,8 @@ describe('RecordPager', () => {
         .disabled,
     ).toBe(true)
 
-    // ArrowRight moves from 1 -> 2 on page 1.
-    fireEvent.keyDown(document.body, { key: 'ArrowRight', code: 'ArrowRight' })
+    // In RTL (fa-IR), ArrowLeft matches the left-pointing Next button: 1 -> 2 on page 1.
+    fireEvent.keyDown(document.body, { key: 'ArrowLeft', code: 'ArrowLeft' })
     expect(await screen.findByText('۲ از ۴')).toBeTruthy()
     expect(screen.getByTestId('current').textContent).toBe('2')
 
@@ -100,14 +100,79 @@ describe('RecordPager', () => {
     expect(await screen.findByText('۳ از ۴')).toBeTruthy()
     expect(screen.getByTestId('current').textContent).toBe('3')
 
-    // ArrowLeft crosses back from page 2 (id=3) to page 1 (id=2).
+    // In RTL (fa-IR), ArrowRight matches the right-pointing Previous button: 3 -> 2.
     const prevBtn = screen.getByRole('button', { name: 'سفارش قبلی' })
     await waitFor(() =>
       expect((prevBtn as HTMLButtonElement).disabled).toBe(false),
     )
-    fireEvent.keyDown(document.body, { key: 'ArrowLeft', code: 'ArrowLeft' })
+    fireEvent.keyDown(document.body, { key: 'ArrowRight', code: 'ArrowRight' })
     expect(await screen.findByText('۲ از ۴')).toBeTruthy()
     expect(screen.getByTestId('current').textContent).toBe('2')
+  })
+
+  it('swaps ArrowLeft / ArrowRight hotkeys and aria-keyshortcuts in RTL vs LTR', () => {
+    const onPrevRtl = vi.fn<() => void>()
+    const onNextRtl = vi.fn<() => void>()
+    const rtlView = renderWithQuery(
+      <RecordPager
+        index={2}
+        total={5}
+        onPrevious={onPrevRtl}
+        onNext={onNextRtl}
+        record="سفارش"
+      />,
+      'fa-IR',
+      'rtl',
+    )
+    expect(
+      screen
+        .getByRole('button', { name: 'سفارش بعدی' })
+        .getAttribute('aria-keyshortcuts'),
+    ).toBe('ArrowLeft')
+    expect(
+      screen
+        .getByRole('button', { name: 'سفارش قبلی' })
+        .getAttribute('aria-keyshortcuts'),
+    ).toBe('ArrowRight')
+
+    fireEvent.keyDown(document.body, { key: 'ArrowLeft', code: 'ArrowLeft' })
+    expect(onNextRtl).toHaveBeenCalledTimes(1)
+    expect(onPrevRtl).not.toHaveBeenCalled()
+
+    fireEvent.keyDown(document.body, { key: 'ArrowRight', code: 'ArrowRight' })
+    expect(onPrevRtl).toHaveBeenCalledTimes(1)
+    rtlView.unmount()
+
+    const onPrevLtr = vi.fn<() => void>()
+    const onNextLtr = vi.fn<() => void>()
+    renderWithQuery(
+      <RecordPager
+        index={2}
+        total={5}
+        onPrevious={onPrevLtr}
+        onNext={onNextLtr}
+        record="order"
+      />,
+      'en-US',
+      'ltr',
+    )
+    expect(
+      screen
+        .getByRole('button', { name: 'Next order' })
+        .getAttribute('aria-keyshortcuts'),
+    ).toBe('ArrowRight')
+    expect(
+      screen
+        .getByRole('button', { name: 'Previous order' })
+        .getAttribute('aria-keyshortcuts'),
+    ).toBe('ArrowLeft')
+
+    fireEvent.keyDown(document.body, { key: 'ArrowRight', code: 'ArrowRight' })
+    expect(onNextLtr).toHaveBeenCalledTimes(1)
+    expect(onPrevLtr).not.toHaveBeenCalled()
+
+    fireEvent.keyDown(document.body, { key: 'ArrowLeft', code: 'ArrowLeft' })
+    expect(onPrevLtr).toHaveBeenCalledTimes(1)
   })
 
   it('renders nothing when no list was remembered and no fallback is given', () => {
@@ -198,7 +263,7 @@ describe('RecordPager', () => {
     expect(screen.getByRole('button', { name: 'Previous order' })).toBeTruthy()
   })
 
-  it('uses 40px phone touch targets, keeps 4-digit counters on one line, and inherits outer direction', () => {
+  it('uses 40px phone touch targets, keeps 4-digit counters on one line, and mirrors arrows in RTL', () => {
     renderWithQuery(
       <RecordPager
         index={1204}
@@ -211,17 +276,50 @@ describe('RecordPager', () => {
     )
     const nav = screen.getByRole('navigation', { name: 'Record navigation' })
     expect(nav.hasAttribute('dir')).toBe(false)
-    expect(nav.querySelector('[dir="ltr"]')).toBeTruthy()
-    expect(
-      screen.getByRole('button', { name: 'Previous order' }).className,
-    ).toContain('max-md:size-10')
-    expect(
-      screen.getByRole('button', { name: 'Next order' }).className,
-    ).toContain('max-md:size-10')
+    expect(nav.querySelector('[dir="ltr"]')).toBeNull()
+    const prevBtn = screen.getByRole('button', { name: 'Previous order' })
+    const nextBtn = screen.getByRole('button', { name: 'Next order' })
+    expect(prevBtn.className).toContain('max-md:size-10')
+    expect(nextBtn.className).toContain('max-md:size-10')
+    expect(prevBtn.querySelector('svg')?.getAttribute('class')).toContain(
+      'rtl:rotate-180',
+    )
+    expect(nextBtn.querySelector('svg')?.getAttribute('class')).toContain(
+      'rtl:rotate-180',
+    )
     const counter = screen.getByText('1,204 of 3,981')
     expect(counter.className).toContain('whitespace-nowrap')
     expect(counter.className).toContain('tabular-nums')
     expect(counter.className).toContain('min-w-18')
     expect(counter.className).not.toContain('md:min-w-18')
+  })
+
+  it('points Previous right and Next left in RTL while keeping Persian labels and callbacks', () => {
+    const onPrevious = vi.fn<() => void>()
+    const onNext = vi.fn<() => void>()
+    renderWithQuery(
+      <RecordPager
+        index={2}
+        total={5}
+        onPrevious={onPrevious}
+        onNext={onNext}
+        record="سفارش"
+      />,
+      'fa-IR',
+    )
+    const nav = screen.getByRole('navigation', { name: 'جابه‌جایی در فهرست' })
+    expect(nav.querySelector('[dir="ltr"]')).toBeNull()
+    const prevBtn = screen.getByRole('button', { name: 'سفارش قبلی' })
+    const nextBtn = screen.getByRole('button', { name: 'سفارش بعدی' })
+    expect(prevBtn.querySelector('svg')?.getAttribute('class')).toContain(
+      'rtl:rotate-180',
+    )
+    expect(nextBtn.querySelector('svg')?.getAttribute('class')).toContain(
+      'rtl:rotate-180',
+    )
+    fireEvent.click(prevBtn)
+    fireEvent.click(nextBtn)
+    expect(onPrevious).toHaveBeenCalledTimes(1)
+    expect(onNext).toHaveBeenCalledTimes(1)
   })
 })

@@ -273,9 +273,10 @@ export interface FormDialogProps {
     title: ReactNode;
     description?: ReactNode;
     children: ReactNode;
+    dirty?: boolean;
     className?: string;
 }
-export declare function FormDialog({ title, description, children, className, }: FormDialogProps): import("react").JSX.Element;
+export declare function FormDialog({ title, description, children, dirty, className, }: FormDialogProps): import("react").JSX.Element;
 
 === dialog/FormDialog/formActionsTarget.d.ts
 export declare const FormActionsTarget: import("react").Context<HTMLElement | null | undefined>;
