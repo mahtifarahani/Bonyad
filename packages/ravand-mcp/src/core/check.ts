@@ -8,6 +8,11 @@ import { clientAddsNothing, mockPaths, unansweredPath } from './mock-paths.js'
 import { singular } from './names.js'
 import { unknownRavandExports } from './package-exports.js'
 import { mswInit, packageManager } from './package-manager.js'
+import {
+  conditionalRequiredFields,
+  missingTabIndex,
+  utcDayCalls,
+} from './static-checks.js'
 import { partsOutside } from './wrappers.js'
 
 export const RAVAND_MODULES = [
@@ -51,6 +56,9 @@ export type RuleId =
   | 'cell-digits'
   | 'mock-path'
   | 'blank-page'
+  | 'tab-index'
+  | 'utc-day'
+  | 'conditional-required'
 
 export const RULES: Record<RuleId, string> = {
   'package-subpath':
@@ -110,6 +118,12 @@ export const RULES: Record<RuleId, string> = {
     'Only names a subpath of @bonyad/ravand really exports are imported from it.',
   'error-message':
     "errors.toMessage shows an API error's own message only; anything else (a lost connection) gets the panel's own text.",
+  'tab-index':
+    'A tab layout route needs an index.tsx (or a beforeLoad redirect), otherwise opening the parent URL leaves the area below the tabs blank.',
+  'utc-day':
+    'Do not build a local calendar day with toISOString().slice(0, 10): it returns the UTC day, which is yesterday after midnight in positive timezones.',
+  'conditional-required':
+    'A required form schema field rendered only under a condition blocks saving silently when hidden: make it optional in the schema and check it in superRefine when active.',
 }
 
 export interface Problem {
@@ -651,6 +665,9 @@ export function check(srcDir: string, only?: string[]): CheckResult {
     return handlers
   }
   const reportedMissingBarrel = new Set<string>()
+  const tabIndexByFile = new Map(
+    missingTabIndex(all, sources).map((hit) => [hit.file, hit]),
+  )
 
   for (const file of files) {
     const text = readText(join(srcDir, file))
@@ -894,6 +911,30 @@ export function check(srcDir: string, only?: string[]): CheckResult {
           `Write const { data } = useSuspenseQuery(${query}) without this line: the router shows PendingPage while it loads, and ErrorPage with a retry. In the route: loader: ({ context }) => context.queryClient.ensureQueryData(…).`,
           'tabs',
         )
+
+    // utc-day: local Date -> toISOString().slice(0, 10) gives UTC day (yesterday after midnight in +TZ).
+    for (const { index } of utcDayCalls(stripped))
+      suggest(
+        'utc-day',
+        lineOf(stripped, index),
+        'toISOString().slice(0, 10) on a local Date returns the UTC day, not the local day (yesterday between 00:00 and 03:30 in Tehran)',
+        "Format the local date instead: const d = new Date(); `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` (or new Intl.DateTimeFormat('en-CA').format(d)).",
+        'form',
+      )
+
+    // conditional-required: required schema field rendered only under a condition.
+    for (const { index, field, schema } of conditionalRequiredFields(
+      file,
+      stripped,
+      sources,
+    ))
+      suggest(
+        'conditional-required',
+        lineOf(stripped, index),
+        `field "${field}" is required in ${schema} but rendered only conditionally: when hidden, validation can block Save with no visible error`,
+        `Mark "${field}" as .optional() in ${schema} and enforce it with .superRefine(...) only when the condition holds.`,
+        'form',
+      )
 
     if (file.endsWith('.tsx') && importsBonyadUi) {
       for (const match of stripped.matchAll(/\basChild\b/g)) {
@@ -1144,6 +1185,21 @@ export function check(srcDir: string, only?: string[]): CheckResult {
     }
 
     if (isRoute) {
+      // tab-index: a tab layout without an index route shows a blank page below the tabs.
+      const tabHit = tabIndexByFile.get(file)
+      if (tabHit) {
+        const target = `${tabHit.childDir}/index.tsx`
+        report(
+          'tab-index',
+          tabHit.line,
+          'tab layout has no index route, so opening this address shows a blank page below the tabs',
+          tabHit.firstTab
+            ? `Rename ${tabHit.childDir}/${tabHit.firstTab} to ${target} (keeping staticData.tab on it), or add ${target} as the default tab.`
+            : `Add ${target} with staticData.tab so it is both the default view and the first tab.`,
+          'tabs',
+        )
+      }
+
       // flat-route
       const base = posix.basename(file)
       const extMatch = /\.tsx?$/.exec(base)

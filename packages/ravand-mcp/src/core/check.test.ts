@@ -1085,3 +1085,118 @@ describe('suggestions', () => {
     ).toEqual([])
   })
 })
+
+describe('tab-index', () => {
+  it('flags a tab layout route without an index route', () => {
+    const dir = app({
+      'modules/Orders/modules/Detail/Page.tsx': `import { TabLayout } from '@bonyad/ravand/layouts'\nexport function OrderDetailPage() { return <TabLayout /> }\n`,
+      'routes/(app)/orders/$id/__layout.tsx': `import { createFileRoute } from '@tanstack/react-router'\nimport { OrderDetailPage } from '@/modules/Orders/modules/Detail/Page'\nexport const Route = createFileRoute('/(app)/orders/$id')({ component: OrderDetailPage })\n`,
+      'routes/(app)/orders/$id/overview.tsx': `import { createFileRoute } from '@tanstack/react-router'\nexport const Route = createFileRoute('/(app)/orders/$id/overview')({ staticData: { tab: { label: 'Overview', order: 1 } } })\n`,
+    })
+    expect(rules(dir)).toEqual([
+      'tab-index routes/(app)/orders/$id/__layout.tsx:3',
+    ])
+  })
+
+  it('passes when an index route or beforeLoad redirect exists', () => {
+    const withIndex = app({
+      'routes/(app)/settings/__layout.tsx': `import { TabLayout } from '@bonyad/ravand/layouts'\nimport { createFileRoute } from '@tanstack/react-router'\nexport const Route = createFileRoute('/(app)/settings')({ component: TabLayout })\n`,
+      'routes/(app)/settings/index.tsx': `import { createFileRoute } from '@tanstack/react-router'\nexport const Route = createFileRoute('/(app)/settings/')({ staticData: { tab: { label: 'General', order: 1 } } })\n`,
+    })
+    expect(rules(withIndex)).toEqual([])
+
+    const withRedirect = app({
+      'routes/(app)/settings/__layout.tsx': `import { TabLayout } from '@bonyad/ravand/layouts'\nimport { createFileRoute, redirect } from '@tanstack/react-router'\nexport const Route = createFileRoute('/(app)/settings')({ beforeLoad: () => { throw redirect({ to: '/settings/general' }) }, component: TabLayout })\n`,
+      'routes/(app)/settings/general.tsx': `import { createFileRoute } from '@tanstack/react-router'\nexport const Route = createFileRoute('/(app)/settings/general')({ staticData: { tab: { label: 'General', order: 1 } } })\n`,
+    })
+    expect(rules(withRedirect)).toEqual([])
+  })
+})
+
+describe('utc-day', () => {
+  it('flags toISOString().slice(0, 10) built from local time as a suggestion', () => {
+    const res = check(
+      app({
+        'modules/Orders/schemas.ts': `export const today = () => new Date().toISOString().slice(0, 10)
+export const ago = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString().slice(0, 10)
+export const nextMonth = () => {
+  const d = new Date()
+  d.setMonth(d.getMonth() + 1)
+  return d.toISOString().slice(0, 10)
+}
+`,
+      }),
+    )
+    expect(res.problems).toEqual([])
+    expect(res.suggestions.map((s) => `${s.rule}:${s.line}`)).toEqual([
+      'utc-day:1',
+      'utc-day:2',
+      'utc-day:6',
+    ])
+  })
+
+  it('ignores pure UTC arithmetic and Date parameters', () => {
+    const res = check(
+      app({
+        'modules/Hotel/model.ts': `export const iso = (date: Date) => date.toISOString().slice(0, 10)
+export function addDays(date: string, days: number) {
+  const value = new Date(date + 'T00:00:00Z')
+  value.setUTCDate(value.getUTCDate() + days)
+  return value.toISOString().slice(0, 10)
+}
+export const fromUtc = (y: number, m: number) => new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10)
+`,
+      }),
+    )
+    expect(res.suggestions).toEqual([])
+  })
+})
+
+describe('conditional-required', () => {
+  it('warns when a required schema field is rendered only under a condition', () => {
+    const res = check(
+      app({
+        'modules/Members/schemas.ts': `import * as z from 'zod'
+export const memberFormSchema = z.object({
+  name: z.string().min(1),
+  freezeUntil: z.string(),
+  notes: z.string().optional(),
+})
+`,
+        'modules/Members/components/MemberForm/index.ts': `export { MemberForm } from './MemberForm'\n`,
+        'modules/Members/components/MemberForm/MemberForm.tsx': `import { Form, useAppForm } from '@bonyad/ravand/form'
+import { memberFormSchema } from '../../schemas'
+export function MemberForm() {
+  const form = useAppForm({
+    defaultValues: { name: '', freezeUntil: undefined, notes: '' },
+    validators: { onChange: memberFormSchema },
+  })
+  return (
+    <Form form={form}>
+      <form.AppField name="name">{(f) => <f.Input />}</form.AppField>
+      <form.Subscribe selector={(s) => s.values.name}>
+        {(name) =>
+          name === 'frozen' ? (
+            <form.AppField name="freezeUntil">{(f) => <f.DatePicker />}</form.AppField>
+          ) : null
+        }
+      </form.Subscribe>
+      <form.Subscribe selector={(s) => s.values.name}>
+        {(name) =>
+          name === 'frozen' ? (
+            <form.AppField name="notes">{(f) => <f.Textarea />}</form.AppField>
+          ) : null
+        }
+      </form.Subscribe>
+    </Form>
+  )
+}
+`,
+      }),
+    )
+    expect(res.problems).toEqual([])
+    expect(res.suggestions.map((s) => `${s.rule}:${s.line}`)).toEqual([
+      'conditional-required:14',
+    ])
+  })
+})
