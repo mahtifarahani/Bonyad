@@ -4564,3 +4564,6 @@ export declare const useAppTable: <TData extends import("@tanstack/react-table")
 } & {
     FlexRender: () => import("react").ReactNode;
 };
+
+=== table/touchTargets.d.ts
+export declare const phoneButtonsClass = "max-md:[&_:is(button,a):not([role=switch],[role=checkbox])]:min-h-10 max-md:[&_:is(button,a):not([role=switch],[role=checkbox])]:min-w-10";

@@ -33,7 +33,7 @@ export function toOptionList(options: SelectOptions): readonly SelectOption[] {
  */
 export const pickedOf = (
   value: string | undefined,
-  options: readonly SelectOption[],
+  options: readonly SelectOption[] = [],
 ) =>
   options.length > 0 &&
   (value || options.some((option) => option.value === value))

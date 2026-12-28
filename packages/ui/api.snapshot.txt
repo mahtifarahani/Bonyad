@@ -597,7 +597,7 @@ export {};
 === components/bonyad/shared/date-picker-button.d.ts
 import type * as React from 'react';
 import { Button } from '../../ui/button';
-export declare function DatePickerButton({ valueId, id, 'aria-labelledby': labelledby, ...props }: React.ComponentProps<typeof Button> & {
+export declare function DatePickerButton({ valueId, id, className, 'aria-labelledby': labelledby, ...props }: React.ComponentProps<typeof Button> & {
     valueId: string | undefined;
 }): React.JSX.Element;
 
@@ -702,6 +702,7 @@ export declare function PhoneDrawerGrip(): import("react").JSX.Element;
 export declare function withPhoneDrawerGrip<State>(children: ReactNode | ((state: State) => ReactNode)): import("react").JSX.Element | ((state: State) => import("react").JSX.Element);
 type SubmenuChange = {
     reason: MenuOpenChangeReason;
+    event?: Event;
     cancel: () => void;
 };
 export declare function useSubmenuPress<Details extends SubmenuChange>(onOpenChange: ((open: boolean, details: Details) => void) | undefined): (open: boolean, details: Details) => void;
@@ -1296,7 +1297,7 @@ import { Dialog } from "./dialog";
 declare function Command({ className, children, ...props }: Omit<React.ComponentProps<typeof CommandPrimitive.Command>, "children"> & {
     children?: React.ReactNode;
 }): React.JSX.Element;
-declare function CommandDialog({ title, description, children, className, showCloseButton, ...props }: Omit<React.ComponentProps<typeof Dialog>, "children"> & {
+declare function CommandDialog({ title, description, children, className, showCloseButton, open, onOpenChange, ...props }: Omit<React.ComponentProps<typeof Dialog>, "children"> & {
     title?: string;
     description?: string;
     className?: string;
@@ -1590,7 +1591,7 @@ export type ItemProps = React.ComponentProps<typeof Item>;
 
 === components/ui/kbd.d.ts
 import type * as React from "react";
-declare function Kbd({ className, ...props }: React.ComponentProps<"kbd">): React.JSX.Element;
+declare function Kbd({ className, dir, ...props }: React.ComponentProps<"kbd">): React.JSX.Element;
 declare function KbdGroup({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 export { Kbd, KbdGroup };
 export type KbdProps = React.ComponentProps<typeof Kbd>;
