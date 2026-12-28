@@ -15,6 +15,7 @@ import {
   type ScaffoldFile,
   type ScaffoldKind,
 } from './core/scaffold.js'
+import { formatSmoke, smoke } from './core/smoke.js'
 import { resolveCheckTargets } from './core/targets.js'
 
 const ADD_USAGE = `Usage:
@@ -52,10 +53,23 @@ Options:
   --json                Print the result as JSON
   -h, --help            Show this help`
 
+const SMOKE_USAGE = `Usage: ravand smoke [appDir] [--url <url>] [--no-save] [--json]
+
+Opens every route and tab of a running or built panel in headless Chromium (desktop and phone),
+then saves each edit form unchanged against the localhost mock API. Reports facts only.
+Refuses to save against anything that is not a localhost mock API. Exits 1 when findings exist.
+
+Options:
+  --url <url>           Connect to an already-running panel instead of serving dist/
+  --no-save             Skip saving edit forms
+  --json                Print the result as JSON
+  -h, --help            Show this help`
+
 const USAGE = `Usage:
   ravand add panel [<name>] [--locale <bcp47>] [--routing file|code]
   ravand add <${SCAFFOLD_KINDS.filter((kind) => kind !== 'panel').join('|')}>... <Feature> [--title <t>] [--item-title <t>] [--layout <id>] [--client <import>] [--api-prefix <prefix>] [--locale <bcp47>] [--routing file|code] [--dir src] [--dry-run] [--force]
   ravand check [paths...] [--json]
+  ravand smoke [appDir] [--url <url>] [--no-save] [--json]
 
 Run ravand <command> --help for details.`
 
@@ -68,6 +82,7 @@ const VALUE_FLAGS = [
   'api-prefix',
   'locale',
   'routing',
+  'url',
 ]
 
 function flags(args: string[]) {
@@ -248,10 +263,32 @@ function runCheck(args: string[]): number {
   return result.problems.length ? 1 : 0
 }
 
-function main(argv: string[]): number {
+async function runSmoke(args: string[]): Promise<number> {
+  const { positional, named } = flags(args)
+  if (named.help) {
+    console.log(SMOKE_USAGE)
+    return 0
+  }
+  if (named.url === true) {
+    console.error('--url expects a URL, e.g. http://localhost:5190')
+    return 2
+  }
+  const result = await smoke({
+    appDir: positional[0],
+    url: value(named, 'url'),
+    noSave: Boolean(named['no-save']),
+  })
+  console.log(
+    named.json ? JSON.stringify(result, null, 2) : formatSmoke(result),
+  )
+  return result.facts.length ? 1 : 0
+}
+
+async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv
   if (command === 'add') return add(rest)
   if (command === 'check') return runCheck(rest)
+  if (command === 'smoke') return runSmoke(rest)
   if (command === '--help' || command === '-h' || command === 'help') {
     console.log(USAGE)
     return 0
@@ -262,9 +299,11 @@ function main(argv: string[]): number {
 
 // Set the exit code instead of calling process.exit(): exiting at once would cut off stdout
 // when it is a pipe (e.g. `ravand check --json | jq` past 64 KiB).
-try {
-  process.exitCode = main(process.argv.slice(2))
-} catch (error) {
-  console.error(error instanceof Error ? error.message : String(error))
-  process.exitCode = 2
-}
+main(process.argv.slice(2))
+  .then((code) => {
+    process.exitCode = code
+  })
+  .catch((error) => {
+    console.error(error instanceof Error ? error.message : String(error))
+    process.exitCode = 2
+  })

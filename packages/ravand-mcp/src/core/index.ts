@@ -27,4 +27,15 @@ export {
   type ScaffoldResult,
 } from './scaffold.js'
 export { scaffoldPanel } from './scaffold-panel.js'
+export {
+  formatSmoke,
+  isLocalhostUrl,
+  playwrightInstallHint,
+  routePattern,
+  smoke,
+  type SmokeFact,
+  type SmokeFactKind,
+  type SmokeOptions,
+  type SmokeResult,
+} from './smoke.js'
 export { type CheckTargets, resolveCheckTargets } from './targets.js'

@@ -96,7 +96,7 @@ pnpm add -D @bonyad/ravand-mcp
 pnpm ravand add panel --title "Harbor Clinic" --locale en-US
 ```
 
-Writes a panel that runs: the shell with its name, command palette, user menu with the theme, and bottom navigation on a phone; the routes (`--routing code` for `createRoute`), auth, errors, HTTP client and an MSW mock API (with `public/mockServiceWorker.js` when `msw` is installed). For a language other than Persian and English it adds `modules/Panel/strings.ts` with every built-in text in English, to be translated in place. The mocks run in `vite dev`; `vite build --mode mock` keeps them in a build without a backend.
+Writes a panel that runs: the shell with its name, command palette, user menu with the theme, and bottom navigation on a phone; the routes (`--routing code` for `createRoute`), auth, errors, HTTP client, a short `AGENTS.md` (if one already exists, adds or refreshes only its marked `<!-- bonyad:start -->` block), and an MSW mock API (with `public/mockServiceWorker.js` when `msw` is installed). For a language other than Persian and English it adds `modules/Panel/strings.ts` with every built-in text in English, to be translated in place. The mocks run in `vite dev`; `vite build --mode mock` keeps them in a build without a backend.
 
 ### Scaffold a new feature module
 
@@ -135,34 +135,47 @@ Add `pnpm ravand check` alongside `tsc` and your linter in CI so structural rule
 
 ### What `ravand check` enforces (and why)
 
-| Rule              | What it checks                                                                                                                                                       | Why it matters                                                              |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `package-subpath` | Imports only `@bonyad/ravand/<app\|router\|table\|form\|layouts\|dialog>` and `@bonyad/ui/<name>`                                                                    | Prevents deep internal imports and accidental barrel bundling               |
-| `module-import`   | Uses `@/…` across modules and from shared `components/`/`hooks/`/`utils/`; relative paths inside a feature module; routes import modules via `@/`                    | Keeps feature boundaries obvious and refactoring safe                       |
-| `module-folder`   | Every feature and nested sub-module under `modules/` is a PascalCase folder (`modules/<Feature>/modules/<Sub>/`)                                                     | Enforces predictable recursive module trees                                 |
-| `route-file`      | Route files export only `Route` (no hooks, components, or helper functions)                                                                                          | Keeps routing declarative and prevents bloated route modules                |
-| `page-name`       | Main page is `modules/<Feature>/Page.tsx` (`<Feature>Page`); child pages live in `modules/<Feature>/modules/<Sub>/Page.tsx` (`<Feature><Sub>Page`, singular allowed) | Recursive module layout with searchable page names in DevTools              |
-| `component-file`  | Every component lives in `components/<Name>/<Name>.tsx` with an `index.ts` barrel export (outside copied `components/ui`)                                            | Clean imports and co-located types, skeletons, and sub-components           |
-| `http-client`     | Only `modules/<Feature>/api.ts` (or a sub-module `api.ts`) and `modules/API/` call the HTTP client or `fetch`                                                        | Centralizes API contracts, query keys, and invalidation in one spot         |
-| `icons`           | Disallows `lucide-react`                                                                                                                                             | Keeps iconography consistent on `@tabler/icons-react`                       |
-| `class-utils`     | Disallows `cva`, `clsx`, `tailwind-merge`, and `@/lib/utils` outside ejected `components/ui`                                                                         | Standardizes styling on `tailwind-variants` (`tv`, `cn`)                    |
-| `escape-reason`   | Requires a reason in `// ravand-escape: <reason>` (silences its own and next line, counted in output)                                                                | Makes intentional rule exceptions self-documenting and auditable            |
-| `create-button`   | A list page's "new" button (table, cards, tree, calendar) is `CreateButton`                                                                                          | `C` works and shows on every list                                           |
-| `mock-worker`     | A panel with MSW mocks has `public/mockServiceWorker.js`                                                                                                             | Without it the panel cannot start                                           |
-| `enum-labels`     | `z.enum()` in a filter takes the list of values, not the label record given to `options`                                                                             | With the record, the labels become the values and the type is only `string` |
-| `filter-options`  | A `z.enum()` filter in `tableSearch` has `options` (value → label), unless it is `hidden` or the page draws its own filters                                          | Without them the filter bar shows raw values (`in_visit`)                   |
-| `package-export`  | Every name imported from `@bonyad/ravand/<module>` exists; the fix lists the real ones                                                                               | A guessed name breaks the build                                             |
-| `wrapper`         | A table's parts are inside its `<table.AppTable>`, and `form.SubmitButton` inside `<Form>` or `<form.AppForm>`                                                       | Outside them the page crashes, which no type or build shows                 |
-| `mock-path`       | `api.ts` requests the paths the MSW handlers answer, with the same prefix; a path with no handler is a suggestion                                                    | The dev server answers it with index.html: `Unexpected token '<'`           |
-| `blank-page`      | A page doesn't return `null` until `useQuery` has data                                                                                                               | It is blank while loading, and for good after an error                      |
-| `cell-digits`     | A suggestion: a phone or national ID column in a Persian panel is `<cell.LtrCell digits />`                                                                          | It shows Latin digits otherwise                                             |
-| `error-message`   | A suggestion: `errors.toMessage` shows only an API error's own message                                                                                               | A lost connection shows the browser's English text                          |
-| `vendor-split`    | No `maxSize` in Vite's `codeSplitting` groups                                                                                                                        | Splitting libraries by size blanks the built page while dev works           |
-| `panel-strings`   | A panel in another language passes translated `strings` and `uiStrings`                                                                                              | The packages have Persian and English texts only                            |
+| Rule                   | What it checks                                                                                                                                                       | Why it matters                                                              |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `package-subpath`      | Imports only `@bonyad/ravand/<app\|router\|table\|form\|layouts\|dialog>` and `@bonyad/ui/<name>`                                                                    | Prevents deep internal imports and accidental barrel bundling               |
+| `module-import`        | Uses `@/…` across modules and from shared `components/`/`hooks/`/`utils/`; relative paths inside a feature module; routes import modules via `@/`                    | Keeps feature boundaries obvious and refactoring safe                       |
+| `module-folder`        | Every feature and nested sub-module under `modules/` is a PascalCase folder (`modules/<Feature>/modules/<Sub>/`)                                                     | Enforces predictable recursive module trees                                 |
+| `route-file`           | Route files export only `Route` (no hooks, components, or helper functions)                                                                                          | Keeps routing declarative and prevents bloated route modules                |
+| `page-name`            | Main page is `modules/<Feature>/Page.tsx` (`<Feature>Page`); child pages live in `modules/<Feature>/modules/<Sub>/Page.tsx` (`<Feature><Sub>Page`, singular allowed) | Recursive module layout with searchable page names in DevTools              |
+| `component-file`       | Every component lives in `components/<Name>/<Name>.tsx` with an `index.ts` barrel export (outside copied `components/ui`)                                            | Clean imports and co-located types, skeletons, and sub-components           |
+| `http-client`          | Only `modules/<Feature>/api.ts` (or a sub-module `api.ts`) and `modules/API/` call the HTTP client or `fetch`                                                        | Centralizes API contracts, query keys, and invalidation in one spot         |
+| `icons`                | Disallows `lucide-react`                                                                                                                                             | Keeps iconography consistent on `@tabler/icons-react`                       |
+| `class-utils`          | Disallows `cva`, `clsx`, `tailwind-merge`, and `@/lib/utils` outside ejected `components/ui`                                                                         | Standardizes styling on `tailwind-variants` (`tv`, `cn`)                    |
+| `escape-reason`        | Requires a reason in `// ravand-escape: <reason>` (silences its own and next line, counted in output)                                                                | Makes intentional rule exceptions self-documenting and auditable            |
+| `create-button`        | A list page's "new" button (table, cards, tree, calendar) is `CreateButton`                                                                                          | `C` works and shows on every list                                           |
+| `mock-worker`          | A panel with MSW mocks has `public/mockServiceWorker.js`                                                                                                             | Without it the panel cannot start                                           |
+| `enum-labels`          | `z.enum()` in a filter takes the list of values, not the label record given to `options`                                                                             | With the record, the labels become the values and the type is only `string` |
+| `filter-options`       | A `z.enum()` filter in `tableSearch` has `options` (value → label), unless it is `hidden` or the page draws its own filters                                          | Without them the filter bar shows raw values (`in_visit`)                   |
+| `package-export`       | Every name imported from `@bonyad/ravand/<module>` exists; the fix lists the real ones                                                                               | A guessed name breaks the build                                             |
+| `wrapper`              | A table's parts are inside its `<table.AppTable>`, and `form.SubmitButton` inside `<Form>` or `<form.AppForm>`                                                       | Outside them the page crashes, which no type or build shows                 |
+| `mock-path`            | `api.ts` requests the paths the MSW handlers answer, with the same prefix; a path with no handler is a suggestion                                                    | The dev server answers it with index.html: `Unexpected token '<'`           |
+| `blank-page`           | A page doesn't return `null` until `useQuery` has data                                                                                                               | It is blank while loading, and for good after an error                      |
+| `tab-index`            | A tab layout route has an `index.tsx` (or a `beforeLoad` redirect)                                                                                                   | Without it, opening the parent URL shows a blank page below the tabs        |
+| `utc-day`              | A suggestion: local `Date` formatted with `toISOString().slice(0, 10)`                                                                                               | Returns the UTC day (yesterday after midnight in positive timezones)        |
+| `conditional-required` | A suggestion: required schema field rendered only under a condition                                                                                                  | Validation can block Save silently when the field is hidden                 |
+| `cell-digits`          | A suggestion: a phone or national ID column in a Persian panel is `<cell.LtrCell digits />`                                                                          | It shows Latin digits otherwise                                             |
+| `error-message`        | A suggestion: `errors.toMessage` shows only an API error's own message                                                                                               | A lost connection shows the browser's English text                          |
+| `vendor-split`         | No `maxSize` in Vite's `codeSplitting` groups                                                                                                                        | Splitting libraries by size blanks the built page while dev works           |
+| `panel-strings`        | A panel in another language passes translated `strings` and `uiStrings`                                                                                              | The packages have Persian and English texts only                            |
 
 Suggestions are printed after the problems and don't fail the check: code that works but is written the older way, such as `useHotkey(ravandHotkeys.create, …)` with a button that `CreateButton` replaces.
 
 `mocks/`, `test/`, test files, Storybook stories, and `*.gen.ts` files are skipped automatically.
+
+### Browser smoke check (`ravand smoke`)
+
+```bash
+pnpm ravand smoke                                     # Serves dist/ on localhost, checks routes + edit forms
+pnpm ravand smoke --url http://localhost:5190         # Checks an already-running local dev server
+pnpm ravand smoke --no-save --json                    # Checks routes without saving edit forms
+```
+
+Opens every route and tab in headless Chromium on desktop (`1280×900`) and phone (`390×844`), then opens each edit form and saves it unchanged against the localhost MSW mock API. Reports facts only: page errors, console errors, blank pages (including blank tab layouts), failed requests, sideways overflow, and unchanged edit saves that fail or stay silent. Refuses to save against anything that is not a localhost mock API. Playwright is an optional dependency; if it is missing, `ravand smoke` prints the one-line install command.
 
 ---
 
@@ -198,17 +211,17 @@ Or if installed as a devDependency, run the pinned local binaries via `"command"
 
 ### Available MCP tools
 
-| Tool                    | What it returns                                                                                                                                                      |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ravand_find`           | Ranked recipes, API exports, form fields, and route metadata for an **English or Persian** query, plus next steps                                                    |
-| `ravand_list_recipes`   | All verified panel recipes with summaries and file counts (pass `includeRules: true` for architecture rules)                                                         |
-| `ravand_get_recipe`     | Real, compiling demo files and implementation notes (filter by substring with `files: ["schemas.ts", "api.ts"]`)                                                     |
-| `ravand_get_page_ideas` | Layout ideas from real admin panels for dashboards, reports, lists, details, queues and more: options to choose from, not templates                                  |
-| `ravand_get_api`        | Signatures and `@example` blocks from TSDoc, module indexes with prop names, `fields` bindings, or route `staticData` (batch 1–10)                                   |
-| `ravand_scaffold`       | Generated files and integration steps for a `panel`, or a feature's `list`, `form`, `dialog`, and/or `tabs` ; with `appDir`, also the edits of the panel's own files |
-| `ravand_check`          | Runs the exact same structure check as `ravand check` on your app or selected paths under `src/`                                                                     |
+| Tool                    | What it returns                                                                                                                                                                                     |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ravand_find`           | Ranked recipes, API exports, form fields, and route metadata for an **English or Persian** query, plus next steps                                                                                   |
+| `ravand_list_recipes`   | All verified panel recipes with summaries and file counts (pass `includeRules: true` for architecture rules)                                                                                        |
+| `ravand_get_recipe`     | Real, compiling demo files and implementation notes (filter by substring with `files: ["schemas.ts", "api.ts"]`)                                                                                    |
+| `ravand_get_page_ideas` | Layout ideas from real admin panels for dashboards, reports, lists, details, queues and more: options to choose from, not templates                                                                 |
+| `ravand_get_api`        | Signatures and `@example` blocks from TSDoc, module indexes with prop names, `fields` bindings, or route `staticData` (batch 1–10)                                                                  |
+| `ravand_scaffold`       | Exact CLI command (`ravand add …`), list of files and edits, and next steps for a `panel` or feature (`list`, `form`, `dialog`, `tabs`); pass `files: [...]` for file contents when without a shell |
+| `ravand_check`          | Runs the exact same structure check as `ravand check` on your app (`appDir` or `dir`) or selected paths under `src/`                                                                                |
 
-A long answer stops at a whole export or file, near 12 kB, and ends with the exact call for the rest. A scaffold is given whole (up to 32 kB), and starts with the shell command that writes every file by itself.
+A long answer stops at a whole export or file, near 12 kB, and ends with the exact call for the rest. `ravand_scaffold` returns the CLI command and file list by default; hosts without a shell request file contents by name via `files`.
 
 ### Typical agent workflow
 

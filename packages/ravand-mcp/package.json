@@ -67,6 +67,14 @@
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },
+  "peerDependencies": {
+    "playwright": ">=1.40.0"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    }
+  },
   "engines": {
     "node": ">=22.0.0"
   }
