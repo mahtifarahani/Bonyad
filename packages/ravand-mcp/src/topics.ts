@@ -127,7 +127,7 @@ export const TOPICS: Topic[] = [
     aliases:
       'user menu|account menu|profile menu|avatar menu|header menu|header toolbar|top bar|tenant switch|branch switch|workspace switch',
     targets: ['MainLayout', 'ui:dropdown-menu', 'ui:avatar'],
-    note: 'Pass it in `MainLayout`’s `toolbar` (header) or `brand` (top of the sidebar).',
+    note: 'A scaffolded panel has one: `modules/Panel/components/UserMenu`. In your own, pass it in `MainLayout`’s `toolbar` (header) or `brand` (top of the sidebar).',
   },
   {
     missing: 'live updates',
@@ -417,11 +417,10 @@ export const TOPICS: Topic[] = [
     note: 'TanStack Form’s array field: `<form.AppField name="items" mode="array">`, then `items.pushValue` and `items.removeValue`. See `OrderItems.tsx` in the `form` recipe.',
   },
   {
-    missing: 'multi-step form',
     aliases:
       'stepbystep|stepbystep form|step form|form step|stepper form|onboarding form|form with several page',
-    targets: ['useAppForm', 'form', 'ui:stepper', 'withForm'],
-    note: 'Use one `useAppForm` for all steps, `withForm` for each step’s fields, and `@bonyad/ui/stepper` for the steps; validate the open step before the next.',
+    targets: ['stepped-form', 'form', 'ui:stepper', 'useAppForm'],
+    note: 'One `useAppForm` and one schema for all steps; «next» checks only the open step’s fields.',
   },
   {
     aliases:

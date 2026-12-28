@@ -72,6 +72,8 @@ describe('Ravand concept search', () => {
     expect(ids('ارز')).toContain('RavandProvider')
 
     const wizard = ids('wizard multi step')
+    expect(wizard[0]).toBe('stepped-form')
+    expect(ids('فرم مرحله‌ای')[0]).toBe('stepped-form')
     expect(wizard).toEqual(expect.arrayContaining(['useAppForm', 'form']))
     expect(wizard).not.toContain('HotkeyKbd')
 
