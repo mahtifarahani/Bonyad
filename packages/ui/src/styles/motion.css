@@ -304,6 +304,10 @@
   position: absolute;
   pointer-events: none;
   z-index: 0;
+}
+
+/* Animate only after a tab switch, never on first layout or late padding/font settling. */
+[data-slot='tabs-indicator']:where(:not([data-activation-direction='none'])) {
   transition:
     transform 220ms var(--ease-out),
     width 220ms var(--ease-out),

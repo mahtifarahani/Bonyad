@@ -31,13 +31,6 @@ test('returns work queue: three panes, hotkeys, approve and reject flow', async 
   await page.keyboard.press('a')
   const approveDialog = page.getByRole('dialog')
   await expect(approveDialog).toBeVisible()
-  await approveDialog.evaluate((el) =>
-    Promise.all(
-      el
-        .getAnimations({ subtree: true })
-        .map((animation) => animation.finished),
-    ),
-  )
   await expectNoAxeViolations(page)
   await approveDialog
     .getByRole('button', { name: /تأیید و ثبت بازگشت وجه/ })

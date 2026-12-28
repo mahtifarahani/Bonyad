@@ -25,13 +25,6 @@ test('logs list (cursor): paging, filters, and detail sheet in URL', async ({
   await expect(sheet).toBeVisible()
   await expect(sheet.getByRole('heading', { name: 'رویداد ۲۵۰' })).toBeVisible()
   await expect(sheet.locator('pre[dir="ltr"]')).toContainText('"eventId": 250')
-  await sheet.evaluate((el) =>
-    Promise.all(
-      el
-        .getAnimations({ subtree: true })
-        .map((animation) => animation.finished),
-    ),
-  )
   await expectNoAxeViolations(page)
   await sheet.getByRole('button', { name: 'بستن' }).click()
   await expect.poll(() => search(page).event).toBeUndefined()

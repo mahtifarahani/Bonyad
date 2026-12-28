@@ -379,14 +379,6 @@ test.describe('keyboard shortcuts', () => {
     await expect(help.getByText('سفارش جدید', { exact: true })).toBeVisible()
     await expect(help.getByText('رفتن به سفارش‌ها')).toBeVisible()
     await expect(help.getByText('ردیف بعد')).toBeVisible()
-    // Let the open animation finish before checking contrast.
-    await help.evaluate((el) =>
-      Promise.all(
-        el
-          .getAnimations({ subtree: true })
-          .map((animation) => animation.finished),
-      ),
-    )
     await expectNoAxeViolations(page)
     // The page's shortcuts pause behind it.
     await page.keyboard.press('j')
@@ -550,7 +542,7 @@ test.describe('fixes found in a real panel', () => {
     expect(widths[0]).toBe(widths[1])
   })
 
-  test('a long badge leaves the card’s actions in the top corner', async ({
+  test('a long badge stays in the header while card actions stay in the footer', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 })
@@ -558,14 +550,25 @@ test.describe('fixes found in a real panel', () => {
     const card = page.locator('[data-slot="data-table-card"]').first()
     const header = card.locator('[data-slot="data-table-card-header"]')
     const actions = card.locator('[data-slot="data-table-card-actions"]')
+    const badge = header.locator('[data-slot="badge"]').first()
     await expect(actions).toBeVisible()
-    await header
-      .locator('[data-slot="badge"]')
-      .first()
-      .evaluate((badge) => {
-        badge.textContent = 'در انتظار جمع‌آوری از فروشگاه مرکزی'
-      })
-    const top = (await header.boundingBox())!.y
-    expect((await actions.boundingBox())!.y - top).toBeLessThan(24)
+    await badge.evaluate((el) => {
+      el.textContent = 'در انتظار جمع‌آوری از فروشگاه مرکزی'
+    })
+    const cardBox = (await card.boundingBox())!
+    const headerBox = (await header.boundingBox())!
+    const badgeBox = (await badge.boundingBox())!
+    const actionsBox = (await actions.boundingBox())!
+    expect(actionsBox.y).toBeGreaterThanOrEqual(
+      headerBox.y + headerBox.height - 1,
+    )
+    expect(badgeBox.x).toBeGreaterThanOrEqual(cardBox.x - 1)
+    expect(badgeBox.x + badgeBox.width).toBeLessThanOrEqual(
+      cardBox.x + cardBox.width + 1,
+    )
+    expect(actionsBox.x).toBeGreaterThanOrEqual(cardBox.x - 1)
+    expect(actionsBox.x + actionsBox.width).toBeLessThanOrEqual(
+      cardBox.x + cardBox.width + 1,
+    )
   })
 })
