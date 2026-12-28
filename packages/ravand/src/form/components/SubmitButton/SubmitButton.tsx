@@ -8,6 +8,7 @@ import {
   formatForAria,
   useDefaultHotkeysOptions,
 } from '@tanstack/react-hotkeys'
+import { cn } from 'tailwind-variants'
 
 import { ravandHotkeys, useRavandStrings } from '../../../app'
 import { useFormContext } from '../../formContext'
@@ -21,8 +22,8 @@ export type SubmitButtonProps = Omit<
 }
 
 /**
- * Submit button of the enclosing `Form` (text «ذخیره» / "Save" by default): a shadcn `Button` with a spinner and `aria-busy` while
- * submitting, and `aria-keyshortcuts` for the form's shortcut (`Mod+S`). It is disabled only while
+ * Submit button of the enclosing `Form` (text «ذخیره» / "Save" by default): a shadcn `Button` that swaps its text for a
+ * spinner, at the same width and with `aria-busy`, while submitting, and `aria-keyshortcuts` for the form's shortcut (`Mod+S`). It is disabled only while
  * the form submits, and keeps the focus then; an invalid form leaves it on (validation runs on
  * submit). Registered as a form component, so
  * use it as `form.SubmitButton`, usually inside `FormActions`; it submits its `Form` even when
@@ -60,8 +61,18 @@ export function SubmitButton({
       aria-busy={isSubmitting || undefined}
       disabled={disabled || isSubmitting}
     >
-      {isSubmitting && <Spinner aria-hidden data-icon="inline-start" />}
-      {children ?? t.save}
+      {/* The spinner covers the text, which keeps its room (and the button's name). */}
+      <span className="grid place-items-center gap-[inherit] *:[grid-area:1/1]">
+        <span
+          className={cn(
+            'inline-flex items-center gap-[inherit]',
+            isSubmitting && 'opacity-0',
+          )}
+        >
+          {children ?? t.save}
+        </span>
+        {isSubmitting && <Spinner aria-hidden />}
+      </span>
     </Button>
   )
 }
