@@ -1,6 +1,7 @@
 // `ravand add panel [--title <name>] [--locale <bcp47>]`: minimal single-language starter panel.
 import { readFileSync } from 'node:fs'
 
+import { agentsBlock } from './agents-md.js'
 import { addPackages, mswInit, type PackageManager } from './package-manager.js'
 import type {
   ScaffoldFile,
@@ -959,6 +960,16 @@ export function scaffoldPanel(
         ]
 
   const files: ScaffoldFile[] = [
+    {
+      path: '../AGENTS.md',
+      code: agentsBlock({
+        title,
+        locale: parsed,
+        routing,
+        packageManager: options.packageManager,
+      }),
+      keepExisting: true,
+    },
     {
       path: '../index.html',
       code: indexHtml(parsed, title),

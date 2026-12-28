@@ -240,4 +240,63 @@ describe('package manager', () => {
     write(src, '../package-lock.json', '')
     expect(packageManager(join(src, '../apps/web'))).toBe('yarn')
   })
+
+  it('writes a short AGENTS.md for a new panel and only merges the marked block when one exists', () => {
+    const fresh = mkdtempSync(join(tmpdir(), 'ravand-agents-'))
+    dirs.push(fresh)
+    const src = join(fresh, 'src')
+    write(src, '../package.json', '{}')
+
+    // 1. Fresh panel: creates AGENTS.md under 40 lines with marked block.
+    const created = scaffoldInApp(
+      { kinds: ['panel'], title: 'Clinic', locale: 'fa-IR' },
+      src,
+    )
+    const agents = created.files.find((f) => f.path === '../AGENTS.md')
+    expect(agents).toBeDefined()
+    expect(agents!.code.trim().split('\n').length).toBeLessThanOrEqual(40)
+    expect(agents!.code).toContain('<!-- bonyad:start -->')
+    expect(agents!.code).toContain('<!-- bonyad:end -->')
+    expect(agents!.code).toContain('ravand check')
+    expect(agents!.code).toContain('bonyad-ui doctor')
+    expect(created.edits).toEqual([])
+
+    // 2. Existing AGENTS.md without markers: appends only the marked block, keeps user text.
+    write(src, '../AGENTS.md', '# My custom rules\n\nKeep this untouched.\n')
+    const appended = scaffoldInApp(
+      { kinds: ['panel'], title: 'Clinic', locale: 'fa-IR' },
+      src,
+    )
+    expect(appended.files.some((f) => f.path === '../AGENTS.md')).toBe(false)
+    expect(appended.edits).toHaveLength(1)
+    expect(appended.edits[0]!.path).toBe('../AGENTS.md')
+    expect(appended.edits[0]!.summary).toBe('added the Bonyad block')
+    expect(appended.edits[0]!.code).toContain('# My custom rules')
+    expect(appended.edits[0]!.code).toContain('Keep this untouched.')
+    expect(appended.edits[0]!.code).toContain('<!-- bonyad:start -->')
+
+    // 3. Existing AGENTS.md with stale marked block: refreshes only the block, keeps surrounding text.
+    write(
+      src,
+      '../AGENTS.md',
+      'Before\n\n<!-- bonyad:start -->\nold content\n<!-- bonyad:end -->\n\nAfter\n',
+    )
+    const refreshed = scaffoldInApp(
+      { kinds: ['panel'], title: 'Clinic', locale: 'fa-IR' },
+      src,
+    )
+    expect(refreshed.edits).toHaveLength(1)
+    expect(refreshed.edits[0]!.summary).toBe('refreshed the Bonyad block')
+    expect(refreshed.edits[0]!.code).toMatch(/^Before\n\n<!-- bonyad:start -->/)
+    expect(refreshed.edits[0]!.code).toMatch(/<!-- bonyad:end -->\n\nAfter\n$/)
+    expect(refreshed.edits[0]!.code).not.toContain('old content')
+
+    // 4. Already up-to-date marked block: no edit.
+    write(src, '../AGENTS.md', refreshed.edits[0]!.code)
+    const noop = scaffoldInApp(
+      { kinds: ['panel'], title: 'Clinic', locale: 'fa-IR' },
+      src,
+    )
+    expect(noop.edits).toEqual([])
+  })
 })

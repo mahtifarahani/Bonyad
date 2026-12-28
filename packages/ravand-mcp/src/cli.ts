@@ -39,7 +39,7 @@ Options:
   --routing file|code   File-based routes, or code-based ones (default: the panel's own; file for a new one)
   --dir <src>           The app's source folder (default: src), e.g. apps/admin/src
   --dry-run             Print the files instead of writing them
-  --force               Overwrite existing files (never index.html or tsconfig.json)
+  --force               Overwrite existing files (never AGENTS.md, index.html or tsconfig.json)
   -h, --help            Show this help`
 
 const CHECK_USAGE = `Usage: ravand check [paths...] [--json]

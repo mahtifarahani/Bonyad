@@ -4,6 +4,7 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { mergeAgentsMd } from './agents-md.js'
 import { panelLocale, stripComments } from './check.js'
 import { readText, sourceFiles } from './files.js'
 import { packageManager } from './package-manager.js'
@@ -219,15 +220,36 @@ export function scaffoldInApp(
   options: ScaffoldOptions,
   srcDir: string,
 ): PanelScaffoldResult {
-  if (options.kinds.includes('panel'))
-    return {
-      ...scaffold({
-        ...options,
-        packageManager:
-          options.packageManager ?? packageManager(join(srcDir, '..')),
-      }),
-      edits: [],
+  if (options.kinds.includes('panel')) {
+    const result = scaffold({
+      ...options,
+      packageManager:
+        options.packageManager ?? packageManager(join(srcDir, '..')),
+    })
+    const existingAgents = read(join(srcDir, '../AGENTS.md'))
+    if (existingAgents !== undefined) {
+      const agentsFile = result.files.find((f) => f.path === '../AGENTS.md')
+      const files = result.files.filter((f) => f.path !== '../AGENTS.md')
+      const merged = agentsFile
+        ? mergeAgentsMd(existingAgents, agentsFile.code)
+        : undefined
+      return {
+        ...result,
+        files,
+        edits: merged
+          ? [
+              {
+                path: '../AGENTS.md',
+                code: merged.code,
+                changes: [merged.change],
+                summary: merged.summary,
+              },
+            ]
+          : [],
+      }
     }
+    return { ...result, edits: [] }
+  }
 
   const routing = options.routing ?? panelRouting(srcDir) ?? 'file'
   const mocks = read(join(srcDir, 'mocks/handlers/index.ts')) ?? ''
