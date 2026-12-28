@@ -70,7 +70,7 @@ src/
   for a page-long form and `narrow` for settings, search and short forms. All tabs of a `TabLayout`
   share one width, the one its widest tab needs, and a notice only some tabs have goes below the
   tabs, so nothing moves when the tab changes.
-- **Long forms** use `<FormActions sticky>` to keep the card's footer with the buttons in view. On a phone it takes the place of the bottom navigation.
+- **Long forms:** in a card the buttons stay in view on a wide screen by themselves. `<FormActions sticky>` does the same on a phone, where the bar takes the place of the bottom navigation.
 - **Records:**
   - a list calls `useRememberList('name', search)`, and its detail page passes
     `pager={<RecordPager {...useRecordPager({ … })} record="…" />}` to `PageLayout` / `TabLayout`

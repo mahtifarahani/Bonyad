@@ -167,7 +167,7 @@ export function MainLayout({
           data-slot="main-content"
           data-scroll-restoration-id="main-content"
           className={cn(
-            'relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 [scrollbar-gutter:stable] md:p-6',
+            'relative min-h-0 min-w-0 flex-1 overflow-y-auto p-(--page-padding) [--page-padding:--spacing(4)] [scrollbar-gutter:stable] md:[--page-padding:--spacing(6)]',
             showBottomNav &&
               bottomNavVariant === 'floating' &&
               'max-md:pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))]',
