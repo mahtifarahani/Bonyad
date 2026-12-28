@@ -585,6 +585,7 @@ export declare function ButtonBase(props: ButtonBaseProps): React.JSX.Element;
 export {};
 
 === components/bonyad/shared/date-picker-control.d.ts
+import * as React from 'react';
 import { type Matcher } from 'react-day-picker';
 import { Button } from '../../ui/button';
 type PickerValue = string | null | [from: string, to: string | null];
@@ -730,9 +731,10 @@ export declare function useDatePickerControl({ limits, ...options }: Omit<DatePi
         }, import("@ui-sdk/core").BaseSlotProps, {}>;
     };
 }>;
-export declare function DatePickerButton({ handle, ...props }: React.ComponentProps<typeof Button> & {
+export declare function DatePickerButton({ handle, valueId, id, 'aria-labelledby': labelledby, ...props }: React.ComponentProps<typeof Button> & {
     handle: ReturnType<typeof useDatePickerControl>;
-}): import("react").JSX.Element | null;
+    valueId: string | undefined;
+}): React.JSX.Element | null;
 export {};
 
 === components/bonyad/shared/input-class.d.ts

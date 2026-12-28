@@ -96,6 +96,7 @@ function DatePicker({
   const placeholder = placeholderProp ?? strings['Pick a date']
   const { formatDate } = useLocale()
   const [open, setOpen] = React.useState(false)
+  const valueId = React.useId()
   const contentRef = React.useRef<HTMLDivElement>(null)
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue)
   const current = value !== undefined ? value : uncontrolled
@@ -120,6 +121,7 @@ function DatePicker({
         render={
           <DatePickerButton
             handle={control}
+            valueId={valueId}
             data-empty={!selected || undefined}
             className={cn(
               'justify-start border-input bg-(--field-surface) px-2.5 font-normal hover:bg-(--field-surface) data-empty:text-muted-foreground dark:hover:bg-(--field-surface)',
@@ -130,7 +132,7 @@ function DatePicker({
         }
       >
         <IconCalendar data-icon="inline-start" />
-        <span className="min-w-0 truncate">
+        <span id={valueId} data-agent-secret="" className="min-w-0 truncate">
           {selected ? formatDate(selected) : placeholder}
         </span>
       </PopoverTrigger>

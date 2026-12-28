@@ -2,11 +2,13 @@
 
 import { createChange, definePrimitive } from '@ui-sdk/core'
 import { type PartProps, usePart, usePrimitive } from '@ui-sdk/react/primitive'
+import * as React from 'react'
 import * as dateFns from 'date-fns'
 import * as jalali from 'date-fns-jalali'
 import { dateMatchModifiers, type Matcher } from 'react-day-picker'
 
 import { useLocale } from '@/components/bonyad/locale'
+import { useLabelFor } from '@/components/bonyad/shared/use-label-for'
 import { parseValidISODate } from '@/components/bonyad/shared/valid-date'
 import { Button } from '@/components/ui/button'
 import { resolveLocale } from '@/lib/locale'
@@ -140,18 +142,39 @@ export function useDatePickerControl({
   return usePrimitive(datePicker, { ...options, problem })
 }
 
-/** The pickers' button, bound to what `useDatePickerControl` returned. */
+/**
+ * The pickers' button, bound to what `useDatePickerControl` returned. A button's label replaces its
+ * content as its name, so the chosen date (the element with `valueId`) is added to the label. Mark that
+ * element `data-agent-secret`: an agent then finds the picker by its label alone, and reads the date only
+ * where it may.
+ */
 export function DatePickerButton({
   handle,
+  valueId,
+  id,
+  'aria-labelledby': labelledby,
   ...props
 }: React.ComponentProps<typeof Button> & {
   handle: ReturnType<typeof useDatePickerControl>
+  valueId: string | undefined
 }) {
+  const label = props['aria-label']
+  const labelFor = useLabelFor(id, !!(labelledby || label))
+  const name = labelledby ?? (label ? id : labelFor)
   return usePart(
     handle,
     'trigger',
     {},
-    { render: <Button variant="outline" {...props} /> } as PartProps<'button'>,
+    {
+      render: (
+        <Button
+          variant="outline"
+          {...props}
+          id={id}
+          aria-labelledby={name && valueId ? `${name} ${valueId}` : labelledby}
+        />
+      ),
+    } as PartProps<'button'>,
     'button',
   )
 }

@@ -26,6 +26,25 @@ describe('JalaliCalendar', () => {
 })
 
 describe('DatePicker', () => {
+  it('has the chosen date in its name, after its label', () => {
+    renderPersian(
+      <>
+        <label htmlFor="due">سررسید</label>
+        <DatePicker id="due" defaultValue="2026-12-01" />
+        <DatePicker aria-label="روز" defaultValue="2026-12-01" />
+        <span id="start">شروع</span>
+        <DatePicker aria-labelledby="start" />
+      </>,
+    )
+    expect(screen.getByRole('button', { name: 'سررسید ۱۰ آذر ۱۴۰۵' }).id).toBe(
+      'due',
+    )
+    expect(screen.getByRole('button', { name: 'روز ۱۰ آذر ۱۴۰۵' })).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: 'شروع انتخاب تاریخ' }),
+    ).toBeTruthy()
+  })
+
   it('opens from the keyboard on the selected day and reports the choice as an ISO date', async () => {
     const onValueChange = vi.fn<(value: string | null) => void>()
     renderPersian(
@@ -111,16 +130,16 @@ describe('DatePicker', () => {
 
   it('shows the placeholder when empty', () => {
     renderPersian(<DatePicker aria-label="تاریخ" />)
-    expect(screen.getByRole('button', { name: 'تاریخ' }).textContent).toContain(
-      'انتخاب تاریخ',
-    )
+    expect(
+      screen.getByRole('button', { name: /^تاریخ/ }).textContent,
+    ).toContain('انتخاب تاریخ')
   })
 
   it('treats malformed or non-ISO strings as empty instead of throwing and truncates the trigger label', () => {
     const { rerender } = renderPersian(
       <DatePicker aria-label="تاریخ" value="not-a-date" />,
     )
-    const trigger = screen.getByRole('button', { name: 'تاریخ' })
+    const trigger = screen.getByRole('button', { name: /^تاریخ/ })
     expect(trigger.textContent).toContain('انتخاب تاریخ')
     expect(trigger.hasAttribute('data-empty')).toBe(true)
 
