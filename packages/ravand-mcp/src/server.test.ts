@@ -328,7 +328,7 @@ describe('@bonyad/ravand-mcp', () => {
     expect(ideas.text).toContain('Its parameters: page')
   })
 
-  it('scaffolds in one answer, which starts with the command that writes the files', async () => {
+  it('scaffolds by returning the CLI command, file list and next steps, and file contents only on request', async () => {
     const args = {
       feature: 'Customers',
       kinds: ['list', 'form', 'dialog', 'tabs'],
@@ -337,12 +337,17 @@ describe('@bonyad/ravand-mcp', () => {
     }
     const feature = await call('ravand_scaffold', args)
     expect(feature.text).not.toContain('Left out')
+    expect(feature.text).not.toContain('--- src/modules/Customers/')
     expect(feature.text).toMatch(
       /^Run it in the app's own folder .* pass appDir next time/,
     )
     expect(feature.text).toContain(
       '\nnpx -y -p @bonyad/ravand-mcp ravand add list form dialog tabs Customers --title "مشتری‌ها" --api-prefix ""\n',
     )
+    expect(feature.text).toContain('Files (')
+    expect(feature.text).toContain('- src/modules/Customers/Page.tsx')
+    expect(feature.text).toContain('Next:')
+    expect(feature.text).toContain('No shell? Request contents by file name:')
     for (const locale of ['fa-IR', 'en-US', 'ar-EG']) {
       const panel = await call('ravand_scaffold', {
         kinds: ['panel'],
@@ -350,6 +355,7 @@ describe('@bonyad/ravand-mcp', () => {
         locale,
       })
       expect(panel.text).not.toContain('Left out')
+      expect(panel.text).not.toContain('--- vite.config.ts')
       expect(panel.text).toContain(
         `ravand add panel "Mahdi's shop" --locale ${locale}\n`,
       )
@@ -464,6 +470,7 @@ describe('@bonyad/ravand-mcp', () => {
     const files = await call('ravand_scaffold', {
       feature: 'Customers',
       kinds: ['list'],
+      files: ['Page.tsx', 'types.ts'],
     })
     expect(files.text).toContain('--- src/modules/Customers/Page.tsx')
     expect(files.text).toContain(
@@ -476,6 +483,7 @@ describe('@bonyad/ravand-mcp', () => {
       kinds: ['list'],
       locale: 'en',
       routing: 'code',
+      files: ['routes.tsx', 'schemas.ts'],
     })
     expect(code.text).toContain('routes.tsx')
     expect(code.text).toContain("label: 'Search'")
@@ -483,6 +491,7 @@ describe('@bonyad/ravand-mcp', () => {
       feature: 'Customer',
       kinds: ['list', 'form'],
       apiPrefix: '/v1',
+      files: ['api.ts', 'Create/Page.tsx'],
     })
     expect(prefixed.text).toContain("request<CustomerItem>('/v1/customer', {")
     expect(prefixed.text).toContain('export function CustomerCreatePage()')
@@ -491,16 +500,24 @@ describe('@bonyad/ravand-mcp', () => {
       locale: 'en',
     })
     expect(panel.isError).toBe(false)
-    expect(panel.text).toContain('--- vite.config.ts\n')
-    expect(panel.text).toContain('--- src/styles/index.css\n```css\n')
-    expect(panel.text).toContain(
+    expect(panel.text).toContain('- vite.config.ts')
+    expect(panel.text).toContain('- src/styles/index.css')
+    expect(panel.text).toContain('pnpm exec msw init public --save')
+    const panelFiles = await call('ravand_scaffold', {
+      kinds: ['panel'],
+      locale: 'en',
+      files: ['vite.config.ts', 'index.css', '__root.tsx'],
+    })
+    expect(panelFiles.text).toContain('--- vite.config.ts\n')
+    expect(panelFiles.text).toContain('--- src/styles/index.css\n```css\n')
+    expect(panelFiles.text).toContain(
       '<RavandProvider locale="en-US" errors={errors}>',
     )
-    expect(panel.text).toContain('pnpm exec msw init public --save')
 
     const arPanel = await call('ravand_scaffold', {
       kinds: ['panel'],
       locale: 'ar-EG',
+      files: ['index.html', '__root.tsx'],
     })
     expect(arPanel.isError).toBe(false)
     expect(arPanel.text).toContain('<html lang="ar-EG" dir="rtl">')
@@ -522,9 +539,9 @@ describe('@bonyad/ravand-mcp', () => {
     })
     expect(inferredEn.isError).toBe(false)
     expect(inferredEn.text).not.toMatch(/\p{Script=Arabic}/u)
-    expect(inferredEn.text).toMatch(/\n> REQUIRED.*'vehicles\.read'/)
+    expect(inferredEn.text).toContain("'vehicles.read'")
 
-    // In an app, the edits of the panel's own files come with the new ones.
+    // In an app, the summary lists the panel edits and `files` returns their exact diffs.
     const app = mkdtempSync(join(tmpdir(), 'ravand-server-'))
     try {
       for (const file of scaffold({ kinds: ['panel'], routing: 'code' })
@@ -537,14 +554,20 @@ describe('@bonyad/ravand-mcp', () => {
         kinds: ['list'],
         appDir: app,
       })
-      expect(inApp.text).toMatch(
-        /\n> REQUIRED: .*edit src\/modules\/Panel\/auth\.ts and src\/router\.ts/,
-      )
-      expect(inApp.text).toContain('--- src/modules/Orders/routes.tsx')
-      expect(inApp.text).toContain(
+      expect(inApp.text).toContain('Edits (')
+      expect(inApp.text).toContain('- src/modules/Panel/auth.ts:')
+      expect(inApp.text).toContain('- src/router.ts:')
+      const inAppFiles = await call('ravand_scaffold', {
+        feature: 'Orders',
+        kinds: ['list'],
+        appDir: app,
+        files: ['routes.tsx', 'auth.ts', 'router.ts'],
+      })
+      expect(inAppFiles.text).toContain('--- src/modules/Orders/routes.tsx')
+      expect(inAppFiles.text).toContain(
         "with\n```ts\nexport type Permission = 'dashboard.read' | 'orders.read'\n```",
       )
-      expect(inApp.text).toContain(
+      expect(inAppFiles.text).toContain(
         'panelRoute.addChildren([dashboardRoute, ordersRoutes])',
       )
     } finally {

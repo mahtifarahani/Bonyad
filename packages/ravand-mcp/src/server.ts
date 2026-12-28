@@ -360,7 +360,7 @@ export function createServer(k = knowledge()): McpServer {
     {
       title: 'Scaffold a Ravand panel or feature',
       description:
-        'The files for a starter panel (`kinds: ["panel"]`) or a feature module and its routes (list, form, dialog, tabs), following the recipes. It writes nothing. The answer starts with the shell command that writes every file by itself (`ravand add …`): run that one when you have a shell. The steps and the files below it are for an agent without a shell.',
+        'Returns the exact CLI command (`ravand add …`) to scaffold a starter panel (`kinds: ["panel"]`) or a feature module and its routes (list, form, dialog, tabs), the list of files it writes, and the next steps. It writes nothing. Pass `files` (names or path fragments) only when you have no shell and need the file contents.',
       inputSchema: toolInput('ravand_scaffold', {
         feature: z
           .string()
@@ -418,7 +418,7 @@ export function createServer(k = knowledge()): McpServer {
           .min(1)
           .optional()
           .describe(
-            'Only these files of the scaffold (names or path fragments), without the steps: for the ones an answer left out',
+            'For hosts without a shell: request file contents (or panel edits) by name or path fragment. Omit to get only the CLI command, file list and next steps',
           ),
       }),
       annotations: readOnly,
@@ -463,17 +463,42 @@ export function createServer(k = knowledge()): McpServer {
             text: `--- ${shown}\n${codeFence(shown, file.code)}`,
           }
         })
-        const wanted = files
-          ? written.filter(({ name }) =>
-              files.some((part) => name.includes(part.replaceAll('\\', '/'))),
-            )
-          : written
-        if (!wanted.length)
-          return fail(
-            `No matching files. This scaffold has: ${written.map(({ name }) => name).join(', ')}`,
+        const editSections = result.edits.map((edit) => {
+          const shown = shownPath(edit.path)
+          return {
+            name: shown,
+            text: [
+              `Edit ${shown} (${edit.summary}):`,
+              ...edit.changes.map(
+                ({ from, to }) =>
+                  `Replace\n${codeFence(shown, from)}\nwith\n${codeFence(shown, to)}`,
+              ),
+            ].join('\n\n'),
+          }
+        })
+        // Hosts without a shell request file contents (or panel edits) by name.
+        if (files) {
+          const allSections = [...written, ...editSections]
+          const wanted = allSections.filter(({ name }) =>
+            files.some((part) => name.includes(part.replaceAll('\\', '/'))),
           )
-        // With a shell, one command writes it all: nothing to copy, nothing to leave out.
+          if (!wanted.length)
+            return fail(
+              `No matching files. This scaffold has: ${allSections.map(({ name }) => name).join(', ')}`,
+            )
+          let more = ''
+          const rest = (left: string[]) =>
+            (more = `Call ravand_scaffold(${JSON.stringify({ ...args, files: left })}).`)
+          const answer = fitSections(wanted, [], rest, SCAFFOLD_BYTES)
+          return text(
+            more
+              ? `> Only some of the files are here. For the others: ${more}\n\n${answer}`
+              : answer,
+          )
+        }
+        // Default: return only the CLI command, the file list, edits summary and next steps.
         const inSrc = srcDir && basename(srcDir) !== 'src'
+        const absDir = srcDir ? (inSrc ? srcDir : dirname(srcDir)) : undefined
         const command = ravandCommand(
           [
             'add',
@@ -506,7 +531,7 @@ export function createServer(k = knowledge()): McpServer {
               value === undefined ? [] : [flag, value],
             ),
           ],
-          srcDir && (inSrc ? srcDir : dirname(srcDir)),
+          absDir,
         )
         const there = srcDir
           ? result.files.filter(
@@ -514,11 +539,11 @@ export function createServer(k = knowledge()): McpServer {
                 !file.keepExisting && existsSync(join(srcDir, file.path)),
             )
           : []
-        const run = [
+        const lines = [
           ...(srcDir
             ? []
             : [
-                "Run it in the app's own folder (cd there first: it writes where the shell stands), and pass appDir next time: the command then has the folder in it.",
+                "Run it in the app's own folder (cd there first: it writes where the shell stands), and pass appDir next time: the command then has the absolute folder in it.",
               ]),
           `Run this: it writes every file below${isPanel ? '' : " and makes the edits of the panel's own files"}, so don't write them yourself.`,
           `\`\`\`sh\n${command}\n\`\`\``,
@@ -527,46 +552,16 @@ export function createServer(k = knowledge()): McpServer {
                 `It stops while ${there.length > 3 ? `${there.length} of these files` : there.map(({ path }) => shownPath(path)).join(', ')} exist${there.length === 1 ? 's' : ''}: add --force to overwrite.`,
               ]
             : []),
-          'Then do the steps it prints. Everything below is only for an agent without a shell: write all of these files, exactly as they are.',
+          `Files (${written.length}):\n${written.map(({ name }) => `- ${name}`).join('\n')}`,
+          ...(result.edits.length
+            ? [
+                `Edits (${result.edits.length}):\n${result.edits.map((edit) => `- ${shownPath(edit.path)}: ${edit.summary}`).join('\n')}`,
+              ]
+            : []),
+          `Next:\n${notes.map((note) => `- ${note}`).join('\n')}`,
+          `No shell? Request contents by file name: ravand_scaffold(${JSON.stringify({ ...args, files: [written[0].name] })})`,
         ]
-        // The steps come before the files: they are read even when the files need a second call.
-        const steps = [
-          ...run,
-          result.edits.length
-            ? `> REQUIRED: besides writing the new files, edit ${result.edits.map((edit) => shownPath(edit.path)).join(' and ')} as shown under "Edit" below.`
-            : `> ${notes[0]}`,
-          ...result.edits.flatMap((edit) => {
-            const shown = shownPath(edit.path)
-            return [
-              `Edit ${shown} (${edit.summary}):`,
-              ...edit.changes.map(
-                ({ from, to }) =>
-                  `Replace\n${codeFence(shown, from)}\nwith\n${codeFence(shown, to)}`,
-              ),
-            ]
-          }),
-          'After writing the files:',
-          ...notes.map((note) => `- ${note}`),
-          `The files (${written.length}):`,
-        ].join('\n\n')
-        let more = ''
-        const rest = (left: string[]) =>
-          (more = `Call ravand_scaffold(${JSON.stringify({ ...args, files: left })}).`)
-        const answer = fitSections(
-          wanted.map((file, i) =>
-            i === 0 && !files
-              ? { ...file, text: `${steps}\n\n${file.text}` }
-              : file,
-          ),
-          [],
-          rest,
-          SCAFFOLD_BYTES,
-        )
-        return text(
-          more
-            ? `> Only some of the files are here. For the others: ${more}\n\n${answer}`
-            : answer,
-        )
+        return text(lines.join('\n\n'))
       } catch (error) {
         return fail(String(error instanceof Error ? error.message : error))
       }
