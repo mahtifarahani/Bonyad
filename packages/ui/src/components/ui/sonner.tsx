@@ -7,11 +7,11 @@ import { useUiStrings } from "@/lib/ui-strings"
 import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 import {
-  IconAlertOctagon,
-  IconAlertTriangle,
-  IconCircleCheck,
-  IconInfoCircle,
+  IconCheck,
+  IconExclamationMark,
+  IconInfoSmall,
   IconLoader,
+  IconX,
 } from "@tabler/icons-react"
 
 const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
@@ -36,10 +36,10 @@ const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
         theme={theme as ToasterProps["theme"]}
         className="toaster group"
         icons={{
-          success: <IconCircleCheck className="size-5 text-success" stroke={2.4} />,
-          info: <IconInfoCircle className="size-5 text-info" stroke={2.4} />,
-          warning: <IconAlertTriangle className="size-5 text-warning" stroke={2.4} />,
-          error: <IconAlertOctagon className="size-5 text-destructive" stroke={2.4} />,
+          success: <IconCheck className="size-4 text-success" stroke={2.5} />,
+          info: <IconInfoSmall className="size-6 text-info" stroke={2} />,
+          warning: <IconExclamationMark className="size-4 text-warning" stroke={2.5} />,
+          error: <IconX className="size-4 text-destructive" stroke={2.5} />,
           loading: <IconLoader className="size-4 animate-spin text-muted-foreground" />,
         }}
         style={

@@ -6,9 +6,9 @@ Why:
 - Name the region and the close button in the app's language, and keep them when an app passes
   `toastOptions`.
 - Colour each semantic toast icon with Bonyad's status tokens (`text-success`, `text-info`,
-  `text-warning`, `text-destructive`) and keep the loading spinner muted (`text-muted-foreground`).
-  Semantic icons are 20px (with room reserved in surfaces.css) so semantic toasts rely on them for
-  meaning on the clean popover surface.
+  `text-warning`, `text-destructive`) using bare Tabler glyphs (`IconCheck`, `IconInfoSmall`,
+  `IconExclamationMark`, `IconX`) so they sit cleanly inside the 2rem circular icon badge in
+  surfaces.css without a double border, and keep the loading spinner muted (`text-muted-foreground`).
 
 --- a/packages/ui/src/components/ui/sonner.tsx
 +++ b/packages/ui/src/components/ui/sonner.tsx
@@ -23,11 +23,11 @@ Why:
  import { Toaster as Sonner, type ToasterProps } from "sonner"
 -import { IconCircleCheck, IconInfoCircle, IconAlertTriangle, IconAlertOctagon, IconLoader } from "@tabler/icons-react"
 +import {
-+  IconAlertOctagon,
-+  IconAlertTriangle,
-+  IconCircleCheck,
-+  IconInfoCircle,
++  IconCheck,
++  IconExclamationMark,
++  IconInfoSmall,
 +  IconLoader,
++  IconX,
 +} from "@tabler/icons-react"
  
 -const Toaster = ({ ...props }: ToasterProps) => {
@@ -89,10 +89,10 @@ Why:
 +        theme={theme as ToasterProps["theme"]}
 +        className="toaster group"
 +        icons={{
-+          success: <IconCircleCheck className="size-5 text-success" stroke={2.4} />,
-+          info: <IconInfoCircle className="size-5 text-info" stroke={2.4} />,
-+          warning: <IconAlertTriangle className="size-5 text-warning" stroke={2.4} />,
-+          error: <IconAlertOctagon className="size-5 text-destructive" stroke={2.4} />,
++          success: <IconCheck className="size-4 text-success" stroke={2.5} />,
++          info: <IconInfoSmall className="size-6 text-info" stroke={2} />,
++          warning: <IconExclamationMark className="size-4 text-warning" stroke={2.5} />,
++          error: <IconX className="size-4 text-destructive" stroke={2.5} />,
 +          loading: <IconLoader className="size-4 animate-spin text-muted-foreground" />,
 +        }}
 +        style={
