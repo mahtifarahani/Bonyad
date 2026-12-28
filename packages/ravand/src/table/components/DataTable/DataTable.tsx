@@ -90,9 +90,9 @@ const ACTIONS_COLUMN = 'actions'
 /** The page's rows, so the table keeps its height when they arrive, up to a screenful. */
 const MAX_SKELETON_ROWS = 20
 const hideBelowClass: Record<'md' | 'lg' | 'xl', string> = {
-  md: 'hidden md:table-cell',
-  lg: 'hidden lg:table-cell',
-  xl: 'hidden xl:table-cell',
+  md: 'hidden @2xl/table:table-cell',
+  lg: 'hidden @4xl/table:table-cell',
+  xl: 'hidden @5xl/table:table-cell',
 }
 // Opaque so scrolled cells pass under it; matches the card surface, row hover (70% muted) and
 // selection (10% primary), mixed in oklab like Tailwind's `/10` (oklch turns the blue pink), with
@@ -298,7 +298,7 @@ export function DataTable({
       data-end-overflow={hasEndOverflow ? '' : undefined}
       aria-busy={query?.isFetching || undefined}
       className={cn(
-        'relative overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border',
+        '@container/table relative overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border',
         className,
       )}
     >

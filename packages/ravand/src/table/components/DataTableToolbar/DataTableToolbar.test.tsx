@@ -561,4 +561,17 @@ describe('DataTableToolbar', () => {
     fireEvent.click(screen.getByRole('button', { name: 'فقط پرداخت‌شده' }))
     await waitFor(() => expect(search()).toEqual({ status: 'paid' }))
   })
+
+  it('sizes the search box flexibly on tablet and desktop so filters stay on one row', async () => {
+    renderList({
+      search: richSearch,
+      columns,
+      fetch: fetchRows,
+    })
+    const box = await screen.findByRole('searchbox', { name: 'جستجو' })
+    const group = box.closest('[data-slot="input-group"]')
+    expect(group?.className).toContain('sm:min-w-36')
+    expect(group?.className).toContain('sm:max-w-64')
+    expect(group?.className).toContain('sm:flex-1')
+  })
 })

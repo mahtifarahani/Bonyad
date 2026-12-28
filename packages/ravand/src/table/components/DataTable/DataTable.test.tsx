@@ -741,6 +741,9 @@ describe('DataTable string sortable headers', () => {
     })
     await screen.findByText('ORD-1000')
 
+    const dataTable = document.querySelector('[data-slot="data-table"]')
+    expect(dataTable?.className).toContain('@container/table')
+
     const heads = screen.getAllByRole('columnheader')
     const cells = within(bodyRows()[0]).getAllByRole('cell')
 
@@ -748,18 +751,18 @@ describe('DataTable string sortable headers', () => {
     expect(cells[0].className).not.toContain('hidden')
 
     expect(heads[1].className).toContain('hidden')
-    expect(heads[1].className).toContain('md:table-cell')
+    expect(heads[1].className).toContain('@2xl/table:table-cell')
     expect(cells[1].className).toContain('hidden')
-    expect(cells[1].className).toContain('md:table-cell')
+    expect(cells[1].className).toContain('@2xl/table:table-cell')
 
     expect(heads[2].className).toContain('hidden')
-    expect(heads[2].className).toContain('lg:table-cell')
+    expect(heads[2].className).toContain('@4xl/table:table-cell')
     expect(cells[2].className).toContain('hidden')
-    expect(cells[2].className).toContain('lg:table-cell')
+    expect(cells[2].className).toContain('@4xl/table:table-cell')
 
     expect(heads[3].className).toContain('hidden')
-    expect(heads[3].className).toContain('xl:table-cell')
+    expect(heads[3].className).toContain('@5xl/table:table-cell')
     expect(cells[3].className).toContain('hidden')
-    expect(cells[3].className).toContain('xl:table-cell')
+    expect(cells[3].className).toContain('@5xl/table:table-cell')
   })
 })
