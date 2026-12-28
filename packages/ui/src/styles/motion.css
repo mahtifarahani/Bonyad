@@ -497,6 +497,9 @@
 
 [data-slot='tabs-tab'] {
   z-index: 1;
+  /* Tailwind's `border` reads its style from a variable, which WebKit loses for a moment while the
+     tab changes: the 1px border went, and the whole list jumped 2px. */
+  border-style: solid;
   transition:
     color 150ms var(--ease-out),
     background-color 150ms var(--ease-out),
