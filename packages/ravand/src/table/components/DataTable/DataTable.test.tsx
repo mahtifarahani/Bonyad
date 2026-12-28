@@ -649,4 +649,117 @@ describe('DataTable string sortable headers', () => {
       view.unmount()
     }
   })
+
+  it('applies meta.align="end" to both header and cell, aligns sortable trigger to end, and keeps cards start-aligned', async () => {
+    const alignedColumns = col.columns([
+      col.accessor('code', {
+        header: 'کد سفارش',
+        cell: ({ cell }) => <cell.LtrCell />,
+      }),
+      col.accessor('total', {
+        header: 'مبلغ کل',
+        cell: ({ cell }) => <cell.MoneyCell />,
+        meta: { align: 'end' },
+      }),
+      col.accessor('customer', {
+        header: 'مشتری',
+        cell: ({ cell }) => <cell.TextCell />,
+        meta: { align: 'end' },
+      }),
+    ])
+
+    const view = renderList<Row>({
+      search: listSearch,
+      columns: alignedColumns,
+      fetch: () => ({ items: rows.slice(0, 1), total: 1 }),
+      layout: 'table',
+    })
+    await screen.findByText('ORD-1000')
+
+    const codeHead = screen.getByRole('columnheader', { name: 'کد سفارش' })
+    expect(codeHead.className).not.toContain('text-end')
+
+    const totalButton = screen.getByRole('button', { name: /مبلغ کل/ })
+    const totalHead = totalButton.closest('th')!
+    expect(totalHead.className).toContain('text-end')
+    expect(totalButton.className).toContain('-me-2')
+    expect(totalButton.className).toContain('ms-auto')
+    expect(totalButton.className).toContain('justify-end')
+    expect(totalButton.className).not.toContain('-ms-2')
+
+    const customerHead = screen.getByRole('columnheader', { name: 'مشتری' })
+    expect(customerHead.className).toContain('text-end')
+
+    const cells = within(bodyRows()[0]).getAllByRole('cell')
+    expect(cells[0].className).not.toContain('text-end')
+    expect(cells[1].className).toContain('text-end')
+    expect(cells[2].className).toContain('text-end')
+
+    view.unmount()
+
+    renderList<Row>({
+      search: listSearch,
+      columns: alignedColumns,
+      fetch: () => ({ items: rows.slice(0, 1), total: 1 }),
+      layout: 'cards',
+    })
+    await screen.findByText('ORD-1000')
+    const card = screen.getAllByRole('listitem')[0]
+    for (const dd of card.querySelectorAll('dd')) {
+      expect(dd.className).not.toContain(' text-end')
+    }
+  })
+
+  it('applies meta.hideBelow classes to both headers and cells', async () => {
+    const responsiveColumns = col.columns([
+      col.accessor('code', {
+        header: 'کد',
+        cell: ({ cell }) => <cell.LtrCell />,
+      }),
+      col.accessor('customer', {
+        header: 'مشتری',
+        cell: ({ cell }) => <cell.TextCell />,
+        meta: { hideBelow: 'md' },
+      }),
+      col.accessor('status', {
+        header: 'وضعیت',
+        cell: ({ cell }) => <cell.TextCell />,
+        meta: { hideBelow: 'lg' },
+      }),
+      col.accessor('total', {
+        header: 'مبلغ',
+        cell: ({ cell }) => <cell.MoneyCell />,
+        meta: { hideBelow: 'xl' },
+      }),
+    ])
+
+    renderList<Row>({
+      search: listSearch,
+      columns: responsiveColumns,
+      fetch: () => ({ items: rows.slice(0, 1), total: 1 }),
+      layout: 'table',
+    })
+    await screen.findByText('ORD-1000')
+
+    const heads = screen.getAllByRole('columnheader')
+    const cells = within(bodyRows()[0]).getAllByRole('cell')
+
+    expect(heads[0].className).not.toContain('hidden')
+    expect(cells[0].className).not.toContain('hidden')
+
+    expect(heads[1].className).toContain('hidden')
+    expect(heads[1].className).toContain('md:table-cell')
+    expect(cells[1].className).toContain('hidden')
+    expect(cells[1].className).toContain('md:table-cell')
+
+    expect(heads[2].className).toContain('hidden')
+    expect(heads[2].className).toContain('lg:table-cell')
+    expect(cells[2].className).toContain('hidden')
+    expect(cells[2].className).toContain('lg:table-cell')
+
+    expect(heads[3].className).toContain('hidden')
+    expect(heads[3].className).toContain('xl:table-cell')
+    expect(cells[3].className).toContain('hidden')
+    expect(cells[3].className).toContain('xl:table-cell')
+  })
 })

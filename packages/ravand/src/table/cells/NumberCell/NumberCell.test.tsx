@@ -19,12 +19,13 @@ const columns = col.columns([
 const cellText = () => screen.getByRole('cell').textContent
 
 describe('NumberCell', () => {
-  it('formats in Persian by default, end-aligned with tabular numerals', () => {
+  it('formats in Persian by default, inline with tabular numerals', () => {
     renderTable({ columns, data: [{ id: '1', value: 1250 }] })
     expect(cellText()).toBe('۱٬۲۵۰')
     const span = screen.getByText('۱٬۲۵۰')
-    expect(span.className).toContain('text-end')
     expect(span.className).toContain('tabular-nums')
+    expect(span.className).not.toContain('block')
+    expect(span.className).not.toContain('text-end')
   })
 
   it('formats in English with Latin digits in an LTR panel', () => {

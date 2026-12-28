@@ -45,6 +45,10 @@ export interface RavandColumnMeta {
   label?: string
   /** Its place on a mobile card (`'title' | 'subtitle' | 'badge' | 'field' | 'hidden'`). */
   card?: DataTableCardRole
+  /** Text and header alignment in table mode (`'start'` by default; `'end'` for numeric columns). */
+  align?: 'start' | 'end'
+  /** Hide the column in table mode below this breakpoint (`'md' | 'lg' | 'xl'`). */
+  hideBelow?: 'md' | 'lg' | 'xl'
   [key: string]: unknown
 }
 

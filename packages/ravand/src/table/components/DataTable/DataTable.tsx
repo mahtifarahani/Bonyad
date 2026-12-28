@@ -17,7 +17,11 @@ import { cn } from 'tailwind-variants'
 import { useRavandStrings } from '../../../app'
 import { DataTableColumnHeader } from '../../headers/DataTableColumnHeader/DataTableColumnHeader'
 import { getTableSearch } from '../../search/useTableSearch/useTableSearch'
-import { type RavandTableFeatures, useTableContext } from '../../tableContexts'
+import {
+  type RavandColumnMeta,
+  type RavandTableFeatures,
+  useTableContext,
+} from '../../tableContexts'
 import { DataTableCards } from './DataTableCards'
 import { DataTableMessage } from './DataTableMessage'
 import { useRowHotkeys } from './useRowHotkeys'
@@ -85,6 +89,11 @@ const SELECT_COLUMN = 'select'
 const ACTIONS_COLUMN = 'actions'
 /** The page's rows, so the table keeps its height when they arrive, up to a screenful. */
 const MAX_SKELETON_ROWS = 20
+const hideBelowClass: Record<'md' | 'lg' | 'xl', string> = {
+  md: 'hidden md:table-cell',
+  lg: 'hidden lg:table-cell',
+  xl: 'hidden xl:table-cell',
+}
 // Opaque so scrolled cells pass under it; matches the card surface, row hover (70% muted) and
 // selection (10% primary), mixed in oklab like Tailwind's `/10` (oklch turns the blue pink), with
 // the inner divider and scroll-overflow shadow shown only when content sits past the inline-end edge.
@@ -212,19 +221,29 @@ export function DataTable({
       { length: Math.min(table.state.pagination.pageSize, MAX_SKELETON_ROWS) },
       (_, i) => (
         <TableRow key={i} className="hover:bg-transparent">
-          {columns.map((column) => (
-            <TableCell key={column.id}>
-              {/* As tall as the cell will be: a line of text, or a row action's button. */}
-              <div
+          {columns.map((column) => {
+            const meta = column.columnDef.meta as RavandColumnMeta | undefined
+            return (
+              <TableCell
+                key={column.id}
                 className={cn(
-                  'flex items-center',
-                  column.id === ACTIONS_COLUMN ? 'h-8.5' : 'h-lh',
+                  meta?.align === 'end' && 'text-end',
+                  meta?.hideBelow && hideBelowClass[meta.hideBelow],
                 )}
               >
-                <Skeleton className="h-4 w-full max-w-32" />
-              </div>
-            </TableCell>
-          ))}
+                {/* As tall as the cell will be: a line of text, or a row action's button. */}
+                <div
+                  className={cn(
+                    'flex items-center',
+                    meta?.align === 'end' && 'justify-end',
+                    column.id === ACTIONS_COLUMN ? 'h-8.5' : 'h-lh',
+                  )}
+                >
+                  <Skeleton className="h-4 w-full max-w-32" />
+                </div>
+              </TableCell>
+            )
+          })}
         </TableRow>
       ),
     )
@@ -250,14 +269,23 @@ export function DataTable({
         tabIndex={-1}
         className="outline-none focus-visible:bg-muted/40 focus-visible:shadow-[inset_0_0_0_2px_var(--ring)]"
       >
-        {row.getVisibleCells().map((cell) => (
-          <TableCell
-            key={cell.id}
-            className={cn(cell.column.id === ACTIONS_COLUMN && stickyCellClass)}
-          >
-            <app.AppCell cell={cell}>{(c) => <c.FlexRender />}</app.AppCell>
-          </TableCell>
-        ))}
+        {row.getVisibleCells().map((cell) => {
+          const meta = cell.column.columnDef.meta as
+            | RavandColumnMeta
+            | undefined
+          return (
+            <TableCell
+              key={cell.id}
+              className={cn(
+                cell.column.id === ACTIONS_COLUMN && stickyCellClass,
+                meta?.align === 'end' && 'text-end',
+                meta?.hideBelow && hideBelowClass[meta.hideBelow],
+              )}
+            >
+              <app.AppCell cell={cell}>{(c) => <c.FlexRender />}</app.AppCell>
+            </TableCell>
+          )
+        })}
       </TableRow>
     ))
   }
@@ -303,6 +331,9 @@ export function DataTable({
                         ? 'descending'
                         : 'none'
                     : undefined
+                const meta = header.column.columnDef.meta as
+                  | RavandColumnMeta
+                  | undefined
                 return (
                   <TableHead
                     key={header.id}
@@ -310,6 +341,8 @@ export function DataTable({
                     aria-sort={ariaSort}
                     className={cn(
                       header.column.id === ACTIONS_COLUMN && stickyHeadClass,
+                      meta?.align === 'end' && 'text-end',
+                      meta?.hideBelow && hideBelowClass[meta.hideBelow],
                     )}
                   >
                     {header.isPlaceholder ? null : (

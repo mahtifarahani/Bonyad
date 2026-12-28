@@ -19,12 +19,14 @@ const columns = col.columns([
 const cellText = () => screen.getByRole('cell').textContent
 
 describe('MoneyCell', () => {
-  it('formats in Persian, in toman, end-aligned with tabular numerals', () => {
+  it('formats in Persian, in toman, inline with tabular numerals', () => {
     renderTable({ columns, data: [{ id: '1', value: 1250000 }] })
     expect(cellText()).toBe('۱٬۲۵۰٬۰۰۰ تومان')
     const span = screen.getByText('۱٬۲۵۰٬۰۰۰ تومان')
-    expect(span.className).toContain('text-end')
+    expect(span.className).toContain('whitespace-nowrap')
     expect(span.className).toContain('tabular-nums')
+    expect(span.className).not.toContain('block')
+    expect(span.className).not.toContain('text-end')
   })
 
   it('formats in English, with no unit of its own', () => {

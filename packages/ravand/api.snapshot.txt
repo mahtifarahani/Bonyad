@@ -4404,6 +4404,8 @@ export type DataTableCardRole = 'title' | 'subtitle' | 'badge' | 'field' | 'hidd
 export interface RavandColumnMeta {
     label?: string;
     card?: DataTableCardRole;
+    align?: 'start' | 'end';
+    hideBelow?: 'md' | 'lg' | 'xl';
     [key: string]: unknown;
 }
 export declare const ravandTableFeatures: {
