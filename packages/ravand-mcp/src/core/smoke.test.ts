@@ -72,6 +72,6 @@ describe('ravand smoke', () => {
     expect(text).toContain(
       '[desktop] /members/22/edit  save-no-request-no-error',
     )
-    expect(text).toContain('12 routes, 2 edit forms saved, 1 finding')
+    expect(text).toContain('12 routes, 2 edit forms submitted, 1 finding')
   })
 })

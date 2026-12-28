@@ -10,6 +10,8 @@ import { addPackages, packageManager } from './package-manager.js'
 
 export type SmokeFactKind =
   | 'page-error'
+  | 'page-timeout'
+  | 'routes-skipped'
   | 'console-error'
   | 'blank-page'
   | 'failed-request'
@@ -17,6 +19,7 @@ export type SmokeFactKind =
   | 'save-no-request-no-error'
   | 'save-validation-error'
   | 'save-failed-request'
+  | 'save-not-clickable'
 
 export interface SmokeFact {
   kind: SmokeFactKind
@@ -74,8 +77,7 @@ export function isLocalhostUrl(rawUrl: string): boolean {
   }
 }
 
-/** One-line install instruction when Playwright is not installed. */
-export function playwrightInstallHint(appDir: string): string {
+function installChromium(appDir: string): string {
   const pm = packageManager(appDir)
   const exec =
     pm === 'npm'
@@ -85,7 +87,17 @@ export function playwrightInstallHint(appDir: string): string {
         : pm === 'bun'
           ? 'bunx'
           : 'yarn'
-  return `Playwright is not installed. Install it with: ${addPackages(pm, ['playwright'], true)} && ${exec} playwright install chromium`
+  return `${exec} playwright install chromium`
+}
+
+/** One-line install instruction when Playwright is not installed. */
+export function playwrightInstallHint(appDir: string): string {
+  return `Playwright is not installed. Install it with: ${addPackages(packageManager(appDir), ['playwright'], true)} && ${installChromium(appDir)}`
+}
+
+/** One-line install instruction when Playwright is there but its browser is not. */
+export function browserInstallHint(appDir: string): string {
+  return `Playwright's Chromium is not installed. Install it with: ${installChromium(appDir)}`
 }
 
 interface PlaywrightModule {
@@ -222,7 +234,11 @@ async function serveDist(
   }
   return {
     url: `http://127.0.0.1:${addr.port}`,
-    close: () => new Promise<void>((res) => server.close(() => res())),
+    close: () =>
+      new Promise<void>((res) => {
+        server.close(() => res())
+        server.closeAllConnections()
+      }),
   }
 }
 
@@ -402,7 +418,15 @@ export async function smoke(options: SmokeOptions = {}): Promise<SmokeResult> {
   const editPaths = new Set<string>()
   let formsSaved = 0
 
-  const browser = await pw.chromium.launch({ headless: true })
+  // An open server would keep the process alive after the error.
+  const browser = await pw.chromium
+    .launch({ headless: true })
+    .catch(async (error: unknown) => {
+      await server?.close()
+      if (/playwright install/.test(String(error)))
+        throw new Error(browserInstallHint(appDir))
+      throw error
+    })
   try {
     // --- Pass 1: Desktop (1280x900) ---
     const desktopCtx = await browser.newContext({
@@ -465,6 +489,27 @@ export async function smoke(options: SmokeOptions = {}): Promise<SmokeResult> {
       })
     }
 
+    /** Opens a path. A page that does not load is a finding, not the end of the run. */
+    const open = async (p: BrowserPage, path: string): Promise<boolean> => {
+      currentRoute = path
+      try {
+        await p.goto(`${baseUrl}${path}`, {
+          waitUntil: 'domcontentloaded',
+          timeout: 15_000,
+        })
+        return true
+      } catch (error) {
+        // Nothing to check when the panel itself is not there.
+        if (path === '/') throw error
+        addFact(
+          'page-timeout',
+          path,
+          String(error instanceof Error ? error.message : error).split('\n')[0],
+        )
+        return false
+      }
+    }
+
     attachListeners(page)
 
     // BFS crawl of all routes and tabs on desktop.
@@ -475,11 +520,7 @@ export async function smoke(options: SmokeOptions = {}): Promise<SmokeResult> {
 
     while (queue.length > 0 && visitedPaths.length < MAX_ROUTES) {
       const path = queue.shift()!
-      currentRoute = path
-      await page.goto(`${baseUrl}${path}`, {
-        waitUntil: 'domcontentloaded',
-        timeout: 15_000,
-      })
+      if (!(await open(page, path))) continue
       if (visitedPaths.length === 0) {
         // Wait briefly for Vite dev / MSW initial boot on the first page load.
         for (let i = 0; i < 16; i++) {
@@ -532,26 +573,26 @@ export async function smoke(options: SmokeOptions = {}): Promise<SmokeResult> {
       }
     }
 
+    if (queue.length > 0)
+      addFact(
+        'routes-skipped',
+        '/',
+        `Stopped after ${MAX_ROUTES} routes; not opened: ${queue.join(', ')}`,
+      )
+
     // Verify localhost mock API before saving any edit form.
     if (!options.noSave && editPaths.size > 0) {
       const hasMockWorker = await page.evaluate<boolean>(HAS_MOCK_WORKER_EXPR)
-      const hasLocalMockFile =
-        existsSync(join(appDir, 'dist/mockServiceWorker.js')) ||
-        existsSync(join(appDir, 'public/mockServiceWorker.js'))
-
-      if (!isLocalhostUrl(baseUrl) || (!hasMockWorker && !hasLocalMockFile)) {
+      // The worker file alone proves nothing: a dev server may proxy to a real API.
+      if (!isLocalhostUrl(baseUrl) || !hasMockWorker) {
         throw new Error(
-          `Refusing to save: "${baseUrl}" is not a localhost MSW mock API. Pass --no-save to check routes without saving.`,
+          `Refusing to save: no MSW mock API is running at "${baseUrl}". Start it with the mock API (or vite build --mode mock), or pass --no-save to check routes without saving.`,
         )
       }
 
       // Save each edit form unchanged.
       for (const editPath of editPaths) {
-        currentRoute = editPath
-        await page.goto(`${baseUrl}${editPath}`, {
-          waitUntil: 'domcontentloaded',
-          timeout: 15_000,
-        })
+        if (!(await open(page, editPath))) continue
         await settle(page, 400)
 
         const submit = page.locator('form button[type="submit"]').first()
@@ -585,15 +626,26 @@ export async function smoke(options: SmokeOptions = {}): Promise<SmokeResult> {
         page.on('request', onReq)
         page.on('response', onRes)
         const beforeUrl = page.url()
+        let clicked = true
         try {
           await submit.click({ timeout: 5000 })
           await page.waitForTimeout(1000)
           await settle(page, 200)
+        } catch {
+          clicked = false
         } finally {
           page.off('request', onReq as (...args: never[]) => void)
           page.off('response', onRes as (...args: never[]) => void)
         }
 
+        if (!clicked) {
+          addFact(
+            'save-not-clickable',
+            editPath,
+            'The Save button is disabled or covered on an unchanged edit form',
+          )
+          continue
+        }
         formsSaved++
 
         if (mutatingRequests.length > 0) {
@@ -645,11 +697,7 @@ export async function smoke(options: SmokeOptions = {}): Promise<SmokeResult> {
     attachListeners(phonePage)
 
     for (const path of visitedPaths) {
-      currentRoute = path
-      await phonePage.goto(`${baseUrl}${path}`, {
-        waitUntil: 'domcontentloaded',
-        timeout: 15_000,
-      })
+      if (!(await open(phonePage, path))) continue
       await settle(phonePage, 250)
 
       const snap = await inspectPage(phonePage, origin)
@@ -694,7 +742,7 @@ export function formatSmoke(result: SmokeResult): string {
   }
   lines.push(
     '',
-    `${result.routesChecked} routes, ${result.formsSaved} edit forms saved, ${result.facts.length} finding${result.facts.length === 1 ? '' : 's'}`,
+    `${result.routesChecked} routes, ${result.formsSaved} edit forms submitted, ${result.facts.length} finding${result.facts.length === 1 ? '' : 's'}`,
   )
   return lines.join('\n').trim()
 }
