@@ -254,6 +254,7 @@ function SelectFilter({
 }: FilterControlProps) {
   const t = useRavandStrings()
   const options = filterOptions(filter, t)
+  const hasOptions = Object.keys(options).length > 0
   const items = [
     { value: null, label: t.filterAll(filter.label) },
     ...Object.entries(options).map(([key, label]) => ({ value: key, label })),
@@ -263,7 +264,7 @@ function SelectFilter({
   return (
     <Select
       items={items}
-      value={current}
+      value={hasOptions ? current : null}
       onValueChange={(next) => onValueChange(optionValue(filter, next))}
     >
       <SelectTrigger
@@ -278,7 +279,9 @@ function SelectFilter({
       >
         <FilterTriggerContent
           label={filter.label}
-          values={current === null ? [] : [options[current] ?? current]}
+          values={
+            current === null || !hasOptions ? [] : [options[current] ?? current]
+          }
         />
       </SelectTrigger>
       <SelectContent>
@@ -318,6 +321,7 @@ function SearchableFilter({
         : [String(value)],
   )
   const options = filter.options ?? {}
+  const hasOptions = Object.keys(options).length > 0
   const active = selected.size > 0
   const pick = (key: string) => {
     if (!multiple) {
@@ -349,9 +353,11 @@ function SearchableFilter({
         <FilterTriggerContent
           label={filter.label}
           values={
-            selected.size > 2
-              ? [t.formatNumber(selected.size)]
-              : [...selected].map((key) => options[key] ?? key)
+            !hasOptions
+              ? []
+              : selected.size > 2
+                ? [t.formatNumber(selected.size)]
+                : [...selected].map((key) => options[key] ?? key)
           }
         />
       </PopoverTrigger>

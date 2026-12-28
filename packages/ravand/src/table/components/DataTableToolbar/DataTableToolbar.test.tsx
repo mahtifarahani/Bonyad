@@ -453,7 +453,7 @@ describe('DataTableToolbar', () => {
     })
     const warehouseParam = encodeURIComponent(JSON.stringify(['w1']))
 
-    // While server options are still loading (`undefined`), URL values stay intact and render as raw ids.
+    // While server options are still loading (`undefined`), URL values stay intact and raw ids stay hidden.
     const loading = renderList({
       search: serverSchema,
       columns,
@@ -463,17 +463,19 @@ describe('DataTableToolbar', () => {
         options: { assignee: undefined, warehouses: undefined },
       },
     })
+    const assigneeTrigger = await screen.findByRole('combobox', {
+      name: 'مسئول',
+    })
+    expect(within(assigneeTrigger).queryByText('d1')).toBeNull()
+    const warehouseTrigger = screen.getByRole('button', { name: 'انبار' })
+    expect(within(warehouseTrigger).queryByText('w1')).toBeNull()
     expect(
-      within(await screen.findByRole('combobox', { name: 'مسئول' })).getByText(
-        'd1',
-      ),
-    ).toBeTruthy()
+      screen.queryByRole('button', { name: 'حذف فیلتر مسئول: d1' }),
+    ).toBeNull()
     expect(
-      screen.getByRole('button', { name: 'حذف فیلتر مسئول: d1' }),
-    ).toBeTruthy()
-    expect(
-      screen.getByRole('button', { name: 'حذف فیلتر انبار: w1' }),
-    ).toBeTruthy()
+      screen.queryByRole('button', { name: 'حذف فیلتر انبار: w1' }),
+    ).toBeNull()
+    expect(screen.queryByRole('group', { name: 'فیلترهای فعال' })).toBeNull()
     expect(screen.getByRole('combobox', { name: 'منطقه' })).toBeTruthy()
     expect(loading.search()).toEqual({ assignee: 'd1', warehouses: ['w1'] })
     loading.unmount()

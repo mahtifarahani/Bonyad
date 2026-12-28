@@ -111,7 +111,7 @@ export function RecordPager({
         </Tooltip>
         <span
           dir="auto"
-          className="px-1 text-center text-xs font-medium whitespace-nowrap tabular-nums md:min-w-18"
+          className="min-w-18 px-1 text-center text-xs font-medium whitespace-nowrap tabular-nums"
         >
           {t.recordOf(index, total)}
         </span>

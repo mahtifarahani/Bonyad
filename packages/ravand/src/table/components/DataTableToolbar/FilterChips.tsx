@@ -23,6 +23,7 @@ export function FilterChips({ search }: FilterChipsProps) {
   const t = useRavandStrings()
   if (!search.hasFilters) return null
   const chips = activeFilterChips(search.filters, search.search, t)
+  if (chips.length === 0) return null
   return (
     <fieldset
       aria-label={t.activeFilters}

@@ -372,7 +372,7 @@ export function DataTableCards({
                         </div>
                       )}
 
-                      {slots.actions && (
+                      {slots.actions && slots.badges.length === 0 && (
                         <div
                           data-slot="data-table-card-actions"
                           className={cn(
@@ -388,17 +388,33 @@ export function DataTableCards({
 
                       {slots.badges.length > 0 && slots.actions && (
                         <div
-                          data-slot="data-table-card-badges"
+                          data-slot="data-table-card-meta"
                           className={cn(
-                            'flex basis-full flex-wrap items-center gap-1.5',
+                            'flex basis-full flex-wrap items-center justify-between gap-2',
                             slots.select && 'ps-7',
                           )}
                         >
-                          {slots.badges.map((cell) => (
-                            <AppCell key={cell.id} cell={cell}>
+                          <div
+                            data-slot="data-table-card-badges"
+                            className="flex flex-wrap items-center gap-1.5"
+                          >
+                            {slots.badges.map((cell) => (
+                              <AppCell key={cell.id} cell={cell}>
+                                {(c) => <c.FlexRender />}
+                              </AppCell>
+                            ))}
+                          </div>
+                          <div
+                            data-slot="data-table-card-actions"
+                            className={cn(
+                              '-my-1 -me-1.5 ms-auto flex max-w-full flex-wrap items-center justify-end gap-1 max-md:-my-2',
+                              phoneButtonsClass,
+                            )}
+                          >
+                            <AppCell cell={slots.actions}>
                               {(c) => <c.FlexRender />}
                             </AppCell>
-                          ))}
+                          </div>
                         </div>
                       )}
                     </div>
@@ -419,7 +435,7 @@ export function DataTableCards({
                           <dt className="text-xs text-muted-foreground">
                             {columnLabel(cell.column)}
                           </dt>
-                          <dd className="mt-0.5 min-w-0 overflow-hidden text-sm font-medium break-words">
+                          <dd className="mt-0.5 min-w-0 overflow-hidden text-sm font-medium break-words [&_.whitespace-nowrap]:whitespace-normal">
                             <AppCell cell={cell}>
                               {(c) => <c.FlexRender />}
                             </AppCell>

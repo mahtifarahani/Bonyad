@@ -62,12 +62,15 @@ export function activeFilterChips(
         break
       }
       case 'select': {
+        // Hide raw IDs while async/remote options are still loading (empty map).
+        const options = filter.options ?? {}
+        if (Object.keys(options).length === 0) break
         const value = String(raw)
         chips.push({
           id: filter.key,
           key: filter.key,
           label: filter.label,
-          valueText: filter.options?.[value] ?? value,
+          valueText: options[value] ?? value,
           removeValue: undefined,
         })
         break
@@ -84,6 +87,8 @@ export function activeFilterChips(
         break
       }
       case 'multiSelect': {
+        const options = filter.options ?? {}
+        if (Object.keys(options).length === 0) break
         const values = Array.isArray(raw) ? raw.map(String) : []
         for (const item of values) {
           const rest = values.filter((v) => v !== item)
@@ -91,7 +96,7 @@ export function activeFilterChips(
             id: `${filter.key}:${item}`,
             key: filter.key,
             label: filter.label,
-            valueText: filter.options?.[item] ?? item,
+            valueText: options[item] ?? item,
             removeValue: rest.length > 0 ? rest : undefined,
           })
         }

@@ -253,6 +253,52 @@ describe('DataTable', () => {
       expect(await screen.findByRole('table')).toBeTruthy()
     })
 
+    it('keeps badges and row actions on one row and lets nowrap field values wrap on narrow cards', async () => {
+      const col = createAppColumnHelper<Row>()
+      const withActions = col.columns([
+        selectColumn<Row>(),
+        col.accessor('code', {
+          header: 'کد',
+          cell: ({ cell }) => <cell.LtrCell />,
+          meta: { card: 'title' },
+        }),
+        col.accessor('status', {
+          header: 'وضعیت',
+          cell: ({ cell }) => <cell.StatusCell labels={STATUS_LABELS} />,
+          meta: { card: 'badge' },
+        }),
+        col.accessor('total', {
+          header: 'مبلغ',
+          cell: ({ cell }) => <cell.MoneyCell />,
+        }),
+        col.display({
+          id: 'actions',
+          cell: () => <button type="button">حذف</button>,
+        }),
+      ])
+
+      renderList({
+        search: listSearch,
+        columns: withActions,
+        fetch: () => ({ items: rows.slice(0, 1), total: 1 }),
+        layout: 'cards',
+      })
+      expect(await screen.findByText('ORD-1000')).toBeTruthy()
+      const card = screen.getAllByRole('listitem')[0]
+      const metaRow = card.querySelector('[data-slot="data-table-card-meta"]')
+      expect(metaRow).toBeTruthy()
+      expect(
+        metaRow?.querySelector('[data-slot="data-table-card-badges"]'),
+      ).toBeTruthy()
+      expect(
+        metaRow?.querySelector('[data-slot="data-table-card-actions"]'),
+      ).toBeTruthy()
+      const moneyDd = card.querySelector('dd')
+      expect(moneyDd?.className).toContain(
+        '[&_.whitespace-nowrap]:whitespace-normal',
+      )
+    })
+
     it('shows skeleton cards while loading on mobile', async () => {
       setViewportWidth(375)
       let finish: (value: ListPage<Row>) => void = () => {}
@@ -487,10 +533,13 @@ describe('DataTable string sortable headers', () => {
       )
       expect(header?.className).toContain('flex-wrap')
       expect(actions?.className).toContain('ms-auto')
+      const meta = document.querySelector('[data-slot="data-table-card-meta"]')
       const badges = document.querySelector(
         '[data-slot="data-table-card-badges"]',
       )
-      expect(badges?.className).toContain('basis-full')
+      expect(meta?.className).toContain('basis-full')
+      expect(meta?.contains(badges)).toBe(true)
+      expect(meta?.contains(actions)).toBe(true)
       expect(screen.getByRole('button', { name: 'Inspect' })).toBeTruthy()
       expect(screen.getByRole('button', { name: 'Refund' })).toBeTruthy()
       view.unmount()

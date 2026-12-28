@@ -220,5 +220,8 @@ describe('RecordPager', () => {
     ).toContain('max-md:size-10')
     const counter = screen.getByText('1,204 of 3,981')
     expect(counter.className).toContain('whitespace-nowrap')
+    expect(counter.className).toContain('tabular-nums')
+    expect(counter.className).toContain('min-w-18')
+    expect(counter.className).not.toContain('md:min-w-18')
   })
 })
