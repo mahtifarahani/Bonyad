@@ -156,10 +156,9 @@ export function DiscountForm({ discount, onSuccess }: DiscountFormProps) {
 
               <form.AppField name="type">
                 {(field) => (
-                  <field.RadioGroup
+                  <field.SegmentedControl
                     label={t.typeLabel}
                     options={DISCOUNT_TYPE_LABELS[locale]}
-                    orientation="horizontal"
                   />
                 )}
               </form.AppField>
@@ -281,11 +280,7 @@ export function DiscountForm({ discount, onSuccess }: DiscountFormProps) {
         </Card>
 
         <FormActions sticky>
-          <Button
-            variant="outline"
-            nativeButton={false}
-            render={<Link to="/discounts" />}
-          >
+          <Button variant="outline" render={<Link to="/discounts" />}>
             {t.cancel}
           </Button>
           <form.SubmitButton>

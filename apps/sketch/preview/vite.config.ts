@@ -163,7 +163,8 @@ export function previewConfig({
       dedupe: [
         'react',
         'react-dom',
-        '@base-ui/react',
+        '@ui-sdk/react',
+        '@ui-sdk/core',
         'sonner',
         '@tanstack/react-hotkeys',
         '@tanstack/react-query',

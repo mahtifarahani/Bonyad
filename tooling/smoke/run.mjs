@@ -11,6 +11,7 @@
 //   next   Next.js App Router: ui from server components, with no "use client" in the app
 //
 // Every app type-checks with `skipLibCheck: false`, so a broken declaration file fails here.
+// `ui` and `panel` also check every code subpath under strict `nodenext` resolution.
 import { execFile, spawn } from 'node:child_process'
 import {
   cpSync,
@@ -157,6 +158,49 @@ const vite = {
   vite: '^8.0.0',
 }
 
+/** Writes a file importing every code subpath of `pkg` and asserting one export is not `any`. */
+function writeSubpathEntry(dir, file, pkg, [checkSubpath, checkExport]) {
+  const { exports } = JSON.parse(
+    readFileSync(join(dir, 'node_modules', pkg, 'package.json'), 'utf8'),
+  )
+  const modules = Object.entries(exports)
+    .filter(([subpath, target]) => target?.import && !subpath.includes('*'))
+    .map(([subpath]) => `${pkg}${subpath.slice(1)}`)
+  writeFileSync(
+    join(dir, file),
+    [
+      ...modules.map((id, i) => `import * as m${i} from '${id}'`),
+      `import { ${checkExport} } from '${pkg}/${checkSubpath}'`,
+      `export const all = [${modules.map((_, i) => `m${i}`).join(', ')}]`,
+      `// @ts-expect-error -- fails if ${checkExport} degrades to any`,
+      `export const notAny: number = ${checkExport}`,
+      '',
+    ].join('\n'),
+  )
+}
+
+/** Type-checks `file` under strict `nodenext` resolution with `skipLibCheck: false`. */
+function checkNodeNext(dir, file) {
+  const config = 'tsconfig.nodenext.json'
+  writeFileSync(
+    join(dir, config),
+    JSON.stringify({
+      compilerOptions: {
+        target: 'ES2023',
+        lib: ['ES2023', 'DOM', 'DOM.Iterable'],
+        module: 'NodeNext',
+        moduleResolution: 'NodeNext',
+        jsx: 'react-jsx',
+        strict: true,
+        noEmit: true,
+        skipLibCheck: false,
+      },
+      files: [file],
+    }),
+  )
+  return run('npx', ['tsc', '--noEmit', '-p', config], dir)
+}
+
 const apps = {
   async ui(tarballs) {
     const dir = await install('ui', {
@@ -166,17 +210,11 @@ const apps = {
       'react-dom': '19.0.0',
     })
     // One import per published subpath, so a missing file or a broken declaration shows up.
-    const { exports } = JSON.parse(
-      readFileSync(join(dir, 'node_modules/@bonyad/ui/package.json'), 'utf8'),
-    )
-    const modules = Object.entries(exports)
-      .filter(([, target]) => target.import)
-      .map(([subpath]) => `@bonyad/ui${subpath.slice(1)}`)
-    writeFileSync(
-      join(dir, 'src/all.ts'),
-      `${modules.map((id, i) => `import * as m${i} from '${id}'`).join('\n')}\nexport const all = [${modules.map((_, i) => `m${i}`).join(', ')}]\n`,
-    )
-    await run('npx', ['tsc', '--noEmit'], dir)
+    writeSubpathEntry(dir, 'src/all.ts', '@bonyad/ui', ['button', 'Button'])
+    await Promise.all([
+      run('npx', ['tsc', '--noEmit'], dir),
+      checkNodeNext(dir, 'src/all.ts'),
+    ])
     await run('npx', ['vite', 'build'], dir)
     await open('ui', dir, preview, async (page, url) => {
       await page.goto(url)
@@ -227,8 +265,15 @@ const apps = {
           "['dashboard.read', 'customers.read', 'customers.write']",
         ),
     )
+    writeSubpathEntry(dir, 'nodenext-ravand.ts', '@bonyad/ravand', [
+      'app',
+      'createQueryClient',
+    ])
     await run('npx', ['vite', 'build'], dir)
-    await run('npx', ['tsc', '--noEmit', '--skipLibCheck', 'false'], dir)
+    await Promise.all([
+      run('npx', ['tsc', '--noEmit', '--skipLibCheck', 'false'], dir),
+      checkNodeNext(dir, 'nodenext-ravand.ts'),
+    ])
     await ravand('check')
     await open('panel', dir, preview, async (page, url) => {
       // The mocks only run in dev, so the API is answered here.

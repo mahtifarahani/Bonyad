@@ -15,7 +15,7 @@
 
 | Package                                                                  | What it is                                                                                                                                | Where                                             | When                                            |
 | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------- |
-| [`@bonyad/ui`](https://www.npmjs.com/package/@bonyad/ui)                 | The components (shadcn on Base UI), theme, languages                                                                                      | App dependency                                    | Always: start here                              |
+| [`@bonyad/ui`](https://www.npmjs.com/package/@bonyad/ui)                 | The components (shadcn on UI SDK), theme, languages                                                                                       | App dependency                                    | Always: start here                              |
 | [`@bonyad/ravand`](https://www.npmjs.com/package/@bonyad/ravand)         | Completes `@bonyad/ui` for admin panels: routes, tables, forms, layouts, dialogs on TanStack                                              | App dependency, on top of `@bonyad/ui` (required) | When you build a panel                          |
 | **`@bonyad/ui-mcp`**                                                     | Teaches an AI assistant `@bonyad/ui`, and checks its work (`ui_doctor` / `bonyad-ui doctor`)                                              | Assistant's MCP config, never imported by the app | With `@bonyad/ui`, when you use an AI assistant |
 | [`@bonyad/ravand-mcp`](https://www.npmjs.com/package/@bonyad/ravand-mcp) | Teaches an AI assistant `@bonyad/ravand` with tested recipes; also the `ravand` CLI (`ravand add`, `ravand check`), useful without AI too | MCP config; dev dependency for the CLI            | With `@bonyad/ravand`                           |
@@ -51,7 +51,7 @@ claude mcp add bonyad-ravand -- pnpm dlx @bonyad/ravand-mcp
 
 Even top coding models make predictable mistakes when building UI with `@bonyad/ui`:
 
-- Reaching for Radix's `asChild` instead of Base UI's `render` prop.
+- Reaching for Radix's `asChild` instead of the `render` prop.
 - Importing from `@/components/ui/button`, a root barrel `@bonyad/ui`, or `lucide-react` instead of `@bonyad/ui/<name>` and `@tabler/icons-react`.
 - Writing physical CSS classes (`ml-4`, `left-2`, `text-left`) that break RTL layouts instead of logical classes (`ms-4`, `start-2`, `text-start`).
 - Hand-rolling a date or currency input when `@bonyad/ui/date-picker` and `@bonyad/ui/money-input` (raqam) already exist.
@@ -77,7 +77,7 @@ When paired with `@bonyad/ravand-mcp` in [Sketch](https://github.com/mahtifaraha
 | Working RTL Persian admin panels with green live preview       | **6 / 6 (100%)** (8–12 files, 245–523 lines per feature)                                                            |
 | Typical build time from a Persian prompt                       | **1.6 – 4.4 min** (fastest first green preview in **35 seconds**; follow-up edits in **29–82 seconds**)             |
 | Lint & UI errors caught and self-healed automatically          | **20 / 20 (100%)** — invalid Tabler icon names, disallowed imports, and UI copy issues fixed autonomously           |
-| Grounded catalog searchable in English & Persian               | **64 components** (54 shadcn/ui + 10 Bonyad additions), theme tokens, and `locale` / `persian` formatting utilities |
+| Grounded catalog searchable in English & Persian               | **80 components** (54 shadcn/ui + 26 Bonyad additions), theme tokens, and `locale` / `persian` formatting utilities |
 
 ---
 
@@ -124,12 +124,14 @@ Then point your MCP config to `"command": "pnpm", "args": ["exec", "bonyad-ui-mc
 
 All tools are read-only (`readOnlyHint: true`) and return both human-readable text and structured data where applicable.
 
-| Tool                 | What it does                                                                                                                                                                                                          |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ui_find_component`  | Search for components and helpers (`persian`, `theme`) in **English or Persian** (`need` or batched `needs[]`, 1–10). Says when there is no such component and names its building blocks; a typo match is marked weak |
-| `ui_get_component`   | Returns exact import path, `tv` variants, `data-slot` parts, props, and shadcn/Bonyad examples. Supports batching (`names[]`, 1–10), `detail` (`compact`, `examples`, `full`), `persian`, and `theme`                 |
-| `ui_list_components` | Lists all 54 shadcn components, Bonyad additions, and helper pages grouped by category; filterable by `kind` and `category`, with optional `includeRules`                                                             |
-| `ui_doctor`          | Audits an app directory for setup and convention issues (dependency, stylesheet, `dir`, providers, subpath imports, Tabler icons, logical RTL classes, theme colors). Input: `appDir`, optional `srcDir`, `files`     |
+| Tool                 | What it does                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ui_find_component`  | Search for components and helpers (`persian`, `theme`) in **English or Persian** (`need` or batched `needs[]`, 1–10). Says when there is no such component and names its building blocks; a guess is marked weak                                                                                                                                                                                                               |
+| `ui_get_component`   | Returns exact import path, `tv` variants, `data-slot` parts, props, and shadcn/Bonyad examples. Supports batching (`names[]`, 1–10), `detail` (`compact`, `examples`, `full`), `persian`, and `theme`                                                                                                                                                                                                                          |
+| `ui_list_components` | Lists all 54 shadcn components, Bonyad additions, and helper pages grouped by category; filterable by `kind` and `category`, with optional `includeRules`                                                                                                                                                                                                                                                                      |
+| `ui_doctor`          | Audits an app directory for setup and convention issues (dependency, stylesheet, `dir`, providers, subpath imports, Tabler icons and names that don't exist, logical RTL classes, theme colors, names a subpath doesn't export, Latin digits in Persian text, bar charts drawn with CSS, icon-only buttons without a name, parts inside the wrong overlay or without their group). Input: `appDir`, optional `srcDir`, `files` |
+
+A long answer stops at a whole component, near 12 kB, and ends with the exact call for the rest.
 
 ### Typical agent workflow
 

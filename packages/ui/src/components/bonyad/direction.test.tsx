@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
-import { DirectionProvider } from '@/components/ui/direction'
+import { DirectionProvider } from '@/components/bonyad/direction'
 
 import { DatePicker } from './date-picker'
 import { DateRangePicker } from './date-range-picker'
@@ -38,7 +38,7 @@ describe('the additions in English, the default language', () => {
       popup.querySelector('[data-slot=calendar]')?.getAttribute('dir'),
     ).toBe('ltr')
     await userEvent.click(
-      within(grid).getByRole('button', { name: /December 15th, 2026/ }),
+      within(grid).getByRole('button', { name: /December 15, 2026/ }),
     )
     expect(onValueChange).toHaveBeenLastCalledWith('2026-12-15')
     expect(trigger.textContent).toBe('Dec 15, 2026')

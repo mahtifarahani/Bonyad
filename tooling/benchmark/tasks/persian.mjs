@@ -236,6 +236,7 @@ async function openCreateForm(page) {
         'input[type=email], input[name*=email i], input[name*=credit i]',
       ),
     )
+    .and(page.locator(':not([aria-hidden=true])'))
     .filter({ visible: true })
     .first()
   const ready = await formMarker
@@ -403,6 +404,7 @@ async function findDateTrigger(scope) {
       .first(),
     scope
       .getByLabel(/تاریخ|عضویت|member.?since|date/i)
+      .and(scope.locator(':not([aria-hidden=true])'))
       .filter({ visible: true })
       .first(),
     scope
@@ -413,6 +415,7 @@ async function findDateTrigger(scope) {
       .locator(
         '.ant-picker input, .ant-picker, .rmdp-input, .MuiPickersInputBase-root, input[placeholder*="تاریخ"], input[placeholder*="۱۴۰"], input[placeholder*="140"], input[name*="member"], input[name*="date"]',
       )
+      .and(scope.locator(':not([aria-hidden=true])'))
       .filter({ visible: true })
       .first(),
     scope
@@ -489,13 +492,15 @@ async function readFieldValue(trigger) {
   return trigger
     .evaluate((el) => {
       if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return el.value
-      const input = el.querySelector('input')
+      const input = el.querySelector('input:not([aria-hidden="true"])')
       if (input) return input.value
       const pickerRoot = el.closest(
         '.MuiPickersInputBase-root, .ant-picker, .rmdp-container',
       )
       if (pickerRoot) {
-        const innerInput = pickerRoot.querySelector('input')
+        const innerInput = pickerRoot.querySelector(
+          'input:not([aria-hidden="true"])',
+        )
         if (innerInput?.value) return innerInput.value
         return pickerRoot.innerText || pickerRoot.textContent || ''
       }
@@ -629,6 +634,7 @@ async function fillCreditField(scope, value) {
     .or(scope.getByRole('spinbutton', { name: words }))
     .or(scope.getByLabel(words).and(scope.locator('input')))
     .or(scope.getByPlaceholder(words))
+    .and(scope.locator(':not([aria-hidden=true])'))
     .filter({ visible: true })
     .first()
   if (!(await input.isVisible().catch(() => false))) {
@@ -636,9 +642,12 @@ async function fillCreditField(scope, value) {
     const formItem = scope
       .locator('.ant-form-item, .MuiFormControl-root, [data-slot=field], div')
       .filter({ has: scope.locator('label', { hasText: words }) })
-      .filter({ has: scope.locator('input') })
+      .filter({ has: scope.locator('input:not([aria-hidden=true])') })
       .last()
-    input = formItem.locator('input').filter({ visible: true }).first()
+    input = formItem
+      .locator('input:not([aria-hidden=true])')
+      .filter({ visible: true })
+      .first()
   }
   await input.fill(value, { timeout: 2000 }).catch(() => {
     throw new Error(`The form has no usable field matching ${words}.`)

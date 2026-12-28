@@ -150,8 +150,8 @@ function CheckboxInTable() {
 
   const selectAll = selectedRows.size === tableData.length
 
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
+  const handleSelectAll = (checked: boolean | "indeterminate") => {
+    if (checked === true) {
       setSelectedRows(new Set(tableData.map((row) => row.id)))
     } else {
       setSelectedRows(new Set())
@@ -176,6 +176,7 @@ function CheckboxInTable() {
             <TableHead className="w-8">
               <Checkbox
                 id="select-all"
+                aria-label="انتخاب همه"
                 checked={selectAll}
                 onCheckedChange={handleSelectAll}
               />
@@ -194,6 +195,7 @@ function CheckboxInTable() {
               <TableCell>
                 <Checkbox
                   id={`row-${row.id}`}
+                  aria-label={row.name}
                   checked={selectedRows.has(row.id)}
                   onCheckedChange={(checked) =>
                     handleSelectRow(row.id, checked === true)

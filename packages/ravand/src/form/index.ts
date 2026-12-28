@@ -17,13 +17,25 @@ export {
   type AsyncComboboxProps,
 } from './fields/AsyncCombobox/AsyncCombobox'
 export {
+  Autocomplete as AutocompleteField,
+  type AutocompleteProps,
+} from './fields/Autocomplete/Autocomplete'
+export {
   Checkbox as CheckboxField,
   type CheckboxProps,
 } from './fields/Checkbox/Checkbox'
 export {
+  ColorPicker as ColorPickerField,
+  type ColorPickerProps,
+} from './fields/ColorPicker/ColorPicker'
+export {
   Combobox as ComboboxField,
   type ComboboxProps,
 } from './fields/Combobox/Combobox'
+export {
+  DateInput as DateInputField,
+  type DateInputProps,
+} from './fields/DateInput/DateInput'
 export {
   DatePicker as DatePickerField,
   type DatePickerProps,
@@ -48,6 +60,10 @@ export {
   type InputOTPProps,
 } from './fields/InputOTP/InputOTP'
 export {
+  Listbox as ListboxField,
+  type ListboxProps,
+} from './fields/Listbox/Listbox'
+export {
   MoneyInput as MoneyInputField,
   type MoneyInputProps,
 } from './fields/MoneyInput/MoneyInput'
@@ -67,6 +83,11 @@ export {
   RadioGroup as RadioGroupField,
   type RadioGroupProps,
 } from './fields/RadioGroup/RadioGroup'
+export { Rating as RatingField, type RatingProps } from './fields/Rating/Rating'
+export {
+  SegmentedControl as SegmentedControlField,
+  type SegmentedControlProps,
+} from './fields/SegmentedControl/SegmentedControl'
 export { Select as SelectField, type SelectProps } from './fields/Select/Select'
 export { Slider as SliderField, type SliderProps } from './fields/Slider/Slider'
 export { Switch as SwitchField, type SwitchProps } from './fields/Switch/Switch'
@@ -74,6 +95,14 @@ export {
   Textarea as TextareaField,
   type TextareaProps,
 } from './fields/Textarea/Textarea'
+export {
+  TimeInput as TimeInputField,
+  type TimeInputProps,
+} from './fields/TimeInput/TimeInput'
+export {
+  TokenInput as TokenInputField,
+  type TokenInputProps,
+} from './fields/TokenInput/TokenInput'
 export {
   fieldContext,
   formContext,

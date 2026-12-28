@@ -1,4 +1,4 @@
-import { createContext, use } from 'react'
+import { createContext, use, useMemo } from 'react'
 
 /**
  * The only place that knows the backend's error format. Write it once per app and pass it to
@@ -69,12 +69,22 @@ export function isErrorHandled(error: unknown): boolean {
 }
 
 /**
- * The app's errors adapter, from the nearest `RavandProvider` (or `defaultErrors`).
+ * The app's errors adapter, from the nearest `RavandProvider` (or `defaultErrors`). Every function
+ * is there: without the adapter's own `toStatus`, it returns `undefined`.
  *
  * @example
  * const errors = useErrors()
  * toast.error(errors.toMessage(error))
+ * if (errors.toStatus(error) === 404) return <NotFoundPage />
  */
-export function useErrors(): ErrorsAdapter {
-  return use(ErrorsContext)
+export function useErrors(): Required<ErrorsAdapter> {
+  const errors = use(ErrorsContext)
+  return useMemo(
+    () => ({
+      toMessage: (error) => errors.toMessage(error),
+      toFieldErrors: (error) => errors.toFieldErrors(error),
+      toStatus: (error) => errors.toStatus?.(error),
+    }),
+    [errors],
+  )
 }

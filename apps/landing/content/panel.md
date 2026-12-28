@@ -71,8 +71,12 @@ import type { ErrorsAdapter } from '@bonyad/ravand/app'
 import { ApiError } from '@/modules/API/client'
 
 export const errors = {
+  // Only an ApiError's message reaches the user: any other (a lost connection) is the browser's, in
+  // English. For your own text throw new ApiError(text, 422, null).
   toMessage: (error) =>
-    error instanceof Error ? error.message : 'خطای ناشناخته',
+    error instanceof ApiError
+      ? error.message
+      : 'خطایی رخ داد. دوباره تلاش کنید.',
   toFieldErrors: (error) => (error instanceof ApiError ? error.fields : null),
   toStatus: (error) => (error instanceof ApiError ? error.status : undefined),
 } satisfies ErrorsAdapter
@@ -213,7 +217,7 @@ export const Route = createRootRouteWithContext<RavandRouterContext>()({
 })
 ```
 
-`RavandProvider` mounts `DirectionProvider`, `LocaleProvider`, `TooltipProvider`, `ThemeProvider`, `HotkeysProvider`, `ErrorsContext`, `ModalProvider`, and Sonner's `Toaster` in one place—do not mount them again separately. It defaults to `locale="en-US"` and `dir={localeDirection(locale)}` (`"ltr"`). For a Persian RTL panel, set `<html lang="fa" dir="rtl">` and pass `locale="fa-IR"`. For any other language (such as German), pass `locale="de-DE"`, `currency="EUR"`, `strings` (Ravand's texts), and `uiStrings` (`@bonyad/ui`'s texts); missing keys fall back to English. See [Languages and direction](/docs/persian).
+`RavandProvider` mounts `DirectionProvider`, `LocaleProvider`, `ThemeProvider`, `HotkeysProvider`, `ErrorsContext`, `ModalProvider`, and Sonner's `Toaster` in one place—do not mount them again separately. It defaults to `locale="en-US"` and `dir={localeDirection(locale)}` (`"ltr"`). For a Persian RTL panel, set `<html lang="fa" dir="rtl">` and pass `locale="fa-IR"`. For any other language (such as German), pass `locale="de-DE"`, `currency="EUR"`, `strings` (Ravand's texts), and `uiStrings` (`@bonyad/ui`'s texts); missing keys fall back to English. See [Languages and direction](/docs/persian).
 
 ## Protected layout and guards
 

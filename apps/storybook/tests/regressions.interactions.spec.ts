@@ -89,13 +89,13 @@ for (const overlay of [
     name: 'Sheet',
     trigger: 'باز کردن شیت',
     action: 'حذف آیتم (شیت)',
-    popup: '[data-slot="sheet-content"]',
+    popup: '[data-slot="dialog-content"][data-side]',
   },
   {
     name: 'non-modal Sheet',
     trigger: 'شیت غیرمودال',
     action: 'حذف آیتم (غیرمودال)',
-    popup: '[data-slot="sheet-content"]',
+    popup: '[data-slot="dialog-content"][data-side]',
   },
   {
     name: 'Dialog',
@@ -107,23 +107,42 @@ for (const overlay of [
     name: 'Drawer',
     trigger: 'باز کردن کشو',
     action: 'حذف آیتم (کشو)',
-    popup: '[data-slot="drawer-popup"]',
+    popup: '[data-slot="drawer-content"]',
   },
+  {
+    name: 'Popover',
+    trigger: 'باز کردن پاپ‌اور',
+    action: 'حذف آیتم (پاپ‌اور)',
+    popup: '[data-slot="popover-content"]',
+  },
+  {
+    name: 'Menu',
+    trigger: 'باز کردن منو',
+    action: 'حذف آیتم (منو)',
+    popup: '[role="menu"]',
+  },
+  // Opening it shows the toast.
+  { name: 'Select', trigger: 'شهر', action: null, popup: '[role="listbox"]' },
 ]) {
   test(`Sonner over ${overlay.name}: clicking toast body or action keeps overlay open even with isolated root, outside click closes it`, async ({
     page,
   }) => {
     await openStory(page, 'bonyad-sonner--over-overlays', 'light')
-    // Simulate Base UI's recommended `#root { isolation: isolate }` stacking context.
+    // An app may give its root a stacking context of its own.
     await page.evaluate(() => {
       document.getElementById('storybook-root')!.style.isolation = 'isolate'
     })
 
-    await page.getByRole('button', { name: overlay.trigger }).click()
+    await page
+      .getByRole(overlay.action ? 'button' : 'combobox', {
+        name: overlay.trigger,
+      })
+      .click()
     const popup = page.locator(overlay.popup)
     await expect(popup).toBeVisible()
 
-    await page.getByRole('button', { name: overlay.action }).click()
+    if (overlay.action)
+      await popup.getByText(overlay.action, { exact: true }).click()
     const toastEl = page.locator('[data-sonner-toast]').first()
     const undo = page.getByRole('button', { name: 'بازگردانی' })
     await expect(undo).toBeVisible()
@@ -147,3 +166,26 @@ for (const overlay of [
     await expect(popup).toBeHidden()
   })
 }
+
+test('Stepper: a phone shows every number and the whole title of the current step', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openStory(page, 'bonyad-stepper--horizontal', 'light')
+
+  const steps = page.locator('[data-slot="stepper-item"]')
+  const count = await steps.count()
+  for (let index = 0; index < count; index++)
+    await expect(
+      steps.nth(index).locator('[data-slot="stepper-indicator"]'),
+    ).toBeInViewport({ ratio: 1 })
+
+  const seen = await page
+    .locator('[data-slot="stepper-title"]')
+    .evaluateAll((titles) =>
+      titles
+        .filter((title) => title.getBoundingClientRect().width > 1)
+        .map((title) => title.scrollWidth <= title.clientWidth),
+    )
+  expect(seen).toEqual([true])
+})

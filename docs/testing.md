@@ -47,11 +47,11 @@ Photos in shadcn's examples are replaced by a grey image: no test needs the inte
 
 ## jsdom's limits
 
-Some things only a browser can test: Base UI measuring (slider thumbs stay hidden), DayPicker's
+Some things only a browser can test: measuring (popups, slider thumbs), DayPicker's
 focus handling, caret positions. Assert the wiring in Vitest (`aria-labelledby` points to the
 label), and the behaviour in `interactions.spec.ts` or the demo's end-to-end tests.
 
-## Base UI in jsdom
+## UI SDK in jsdom
 
 - A `Select` option is picked with the full pointer sequence: `pointerDown`, `mouseDown`,
   `pointerUp`, `mouseUp`, `click`.

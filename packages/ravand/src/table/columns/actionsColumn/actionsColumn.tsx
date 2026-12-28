@@ -1,4 +1,4 @@
-import { type ComponentProps, isValidElement, type ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { Button } from '@bonyad/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@bonyad/ui/tooltip'
@@ -48,14 +48,10 @@ export type RowActionProps = Omit<
   tooltipSide?: ComponentProps<typeof TooltipContent>['side']
 }
 
-const isNativeButton = (render: RowActionProps['render']) =>
-  isValidElement(render) && render.type === 'button'
-
 /**
  * An icon-only row action button (`variant="ghost"`, `size="icon-sm"`) with a `Tooltip` and
- * `aria-label` driven by one `label` prop. Supports `render={<Link … />}` (sets
- * `nativeButton={false}` automatically for non-button elements) and `color="destructive"` for
- * dangerous actions.
+ * `aria-label` driven by one `label` prop. Supports `render={<Link … />}` and `color="destructive"`
+ * for dangerous actions.
  *
  * @example
  * <RowAction label="ویرایش" onClick={() => openEdit(row)}>
@@ -73,15 +69,10 @@ export function RowAction({
   variant = 'ghost',
   size = 'icon-sm',
   render,
-  nativeButton,
   type,
   children,
   ...props
 }: RowActionProps) {
-  const resolvedNativeButton =
-    nativeButton ??
-    (render !== undefined && !isNativeButton(render) ? false : undefined)
-
   return (
     <Tooltip>
       <TooltipTrigger
@@ -93,7 +84,6 @@ export function RowAction({
             size={size}
             aria-label={label}
             render={render}
-            nativeButton={resolvedNativeButton}
             {...props}
           >
             {children}
@@ -113,7 +103,8 @@ export interface ActionsColumnOptions {
 /**
  * The row-actions column: pinned at the inline end by `DataTable`, hidden screen-reader header,
  * not hideable, not sortable, and cells wrapped in `RowActions` so every list in a panel shares
- * the same alignment, button size and structure.
+ * the same alignment, button size and structure. `render` gets the row's data (`order.id`), not
+ * TanStack's `Row` (`row.original.id`).
  *
  * @example
  * export const orderColumns = col.columns([

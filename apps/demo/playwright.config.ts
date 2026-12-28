@@ -40,7 +40,21 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'], viewport } },
+    {
+      name: 'firefox',
+      use: {
+        ...devices['Desktop Firefox'],
+        viewport,
+        // CI's container has no mouse, so Firefox says `hover: none` there and the panel hides its
+        // shortcut keys. This is a computer with a mouse: fine (2) + hover (4).
+        launchOptions: {
+          firefoxUserPrefs: {
+            'ui.primaryPointerCapabilities': 6,
+            'ui.allPointerCapabilities': 6,
+          },
+        },
+      },
+    },
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'], viewport, deviceScaleFactor: 1 },

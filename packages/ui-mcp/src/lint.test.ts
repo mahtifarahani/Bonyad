@@ -87,7 +87,7 @@ describe('lintUiSource', () => {
     expect(issues).toEqual([
       expect.objectContaining({
         level: 'error',
-        check: 'base-ui',
+        check: 'as-child',
         line: 2,
         fix: expect.stringContaining('render={<Link ... />}'),
       }),
@@ -283,6 +283,129 @@ describe('lintUiSource', () => {
 )`,
       ),
     ).toEqual([])
+  })
+
+  it('reports a phone or an ID shown as the server gives it', () => {
+    const digits = (source: string) =>
+      lintUiSource('src/a.tsx', source, { persianDigits: true })
+        .filter((issue) => issue.check === 'digits')
+        .map(({ message }) => /: (\S+) is shown/.exec(message)?.[1])
+    expect(
+      digits(
+        'const a = `${patient.phone} — کد ملی ${patient.nationalId}`\nconst b = <p>موبایل: {row.original.guardian_phone}</p>',
+      ),
+    ).toEqual([
+      'patient.phone',
+      'patient.nationalId',
+      'row.original.guardian_phone',
+    ])
+    expect(
+      digits(
+        [
+          'const a = `کد ملی ${toPersianDigits(patient.nationalId)}`',
+          'const b = `موبایل ${phone}`',
+          'const c = `tel:${patient.phone}`',
+          'const d = `مدل ${item.phoneModel}`',
+          'const e = `${p.name} — ${p.phone}`',
+        ].join('\n'),
+      ),
+    ).toEqual([])
+  })
+
+  it('flags a part inside another overlay, or a radio item without its group', () => {
+    const names =
+      'Dialog, DialogContent, DialogTitle, DialogClose, SheetContent, SheetTitle, AlertDialogContent, DrawerContent, DrawerHeader, DrawerTitle, DrawerClose, PopoverContent, PopoverTitle, DropdownMenuContent, DropdownMenuGroup, DropdownMenuRadioGroup, DropdownMenuRadioItem'
+    const fixes = (jsx: string, imports = names) =>
+      lintUiSource(
+        'src/a.tsx',
+        `import { ${imports} } from '@bonyad/ui/dialog'\nconst a = (\n${jsx}\n)`,
+      )
+        .filter(({ check }) => check === 'parts')
+        .map(({ fix }) => /<(\w+)/.exec(fix!)?.[1])
+    for (const [jsx, right] of [
+      [
+        '<DrawerContent><DrawerHeader><DialogTitle>a</DialogTitle></DrawerHeader></DrawerContent>',
+        'DrawerTitle',
+      ],
+      [
+        '<SheetContent><Form form={form}><DrawerClose /></Form></SheetContent>',
+        'SheetClose',
+      ],
+      [
+        '<AlertDialogContent>{ok && <DialogClose>a</DialogClose>}</AlertDialogContent>',
+        'AlertDialogCancel',
+      ],
+      [
+        '<DialogContent><PopoverTitle>a</PopoverTitle></DialogContent>',
+        'DialogTitle',
+      ],
+      [
+        '<DropdownMenuContent><DropdownMenuGroup>{l.map((a) => <DropdownMenuRadioItem value={a} />)}</DropdownMenuGroup></DropdownMenuContent>',
+        'DropdownMenuRadioGroup',
+      ],
+    ] as const)
+      expect(fixes(jsx)).toEqual([right])
+    for (const jsx of [
+      // One primitive, the right one further out, a prop, the app's own component, no parent here.
+      '<SheetContent><DialogTitle>a</DialogTitle></SheetContent>',
+      '<DialogContent><DrawerContent><DialogClose /></DrawerContent></DialogContent>',
+      '<DrawerContent><Shell title={<DialogTitle>a</DialogTitle>} /></DrawerContent>',
+      '<DrawerContent><MyDialog><DialogTitle>a</DialogTitle></MyDialog></DrawerContent>',
+      '<PopoverContent><DialogClose /></PopoverContent>',
+      '<div><DrawerContent /><DialogTitle>a</DialogTitle></div>',
+      '<DropdownMenuContent><DropdownMenuRadioGroup><DropdownMenuRadioItem value="a" /></DropdownMenuRadioGroup></DropdownMenuContent>',
+      '<DropdownMenuRadioItem value="a" />',
+    ])
+      expect(fixes(jsx)).toEqual([])
+    // The app's own part of the same name.
+    expect(
+      fixes('<DrawerContent><DialogTitle /></DrawerContent>', 'DrawerContent'),
+    ).toEqual([])
+  })
+
+  it('flags an icon-only button without a name', () => {
+    const lines = (jsx: string) =>
+      checks(
+        `import { Button } from '@bonyad/ui/button'\nconst a = (\n${jsx}\n)`,
+      )
+    const nameless = [
+      '<Button size="icon"><IconX /></Button>',
+      '<Button size="icon-sm" className="[&>svg]:size-4" onClick={() => remove(item.id)}><IconX aria-hidden /></Button>',
+      '<button type="button" onClick={close}><svg viewBox="0 0 8 8"><path d="M0 0" /></svg></button>',
+      '<Button size="icon" render={<Link to="/a/$id" params={{ id: row.id }} />}><IconEye /></Button>',
+      '<DropdownMenuTrigger render={<Button variant="ghost" size="icon" />}><IconDots /></DropdownMenuTrigger>',
+      '<Button size="icon">{open ? <IconX /> : <IconMenu />}</Button>',
+      '<InputGroupButton size="icon-xs"><IconSearch /></InputGroupButton>',
+      // No text on a phone, where a tooltip would only describe it.
+      '<Button><IconPlus /><span className="hidden sm:inline">New</span></Button>',
+      '<Button><IconPlus /><span className="ms-1 max-sm:hidden">{t.create}</span></Button>',
+      '<Tooltip><TooltipTrigger render={<Button />}><IconX /><span className="hidden md:inline">Close</span></TooltipTrigger><TooltipContent>Close</TooltipContent></Tooltip>',
+    ]
+    for (const jsx of nameless) expect(lines(jsx)).toEqual(['warn:a11y:3'])
+
+    const fine = [
+      '<Button size="icon" aria-label="بستن"><IconX /></Button>',
+      '<Button size="icon" title={t.close}><IconX /></Button>',
+      '<Button size="icon"><IconX /><span className="sr-only">Close</span></Button>',
+      '<Button size="icon"><IconX aria-label="Close" /></Button>',
+      '<Button size="icon"><IconX />{label}</Button>',
+      '<Button size="icon">{open ? <IconX /> : label}</Button>',
+      '<Button><IconPlus /> New</Button>',
+      '<Button><IconPlus /><span className="hidden sm:inline">New order</span><span className="sm:hidden">New</span></Button>',
+      '<Button><IconPlus /><span className="overflow-hidden">New</span></Button>',
+      '<Button aria-label="New"><IconPlus /><span className="hidden sm:inline">New</span></Button>',
+      '<Button size="icon" {...props}><IconX /></Button>',
+      '<Button size="icon" id="find"><IconSearch /></Button>',
+      '<Button size="icon" render={<Link to="/a" aria-label="Open" />}><IconEye /></Button>',
+      '<DialogTrigger render={<Button size="icon" aria-label="Edit" />}><IconPencil /></DialogTrigger>',
+      '<Tooltip><TooltipTrigger render={<Button size="icon" />}><IconX /></TooltipTrigger><TooltipContent>Close</TooltipContent></Tooltip>',
+      // They name themselves.
+      '<RowAction label="Edit" size="icon"><IconPencil /></RowAction>',
+      '<ConfirmButton size="icon" tooltip="Delete"><IconTrash /></ConfirmButton>',
+      '<SidebarTrigger><IconMenu /></SidebarTrigger>',
+      '<ThemeToggle size="icon-sm" />',
+    ]
+    for (const jsx of fine) expect(lines(jsx)).toEqual([])
   })
 
   it('ignores non-code files', () => {

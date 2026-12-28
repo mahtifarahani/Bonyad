@@ -1,4 +1,5 @@
 import { tableSearch } from '@bonyad/ravand/table'
+import { toISODate } from '@bonyad/ui/lib/locale'
 import * as z from 'zod'
 
 import type { Locale } from '@/modules/Panel/i18n'
@@ -96,9 +97,9 @@ export type DiscountFormValues = z.input<
   ReturnType<typeof createDiscountFormSchema>
 >
 
-const todayIso = () => new Date().toISOString().slice(0, 10)
+const todayIso = () => toISODate(new Date())
 const plusDaysIso = (days: number) =>
-  new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10)
+  toISODate(new Date(Date.now() + days * 86_400_000))
 
 export const emptyDiscountForm = (): DiscountFormValues => ({
   code: '',

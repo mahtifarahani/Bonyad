@@ -17,6 +17,8 @@ const PATTERN = /(?<=[>}])([^<>{}"`]+)(?=[<{])|"((?:[^"\\\n]|\\.)*)"/g
 /** Strings that are code, not text: class lists, imports, identifiers, CSS, URLs. */
 function isCode(source, index, value) {
   const before = source.slice(Math.max(0, index - 40), index)
+  // A screen reader reads these, however short: aria-label="breadcrumb".
+  if (/\baria-(label|roledescription|valuetext)=$/.test(before)) return false
   if (
     /(className|class|from|import|href|src|id|htmlFor|name|type|variant|size|side|align|orientation|data-[\w-]+|role|value|defaultValue|mode|inputMode|autoComplete|dir|lang|key|form|accept|pattern)\s*=\s*$/.test(
       before,

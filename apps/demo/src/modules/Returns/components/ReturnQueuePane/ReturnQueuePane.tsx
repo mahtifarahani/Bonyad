@@ -75,7 +75,10 @@ export function ReturnQueuePane({
           value={tab}
           onValueChange={(value) => onTabChange(value as 'queue' | 'done')}
         >
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList
+            aria-label={t.queue.title}
+            className="grid w-full grid-cols-2"
+          >
             <TabsTrigger value="queue" className="gap-1.5">
               <span>{t.tabs.queue}</span>
               {counts && (

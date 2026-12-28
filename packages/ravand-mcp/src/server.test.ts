@@ -1,10 +1,13 @@
-import { dirname, resolve } from 'node:path'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { beforeAll, describe, expect, it } from 'vitest'
 
+import { scaffold } from './core/scaffold.js'
 import { knowledge } from './knowledge.js'
 import { createServer } from './server.js'
 
@@ -27,6 +30,21 @@ const call = async (name: string, args: Record<string, unknown> = {}) => {
     isError: Boolean(result.isError),
     structuredContent: result.structuredContent,
   }
+}
+
+/** A recipe, through every call its answers name. */
+async function wholeRecipe(slug: string, files?: string[]) {
+  let args: Record<string, unknown> | undefined = { slug, files }
+  let text = ''
+  while (args) {
+    const got = await call('ravand_get_recipe', args)
+    // One file is never cut.
+    expect(Buffer.byteLength(got.text)).toBeLessThan(13_000)
+    text += got.text
+    const next = /Call ravand_get_recipe\((\{.*\})\)/.exec(got.text)?.[1]
+    args = next ? (JSON.parse(next) as Record<string, unknown>) : undefined
+  }
+  return { text }
 }
 
 describe('@bonyad/ravand-mcp', () => {
@@ -86,7 +104,7 @@ describe('@bonyad/ravand-mcp', () => {
     )
     expect(recipe.text).toContain('One-language panel')
     expect(recipe.text).not.toContain('## Rules')
-    const setup = await call('ravand_get_recipe', { slug: 'setup' })
+    const setup = await wholeRecipe('setup')
     expect(setup.text).not.toContain('## vite.config.ts')
     expect(setup.text).toContain('ravand_scaffold')
     expect(setup.text).toContain('## src/styles/index.css\n\n```css')
@@ -100,17 +118,17 @@ describe('@bonyad/ravand-mcp', () => {
     expect(setup.text).toContain('`@/routeTree.gen` is generated')
     const denied = await call('ravand_get_recipe', { slug: 'denied' })
     expect(denied.text).toContain('`@/modules/Reports/Page`: your own page')
-    const mockApi = await call('ravand_get_recipe', { slug: 'mock-api' })
+    const mockApi = await wholeRecipe('mock-api')
     expect(mockApi.text).toContain('pnpm exec msw init public --save')
     expect(mockApi.text).toContain('## src/mocks/browser.ts')
     expect(mockApi.text).toContain('## src/mocks/handlers/index.ts')
     expect(mockApi.text).toContain('## src/mocks/handlers/orders.ts')
     expect(mockApi.text).toContain('## src/mocks/handlers/logs.ts')
     expect(mockApi.text).toContain('## src/mocks/db.ts')
-    const filtered = await call('ravand_get_recipe', {
-      slug: 'offset-list',
-      files: ['schemas.ts', 'Orders/api'],
-    })
+    const filtered = await wholeRecipe('offset-list', [
+      'schemas.ts',
+      'Orders/api',
+    ])
     expect(filtered.text).toContain('## src/modules/Orders/schemas.ts')
     expect(filtered.text).toContain('## src/modules/Orders/api.ts')
     expect(filtered.text).not.toContain('## src/modules/Orders/Page.tsx')
@@ -171,26 +189,39 @@ describe('@bonyad/ravand-mcp', () => {
     })
     expect(result.structuredContent).toHaveProperty('matches.length', 2)
 
-    const noMatch = await call('ravand_find', { query: 'chart' })
+    const noMatch = await call('ravand_find', { query: 'zebra' })
     expect(noMatch.isError).toBe(false)
     expect(noMatch.structuredContent).toEqual({ matches: [] })
-    expect(noMatch.text).toContain('ui_find_component({"needs":["chart"]})')
+    expect(noMatch.text).toContain('ui_find_component({"needs":["zebra"]})')
     expect(noMatch.text).toContain('bonyad-ui')
+
+    const missing = await call('ravand_find', { query: 'expandable rows' })
+    expect(missing.text).toMatch(/^\*\*Not built in: expandable rows\.\*\*/)
+    expect(missing.text).toContain('rowExpandingFeature')
+    expect(missing.text).toContain('To build it from:')
 
     const weakMatch = await call('ravand_find', { query: 'guardd' })
     expect(weakMatch.isError).toBe(false)
+    expect(weakMatch.text).toContain('Not sure about "guardd"')
     expect(weakMatch.text).toContain('ui_find_component({"needs":["guardd"]})')
   })
 
   it('batches details, fields and route metadata alongside compact indices', async () => {
     const compact = await call('ravand_get_api', { name: 'table' })
     expect(compact.text).toContain('useTableSearch')
-    expect(compact.text).toContain('includeTypes: true')
+    // The props' names, so nobody has to guess `trueLabel` for `yes`.
+    expect(compact.text).toContain('- `cell.BooleanCell` { yes, no }')
+    expect(compact.text).toContain(
+      '- `useTableSearch(route, schema, options?)`',
+    )
+    expect((await call('ravand_get_api', { name: 'dialog' })).text).toMatch(
+      /- `ConfirmButton` \{ .*confirmLabel.*…Button props \}/,
+    )
     expect(compact.text).not.toContain('export function')
     expect(
-      (await call('ravand_get_api', { name: 'table', includeTypes: true }))
+      (await call('ravand_get_api', { name: 'dialog', includeTypes: true }))
         .text,
-    ).toContain('export function useTableSearch')
+    ).toContain('export function showConfirm')
     const batch = await call('ravand_get_api', {
       names: [
         'Form',
@@ -228,11 +259,9 @@ describe('@bonyad/ravand-mcp', () => {
     })
     expect(overBatch.isError).toBe(false)
     expect(overBatch.text).toContain('## Form')
-    expect(overBatch.text).toContain('## guard')
     expect(overBatch.text).not.toContain('## useCan')
-    expect(overBatch.text).toContain('useCan, showModal')
-    expect(overBatch.text).toContain(
-      'ravand_get_api({"names":["useCan","showModal"]})',
+    expect(overBatch.text).toMatch(
+      /ravand_get_api\(\{"names":\[.*"useCan","showModal"\]\}\)/,
     )
 
     const tabLayout = await call('ravand_get_api', { name: 'TabLayout' })
@@ -256,6 +285,138 @@ describe('@bonyad/ravand-mcp', () => {
     expect(errorsBatch.isError).toBe(false)
     expect(errorsBatch.text).toContain('ErrorsAdapter')
     expect(errorsBatch.text).not.toContain('Showing 12 of')
+  })
+
+  it('keeps a long answer whole: what does not fit is named with its call', async () => {
+    const everything = await call('ravand_get_api', {
+      names: ['fields', 'staticData', 'table', 'app', 'form', 'layouts'],
+    })
+    expect(Buffer.byteLength(everything.text)).toBeLessThan(13_000)
+    expect(everything.text).toContain('`cell.BooleanCell` { yes, no }')
+
+    const full = await call('ravand_get_api', {
+      name: 'table',
+      includeTypes: true,
+    })
+    expect(Buffer.byteLength(full.text)).toBeLessThan(13_500)
+    const left = JSON.parse(
+      /Call ravand_get_api\((\{.*?\})\)/.exec(full.text)![1]!,
+    ) as { names: string[] }
+    expect(left.names).toHaveLength(10)
+    const next = await call('ravand_get_api', left)
+    expect(next.isError).toBe(false)
+    expect(next.text).toContain(`## ${left.names[0]}`)
+  })
+
+  it('says what a context gives, what a callback gets, and which parameters a tool has', async () => {
+    const { text } = await call('ravand_get_api', { name: 'table' })
+    expect(text).toContain(
+      '`header.DataTableColumnHeader` { title } (the column comes from the header)',
+    )
+    expect(text).toContain(
+      '`table.DataTableSelectionBar` { children: (rows: TData[], clear: () => void) => ReactNode }',
+    )
+    expect(text).toContain('actionsColumn(render: (row: TData) => ReactNode')
+    const field = await call('ravand_get_api', {
+      name: 'field.SegmentedControl',
+    })
+    expect(field.text).toContain('it takes `<SegmentedControlItem>` children')
+
+    const check = await call('ravand_check', { folder: '/app' })
+    expect(check.isError).toBe(true)
+    expect(check.text).toContain(
+      'ravand_check has no parameter "folder". Its parameters: appDir, dir, files',
+    )
+    const byDir = await call('ravand_check', { dir: demo })
+    expect(byDir.isError).toBe(false)
+    expect(byDir.text).toMatch(/0 problems/)
+    const ideas = await call('ravand_get_page_ideas', { name: 'report' })
+    expect(ideas.text).toContain('Its parameters: page')
+  })
+
+  it('scaffolds by returning the CLI command, file list and next steps, and file contents only on request', async () => {
+    const args = {
+      feature: 'Customers',
+      kinds: ['list', 'form', 'dialog', 'tabs'],
+      title: 'مشتری‌ها',
+      apiPrefix: '',
+    }
+    const feature = await call('ravand_scaffold', args)
+    expect(feature.text).not.toContain('Left out')
+    expect(feature.text).not.toContain('--- src/modules/Customers/')
+    expect(feature.text).toMatch(
+      /^Run it in the app's own folder .* pass appDir next time/,
+    )
+    expect(feature.text).toContain(
+      '\nnpx -y -p @bonyad/ravand-mcp ravand add list form dialog tabs Customers --title "مشتری‌ها" --api-prefix ""\n',
+    )
+    expect(feature.text).toContain('Files (')
+    expect(feature.text).toContain('- src/modules/Customers/Page.tsx')
+    expect(feature.text).toContain('Next:')
+    expect(feature.text).toContain('No shell? Request contents by file name:')
+    for (const locale of ['fa-IR', 'en-US', 'ar-EG']) {
+      const panel = await call('ravand_scaffold', {
+        kinds: ['panel'],
+        title: "Mahdi's shop",
+        locale,
+      })
+      expect(panel.text).not.toContain('Left out')
+      expect(panel.text).not.toContain('--- vite.config.ts')
+      expect(panel.text).toContain(
+        `ravand add panel "Mahdi's shop" --locale ${locale}\n`,
+      )
+    }
+
+    const dir = mkdtempSync(join(tmpdir(), 'ravand-server-'))
+    try {
+      mkdirSync(join(dir, 'node_modules/@bonyad/ravand-mcp'), {
+        recursive: true,
+      })
+      mkdirSync(join(dir, 'src'))
+      writeFileSync(join(dir, 'package-lock.json'), '{}')
+      writeFileSync(join(dir, 'src/main.tsx'), '')
+      const panel = await call('ravand_scaffold', {
+        kinds: ['panel'],
+        appDir: dir,
+      })
+      expect(panel.text).toContain(`cd ${dir} && npx ravand add panel\n`)
+      expect(panel.text).toMatch(/^Run this: /)
+      writeFileSync(join(dir, 'package.json'), '{ "workspaces": ["apps/*"] }')
+      const root = await call('ravand_scaffold', {
+        kinds: ['panel'],
+        appDir: dir,
+      })
+      expect(root.isError).toBe(true)
+      expect(root.text).toContain(`${dir} is the root of a workspace`)
+      expect(panel.text).toContain(
+        'It stops while src/main.tsx exists: add --force to overwrite.',
+      )
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+
+    const part = await call('ravand_scaffold', { ...args, files: ['types.ts'] })
+    expect(part.text).toMatch(/^--- src\/modules\/Customers\/types\.ts/)
+    const none = await call('ravand_scaffold', { ...args, files: ['nope.ts'] })
+    expect(none.text).toContain('This scaffold has: src/modules/Customers/')
+  })
+
+  it('puts the props before the prose, and answers for every name it shows', async () => {
+    const { text } = await call('ravand_get_api', { name: 'ConfirmButton' })
+    expect(text.indexOf('confirmLabel?: string')).toBeGreaterThan(0)
+    expect(text.indexOf('confirmLabel?: string')).toBeLessThan(
+      text.indexOf('A button that asks first'),
+    )
+    for (const [name, part] of [
+      ['DateRangeOptions', 'maxDays?: number'],
+      ['UiStrings', "ui_get_component({ name: 'UiStrings' })"],
+      ['CardHeader', 'ui_get_component({ name: "card" })'],
+      ['Select', '### field.Select'],
+    ]) {
+      const answer = await call('ravand_get_api', { name })
+      expect(answer.isError).toBe(false)
+      expect(answer.text).toContain(part)
+    }
   })
 
   it('prefers enhanced docs and includes recipe backlinks', async () => {
@@ -315,6 +476,7 @@ describe('@bonyad/ravand-mcp', () => {
     const files = await call('ravand_scaffold', {
       feature: 'Customers',
       kinds: ['list'],
+      files: ['Page.tsx', 'types.ts'],
     })
     expect(files.text).toContain('--- src/modules/Customers/Page.tsx')
     expect(files.text).toContain(
@@ -327,13 +489,15 @@ describe('@bonyad/ravand-mcp', () => {
       kinds: ['list'],
       locale: 'en',
       routing: 'code',
+      files: ['routes.tsx', 'schemas.ts'],
     })
-    expect(code.text).toContain('routes.snippet.tsx')
+    expect(code.text).toContain('routes.tsx')
     expect(code.text).toContain("label: 'Search'")
     const prefixed = await call('ravand_scaffold', {
       feature: 'Customer',
       kinds: ['list', 'form'],
       apiPrefix: '/v1',
+      files: ['api.ts', 'Create/Page.tsx'],
     })
     expect(prefixed.text).toContain("request<CustomerItem>('/v1/customer', {")
     expect(prefixed.text).toContain('export function CustomerCreatePage()')
@@ -342,21 +506,29 @@ describe('@bonyad/ravand-mcp', () => {
       locale: 'en',
     })
     expect(panel.isError).toBe(false)
-    expect(panel.text).toContain('--- vite.config.ts\n')
-    expect(panel.text).toContain('--- src/styles/index.css\n```css\n')
-    expect(panel.text).toContain(
+    expect(panel.text).toContain('- vite.config.ts')
+    expect(panel.text).toContain('- src/styles/index.css')
+    expect(panel.text).toContain('pnpm exec msw init public --save')
+    const panelFiles = await call('ravand_scaffold', {
+      kinds: ['panel'],
+      locale: 'en',
+      files: ['vite.config.ts', 'index.css', '__root.tsx'],
+    })
+    expect(panelFiles.text).toContain('--- vite.config.ts\n')
+    expect(panelFiles.text).toContain('--- src/styles/index.css\n```css\n')
+    expect(panelFiles.text).toContain(
       '<RavandProvider locale="en-US" errors={errors}>',
     )
-    expect(panel.text).toContain('pnpm exec msw init public --save')
 
     const arPanel = await call('ravand_scaffold', {
       kinds: ['panel'],
       locale: 'ar-EG',
+      files: ['index.html', '__root.tsx'],
     })
     expect(arPanel.isError).toBe(false)
     expect(arPanel.text).toContain('<html lang="ar-EG" dir="rtl">')
     expect(arPanel.text).toContain(
-      '<RavandProvider locale="ar-EG" errors={errors}>',
+      '<RavandProvider locale="ar-EG" strings={strings} uiStrings={uiStrings} errors={errors}>',
     )
     expect(arPanel.text).toContain('uiStrings')
 
@@ -373,7 +545,40 @@ describe('@bonyad/ravand-mcp', () => {
     })
     expect(inferredEn.isError).toBe(false)
     expect(inferredEn.text).not.toMatch(/\p{Script=Arabic}/u)
-    expect(inferredEn.text).toMatch(/^> REQUIRED.*'vehicles\.read'/)
+    expect(inferredEn.text).toContain("'vehicles.read'")
+
+    // In an app, the summary lists the panel edits and `files` returns their exact diffs.
+    const app = mkdtempSync(join(tmpdir(), 'ravand-server-'))
+    try {
+      for (const file of scaffold({ kinds: ['panel'], routing: 'code' })
+        .files) {
+        mkdirSync(dirname(join(app, 'src', file.path)), { recursive: true })
+        writeFileSync(join(app, 'src', file.path), file.code)
+      }
+      const inApp = await call('ravand_scaffold', {
+        feature: 'Orders',
+        kinds: ['list'],
+        appDir: app,
+      })
+      expect(inApp.text).toContain('Edits (')
+      expect(inApp.text).toContain('- src/modules/Panel/auth.ts:')
+      expect(inApp.text).toContain('- src/router.ts:')
+      const inAppFiles = await call('ravand_scaffold', {
+        feature: 'Orders',
+        kinds: ['list'],
+        appDir: app,
+        files: ['routes.tsx', 'auth.ts', 'router.ts'],
+      })
+      expect(inAppFiles.text).toContain('--- src/modules/Orders/routes.tsx')
+      expect(inAppFiles.text).toContain(
+        "with\n```ts\nexport type Permission = 'dashboard.read' | 'orders.read'\n```",
+      )
+      expect(inAppFiles.text).toContain(
+        'panelRoute.addChildren([dashboardRoute, ordersRoutes])',
+      )
+    } finally {
+      rmSync(app, { recursive: true, force: true })
+    }
 
     const result = await call('ravand_check', { appDir: demo })
     expect(result.text).toMatch(/0 problems/)

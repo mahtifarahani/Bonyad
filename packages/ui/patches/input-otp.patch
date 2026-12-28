@@ -1,0 +1,68 @@
+Why:
+1. In RTL pages the slots ran right to left, so 123456 read 654321. The code is always left to
+   right, while `w-fit` and `rtl:justify-end` keep it at the page's text side.
+2. The slots show the digits of the app's locale; the value stays Latin. (UI SDK turns typed and
+   pasted Persian and Arabic digits into Latin ones by itself, but shows nothing for a `value` or
+   `defaultValue` written in them.)
+3. The field craft of input.patch.
+
+--- a/packages/ui/src/components/ui/input-otp.tsx
++++ b/packages/ui/src/components/ui/input-otp.tsx
+@@ -3,6 +3,9 @@
+ import { cn } from "tailwind-variants"
+ import { IconMinus } from "@tabler/icons-react"
+ 
++import { useLocale } from "@/components/bonyad/locale"
++import { toLatinDigits } from "@/lib/locale"
++
+ const REGEXP_ONLY_DIGITS = /^\d+$/
+ const REGEXP_ONLY_CHARS = /^[a-zA-Z]+$/
+ const REGEXP_ONLY_DIGITS_AND_CHARS = /^[a-zA-Z0-9]+$/
+@@ -10,14 +13,22 @@
+ function InputOTP({
+   className,
+   containerClassName,
++  value,
++  defaultValue,
+   ...props
+ }: React.ComponentProps<typeof OTPInputPrimitive.OTPInput> & {
+   containerClassName?: string
+ }) {
+   return (
+     <OTPInputPrimitive.OTPInput
++      // A code reads left to right in every language.
++      dir="ltr"
++      value={value === undefined ? undefined : toLatinDigits(value)}
++      defaultValue={
++        defaultValue === undefined ? undefined : toLatinDigits(defaultValue)
++      }
+       className={cn(
+-        "flex items-center gap-2 has-disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50",
++        "flex w-fit items-center rtl:justify-end gap-2 has-disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50",
+         containerClassName,
+         className
+       )}
+@@ -45,10 +56,13 @@
+   className,
+   ...props
+ }: React.ComponentProps<typeof OTPInputPrimitive.OTPInputSlot>) {
++  // The value stays Latin; the box shows the app's own digits.
++  const { formatDigits } = useLocale()
++
+   return (
+     <OTPInputPrimitive.OTPInputSlot
+       className={cn(
+-        "relative flex size-9 items-center justify-center border-y border-e border-input text-sm shadow-xs transition-all outline-none first:rounded-s-md first:border-s last:rounded-e-md aria-invalid:border-destructive data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-3 data-[active=true]:ring-ring/50 data-[active=true]:aria-invalid:border-destructive data-[active=true]:aria-invalid:ring-destructive/20 dark:bg-input/30 dark:data-[active=true]:aria-invalid:ring-destructive/40",
++        "relative flex size-10 items-center justify-center border-y border-e border-input bg-(--field-surface) text-sm shadow-xs transition-all outline-none first:rounded-s-md first:border-s last:rounded-e-md aria-invalid:border-destructive data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-3 data-[active=true]:ring-ring/20 data-[active=true]:aria-invalid:border-destructive data-[active=true]:aria-invalid:ring-destructive/20 dark:data-[active=true]:aria-invalid:ring-destructive/40",
+         className
+       )}
+       render={(slotProps, state) => (
+@@ -58,7 +72,7 @@
+     >
+       {(state) => (
+         <>
+-          {state.char}
++          {state.char && formatDigits(state.char)}
+           {state.hasFakeCaret && (
+             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+               <div className="h-4 w-px animate-caret-blink bg-foreground duration-1000" />

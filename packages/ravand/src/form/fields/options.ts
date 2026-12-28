@@ -7,8 +7,8 @@ export interface SelectOption {
 }
 
 /**
- * The choices of `field.Select`, `NativeSelect`, `Combobox` and `RadioGroup`: value → label, or a
- * list. Use a list when the values are numeric ids, as JavaScript sorts such keys of a record by
+ * The choices of `field.Select`, `NativeSelect`, `Combobox`, `Listbox` and `RadioGroup`: value → label,
+ * or a list. Use a list when the values are numeric ids, as JavaScript sorts such keys of a record by
  * number, or when one option is `disabled`.
  *
  * @example
@@ -25,3 +25,9 @@ export function toOptionList(options: SelectOptions): readonly SelectOption[] {
         ([value, label]) => ({ value, label }),
       )
 }
+
+/** The picked value for a ui select: `null` for none. `''` is none too, unless an option has it. */
+export const pickedOf = (
+  value: string | undefined,
+  options: readonly SelectOption[] = [],
+) => value || (options.some((option) => option.value === value) ? value! : null)

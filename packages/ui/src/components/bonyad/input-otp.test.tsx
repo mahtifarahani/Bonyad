@@ -1,9 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as React from 'react'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
-import { DirectionProvider } from '@/components/ui/direction'
+import { DirectionProvider } from '@/components/bonyad/direction'
 import {
   InputOTP,
   InputOTPGroup,
@@ -47,7 +47,7 @@ function SixSlots({ withSeparator = false }: { withSeparator?: boolean }) {
 }
 
 function slotTexts(container: HTMLElement) {
-  return [...container.querySelectorAll('[data-slot="input-otp-slot"]')].map(
+  return [...container.querySelectorAll('[data-slot="otp-input-slot"]')].map(
     (el) => el.textContent,
   )
 }
@@ -57,9 +57,9 @@ describe('InputOTP (patched)', () => {
     document.elementFromPoint ??= () => null
   })
   it('exports pattern constants from @bonyad/ui/input-otp', () => {
-    expect(REGEXP_ONLY_DIGITS).toBe('^\\d+$')
-    expect(REGEXP_ONLY_CHARS).toBe('^[a-zA-Z]+$')
-    expect(REGEXP_ONLY_DIGITS_AND_CHARS).toBe('^[a-zA-Z0-9]+$')
+    expect(REGEXP_ONLY_DIGITS.test('123')).toBe(true)
+    expect(REGEXP_ONLY_CHARS.test('a1')).toBe(false)
+    expect(REGEXP_ONLY_DIGITS_AND_CHARS.test('a1')).toBe(true)
   })
 
   it('keeps LTR direction on the container and input in RTL', () => {
@@ -70,12 +70,12 @@ describe('InputOTP (patched)', () => {
         </InputOTP>
       </Persian>,
     )
-    const wrapper = container.querySelector('[data-input-otp-container]')
-    expect(wrapper?.className).toContain('[direction:ltr]')
-    expect(wrapper?.className).toContain('rtl:justify-end')
-    expect(
-      screen.getByRole('textbox', { name: 'کد' }).getAttribute('dir'),
-    ).toBe('ltr')
+    const root = container.querySelector('[data-slot="otp-input"]')
+    expect(root?.getAttribute('dir')).toBe('ltr')
+    expect(root?.contains(screen.getByRole('textbox', { name: 'کد' }))).toBe(
+      true,
+    )
+    expect(root?.className).toContain('rtl:justify-end')
   })
 
   it('accepts Persian and Arabic digits with REGEXP_ONLY_DIGITS and submits Latin digits', async () => {
@@ -97,8 +97,8 @@ describe('InputOTP (patched)', () => {
             aria-label="کد"
             maxLength={6}
             pattern={REGEXP_ONLY_DIGITS}
-            onChange={onChange}
-            onComplete={onComplete}
+            onValueChange={onChange}
+            onValueCommit={onComplete}
           >
             <SixSlots />
           </InputOTP>
@@ -112,8 +112,8 @@ describe('InputOTP (patched)', () => {
     await user.keyboard('۱۲۳٤٥٦')
 
     expect(input.value).toBe('123456')
-    expect(onChange).toHaveBeenLastCalledWith('123456')
-    expect(onComplete).toHaveBeenCalledWith('123456')
+    expect(onChange).toHaveBeenLastCalledWith('123456', expect.anything())
+    expect(onComplete).toHaveBeenCalledWith('123456', expect.anything())
     expect(slotTexts(container)).toEqual(['۱', '۲', '۳', '۴', '۵', '۶'])
 
     await user.click(screen.getByRole('button', { name: 'ارسال' }))
@@ -150,7 +150,7 @@ describe('InputOTP (patched)', () => {
           maxLength={6}
           aria-label="کد"
           pattern={REGEXP_ONLY_DIGITS}
-          onComplete={onComplete}
+          onValueCommit={onComplete}
         >
           <SixSlots />
         </InputOTP>
@@ -162,7 +162,7 @@ describe('InputOTP (patched)', () => {
     await user.paste('۱۲۳٤٥٦')
 
     expect(input.value).toBe('123456')
-    expect(onComplete).toHaveBeenCalledWith('123456')
+    expect(onComplete).toHaveBeenCalledWith('123456', expect.anything())
   })
 
   it('handles controlled values, including replacing while full and Persian-formatted controlled values', async () => {
@@ -176,7 +176,7 @@ describe('InputOTP (patched)', () => {
             aria-label="کد"
             pattern={REGEXP_ONLY_DIGITS}
             value={formatPersian ? toPersianDigits(value) : value}
-            onChange={setValue}
+            onValueChange={setValue}
           >
             <SixSlots />
           </InputOTP>
@@ -210,9 +210,11 @@ describe('InputOTP (patched)', () => {
     render(<Controlled formatPersian />)
     const input2 = screen.getByRole<HTMLInputElement>('textbox', { name: 'کد' })
     expect(input2.value).toBe('123456')
-    fireEvent.change(input2, { target: { value: '۱' } })
-    fireEvent.change(input2, { target: { value: '1۲' } })
+    input2.focus()
+    input2.setSelectionRange(0, 6)
+    await user.keyboard('۱۲')
     expect(screen.getByTestId('state').textContent).toBe('12')
+    expect(input2.value).toBe('12')
   })
 
   it('preserves letters in alphanumeric and chars-only codes while rejecting digits in chars-only', async () => {
@@ -226,7 +228,7 @@ describe('InputOTP (patched)', () => {
           maxLength={4}
           aria-label="حرف و عدد"
           pattern={REGEXP_ONLY_DIGITS_AND_CHARS}
-          onChange={onAlpha}
+          onValueChange={onAlpha}
         >
           <InputOTPGroup>
             <InputOTPSlot index={0} />
@@ -239,7 +241,7 @@ describe('InputOTP (patched)', () => {
           maxLength={4}
           aria-label="فقط حرف"
           pattern={REGEXP_ONLY_CHARS}
-          onChange={onChars}
+          onValueChange={onChars}
         >
           <InputOTPGroup>
             <InputOTPSlot index={0} />
@@ -257,7 +259,7 @@ describe('InputOTP (patched)', () => {
     await user.click(alpha)
     await user.keyboard('A۱b۲')
     expect(alpha.value).toBe('A1b2')
-    expect(onAlpha).toHaveBeenLastCalledWith('A1b2')
+    expect(onAlpha).toHaveBeenLastCalledWith('A1b2', expect.anything())
     expect(slotTexts(container).slice(0, 4)).toEqual(['A', '۱', 'b', '۲'])
 
     const chars = screen.getByRole<HTMLInputElement>('textbox', {
@@ -269,6 +271,6 @@ describe('InputOTP (patched)', () => {
     expect(onChars).not.toHaveBeenCalled()
     await user.keyboard('AbCd')
     expect(chars.value).toBe('AbCd')
-    expect(onChars).toHaveBeenLastCalledWith('AbCd')
+    expect(onChars).toHaveBeenLastCalledWith('AbCd', expect.anything())
   })
 })

@@ -1,122 +1,188 @@
 "use client"
 
+import { UiStringsContext } from "@/lib/ui-strings"
 import * as React from "react"
-import { Combobox as ComboboxPrimitive } from "@base-ui/react"
+import * as ComboboxPrimitive from "@ui-sdk/react/combobox"
 import { cn } from "tailwind-variants"
-import { PhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
-import { useIsMobile } from "@/hooks/use-mobile"
+import {
+  LabelScope,
+  useLabelPart,
+} from "@/components/bonyad/shared/group-label"
+import { useListAnnouncement } from "@/components/bonyad/shared/list-data"
+import { closeTopOnly } from "@/components/bonyad/shared/close-top-only"
+import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
 
 import { Button } from "@/components/ui/button"
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
-  InputGroupInput,
 } from "@/components/ui/input-group"
 import { IconChevronDown, IconX, IconCheck } from "@tabler/icons-react"
-import { UiStringsContext } from "@/lib/ui-strings"
 
-/**
- * On phones the options open as a drawer and the keyboard would cover a list below its input, so
- * the input outside becomes a button that shows the value, and the drawer gets the search field.
- */
-const PhoneSearchContext = React.createContext<{
-  needed: boolean
-  setNeeded: (needed: boolean) => void
-}>({ needed: false, setNeeded: () => {} })
+/** Whether a ComboboxInput sits in the popup, under a ComboboxTrigger, and not on the page. */
+const InPopupContext = React.createContext(false)
 
-const InsideContentContext = React.createContext(false)
+/** The ComboboxTrigger that opens the popup; without one the popup belongs to the input. */
+const TriggerContext = React.createContext<{
+  trigger: HTMLElement | null
+  setTrigger: React.Dispatch<React.SetStateAction<HTMLElement | null>>
+}>({ trigger: null, setTrigger: () => {} })
 
-const Combobox = function Combobox(
-  props: React.ComponentProps<typeof ComboboxPrimitive.Root>
-) {
-  const [needed, setNeeded] = React.useState(false)
-  const context = React.useMemo(() => ({ needed, setNeeded }), [needed])
-  return (
-    <PhoneSearchContext.Provider value={context}>
-      <ComboboxPrimitive.Root {...props} />
-    </PhoneSearchContext.Provider>
+function Combobox<T = string, Multiple extends boolean | undefined = false>({
+  controller,
+  onOpenChange,
+  onOpenChangeComplete,
+  onValueChange,
+  ...props
+}: ComboboxPrimitive.ComboboxProps<T, Multiple>) {
+  const announcement = useListAnnouncement()
+  const phone = usePhoneDrawer()
+  const [ownController] = React.useState(() =>
+    ComboboxPrimitive.createComboboxController<T, Multiple>()
   )
-} as typeof ComboboxPrimitive.Root
+  const combobox = controller ?? ownController
+  const returnFocus = React.useRef<(() => void) | null>(null)
+  const leftWithTab = React.useRef(false)
+  const [trigger, setTrigger] = React.useState<HTMLElement | null>(null)
+  const triggerContext = React.useMemo(
+    () => ({ trigger, setTrigger }),
+    [trigger]
+  )
 
-/** True where the input must be a button that opens the drawer. */
-function useOpensPhoneDrawer() {
-  const insideContent = React.useContext(InsideContentContext)
-  const { setNeeded } = React.useContext(PhoneSearchContext)
-  const opensDrawer = useIsMobile() && !insideContent
-  React.useEffect(() => {
-    if (!opensDrawer) return
-    setNeeded(true)
-    return () => setNeeded(false)
-  }, [opensDrawer, setNeeded])
-  return opensDrawer
+  const changeOpen: typeof onOpenChange = (open, details) => {
+    onOpenChange?.(open, details)
+    if (details.canceled) return
+    leftWithTab.current = details.reason === "focus-out"
+    if (!open) return
+    const { event } = details
+    const trigger =
+      event?.target instanceof Element
+        ? event.target.closest<HTMLElement>("[data-combobox-popup-trigger]")
+        : null
+    const touch = event instanceof PointerEvent && event.pointerType === "touch"
+    returnFocus.current = trigger
+      ? () => trigger.focus()
+      : phone && !touch
+        ? () => combobox.focus()
+        : null
+    // Safari doesn't focus a pressed button, and the popup gives focus back to what had it.
+    trigger?.focus()
+    // Search from empty, not from the label of the selected option.
+    if (trigger || phone) combobox.setQuery("")
+    // In a field on the page, select that label, so typing replaces it. UI SDK has focused the input
+    // by now, and waiting any longer would select what a fast typist has typed.
+    else if (details.reason !== "input-change") {
+      const input = document.activeElement
+      if (input instanceof HTMLInputElement) input.select()
+    }
+  }
+  const completeOpenChange = (open: boolean) => {
+    const lost = document.activeElement === document.body
+    if (!open && (lost || (phone && !leftWithTab.current)))
+      returnFocus.current?.()
+    onOpenChangeComplete?.(open)
+  }
+  const changeValue = (
+    value: unknown,
+    details: { reason: string; cancel: () => void }
+  ) => {
+    // Emptying the drawer's search keeps the selected option.
+    if (phone && value === null && details.reason === "input-change")
+      details.cancel()
+    else
+      (onValueChange as typeof changeValue | undefined)?.(value, details)
+  }
+
+  return (
+    <TriggerContext value={triggerContext}>
+      <ComboboxPrimitive.Combobox<T, Multiple>
+        {...({
+          announcement,
+          presentation: phone ? "sheet" : "popover",
+          ...props,
+          controller: combobox,
+          onOpenChange: closeTopOnly(changeOpen),
+          onOpenChangeComplete: completeOpenChange,
+          onValueChange: changeValue,
+        } as ComboboxPrimitive.ComboboxProps<T, Multiple>)}
+      />
+    </TriggerContext>
+  )
 }
 
-function ComboboxPhoneTrigger({
-  className,
+function ComboboxValue({
   children,
-  id,
-  disabled,
-  "aria-label": label,
-  "aria-labelledby": labelledBy,
-  "aria-describedby": describedBy,
-  "aria-invalid": invalid,
-}: ComboboxPrimitive.Input.Props) {
+  ...props
+}: Omit<
+  React.ComponentProps<typeof ComboboxPrimitive.ComboboxValue>,
+  "children"
+> & {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  children?: React.ReactNode | ((value: any) => React.ReactNode)
+}) {
   return (
-    <ComboboxPrimitive.Trigger
-      // Base UI gives these by itself only once the search field in the drawer has mounted.
-      role="combobox"
-      aria-haspopup="dialog"
-      tabIndex={0}
-      data-slot="input-group-control"
-      id={id}
-      disabled={disabled}
-      aria-label={label}
-      aria-labelledby={labelledBy}
-      aria-describedby={describedBy}
-      aria-invalid={invalid}
-      className={cn(
-        "h-full min-w-0 flex-1 cursor-default truncate text-start text-base outline-none data-placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-50",
-        className
-      )}
-    >
-      {children}
-    </ComboboxPrimitive.Trigger>
+    <ComboboxPrimitive.ComboboxValue {...props}>
+      {typeof children === "function"
+        ? (state) => children(state.value)
+        : children}
+    </ComboboxPrimitive.ComboboxValue>
   )
-}
-
-function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
-  return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />
 }
 
 function ComboboxTrigger({
   className,
   children,
+  ref,
   ...props
-}: ComboboxPrimitive.Trigger.Props) {
+}: Omit<
+  React.ComponentProps<typeof ComboboxPrimitive.ComboboxTrigger>,
+  "children"
+> & {
+  children?: React.ReactNode
+}) {
+  const { setTrigger } = React.use(TriggerContext)
+  const shareTrigger = React.useCallback(
+    (node: HTMLButtonElement | null) => {
+      setTrigger(node)
+      const cleanup = typeof ref === "function" ? ref(node) : undefined
+      if (ref && typeof ref !== "function") ref.current = node
+      // React calls a ref with a cleanup without null at the end, so this one always has one.
+      return () => {
+        setTrigger((now) => (now === node ? null : now))
+        if (typeof cleanup === "function") cleanup()
+        else if (typeof ref === "function") ref(null)
+        else if (ref) ref.current = null
+      }
+    },
+    [ref, setTrigger]
+  )
   return (
-    <ComboboxPrimitive.Trigger
-      data-slot="combobox-trigger"
+    <ComboboxPrimitive.ComboboxTrigger
+      ref={shareTrigger}
+      data-combobox-popup-trigger=""
       className={cn("[&_svg:not([class*='size-'])]:size-4", className)}
       {...props}
     >
       {children}
       <IconChevronDown className="pointer-events-none size-4 text-muted-foreground" />
-    </ComboboxPrimitive.Trigger>
+    </ComboboxPrimitive.ComboboxTrigger>
   )
 }
 
-function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
+function ComboboxClear({
+  className,
+  ...props
+}: React.ComponentProps<typeof ComboboxPrimitive.ComboboxClear>) {
   return (
-    <ComboboxPrimitive.Clear
-      data-slot="combobox-clear"
-      render={<InputGroupButton variant="ghost" size="icon-xs" />}
+    <ComboboxPrimitive.ComboboxClear
       aria-label={React.use(UiStringsContext)["Clear"]}
+      render={<InputGroupButton variant="ghost" size="icon-xs" />}
       className={cn(className)}
       {...props}
     >
       <IconX className="pointer-events-none" />
-    </ComboboxPrimitive.Clear>
+    </ComboboxPrimitive.ComboboxClear>
   )
 }
 
@@ -126,41 +192,42 @@ function ComboboxInput({
   disabled = false,
   showTrigger = true,
   showClear = false,
+  placeholder,
+  autoFocus,
   ...props
-}: ComboboxPrimitive.Input.Props & {
+}: React.ComponentProps<typeof ComboboxPrimitive.ComboboxInput> & {
+  children?: React.ReactNode
   showTrigger?: boolean
   showClear?: boolean
 }) {
-  const opensDrawer = useOpensPhoneDrawer()
+  const phone = usePhoneDrawer()
+  const inPopup = React.use(InPopupContext)
+  const searchOptions = React.use(UiStringsContext)["Search options"]
   return (
-    <InputGroup
-      data-disabled={disabled ? "true" : undefined}
-      className={cn("w-auto", className)}
-    >
-      {opensDrawer ? (
-        <ComboboxPhoneTrigger {...props} disabled={disabled} className="ps-3.5">
-          <ComboboxPrimitive.Value placeholder={props.placeholder} />
-        </ComboboxPhoneTrigger>
-      ) : (
-        <ComboboxPrimitive.Input
-          render={<InputGroupInput disabled={disabled} />}
-          {...props}
-        />
-      )}
-      <InputGroupAddon align="inline-end">
-        {opensDrawer && (
-          <IconChevronDown className="pointer-events-none group-has-data-[slot=combobox-clear]/input-group:hidden" />
-        )}
-        {showTrigger && !opensDrawer && (
-          <InputGroupButton
-            size="icon-xs"
-            variant="ghost"
-            render={<ComboboxTrigger />}
-            aria-label={React.use(UiStringsContext)["Show options"]}
-            data-slot="input-group-button"
-            className="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
-            disabled={disabled}
+    <InputGroup data-disabled={disabled ? "true" : undefined} className={cn("w-auto", className)}>
+      <ComboboxPrimitive.ComboboxInput
+        disabled={disabled}
+        // On a phone, focus would bring up the keyboard over the options.
+        autoFocus={autoFocus ?? (inPopup && !phone)}
+        placeholder={placeholder ?? (phone ? searchOptions : undefined)}
+        render={
+          <input
+            data-slot="input-group-control"
+            className="h-9 w-full min-w-0 flex-1 rounded-none border-0 border-input bg-transparent px-3.5 py-1 text-base shadow-none ring-0 transition-[color,box-shadow] outline-none file:h-7 file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-0 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-0 aria-invalid:ring-destructive/20 md:text-sm dark:bg-transparent dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
           />
+        }
+        {...props}
+      />
+      <InputGroupAddon align="inline-end">
+        {showTrigger && (
+          <ComboboxPrimitive.ComboboxTrigger
+            aria-label={React.use(UiStringsContext)["Show options"]}
+            render={<InputGroupButton size="icon-xs" variant="ghost" />}
+            className="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent [&_svg:not([class*='size-'])]:size-4"
+            disabled={disabled}
+          >
+            <IconChevronDown className="pointer-events-none size-4 text-muted-foreground" />
+          </ComboboxPrimitive.ComboboxTrigger>
         )}
         {showClear && <ComboboxClear disabled={disabled} />}
       </InputGroupAddon>
@@ -178,59 +245,60 @@ function ComboboxContent({
   anchor,
   children,
   ...props
-}: ComboboxPrimitive.Popup.Props &
-  Pick<
-    ComboboxPrimitive.Positioner.Props,
-    "side" | "align" | "sideOffset" | "alignOffset" | "anchor"
-  >) {
-  const strings = React.use(UiStringsContext)
-  const search = React.useContext(PhoneSearchContext).needed
+}: Omit<
+  React.ComponentProps<typeof ComboboxPrimitive.ComboboxContent>,
+  "anchor" | "children"
+> & {
+  children?: React.ReactNode
+  anchor?:
+    | React.ComponentProps<typeof ComboboxPrimitive.ComboboxContent>["anchor"]
+    | React.RefObject<HTMLElement | null>
+}) {
+  const { trigger } = React.use(TriggerContext)
   return (
-    <ComboboxPrimitive.Portal>
-      <ComboboxPrimitive.Backdrop data-slot="phone-drawer-scrim" />
-      <ComboboxPrimitive.Positioner
-        side={side}
-        sideOffset={sideOffset}
-        align={align}
-        alignOffset={alignOffset}
-        anchor={anchor}
-        className="isolate z-50"
-      >
-        <ComboboxPrimitive.Popup
-          data-slot="combobox-content"
-          data-chips={!!anchor}
-          aria-label={search ? strings["Search options"] : undefined}
-          className={cn("group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-border duration-100 data-[chips=true]:min-w-(--anchor-width) data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
-          {...props}
-        >
-          <PhoneDrawerGrip />
-          <InsideContentContext.Provider value={true}>
-            {search && (
-              <ComboboxInput
-                showTrigger={false}
-                aria-label={strings["Search options"]}
-                placeholder={strings["Search options"]}
-              />
-            )}
-            {children}
-          </InsideContentContext.Provider>
-        </ComboboxPrimitive.Popup>
-      </ComboboxPrimitive.Positioner>
-    </ComboboxPrimitive.Portal>
+    <ComboboxPrimitive.ComboboxContent
+      side={side}
+      sideOffset={sideOffset}
+      align={align}
+      alignOffset={alignOffset}
+      anchor={
+        typeof anchor === "object" && anchor !== null && "current" in anchor
+          ? anchor.current
+          : (anchor ?? trigger ?? undefined)
+      }
+      data-chips={!!anchor}
+      className={cn("group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-border duration-100 data-[chips=true]:min-w-(--anchor-width) data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
+      {...props}
+    >
+      <InPopupContext value={true}>{children}</InPopupContext>
+    </ComboboxPrimitive.ComboboxContent>
   )
 }
 
-function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
+function ComboboxList({
+  className,
+  children,
+  ...props
+}: Omit<
+  React.ComponentProps<typeof ComboboxPrimitive.ComboboxList>,
+  "children"
+> & {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  children?: React.ReactNode | ((item: any, index: number) => React.ReactNode)
+}) {
   return (
-    <ComboboxPrimitive.List
-      data-slot="combobox-list"
+    <ComboboxPrimitive.ComboboxList
       aria-label={React.use(UiStringsContext)["Options"]}
       className={cn(
-        "no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1.5 data-empty:p-0",
+        "no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1.5 [--available-height:inherit] data-empty:p-0",
         className
       )}
       {...props}
-    />
+    >
+      {typeof children === "function"
+        ? (state) => state.items.map((item, index) => children(item, index))
+        : children}
+    </ComboboxPrimitive.ComboboxList>
   )
 }
 
@@ -238,10 +306,14 @@ function ComboboxItem({
   className,
   children,
   ...props
-}: ComboboxPrimitive.Item.Props) {
+}: Omit<
+  React.ComponentProps<typeof ComboboxPrimitive.ComboboxItem>,
+  "children"
+> & {
+  children?: React.ReactNode
+}) {
   return (
-    <ComboboxPrimitive.Item
-      data-slot="combobox-item"
+    <ComboboxPrimitive.ComboboxItem
       className={cn(
         "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pe-8 ps-2.5 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
@@ -249,50 +321,43 @@ function ComboboxItem({
       {...props}
     >
       {children}
-      <ComboboxPrimitive.ItemIndicator
-        render={
-          <span className="pointer-events-none absolute end-2 flex size-4 items-center justify-center" />
-        }
-      >
+      <ComboboxPrimitive.ComboboxItemIndicator className="pointer-events-none absolute end-2 flex size-4 items-center justify-center">
         <IconCheck className="pointer-events-none" />
-      </ComboboxPrimitive.ItemIndicator>
-    </ComboboxPrimitive.Item>
+      </ComboboxPrimitive.ComboboxItemIndicator>
+    </ComboboxPrimitive.ComboboxItem>
   )
 }
 
-function ComboboxGroup({ className, ...props }: ComboboxPrimitive.Group.Props) {
+function ComboboxGroup({
+  className,
+  ...props
+}: React.ComponentProps<typeof ComboboxPrimitive.ComboboxGroup>) {
   return (
-    <ComboboxPrimitive.Group
-      data-slot="combobox-group"
-      className={cn(className)}
-      {...props}
-    />
+    <LabelScope value={true}>
+      <ComboboxPrimitive.ComboboxGroup className={cn(className)} {...props} />
+    </LabelScope>
   )
 }
 
 function ComboboxLabel({
   className,
   ...props
-}: ComboboxPrimitive.GroupLabel.Props) {
+}: React.ComponentProps<typeof ComboboxPrimitive.ComboboxGroupLabel>) {
+  const Label = useLabelPart(ComboboxPrimitive.ComboboxGroupLabel)
   return (
-    <ComboboxPrimitive.GroupLabel
-      data-slot="combobox-label"
+    <Label
       className={cn("px-2 py-1.5 text-xs text-muted-foreground", className)}
       {...props}
     />
   )
 }
 
-function ComboboxCollection({ ...props }: ComboboxPrimitive.Collection.Props) {
+function ComboboxEmpty({
+  className,
+  ...props
+}: React.ComponentProps<typeof ComboboxPrimitive.ComboboxEmpty>) {
   return (
-    <ComboboxPrimitive.Collection data-slot="combobox-collection" {...props} />
-  )
-}
-
-function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
-  return (
-    <ComboboxPrimitive.Empty
-      data-slot="combobox-empty"
+    <ComboboxPrimitive.ComboboxEmpty
       className={cn(
         "hidden w-full justify-center py-2 text-center text-sm text-muted-foreground group-data-empty/combobox-content:flex",
         className
@@ -305,10 +370,9 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
 function ComboboxSeparator({
   className,
   ...props
-}: ComboboxPrimitive.Separator.Props) {
+}: React.ComponentProps<typeof ComboboxPrimitive.ComboboxSeparator>) {
   return (
-    <ComboboxPrimitive.Separator
-      data-slot="combobox-separator"
+    <ComboboxPrimitive.ComboboxSeparator
       className={cn("-mx-1 my-1 h-px bg-border", className)}
       {...props}
     />
@@ -318,11 +382,9 @@ function ComboboxSeparator({
 function ComboboxChips({
   className,
   ...props
-}: React.ComponentPropsWithRef<typeof ComboboxPrimitive.Chips> &
-  ComboboxPrimitive.Chips.Props) {
+}: React.ComponentProps<typeof ComboboxPrimitive.ComboboxChips>) {
   return (
-    <ComboboxPrimitive.Chips
-      data-slot="combobox-chips"
+    <ComboboxPrimitive.ComboboxChips
       className={cn(
         "flex min-h-10 flex-wrap items-center gap-1.5 rounded-md border border-input bg-(--field-surface) bg-clip-padding px-3.5 py-1.5 text-sm shadow-xs transition-[color,background-color,border-color,box-shadow] hover:border-(--input-hover) focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/20 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1.5 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40",
         className
@@ -337,57 +399,42 @@ function ComboboxChip({
   children,
   showRemove = true,
   ...props
-}: ComboboxPrimitive.Chip.Props & {
+}: Omit<
+  React.ComponentProps<typeof ComboboxPrimitive.ComboboxChip>,
+  "children"
+> & {
+  children?: React.ReactNode
+} & {
   showRemove?: boolean
 }) {
   return (
-    <ComboboxPrimitive.Chip
-      data-slot="combobox-chip"
+    <ComboboxPrimitive.ComboboxChip
       className={cn(
-        "flex h-[calc(--spacing(5.5))] w-fit items-center justify-center gap-1 rounded-sm bg-muted px-1.5 text-xs font-medium whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pe-0",
+        "flex h-[calc(--spacing(5.5))] w-fit items-center justify-center gap-1 rounded-sm bg-muted px-1.5 text-xs font-medium whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=button]:pe-0 has-data-[slot=combobox-chip-remove]:pe-0",
         className
       )}
       {...props}
     >
       {children}
       {showRemove && (
-        <ComboboxPrimitive.ChipRemove
+        <ComboboxPrimitive.ComboboxChipRemove
           render={<Button variant="ghost" size="icon-xs" />}
-          aria-label={[
-            React.use(UiStringsContext)["Remove"],
-            typeof children === "string" && children,
-          ]
-            .filter(Boolean)
-            .join(" ")}
           className="-ms-1 opacity-50 hover:opacity-100"
-          data-slot="combobox-chip-remove"
+          aria-label={[React.use(UiStringsContext)["Remove"], typeof children === "string" && children].filter(Boolean).join(" ")}
         >
           <IconX className="pointer-events-none" />
-        </ComboboxPrimitive.ChipRemove>
+        </ComboboxPrimitive.ComboboxChipRemove>
       )}
-    </ComboboxPrimitive.Chip>
+    </ComboboxPrimitive.ComboboxChip>
   )
 }
 
 function ComboboxChipsInput({
   className,
   ...props
-}: ComboboxPrimitive.Input.Props) {
-  if (useOpensPhoneDrawer())
-    return (
-      <ComboboxPhoneTrigger
-        {...props}
-        className={cn(
-          "min-h-7 min-w-16 px-1 text-muted-foreground",
-          typeof className === "string" && className
-        )}
-      >
-        {props.placeholder ?? <IconChevronDown className="ms-auto size-4" />}
-      </ComboboxPhoneTrigger>
-    )
+}: React.ComponentProps<typeof ComboboxPrimitive.ComboboxInput>) {
   return (
-    <ComboboxPrimitive.Input
-      data-slot="combobox-chip-input"
+    <ComboboxPrimitive.ComboboxInput
       className={cn("min-w-16 flex-1 outline-none", className)}
       {...props}
     />
@@ -406,7 +453,6 @@ export {
   ComboboxItem,
   ComboboxGroup,
   ComboboxLabel,
-  ComboboxCollection,
   ComboboxEmpty,
   ComboboxSeparator,
   ComboboxChips,
@@ -416,3 +462,6 @@ export {
   ComboboxValue,
   useComboboxAnchor,
 }
+
+/** The props of `Combobox`. */
+export type ComboboxProps<T = string, Multiple extends boolean | undefined = false> = ComboboxPrimitive.ComboboxProps<T, Multiple>

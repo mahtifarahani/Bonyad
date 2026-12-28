@@ -37,7 +37,7 @@ function Alert({
   variant,
   color,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
+}: Omit<React.ComponentProps<"div">, "color"> & VariantProps<typeof alertVariants>) {
   return (
     <div
       data-slot="alert"
@@ -88,3 +88,6 @@ function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 export { Alert, AlertTitle, AlertDescription, AlertAction }
+
+/** The props of `Alert`. */
+export type AlertProps = React.ComponentProps<typeof Alert>

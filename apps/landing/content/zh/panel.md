@@ -70,7 +70,7 @@ Ravand 不存储 Token 或用户状态。你只需通过 `@bonyad/ravand/router`
 
 <!-- code 10 -->
 
-`RavandProvider` 统一挂载了 `DirectionProvider`、`LocaleProvider`、`TooltipProvider`、`ThemeProvider`、`HotkeysProvider`、`ErrorsContext`、`ModalProvider` 以及 Sonner 的 `Toaster`，切勿重复挂载。它默认采用 `locale="en-US"` 与 `dir={localeDirection(locale)}`（`"ltr"`）。如果是波斯语 RTL 后台，请设置 `<html lang="fa" dir="rtl">` 并传入 `locale="fa-IR"`。如果是其他语言（例如德语），请传入 `locale="de-DE"`、`currency="EUR"`、`strings`（Ravand 自身文案）和 `uiStrings`（`@bonyad/ui` 文案），缺失的键会自动回退到英语。参见[语言与方向](/docs/persian)。
+`RavandProvider` 统一挂载了 `DirectionProvider`、`LocaleProvider`、`ThemeProvider`、`HotkeysProvider`、`ErrorsContext`、`ModalProvider` 以及 Sonner 的 `Toaster`，切勿重复挂载。它默认采用 `locale="en-US"` 与 `dir={localeDirection(locale)}`（`"ltr"`）。如果是波斯语 RTL 后台，请设置 `<html lang="fa" dir="rtl">` 并传入 `locale="fa-IR"`。如果是其他语言（例如德语），请传入 `locale="de-DE"`、`currency="EUR"`、`strings`（Ravand 自身文案）和 `uiStrings`（`@bonyad/ui` 文案），缺失的键会自动回退到英语。参见[语言与方向](/docs/persian)。
 
 ## 受保护布局与路由守卫
 

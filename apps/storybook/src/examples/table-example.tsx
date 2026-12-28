@@ -1,5 +1,3 @@
-"use client"
-
 import {
   Example,
   ExampleWrapper,
@@ -384,20 +382,15 @@ function TableWithSelect() {
               <TableCell>
                 <Select
                   items={people}
-                  defaultValue={people.find(
-                    (person) => person.value === item.assignee
-                  )}
-                  itemToStringValue={(item) => {
-                    return item.value
-                  }}
+                  defaultValue={item.assignee}
                 >
-                  <SelectTrigger className="w-40" size="sm">
+                  <SelectTrigger aria-label={item.task} className="w-40" size="sm">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
                       {people.map((person) => (
-                        <SelectItem key={person.value} value={person}>
+                        <SelectItem key={person.value} value={person.value}>
                           {person.label}
                         </SelectItem>
                       ))}
@@ -430,6 +423,7 @@ function TableWithInput() {
             <TableCell className="font-medium">ماوس بی‌سیم</TableCell>
             <TableCell>
               <Input
+                aria-label="تعداد"
                 type="number"
                 defaultValue="1"
                 className="h-8 w-20"
@@ -442,6 +436,7 @@ function TableWithInput() {
             <TableCell className="font-medium">صفحه‌کلید مکانیکی</TableCell>
             <TableCell>
               <Input
+                aria-label="تعداد"
                 type="number"
                 defaultValue="2"
                 className="h-8 w-20"
@@ -454,6 +449,7 @@ function TableWithInput() {
             <TableCell className="font-medium">USB-C Hub</TableCell>
             <TableCell>
               <Input
+                aria-label="تعداد"
                 type="number"
                 defaultValue="1"
                 className="h-8 w-20"

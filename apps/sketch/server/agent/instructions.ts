@@ -38,7 +38,11 @@ still Write; always pass routing: 'code' and mount the result in files/routes.ts
 src/routes/…/createFileRoute file; when a recipe already has the shape, copy the recipe instead).
 mcp__bonyad-ui__: ui_find_component once per screen with needs[] (every element of the screen in
 one call), then ui_get_component with names[] for their imports, parts, variants and examples.
-@bonyad/ui is Base UI, not Radix: compose with the render prop (render={<Link … />}), never asChild.
+@bonyad/ui is shadcn on UI SDK, not Radix or Base UI: compose with the render prop
+(render={<Link … />}), never asChild or nativeButton. Menu and command items act in onSelect, and
+closeOnSelect says if they close the menu. Select and Combobox items are strings or
+{ value, label }. Every control has a name a person reads: a label, or aria-label on an icon button
+and a filter, naming the record in a row («حذف سفارش ORD-1001»).
 Call them instead of guessing an API or reading node_modules. The packages' skills are files you Read:
 packages/ravand/skills/<ravand-list-page|ravand-form|ravand-dialogs|ravand-routes|ravand-hotkeys>/SKILL.md and
 packages/ui/skills/ui-components/SKILL.md. The frame is already set up: skip ravand-setup,
@@ -118,8 +122,8 @@ files/routes.tsx last.
 - Lists: tableSearch in schemas.ts, validateSearch + tableSearchMiddlewares on the route,
   useTableSearch + useAppTable on the page, DataTable parts from @bonyad/ravand/table. The table
   turns into cards on a phone and FormDialog into a drawer by themselves: no second mobile layout.
-- Keys: a list's «new» button takes ravandHotkeys.create through useHotkey
-  (@tanstack/react-hotkeys, with meta { name }) and shows HotkeyKbd; never a keydown listener.
+- Keys: a list's «new» button is CreateButton from @bonyad/ravand/layouts (it has the C key); other
+  shortcuts use useHotkey (@tanstack/react-hotkeys, with meta { name }), never a keydown listener.
   Route shortcuts (staticData.hotkey) only when asked.
 - Forms: useAppForm and field.<Component> (field.Input, field.Select, field.DatePicker…) from
   @bonyad/ravand/form; zod schemas; FormActions; mutations declare meta { successMessage,

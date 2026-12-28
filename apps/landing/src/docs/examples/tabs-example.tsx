@@ -10,7 +10,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@bonyad/ui/dropdown-menu"
-import { Input } from "@bonyad/ui/input"
 import {
   Tabs,
   TabsContent,
@@ -34,7 +33,6 @@ export default function TabsExample() {
       <TabsLineDisabled />
       <TabsWithDropdown />
       <TabsVertical />
-      <TabsWithInputAndButton />
     </ExampleWrapper>
   )
 }
@@ -128,15 +126,15 @@ function TabsIconOnly() {
     <Example title="Icon Only">
       <Tabs defaultValue="home">
         <TabsList>
-          <TabsTrigger value="home">
+          <TabsTrigger aria-label="Home" value="home">
             <IconHome
             />
           </TabsTrigger>
-          <TabsTrigger value="search">
+          <TabsTrigger aria-label="Search" value="search">
             <IconSearch
             />
           </TabsTrigger>
-          <TabsTrigger value="settings">
+          <TabsTrigger aria-label="Settings" value="settings">
             <IconSettings
             />
           </TabsTrigger>
@@ -291,36 +289,6 @@ function TabsVertical() {
             Configure how you receive notifications and alerts. Choose which
             types of notifications you want to receive and how you want to
             receive them.
-          </TabsContent>
-        </div>
-      </Tabs>
-    </Example>
-  )
-}
-
-function TabsWithInputAndButton() {
-  return (
-    <Example title="With Input and Button" containerClassName="col-span-full">
-      <Tabs defaultValue="overview" className="mx-auto w-full max-w-lg">
-        <div className="flex items-center gap-4">
-          <TabsList>
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="analytics">Analytics</TabsTrigger>
-          </TabsList>
-          <div className="ms-auto flex items-center gap-2">
-            <Input placeholder="Search..." className="w-44" />
-            <Button>Action</Button>
-          </div>
-        </div>
-        <div className="border style-vega:rounded-lg style-vega:p-6 style-nova:rounded-lg style-nova:p-4 style-lyra:rounded-none style-lyra:p-4 style-maia:rounded-xl style-maia:p-6 style-mira:rounded-md style-mira:p-4 style-luma:rounded-xl style-luma:p-6 style-rhea:rounded-xl style-rhea:p-6">
-          <TabsContent value="overview">
-            View your dashboard metrics and key performance indicators.
-          </TabsContent>
-          <TabsContent value="analytics">
-            Detailed analytics and insights about your data.
-          </TabsContent>
-          <TabsContent value="reports">
-            Generate and view custom reports.
           </TabsContent>
         </div>
       </Tabs>

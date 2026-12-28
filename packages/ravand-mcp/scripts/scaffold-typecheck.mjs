@@ -1,7 +1,7 @@
 // Proves the scaffold compiles: copy the demo panel to a temp folder, scaffold features with every
 // combination of kinds, regenerate the route tree, then run tsc and `ravand check` on the result.
 //   node scripts/scaffold-typecheck.mjs   (after `pnpm build`)
-import { execFileSync } from 'node:child_process'
+import { execFile, execFileSync } from 'node:child_process'
 import {
   cpSync,
   mkdirSync,
@@ -15,6 +15,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { promisify } from 'node:util'
 
 import { check, formatCheck, scaffold } from '../dist/core/index.js'
 
@@ -41,6 +42,7 @@ const FEATURES = [
 
 try {
   cpSync(join(demo, 'src'), join(tmp, 'src'), { recursive: true })
+  cpSync(join(demo, 'public'), join(tmp, 'public'), { recursive: true })
   symlinkSync(join(demo, 'node_modules'), join(tmp, 'node_modules'))
   const tsconfig = JSON.parse(readFileSync(join(demo, 'tsconfig.json'), 'utf8'))
   tsconfig.include = ['src']
@@ -110,64 +112,73 @@ try {
   console.log(formatCheck(result))
   if (result.problems.length) process.exitCode = 1
 
-  // Also prove a fresh `panel` starter + a full feature compiles and passes `ravand check` across locales.
-  for (const locale of ['fa', 'en', 'de-DE', 'ar-EG']) {
-    const panelDir = mkdtempSync(join(tmpdir(), `ravand-panel-${locale}-`))
+  // A fresh panel and its features as people make them: only the CLI's commands, no edit by hand.
+  // Then the build (which writes the route tree), tsc and `ravand check`.
+  const run = promisify(execFile)
+  const bin = (name) => join(demo, 'node_modules/.bin', name)
+  const cli = join(repo, 'packages/ravand-mcp/dist/cli.js')
+  const provePanel = async ([locale, routing, ...flags]) => {
+    const name = `panel (${[locale, routing + ' routes', ...flags].join(', ')})`
+    const cwd = mkdtempSync(join(tmpdir(), `ravand-panel-${locale}-`))
+    const ravand = async (...args) =>
+      (await run(process.execPath, [cli, ...args], { cwd })).stdout
     try {
-      symlinkSync(join(demo, 'node_modules'), join(panelDir, 'node_modules'))
-      const panel = scaffold({ kinds: ['panel'], locale })
-      const feature = scaffold({
-        feature: 'Invoices',
-        kinds: ['list', 'form', 'dialog', 'tabs'],
-        locale,
-      })
-      for (const file of [...panel.files, ...feature.files]) {
-        const target = join(panelDir, 'src', file.path)
-        mkdirSync(dirname(target), { recursive: true })
-        writeFileSync(target, file.code)
-      }
-      const panelAuth = join(panelDir, 'src/modules/Panel/auth.ts')
-      writeFileSync(
-        panelAuth,
-        readFileSync(panelAuth, 'utf8').replace(
-          "export type Permission = 'dashboard.read'",
-          "export type Permission = 'dashboard.read' | 'invoices.read' | 'invoices.write'",
+      symlinkSync(join(demo, 'node_modules'), join(cwd, 'node_modules'))
+      cpSync(join(demo, 'package.json'), join(cwd, 'package.json'))
+      // Only a new panel is told its language, routing and layout.
+      const output = [
+        await ravand(
+          ...['add', 'panel', '--locale', locale, '--routing', routing],
+          ...flags,
         ),
-      )
-
-      const panelConfig = getConfig(
-        {
-          target: 'react',
-          routeToken: '__layout',
-          routesDirectory: join(panelDir, 'src/routes'),
-          generatedRouteTree: join(panelDir, 'src/routeTree.gen.ts'),
-        },
-        panelDir,
-      )
-      await new Generator({
-        config: panelConfig,
-        root: panelDir,
-        writeRouteFiles: false,
-      }).run()
-
-      execFileSync(
-        join(repo, 'node_modules/.bin/tsc'),
-        ['--noEmit', '-p', panelDir],
-        { stdio: 'inherit' },
-      )
-      const panelCheck = check(join(panelDir, 'src'))
+        await ravand('add', 'list', 'form', 'dialog', 'tabs', 'Invoices'),
+        await ravand('add', 'list', 'Drivers'),
+        await ravand('add', 'tabs', 'OrderItems'),
+      ].join('\n')
+      const wrong = []
+      if (/REQUIRED|msw init|trailingSlash/.test(output))
+        wrong.push(`a step is left to do by hand:\n${output}`)
+      await run(bin('vite'), ['build', '--mode', 'mock'], { cwd })
+      await run(bin('tsc'), ['--noEmit', '-p', cwd], { cwd })
+      const { problems, suggestions } = check(join(cwd, 'src'))
+      // Another language's texts are still to be translated, and the check says so.
+      if (suggestions.length) wrong.push('the scaffold writes an older way')
+      const expected = /^(?:fa|en)\b/.test(locale) ? [] : ['panel-strings']
+      if (problems.map(({ rule }) => rule).join() !== expected.join())
+        wrong.push(
+          formatCheck({
+            root: cwd,
+            files: 0,
+            problems,
+            suggestions: [],
+            escapes: [],
+          }),
+        )
       console.log(
-        `panel (${locale}) + Invoices: tsc OK, ${panelCheck.problems.length} check problems`,
+        `${name} + 3 features: ${wrong.length ? 'FAILED' : `build and tsc OK, ${problems.length} check problems (${expected.length} expected)`}`,
       )
-      if (panelCheck.problems.length) {
-        console.error(formatCheck(panelCheck))
-        process.exitCode = 1
-      }
+      if (wrong.length) throw new Error(wrong.join('\n'))
+    } catch (error) {
+      console.error(
+        `${name}: ${error.stdout ?? ''}${error.stderr ?? ''}${error.message}`,
+      )
+      process.exitCode = 1
     } finally {
-      if (keep) console.log(`kept ${panelDir}`)
-      else rmSync(panelDir, { recursive: true, force: true })
+      if (keep) console.log(`kept ${cwd}`)
+      else rmSync(cwd, { recursive: true, force: true })
     }
   }
+  const panels = [
+    ['fa', 'file'],
+    ['fa', 'code'],
+    ['en', 'file', '--layout', '(admin)'],
+    ['en', 'code', '--layout', '(admin)'],
+    ['de-DE', 'file'],
+    ['ar-EG', 'code'],
+  ]
+  // Three at a time.
+  for (let at = 0; at < panels.length; at += 3)
+    await Promise.all(panels.slice(at, at + 3).map(provePanel))
 } finally {
   if (keep) console.log(`kept ${tmp}`)
   else rmSync(tmp, { recursive: true, force: true })

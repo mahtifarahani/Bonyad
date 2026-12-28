@@ -4,7 +4,7 @@ Bonyad is an open-source UI and admin panel foundation for React apps in any lan
 Language and reading direction are set separately; English and Persian texts are built in, and
 Persian gets extra care (Jalali calendar, numbers in words, YekanBakh). Its packages:
 
-- `@bonyad/ui`: shadcn on Base UI with a HeroUI-inspired theme.
+- `@bonyad/ui`: shadcn on UI SDK (`@ui-sdk/react`) with a HeroUI-inspired theme.
 - `@bonyad/ravand`: the TanStack panel layer.
 - An MCP server for each package.
 
@@ -26,8 +26,7 @@ a public API.
   hand-written, with Persian content and fixed dates (`fixtures.ts`).
   - `shadcn:sync` also writes the same examples in English to `apps/landing/src/docs/examples`
     (GENERATED), which the docs' live previews run.
-  - `tests/a11y.spec.ts`: axe on every story, against the ratchet in `tests/a11y-baseline.json`.
-    New stories must pass with no baseline entry.
+  - `tests/a11y.spec.ts`: axe on every story, with no exceptions.
 - `apps/landing`: the public site and its docs, in several languages. Read `apps/landing/AGENTS.md`
   before changing it.
 - `packages/ravand`: `@bonyad/ravand`. See `packages/ravand/README.md`. One subpath per module
@@ -101,9 +100,11 @@ a public API.
   or `RavandStrings` (`packages/ravand/src/app/strings.ts`) in both English and Persian.
 - **Phone (below 768px): every overlay is a drawer** at the bottom of the screen: menus, selects,
   comboboxes, popovers, date pickers, dialogs, confirms, sheets and the sidebar. `@bonyad/ui` does it by
-  itself (`src/styles/phone-drawer.css`, `PhoneDrawerGrip`, `patches/viewport-phone-drawer.patch`), so
-  apps use the normal components and never swap or position them by hand. A new overlay component must
-  render `<PhoneDrawerGrip />` first in its popup. Only tooltips, hover cards and toasts are exempt.
+  itself (`src/styles/phone-drawer.css` and `bonyad/shared/phone-drawer.tsx`), so apps use the normal
+  components and never swap or position them by hand. A new overlay component passes
+  `presentation={usePhoneDrawer() ? 'sheet' : …}` to UI SDK, or wraps its popup's children in
+  `withPhoneDrawerGrip` where UI SDK has no sheet. Only tooltips, hover cards, toasts and
+  `TriggerMenu` (its list stays at the caret, over the keyboard) are exempt.
 - **Keep it simple:** build only what a real page needs, with no speculative options. A helper
   enters Ravand when three pages repeat it.
 - **Ravand exposes TanStack.** Hooks and options are TanStack's (`useAppForm`, `createTableHook`,

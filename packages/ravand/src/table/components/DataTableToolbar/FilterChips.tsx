@@ -8,20 +8,16 @@ import type { TableSearchController } from '../../search/useTableSearch/useTable
 
 export interface FilterChipsProps {
   search: TableSearchController
-  /** Custom filter controls replace the generated ones: show only «clear filters». */
-  custom?: boolean
 }
 
 /**
  * The active filters as removable chips (one per picked option of a multi-select), then
  * «پاک کردن فیلترها» ("Clear filters"). Renders nothing while no filter is set.
  */
-export function FilterChips({ search, custom = false }: FilterChipsProps) {
+export function FilterChips({ search }: FilterChipsProps) {
   const t = useRavandStrings()
   if (!search.hasFilters) return null
-  const chips = custom
-    ? []
-    : activeFilterChips(search.filters, search.search, t)
+  const chips = activeFilterChips(search.filters, search.search, t)
   return (
     <fieldset
       aria-label={t.activeFilters}

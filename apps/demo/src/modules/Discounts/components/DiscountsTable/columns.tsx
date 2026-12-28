@@ -1,6 +1,6 @@
 import { useRavandStrings } from '@bonyad/ravand/app'
 import { actionsColumn, createAppColumnHelper } from '@bonyad/ravand/table'
-import { Progress } from '@bonyad/ui/progress'
+import { Meter } from '@bonyad/ui/meter'
 import { Truncate } from '@bonyad/ui/truncate'
 import { Link } from '@tanstack/react-router'
 
@@ -42,6 +42,10 @@ function DiscountUsageCell({
       </span>
     )
   }
+  // Orange, then red, near the limit. It only matters while people can still use the code.
+  const runningOut =
+    discount.status === 'active' &&
+    discount.usedCount >= discount.usageLimit * 0.7
   const pct = Math.min(
     100,
     Math.round((discount.usedCount / Math.max(1, discount.usageLimit)) * 100),
@@ -57,7 +61,15 @@ function DiscountUsageCell({
         </span>
         <span>{formatNumber(pct / 100, { style: 'percent' })}</span>
       </div>
-      <Progress value={pct} aria-label={t.usage} />
+      <Meter
+        aria-label={t.usage}
+        value={discount.usedCount}
+        max={discount.usageLimit}
+        low={discount.usageLimit * 0.7}
+        high={discount.usageLimit * 0.9}
+        optimum={0}
+        color={runningOut ? undefined : 'primary'}
+      />
     </div>
   )
 }

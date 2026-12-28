@@ -1,3 +1,4 @@
+import { normalizeSearchText } from '@bonyad/ui/lib/locale'
 import { http, HttpResponse } from 'msw'
 
 import { isEnglishRequest, orders, products, type Product } from '../db'
@@ -8,7 +9,7 @@ const list = http.get('/api/products', ({ request }) => {
   const params = new URL(request.url).searchParams
   const page = Math.max(1, Math.trunc(Number(params.get('page'))) || 1)
   const size = Math.max(1, Math.trunc(Number(params.get('size'))) || 12)
-  const q = params.get('q')?.trim().toLowerCase()
+  const q = normalizeSearchText(params.get('q') ?? '')
   const categories = params.get('category')?.split(',').filter(Boolean) ?? []
   const statuses = params.get('status')?.split(',').filter(Boolean) ?? []
   const featured = params.get('featured')
@@ -18,9 +19,12 @@ const list = http.get('/api/products', ({ request }) => {
   const rows = products.filter(
     (product) =>
       (!q ||
-        [product.sku, product.name, product.nameEn].some((value) =>
-          value.toLowerCase().includes(q),
-        )) &&
+        [
+          product.sku,
+          product.name,
+          product.nameEn,
+          ...product.tags.flatMap((tag) => [tag.fa, tag.en]),
+        ].some((value) => normalizeSearchText(value).includes(q))) &&
       (!categories.length || categories.includes(product.category)) &&
       (!statuses.length || statuses.includes(product.status)) &&
       ((featured !== 'true' && featured !== 'false') ||
@@ -38,6 +42,15 @@ const list = http.get('/api/products', ({ request }) => {
     total: rows.length,
   })
 })
+
+/** GET /api/products/tags — the tags in use, for suggestions. */
+const listTags = http.get('/api/products/tags', () =>
+  HttpResponse.json([
+    ...new Map(
+      products.flatMap(({ tags }) => tags.map((tag) => [tag.fa, tag])),
+    ).values(),
+  ]),
+)
 
 function duplicateSku(request: Request, sku: string, id?: string) {
   if (
@@ -194,4 +207,12 @@ const remove = http.delete('/api/products/:id', ({ params, request }) => {
   return new HttpResponse(null, { status: 204 })
 })
 
-export const productHandlers = [list, updateStock, get, create, update, remove]
+export const productHandlers = [
+  list,
+  listTags,
+  updateStock,
+  get,
+  create,
+  update,
+  remove,
+]

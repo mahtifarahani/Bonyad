@@ -1,8 +1,5 @@
-import { PageLayout } from '@bonyad/ravand/layouts'
-import { useCan } from '@bonyad/ravand/router'
+import { CreateButton, PageLayout } from '@bonyad/ravand/layouts'
 import { useAppTable, useTableSearch } from '@bonyad/ravand/table'
-import { buttonVariants } from '@bonyad/ui/button'
-import { IconPlus } from '@tabler/icons-react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { getRouteApi, Link } from '@tanstack/react-router'
 
@@ -13,7 +10,6 @@ import { customersSearch } from './schemas'
 const route = getRouteApi('/(app)/customers/')
 
 export function CustomersPage() {
-  const can = useCan()
   const search = route.useSearch()
   const customers = useQuery({
     ...customersQuery(search),
@@ -29,14 +25,12 @@ export function CustomersPage() {
   return (
     <PageLayout
       actions={
-        can('customers.write') && (
-          <>
-            <Link to="/customers/new" className={buttonVariants()}>
-              <IconPlus data-icon="inline-start" />
-              مشتری جدید
-            </Link>
-          </>
-        )
+        <CreateButton
+          render={<Link to="/customers/new" />}
+          permission="customers.write"
+        >
+          مشتری جدید
+        </CreateButton>
       }
     >
       <table.AppTable>

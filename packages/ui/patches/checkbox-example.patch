@@ -1,0 +1,61 @@
+Why: UI SDK reports a CheckedState (boolean | "indeterminate"). The checkboxes in the table had no
+name for a screen reader or an agent.
+
+--- a/apps/landing/src/docs/examples/checkbox-example.tsx
++++ b/apps/landing/src/docs/examples/checkbox-example.tsx
+@@ -150,8 +150,8 @@
+ 
+   const selectAll = selectedRows.size === tableData.length
+ 
+-  const handleSelectAll = (checked: boolean) => {
+-    if (checked) {
++  const handleSelectAll = (checked: boolean | "indeterminate") => {
++    if (checked === true) {
+       setSelectedRows(new Set(tableData.map((row) => row.id)))
+     } else {
+       setSelectedRows(new Set())
+@@ -176,6 +176,7 @@
+             <TableHead className="w-8">
+               <Checkbox
+                 id="select-all"
++                aria-label="Select all"
+                 checked={selectAll}
+                 onCheckedChange={handleSelectAll}
+               />
+@@ -194,6 +195,7 @@
+               <TableCell>
+                 <Checkbox
+                   id={`row-${row.id}`}
++                  aria-label={row.name}
+                   checked={selectedRows.has(row.id)}
+                   onCheckedChange={(checked) =>
+                     handleSelectRow(row.id, checked === true)
+--- a/apps/storybook/src/examples/checkbox-example.tsx
++++ b/apps/storybook/src/examples/checkbox-example.tsx
+@@ -150,8 +150,8 @@
+ 
+   const selectAll = selectedRows.size === tableData.length
+ 
+-  const handleSelectAll = (checked: boolean) => {
+-    if (checked) {
++  const handleSelectAll = (checked: boolean | "indeterminate") => {
++    if (checked === true) {
+       setSelectedRows(new Set(tableData.map((row) => row.id)))
+     } else {
+       setSelectedRows(new Set())
+@@ -176,6 +176,7 @@
+             <TableHead className="w-8">
+               <Checkbox
+                 id="select-all"
++                aria-label="انتخاب همه"
+                 checked={selectAll}
+                 onCheckedChange={handleSelectAll}
+               />
+@@ -194,6 +195,7 @@
+               <TableCell>
+                 <Checkbox
+                   id={`row-${row.id}`}
++                  aria-label={row.name}
+                   checked={selectedRows.has(row.id)}
+                   onCheckedChange={(checked) =>
+                     handleSelectRow(row.id, checked === true)

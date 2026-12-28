@@ -12,7 +12,6 @@ import { createPortal } from 'react-dom'
 import { DirectionProvider } from '@bonyad/ui/direction'
 import { LocaleProvider } from '@bonyad/ui/locale'
 import { Toaster } from '@bonyad/ui/sonner'
-import { TooltipProvider } from '@bonyad/ui/tooltip'
 
 type ExampleModule = Record<string, ComponentType>
 type DemoModule = { default: ComponentType }
@@ -226,16 +225,14 @@ function PreviewMount({
     <PreviewErrorBoundary>
       <DirectionProvider direction={dir}>
         <LocaleProvider locale={locale} currency={persian ? undefined : 'USD'}>
-          <TooltipProvider>
-            <div
-              dir={dir}
-              lang={locale}
-              data-preview-stage={slot.component}
-              className="live-preview-stage not-prose font-sans"
-            >
-              <Loaded />
-            </div>
-          </TooltipProvider>
+          <div
+            dir={dir}
+            lang={locale}
+            data-preview-stage={slot.component}
+            className="live-preview-stage not-prose font-sans"
+          >
+            <Loaded />
+          </div>
         </LocaleProvider>
       </DirectionProvider>
     </PreviewErrorBoundary>

@@ -1,446 +1,302 @@
+// ravand_find: recipes, exports, fields and page ideas for a need, in English, Persian or Finglish.
 import {
   fieldBindings,
+  knowledge,
   STATIC_DATA_SUMMARY,
   type RavandKnowledge,
 } from './knowledge.js'
+import {
+  createMatcher,
+  fold,
+  type MatchDoc,
+  type Matcher,
+  type MatchPhrase,
+} from './match.js'
+import { type Topic, TOPICS } from './topics.js'
 
 export const SEARCH_KINDS = [
+  'missing',
   'recipe',
   'export',
   'field',
   'staticData',
   'pageIdea',
+  'ui',
+] as const
+
+export const NEXT_TOOLS = [
+  'ravand_get_recipe',
+  'ravand_get_api',
+  'ravand_get_page_ideas',
+  'ui_get_component',
 ] as const
 
 interface SearchEntry {
+  /** `missing`: Ravand has no ready part, and `note` says the way. `ui`: a @bonyad/ui component. */
   kind: (typeof SEARCH_KINDS)[number]
   id: string
   title: string
   module?: string
   summary: string
-  nextTool: 'ravand_get_recipe' | 'ravand_get_api' | 'ravand_get_page_ideas'
+  nextTool: (typeof NEXT_TOOLS)[number]
+  nextArgs: Record<string, string>
 }
 
 export interface SearchMatch extends SearchEntry {
-  nextArgs: Record<string, string>
+  /** How to do it, when knowing the name is not enough. */
+  note?: string
   reasons: string[]
+  /** Only some words or the spelling fit: the closest candidates, not an answer. */
   weak?: boolean
 }
 
-const concepts = [
-  // Page ideas match only through these aliases (`page:<slug>`).
-  {
-    aliases:
-      'page idea|page design|design page|design|ui ux|ux|چیدمان|چیدمان صفحه|طراحی|طراحی صفحه',
-    targets: ['page:start-here'],
-  },
-  {
-    aliases:
-      'dashboard|overview|overview page|home page|kpi|monitoring|داشبورد|پیشخوان|صفحه اصلی|شاخص|مانیتورینگ',
-    targets: ['page:dashboard', 'page:states-and-numbers'],
-  },
-  {
-    aliases: 'report|analytics|statistics|گزارش|آمار|تحلیل',
-    targets: ['page:report', 'page:states-and-numbers'],
-  },
-  {
-    aliases: 'list page|saved view|صفحه لیست|نمای ذخیره شده',
-    targets: ['page:list', 'offset-list'],
-  },
-  {
-    aliases:
-      'detail page|details page|record page|profile page|activity timeline|صفحه جزئیات|جزئیات|پرونده',
-    targets: ['page:detail', 'tabs'],
-  },
-  {
-    aliases:
-      'work queue|queue|inbox|approval|review page|ticket|صف|صندوق|تیکت|تأیید درخواست|تایید درخواست|کارتابل',
-    targets: ['page:work-queue'],
-  },
-  {
-    aliases:
-      'board page|kanban page|schedule page|map page|صفحه کانبان|صفحه برنامه|صفحه نقشه',
-    targets: ['page:board-schedule-and-map'],
-  },
-  {
-    aliases: 'setting|settings page|preferences|تنظیمات|صفحه تنظیمات',
-    targets: ['page:settings', 'tabs', 'form'],
-  },
-  {
-    aliases:
-      'phone|phone layout|mobile layout|mobile page|responsive|نسخه موبایل|واکنش گرا',
-    targets: ['page:phone'],
-  },
-  {
-    aliases:
-      'empty state|loading state|skeleton|number format|حالت خالی|وضعیت خالی',
-    targets: ['page:states-and-numbers'],
-  },
-  {
-    aliases: 'permission|access|role|rbac|دسترسی|مجوز|نقش',
-    targets: ['guard', 'useCan', 'staticData', 'denied', 'AccessDeniedError'],
-  },
-  {
-    aliases:
-      'login|log in|signin|sign in|auth|authentication|logout|sign out|session|ورود|احراز هویت|خروج',
-    targets: ['setup', 'guard', 'useCan', 'denied', 'AccessDeniedError'],
-  },
-  {
-    aliases:
-      'upload|file upload|image upload|photo|attachment|dropzone|آپلود|بارگذاری|آپلود فایل|آپلود عکس|بارگذاری عکس|پیوست',
-    targets: ['field.FileDropzone', 'FileDropzoneField'],
-  },
-  {
-    aliases:
-      'language|locale|i18n|internationalization|localization|bilingual|multilingual|rtl|ltr|direction|translation|translate|strings|ui strings|language switch|language switcher|locale provider|use locale|زبان|تغییر زبان|دوزبانه|چندزبانه|ترجمه|محلی‌سازی|راست چین|چپ چین|جهت',
-    targets: [
-      'RavandProvider',
-      'createRavandStrings',
-      'useRavandStrings',
-      'enRavandStrings',
-      'faRavandStrings',
-    ],
-  },
-  {
-    aliases: 'theme|dark mode|light mode|تم|حالت تاریک|حالت روشن',
-    targets: ['ThemeToggle', 'useTheme', 'RavandProvider'],
-  },
-  {
-    aliases: 'wizard|multi step|multistep|stepper|چند مرحله|چندمرحله|ویزارد',
-    targets: ['useAppForm', 'form'],
-  },
-  {
-    aliases:
-      'array field|field array|repeatable|line items|dynamic rows|فیلد آرایه|ردیف پویا|اقلام',
-    targets: ['form', 'useAppForm'],
-  },
-  {
-    aliases:
-      'mock|mock api|msw|fake backend|no backend|پشتیبان ساختگی|داده آزمایشی',
-    targets: ['mock-api'],
-  },
-  {
-    aliases: 'toast|notification|اعلان|پیام',
-    targets: ['createQueryClient', 'RavandMutationMeta'],
-  },
-  {
-    aliases: 'modal|dialog|confirmation|confirm|دیالوگ|تأیید|تایید',
-    targets: [
-      'createModal',
-      'showModal',
-      'FormDialog',
-      'showConfirm',
-      'ConfirmButton',
-    ],
-  },
-  {
-    aliases:
-      'breadcrumb|menu|sidebar|tab|bottom nav|bottom navigation|mobile nav|mobile menu|نوار پایین|ناوبری پایین|منوی موبایل|منوی پایین|منو|تب|مسیر راهنما|سایدبار',
-    targets: [
-      'MainLayout',
-      'useBreadcrumbs',
-      'useMenu',
-      'TabLayout',
-      'PageLayout',
-      'staticData',
-      'tabs',
-    ],
-  },
-  {
-    aliases:
-      'filter|table|pagination|sort|search|فیلتر|جدول|صفحه‌بندی|مرتب‌سازی|جستجو',
-    targets: [
-      'tableSearch',
-      'useTableSearch',
-      'useAppTable',
-      'offset-list',
-      'cursor-list',
-    ],
-  },
-  {
-    aliases: 'form|field|validation|فرم|فیلد|اعتبارسنجی',
-    targets: ['useAppForm', 'Form', 'FormActions', 'fields', 'form'],
-  },
-  {
-    aliases:
-      'hotkey|shortcut|keyboard|command palette|میانبر|کلید میانبر|پالت دستور',
-    targets: [
-      'keyboard-shortcuts',
-      'CommandPalette',
-      'ravandHotkeys',
-      'HotkeyKbd',
-      'useShortcuts',
-    ],
-  },
-  {
-    aliases: 'bulk|delete|row action|حذف|عملیات گروهی',
-    targets: [
-      'bulk-and-row-actions',
-      'selectColumn',
-      'DataTableSelectionBar',
-      'ConfirmButton',
-      'showConfirm',
-    ],
-  },
-  {
-    aliases:
-      'date picker|date range|jalali|shamsi|انتخاب تاریخ|بازه تاریخ|تاریخ شمسی',
-    targets: [
-      'field.DatePicker',
-      'field.DateRangePicker',
-      'dateRange',
-      'DateCell',
-    ],
-  },
-  {
-    aliases: 'money|currency|price|ارز|واحد پول|تومان|ریال|مبلغ|قیمت',
-    targets: ['field.MoneyInput', 'MoneyCell', 'RavandProvider'],
-  },
-  {
-    aliases: 'password|رمز عبور|کلمه عبور',
-    targets: ['field.PasswordInput'],
-  },
-  {
-    aliases: 'otp|verification code|کد تایید|کد تأیید|رمز یکبار مصرف',
-    targets: ['field.InputOTP'],
-  },
-  {
-    aliases: 'leave guard|unsaved|تغییرات ذخیره نشده',
-    targets: ['useLeaveGuard'],
-  },
-  {
-    aliases: 'error|backend error|خطا|خطای سرور',
-    targets: [
-      'defaultErrors',
-      'useErrors',
-      'ErrorPage',
-      'MainLayoutError',
-      'setup',
-    ],
-  },
-]
-
-function normalize(value: string) {
-  return value
-    .normalize('NFKC')
-    .replace(/ي/g, 'ی')
-    .replace(/ك/g, 'ک')
-    .replace(/\u200c/g, ' ')
-    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim()
+interface SearchIndex {
+  matcher: Matcher
+  entries: Map<string, SearchEntry>
 }
 
-function tokens(normalized: string) {
-  return normalized
-    .split(' ')
-    .filter(Boolean)
-    .map((word) => {
-      if (/^(ها|های)$/.test(word)) return ''
-      return word
-        .replace(/(.{3})(های|ها)$/u, '$1')
-        .replace(/^([a-z]{2,})ies$/, '$1y')
-        .replace(/^(status)es$/, '$1')
-        .replace(/^([a-z]{3,}(?:sh|ch|ss|x|z))es$/, '$1')
-        .replace(/^([a-z]{3,}[^sui])s$/, '$1')
+const TOPIC = 'topic:'
+const indexes = new WeakMap<RavandKnowledge, SearchIndex>()
+
+const topicPhrases = (topic: Topic, weight: number): MatchPhrase[] =>
+  topic.aliases.split('|').map((text) => ({ text, weight }))
+
+function searchIndex(k: RavandKnowledge): SearchIndex {
+  const cached = indexes.get(k)
+  if (cached) return cached
+  const entries = new Map<string, SearchEntry>()
+  const docs: MatchDoc[] = []
+  const add = (
+    entry: SearchEntry,
+    doc: { names?: string[]; phrases?: MatchPhrase[]; text?: string } = {},
+  ) => {
+    entries.set(entry.id, entry)
+    docs.push({
+      id: entry.id,
+      names: doc.names ?? [entry.id],
+      text: doc.text ?? '',
+      phrases: [
+        ...(doc.phrases ?? []),
+        // The first target is the answer; the others stay below it, in the topic's order.
+        ...TOPICS.filter((topic) => !topic.missing).flatMap((topic) => {
+          const place = topic.targets.indexOf(entry.id)
+          return place < 0
+            ? []
+            : topicPhrases(topic, Math.max(1.3 - 0.1 * place, 0.7))
+        }),
+      ],
     })
-    .filter(Boolean)
-}
-
-const wordCount = (value: string) => tokens(normalize(value)).length
-
-export function editDistance(a: string, b: string): number {
-  let row = Array.from({ length: b.length + 1 }, (_, i) => i)
-  for (let i = 0; i < a.length; i++) {
-    const next = [i + 1]
-    for (let j = 0; j < b.length; j++)
-      next.push(
-        Math.min(next[j] + 1, row[j + 1] + 1, row[j] + Number(a[i] !== b[j])),
-      )
-    row = next
-  }
-  return row[b.length]
-}
-
-export function searchRavand(k: RavandKnowledge, query: string, limit = 8) {
-  const phrase = normalize(query)
-  const words = [...new Set(tokens(phrase))]
-  if (!words.length) return []
-  const stemmed = words.join(' ')
-  const related = new Map<string, string>()
-  for (const { aliases, targets } of concepts) {
-    // The longest alias is the most specific one: "array field" beats "field".
-    const alias = aliases
-      .split('|')
-      .filter((value) =>
-        ` ${stemmed} `.includes(` ${tokens(normalize(value)).join(' ')} `),
-      )
-      .sort((a, b) => wordCount(b) - wordCount(a))[0]
-    if (!alias) continue
-    for (const id of targets)
-      if (wordCount(alias) > wordCount(related.get(id) ?? ''))
-        related.set(id, alias)
   }
 
-  const entries: { entry: SearchEntry; details: string[] }[] = [
-    ...k.recipes.map((recipe) => ({
-      entry: {
-        kind: 'recipe' as const,
+  for (const recipe of k.recipes)
+    add(
+      {
+        kind: 'recipe',
         id: recipe.slug,
         title: recipe.title,
         summary: recipe.summary,
-        nextTool: 'ravand_get_recipe' as const,
+        nextTool: 'ravand_get_recipe',
+        nextArgs: { slug: recipe.slug },
       },
-      details: recipe.points,
-    })),
-    ...k.modules.flatMap((module) =>
-      module.exports.map((api) => ({
-        entry: {
-          kind: 'export' as const,
+      {
+        names: [recipe.slug, recipe.title],
+        phrases: [{ text: recipe.title }],
+        text: `${recipe.summary} ${recipe.points.join(' ')}`,
+      },
+    )
+  for (const module of k.modules)
+    for (const api of module.exports) {
+      // `form` and `dialog` both export FormActionsTarget: the first one is its own module.
+      if (entries.has(api.name)) continue
+      add(
+        {
+          kind: 'export',
           id: api.name,
           title: api.name,
           module: module.name,
           summary:
             api.description.split('\n\n')[0] ||
             `${api.kind} from @bonyad/ravand/${module.name}`,
-          nextTool: 'ravand_get_api' as const,
+          nextTool: 'ravand_get_api',
+          nextArgs: { name: api.name },
         },
-        details: [api.description],
-      })),
-    ),
-    ...fieldBindings(k).map((field) => ({
-      entry: {
-        kind: 'field' as const,
-        id: `field.${field.name}`,
-        title: `field.${field.name}`,
+        {
+          // `SwitchField` is `field.Switch` for people: found by its exact name only.
+          phrases: /[a-z]Field$/.test(api.name)
+            ? []
+            : [
+                {
+                  text: api.name.replace(/^use(?=[A-Z])/, ''),
+                  // A type stands behind the part people use.
+                  weight: api.typeOnly || /^ravand/i.test(api.name) ? 0.5 : 0.9,
+                },
+              ],
+          text: api.description,
+        },
+      )
+    }
+  for (const field of fieldBindings(k)) {
+    const id = `field.${field.name}`
+    add(
+      {
+        kind: 'field',
+        id,
+        title: id,
         module: 'form',
         summary:
           field.description ||
           `Form binding for ${field.uiComponent ?? field.name}`,
-        nextTool: 'ravand_get_api' as const,
+        nextTool: 'ravand_get_api',
+        nextArgs: { name: id },
       },
-      details: [
-        field.name,
-        field.uiImport ?? '',
-        field.valueType ?? '',
-        ...(field.extraProps ?? []),
-      ],
-    })),
-    ...k.pageIdeas.map((idea) => ({
-      entry: {
-        kind: 'pageIdea' as const,
+      {
+        names: [id, field.name],
+        phrases: [
+          { text: field.name, weight: 1.1 },
+          { text: `${field.name} form field`, weight: 1.1 },
+          { text: `${field.name} field`, weight: 1.1 },
+          { text: `${field.name} form`, weight: 1.1 },
+          ...(k.uiNames?.[field.uiComponent ?? ''] ?? []).map((text) => ({
+            text,
+            weight: 0.95,
+          })),
+        ],
+        text: field.description,
+      },
+    )
+  }
+  add({
+    kind: 'field',
+    id: 'fields',
+    title: 'Every field.<Name>',
+    module: 'form',
+    summary: 'The form bindings of @bonyad/ui inputs, with their value types.',
+    nextTool: 'ravand_get_api',
+    nextArgs: { name: 'fields' },
+  })
+  for (const idea of k.pageIdeas)
+    add(
+      {
+        kind: 'pageIdea',
         id: `page:${idea.slug}`,
         title: `Page ideas: ${idea.title}`,
         summary: idea.summary,
-        nextTool: 'ravand_get_page_ideas' as const,
+        nextTool: 'ravand_get_page_ideas',
+        nextArgs: { page: idea.slug },
       },
-      details: [],
-    })),
-    {
-      entry: {
-        kind: 'staticData',
-        id: 'staticData',
-        title: 'Route staticData',
-        module: 'router',
-        summary: k.staticData?.description || STATIC_DATA_SUMMARY,
-        nextTool: 'ravand_get_api',
-      },
-      details: [
-        'StaticDataRouteOption',
-        STATIC_DATA_SUMMARY,
-        k.staticData?.signature ?? '',
-      ],
-    },
-  ]
-
-  const scored = entries.flatMap(({ entry, details }) => {
-    const labels = [normalize(entry.id), normalize(entry.title)]
-    if (entry.kind === 'field')
-      labels.push(normalize(entry.id.slice('field.'.length)))
-    const labelWords = labels.flatMap(tokens)
-    const detailWords = new Set(
-      tokens(normalize([entry.module, entry.summary, ...details].join(' '))),
+      { names: [] },
     )
-    const alias =
-      related.get(entry.id) ??
-      (entry.kind === 'field' ? related.get('fields') : undefined)
-    if (entry.kind === 'pageIdea' && !alias) return []
-    const reasons: string[] = []
-    let score = 0
-    let labelHits = 0
-    let exact = false
-    if (
-      labels.includes(phrase) ||
-      labels.some((label) => tokens(label).join(' ') === stemmed)
-    ) {
-      reasons.push('Exact name or title')
-      score += 100
-      exact = true
-    }
-    for (const word of words) {
-      if (labelWords.includes(word)) {
-        reasons.push(`Name or title contains “${word}”`)
-        score += 12
-        labelHits++
-      } else if (detailWords.has(word)) {
-        reasons.push(`Details contain “${word}”`)
-        score += 3
-      }
-    }
-    if (alias) {
-      reasons.push(`Related to “${alias}”`)
-      score += 20 * wordCount(alias)
-    }
-    let weak = false
-    if (!exact && !alias && labelHits === 0) {
-      const compact = phrase.replaceAll(' ', '')
-      const maxDistance = compact.length >= 8 ? 2 : 1
-      const fuzzy =
-        compact.length >= 4 &&
-        [
-          ...labels.map((label) => label.replaceAll(' ', '')),
-          ...labelWords,
-        ].some(
-          (label) =>
-            Math.abs(label.length - compact.length) <= maxDistance &&
-            editDistance(compact, label) <= maxDistance,
-        )
-      if (!fuzzy) return []
-      reasons.length = 0
-      reasons.push('Similar spelling')
-      score = 1
-      weak = true
-    } else if (
-      related.size > 0 &&
-      !alias &&
-      !exact &&
-      words.length >= 2 &&
-      labelHits < words.length
-    ) {
-      return []
-    }
-    const nextArgs: Record<string, string> =
-      entry.kind === 'recipe'
-        ? { slug: entry.id }
-        : entry.kind === 'pageIdea'
-          ? { page: entry.id.slice('page:'.length) }
-          : { name: entry.id }
-    return [
+  add(
+    {
+      kind: 'staticData',
+      id: 'staticData',
+      title: 'Route staticData',
+      module: 'router',
+      summary: k.staticData?.description || STATIC_DATA_SUMMARY,
+      nextTool: 'ravand_get_api',
+      nextArgs: { name: 'staticData' },
+    },
+    {
+      names: ['staticData', 'StaticDataRouteOption'],
+      text: STATIC_DATA_SUMMARY,
+    },
+  )
+  // The components of @bonyad/ui stand behind Ravand's own parts.
+  for (const [name, phrases] of Object.entries(k.uiNames ?? {}))
+    add(
       {
-        result: {
-          ...entry,
-          nextArgs,
-          reasons,
-          ...(weak ? { weak: true } : {}),
-        } satisfies SearchMatch,
-        score,
+        kind: 'ui',
+        id: `ui:${name}`,
+        title: `@bonyad/ui/${name}`,
+        summary: 'A component of @bonyad/ui, on the bonyad-ui server.',
+        nextTool: 'ui_get_component',
+        nextArgs: { name },
       },
-    ]
+      {
+        names: [],
+        phrases: [name.replaceAll('-', ' '), ...phrases].map((text) => ({
+          text,
+          weight: 0.75,
+        })),
+      },
+    )
+  TOPICS.forEach((topic, i) => {
+    if (topic.missing)
+      docs.push({
+        id: `${TOPIC}${i}`,
+        names: [],
+        phrases: topicPhrases(topic, 1.35),
+      })
   })
+  const index = {
+    matcher: createMatcher(k.words ?? knowledge().words, docs),
+    entries,
+  }
+  indexes.set(k, index)
+  return index
+}
 
-  return scored
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map(({ result }) => result)
+/** The note of the topic a query is about, for the answer it leads with: the best phrase decides. */
+function noteFor(matcher: Matcher, id: string, phrases: string[]) {
+  const key = (text: string) => matcher.words(text).join(' ')
+  for (const phrase of phrases) {
+    const topic = TOPICS.find(
+      ({ missing, targets, aliases }) =>
+        !missing &&
+        targets.includes(id) &&
+        aliases.split('|').some((alias) => key(alias) === key(phrase)),
+    )
+    if (topic) return topic.note
+  }
+  return undefined
+}
+
+export function searchRavand(
+  k: RavandKnowledge,
+  query: string,
+  limit = 8,
+): SearchMatch[] {
+  const { matcher, entries } = searchIndex(k)
+  const found = matcher.search(query)
+  const top = found[0]
+  const matches: SearchMatch[] = []
+
+  if (top?.sure && top.id.startsWith(TOPIC)) {
+    const topic = TOPICS[Number(top.id.slice(TOPIC.length))]!
+    const targets = topic.targets.flatMap((id) => entries.get(id) ?? [])
+    matches.push({
+      kind: 'missing',
+      id: `missing:${fold(topic.missing!).replaceAll(' ', '-')}`,
+      title: `Not built in: ${topic.missing}`,
+      summary: topic.note ?? 'Build it from the parts below.',
+      nextTool: targets[0]!.nextTool,
+      nextArgs: targets[0]!.nextArgs,
+      reasons: [`fits "${top.phrases[0]}"`],
+    })
+    for (const entry of targets)
+      matches.push({ ...entry, reasons: ['part to build it from'] })
+    return matches.slice(0, limit)
+  }
+
+  const known = found.filter((match) => entries.has(match.id))
+  const sure = known.filter((match) => match.sure)
+  const kept = sure.length ? sure : known.slice(0, 3)
+  const enough = (kept[0]?.score ?? 0) * (sure.length ? 0.45 : 0.6)
+  for (const match of kept) {
+    if (match.score < enough || matches.length >= limit) break
+    const entry = entries.get(match.id)!
+    const note =
+      sure.length && !matches.length
+        ? noteFor(matcher, entry.id, match.phrases)
+        : undefined
+    matches.push({
+      ...entry,
+      ...(note ? { note } : {}),
+      reasons: match.phrases.length
+        ? match.phrases.slice(0, 2).map((phrase) => `fits "${phrase}"`)
+        : ['only some words fit'],
+      ...(match.sure ? {} : { weak: true }),
+    })
+  }
+  return matches
 }

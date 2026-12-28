@@ -16,7 +16,9 @@ From a manifest it renders `llms.txt` (index), `llms-full.txt` and `docs/*.md`.
 shadcn's examples are cleaned on the way (`cleanShadcnExample`: style-switcher classes, Next.js
 imports, remote photos, "asChild" titles). What a generated file can't say about itself is in
 `HAND_WRITTEN` (`tooling/knowledge/ui.mjs`), and `MAIN_EXAMPLE` picks the example a page shows. Keep
-pages short: agents read ten in one call, and a test holds such a batch under 16 kB.
+pages short: an agent asks for ten in one call, and an answer stops at 12 kB (about five components)
+with the exact call for the rest. The type checker reads the props that come from UI SDK
+(`tooling/knowledge/types.mjs`).
 
 | Output                                         | Built by                         | Used by                       |
 | ---------------------------------------------- | -------------------------------- | ----------------------------- |
@@ -53,14 +55,15 @@ Anything that lists APIs comes from the manifest instead.
 - `ui_find_component` normalizes Persian (ي/ك, ZWNJ) and uses per-component synonyms in English and
   Persian (`tooling/knowledge/ui.mjs`). Add a synonym when an eval shows a miss, with a test in
   `packages/ui-mcp/src/search.test.ts`.
-- A need with no component (tree, kanban, time picker) is answered as such, with its nearest building
+- A need with no component (tree, kanban, QR code) is answered as such, with its nearest building
   blocks. They are listed in `packages/ui-mcp/src/concepts.ts`; when a component is added, remove its
   entry there.
 - `ravand_get_page_ideas` serves `docs/page-ideas.md` one `##` section at a time (the first section is
   the starting point). Keep it ideas with reasons: no code, no fixed templates, or every panel ends up
   looking the same. A new section needs aliases in `packages/ravand-mcp/src/search.ts`.
 - `ravand_scaffold` and `ravand_check` are the same code as the `ravand` CLI
-  (`packages/ravand-mcp/src/core`).
+  (`packages/ravand-mcp/src/core`). `in-panel.ts` recognises the files the starter panel writes and edits
+  them; when a template of `auth.ts` or `router.ts` changes, `pnpm test:scaffold` says whether it still does.
 
 This repo's `.mcp.json` runs both servers from their `dist/` (after `pnpm build`).
 

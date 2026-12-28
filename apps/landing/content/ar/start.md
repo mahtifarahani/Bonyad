@@ -69,13 +69,13 @@
 
 وللتطبيق الفارسي من اليمين إلى اليسار، استخدم `<html lang="fa" dir="rtl">` بدلاً من ذلك.
 
-بعد ذلك، أحِط تطبيقك بالمكونات [`DirectionProvider`](/docs/ui/direction) و`LocaleProvider` و[`TooltipProvider`](/docs/ui/tooltip) و[`Toaster`](/docs/ui/sonner) في `src/main.tsx`:
+بعد ذلك، أحِط تطبيقك بالمكونات [`DirectionProvider`](/docs/ui/direction) و`LocaleProvider` و[`Toaster`](/docs/ui/sonner) في `src/main.tsx`:
 
 <!-- code 7 -->
 
-يضبط `DirectionProvider` اتجاه القراءة في Base UI ويبقي المكونات الحساسة للاتجاه، مثل [`Calendar`](/docs/ui/calendar) و[`Carousel`](/docs/ui/carousel) و[`Sidebar`](/docs/ui/sidebar) و[`Sheet`](/docs/ui/sheet) و[`Toaster`](/docs/ui/sonner)، متزامنة. أما `LocaleProvider` فيضبط النصوص المدمجة للمكونات والأرقام والتقويم والعملة على نحو مستقل (راجع [اللغات والاتجاه](/docs/persian) للفارسية والألمانية وغيرها من اللغات).
+يبقي `DirectionProvider` المكونات الحساسة للاتجاه، مثل [`Calendar`](/docs/ui/calendar) و[`Carousel`](/docs/ui/carousel) و[`Sidebar`](/docs/ui/sidebar) و[`Sheet`](/docs/ui/sheet) و[`Toaster`](/docs/ui/sonner)، متزامنة. أما `LocaleProvider` فيضبط النصوص المدمجة للمكونات والأرقام والتقويم والعملة على نحو مستقل (راجع [اللغات والاتجاه](/docs/persian) للفارسية والألمانية وغيرها من اللغات).
 
-> إذا كنت تبني لوحة تحكم باستخدام `@bonyad/ravand`، فإن `RavandProvider` يقدّم `DirectionProvider` و`LocaleProvider` و`TooltipProvider` و`Toaster` نيابةً عنك. راجع [بناء لوحة تحكم](/docs/panel).
+> إذا كنت تبني لوحة تحكم باستخدام `@bonyad/ravand`، فإن `RavandProvider` يقدّم `DirectionProvider` و`LocaleProvider` و`Toaster` نيابةً عنك. راجع [بناء لوحة تحكم](/docs/panel).
 
 ## ٦. ابنِ نموذجك الأول
 
@@ -109,13 +109,13 @@
 | `cn` من `@/lib/utils`               | `cn` من `tailwind-variants`   |
 | `cva` من `class-variance-authority` | `tv` من `tailwind-variants`   |
 
-### ٢. الخاصية `render` في Base UI بدلاً من `asChild`
+### ٢. الخاصية `render` في UI SDK بدلاً من `asChild`
 
-يعتمد `@bonyad/ui` على عناصر Base UI لا Radix UI، ولا توجد فيه خاصية `asChild`. لتركيب المشغّلات وتغيير العنصر المُصيَّر، استخدم الخاصية `render`:
+يعتمد `@bonyad/ui` على عناصر UI SDK لا Radix UI، ولا توجد فيه خاصية `asChild`. لتركيب المشغّلات وتغيير العنصر المُصيَّر، استخدم الخاصية `render`:
 
 <!-- code 10 -->
 
-مرّر دائماً `nativeButton={false}` عندما تستبدل `render` مكون [`Button`](/docs/ui/button) بعنصر ليس زراً (مثل `a` أو `span` أو `Link` من الموجّه)، حتى يحافظ Base UI على دلالات لوحة المفاتيح وARIA سليمة.
+استخدم `render` متى أردت عرض [`Button`](/docs/ui/button) أو مشغّل كرابط (`a` أو `Link` من الموجّه) أو كعنصر آخر.
 
 ### ٣. أيقونات Tabler مع `data-icon`
 
@@ -129,7 +129,7 @@
 
 ### ٥. تخصيص مكون واحد محلياً
 
-لا تعدّل الملفات داخل `node_modules/@bonyad/ui` أبداً. إذا احتاج تطبيق معيّن بنية مخصصة لمكون ما، انسخه إلى مشروعك باستخدام shadcn CLI مع إعداد Bonyad الجاهز (`@bonyad/ui/configs/components.json` بنمط `base-vega` و`rtl: true` وأيقونات `tabler`):
+لا تعدّل الملفات داخل `node_modules/@bonyad/ui` أبداً. إذا احتاج تطبيق معيّن بنية مخصصة لمكون ما، انسخه إلى مشروعك باستخدام shadcn CLI مع إعداد Bonyad الجاهز (`@bonyad/ui/configs/components.json` بنمط `ui-sdk-vega` و`rtl: true` وأيقونات `tabler`):
 
 <!-- code 12 -->
 
@@ -140,7 +140,7 @@
 - **الاستيراد المباشر من `@bonyad/ui`:** لا يوجد مدخل جذري لحزمة `@bonyad/ui`. استورد دائماً من `@bonyad/ui/<name>` (مثل `@bonyad/ui/button`).
 - **استيراد `tailwindcss` مرتين:** يحتوي `@bonyad/ui/styles.css` بالفعل على `@import "tailwindcss"`. إزالة أي `@import "tailwindcss"` مكرر تمنع فساد ترتيب الفئات وتجاوزات السمة.
 - **عدم تطابق `dir` مع `DirectionProvider` أو غياب `LocaleProvider`:** القيمة الافتراضية لخاصية `direction` في `DirectionProvider` هي `"ltr"`، وهي تتحكم في التخطيط وأسهم لوحة المفاتيح فقط. إذا ضبطت `<html dir="rtl">` من دون `<DirectionProvider direction="rtl">`، فستُفتح القوائم والألواح الجانبية والتقاويم من الجهة الخاطئة. ولتبديل النصوص المدمجة والأرقام والعملة والتقويم إلى الفارسية أو أي لغة أخرى، أضف `LocaleProvider` بجانبه.
-- **استخدام `asChild`:** يتجاهل Base UI خاصية `asChild` أو يرمي خطأً عليها. استخدم `render={<... />}` بدلاً منها.
+- **استخدام `asChild`:** يتجاهل UI SDK خاصية `asChild` أو يرمي خطأً عليها. استخدم `render={<... />}` بدلاً منها.
 - **استخدام `lucide-react` أو `cva` أو `clsx` أو `tailwind-merge`:** التزم بـ `@tabler/icons-react` وبـ `cn` / `tv` من `tailwind-variants`.
 - **استخدام ألوان hex أو ألوان لوحة خام (`text-emerald-600`):** عبّر عن الحالة عبر خاصية `color` في [`Badge`](/docs/ui/badge) (`success`، `warning`، `info`، `destructive`)، واستخدم الرموز الدلالية مثل `bg-card` و`text-muted-foreground`.
 

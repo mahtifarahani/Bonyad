@@ -69,13 +69,13 @@ Aktualisiere `index.html`:
 
 Für eine persische RTL-App schreibst du stattdessen `<html lang="fa" dir="rtl">`.
 
-Umschließe deine App als Nächstes in `src/main.tsx` mit [`DirectionProvider`](/docs/ui/direction), `LocaleProvider`, [`TooltipProvider`](/docs/ui/tooltip) und [`Toaster`](/docs/ui/sonner):
+Umschließe deine App als Nächstes in `src/main.tsx` mit [`DirectionProvider`](/docs/ui/direction), `LocaleProvider` und [`Toaster`](/docs/ui/sonner):
 
 <!-- code 7 -->
 
-`DirectionProvider` legt die Schreibrichtung für Base UI fest und hält richtungsabhängige Komponenten – wie [`Calendar`](/docs/ui/calendar), [`Carousel`](/docs/ui/carousel), [`Sidebar`](/docs/ui/sidebar), [`Sheet`](/docs/ui/sheet) und [`Toaster`](/docs/ui/sonner) – synchron. `LocaleProvider` steuert unabhängig davon eingebaute Komponenten-Labels, Ziffern, Kalender und Währung (siehe [Sprachen und Richtung](/docs/persian) für Persisch, Deutsch und andere Sprachen).
+`DirectionProvider` hält richtungsabhängige Komponenten – wie [`Calendar`](/docs/ui/calendar), [`Carousel`](/docs/ui/carousel), [`Sidebar`](/docs/ui/sidebar), [`Sheet`](/docs/ui/sheet) und [`Toaster`](/docs/ui/sonner) – synchron. `LocaleProvider` steuert unabhängig davon eingebaute Komponenten-Labels, Ziffern, Kalender und Währung (siehe [Sprachen und Richtung](/docs/persian) für Persisch, Deutsch und andere Sprachen).
 
-> Wenn du ein Admin-Panel mit `@bonyad/ravand` baust, rendert `RavandProvider` automatisch `DirectionProvider`, `LocaleProvider`, `TooltipProvider` und `Toaster` für dich. Siehe [Ein Admin-Panel bauen](/docs/panel).
+> Wenn du ein Admin-Panel mit `@bonyad/ravand` baust, rendert `RavandProvider` automatisch `DirectionProvider`, `LocaleProvider` und `Toaster` für dich. Siehe [Ein Admin-Panel bauen](/docs/panel).
 
 ## 6. Dein erstes Formular bauen
 
@@ -109,13 +109,13 @@ Es gibt keinen Root-Barrel-Export `@bonyad/ui`. Importiere jede Komponente über
 | `cn` aus `@/lib/utils`               | `cn` aus `tailwind-variants`  |
 | `cva` aus `class-variance-authority` | `tv` aus `tailwind-variants`  |
 
-### 2. Base-UI-Prop `render` statt `asChild`
+### 2. UI-SDK-Prop `render` statt `asChild`
 
-`@bonyad/ui` baut auf Base-UI-Primitiven auf, nicht auf Radix UI. Es gibt keine `asChild`-Prop. Komponiere Trigger und polymorphe Elemente stattdessen über die `render`-Prop:
+`@bonyad/ui` baut auf UI SDK auf, nicht auf Radix UI. Es gibt keine `asChild`-Prop. Komponiere Trigger und polymorphe Elemente stattdessen über die `render`-Prop:
 
 <!-- code 10 -->
 
-Übergib immer `nativeButton={false}`, wenn `render` einen [`Button`](/docs/ui/button) durch ein Nicht-Button-Element (`a`, `span` oder einen Router-`Link`) ersetzt, damit Base UI Tastatur- und ARIA-Semantik korrekt hält.
+Nutze `render`, wann immer ein [`Button`](/docs/ui/button) oder Trigger als Link (`a` oder Router-`Link`) oder als ein anderes Element gerendert werden soll.
 
 ### 3. Tabler-Icons mit `data-icon`
 
@@ -129,7 +129,7 @@ Schreibe `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `border-s`, `rounded-e-*`
 
 ### 5. Eine einzelne Komponente lokal anpassen
 
-Bearbeite niemals Dateien in `node_modules/@bonyad/ui`. Braucht eine App für eine bestimmte Komponente eigenes Markup, kopiere sie über die shadcn-CLI mit Bonyads Preset-Konfiguration (`@bonyad/ui/configs/components.json`, mit Stil `base-vega`, `rtl: true` und `tabler`-Icons) in dein Projekt:
+Bearbeite niemals Dateien in `node_modules/@bonyad/ui`. Braucht eine App für eine bestimmte Komponente eigenes Markup, kopiere sie über die shadcn-CLI mit Bonyads Preset-Konfiguration (`@bonyad/ui/configs/components.json`, mit Stil `ui-sdk-vega`, `rtl: true` und `tabler`-Icons) in dein Projekt:
 
 <!-- code 12 -->
 
@@ -140,7 +140,7 @@ Bearbeite dann deine lokale Kopie und importiere alle übrigen Komponenten weite
 - **Direkt aus `@bonyad/ui` importieren:** `@bonyad/ui` hat keinen Root-Einstieg. Importiere immer `@bonyad/ui/<name>` (zum Beispiel `@bonyad/ui/button`).
 - **`tailwindcss` doppelt importieren:** `@bonyad/ui/styles.css` enthält bereits `@import "tailwindcss"`. Entferne jedes doppelte `@import "tailwindcss"`, sonst geraten Utility-Reihenfolge und Theme-Überschreibungen durcheinander.
 - **Abweichendes `dir` und `DirectionProvider` oder fehlender `LocaleProvider`:** Die Prop `direction` von `DirectionProvider` steht standardmäßig auf `"ltr"` und steuert nur Layout und Pfeiltasten. Wenn `<html dir="rtl">` gesetzt ist, aber `<DirectionProvider direction="rtl">` fehlt, öffnen sich Menüs, Sheets, Sidebars und Kalender auf der falschen Seite. Um eingebaute Texte, Ziffern, Währung und Kalender auf Persisch oder eine andere Sprache umzustellen, binde zusätzlich `LocaleProvider` ein.
-- **`asChild` verwenden:** Base UI ignoriert `asChild` oder wirft einen Fehler. Nutze stattdessen `render={<... />}`.
+- **`asChild` verwenden:** UI SDK ignoriert `asChild` oder wirft einen Fehler. Nutze stattdessen `render={<... />}`.
 - **`lucide-react`, `cva`, `clsx` oder `tailwind-merge` nutzen:** Bleib einheitlich bei `@tabler/icons-react` sowie `cn` / `tv` aus `tailwind-variants`.
 - **Rohe Hex- oder Palettenfarben (`text-emerald-600`) verwenden:** Stelle Zustände über `color` auf [`Badge`](/docs/ui/badge) dar (`success`, `warning`, `info`, `destructive`) und nutze semantische Tokens wie `bg-card` und `text-muted-foreground`.
 

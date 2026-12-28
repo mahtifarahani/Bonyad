@@ -13,7 +13,7 @@ Bonyad offre aux équipes d’une même organisation une base commune pour const
 
 | Paquet               | Ce qu’il fournit                                                                             | Par où commencer                                                                                  |
 | -------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `@bonyad/ui`         | Composants Base UI, thème partagé, champs adaptés à la locale et utilitaires de formatage    | [Button](/docs/ui/button), [Date Picker](/docs/ui/date-picker), [jetons de thème](/docs/ui/theme) |
+| `@bonyad/ui`         | Composants UI SDK, thème partagé, champs adaptés à la locale et utilitaires de formatage     | [Button](/docs/ui/button), [Date Picker](/docs/ui/date-picker), [jetons de thème](/docs/ui/theme) |
 | `@bonyad/ravand`     | Intégration TanStack pour les routes, les données, les formulaires et les boîtes de dialogue | [App](/docs/ravand/app), [Router](/docs/ravand/router), [Layouts](/docs/ravand/layouts)           |
 | `@bonyad/ui-mcp`     | Recherche de composants, exemples et contrôles UI                                            | [Outils UI](/docs/agents)                                                                         |
 | `@bonyad/ravand-mcp` | Recettes de panneau, génération de structure et vérifications architecturales                | [Outils Ravand](/docs/agents)                                                                     |

@@ -3,7 +3,7 @@
  * ship with `cursor-default` utilities (which beat `@layer base`). Restore a
  * crisp pointer cursor on every interactive control, and keep default /
  * not-allowed cursors when disabled (handling both boolean `data-disabled` and
- * cmdk's `data-disabled="false"`).
+ * a `data-disabled="false"`).
  */
 @layer base {
   button:not(:disabled),
@@ -39,10 +39,6 @@
     [role='slider'],
     [data-slot='command-item'],
     [data-slot='select-item'],
-    [data-slot='dropdown-menu-item'],
-    [data-slot='dropdown-menu-checkbox-item'],
-    [data-slot='dropdown-menu-radio-item'],
-    [data-slot='context-menu-item'],
     [data-slot='combobox-item'],
     [data-slot='slider-track'],
     [data-slot='slider-thumb']

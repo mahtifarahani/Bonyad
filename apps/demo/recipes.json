@@ -4,23 +4,28 @@
     "modules/Panel/i18n.ts": "demo locale store; drop for a single-language panel (pass locale directly to RavandProvider, dir defaults to its direction, and use plain strings in titles)",
     "modules/Panel/components/PanelBrand/PanelBrand.tsx": "your own sidebar brand element (optional `brand` prop on MainLayout)",
     "modules/Panel/components/MocksUnavailable/index.ts": "the demo's message for a browser without service workers; a panel with a real API doesn't need it",
+    "modules/Orders/modules/Detail/components/OrderSummary/index.ts": "the summary tab's own content: a component that shows the record's fields in cards",
+    "mocks/orderHistory.ts": "when each demo order reached its statuses; a real API sends the history",
+    "mocks/traces.ts": "made-up steps of the request behind each demo log entry",
     "mocks/seeds.ts": "the demo shop's names, products and log texts; write your own seed data",
     "modules/Panel/components/PanelToolbar/PanelToolbar.tsx": "your own header toolbar (optional `toolbar` prop on MainLayout, e.g. ThemeToggle or CommandPalette)",
     "modules/Orders/messages.ts": "demo copy dictionary; replace with plain strings in a single-language panel",
     "modules/Orders/components/OrderStatusStrip/OrderStatusStrip.tsx": "optional status-count summary strip above the table; omit if your list does not need one",
     "modules/Reports/Page.tsx": "your own page component (rendered only when the user has the route's permission)",
     "modules/Orders/components/OrdersBoard/index.ts": "optional board view of the same orders; omit it and the view switch if a table is enough",
+    "modules/Orders/components/OrdersExportButton/index.ts": "optional CSV export menu (see recipe csv-export); omit if your list does not export",
+    "modules/Orders/modules/SavedViews/components/OrderSavedViews/index.ts": "optional saved views bar (see recipe saved-views); omit if your list does not save views",
     "modules/Customers/components/CustomerHoverCard/index.ts": "optional preview card on the customer's name; show plain text or a Link instead",
     "modules/Logs/messages.ts": "demo copy dictionary; replace with plain strings in a single-language panel",
     "modules/Logs/components/LogDetailSheet/index.ts": "optional sheet with one log's details; omit it if the row says everything",
     "modules/Returns/messages.ts": "demo copy dictionary; replace with plain strings in a single-language panel",
     "modules/Returns/types.ts": "the types of a return request; write your own record's",
-    "modules/Returns/api.ts": "query and mutation options, written like the ones in `offset-list`",
     "modules/Returns/constants.ts": "status and reason labels with their badge colours",
     "modules/Returns/utils/waitTime.ts": "how long a request has waited, as text",
     "modules/Returns/components/ReturnQueuePane/index.ts": "barrel export of ReturnQueuePane.tsx",
     "modules/Returns/components/ApproveReturnDialog/index.ts": "barrel export of ApproveReturnDialog.tsx",
     "modules/Returns/components/RejectReturnDialog/index.ts": "the same kind of FormDialog as ApproveReturnDialog, asking for a reason",
+    "modules/Returns/components/NoteField/index.ts": "a note whose `@` suggests teammates (`@bonyad/ui/trigger-menu`); `field.Textarea` if you don't need it",
     "modules/Returns/components/ReturnContextPane/index.ts": "your own pane with what helps to decide (the customer, the order)",
     "modules/Returns/components/ReturnDetailPane/index.ts": "your own pane with the open request and its Approve and Reject buttons",
     "modules/Reports/schemas.ts": "the report page's own search schema (its date range)"
@@ -57,7 +62,11 @@
       "points": [
         "schemas.ts declares the URL contract; .meta() describes the filter bar.",
         "api.ts is the one place that maps the search to API parameters.",
-        "Filter and sort changes go back to page 1 and replace the history entry."
+        "A filter whose choices come from the server (a doctor): z.string().optional().meta({ label }) without options in schemas.ts, and useTableSearch(route, schema, { options: { doctorId: names } }) in the page, with names = { [id]: name } from a useQuery (undefined while it loads).",
+        "One <table.AppTable> goes around the toolbar, the table and the pagination: a part outside it crashes the page.",
+        "A phone number or national ID in a column: <cell.LtrCell digits />, in the panel's own digits.",
+        "Filter and sort changes go back to page 1 and replace the history entry.",
+        "columns.tsx sets meta: { card: 'title' | 'subtitle' | 'badge' } for phone cards and links the record identifier directly (omit an eye-icon action when the name links and there are no other row actions)."
       ],
       "files": [
         "modules/Orders/types.ts",
@@ -68,6 +77,7 @@
         "modules/Products/types.ts",
         "modules/Orders/api.ts",
         "modules/Orders/components/OrdersTable/columns.tsx",
+        "modules/Orders/components/OrdersTable/index.ts",
         "modules/Orders/Page.tsx"
       ]
     },
@@ -100,6 +110,7 @@
         "routes/(app)/logs/index.tsx",
         "modules/Logs/api.ts",
         "modules/Logs/components/LogsTable/columns.tsx",
+        "modules/Logs/components/LogsTable/index.ts",
         "modules/Logs/Page.tsx"
       ]
     },
@@ -110,17 +121,39 @@
       "demoPath": "/orders/new",
       "points": [
         "Fields are named after the @bonyad/ui component they render: field.Input, field.MoneyInput, field.DatePicker.",
-        "A dependent field (the cancel reason) is TanStack Form’s own listeners + form.Subscribe.",
-        "FormActions renders in place on a page and moves into the dialog footer by itself.",
-        "Type the form's values from the schema, `z.input<typeof schema>`, and loosen only the keys that start empty (`total: number | undefined`). A hand-written `city: string | undefined` doesn't fit `z.string().optional()`, whose key is optional.",
-        "A failed submit focuses the first invalid field, also for server field errors."
+        "Short forms (<= 5 fields) belong in FormDialog over the list, not a sparse full page.",
+        "Always wrap form.SubmitButton in FormActions (never a bare button or div inside FormDialog, or Save and Cancel stack). Use sticky ONLY on long forms taller than the screen (like OrderForm here), never on short forms.",
+        "Starts empty, required on submit: a text, a date and a picked id start as `''` with `z.string({ error }).min(1, error)`; a number and an enum start as `undefined` with `z.number({ error })` / `z.enum(X, { error })`. Optional API fields stay `.optional()` and empty. Type the values as `z.input<typeof schema>` and loosen only those numbers and enums.",
+        "Create and edit with different rules: one `createSchema(isEdit)` whose field differs (`password: isEdit ? z.string() : z.string().min(8)`), not a ternary of two schemas of different shapes, which doesn't type.",
+        "A dependent field (cancel reason) uses listeners + form.Subscribe; failed submits focus the first invalid field (server field errors included)."
       ],
       "files": [
         "modules/Orders/components/OrderForm/OrderForm.tsx",
         "modules/Orders/components/OrderForm/OrderItems.tsx",
         "modules/Orders/components/OrderForm/index.ts",
+        "modules/Orders/schemas.ts",
         "modules/Orders/modules/Create/Page.tsx",
         "modules/Orders/components/CreateOrderDialog/CreateOrderDialog.tsx"
+      ]
+    },
+    {
+      "slug": "stepped-form",
+      "title": "Form in steps",
+      "summary": "One form and one schema over three steps: «next» checks only its own step, and a server error opens the step it belongs to.",
+      "demoPath": "/returns/new",
+      "points": [
+        "Keep one useAppForm and one schema, and list each step's fields next to it (RETURN_STEP_FIELDS). Values stay when a step leaves the page.",
+        "«Next» runs form.validateField(name, 'change') for its fields, then reads form.getFieldMeta(name)?.errors: validateField doesn't return the errors of the form's own schema.",
+        "The Stepper only shows the way: steps ahead are disabled, finished ones open with a click.",
+        "Split a form into steps only when a later step depends on an earlier one or it is truly long. Otherwise use the form recipe with FieldSets."
+      ],
+      "files": [
+        "routes/(app)/returns/new.tsx",
+        "modules/Returns/modules/Create/Page.tsx",
+        "modules/Returns/modules/Create/components/ReturnForm/ReturnForm.tsx",
+        "modules/Returns/modules/Create/components/ReturnForm/index.ts",
+        "modules/Returns/modules/Create/schemas.ts",
+        "modules/Returns/api.ts"
       ]
     },
     {
@@ -129,6 +162,7 @@
       "summary": "TabLayout turns child routes with staticData.tab into tabs that are links.",
       "demoPath": "/orders/1",
       "points": [
+        "The first tab is the index route, $id/index.tsx with staticData: { title, tab: { order: 1 } }: it opens at the record's own address (/orders/1). The others are $id/<tab>.tsx with order 2, 3….",
         "A tab with a permission is hidden from users without it, and guard() denies its URL.",
         "PageLayout shows the breadcrumb trail from each route's `head` meta `title` (from `loaderData`, e.g. `order.code`) falling back to `staticData.title`."
       ],
@@ -137,6 +171,7 @@
         "modules/Orders/modules/Detail/Page.tsx",
         "modules/Orders/modules/Detail/components/OrderStatusAction/OrderStatusAction.tsx",
         "modules/Orders/modules/Detail/components/OrderStatusAction/index.ts",
+        "routes/(app)/orders/$id/index.tsx",
         "routes/(app)/orders/$id/items.tsx",
         "modules/Orders/modules/Detail/components/OrderItemsTable/OrderItemsTable.tsx",
         "modules/Orders/modules/Detail/components/OrderItemsTable/index.ts",
@@ -173,11 +208,11 @@
     {
       "slug": "keyboard-shortcuts",
       "title": "Keyboard shortcuts and the command palette",
-      "summary": "TanStack Hotkeys everywhere: route keys in staticData.hotkey, the shared «new» key on a list, and Ravand's CommandPalette with the app's own commands.",
+      "summary": "TanStack Hotkeys everywhere: route keys in staticData.hotkey, CreateButton's C key on a list, and Ravand's CommandPalette with the app's own commands.",
       "demoPath": "/orders",
       "points": [
         "staticData.hotkey: ['G', 'O'] opens a route; MainLayout registers it, and a tab's key works on its siblings.",
-        "useHotkey(ravandHotkeys.create, …, { meta: { name } }) puts the «new» key in ? and in the palette.",
+        "CreateButton is a list's «new» button: C presses it, the button shows the key, and ? and the palette list it.",
         "CommandPalette lists the menu and every named shortcut; commands without a key go in its children through run().",
         "Form submits on Mod+S, the list moves with J / K / X / Enter, / jumps to search, ? lists them all."
       ],
@@ -185,6 +220,80 @@
         "routes/(app)/orders/index.tsx",
         "modules/Orders/Page.tsx",
         "modules/Panel/components/CommandPalette/CommandPalette.tsx"
+      ]
+    },
+    {
+      "slug": "csv-export",
+      "title": "CSV export (page, selection, or server)",
+      "summary": "Formula-safe UTF-8 CSV export with BOM for Persian/Arabic text, numeric types preserved, and a server endpoint for exporting all matching rows.",
+      "demoPath": "/orders",
+      "points": [
+        "Escape spreadsheet formula starters (`=`, `+`, `-`, `@`, tab, CR) on text cells only: keep numbers (including negative numbers like `-5`) as unquoted numbers.",
+        "Always prepend a UTF-8 BOM (`\\uFEFF`) and use CRLF (`\\r\\n`) row separators so Excel opens Persian text and quoted multi-line cells cleanly.",
+        "Write machine-friendly values: Latin digits, plain numbers (no currency unit) and ISO dates (`yyyy-MM-dd`).",
+        "Offer three scopes: this page, selected rows (client-side), and all matching filters (server endpoint, never looping pages in the browser)."
+      ],
+      "files": [
+        "utils/csv.ts",
+        "modules/Orders/components/OrdersExportButton/OrdersExportButton.tsx",
+        "modules/Orders/api.ts"
+      ]
+    },
+    {
+      "slug": "real-api",
+      "title": "Connecting a real backend (OpenAPI, RFC 9457, refresh, Supabase)",
+      "summary": "Ordinary TanStack Query code in api.ts with no data-provider layer: RFC 9457 and 422 error parsing, single-flight 401 token refresh, offset and cursor param mapping, and Hey API / Supabase wiring.",
+      "demoPath": "/orders",
+      "points": [
+        "No data-provider abstraction: each feature owns `modules/<Feature>/api.ts` exporting plain TanStack `queryOptions` and `mutationOptions`.",
+        "With OpenAPI, generate a typed client with `@hey-api/openapi-ts` (pin the version while 0.x) and call it inside `api.ts`, mapping `tableSearch` to offset (`page`, `size`, `sort`, `q` via `normalizeSearchText`) or cursor (`cursor`, `size`) params.",
+        "`problemDetails.ts` + `client.ts` parse both RFC 9457 Problem Details (`application/problem+json`: `title`, `detail`, `errors`, `invalid-params`) and standard 422 `{ message, errors }` bodies into `ApiError`.",
+        "`setSessionRefresher` deduplicates concurrent 401 responses into one refresh request and retries each failed call once.",
+        "For Supabase, call `supabase.from(...).select(..., { count: 'exact' }).range(from, to)` directly inside `api.ts`, enforce access with RLS, and never expose `service_role` in the browser. See `docs/real-backend.md`."
+      ],
+      "files": [
+        "modules/API/problemDetails.ts",
+        "modules/API/client.ts",
+        "modules/Panel/errors.ts",
+        "modules/Orders/api.ts",
+        "modules/Logs/api.ts"
+      ]
+    },
+    {
+      "slug": "saved-views",
+      "title": "Saved views (URL presets, relative dates, columns)",
+      "summary": "A saved view is a named set of URL parameters stored by the backend: private or shared, default view, modified/save state, relative date presets and chosen columns.",
+      "demoPath": "/orders",
+      "points": [
+        "The URL stays the single source of truth: mark view-only URL keys (`savedView`, `datePreset`, `cols`) with `.meta({ hidden: true })` in `tableSearch`.",
+        "Keep relative dates (`today`, `7d`, `30d`) as a preset key resolved on each request so a saved 'this week' view never goes stale.",
+        "Sync TanStack Table's `columnVisibility` with `search.cols` so hidden columns travel in the URL and inside saved views (`modules/Orders/Page.tsx` in the `offset-list` recipe).",
+        "Validate stored view params against the current `tableSearch` schema when applying a view, and alert the user if any outdated filter was dropped."
+      ],
+      "files": [
+        "modules/Orders/modules/SavedViews/api.ts",
+        "modules/Orders/modules/SavedViews/components/OrderSavedViews/OrderSavedViews.tsx",
+        "modules/Orders/modules/SavedViews/components/OrderSavedViews/SaveViewDialog.tsx",
+        "modules/Orders/schemas.ts"
+      ]
+    },
+    {
+      "slug": "record-history",
+      "title": "Record history (audit log with field diffs)",
+      "summary": "A record tab showing who changed what and when (field, before → after), formatted with the page's own formatters, with person filter and folded system events.",
+      "demoPath": "/orders/1/history",
+      "points": [
+        "The server records every audit entry on mutations and omits fields the reader may not see; never record audit history from the browser.",
+        "Format old and new values through the same formatters as the record page (`formatMoney`, `formatDate`, status and enum label maps).",
+        "Fold noisy system events (webhooks, background jobs) behind a switch by default while showing their count.",
+        "Expose the tab via `staticData: { tab: { order }, hotkey }` under the record's `TabLayout`."
+      ],
+      "files": [
+        "routes/(app)/orders/$id/history.tsx",
+        "modules/Orders/modules/Detail/components/OrderHistoryTab/OrderHistoryTab.tsx",
+        "modules/Orders/modules/Detail/components/OrderHistoryTab/index.ts",
+        "modules/Orders/api.ts",
+        "modules/Orders/types.ts"
       ]
     },
     {

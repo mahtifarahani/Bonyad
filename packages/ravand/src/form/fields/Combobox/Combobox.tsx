@@ -11,11 +11,18 @@ import {
   Combobox as UiCombobox,
   useComboboxAnchor,
 } from '@bonyad/ui/combobox'
+import { normalizeSearchText } from '@bonyad/ui/lib/locale'
+import { useLocale } from '@bonyad/ui/locale'
 
 import { useRavandStrings } from '../../../app'
 import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import { FieldFrame, type FieldOptions } from '../FieldFrame'
-import { type SelectOptions, toOptionList } from '../options'
+import {
+  pickedOf,
+  type SelectOption,
+  type SelectOptions,
+  toOptionList,
+} from '../options'
 
 export interface ComboboxProps extends FieldOptions {
   /**
@@ -30,7 +37,7 @@ export interface ComboboxProps extends FieldOptions {
 }
 
 /**
- * shadcn `Combobox`: a searchable list of fixed options → `string` (`undefined` when empty), or
+ * shadcn `Combobox`: a searchable list of fixed options → `string` (`''` or `undefined` when empty), or
  * `string[]` with `multiple`. For options from the server use `AsyncCombobox`.
  *
  * @example
@@ -48,9 +55,9 @@ export function Combobox({
   disabled,
 }: ComboboxProps) {
   const t = useRavandStrings()
-  const byValue = new Map(
-    toOptionList(options).map((option) => [option.value, option]),
-  )
+  const { locale } = useLocale()
+  const optionList = [...toOptionList(options)]
+  const byValue = new Map(optionList.map((option) => [option.value, option]))
   const labelOf = (value: string) => byValue.get(value)?.label ?? value
   const field = useFieldProps<string | string[] | undefined>({
     label,
@@ -63,13 +70,14 @@ export function Combobox({
     <ComboboxContent anchor={multiple ? anchor : undefined}>
       <ComboboxEmpty>{t.noMatches}</ComboboxEmpty>
       <ComboboxList>
-        {(value: string) => (
+        {(option: SelectOption) => (
           <ComboboxItem
-            key={value}
-            value={value}
-            disabled={byValue.get(value)?.disabled}
+            key={option.value}
+            value={option.value}
+            label={option.label}
+            disabled={option.disabled}
           >
-            {labelOf(value)}
+            {option.label}
           </ComboboxItem>
         )}
       </ComboboxList>
@@ -77,8 +85,12 @@ export function Combobox({
   )
   const common = {
     name: field.name,
-    items: [...byValue.keys()],
-    itemToStringLabel: labelOf,
+    items: optionList,
+    itemToLabel: labelOf,
+    filter: (item: { label: string }, query: string) => {
+      const q = normalizeSearchText(query, locale)
+      return !q || normalizeSearchText(item.label, locale).includes(q)
+    },
     disabled,
     onOpenChange: (open: boolean) => !open && field.onBlur(),
   }
@@ -97,7 +109,9 @@ export function Combobox({
             <ComboboxValue>
               {(chosen: string[]) =>
                 chosen.map((value) => (
-                  <ComboboxChip key={value}>{labelOf(value)}</ComboboxChip>
+                  <ComboboxChip key={value} value={value}>
+                    {labelOf(value)}
+                  </ComboboxChip>
                 ))
               }
             </ComboboxValue>
@@ -121,7 +135,9 @@ export function Combobox({
     <FieldFrame field={field} description={description}>
       <UiCombobox
         {...common}
-        value={typeof field.value === 'string' ? field.value : null}
+        value={
+          Array.isArray(field.value) ? null : pickedOf(field.value, optionList)
+        }
         onValueChange={(next: string | null) =>
           field.onChange(next ?? undefined)
         }

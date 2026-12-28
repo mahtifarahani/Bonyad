@@ -34,7 +34,7 @@ export default function PaginationExample() {
 function PaginationBasic() {
   return (
     <Example title="پایه">
-      <Pagination>
+      <Pagination aria-label="پایه">
         <PaginationContent>
           <PaginationItem>
             <PaginationPrevious href="#" />
@@ -65,7 +65,7 @@ function PaginationBasic() {
 function PaginationSimple() {
   return (
     <Example title="ساده">
-      <Pagination>
+      <Pagination aria-label="ساده">
         <PaginationContent>
           <PaginationItem>
             <PaginationLink href="#">۱</PaginationLink>
@@ -98,7 +98,12 @@ function PaginationIconsOnly() {
           <FieldLabel htmlFor="select-rows-per-page">ردیف در هر صفحه</FieldLabel>
           <Select
             defaultValue="25"
-            items={{ 10: "۱۰", 25: "۲۵", 50: "۵۰", 100: "۱۰۰" }}
+            items={[
+              { value: "10", label: "۱۰" },
+              { value: "25", label: "۲۵" },
+              { value: "50", label: "۵۰" },
+              { value: "100", label: "۱۰۰" },
+            ]}
           >
             <SelectTrigger className="w-20" id="select-rows-per-page">
               <SelectValue />
@@ -113,7 +118,7 @@ function PaginationIconsOnly() {
             </SelectContent>
           </Select>
         </Field>
-        <Pagination className="mx-0 w-auto">
+        <Pagination aria-label="با Select" className="mx-0 w-auto">
           <PaginationContent>
             <PaginationItem>
               <PaginationPrevious href="#" />

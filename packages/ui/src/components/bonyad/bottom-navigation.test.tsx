@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
-import { DirectionProvider } from '@/components/ui/direction'
+import { DirectionProvider } from '@/components/bonyad/direction'
 import { Persian } from '@/test/persian'
 
 import {
@@ -101,14 +101,14 @@ describe('BottomNavigation', () => {
     expect(home.getAttribute('aria-current')).toBeNull()
   })
 
-  it('composes with links through Base UI render prop without forcing button type', () => {
+  it('composes with links through the render prop without forcing button type', () => {
     render(
       <BottomNavigation position="static">
         <BottomNavigationList>
           <BottomNavigationItem
             isActive
             render={
-              // Base UI merges BottomNavigationLabel children into the rendered anchor.
+              // UI SDK merges BottomNavigationLabel children into the rendered anchor.
               // oxlint-disable-next-line jsx-a11y/anchor-has-content, jsx-a11y/control-has-associated-label
               <a href="/orders" />
             }

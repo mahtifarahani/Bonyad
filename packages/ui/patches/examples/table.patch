@@ -1,0 +1,18 @@
+Why: UI SDK Select uses string values directly without itemToStringValue.
+
+--- a/apps/landing/src/docs/examples/table-example.tsx
++++ b/apps/landing/src/docs/examples/table-example.tsx
+@@ -382,12 +382,7 @@
+               <TableCell>
+                 <Select
+                   items={people}
+-                  defaultValue={people.find(
+-                    (person) => person.value === item.assignee
+-                  )}
+-                  itemToStringValue={(item) => {
+-                    return item.value
+-                  }}
++                  defaultValue={item.assignee}
+                 >
+                   <SelectTrigger aria-label={item.task} className="w-40" size="sm">
+                     <SelectValue />

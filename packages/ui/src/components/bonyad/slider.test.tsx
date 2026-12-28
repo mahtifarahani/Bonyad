@@ -45,6 +45,19 @@ describe('Slider (patched)', () => {
     ])
   })
 
+  it('takes its name from the label that points at its id', () => {
+    const { container } = render(
+      <div>
+        <label htmlFor="price">محدوده قیمت</label>
+        <Slider id="price" defaultValue={[20, 80]} />
+      </div>,
+    )
+    const label = container.querySelector('label')!
+    expect(
+      rangeInputs(container).map((el) => el.getAttribute('aria-labelledby')),
+    ).toEqual([label.id, label.id])
+  })
+
   it('names each thumb independently via getAriaLabel', () => {
     const { container } = render(
       <Slider

@@ -1,5 +1,6 @@
 import { toPersianDigits } from '@bonyad/ui/lib/persian'
 
+import { seedHistory } from './orderHistory'
 import {
   cancelReasons,
   catalog,
@@ -26,6 +27,12 @@ export interface OrderItem {
   price: number
 }
 
+/** When an order reached a status. */
+export interface OrderEvent {
+  status: OrderStatus
+  at: string
+}
+
 export interface Order {
   id: string
   code: string
@@ -44,6 +51,8 @@ export interface Order {
   /** Why the order was cancelled; `''` on other orders. */
   note: string
   noteEn?: string
+  /** Every status the order went through, oldest first. */
+  history: OrderEvent[]
 }
 
 export interface Customer {
@@ -54,6 +63,8 @@ export interface Customer {
   phone: string
   city: string
   cityEn: string
+  /** An ISO date, or `''` when the customer hasn't said. */
+  birthDate: string
   tier: CustomerTier
   active: boolean
   ordersCount: number
@@ -61,6 +72,12 @@ export interface Customer {
   joinedAt: string
   notes: string
   notesEn: string
+}
+
+/** A product's tag, in both languages. */
+export interface ProductTag {
+  fa: string
+  en: string
 }
 
 export interface Product {
@@ -78,6 +95,19 @@ export interface Product {
   updatedAt: string
   description: string
   descriptionEn: string
+  tags: ProductTag[]
+  /** The cropped photo as a data URL; a real API returns an address. */
+  photo?: string
+}
+
+/** A step of the request behind a log entry; times are milliseconds from its start. */
+export interface TraceSpan {
+  value: string
+  label: string
+  start: number
+  duration: number
+  failed?: boolean
+  children?: TraceSpan[]
 }
 
 export interface LogEntry {
@@ -98,12 +128,18 @@ export interface StoreSettings {
   currency: 'toman' | 'rial' | 'usd'
   taxRate: number
   logoName: string
+  /** The shop's own colour, on its emails to customers. */
+  brandColor: string
   notifications: {
     newOrder: boolean
     lowStock: boolean
     dailyDigest: boolean
     errorWebhook: boolean
     digestFrequency: 'realtime' | 'daily' | 'weekly'
+    quietHours: boolean
+    /** `HH:mm`; the end can be on the next day. */
+    quietFrom: string
+    quietTo: string
   }
   security: {
     twoFactorRequired: boolean
@@ -208,6 +244,8 @@ export const orders: Order[] = Array.from({ length: ORDER_COUNT }, (_, i) => {
   )
   const reason = random.pick(cancelReasons)
   const plate = random.int(4, 180)
+  // An ISO date (yyyy-MM-dd): the order form edits it with DatePicker.
+  const createdAt = daysAgo(daysOld)
   return {
     id: String(i + 1),
     code: `ORD-${String(1000 + i)}`,
@@ -220,11 +258,11 @@ export const orders: Order[] = Array.from({ length: ORDER_COUNT }, (_, i) => {
     paymentMethod: random.pick(PAYMENT_METHODS),
     address: `${city.fa}، ${city.streetFa}، پلاک ${toPersianDigits(String(plate))}`,
     addressEn: `${plate} ${city.streetEn}, ${city.en}`,
-    // An ISO date (yyyy-MM-dd): the order form edits it with DatePicker.
-    createdAt: daysAgo(daysOld),
+    createdAt,
     items,
     note: status === 'cancelled' ? reason.fa : '',
     noteEn: status === 'cancelled' ? reason.en : '',
+    history: seedHistory(i + 1, { status, createdAt }),
   }
 })
 
@@ -237,6 +275,10 @@ export const customers: Customer[] = customerNames.map((name, i) => {
   const totalSpent = paid.reduce((sum, o) => sum + o.total, 0)
   const tier: CustomerTier =
     totalSpent > 15_000_000 ? 'vip' : own.length > 1 ? 'regular' : 'new'
+  const birth = createRandom(800 + i)
+  const birthDate = birth.chance(0.7)
+    ? daysAgo(birth.int(20 * 365, 60 * 365))
+    : ''
   const oldestOrder = own[0]?.createdAt ?? daysAgo(random.int(1, 40))
   return {
     id,
@@ -246,6 +288,7 @@ export const customers: Customer[] = customerNames.map((name, i) => {
     phone: `+98 912 ${String(random.int(100, 999))} ${String(random.int(1000, 9999))}`,
     city: city.fa,
     cityEn: city.en,
+    birthDate,
     tier,
     active: own.length > 0,
     ordersCount: own.length,
@@ -296,12 +339,16 @@ export const storeSettings: StoreSettings = {
   currency: 'toman',
   taxRate: 9,
   logoName: 'bonyad-logo.svg',
+  brandColor: '#2563eb',
   notifications: {
     newOrder: true,
     lowStock: true,
     dailyDigest: true,
     errorWebhook: false,
     digestFrequency: 'daily',
+    quietHours: true,
+    quietFrom: '22:00',
+    quietTo: '07:30',
   },
   security: {
     twoFactorRequired: true,

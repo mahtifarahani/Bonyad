@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode, useEffect } from 'react'
+import { createContext, Fragment, type ReactNode, use, useEffect } from 'react'
 
 import {
   Breadcrumb,
@@ -18,6 +18,9 @@ const WIDTHS = {
   wide: 'mx-auto max-w-6xl',
   narrow: 'mx-auto max-w-4xl',
 } as const
+
+/** Whether this is inside another `PageLayout`, such as an edit page under a record's `TabLayout`. */
+const InsidePageLayout = createContext(false)
 
 export interface PageLayoutProps {
   /** Defaults to the current route's `staticData.title`. Pass it for entity names. */
@@ -47,7 +50,8 @@ export interface PageLayoutProps {
  * `staticData.description`), actions, then the content. It also sets the document title. To show a
  * loaded record's name in the breadcrumb, set
  * `head: ({ loaderData }) => ({ meta: loaderData ? [{ title: loaderData.name }] : undefined })`
- * on the route. Lists, forms and anything else go inside.
+ * on the route. Lists, forms and anything else go inside. Inside another one (a page under a
+ * `TabLayout`) it is a section of that page: an `h2`, without a second breadcrumb.
  *
  * @example
  * <PageLayout actions={<CreateOrderButton />}>
@@ -69,6 +73,9 @@ export function PageLayout({
   children,
 }: PageLayoutProps) {
   const crumbs = useBreadcrumbs()
+  const nested = use(InsidePageLayout)
+  const hasTrail = crumbs.length > 1 && !nested
+  const Heading = nested ? 'h2' : 'h1'
   const self = useMatch({ strict: false, select: (match) => match.id })
   // The description of the route that names this page: the deepest match, up to the one that
   // renders this layout, with a title or a description (an untitled index route uses its
@@ -102,9 +109,9 @@ export function PageLayout({
       className={cn('flex w-full min-w-0 flex-col gap-6', WIDTHS[width])}
     >
       <header data-slot="page-header" className="flex flex-col gap-2">
-        {(crumbs.length > 1 || pager) && (
+        {(hasTrail || pager) && (
           <div className="flex flex-wrap items-center justify-between gap-2">
-            {crumbs.length > 1 && (
+            {hasTrail && (
               <Breadcrumb>
                 <BreadcrumbList>
                   {crumbs.map((crumb, index) => (
@@ -129,9 +136,14 @@ export function PageLayout({
         )}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
           <div className="min-w-0 flex-1 space-y-1">
-            <h1 className="text-xl font-bold tracking-tight break-words sm:text-2xl">
+            <Heading
+              className={cn(
+                'font-bold tracking-tight break-words',
+                nested ? 'text-lg' : 'text-xl sm:text-2xl',
+              )}
+            >
               {heading}
-            </h1>
+            </Heading>
             {subtitle && (
               <p className="text-sm leading-relaxed text-muted-foreground break-words">
                 {subtitle}
@@ -145,7 +157,7 @@ export function PageLayout({
           )}
         </div>
       </header>
-      {children}
+      <InsidePageLayout value>{children}</InsidePageLayout>
     </section>
   )
 }

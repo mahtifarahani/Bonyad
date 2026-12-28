@@ -129,3 +129,6 @@ export {
   TableCell,
   TableCaption,
 }
+
+/** The props of `Table`. */
+export type TableProps = React.ComponentProps<typeof Table>

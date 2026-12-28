@@ -34,7 +34,7 @@ export default function BreadcrumbExample() {
 function BreadcrumbBasic() {
   return (
     <Example title="پایه" className="items-center justify-center">
-      <Breadcrumb>
+      <Breadcrumb aria-label="پایه">
         <BreadcrumbList>
           <BreadcrumbItem>
             <BreadcrumbLink href="#">خانه</BreadcrumbLink>
@@ -56,7 +56,7 @@ function BreadcrumbBasic() {
 function BreadcrumbWithDropdown() {
   return (
     <Example title="با فهرست کشویی" className="items-center justify-center">
-      <Breadcrumb>
+      <Breadcrumb aria-label="با فهرست کشویی">
         <BreadcrumbList>
           <BreadcrumbItem>
             <BreadcrumbLink href="#">خانه</BreadcrumbLink>
@@ -94,7 +94,7 @@ function BreadcrumbWithDropdown() {
 function BreadcrumbWithLink() {
   return (
     <Example title="با پیوند" className="items-center justify-center">
-      <Breadcrumb>
+      <Breadcrumb aria-label="با پیوند">
         <BreadcrumbList>
           <BreadcrumbItem>
             <BreadcrumbLink render={<Link href="#">خانه</Link>} />

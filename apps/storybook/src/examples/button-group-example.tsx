@@ -1,5 +1,3 @@
-"use client"
-
 import {
   Example,
   ExampleWrapper,
@@ -69,7 +67,7 @@ function ButtonGroupBasic() {
     <Example title="پایه">
       <div className="flex flex-col gap-4">
         <ButtonGroup>
-          <Button variant="outline">Button</Button>
+          <Button variant="outline">دکمه</Button>
           <Button variant="outline">دکمهٔ دیگر</Button>
         </ButtonGroup>
       </div>
@@ -82,12 +80,12 @@ function ButtonGroupWithInput() {
     <Example title="با Input">
       <div className="flex flex-col gap-4">
         <ButtonGroup>
-          <Button variant="outline">Button</Button>
+          <Button variant="outline">دکمه</Button>
           <Input placeholder="چیزی اینجا بنویسید..." />
         </ButtonGroup>
         <ButtonGroup>
           <Input placeholder="چیزی اینجا بنویسید..." />
-          <Button variant="outline">Button</Button>
+          <Button variant="outline">دکمه</Button>
         </ButtonGroup>
       </div>
     </Example>
@@ -125,6 +123,7 @@ function ButtonGroupWithDropdown() {
           <Button variant="outline">به‌روزرسانی</Button>
           <DropdownMenu>
             <DropdownMenuTrigger
+              aria-label="گزینه‌های بیشتر"
               render={<Button variant="outline" size="icon" />}
             >
               <IconChevronDown
@@ -142,6 +141,7 @@ function ButtonGroupWithDropdown() {
           <Button variant="outline">دنبال کردن</Button>
           <DropdownMenu>
             <DropdownMenuTrigger
+              aria-label="گزینه‌های بیشتر"
               render={<Button variant="outline" size="icon" />}
             >
               <IconChevronDown
@@ -208,22 +208,22 @@ function ButtonGroupWithSelect() {
       <Field>
         <Label htmlFor="amount">مبلغ</Label>
         <ButtonGroup>
-          <Select items={currencyItems} defaultValue={currencyItems[0]}>
-            <SelectTrigger>
+          <Select items={currencyItems} defaultValue={currencyItems[0].value}>
+            <SelectTrigger aria-label="واحد پول">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
                 {currencyItems.map((item) => (
-                  <SelectItem key={item.value} value={item}>
+                  <SelectItem key={item.value} value={item.value}>
                     {item.label}
                   </SelectItem>
                 ))}
               </SelectGroup>
             </SelectContent>
           </Select>
-          <Input placeholder="مبلغ ارسالی را وارد کنید" />
-          <Button variant="outline">
+          <Input id="amount" placeholder="مبلغ ارسالی را وارد کنید" />
+          <Button aria-label="ارسال" variant="outline">
             <IconArrowRight
             />
           </Button>
@@ -238,15 +238,15 @@ function ButtonGroupWithIcons() {
     <Example title="با آیکن‌ها">
       <div className="flex flex-col gap-4">
         <ButtonGroup>
-          <Button variant="outline">
+          <Button aria-label="قرینهٔ افقی" variant="outline">
             <IconFlipHorizontal
             />
           </Button>
-          <Button variant="outline">
+          <Button aria-label="قرینهٔ عمودی" variant="outline">
             <IconFlipVertical
             />
           </Button>
-          <Button variant="outline">
+          <Button aria-label="چرخش" variant="outline">
             <IconRotateClockwise2
             />
           </Button>
@@ -294,11 +294,11 @@ function ButtonGroupWithFields() {
                 px
               </InputGroupAddon>
             </InputGroup>
-            <Button variant="outline" size="icon">
+            <Button aria-label="کم کردن" variant="outline" size="icon">
               <IconMinus
               />
             </Button>
-            <Button variant="outline" size="icon">
+            <Button aria-label="زیاد کردن" variant="outline" size="icon">
               <IconPlus
               />
             </Button>
@@ -322,7 +322,6 @@ function ButtonGroupWithLike() {
           size="icon"
           className="w-12"
           render={<span />}
-          nativeButton={false}
         >
           ۱٫۲ هزار
         </Button>
@@ -341,8 +340,8 @@ function ButtonGroupWithSelectAndInput() {
   return (
     <Example title="با Select و Input">
       <ButtonGroup>
-        <Select items={durationItems} defaultValue={durationItems[0]}>
-          <SelectTrigger id="duration">
+        <Select items={durationItems} defaultValue={durationItems[0].value}>
+          <SelectTrigger aria-label="واحد مدت" id="duration">
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start">
@@ -355,7 +354,7 @@ function ButtonGroupWithSelectAndInput() {
             </SelectGroup>
           </SelectContent>
         </Select>
-        <Input />
+        <Input aria-label="مدت" />
       </ButtonGroup>
     </Example>
   )
@@ -366,7 +365,7 @@ function ButtonGroupNested() {
     <Example title="تودرتو">
       <ButtonGroup>
         <ButtonGroup>
-          <Button variant="outline" size="icon">
+          <Button aria-label="افزودن" variant="outline" size="icon">
             <IconPlus
             />
           </Button>
@@ -442,11 +441,11 @@ function ButtonGroupPaginationSplit() {
           </Button>
         </ButtonGroup>
         <ButtonGroup>
-          <Button variant="outline" size="icon-xs">
+          <Button aria-label="قبلی" variant="outline" size="icon-xs">
             <IconArrowLeft
             />
           </Button>
-          <Button variant="outline" size="icon-xs">
+          <Button aria-label="بعدی" variant="outline" size="icon-xs">
             <IconArrowRight
             />
           </Button>
@@ -461,17 +460,17 @@ function ButtonGroupNavigation() {
     <Example title="ناوبری">
       <ButtonGroup>
         <ButtonGroup>
-          <Button variant="outline">
+          <Button aria-label="قبلی" variant="outline">
             <IconArrowLeft
             />
           </Button>
-          <Button variant="outline">
+          <Button aria-label="بعدی" variant="outline">
             <IconArrowRight
             />
           </Button>
         </ButtonGroup>
         <ButtonGroup aria-label="دکمهٔ ناوبری تکی">
-          <Button variant="outline" size="icon">
+          <Button aria-label="بازگشت" variant="outline" size="icon">
             <IconArrowLeft
             />
           </Button>
@@ -514,11 +513,11 @@ function ButtonGroupVertical() {
           aria-label="کنترل‌های رسانه"
           className="h-fit"
         >
-          <Button variant="outline" size="icon">
+          <Button aria-label="زیاد کردن" variant="outline" size="icon">
             <IconPlus
             />
           </Button>
-          <Button variant="outline" size="icon">
+          <Button aria-label="کم کردن" variant="outline" size="icon">
             <IconMinus
             />
           </Button>
@@ -533,35 +532,35 @@ function ButtonGroupVerticalNested() {
     <Example title="عمودی تودرتو">
       <ButtonGroup orientation="vertical" aria-label="جعبه‌ابزار طراحی">
         <ButtonGroup orientation="vertical">
-          <Button variant="outline" size="icon">
+          <Button aria-label="جستجو" variant="outline" size="icon">
             <IconSearch
             />
           </Button>
-          <Button variant="outline" size="icon">
+          <Button aria-label="کپی" variant="outline" size="icon">
             <IconCopy
             />
           </Button>
-          <Button variant="outline" size="icon">
+          <Button aria-label="اشتراک‌گذاری" variant="outline" size="icon">
             <IconShare
             />
           </Button>
         </ButtonGroup>
         <ButtonGroup orientation="vertical">
-          <Button variant="outline" size="icon">
+          <Button aria-label="قرینهٔ افقی" variant="outline" size="icon">
             <IconFlipHorizontal
             />
           </Button>
-          <Button variant="outline" size="icon">
+          <Button aria-label="قرینهٔ عمودی" variant="outline" size="icon">
             <IconFlipVertical
             />
           </Button>
-          <Button variant="outline" size="icon">
+          <Button aria-label="چرخش" variant="outline" size="icon">
             <IconRotateClockwise2
             />
           </Button>
         </ButtonGroup>
         <ButtonGroup>
-          <Button variant="outline" size="icon">
+          <Button aria-label="حذف" variant="outline" size="icon">
             <IconTrash
             />
           </Button>

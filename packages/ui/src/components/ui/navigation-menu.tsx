@@ -1,18 +1,39 @@
-import { NavigationMenu as NavigationMenuPrimitive } from "@base-ui/react/navigation-menu"
-import { cn, tv } from "tailwind-variants"
+"use client"
+
+import { closeTopOnly } from "@/components/bonyad/shared/close-top-only"
 import { PhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
+import { useIsMobile } from "@/hooks/use-mobile"
+import * as React from "react"
+import * as NavigationMenuPrimitive from "@ui-sdk/react/navigation-menu"
+import { cn, tv } from "tailwind-variants"
 import { IconChevronDown } from "@tabler/icons-react"
 
 function NavigationMenu({
   align = "start",
+  openOnHover = true,
+  onValueChange,
   className,
   children,
   ...props
-}: NavigationMenuPrimitive.Root.Props &
-  Pick<NavigationMenuPrimitive.Positioner.Props, "align">) {
+}: Omit<
+  React.ComponentProps<typeof NavigationMenuPrimitive.NavigationMenu>,
+  "children"
+> & {
+  children?: React.ReactNode
+} & Pick<
+    React.ComponentProps<typeof NavigationMenuPrimitive.NavigationMenuViewport>,
+    "align"
+  >) {
+  const phone = useIsMobile()
   return (
-    <NavigationMenuPrimitive.Root
-      data-slot="navigation-menu"
+    <NavigationMenuPrimitive.NavigationMenu
+      openOnHover={!phone && openOnHover}
+      onValueChange={(value, details) =>
+        closeTopOnly<typeof details>(() => onValueChange?.(value, details))(
+          !!value,
+          details
+        )
+      }
       className={cn(
         "group/navigation-menu relative flex max-w-max flex-1 items-center justify-center",
         className
@@ -21,17 +42,16 @@ function NavigationMenu({
     >
       {children}
       <NavigationMenuPositioner align={align} />
-    </NavigationMenuPrimitive.Root>
+    </NavigationMenuPrimitive.NavigationMenu>
   )
 }
 
 function NavigationMenuList({
   className,
   ...props
-}: React.ComponentPropsWithRef<typeof NavigationMenuPrimitive.List>) {
+}: React.ComponentProps<typeof NavigationMenuPrimitive.NavigationMenuList>) {
   return (
-    <NavigationMenuPrimitive.List
-      data-slot="navigation-menu-list"
+    <NavigationMenuPrimitive.NavigationMenuList
       className={cn(
         "group flex flex-1 list-none items-center justify-center gap-0",
         className
@@ -44,10 +64,9 @@ function NavigationMenuList({
 function NavigationMenuItem({
   className,
   ...props
-}: React.ComponentPropsWithRef<typeof NavigationMenuPrimitive.Item>) {
+}: React.ComponentProps<typeof NavigationMenuPrimitive.NavigationMenuItem>) {
   return (
-    <NavigationMenuPrimitive.Item
-      data-slot="navigation-menu-item"
+    <NavigationMenuPrimitive.NavigationMenuItem
       className={cn("relative", className)}
       {...props}
     />
@@ -60,28 +79,31 @@ function NavigationMenuTrigger({
   className,
   children,
   ...props
-}: NavigationMenuPrimitive.Trigger.Props) {
+}: Omit<
+  React.ComponentProps<typeof NavigationMenuPrimitive.NavigationMenuTrigger>,
+  "children"
+> & {
+  children?: React.ReactNode
+}) {
   return (
-    <NavigationMenuPrimitive.Trigger
-      data-slot="navigation-menu-trigger"
+    <NavigationMenuPrimitive.NavigationMenuTrigger
       className={cn(navigationMenuTriggerStyle(), "group", className)}
       {...props}
     >
       {children}{" "}
       <IconChevronDown className="relative top-px ms-1 size-3 transition duration-300 group-data-popup-open/navigation-menu-trigger:rotate-180 group-data-open/navigation-menu-trigger:rotate-180" aria-hidden="true" />
-    </NavigationMenuPrimitive.Trigger>
+    </NavigationMenuPrimitive.NavigationMenuTrigger>
   )
 }
 
 function NavigationMenuContent({
   className,
   ...props
-}: NavigationMenuPrimitive.Content.Props) {
+}: React.ComponentProps<typeof NavigationMenuPrimitive.NavigationMenuContent>) {
   return (
-    <NavigationMenuPrimitive.Content
-      data-slot="navigation-menu-content"
+    <NavigationMenuPrimitive.NavigationMenuContent
       className={cn(
-        "data-ending-style:data-activation-direction=left:translate-x-[50%] data-ending-style:data-activation-direction=right:translate-x-[-50%] data-starting-style:data-activation-direction=left:translate-x-[-50%] data-starting-style:data-activation-direction=right:translate-x-[50%] h-full w-auto p-2 pe-2.5 transition-[opacity,transform,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[viewport=false]/navigation-menu:rounded-md group-data-[viewport=false]/navigation-menu:bg-popover group-data-[viewport=false]/navigation-menu:text-popover-foreground group-data-[viewport=false]/navigation-menu:shadow group-data-[viewport=false]/navigation-menu:ring-1 group-data-[viewport=false]/navigation-menu:ring-foreground/10 group-data-[viewport=false]/navigation-menu:duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0 data-[motion=from-end]:slide-in-from-right-52 data-[motion=from-start]:slide-in-from-left-52 data-[motion=to-end]:slide-out-to-right-52 data-[motion=to-start]:slide-out-to-left-52 data-[motion^=from-]:animate-in data-[motion^=from-]:fade-in data-[motion^=to-]:animate-out data-[motion^=to-]:fade-out **:data-[slot=navigation-menu-link]:focus:ring-0 **:data-[slot=navigation-menu-link]:focus:outline-none group-data-[viewport=false]/navigation-menu:data-open:animate-in group-data-[viewport=false]/navigation-menu:data-open:fade-in-0 group-data-[viewport=false]/navigation-menu:data-open:zoom-in-95 group-data-[viewport=false]/navigation-menu:data-closed:animate-out group-data-[viewport=false]/navigation-menu:data-closed:fade-out-0 group-data-[viewport=false]/navigation-menu:data-closed:zoom-out-95",
+        "h-full w-auto p-2 pe-2.5 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[viewport=false]/navigation-menu:rounded-md group-data-[viewport=false]/navigation-menu:bg-popover group-data-[viewport=false]/navigation-menu:text-popover-foreground group-data-[viewport=false]/navigation-menu:shadow group-data-[viewport=false]/navigation-menu:ring-1 group-data-[viewport=false]/navigation-menu:ring-border group-data-[viewport=false]/navigation-menu:duration-300 ltr:data-[motion=from-end]:slide-in-from-right-52 rtl:data-[motion=from-end]:slide-in-from-left-52 ltr:data-[motion=from-start]:slide-in-from-left-52 rtl:data-[motion=from-start]:slide-in-from-right-52 ltr:data-[motion=to-end]:slide-out-to-right-52 rtl:data-[motion=to-end]:slide-out-to-left-52 ltr:data-[motion=to-start]:slide-out-to-left-52 rtl:data-[motion=to-start]:slide-out-to-right-52 data-[motion^=from-]:animate-in data-[motion^=from-]:fade-in data-[motion^=to-]:animate-out data-[motion^=to-]:fade-out **:data-[slot=navigation-menu-link]:focus:ring-0 **:data-[slot=navigation-menu-link]:focus:outline-none group-data-[viewport=false]/navigation-menu:data-open:animate-in group-data-[viewport=false]/navigation-menu:data-open:fade-in-0 group-data-[viewport=false]/navigation-menu:data-open:zoom-in-95 group-data-[viewport=false]/navigation-menu:data-closed:animate-out group-data-[viewport=false]/navigation-menu:data-closed:fade-out-0 group-data-[viewport=false]/navigation-menu:data-closed:zoom-out-95",
         className
       )}
       {...props}
@@ -89,44 +111,62 @@ function NavigationMenuContent({
   )
 }
 
+// UI SDK renders every content into one viewport, which moves to the open
+// trigger and takes the content's size.
 function NavigationMenuPositioner({
   className,
+  children,
+  onClick,
   side = "bottom",
   sideOffset = 8,
   align = "start",
   alignOffset = 0,
   ...props
-}: NavigationMenuPrimitive.Positioner.Props) {
+}: React.ComponentProps<typeof NavigationMenuPrimitive.NavigationMenuViewport>) {
+  const phone = useIsMobile()
   return (
-    <NavigationMenuPrimitive.Portal>
-      <NavigationMenuPrimitive.Backdrop data-slot="phone-drawer-scrim" />
-      <NavigationMenuPrimitive.Positioner
-        side={side}
-        sideOffset={sideOffset}
-        align={align}
-        alignOffset={alignOffset}
-        className={cn(
-          "isolate z-50 h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) transition-[top,left,right,bottom] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] data-instant:transition-none data-[side=bottom]:before:top-[-10px] data-[side=bottom]:before:end-0 data-[side=bottom]:before:start-0",
-          className
-        )}
-        {...props}
-      >
-        <NavigationMenuPrimitive.Popup className="data-[ending-style]:easing-[ease] xs:w-(--popup-width) relative h-(--popup-height) w-(--popup-width) origin-(--transform-origin) rounded-lg bg-popover text-popover-foreground shadow ring-1 ring-foreground/10 transition-[opacity,transform,width,height,scale,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] outline-none data-ending-style:scale-90 data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-90 data-starting-style:opacity-0">
-          <PhoneDrawerGrip />
-          <NavigationMenuPrimitive.Viewport className="relative size-full overflow-hidden" />
-        </NavigationMenuPrimitive.Popup>
-      </NavigationMenuPrimitive.Positioner>
-    </NavigationMenuPrimitive.Portal>
+    <NavigationMenuPrimitive.NavigationMenuViewport
+      data-slot="navigation-menu-viewport"
+      side={side}
+      onClick={(event) => {
+        onClick?.(event)
+        if (event.defaultPrevented || event.target !== event.currentTarget) return
+        const { top } = event.currentTarget.getBoundingClientRect()
+        if (phone && event.clientY < top) {
+          event.currentTarget.dispatchEvent(
+            new KeyboardEvent("keydown", {
+              key: "Escape",
+              bubbles: true,
+              cancelable: true,
+            })
+          )
+        }
+      }}
+      sideOffset={sideOffset}
+      align={align}
+      alignOffset={alignOffset}
+      className={cn(
+        "max-md:fixed! max-md:inset-[auto_0_var(--keyboard-inset,0px)]! max-md:backdrop:pointer-events-auto max-md:backdrop:bg-(--overlay-scrim) relative h-(--viewport-height) max-h-(--available-height) w-(--viewport-width) max-w-(--available-width) no-scrollbar origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover text-popover-foreground shadow ring-1 ring-border transition-[opacity,transform,width,height,scale,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] outline-none data-ending-style:scale-90 data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-90 data-starting-style:opacity-0",
+        className
+      )}
+      {...props}
+    >
+      {(state) => (
+        <>
+          {phone && <PhoneDrawerGrip />}
+          {typeof children === "function" ? children(state) : children}
+        </>
+      )}
+    </NavigationMenuPrimitive.NavigationMenuViewport>
   )
 }
 
 function NavigationMenuLink({
   className,
   ...props
-}: NavigationMenuPrimitive.Link.Props) {
+}: React.ComponentProps<typeof NavigationMenuPrimitive.NavigationMenuLink>) {
   return (
-    <NavigationMenuPrimitive.Link
-      data-slot="navigation-menu-link"
+    <NavigationMenuPrimitive.NavigationMenuLink
       className={cn(
         "flex items-center gap-1.5 rounded-md p-2 text-sm transition-all outline-none hover:bg-muted focus:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-1 in-data-[slot=navigation-menu-content]:rounded-sm data-[active=true]:bg-muted/50 data-[active=true]:hover:bg-muted data-[active=true]:focus:bg-muted [&_svg:not([class*='size-'])]:size-4",
         className
@@ -139,10 +179,11 @@ function NavigationMenuLink({
 function NavigationMenuIndicator({
   className,
   ...props
-}: React.ComponentPropsWithRef<typeof NavigationMenuPrimitive.Icon>) {
+}: React.ComponentProps<
+  typeof NavigationMenuPrimitive.NavigationMenuIndicator
+>) {
   return (
-    <NavigationMenuPrimitive.Icon
-      data-slot="navigation-menu-indicator"
+    <NavigationMenuPrimitive.NavigationMenuIndicator
       className={cn(
         "top-full z-1 flex h-1.5 items-end justify-center overflow-hidden data-[state=hidden]:animate-out data-[state=hidden]:fade-out data-[state=visible]:animate-in data-[state=visible]:fade-in",
         className
@@ -150,7 +191,7 @@ function NavigationMenuIndicator({
       {...props}
     >
       <div className="relative top-[60%] h-2 w-2 rotate-45 rounded-ss-sm bg-border shadow-md" />
-    </NavigationMenuPrimitive.Icon>
+    </NavigationMenuPrimitive.NavigationMenuIndicator>
   )
 }
 
@@ -165,3 +206,6 @@ export {
   navigationMenuTriggerStyle,
   NavigationMenuPositioner,
 }
+
+/** The props of `NavigationMenu`. */
+export type NavigationMenuProps = React.ComponentProps<typeof NavigationMenu>

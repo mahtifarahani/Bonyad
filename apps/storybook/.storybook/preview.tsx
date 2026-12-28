@@ -2,7 +2,6 @@ import './preview.css'
 
 import { DirectionProvider } from '@bonyad/ui/direction'
 import { LocaleProvider } from '@bonyad/ui/locale'
-import { TooltipProvider } from '@bonyad/ui/tooltip'
 import { withThemeByClassName } from '@storybook/addon-themes'
 import type { Preview } from '@storybook/react-vite'
 
@@ -62,15 +61,13 @@ const preview: Preview = {
       return (
         <DirectionProvider direction={dir}>
           <LocaleProvider locale={locale}>
-            <TooltipProvider>
-              <div
-                dir={dir}
-                lang={locale}
-                className="bg-background font-sans text-foreground"
-              >
-                <Story />
-              </div>
-            </TooltipProvider>
+            <div
+              dir={dir}
+              lang={locale}
+              className="bg-background font-sans text-foreground"
+            >
+              <Story />
+            </div>
           </LocaleProvider>
         </DirectionProvider>
       )

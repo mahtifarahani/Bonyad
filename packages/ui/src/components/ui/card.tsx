@@ -1,6 +1,9 @@
 import * as React from "react"
-import { mergeProps } from "@base-ui/react/merge-props"
-import { useRender } from "@base-ui/react/use-render"
+import {
+  mergeProps,
+  renderElement,
+  type RenderProp,
+} from "@ui-sdk/react/primitive"
 import { cn } from "tailwind-variants"
 
 function Card({
@@ -13,7 +16,7 @@ function Card({
       data-slot="card"
       data-size={size}
       className={cn(
-        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground shadow-sm ring-1 ring-border [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 has-[>[data-slot=card-footer].border-t]:pb-0 has-[>form>[data-slot=card-footer].border-t]:pb-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
+        "group/card flex flex-col gap-(--card-spacing) min-h-0 min-w-0 overflow-clip rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground shadow-sm ring-1 ring-border [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 has-[>[data-slot=card-footer].border-t]:pb-0 has-[>form>[data-slot=card-footer].border-t]:pb-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
         className
       )}
       {...props}
@@ -38,10 +41,11 @@ function CardTitle({
   className,
   render,
   ...props
-}: useRender.ComponentProps<"div">) {
-  return useRender({
-    defaultTagName: "div",
-    props: mergeProps<"div">(
+}: React.ComponentProps<"div"> & { render?: RenderProp }) {
+  return renderElement(
+    "div",
+    mergeProps(
+      { "data-slot": "card-title" },
       {
         className: cn(
           "font-heading text-[15px] leading-snug font-semibold group-data-[size=sm]/card:text-sm",
@@ -50,11 +54,8 @@ function CardTitle({
       },
       props
     ),
-    render,
-    state: {
-      slot: "card-title",
-    },
-  })
+    render
+  )
 }
 
 function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
@@ -84,7 +85,11 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-content"
-      className={cn("flex flex-col gap-3 px-(--card-spacing)", className)}
+      // A stack until the app gives it a layout: `flex items-center` is then a row, as written.
+      className={cn(
+        "gap-3 px-(--card-spacing) [:where(&)]:flex [:where(&:not(.flex))]:flex-col",
+        className
+      )}
       {...props}
     />
   )
@@ -112,3 +117,6 @@ export {
   CardDescription,
   CardContent,
 }
+
+/** The props of `Card`. */
+export type CardProps = React.ComponentProps<typeof Card>

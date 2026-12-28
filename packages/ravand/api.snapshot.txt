@@ -81,7 +81,7 @@ export declare const defaultErrors: ErrorsAdapter;
 export declare const ErrorsContext: import("react").Context<ErrorsAdapter>;
 export declare function markErrorHandled(error: unknown): void;
 export declare function isErrorHandled(error: unknown): boolean;
-export declare function useErrors(): ErrorsAdapter;
+export declare function useErrors(): Required<ErrorsAdapter>;
 
 === app/hotkeys.d.ts
 export declare const ravandHotkeys: {
@@ -189,6 +189,7 @@ export interface RavandStrings {
     leaveDescription: string;
     leaveConfirm: string;
     leaveCancel: string;
+    hiddenFieldError: string;
     switchToDark: string;
     switchToLight: string;
     keyboardShortcuts: string;
@@ -341,9 +342,11 @@ export interface FormActionsProps {
 export declare function FormActions({ children, sticky, className, }: FormActionsProps): import("react").JSX.Element | null;
 
 === form/components/SubmitButton/SubmitButton.d.ts
-import { type ComponentProps } from 'react';
+import { type ComponentProps, type ReactNode } from 'react';
 import { Button } from '@bonyad/ui/button';
-export type SubmitButtonProps = Omit<ComponentProps<typeof Button>, 'type' | 'form'>;
+export type SubmitButtonProps = Omit<ComponentProps<typeof Button>, 'type' | 'form' | 'children'> & {
+    children?: ReactNode;
+};
 export declare function SubmitButton({ children, disabled, ...props }: SubmitButtonProps): import("react").JSX.Element;
 
 === form/fields/AsyncCombobox/AsyncCombobox.d.ts
@@ -359,12 +362,26 @@ export interface AsyncComboboxProps<TItem, TQueryKey extends QueryKey> extends F
 }
 export declare function AsyncCombobox<TItem, TQueryKey extends QueryKey = QueryKey>({ label, description, required, query, getLabel, getValue, initialLabel, placeholder, disabled, }: AsyncComboboxProps<TItem, TQueryKey>): import("react").JSX.Element;
 
+=== form/fields/Autocomplete/Autocomplete.d.ts
+import type { ComponentProps } from 'react';
+import { AutocompleteInput, Autocomplete as UiAutocomplete } from '@bonyad/ui/autocomplete';
+import { type Bound, type FieldOptions } from '../FieldFrame';
+export type AutocompleteProps = Omit<Bound<ComponentProps<typeof UiAutocomplete>>, 'children'> & Pick<ComponentProps<typeof AutocompleteInput>, 'placeholder' | 'dir' | 'inputMode' | 'showClear' | 'showTrigger'> & FieldOptions;
+export declare function Autocomplete({ label, description, required, placeholder, dir, inputMode, showClear, showTrigger, ...props }: AutocompleteProps): import("react").JSX.Element;
+
 === form/fields/Checkbox/Checkbox.d.ts
 import type { ComponentProps } from 'react';
 import { Checkbox as UiCheckbox } from '@bonyad/ui/checkbox';
 import type { Bound, FieldOptions } from '../FieldFrame';
 export type CheckboxProps = Omit<Bound<ComponentProps<typeof UiCheckbox>>, 'checked' | 'defaultChecked' | 'onCheckedChange'> & FieldOptions;
 export declare function Checkbox({ label, description, required, ...props }: CheckboxProps): import("react").JSX.Element;
+
+=== form/fields/ColorPicker/ColorPicker.d.ts
+import type { ComponentProps } from 'react';
+import { ColorPicker as UiColorPicker } from '@bonyad/ui/color-picker';
+import { type Bound, type FieldOptions } from '../FieldFrame';
+export type ColorPickerProps = Bound<ComponentProps<typeof UiColorPicker>> & FieldOptions;
+export declare function ColorPicker({ label, description, required, ...props }: ColorPickerProps): import("react").JSX.Element;
 
 === form/fields/Combobox/Combobox.d.ts
 import { type FieldOptions } from '../FieldFrame';
@@ -376,6 +393,13 @@ export interface ComboboxProps extends FieldOptions {
     disabled?: boolean;
 }
 export declare function Combobox({ label, description, required, options, multiple, placeholder, disabled, }: ComboboxProps): import("react").JSX.Element;
+
+=== form/fields/DateInput/DateInput.d.ts
+import type { ComponentProps } from 'react';
+import { DateInput as UiDateInput } from '@bonyad/ui/date-input';
+import { type Bound, type FieldOptions } from '../FieldFrame';
+export type DateInputProps = Omit<Bound<ComponentProps<typeof UiDateInput>>, 'onProblemChange'> & FieldOptions;
+export declare function DateInput({ label, description, required, ...props }: DateInputProps): import("react").JSX.Element;
 
 === form/fields/DatePicker/DatePicker.d.ts
 import type { ComponentProps } from 'react';
@@ -433,6 +457,16 @@ export interface InputOTPProps extends FieldOptions {
 }
 export declare function InputOTP({ label, description, required, length, autoFocus, onComplete, disabled, }: InputOTPProps): import("react").JSX.Element;
 
+=== form/fields/Listbox/Listbox.d.ts
+import { type FieldOptions } from '../FieldFrame';
+import { type SelectOptions } from '../options';
+export interface ListboxProps extends FieldOptions {
+    options: SelectOptions;
+    multiple?: boolean;
+    disabled?: boolean;
+}
+export declare function Listbox({ label, description, required, options, multiple, disabled, }: ListboxProps): import("react").JSX.Element;
+
 === form/fields/MoneyInput/MoneyInput.d.ts
 import type { ComponentProps } from 'react';
 import { MoneyInput as UiMoneyInput } from '@bonyad/ui/money-input';
@@ -475,6 +509,22 @@ export interface RadioGroupProps extends FieldOptions {
 }
 export declare function RadioGroup({ label, description, required, options, disabled, orientation, }: RadioGroupProps): import("react").JSX.Element;
 
+=== form/fields/Rating/Rating.d.ts
+import { type RatingProps as UiRatingProps } from '@bonyad/ui/rating';
+import { type Bound, type FieldOptions } from '../FieldFrame';
+export interface RatingProps extends FieldOptions, Bound<Omit<UiRatingProps, 'children'>> {
+}
+export declare function Rating({ label, description, required, ...props }: RatingProps): import("react").JSX.Element;
+
+=== form/fields/SegmentedControl/SegmentedControl.d.ts
+import { type SegmentedControlProps as UiSegmentedControlProps } from '@bonyad/ui/segmented-control';
+import { type Bound, type FieldOptions } from '../FieldFrame';
+import { type SelectOptions } from '../options';
+export interface SegmentedControlProps extends FieldOptions, Bound<Omit<UiSegmentedControlProps, 'children'>> {
+    options: SelectOptions;
+}
+export declare function SegmentedControl({ label, description, required, options, ...props }: SegmentedControlProps): import("react").JSX.Element;
+
 === form/fields/Select/Select.d.ts
 import { type FieldOptions } from '../FieldFrame';
 import { type SelectOptions } from '../options';
@@ -510,6 +560,25 @@ import { type Bound, type FieldOptions } from '../FieldFrame';
 export type TextareaProps = Bound<ComponentProps<typeof UiTextarea>> & FieldOptions;
 export declare function Textarea({ label, description, required, ...props }: TextareaProps): import("react").JSX.Element;
 
+=== form/fields/TimeInput/TimeInput.d.ts
+import type { ComponentProps } from 'react';
+import { TimeInput as UiTimeInput } from '@bonyad/ui/time-input';
+import { type Bound, type FieldOptions } from '../FieldFrame';
+export type TimeInputProps = Omit<Bound<ComponentProps<typeof UiTimeInput>>, 'onProblemChange'> & FieldOptions;
+export declare function TimeInput({ label, description, required, ...props }: TimeInputProps): import("react").JSX.Element;
+
+=== form/fields/TokenInput/TokenInput.d.ts
+import type { ComponentProps } from 'react';
+import { TokenInput as UiTokenInput } from '@bonyad/ui/token-input';
+import { type Bound, type FieldOptions } from '../FieldFrame';
+export type TokenInputProps = Bound<ComponentProps<typeof UiTokenInput>> & FieldOptions;
+export declare function TokenInput({ label, description, required, ...props }: TokenInputProps): import("react").JSX.Element;
+
+=== form/fields/fieldLabels.d.ts
+import type { AnyFormApi } from '@tanstack/react-form';
+export declare function rememberFieldLabel(form: AnyFormApi, name: string, label: unknown): void;
+export declare function getFieldLabel(form: AnyFormApi, name: string): string | undefined;
+
 === form/fields/options.d.ts
 export interface SelectOption {
     value: string;
@@ -518,6 +587,22 @@ export interface SelectOption {
 }
 export type SelectOptions = Record<string, string> | readonly SelectOption[];
 export declare function toOptionList(options: SelectOptions): readonly SelectOption[];
+export declare const pickedOf: (value: string | undefined, options?: readonly SelectOption[]) => string | null;
+
+=== form/fields/schemaAt.d.ts
+import * as z from 'zod';
+export declare function schemaAt(root: z.ZodType, path: string): z.ZodType | undefined;
+export declare function schemaLabel(schema: unknown, path: string): string | undefined;
+
+=== form/fields/useTypedField.d.ts
+import { type ReactNode } from 'react';
+import { type FieldProps } from '../hooks/useFieldProps/useFieldProps';
+export declare function useTypedField(options: {
+    label?: ReactNode;
+    required?: boolean;
+}): FieldProps<string> & {
+    onProblemChange: (problem: string | null) => void;
+};
 
 === form/formContext.d.ts
 export declare const fieldContext: import("react").Context<import("@tanstack/react-form").AnyFieldApi>, formContext: import("react").Context<import("@tanstack/react-form").AnyFormApi>, useFieldContext: <TData>() => import("@tanstack/react-form").FieldApi<any, string, TData, any, any, any, any, any, any, any, any, any, any, any, any, any, any, any, any, any, any, any, any>, useFormContext: () => import("@tanstack/react-form").ReactFormExtendedApi<Record<string, never>, any, any, any, any, any, any, any, any, any, any, any>;
@@ -525,22 +610,30 @@ export declare const fieldContext: import("react").Context<import("@tanstack/rea
 === form/formHook.d.ts
 import { SubmitButton } from './components/SubmitButton/SubmitButton';
 import { AsyncCombobox } from './fields/AsyncCombobox/AsyncCombobox';
+import { Autocomplete } from './fields/Autocomplete/Autocomplete';
 import { Checkbox } from './fields/Checkbox/Checkbox';
+import { ColorPicker } from './fields/ColorPicker/ColorPicker';
 import { Combobox } from './fields/Combobox/Combobox';
+import { DateInput } from './fields/DateInput/DateInput';
 import { DatePicker } from './fields/DatePicker/DatePicker';
 import { DateRangePicker } from './fields/DateRangePicker/DateRangePicker';
 import { FileDropzone } from './fields/FileDropzone/FileDropzone';
 import { Input } from './fields/Input/Input';
 import { InputOTP } from './fields/InputOTP/InputOTP';
+import { Listbox } from './fields/Listbox/Listbox';
 import { MoneyInput } from './fields/MoneyInput/MoneyInput';
 import { NativeSelect } from './fields/NativeSelect/NativeSelect';
 import { NumberInput } from './fields/NumberInput/NumberInput';
 import { PasswordInput } from './fields/PasswordInput/PasswordInput';
 import { RadioGroup } from './fields/RadioGroup/RadioGroup';
+import { Rating } from './fields/Rating/Rating';
+import { SegmentedControl } from './fields/SegmentedControl/SegmentedControl';
 import { Select } from './fields/Select/Select';
 import { Slider } from './fields/Slider/Slider';
 import { Switch } from './fields/Switch/Switch';
 import { Textarea } from './fields/Textarea/Textarea';
+import { TimeInput } from './fields/TimeInput/TimeInput';
+import { TokenInput } from './fields/TokenInput/TokenInput';
 export declare const ravandFieldComponents: {
     Input: typeof Input;
     Textarea: typeof Textarea;
@@ -551,12 +644,20 @@ export declare const ravandFieldComponents: {
     NativeSelect: typeof NativeSelect;
     Combobox: typeof Combobox;
     AsyncCombobox: typeof AsyncCombobox;
+    Listbox: typeof Listbox;
+    Autocomplete: typeof Autocomplete;
+    TokenInput: typeof TokenInput;
     Checkbox: typeof Checkbox;
     RadioGroup: typeof RadioGroup;
+    Rating: typeof Rating;
+    SegmentedControl: typeof SegmentedControl;
     Switch: typeof Switch;
     Slider: typeof Slider;
     DatePicker: typeof DatePicker;
     DateRangePicker: typeof DateRangePicker;
+    DateInput: typeof DateInput;
+    TimeInput: typeof TimeInput;
+    ColorPicker: typeof ColorPicker;
     InputOTP: typeof InputOTP;
     FileDropzone: typeof FileDropzone;
 };
@@ -574,12 +675,20 @@ export declare const ravandForm: {
         NativeSelect: typeof NativeSelect;
         Combobox: typeof Combobox;
         AsyncCombobox: typeof AsyncCombobox;
+        Listbox: typeof Listbox;
+        Autocomplete: typeof Autocomplete;
+        TokenInput: typeof TokenInput;
         Checkbox: typeof Checkbox;
         RadioGroup: typeof RadioGroup;
+        Rating: typeof Rating;
+        SegmentedControl: typeof SegmentedControl;
         Switch: typeof Switch;
         Slider: typeof Slider;
         DatePicker: typeof DatePicker;
         DateRangePicker: typeof DateRangePicker;
+        DateInput: typeof DateInput;
+        TimeInput: typeof TimeInput;
+        ColorPicker: typeof ColorPicker;
         InputOTP: typeof InputOTP;
         FileDropzone: typeof FileDropzone;
     }, {
@@ -595,12 +704,20 @@ export declare const ravandForm: {
         NativeSelect: typeof NativeSelect;
         Combobox: typeof Combobox;
         AsyncCombobox: typeof AsyncCombobox;
+        Listbox: typeof Listbox;
+        Autocomplete: typeof Autocomplete;
+        TokenInput: typeof TokenInput;
         Checkbox: typeof Checkbox;
         RadioGroup: typeof RadioGroup;
+        Rating: typeof Rating;
+        SegmentedControl: typeof SegmentedControl;
         Switch: typeof Switch;
         Slider: typeof Slider;
         DatePicker: typeof DatePicker;
         DateRangePicker: typeof DateRangePicker;
+        DateInput: typeof DateInput;
+        TimeInput: typeof TimeInput;
+        ColorPicker: typeof ColorPicker;
         InputOTP: typeof InputOTP;
         FileDropzone: typeof FileDropzone;
     }, {
@@ -616,12 +733,20 @@ export declare const ravandForm: {
             NativeSelect: typeof NativeSelect;
             Combobox: typeof Combobox;
             AsyncCombobox: typeof AsyncCombobox;
+            Listbox: typeof Listbox;
+            Autocomplete: typeof Autocomplete;
+            TokenInput: typeof TokenInput;
             Checkbox: typeof Checkbox;
             RadioGroup: typeof RadioGroup;
+            Rating: typeof Rating;
+            SegmentedControl: typeof SegmentedControl;
             Switch: typeof Switch;
             Slider: typeof Slider;
             DatePicker: typeof DatePicker;
             DateRangePicker: typeof DateRangePicker;
+            DateInput: typeof DateInput;
+            TimeInput: typeof TimeInput;
+            ColorPicker: typeof ColorPicker;
             InputOTP: typeof InputOTP;
             FileDropzone: typeof FileDropzone;
         }, {
@@ -638,12 +763,20 @@ export declare const ravandForm: {
         NativeSelect: typeof NativeSelect;
         Combobox: typeof Combobox;
         AsyncCombobox: typeof AsyncCombobox;
+        Listbox: typeof Listbox;
+        Autocomplete: typeof Autocomplete;
+        TokenInput: typeof TokenInput;
         Checkbox: typeof Checkbox;
         RadioGroup: typeof RadioGroup;
+        Rating: typeof Rating;
+        SegmentedControl: typeof SegmentedControl;
         Switch: typeof Switch;
         Slider: typeof Slider;
         DatePicker: typeof DatePicker;
         DateRangePicker: typeof DateRangePicker;
+        DateInput: typeof DateInput;
+        TimeInput: typeof TimeInput;
+        ColorPicker: typeof ColorPicker;
         InputOTP: typeof InputOTP;
         FileDropzone: typeof FileDropzone;
     }, {
@@ -659,12 +792,20 @@ export declare const ravandForm: {
             NativeSelect: typeof NativeSelect;
             Combobox: typeof Combobox;
             AsyncCombobox: typeof AsyncCombobox;
+            Listbox: typeof Listbox;
+            Autocomplete: typeof Autocomplete;
+            TokenInput: typeof TokenInput;
             Checkbox: typeof Checkbox;
             RadioGroup: typeof RadioGroup;
+            Rating: typeof Rating;
+            SegmentedControl: typeof SegmentedControl;
             Switch: typeof Switch;
             Slider: typeof Slider;
             DatePicker: typeof DatePicker;
             DateRangePicker: typeof DateRangePicker;
+            DateInput: typeof DateInput;
+            TimeInput: typeof TimeInput;
+            ColorPicker: typeof ColorPicker;
             InputOTP: typeof InputOTP;
             FileDropzone: typeof FileDropzone;
         }, {
@@ -679,12 +820,20 @@ export declare const ravandForm: {
             NativeSelect: typeof NativeSelect;
             Combobox: typeof Combobox;
             AsyncCombobox: typeof AsyncCombobox;
+            Listbox: typeof Listbox;
+            Autocomplete: typeof Autocomplete;
+            TokenInput: typeof TokenInput;
             Checkbox: typeof Checkbox;
             RadioGroup: typeof RadioGroup;
+            Rating: typeof Rating;
+            SegmentedControl: typeof SegmentedControl;
             Switch: typeof Switch;
             Slider: typeof Slider;
             DatePicker: typeof DatePicker;
             DateRangePicker: typeof DateRangePicker;
+            DateInput: typeof DateInput;
+            TimeInput: typeof TimeInput;
+            ColorPicker: typeof ColorPicker;
             InputOTP: typeof InputOTP;
             FileDropzone: typeof FileDropzone;
         }, {
@@ -702,18 +851,26 @@ export declare const ravandForm: {
         NativeSelect: typeof NativeSelect;
         Combobox: typeof Combobox;
         AsyncCombobox: typeof AsyncCombobox;
+        Listbox: typeof Listbox;
+        Autocomplete: typeof Autocomplete;
+        TokenInput: typeof TokenInput;
         Checkbox: typeof Checkbox;
         RadioGroup: typeof RadioGroup;
+        Rating: typeof Rating;
+        SegmentedControl: typeof SegmentedControl;
         Switch: typeof Switch;
         Slider: typeof Slider;
         DatePicker: typeof DatePicker;
         DateRangePicker: typeof DateRangePicker;
+        DateInput: typeof DateInput;
+        TimeInput: typeof TimeInput;
+        ColorPicker: typeof ColorPicker;
         InputOTP: typeof InputOTP;
         FileDropzone: typeof FileDropzone;
     }, {
         SubmitButton: typeof SubmitButton;
     }>;
-    extendForm: <const TNewField extends Record<string, import("react").ComponentType<any>> & { [K in "AsyncCombobox" | "Checkbox" | "Combobox" | "DatePicker" | "DateRangePicker" | "FileDropzone" | "Input" | "InputOTP" | "MoneyInput" | "NativeSelect" | "NumberInput" | "PasswordInput" | "RadioGroup" | "Select" | "Slider" | "Switch" | "Textarea"]?: "Error: field component names must be unique — this key already exists in the base form"; }, const TNewForm extends Record<string, import("react").ComponentType<any>> & { [K in "SubmitButton"]?: "Error: form component names must be unique — this key already exists in the base form"; }>(extension: {
+    extendForm: <const TNewField extends Record<string, import("react").ComponentType<any>> & { [K in "AsyncCombobox" | "Autocomplete" | "Checkbox" | "ColorPicker" | "Combobox" | "DateInput" | "DatePicker" | "DateRangePicker" | "FileDropzone" | "Input" | "InputOTP" | "Listbox" | "MoneyInput" | "NativeSelect" | "NumberInput" | "PasswordInput" | "RadioGroup" | "Rating" | "SegmentedControl" | "Select" | "Slider" | "Switch" | "Textarea" | "TimeInput" | "TokenInput"]?: "Error: field component names must be unique — this key already exists in the base form"; }, const TNewForm extends Record<string, import("react").ComponentType<any>> & { [K in "SubmitButton"]?: "Error: form component names must be unique — this key already exists in the base form"; }>(extension: {
         fieldComponents?: TNewField | undefined;
         formComponents?: TNewForm | undefined;
     }) => {
@@ -727,12 +884,20 @@ export declare const ravandForm: {
             NativeSelect: typeof NativeSelect;
             Combobox: typeof Combobox;
             AsyncCombobox: typeof AsyncCombobox;
+            Listbox: typeof Listbox;
+            Autocomplete: typeof Autocomplete;
+            TokenInput: typeof TokenInput;
             Checkbox: typeof Checkbox;
             RadioGroup: typeof RadioGroup;
+            Rating: typeof Rating;
+            SegmentedControl: typeof SegmentedControl;
             Switch: typeof Switch;
             Slider: typeof Slider;
             DatePicker: typeof DatePicker;
             DateRangePicker: typeof DateRangePicker;
+            DateInput: typeof DateInput;
+            TimeInput: typeof TimeInput;
+            ColorPicker: typeof ColorPicker;
             InputOTP: typeof InputOTP;
             FileDropzone: typeof FileDropzone;
         } & TNewField, {
@@ -748,12 +913,20 @@ export declare const ravandForm: {
             NativeSelect: typeof NativeSelect;
             Combobox: typeof Combobox;
             AsyncCombobox: typeof AsyncCombobox;
+            Listbox: typeof Listbox;
+            Autocomplete: typeof Autocomplete;
+            TokenInput: typeof TokenInput;
             Checkbox: typeof Checkbox;
             RadioGroup: typeof RadioGroup;
+            Rating: typeof Rating;
+            SegmentedControl: typeof SegmentedControl;
             Switch: typeof Switch;
             Slider: typeof Slider;
             DatePicker: typeof DatePicker;
             DateRangePicker: typeof DateRangePicker;
+            DateInput: typeof DateInput;
+            TimeInput: typeof TimeInput;
+            ColorPicker: typeof ColorPicker;
             InputOTP: typeof InputOTP;
             FileDropzone: typeof FileDropzone;
         } & TNewField, {
@@ -769,12 +942,20 @@ export declare const ravandForm: {
                 NativeSelect: typeof NativeSelect;
                 Combobox: typeof Combobox;
                 AsyncCombobox: typeof AsyncCombobox;
+                Listbox: typeof Listbox;
+                Autocomplete: typeof Autocomplete;
+                TokenInput: typeof TokenInput;
                 Checkbox: typeof Checkbox;
                 RadioGroup: typeof RadioGroup;
+                Rating: typeof Rating;
+                SegmentedControl: typeof SegmentedControl;
                 Switch: typeof Switch;
                 Slider: typeof Slider;
                 DatePicker: typeof DatePicker;
                 DateRangePicker: typeof DateRangePicker;
+                DateInput: typeof DateInput;
+                TimeInput: typeof TimeInput;
+                ColorPicker: typeof ColorPicker;
                 InputOTP: typeof InputOTP;
                 FileDropzone: typeof FileDropzone;
             } & TNewField] ? any : {
@@ -787,12 +968,20 @@ export declare const ravandForm: {
                 NativeSelect: typeof NativeSelect;
                 Combobox: typeof Combobox;
                 AsyncCombobox: typeof AsyncCombobox;
+                Listbox: typeof Listbox;
+                Autocomplete: typeof Autocomplete;
+                TokenInput: typeof TokenInput;
                 Checkbox: typeof Checkbox;
                 RadioGroup: typeof RadioGroup;
+                Rating: typeof Rating;
+                SegmentedControl: typeof SegmentedControl;
                 Switch: typeof Switch;
                 Slider: typeof Slider;
                 DatePicker: typeof DatePicker;
                 DateRangePicker: typeof DateRangePicker;
+                DateInput: typeof DateInput;
+                TimeInput: typeof TimeInput;
+                ColorPicker: typeof ColorPicker;
                 InputOTP: typeof InputOTP;
                 FileDropzone: typeof FileDropzone;
             } & TNewField, [unknown] extends [{
@@ -811,12 +1000,20 @@ export declare const ravandForm: {
             NativeSelect: typeof NativeSelect;
             Combobox: typeof Combobox;
             AsyncCombobox: typeof AsyncCombobox;
+            Listbox: typeof Listbox;
+            Autocomplete: typeof Autocomplete;
+            TokenInput: typeof TokenInput;
             Checkbox: typeof Checkbox;
             RadioGroup: typeof RadioGroup;
+            Rating: typeof Rating;
+            SegmentedControl: typeof SegmentedControl;
             Switch: typeof Switch;
             Slider: typeof Slider;
             DatePicker: typeof DatePicker;
             DateRangePicker: typeof DateRangePicker;
+            DateInput: typeof DateInput;
+            TimeInput: typeof TimeInput;
+            ColorPicker: typeof ColorPicker;
             InputOTP: typeof InputOTP;
             FileDropzone: typeof FileDropzone;
         } & TNewField, {
@@ -832,12 +1029,20 @@ export declare const ravandForm: {
                 NativeSelect: typeof NativeSelect;
                 Combobox: typeof Combobox;
                 AsyncCombobox: typeof AsyncCombobox;
+                Listbox: typeof Listbox;
+                Autocomplete: typeof Autocomplete;
+                TokenInput: typeof TokenInput;
                 Checkbox: typeof Checkbox;
                 RadioGroup: typeof RadioGroup;
+                Rating: typeof Rating;
+                SegmentedControl: typeof SegmentedControl;
                 Switch: typeof Switch;
                 Slider: typeof Slider;
                 DatePicker: typeof DatePicker;
                 DateRangePicker: typeof DateRangePicker;
+                DateInput: typeof DateInput;
+                TimeInput: typeof TimeInput;
+                ColorPicker: typeof ColorPicker;
                 InputOTP: typeof InputOTP;
                 FileDropzone: typeof FileDropzone;
             } & TNewField, {
@@ -852,12 +1057,20 @@ export declare const ravandForm: {
                 NativeSelect: typeof NativeSelect;
                 Combobox: typeof Combobox;
                 AsyncCombobox: typeof AsyncCombobox;
+                Listbox: typeof Listbox;
+                Autocomplete: typeof Autocomplete;
+                TokenInput: typeof TokenInput;
                 Checkbox: typeof Checkbox;
                 RadioGroup: typeof RadioGroup;
+                Rating: typeof Rating;
+                SegmentedControl: typeof SegmentedControl;
                 Switch: typeof Switch;
                 Slider: typeof Slider;
                 DatePicker: typeof DatePicker;
                 DateRangePicker: typeof DateRangePicker;
+                DateInput: typeof DateInput;
+                TimeInput: typeof TimeInput;
+                ColorPicker: typeof ColorPicker;
                 InputOTP: typeof InputOTP;
                 FileDropzone: typeof FileDropzone;
             } & TNewField, {
@@ -875,12 +1088,20 @@ export declare const ravandForm: {
             NativeSelect: typeof NativeSelect;
             Combobox: typeof Combobox;
             AsyncCombobox: typeof AsyncCombobox;
+            Listbox: typeof Listbox;
+            Autocomplete: typeof Autocomplete;
+            TokenInput: typeof TokenInput;
             Checkbox: typeof Checkbox;
             RadioGroup: typeof RadioGroup;
+            Rating: typeof Rating;
+            SegmentedControl: typeof SegmentedControl;
             Switch: typeof Switch;
             Slider: typeof Slider;
             DatePicker: typeof DatePicker;
             DateRangePicker: typeof DateRangePicker;
+            DateInput: typeof DateInput;
+            TimeInput: typeof TimeInput;
+            ColorPicker: typeof ColorPicker;
             InputOTP: typeof InputOTP;
             FileDropzone: typeof FileDropzone;
         } & TNewField, {
@@ -896,12 +1117,20 @@ export declare const ravandForm: {
             NativeSelect: typeof NativeSelect;
             Combobox: typeof Combobox;
             AsyncCombobox: typeof AsyncCombobox;
+            Listbox: typeof Listbox;
+            Autocomplete: typeof Autocomplete;
+            TokenInput: typeof TokenInput;
             Checkbox: typeof Checkbox;
             RadioGroup: typeof RadioGroup;
+            Rating: typeof Rating;
+            SegmentedControl: typeof SegmentedControl;
             Switch: typeof Switch;
             Slider: typeof Slider;
             DatePicker: typeof DatePicker;
             DateRangePicker: typeof DateRangePicker;
+            DateInput: typeof DateInput;
+            TimeInput: typeof TimeInput;
+            ColorPicker: typeof ColorPicker;
             InputOTP: typeof InputOTP;
             FileDropzone: typeof FileDropzone;
         } & TNewField extends infer T ? { [K in keyof T]?: "Error: field component names must be unique — this key already exists in the base form" | undefined; } : never), const TNewForm_1 extends Record<string, import("react").ComponentType<any>> & ({
@@ -920,12 +1149,20 @@ export declare const ravandForm: {
                 NativeSelect: typeof NativeSelect;
                 Combobox: typeof Combobox;
                 AsyncCombobox: typeof AsyncCombobox;
+                Listbox: typeof Listbox;
+                Autocomplete: typeof Autocomplete;
+                TokenInput: typeof TokenInput;
                 Checkbox: typeof Checkbox;
                 RadioGroup: typeof RadioGroup;
+                Rating: typeof Rating;
+                SegmentedControl: typeof SegmentedControl;
                 Switch: typeof Switch;
                 Slider: typeof Slider;
                 DatePicker: typeof DatePicker;
                 DateRangePicker: typeof DateRangePicker;
+                DateInput: typeof DateInput;
+                TimeInput: typeof TimeInput;
+                ColorPicker: typeof ColorPicker;
                 InputOTP: typeof InputOTP;
                 FileDropzone: typeof FileDropzone;
             } & TNewField & TNewField_1, {
@@ -941,12 +1178,20 @@ export declare const ravandForm: {
                 NativeSelect: typeof NativeSelect;
                 Combobox: typeof Combobox;
                 AsyncCombobox: typeof AsyncCombobox;
+                Listbox: typeof Listbox;
+                Autocomplete: typeof Autocomplete;
+                TokenInput: typeof TokenInput;
                 Checkbox: typeof Checkbox;
                 RadioGroup: typeof RadioGroup;
+                Rating: typeof Rating;
+                SegmentedControl: typeof SegmentedControl;
                 Switch: typeof Switch;
                 Slider: typeof Slider;
                 DatePicker: typeof DatePicker;
                 DateRangePicker: typeof DateRangePicker;
+                DateInput: typeof DateInput;
+                TimeInput: typeof TimeInput;
+                ColorPicker: typeof ColorPicker;
                 InputOTP: typeof InputOTP;
                 FileDropzone: typeof FileDropzone;
             } & TNewField & TNewField_1, {
@@ -962,12 +1207,20 @@ export declare const ravandForm: {
                     NativeSelect: typeof NativeSelect;
                     Combobox: typeof Combobox;
                     AsyncCombobox: typeof AsyncCombobox;
+                    Listbox: typeof Listbox;
+                    Autocomplete: typeof Autocomplete;
+                    TokenInput: typeof TokenInput;
                     Checkbox: typeof Checkbox;
                     RadioGroup: typeof RadioGroup;
+                    Rating: typeof Rating;
+                    SegmentedControl: typeof SegmentedControl;
                     Switch: typeof Switch;
                     Slider: typeof Slider;
                     DatePicker: typeof DatePicker;
                     DateRangePicker: typeof DateRangePicker;
+                    DateInput: typeof DateInput;
+                    TimeInput: typeof TimeInput;
+                    ColorPicker: typeof ColorPicker;
                     InputOTP: typeof InputOTP;
                     FileDropzone: typeof FileDropzone;
                 } & TNewField & TNewField_1] ? any : {
@@ -980,12 +1233,20 @@ export declare const ravandForm: {
                     NativeSelect: typeof NativeSelect;
                     Combobox: typeof Combobox;
                     AsyncCombobox: typeof AsyncCombobox;
+                    Listbox: typeof Listbox;
+                    Autocomplete: typeof Autocomplete;
+                    TokenInput: typeof TokenInput;
                     Checkbox: typeof Checkbox;
                     RadioGroup: typeof RadioGroup;
+                    Rating: typeof Rating;
+                    SegmentedControl: typeof SegmentedControl;
                     Switch: typeof Switch;
                     Slider: typeof Slider;
                     DatePicker: typeof DatePicker;
                     DateRangePicker: typeof DateRangePicker;
+                    DateInput: typeof DateInput;
+                    TimeInput: typeof TimeInput;
+                    ColorPicker: typeof ColorPicker;
                     InputOTP: typeof InputOTP;
                     FileDropzone: typeof FileDropzone;
                 } & TNewField & TNewField_1, [unknown] extends [{
@@ -1004,12 +1265,20 @@ export declare const ravandForm: {
                 NativeSelect: typeof NativeSelect;
                 Combobox: typeof Combobox;
                 AsyncCombobox: typeof AsyncCombobox;
+                Listbox: typeof Listbox;
+                Autocomplete: typeof Autocomplete;
+                TokenInput: typeof TokenInput;
                 Checkbox: typeof Checkbox;
                 RadioGroup: typeof RadioGroup;
+                Rating: typeof Rating;
+                SegmentedControl: typeof SegmentedControl;
                 Switch: typeof Switch;
                 Slider: typeof Slider;
                 DatePicker: typeof DatePicker;
                 DateRangePicker: typeof DateRangePicker;
+                DateInput: typeof DateInput;
+                TimeInput: typeof TimeInput;
+                ColorPicker: typeof ColorPicker;
                 InputOTP: typeof InputOTP;
                 FileDropzone: typeof FileDropzone;
             } & TNewField & TNewField_1, {
@@ -1025,12 +1294,20 @@ export declare const ravandForm: {
                     NativeSelect: typeof NativeSelect;
                     Combobox: typeof Combobox;
                     AsyncCombobox: typeof AsyncCombobox;
+                    Listbox: typeof Listbox;
+                    Autocomplete: typeof Autocomplete;
+                    TokenInput: typeof TokenInput;
                     Checkbox: typeof Checkbox;
                     RadioGroup: typeof RadioGroup;
+                    Rating: typeof Rating;
+                    SegmentedControl: typeof SegmentedControl;
                     Switch: typeof Switch;
                     Slider: typeof Slider;
                     DatePicker: typeof DatePicker;
                     DateRangePicker: typeof DateRangePicker;
+                    DateInput: typeof DateInput;
+                    TimeInput: typeof TimeInput;
+                    ColorPicker: typeof ColorPicker;
                     InputOTP: typeof InputOTP;
                     FileDropzone: typeof FileDropzone;
                 } & TNewField & TNewField_1, {
@@ -1045,12 +1322,20 @@ export declare const ravandForm: {
                     NativeSelect: typeof NativeSelect;
                     Combobox: typeof Combobox;
                     AsyncCombobox: typeof AsyncCombobox;
+                    Listbox: typeof Listbox;
+                    Autocomplete: typeof Autocomplete;
+                    TokenInput: typeof TokenInput;
                     Checkbox: typeof Checkbox;
                     RadioGroup: typeof RadioGroup;
+                    Rating: typeof Rating;
+                    SegmentedControl: typeof SegmentedControl;
                     Switch: typeof Switch;
                     Slider: typeof Slider;
                     DatePicker: typeof DatePicker;
                     DateRangePicker: typeof DateRangePicker;
+                    DateInput: typeof DateInput;
+                    TimeInput: typeof TimeInput;
+                    ColorPicker: typeof ColorPicker;
                     InputOTP: typeof InputOTP;
                     FileDropzone: typeof FileDropzone;
                 } & TNewField & TNewField_1, {
@@ -1068,12 +1353,20 @@ export declare const ravandForm: {
                 NativeSelect: typeof NativeSelect;
                 Combobox: typeof Combobox;
                 AsyncCombobox: typeof AsyncCombobox;
+                Listbox: typeof Listbox;
+                Autocomplete: typeof Autocomplete;
+                TokenInput: typeof TokenInput;
                 Checkbox: typeof Checkbox;
                 RadioGroup: typeof RadioGroup;
+                Rating: typeof Rating;
+                SegmentedControl: typeof SegmentedControl;
                 Switch: typeof Switch;
                 Slider: typeof Slider;
                 DatePicker: typeof DatePicker;
                 DateRangePicker: typeof DateRangePicker;
+                DateInput: typeof DateInput;
+                TimeInput: typeof TimeInput;
+                ColorPicker: typeof ColorPicker;
                 InputOTP: typeof InputOTP;
                 FileDropzone: typeof FileDropzone;
             } & TNewField & TNewField_1, {
@@ -1089,12 +1382,20 @@ export declare const ravandForm: {
                 NativeSelect: typeof NativeSelect;
                 Combobox: typeof Combobox;
                 AsyncCombobox: typeof AsyncCombobox;
+                Listbox: typeof Listbox;
+                Autocomplete: typeof Autocomplete;
+                TokenInput: typeof TokenInput;
                 Checkbox: typeof Checkbox;
                 RadioGroup: typeof RadioGroup;
+                Rating: typeof Rating;
+                SegmentedControl: typeof SegmentedControl;
                 Switch: typeof Switch;
                 Slider: typeof Slider;
                 DatePicker: typeof DatePicker;
                 DateRangePicker: typeof DateRangePicker;
+                DateInput: typeof DateInput;
+                TimeInput: typeof TimeInput;
+                ColorPicker: typeof ColorPicker;
                 InputOTP: typeof InputOTP;
                 FileDropzone: typeof FileDropzone;
             } & TNewField & TNewField_1 extends infer T_2 ? { [K_2 in keyof T_2]?: "Error: field component names must be unique — this key already exists in the base form" | undefined; } : never), const TNewForm_2 extends Record<string, import("react").ComponentType<any>> & ({
@@ -1113,12 +1414,20 @@ export declare const ravandForm: {
                     NativeSelect: typeof NativeSelect;
                     Combobox: typeof Combobox;
                     AsyncCombobox: typeof AsyncCombobox;
+                    Listbox: typeof Listbox;
+                    Autocomplete: typeof Autocomplete;
+                    TokenInput: typeof TokenInput;
                     Checkbox: typeof Checkbox;
                     RadioGroup: typeof RadioGroup;
+                    Rating: typeof Rating;
+                    SegmentedControl: typeof SegmentedControl;
                     Switch: typeof Switch;
                     Slider: typeof Slider;
                     DatePicker: typeof DatePicker;
                     DateRangePicker: typeof DateRangePicker;
+                    DateInput: typeof DateInput;
+                    TimeInput: typeof TimeInput;
+                    ColorPicker: typeof ColorPicker;
                     InputOTP: typeof InputOTP;
                     FileDropzone: typeof FileDropzone;
                 } & TNewField & TNewField_1 & TNewField_2, {
@@ -1134,12 +1443,20 @@ export declare const ravandForm: {
                     NativeSelect: typeof NativeSelect;
                     Combobox: typeof Combobox;
                     AsyncCombobox: typeof AsyncCombobox;
+                    Listbox: typeof Listbox;
+                    Autocomplete: typeof Autocomplete;
+                    TokenInput: typeof TokenInput;
                     Checkbox: typeof Checkbox;
                     RadioGroup: typeof RadioGroup;
+                    Rating: typeof Rating;
+                    SegmentedControl: typeof SegmentedControl;
                     Switch: typeof Switch;
                     Slider: typeof Slider;
                     DatePicker: typeof DatePicker;
                     DateRangePicker: typeof DateRangePicker;
+                    DateInput: typeof DateInput;
+                    TimeInput: typeof TimeInput;
+                    ColorPicker: typeof ColorPicker;
                     InputOTP: typeof InputOTP;
                     FileDropzone: typeof FileDropzone;
                 } & TNewField & TNewField_1 & TNewField_2, {
@@ -1155,12 +1472,20 @@ export declare const ravandForm: {
                         NativeSelect: typeof NativeSelect;
                         Combobox: typeof Combobox;
                         AsyncCombobox: typeof AsyncCombobox;
+                        Listbox: typeof Listbox;
+                        Autocomplete: typeof Autocomplete;
+                        TokenInput: typeof TokenInput;
                         Checkbox: typeof Checkbox;
                         RadioGroup: typeof RadioGroup;
+                        Rating: typeof Rating;
+                        SegmentedControl: typeof SegmentedControl;
                         Switch: typeof Switch;
                         Slider: typeof Slider;
                         DatePicker: typeof DatePicker;
                         DateRangePicker: typeof DateRangePicker;
+                        DateInput: typeof DateInput;
+                        TimeInput: typeof TimeInput;
+                        ColorPicker: typeof ColorPicker;
                         InputOTP: typeof InputOTP;
                         FileDropzone: typeof FileDropzone;
                     } & TNewField & TNewField_1 & TNewField_2] ? any : {
@@ -1173,12 +1498,20 @@ export declare const ravandForm: {
                         NativeSelect: typeof NativeSelect;
                         Combobox: typeof Combobox;
                         AsyncCombobox: typeof AsyncCombobox;
+                        Listbox: typeof Listbox;
+                        Autocomplete: typeof Autocomplete;
+                        TokenInput: typeof TokenInput;
                         Checkbox: typeof Checkbox;
                         RadioGroup: typeof RadioGroup;
+                        Rating: typeof Rating;
+                        SegmentedControl: typeof SegmentedControl;
                         Switch: typeof Switch;
                         Slider: typeof Slider;
                         DatePicker: typeof DatePicker;
                         DateRangePicker: typeof DateRangePicker;
+                        DateInput: typeof DateInput;
+                        TimeInput: typeof TimeInput;
+                        ColorPicker: typeof ColorPicker;
                         InputOTP: typeof InputOTP;
                         FileDropzone: typeof FileDropzone;
                     } & TNewField & TNewField_1 & TNewField_2, [unknown] extends [{
@@ -1197,12 +1530,20 @@ export declare const ravandForm: {
                     NativeSelect: typeof NativeSelect;
                     Combobox: typeof Combobox;
                     AsyncCombobox: typeof AsyncCombobox;
+                    Listbox: typeof Listbox;
+                    Autocomplete: typeof Autocomplete;
+                    TokenInput: typeof TokenInput;
                     Checkbox: typeof Checkbox;
                     RadioGroup: typeof RadioGroup;
+                    Rating: typeof Rating;
+                    SegmentedControl: typeof SegmentedControl;
                     Switch: typeof Switch;
                     Slider: typeof Slider;
                     DatePicker: typeof DatePicker;
                     DateRangePicker: typeof DateRangePicker;
+                    DateInput: typeof DateInput;
+                    TimeInput: typeof TimeInput;
+                    ColorPicker: typeof ColorPicker;
                     InputOTP: typeof InputOTP;
                     FileDropzone: typeof FileDropzone;
                 } & TNewField & TNewField_1 & TNewField_2, {
@@ -1218,12 +1559,20 @@ export declare const ravandForm: {
                         NativeSelect: typeof NativeSelect;
                         Combobox: typeof Combobox;
                         AsyncCombobox: typeof AsyncCombobox;
+                        Listbox: typeof Listbox;
+                        Autocomplete: typeof Autocomplete;
+                        TokenInput: typeof TokenInput;
                         Checkbox: typeof Checkbox;
                         RadioGroup: typeof RadioGroup;
+                        Rating: typeof Rating;
+                        SegmentedControl: typeof SegmentedControl;
                         Switch: typeof Switch;
                         Slider: typeof Slider;
                         DatePicker: typeof DatePicker;
                         DateRangePicker: typeof DateRangePicker;
+                        DateInput: typeof DateInput;
+                        TimeInput: typeof TimeInput;
+                        ColorPicker: typeof ColorPicker;
                         InputOTP: typeof InputOTP;
                         FileDropzone: typeof FileDropzone;
                     } & TNewField & TNewField_1 & TNewField_2, {
@@ -1238,12 +1587,20 @@ export declare const ravandForm: {
                         NativeSelect: typeof NativeSelect;
                         Combobox: typeof Combobox;
                         AsyncCombobox: typeof AsyncCombobox;
+                        Listbox: typeof Listbox;
+                        Autocomplete: typeof Autocomplete;
+                        TokenInput: typeof TokenInput;
                         Checkbox: typeof Checkbox;
                         RadioGroup: typeof RadioGroup;
+                        Rating: typeof Rating;
+                        SegmentedControl: typeof SegmentedControl;
                         Switch: typeof Switch;
                         Slider: typeof Slider;
                         DatePicker: typeof DatePicker;
                         DateRangePicker: typeof DateRangePicker;
+                        DateInput: typeof DateInput;
+                        TimeInput: typeof TimeInput;
+                        ColorPicker: typeof ColorPicker;
                         InputOTP: typeof InputOTP;
                         FileDropzone: typeof FileDropzone;
                     } & TNewField & TNewField_1 & TNewField_2, {
@@ -1261,12 +1618,20 @@ export declare const ravandForm: {
                     NativeSelect: typeof NativeSelect;
                     Combobox: typeof Combobox;
                     AsyncCombobox: typeof AsyncCombobox;
+                    Listbox: typeof Listbox;
+                    Autocomplete: typeof Autocomplete;
+                    TokenInput: typeof TokenInput;
                     Checkbox: typeof Checkbox;
                     RadioGroup: typeof RadioGroup;
+                    Rating: typeof Rating;
+                    SegmentedControl: typeof SegmentedControl;
                     Switch: typeof Switch;
                     Slider: typeof Slider;
                     DatePicker: typeof DatePicker;
                     DateRangePicker: typeof DateRangePicker;
+                    DateInput: typeof DateInput;
+                    TimeInput: typeof TimeInput;
+                    ColorPicker: typeof ColorPicker;
                     InputOTP: typeof InputOTP;
                     FileDropzone: typeof FileDropzone;
                 } & TNewField & TNewField_1 & TNewField_2, {
@@ -1282,12 +1647,20 @@ export declare const ravandForm: {
                     NativeSelect: typeof NativeSelect;
                     Combobox: typeof Combobox;
                     AsyncCombobox: typeof AsyncCombobox;
+                    Listbox: typeof Listbox;
+                    Autocomplete: typeof Autocomplete;
+                    TokenInput: typeof TokenInput;
                     Checkbox: typeof Checkbox;
                     RadioGroup: typeof RadioGroup;
+                    Rating: typeof Rating;
+                    SegmentedControl: typeof SegmentedControl;
                     Switch: typeof Switch;
                     Slider: typeof Slider;
                     DatePicker: typeof DatePicker;
                     DateRangePicker: typeof DateRangePicker;
+                    DateInput: typeof DateInput;
+                    TimeInput: typeof TimeInput;
+                    ColorPicker: typeof ColorPicker;
                     InputOTP: typeof InputOTP;
                     FileDropzone: typeof FileDropzone;
                 } & TNewField & TNewField_1 & TNewField_2 extends infer T_4 ? { [K_4 in keyof T_4]?: "Error: field component names must be unique — this key already exists in the base form" | undefined; } : never), const TNewForm_3 extends Record<string, import("react").ComponentType<any>> & ({
@@ -1306,12 +1679,20 @@ export declare const ravandForm: {
                         NativeSelect: typeof NativeSelect;
                         Combobox: typeof Combobox;
                         AsyncCombobox: typeof AsyncCombobox;
+                        Listbox: typeof Listbox;
+                        Autocomplete: typeof Autocomplete;
+                        TokenInput: typeof TokenInput;
                         Checkbox: typeof Checkbox;
                         RadioGroup: typeof RadioGroup;
+                        Rating: typeof Rating;
+                        SegmentedControl: typeof SegmentedControl;
                         Switch: typeof Switch;
                         Slider: typeof Slider;
                         DatePicker: typeof DatePicker;
                         DateRangePicker: typeof DateRangePicker;
+                        DateInput: typeof DateInput;
+                        TimeInput: typeof TimeInput;
+                        ColorPicker: typeof ColorPicker;
                         InputOTP: typeof InputOTP;
                         FileDropzone: typeof FileDropzone;
                     } & TNewField & TNewField_1 & TNewField_2 & TNewField_3, {
@@ -1327,12 +1708,20 @@ export declare const ravandForm: {
                         NativeSelect: typeof NativeSelect;
                         Combobox: typeof Combobox;
                         AsyncCombobox: typeof AsyncCombobox;
+                        Listbox: typeof Listbox;
+                        Autocomplete: typeof Autocomplete;
+                        TokenInput: typeof TokenInput;
                         Checkbox: typeof Checkbox;
                         RadioGroup: typeof RadioGroup;
+                        Rating: typeof Rating;
+                        SegmentedControl: typeof SegmentedControl;
                         Switch: typeof Switch;
                         Slider: typeof Slider;
                         DatePicker: typeof DatePicker;
                         DateRangePicker: typeof DateRangePicker;
+                        DateInput: typeof DateInput;
+                        TimeInput: typeof TimeInput;
+                        ColorPicker: typeof ColorPicker;
                         InputOTP: typeof InputOTP;
                         FileDropzone: typeof FileDropzone;
                     } & TNewField & TNewField_1 & TNewField_2 & TNewField_3, {
@@ -1348,12 +1737,20 @@ export declare const ravandForm: {
                             NativeSelect: typeof NativeSelect;
                             Combobox: typeof Combobox;
                             AsyncCombobox: typeof AsyncCombobox;
+                            Listbox: typeof Listbox;
+                            Autocomplete: typeof Autocomplete;
+                            TokenInput: typeof TokenInput;
                             Checkbox: typeof Checkbox;
                             RadioGroup: typeof RadioGroup;
+                            Rating: typeof Rating;
+                            SegmentedControl: typeof SegmentedControl;
                             Switch: typeof Switch;
                             Slider: typeof Slider;
                             DatePicker: typeof DatePicker;
                             DateRangePicker: typeof DateRangePicker;
+                            DateInput: typeof DateInput;
+                            TimeInput: typeof TimeInput;
+                            ColorPicker: typeof ColorPicker;
                             InputOTP: typeof InputOTP;
                             FileDropzone: typeof FileDropzone;
                         } & TNewField & TNewField_1 & TNewField_2 & TNewField_3] ? any : {
@@ -1366,12 +1763,20 @@ export declare const ravandForm: {
                             NativeSelect: typeof NativeSelect;
                             Combobox: typeof Combobox;
                             AsyncCombobox: typeof AsyncCombobox;
+                            Listbox: typeof Listbox;
+                            Autocomplete: typeof Autocomplete;
+                            TokenInput: typeof TokenInput;
                             Checkbox: typeof Checkbox;
                             RadioGroup: typeof RadioGroup;
+                            Rating: typeof Rating;
+                            SegmentedControl: typeof SegmentedControl;
                             Switch: typeof Switch;
                             Slider: typeof Slider;
                             DatePicker: typeof DatePicker;
                             DateRangePicker: typeof DateRangePicker;
+                            DateInput: typeof DateInput;
+                            TimeInput: typeof TimeInput;
+                            ColorPicker: typeof ColorPicker;
                             InputOTP: typeof InputOTP;
                             FileDropzone: typeof FileDropzone;
                         } & TNewField & TNewField_1 & TNewField_2 & TNewField_3, [unknown] extends [{
@@ -1390,12 +1795,20 @@ export declare const ravandForm: {
                         NativeSelect: typeof NativeSelect;
                         Combobox: typeof Combobox;
                         AsyncCombobox: typeof AsyncCombobox;
+                        Listbox: typeof Listbox;
+                        Autocomplete: typeof Autocomplete;
+                        TokenInput: typeof TokenInput;
                         Checkbox: typeof Checkbox;
                         RadioGroup: typeof RadioGroup;
+                        Rating: typeof Rating;
+                        SegmentedControl: typeof SegmentedControl;
                         Switch: typeof Switch;
                         Slider: typeof Slider;
                         DatePicker: typeof DatePicker;
                         DateRangePicker: typeof DateRangePicker;
+                        DateInput: typeof DateInput;
+                        TimeInput: typeof TimeInput;
+                        ColorPicker: typeof ColorPicker;
                         InputOTP: typeof InputOTP;
                         FileDropzone: typeof FileDropzone;
                     } & TNewField & TNewField_1 & TNewField_2 & TNewField_3, {
@@ -1411,12 +1824,20 @@ export declare const ravandForm: {
                             NativeSelect: typeof NativeSelect;
                             Combobox: typeof Combobox;
                             AsyncCombobox: typeof AsyncCombobox;
+                            Listbox: typeof Listbox;
+                            Autocomplete: typeof Autocomplete;
+                            TokenInput: typeof TokenInput;
                             Checkbox: typeof Checkbox;
                             RadioGroup: typeof RadioGroup;
+                            Rating: typeof Rating;
+                            SegmentedControl: typeof SegmentedControl;
                             Switch: typeof Switch;
                             Slider: typeof Slider;
                             DatePicker: typeof DatePicker;
                             DateRangePicker: typeof DateRangePicker;
+                            DateInput: typeof DateInput;
+                            TimeInput: typeof TimeInput;
+                            ColorPicker: typeof ColorPicker;
                             InputOTP: typeof InputOTP;
                             FileDropzone: typeof FileDropzone;
                         } & TNewField & TNewField_1 & TNewField_2 & TNewField_3, {
@@ -1431,12 +1852,20 @@ export declare const ravandForm: {
                             NativeSelect: typeof NativeSelect;
                             Combobox: typeof Combobox;
                             AsyncCombobox: typeof AsyncCombobox;
+                            Listbox: typeof Listbox;
+                            Autocomplete: typeof Autocomplete;
+                            TokenInput: typeof TokenInput;
                             Checkbox: typeof Checkbox;
                             RadioGroup: typeof RadioGroup;
+                            Rating: typeof Rating;
+                            SegmentedControl: typeof SegmentedControl;
                             Switch: typeof Switch;
                             Slider: typeof Slider;
                             DatePicker: typeof DatePicker;
                             DateRangePicker: typeof DateRangePicker;
+                            DateInput: typeof DateInput;
+                            TimeInput: typeof TimeInput;
+                            ColorPicker: typeof ColorPicker;
                             InputOTP: typeof InputOTP;
                             FileDropzone: typeof FileDropzone;
                         } & TNewField & TNewField_1 & TNewField_2 & TNewField_3, {
@@ -1454,12 +1883,20 @@ export declare const ravandForm: {
                         NativeSelect: typeof NativeSelect;
                         Combobox: typeof Combobox;
                         AsyncCombobox: typeof AsyncCombobox;
+                        Listbox: typeof Listbox;
+                        Autocomplete: typeof Autocomplete;
+                        TokenInput: typeof TokenInput;
                         Checkbox: typeof Checkbox;
                         RadioGroup: typeof RadioGroup;
+                        Rating: typeof Rating;
+                        SegmentedControl: typeof SegmentedControl;
                         Switch: typeof Switch;
                         Slider: typeof Slider;
                         DatePicker: typeof DatePicker;
                         DateRangePicker: typeof DateRangePicker;
+                        DateInput: typeof DateInput;
+                        TimeInput: typeof TimeInput;
+                        ColorPicker: typeof ColorPicker;
                         InputOTP: typeof InputOTP;
                         FileDropzone: typeof FileDropzone;
                     } & TNewField & TNewField_1 & TNewField_2 & TNewField_3, {
@@ -1475,12 +1912,20 @@ export declare const ravandForm: {
                         NativeSelect: typeof NativeSelect;
                         Combobox: typeof Combobox;
                         AsyncCombobox: typeof AsyncCombobox;
+                        Listbox: typeof Listbox;
+                        Autocomplete: typeof Autocomplete;
+                        TokenInput: typeof TokenInput;
                         Checkbox: typeof Checkbox;
                         RadioGroup: typeof RadioGroup;
+                        Rating: typeof Rating;
+                        SegmentedControl: typeof SegmentedControl;
                         Switch: typeof Switch;
                         Slider: typeof Slider;
                         DatePicker: typeof DatePicker;
                         DateRangePicker: typeof DateRangePicker;
+                        DateInput: typeof DateInput;
+                        TimeInput: typeof TimeInput;
+                        ColorPicker: typeof ColorPicker;
                         InputOTP: typeof InputOTP;
                         FileDropzone: typeof FileDropzone;
                     } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 extends infer T_6 ? { [K_6 in keyof T_6]?: "Error: field component names must be unique — this key already exists in the base form" | undefined; } : never), const TNewForm_4 extends Record<string, import("react").ComponentType<any>> & ({
@@ -1499,12 +1944,20 @@ export declare const ravandForm: {
                             NativeSelect: typeof NativeSelect;
                             Combobox: typeof Combobox;
                             AsyncCombobox: typeof AsyncCombobox;
+                            Listbox: typeof Listbox;
+                            Autocomplete: typeof Autocomplete;
+                            TokenInput: typeof TokenInput;
                             Checkbox: typeof Checkbox;
                             RadioGroup: typeof RadioGroup;
+                            Rating: typeof Rating;
+                            SegmentedControl: typeof SegmentedControl;
                             Switch: typeof Switch;
                             Slider: typeof Slider;
                             DatePicker: typeof DatePicker;
                             DateRangePicker: typeof DateRangePicker;
+                            DateInput: typeof DateInput;
+                            TimeInput: typeof TimeInput;
+                            ColorPicker: typeof ColorPicker;
                             InputOTP: typeof InputOTP;
                             FileDropzone: typeof FileDropzone;
                         } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4, {
@@ -1520,12 +1973,20 @@ export declare const ravandForm: {
                             NativeSelect: typeof NativeSelect;
                             Combobox: typeof Combobox;
                             AsyncCombobox: typeof AsyncCombobox;
+                            Listbox: typeof Listbox;
+                            Autocomplete: typeof Autocomplete;
+                            TokenInput: typeof TokenInput;
                             Checkbox: typeof Checkbox;
                             RadioGroup: typeof RadioGroup;
+                            Rating: typeof Rating;
+                            SegmentedControl: typeof SegmentedControl;
                             Switch: typeof Switch;
                             Slider: typeof Slider;
                             DatePicker: typeof DatePicker;
                             DateRangePicker: typeof DateRangePicker;
+                            DateInput: typeof DateInput;
+                            TimeInput: typeof TimeInput;
+                            ColorPicker: typeof ColorPicker;
                             InputOTP: typeof InputOTP;
                             FileDropzone: typeof FileDropzone;
                         } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4, {
@@ -1541,12 +2002,20 @@ export declare const ravandForm: {
                                 NativeSelect: typeof NativeSelect;
                                 Combobox: typeof Combobox;
                                 AsyncCombobox: typeof AsyncCombobox;
+                                Listbox: typeof Listbox;
+                                Autocomplete: typeof Autocomplete;
+                                TokenInput: typeof TokenInput;
                                 Checkbox: typeof Checkbox;
                                 RadioGroup: typeof RadioGroup;
+                                Rating: typeof Rating;
+                                SegmentedControl: typeof SegmentedControl;
                                 Switch: typeof Switch;
                                 Slider: typeof Slider;
                                 DatePicker: typeof DatePicker;
                                 DateRangePicker: typeof DateRangePicker;
+                                DateInput: typeof DateInput;
+                                TimeInput: typeof TimeInput;
+                                ColorPicker: typeof ColorPicker;
                                 InputOTP: typeof InputOTP;
                                 FileDropzone: typeof FileDropzone;
                             } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4] ? any : {
@@ -1559,12 +2028,20 @@ export declare const ravandForm: {
                                 NativeSelect: typeof NativeSelect;
                                 Combobox: typeof Combobox;
                                 AsyncCombobox: typeof AsyncCombobox;
+                                Listbox: typeof Listbox;
+                                Autocomplete: typeof Autocomplete;
+                                TokenInput: typeof TokenInput;
                                 Checkbox: typeof Checkbox;
                                 RadioGroup: typeof RadioGroup;
+                                Rating: typeof Rating;
+                                SegmentedControl: typeof SegmentedControl;
                                 Switch: typeof Switch;
                                 Slider: typeof Slider;
                                 DatePicker: typeof DatePicker;
                                 DateRangePicker: typeof DateRangePicker;
+                                DateInput: typeof DateInput;
+                                TimeInput: typeof TimeInput;
+                                ColorPicker: typeof ColorPicker;
                                 InputOTP: typeof InputOTP;
                                 FileDropzone: typeof FileDropzone;
                             } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4, [unknown] extends [{
@@ -1583,12 +2060,20 @@ export declare const ravandForm: {
                             NativeSelect: typeof NativeSelect;
                             Combobox: typeof Combobox;
                             AsyncCombobox: typeof AsyncCombobox;
+                            Listbox: typeof Listbox;
+                            Autocomplete: typeof Autocomplete;
+                            TokenInput: typeof TokenInput;
                             Checkbox: typeof Checkbox;
                             RadioGroup: typeof RadioGroup;
+                            Rating: typeof Rating;
+                            SegmentedControl: typeof SegmentedControl;
                             Switch: typeof Switch;
                             Slider: typeof Slider;
                             DatePicker: typeof DatePicker;
                             DateRangePicker: typeof DateRangePicker;
+                            DateInput: typeof DateInput;
+                            TimeInput: typeof TimeInput;
+                            ColorPicker: typeof ColorPicker;
                             InputOTP: typeof InputOTP;
                             FileDropzone: typeof FileDropzone;
                         } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4, {
@@ -1604,12 +2089,20 @@ export declare const ravandForm: {
                                 NativeSelect: typeof NativeSelect;
                                 Combobox: typeof Combobox;
                                 AsyncCombobox: typeof AsyncCombobox;
+                                Listbox: typeof Listbox;
+                                Autocomplete: typeof Autocomplete;
+                                TokenInput: typeof TokenInput;
                                 Checkbox: typeof Checkbox;
                                 RadioGroup: typeof RadioGroup;
+                                Rating: typeof Rating;
+                                SegmentedControl: typeof SegmentedControl;
                                 Switch: typeof Switch;
                                 Slider: typeof Slider;
                                 DatePicker: typeof DatePicker;
                                 DateRangePicker: typeof DateRangePicker;
+                                DateInput: typeof DateInput;
+                                TimeInput: typeof TimeInput;
+                                ColorPicker: typeof ColorPicker;
                                 InputOTP: typeof InputOTP;
                                 FileDropzone: typeof FileDropzone;
                             } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4, {
@@ -1624,12 +2117,20 @@ export declare const ravandForm: {
                                 NativeSelect: typeof NativeSelect;
                                 Combobox: typeof Combobox;
                                 AsyncCombobox: typeof AsyncCombobox;
+                                Listbox: typeof Listbox;
+                                Autocomplete: typeof Autocomplete;
+                                TokenInput: typeof TokenInput;
                                 Checkbox: typeof Checkbox;
                                 RadioGroup: typeof RadioGroup;
+                                Rating: typeof Rating;
+                                SegmentedControl: typeof SegmentedControl;
                                 Switch: typeof Switch;
                                 Slider: typeof Slider;
                                 DatePicker: typeof DatePicker;
                                 DateRangePicker: typeof DateRangePicker;
+                                DateInput: typeof DateInput;
+                                TimeInput: typeof TimeInput;
+                                ColorPicker: typeof ColorPicker;
                                 InputOTP: typeof InputOTP;
                                 FileDropzone: typeof FileDropzone;
                             } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4, {
@@ -1647,12 +2148,20 @@ export declare const ravandForm: {
                             NativeSelect: typeof NativeSelect;
                             Combobox: typeof Combobox;
                             AsyncCombobox: typeof AsyncCombobox;
+                            Listbox: typeof Listbox;
+                            Autocomplete: typeof Autocomplete;
+                            TokenInput: typeof TokenInput;
                             Checkbox: typeof Checkbox;
                             RadioGroup: typeof RadioGroup;
+                            Rating: typeof Rating;
+                            SegmentedControl: typeof SegmentedControl;
                             Switch: typeof Switch;
                             Slider: typeof Slider;
                             DatePicker: typeof DatePicker;
                             DateRangePicker: typeof DateRangePicker;
+                            DateInput: typeof DateInput;
+                            TimeInput: typeof TimeInput;
+                            ColorPicker: typeof ColorPicker;
                             InputOTP: typeof InputOTP;
                             FileDropzone: typeof FileDropzone;
                         } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4, {
@@ -1668,12 +2177,20 @@ export declare const ravandForm: {
                             NativeSelect: typeof NativeSelect;
                             Combobox: typeof Combobox;
                             AsyncCombobox: typeof AsyncCombobox;
+                            Listbox: typeof Listbox;
+                            Autocomplete: typeof Autocomplete;
+                            TokenInput: typeof TokenInput;
                             Checkbox: typeof Checkbox;
                             RadioGroup: typeof RadioGroup;
+                            Rating: typeof Rating;
+                            SegmentedControl: typeof SegmentedControl;
                             Switch: typeof Switch;
                             Slider: typeof Slider;
                             DatePicker: typeof DatePicker;
                             DateRangePicker: typeof DateRangePicker;
+                            DateInput: typeof DateInput;
+                            TimeInput: typeof TimeInput;
+                            ColorPicker: typeof ColorPicker;
                             InputOTP: typeof InputOTP;
                             FileDropzone: typeof FileDropzone;
                         } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 extends infer T_8 ? { [K_8 in keyof T_8]?: "Error: field component names must be unique — this key already exists in the base form" | undefined; } : never), const TNewForm_5 extends Record<string, import("react").ComponentType<any>> & ({
@@ -1692,12 +2209,20 @@ export declare const ravandForm: {
                                 NativeSelect: typeof NativeSelect;
                                 Combobox: typeof Combobox;
                                 AsyncCombobox: typeof AsyncCombobox;
+                                Listbox: typeof Listbox;
+                                Autocomplete: typeof Autocomplete;
+                                TokenInput: typeof TokenInput;
                                 Checkbox: typeof Checkbox;
                                 RadioGroup: typeof RadioGroup;
+                                Rating: typeof Rating;
+                                SegmentedControl: typeof SegmentedControl;
                                 Switch: typeof Switch;
                                 Slider: typeof Slider;
                                 DatePicker: typeof DatePicker;
                                 DateRangePicker: typeof DateRangePicker;
+                                DateInput: typeof DateInput;
+                                TimeInput: typeof TimeInput;
+                                ColorPicker: typeof ColorPicker;
                                 InputOTP: typeof InputOTP;
                                 FileDropzone: typeof FileDropzone;
                             } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5, {
@@ -1713,12 +2238,20 @@ export declare const ravandForm: {
                                 NativeSelect: typeof NativeSelect;
                                 Combobox: typeof Combobox;
                                 AsyncCombobox: typeof AsyncCombobox;
+                                Listbox: typeof Listbox;
+                                Autocomplete: typeof Autocomplete;
+                                TokenInput: typeof TokenInput;
                                 Checkbox: typeof Checkbox;
                                 RadioGroup: typeof RadioGroup;
+                                Rating: typeof Rating;
+                                SegmentedControl: typeof SegmentedControl;
                                 Switch: typeof Switch;
                                 Slider: typeof Slider;
                                 DatePicker: typeof DatePicker;
                                 DateRangePicker: typeof DateRangePicker;
+                                DateInput: typeof DateInput;
+                                TimeInput: typeof TimeInput;
+                                ColorPicker: typeof ColorPicker;
                                 InputOTP: typeof InputOTP;
                                 FileDropzone: typeof FileDropzone;
                             } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5, {
@@ -1734,12 +2267,20 @@ export declare const ravandForm: {
                                     NativeSelect: typeof NativeSelect;
                                     Combobox: typeof Combobox;
                                     AsyncCombobox: typeof AsyncCombobox;
+                                    Listbox: typeof Listbox;
+                                    Autocomplete: typeof Autocomplete;
+                                    TokenInput: typeof TokenInput;
                                     Checkbox: typeof Checkbox;
                                     RadioGroup: typeof RadioGroup;
+                                    Rating: typeof Rating;
+                                    SegmentedControl: typeof SegmentedControl;
                                     Switch: typeof Switch;
                                     Slider: typeof Slider;
                                     DatePicker: typeof DatePicker;
                                     DateRangePicker: typeof DateRangePicker;
+                                    DateInput: typeof DateInput;
+                                    TimeInput: typeof TimeInput;
+                                    ColorPicker: typeof ColorPicker;
                                     InputOTP: typeof InputOTP;
                                     FileDropzone: typeof FileDropzone;
                                 } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5] ? any : {
@@ -1752,12 +2293,20 @@ export declare const ravandForm: {
                                     NativeSelect: typeof NativeSelect;
                                     Combobox: typeof Combobox;
                                     AsyncCombobox: typeof AsyncCombobox;
+                                    Listbox: typeof Listbox;
+                                    Autocomplete: typeof Autocomplete;
+                                    TokenInput: typeof TokenInput;
                                     Checkbox: typeof Checkbox;
                                     RadioGroup: typeof RadioGroup;
+                                    Rating: typeof Rating;
+                                    SegmentedControl: typeof SegmentedControl;
                                     Switch: typeof Switch;
                                     Slider: typeof Slider;
                                     DatePicker: typeof DatePicker;
                                     DateRangePicker: typeof DateRangePicker;
+                                    DateInput: typeof DateInput;
+                                    TimeInput: typeof TimeInput;
+                                    ColorPicker: typeof ColorPicker;
                                     InputOTP: typeof InputOTP;
                                     FileDropzone: typeof FileDropzone;
                                 } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5, [unknown] extends [{
@@ -1776,12 +2325,20 @@ export declare const ravandForm: {
                                 NativeSelect: typeof NativeSelect;
                                 Combobox: typeof Combobox;
                                 AsyncCombobox: typeof AsyncCombobox;
+                                Listbox: typeof Listbox;
+                                Autocomplete: typeof Autocomplete;
+                                TokenInput: typeof TokenInput;
                                 Checkbox: typeof Checkbox;
                                 RadioGroup: typeof RadioGroup;
+                                Rating: typeof Rating;
+                                SegmentedControl: typeof SegmentedControl;
                                 Switch: typeof Switch;
                                 Slider: typeof Slider;
                                 DatePicker: typeof DatePicker;
                                 DateRangePicker: typeof DateRangePicker;
+                                DateInput: typeof DateInput;
+                                TimeInput: typeof TimeInput;
+                                ColorPicker: typeof ColorPicker;
                                 InputOTP: typeof InputOTP;
                                 FileDropzone: typeof FileDropzone;
                             } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5, {
@@ -1797,12 +2354,20 @@ export declare const ravandForm: {
                                     NativeSelect: typeof NativeSelect;
                                     Combobox: typeof Combobox;
                                     AsyncCombobox: typeof AsyncCombobox;
+                                    Listbox: typeof Listbox;
+                                    Autocomplete: typeof Autocomplete;
+                                    TokenInput: typeof TokenInput;
                                     Checkbox: typeof Checkbox;
                                     RadioGroup: typeof RadioGroup;
+                                    Rating: typeof Rating;
+                                    SegmentedControl: typeof SegmentedControl;
                                     Switch: typeof Switch;
                                     Slider: typeof Slider;
                                     DatePicker: typeof DatePicker;
                                     DateRangePicker: typeof DateRangePicker;
+                                    DateInput: typeof DateInput;
+                                    TimeInput: typeof TimeInput;
+                                    ColorPicker: typeof ColorPicker;
                                     InputOTP: typeof InputOTP;
                                     FileDropzone: typeof FileDropzone;
                                 } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5, {
@@ -1817,12 +2382,20 @@ export declare const ravandForm: {
                                     NativeSelect: typeof NativeSelect;
                                     Combobox: typeof Combobox;
                                     AsyncCombobox: typeof AsyncCombobox;
+                                    Listbox: typeof Listbox;
+                                    Autocomplete: typeof Autocomplete;
+                                    TokenInput: typeof TokenInput;
                                     Checkbox: typeof Checkbox;
                                     RadioGroup: typeof RadioGroup;
+                                    Rating: typeof Rating;
+                                    SegmentedControl: typeof SegmentedControl;
                                     Switch: typeof Switch;
                                     Slider: typeof Slider;
                                     DatePicker: typeof DatePicker;
                                     DateRangePicker: typeof DateRangePicker;
+                                    DateInput: typeof DateInput;
+                                    TimeInput: typeof TimeInput;
+                                    ColorPicker: typeof ColorPicker;
                                     InputOTP: typeof InputOTP;
                                     FileDropzone: typeof FileDropzone;
                                 } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5, {
@@ -1840,12 +2413,20 @@ export declare const ravandForm: {
                                 NativeSelect: typeof NativeSelect;
                                 Combobox: typeof Combobox;
                                 AsyncCombobox: typeof AsyncCombobox;
+                                Listbox: typeof Listbox;
+                                Autocomplete: typeof Autocomplete;
+                                TokenInput: typeof TokenInput;
                                 Checkbox: typeof Checkbox;
                                 RadioGroup: typeof RadioGroup;
+                                Rating: typeof Rating;
+                                SegmentedControl: typeof SegmentedControl;
                                 Switch: typeof Switch;
                                 Slider: typeof Slider;
                                 DatePicker: typeof DatePicker;
                                 DateRangePicker: typeof DateRangePicker;
+                                DateInput: typeof DateInput;
+                                TimeInput: typeof TimeInput;
+                                ColorPicker: typeof ColorPicker;
                                 InputOTP: typeof InputOTP;
                                 FileDropzone: typeof FileDropzone;
                             } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5, {
@@ -1861,12 +2442,20 @@ export declare const ravandForm: {
                                 NativeSelect: typeof NativeSelect;
                                 Combobox: typeof Combobox;
                                 AsyncCombobox: typeof AsyncCombobox;
+                                Listbox: typeof Listbox;
+                                Autocomplete: typeof Autocomplete;
+                                TokenInput: typeof TokenInput;
                                 Checkbox: typeof Checkbox;
                                 RadioGroup: typeof RadioGroup;
+                                Rating: typeof Rating;
+                                SegmentedControl: typeof SegmentedControl;
                                 Switch: typeof Switch;
                                 Slider: typeof Slider;
                                 DatePicker: typeof DatePicker;
                                 DateRangePicker: typeof DateRangePicker;
+                                DateInput: typeof DateInput;
+                                TimeInput: typeof TimeInput;
+                                ColorPicker: typeof ColorPicker;
                                 InputOTP: typeof InputOTP;
                                 FileDropzone: typeof FileDropzone;
                             } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 extends infer T_10 ? { [K_10 in keyof T_10]?: "Error: field component names must be unique — this key already exists in the base form" | undefined; } : never), const TNewForm_6 extends Record<string, import("react").ComponentType<any>> & ({
@@ -1885,12 +2474,20 @@ export declare const ravandForm: {
                                     NativeSelect: typeof NativeSelect;
                                     Combobox: typeof Combobox;
                                     AsyncCombobox: typeof AsyncCombobox;
+                                    Listbox: typeof Listbox;
+                                    Autocomplete: typeof Autocomplete;
+                                    TokenInput: typeof TokenInput;
                                     Checkbox: typeof Checkbox;
                                     RadioGroup: typeof RadioGroup;
+                                    Rating: typeof Rating;
+                                    SegmentedControl: typeof SegmentedControl;
                                     Switch: typeof Switch;
                                     Slider: typeof Slider;
                                     DatePicker: typeof DatePicker;
                                     DateRangePicker: typeof DateRangePicker;
+                                    DateInput: typeof DateInput;
+                                    TimeInput: typeof TimeInput;
+                                    ColorPicker: typeof ColorPicker;
                                     InputOTP: typeof InputOTP;
                                     FileDropzone: typeof FileDropzone;
                                 } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6, {
@@ -1906,12 +2503,20 @@ export declare const ravandForm: {
                                     NativeSelect: typeof NativeSelect;
                                     Combobox: typeof Combobox;
                                     AsyncCombobox: typeof AsyncCombobox;
+                                    Listbox: typeof Listbox;
+                                    Autocomplete: typeof Autocomplete;
+                                    TokenInput: typeof TokenInput;
                                     Checkbox: typeof Checkbox;
                                     RadioGroup: typeof RadioGroup;
+                                    Rating: typeof Rating;
+                                    SegmentedControl: typeof SegmentedControl;
                                     Switch: typeof Switch;
                                     Slider: typeof Slider;
                                     DatePicker: typeof DatePicker;
                                     DateRangePicker: typeof DateRangePicker;
+                                    DateInput: typeof DateInput;
+                                    TimeInput: typeof TimeInput;
+                                    ColorPicker: typeof ColorPicker;
                                     InputOTP: typeof InputOTP;
                                     FileDropzone: typeof FileDropzone;
                                 } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6, {
@@ -1927,12 +2532,20 @@ export declare const ravandForm: {
                                         NativeSelect: typeof NativeSelect;
                                         Combobox: typeof Combobox;
                                         AsyncCombobox: typeof AsyncCombobox;
+                                        Listbox: typeof Listbox;
+                                        Autocomplete: typeof Autocomplete;
+                                        TokenInput: typeof TokenInput;
                                         Checkbox: typeof Checkbox;
                                         RadioGroup: typeof RadioGroup;
+                                        Rating: typeof Rating;
+                                        SegmentedControl: typeof SegmentedControl;
                                         Switch: typeof Switch;
                                         Slider: typeof Slider;
                                         DatePicker: typeof DatePicker;
                                         DateRangePicker: typeof DateRangePicker;
+                                        DateInput: typeof DateInput;
+                                        TimeInput: typeof TimeInput;
+                                        ColorPicker: typeof ColorPicker;
                                         InputOTP: typeof InputOTP;
                                         FileDropzone: typeof FileDropzone;
                                     } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6] ? any : {
@@ -1945,12 +2558,20 @@ export declare const ravandForm: {
                                         NativeSelect: typeof NativeSelect;
                                         Combobox: typeof Combobox;
                                         AsyncCombobox: typeof AsyncCombobox;
+                                        Listbox: typeof Listbox;
+                                        Autocomplete: typeof Autocomplete;
+                                        TokenInput: typeof TokenInput;
                                         Checkbox: typeof Checkbox;
                                         RadioGroup: typeof RadioGroup;
+                                        Rating: typeof Rating;
+                                        SegmentedControl: typeof SegmentedControl;
                                         Switch: typeof Switch;
                                         Slider: typeof Slider;
                                         DatePicker: typeof DatePicker;
                                         DateRangePicker: typeof DateRangePicker;
+                                        DateInput: typeof DateInput;
+                                        TimeInput: typeof TimeInput;
+                                        ColorPicker: typeof ColorPicker;
                                         InputOTP: typeof InputOTP;
                                         FileDropzone: typeof FileDropzone;
                                     } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6, [unknown] extends [{
@@ -1969,12 +2590,20 @@ export declare const ravandForm: {
                                     NativeSelect: typeof NativeSelect;
                                     Combobox: typeof Combobox;
                                     AsyncCombobox: typeof AsyncCombobox;
+                                    Listbox: typeof Listbox;
+                                    Autocomplete: typeof Autocomplete;
+                                    TokenInput: typeof TokenInput;
                                     Checkbox: typeof Checkbox;
                                     RadioGroup: typeof RadioGroup;
+                                    Rating: typeof Rating;
+                                    SegmentedControl: typeof SegmentedControl;
                                     Switch: typeof Switch;
                                     Slider: typeof Slider;
                                     DatePicker: typeof DatePicker;
                                     DateRangePicker: typeof DateRangePicker;
+                                    DateInput: typeof DateInput;
+                                    TimeInput: typeof TimeInput;
+                                    ColorPicker: typeof ColorPicker;
                                     InputOTP: typeof InputOTP;
                                     FileDropzone: typeof FileDropzone;
                                 } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6, {
@@ -1990,12 +2619,20 @@ export declare const ravandForm: {
                                         NativeSelect: typeof NativeSelect;
                                         Combobox: typeof Combobox;
                                         AsyncCombobox: typeof AsyncCombobox;
+                                        Listbox: typeof Listbox;
+                                        Autocomplete: typeof Autocomplete;
+                                        TokenInput: typeof TokenInput;
                                         Checkbox: typeof Checkbox;
                                         RadioGroup: typeof RadioGroup;
+                                        Rating: typeof Rating;
+                                        SegmentedControl: typeof SegmentedControl;
                                         Switch: typeof Switch;
                                         Slider: typeof Slider;
                                         DatePicker: typeof DatePicker;
                                         DateRangePicker: typeof DateRangePicker;
+                                        DateInput: typeof DateInput;
+                                        TimeInput: typeof TimeInput;
+                                        ColorPicker: typeof ColorPicker;
                                         InputOTP: typeof InputOTP;
                                         FileDropzone: typeof FileDropzone;
                                     } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6, {
@@ -2010,12 +2647,20 @@ export declare const ravandForm: {
                                         NativeSelect: typeof NativeSelect;
                                         Combobox: typeof Combobox;
                                         AsyncCombobox: typeof AsyncCombobox;
+                                        Listbox: typeof Listbox;
+                                        Autocomplete: typeof Autocomplete;
+                                        TokenInput: typeof TokenInput;
                                         Checkbox: typeof Checkbox;
                                         RadioGroup: typeof RadioGroup;
+                                        Rating: typeof Rating;
+                                        SegmentedControl: typeof SegmentedControl;
                                         Switch: typeof Switch;
                                         Slider: typeof Slider;
                                         DatePicker: typeof DatePicker;
                                         DateRangePicker: typeof DateRangePicker;
+                                        DateInput: typeof DateInput;
+                                        TimeInput: typeof TimeInput;
+                                        ColorPicker: typeof ColorPicker;
                                         InputOTP: typeof InputOTP;
                                         FileDropzone: typeof FileDropzone;
                                     } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6, {
@@ -2033,12 +2678,20 @@ export declare const ravandForm: {
                                     NativeSelect: typeof NativeSelect;
                                     Combobox: typeof Combobox;
                                     AsyncCombobox: typeof AsyncCombobox;
+                                    Listbox: typeof Listbox;
+                                    Autocomplete: typeof Autocomplete;
+                                    TokenInput: typeof TokenInput;
                                     Checkbox: typeof Checkbox;
                                     RadioGroup: typeof RadioGroup;
+                                    Rating: typeof Rating;
+                                    SegmentedControl: typeof SegmentedControl;
                                     Switch: typeof Switch;
                                     Slider: typeof Slider;
                                     DatePicker: typeof DatePicker;
                                     DateRangePicker: typeof DateRangePicker;
+                                    DateInput: typeof DateInput;
+                                    TimeInput: typeof TimeInput;
+                                    ColorPicker: typeof ColorPicker;
                                     InputOTP: typeof InputOTP;
                                     FileDropzone: typeof FileDropzone;
                                 } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6, {
@@ -2054,12 +2707,20 @@ export declare const ravandForm: {
                                     NativeSelect: typeof NativeSelect;
                                     Combobox: typeof Combobox;
                                     AsyncCombobox: typeof AsyncCombobox;
+                                    Listbox: typeof Listbox;
+                                    Autocomplete: typeof Autocomplete;
+                                    TokenInput: typeof TokenInput;
                                     Checkbox: typeof Checkbox;
                                     RadioGroup: typeof RadioGroup;
+                                    Rating: typeof Rating;
+                                    SegmentedControl: typeof SegmentedControl;
                                     Switch: typeof Switch;
                                     Slider: typeof Slider;
                                     DatePicker: typeof DatePicker;
                                     DateRangePicker: typeof DateRangePicker;
+                                    DateInput: typeof DateInput;
+                                    TimeInput: typeof TimeInput;
+                                    ColorPicker: typeof ColorPicker;
                                     InputOTP: typeof InputOTP;
                                     FileDropzone: typeof FileDropzone;
                                 } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 extends infer T_12 ? { [K_12 in keyof T_12]?: "Error: field component names must be unique — this key already exists in the base form" | undefined; } : never), const TNewForm_7 extends Record<string, import("react").ComponentType<any>> & ({
@@ -2078,12 +2739,20 @@ export declare const ravandForm: {
                                         NativeSelect: typeof NativeSelect;
                                         Combobox: typeof Combobox;
                                         AsyncCombobox: typeof AsyncCombobox;
+                                        Listbox: typeof Listbox;
+                                        Autocomplete: typeof Autocomplete;
+                                        TokenInput: typeof TokenInput;
                                         Checkbox: typeof Checkbox;
                                         RadioGroup: typeof RadioGroup;
+                                        Rating: typeof Rating;
+                                        SegmentedControl: typeof SegmentedControl;
                                         Switch: typeof Switch;
                                         Slider: typeof Slider;
                                         DatePicker: typeof DatePicker;
                                         DateRangePicker: typeof DateRangePicker;
+                                        DateInput: typeof DateInput;
+                                        TimeInput: typeof TimeInput;
+                                        ColorPicker: typeof ColorPicker;
                                         InputOTP: typeof InputOTP;
                                         FileDropzone: typeof FileDropzone;
                                     } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7, {
@@ -2099,12 +2768,20 @@ export declare const ravandForm: {
                                         NativeSelect: typeof NativeSelect;
                                         Combobox: typeof Combobox;
                                         AsyncCombobox: typeof AsyncCombobox;
+                                        Listbox: typeof Listbox;
+                                        Autocomplete: typeof Autocomplete;
+                                        TokenInput: typeof TokenInput;
                                         Checkbox: typeof Checkbox;
                                         RadioGroup: typeof RadioGroup;
+                                        Rating: typeof Rating;
+                                        SegmentedControl: typeof SegmentedControl;
                                         Switch: typeof Switch;
                                         Slider: typeof Slider;
                                         DatePicker: typeof DatePicker;
                                         DateRangePicker: typeof DateRangePicker;
+                                        DateInput: typeof DateInput;
+                                        TimeInput: typeof TimeInput;
+                                        ColorPicker: typeof ColorPicker;
                                         InputOTP: typeof InputOTP;
                                         FileDropzone: typeof FileDropzone;
                                     } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7, {
@@ -2120,12 +2797,20 @@ export declare const ravandForm: {
                                             NativeSelect: typeof NativeSelect;
                                             Combobox: typeof Combobox;
                                             AsyncCombobox: typeof AsyncCombobox;
+                                            Listbox: typeof Listbox;
+                                            Autocomplete: typeof Autocomplete;
+                                            TokenInput: typeof TokenInput;
                                             Checkbox: typeof Checkbox;
                                             RadioGroup: typeof RadioGroup;
+                                            Rating: typeof Rating;
+                                            SegmentedControl: typeof SegmentedControl;
                                             Switch: typeof Switch;
                                             Slider: typeof Slider;
                                             DatePicker: typeof DatePicker;
                                             DateRangePicker: typeof DateRangePicker;
+                                            DateInput: typeof DateInput;
+                                            TimeInput: typeof TimeInput;
+                                            ColorPicker: typeof ColorPicker;
                                             InputOTP: typeof InputOTP;
                                             FileDropzone: typeof FileDropzone;
                                         } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7] ? any : {
@@ -2138,12 +2823,20 @@ export declare const ravandForm: {
                                             NativeSelect: typeof NativeSelect;
                                             Combobox: typeof Combobox;
                                             AsyncCombobox: typeof AsyncCombobox;
+                                            Listbox: typeof Listbox;
+                                            Autocomplete: typeof Autocomplete;
+                                            TokenInput: typeof TokenInput;
                                             Checkbox: typeof Checkbox;
                                             RadioGroup: typeof RadioGroup;
+                                            Rating: typeof Rating;
+                                            SegmentedControl: typeof SegmentedControl;
                                             Switch: typeof Switch;
                                             Slider: typeof Slider;
                                             DatePicker: typeof DatePicker;
                                             DateRangePicker: typeof DateRangePicker;
+                                            DateInput: typeof DateInput;
+                                            TimeInput: typeof TimeInput;
+                                            ColorPicker: typeof ColorPicker;
                                             InputOTP: typeof InputOTP;
                                             FileDropzone: typeof FileDropzone;
                                         } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7, [unknown] extends [{
@@ -2162,12 +2855,20 @@ export declare const ravandForm: {
                                         NativeSelect: typeof NativeSelect;
                                         Combobox: typeof Combobox;
                                         AsyncCombobox: typeof AsyncCombobox;
+                                        Listbox: typeof Listbox;
+                                        Autocomplete: typeof Autocomplete;
+                                        TokenInput: typeof TokenInput;
                                         Checkbox: typeof Checkbox;
                                         RadioGroup: typeof RadioGroup;
+                                        Rating: typeof Rating;
+                                        SegmentedControl: typeof SegmentedControl;
                                         Switch: typeof Switch;
                                         Slider: typeof Slider;
                                         DatePicker: typeof DatePicker;
                                         DateRangePicker: typeof DateRangePicker;
+                                        DateInput: typeof DateInput;
+                                        TimeInput: typeof TimeInput;
+                                        ColorPicker: typeof ColorPicker;
                                         InputOTP: typeof InputOTP;
                                         FileDropzone: typeof FileDropzone;
                                     } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7, {
@@ -2183,12 +2884,20 @@ export declare const ravandForm: {
                                             NativeSelect: typeof NativeSelect;
                                             Combobox: typeof Combobox;
                                             AsyncCombobox: typeof AsyncCombobox;
+                                            Listbox: typeof Listbox;
+                                            Autocomplete: typeof Autocomplete;
+                                            TokenInput: typeof TokenInput;
                                             Checkbox: typeof Checkbox;
                                             RadioGroup: typeof RadioGroup;
+                                            Rating: typeof Rating;
+                                            SegmentedControl: typeof SegmentedControl;
                                             Switch: typeof Switch;
                                             Slider: typeof Slider;
                                             DatePicker: typeof DatePicker;
                                             DateRangePicker: typeof DateRangePicker;
+                                            DateInput: typeof DateInput;
+                                            TimeInput: typeof TimeInput;
+                                            ColorPicker: typeof ColorPicker;
                                             InputOTP: typeof InputOTP;
                                             FileDropzone: typeof FileDropzone;
                                         } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7, {
@@ -2203,12 +2912,20 @@ export declare const ravandForm: {
                                             NativeSelect: typeof NativeSelect;
                                             Combobox: typeof Combobox;
                                             AsyncCombobox: typeof AsyncCombobox;
+                                            Listbox: typeof Listbox;
+                                            Autocomplete: typeof Autocomplete;
+                                            TokenInput: typeof TokenInput;
                                             Checkbox: typeof Checkbox;
                                             RadioGroup: typeof RadioGroup;
+                                            Rating: typeof Rating;
+                                            SegmentedControl: typeof SegmentedControl;
                                             Switch: typeof Switch;
                                             Slider: typeof Slider;
                                             DatePicker: typeof DatePicker;
                                             DateRangePicker: typeof DateRangePicker;
+                                            DateInput: typeof DateInput;
+                                            TimeInput: typeof TimeInput;
+                                            ColorPicker: typeof ColorPicker;
                                             InputOTP: typeof InputOTP;
                                             FileDropzone: typeof FileDropzone;
                                         } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7, {
@@ -2226,12 +2943,20 @@ export declare const ravandForm: {
                                         NativeSelect: typeof NativeSelect;
                                         Combobox: typeof Combobox;
                                         AsyncCombobox: typeof AsyncCombobox;
+                                        Listbox: typeof Listbox;
+                                        Autocomplete: typeof Autocomplete;
+                                        TokenInput: typeof TokenInput;
                                         Checkbox: typeof Checkbox;
                                         RadioGroup: typeof RadioGroup;
+                                        Rating: typeof Rating;
+                                        SegmentedControl: typeof SegmentedControl;
                                         Switch: typeof Switch;
                                         Slider: typeof Slider;
                                         DatePicker: typeof DatePicker;
                                         DateRangePicker: typeof DateRangePicker;
+                                        DateInput: typeof DateInput;
+                                        TimeInput: typeof TimeInput;
+                                        ColorPicker: typeof ColorPicker;
                                         InputOTP: typeof InputOTP;
                                         FileDropzone: typeof FileDropzone;
                                     } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7, {
@@ -2247,12 +2972,20 @@ export declare const ravandForm: {
                                         NativeSelect: typeof NativeSelect;
                                         Combobox: typeof Combobox;
                                         AsyncCombobox: typeof AsyncCombobox;
+                                        Listbox: typeof Listbox;
+                                        Autocomplete: typeof Autocomplete;
+                                        TokenInput: typeof TokenInput;
                                         Checkbox: typeof Checkbox;
                                         RadioGroup: typeof RadioGroup;
+                                        Rating: typeof Rating;
+                                        SegmentedControl: typeof SegmentedControl;
                                         Switch: typeof Switch;
                                         Slider: typeof Slider;
                                         DatePicker: typeof DatePicker;
                                         DateRangePicker: typeof DateRangePicker;
+                                        DateInput: typeof DateInput;
+                                        TimeInput: typeof TimeInput;
+                                        ColorPicker: typeof ColorPicker;
                                         InputOTP: typeof InputOTP;
                                         FileDropzone: typeof FileDropzone;
                                     } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7 extends infer T_14 ? { [K_14 in keyof T_14]?: "Error: field component names must be unique — this key already exists in the base form" | undefined; } : never), const TNewForm_8 extends Record<string, import("react").ComponentType<any>> & ({
@@ -2271,12 +3004,20 @@ export declare const ravandForm: {
                                             NativeSelect: typeof NativeSelect;
                                             Combobox: typeof Combobox;
                                             AsyncCombobox: typeof AsyncCombobox;
+                                            Listbox: typeof Listbox;
+                                            Autocomplete: typeof Autocomplete;
+                                            TokenInput: typeof TokenInput;
                                             Checkbox: typeof Checkbox;
                                             RadioGroup: typeof RadioGroup;
+                                            Rating: typeof Rating;
+                                            SegmentedControl: typeof SegmentedControl;
                                             Switch: typeof Switch;
                                             Slider: typeof Slider;
                                             DatePicker: typeof DatePicker;
                                             DateRangePicker: typeof DateRangePicker;
+                                            DateInput: typeof DateInput;
+                                            TimeInput: typeof TimeInput;
+                                            ColorPicker: typeof ColorPicker;
                                             InputOTP: typeof InputOTP;
                                             FileDropzone: typeof FileDropzone;
                                         } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7 & TNewField_8, {
@@ -2292,12 +3033,20 @@ export declare const ravandForm: {
                                             NativeSelect: typeof NativeSelect;
                                             Combobox: typeof Combobox;
                                             AsyncCombobox: typeof AsyncCombobox;
+                                            Listbox: typeof Listbox;
+                                            Autocomplete: typeof Autocomplete;
+                                            TokenInput: typeof TokenInput;
                                             Checkbox: typeof Checkbox;
                                             RadioGroup: typeof RadioGroup;
+                                            Rating: typeof Rating;
+                                            SegmentedControl: typeof SegmentedControl;
                                             Switch: typeof Switch;
                                             Slider: typeof Slider;
                                             DatePicker: typeof DatePicker;
                                             DateRangePicker: typeof DateRangePicker;
+                                            DateInput: typeof DateInput;
+                                            TimeInput: typeof TimeInput;
+                                            ColorPicker: typeof ColorPicker;
                                             InputOTP: typeof InputOTP;
                                             FileDropzone: typeof FileDropzone;
                                         } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7 & TNewField_8, {
@@ -2313,12 +3062,20 @@ export declare const ravandForm: {
                                                 NativeSelect: typeof NativeSelect;
                                                 Combobox: typeof Combobox;
                                                 AsyncCombobox: typeof AsyncCombobox;
+                                                Listbox: typeof Listbox;
+                                                Autocomplete: typeof Autocomplete;
+                                                TokenInput: typeof TokenInput;
                                                 Checkbox: typeof Checkbox;
                                                 RadioGroup: typeof RadioGroup;
+                                                Rating: typeof Rating;
+                                                SegmentedControl: typeof SegmentedControl;
                                                 Switch: typeof Switch;
                                                 Slider: typeof Slider;
                                                 DatePicker: typeof DatePicker;
                                                 DateRangePicker: typeof DateRangePicker;
+                                                DateInput: typeof DateInput;
+                                                TimeInput: typeof TimeInput;
+                                                ColorPicker: typeof ColorPicker;
                                                 InputOTP: typeof InputOTP;
                                                 FileDropzone: typeof FileDropzone;
                                             } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7 & TNewField_8] ? any : {
@@ -2331,12 +3088,20 @@ export declare const ravandForm: {
                                                 NativeSelect: typeof NativeSelect;
                                                 Combobox: typeof Combobox;
                                                 AsyncCombobox: typeof AsyncCombobox;
+                                                Listbox: typeof Listbox;
+                                                Autocomplete: typeof Autocomplete;
+                                                TokenInput: typeof TokenInput;
                                                 Checkbox: typeof Checkbox;
                                                 RadioGroup: typeof RadioGroup;
+                                                Rating: typeof Rating;
+                                                SegmentedControl: typeof SegmentedControl;
                                                 Switch: typeof Switch;
                                                 Slider: typeof Slider;
                                                 DatePicker: typeof DatePicker;
                                                 DateRangePicker: typeof DateRangePicker;
+                                                DateInput: typeof DateInput;
+                                                TimeInput: typeof TimeInput;
+                                                ColorPicker: typeof ColorPicker;
                                                 InputOTP: typeof InputOTP;
                                                 FileDropzone: typeof FileDropzone;
                                             } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7 & TNewField_8, [unknown] extends [{
@@ -2355,12 +3120,20 @@ export declare const ravandForm: {
                                             NativeSelect: typeof NativeSelect;
                                             Combobox: typeof Combobox;
                                             AsyncCombobox: typeof AsyncCombobox;
+                                            Listbox: typeof Listbox;
+                                            Autocomplete: typeof Autocomplete;
+                                            TokenInput: typeof TokenInput;
                                             Checkbox: typeof Checkbox;
                                             RadioGroup: typeof RadioGroup;
+                                            Rating: typeof Rating;
+                                            SegmentedControl: typeof SegmentedControl;
                                             Switch: typeof Switch;
                                             Slider: typeof Slider;
                                             DatePicker: typeof DatePicker;
                                             DateRangePicker: typeof DateRangePicker;
+                                            DateInput: typeof DateInput;
+                                            TimeInput: typeof TimeInput;
+                                            ColorPicker: typeof ColorPicker;
                                             InputOTP: typeof InputOTP;
                                             FileDropzone: typeof FileDropzone;
                                         } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7 & TNewField_8, {
@@ -2376,12 +3149,20 @@ export declare const ravandForm: {
                                                 NativeSelect: typeof NativeSelect;
                                                 Combobox: typeof Combobox;
                                                 AsyncCombobox: typeof AsyncCombobox;
+                                                Listbox: typeof Listbox;
+                                                Autocomplete: typeof Autocomplete;
+                                                TokenInput: typeof TokenInput;
                                                 Checkbox: typeof Checkbox;
                                                 RadioGroup: typeof RadioGroup;
+                                                Rating: typeof Rating;
+                                                SegmentedControl: typeof SegmentedControl;
                                                 Switch: typeof Switch;
                                                 Slider: typeof Slider;
                                                 DatePicker: typeof DatePicker;
                                                 DateRangePicker: typeof DateRangePicker;
+                                                DateInput: typeof DateInput;
+                                                TimeInput: typeof TimeInput;
+                                                ColorPicker: typeof ColorPicker;
                                                 InputOTP: typeof InputOTP;
                                                 FileDropzone: typeof FileDropzone;
                                             } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7 & TNewField_8, {
@@ -2396,12 +3177,20 @@ export declare const ravandForm: {
                                                 NativeSelect: typeof NativeSelect;
                                                 Combobox: typeof Combobox;
                                                 AsyncCombobox: typeof AsyncCombobox;
+                                                Listbox: typeof Listbox;
+                                                Autocomplete: typeof Autocomplete;
+                                                TokenInput: typeof TokenInput;
                                                 Checkbox: typeof Checkbox;
                                                 RadioGroup: typeof RadioGroup;
+                                                Rating: typeof Rating;
+                                                SegmentedControl: typeof SegmentedControl;
                                                 Switch: typeof Switch;
                                                 Slider: typeof Slider;
                                                 DatePicker: typeof DatePicker;
                                                 DateRangePicker: typeof DateRangePicker;
+                                                DateInput: typeof DateInput;
+                                                TimeInput: typeof TimeInput;
+                                                ColorPicker: typeof ColorPicker;
                                                 InputOTP: typeof InputOTP;
                                                 FileDropzone: typeof FileDropzone;
                                             } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7 & TNewField_8, {
@@ -2419,12 +3208,20 @@ export declare const ravandForm: {
                                             NativeSelect: typeof NativeSelect;
                                             Combobox: typeof Combobox;
                                             AsyncCombobox: typeof AsyncCombobox;
+                                            Listbox: typeof Listbox;
+                                            Autocomplete: typeof Autocomplete;
+                                            TokenInput: typeof TokenInput;
                                             Checkbox: typeof Checkbox;
                                             RadioGroup: typeof RadioGroup;
+                                            Rating: typeof Rating;
+                                            SegmentedControl: typeof SegmentedControl;
                                             Switch: typeof Switch;
                                             Slider: typeof Slider;
                                             DatePicker: typeof DatePicker;
                                             DateRangePicker: typeof DateRangePicker;
+                                            DateInput: typeof DateInput;
+                                            TimeInput: typeof TimeInput;
+                                            ColorPicker: typeof ColorPicker;
                                             InputOTP: typeof InputOTP;
                                             FileDropzone: typeof FileDropzone;
                                         } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7 & TNewField_8, {
@@ -2440,12 +3237,20 @@ export declare const ravandForm: {
                                             NativeSelect: typeof NativeSelect;
                                             Combobox: typeof Combobox;
                                             AsyncCombobox: typeof AsyncCombobox;
+                                            Listbox: typeof Listbox;
+                                            Autocomplete: typeof Autocomplete;
+                                            TokenInput: typeof TokenInput;
                                             Checkbox: typeof Checkbox;
                                             RadioGroup: typeof RadioGroup;
+                                            Rating: typeof Rating;
+                                            SegmentedControl: typeof SegmentedControl;
                                             Switch: typeof Switch;
                                             Slider: typeof Slider;
                                             DatePicker: typeof DatePicker;
                                             DateRangePicker: typeof DateRangePicker;
+                                            DateInput: typeof DateInput;
+                                            TimeInput: typeof TimeInput;
+                                            ColorPicker: typeof ColorPicker;
                                             InputOTP: typeof InputOTP;
                                             FileDropzone: typeof FileDropzone;
                                         } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7 & TNewField_8 extends infer T_16 ? { [K_16 in keyof T_16]?: "Error: field component names must be unique — this key already exists in the base form" | undefined; } : never), const TNewForm_9 extends Record<string, import("react").ComponentType<any>> & ({
@@ -2464,12 +3269,20 @@ export declare const ravandForm: {
                                                 NativeSelect: typeof NativeSelect;
                                                 Combobox: typeof Combobox;
                                                 AsyncCombobox: typeof AsyncCombobox;
+                                                Listbox: typeof Listbox;
+                                                Autocomplete: typeof Autocomplete;
+                                                TokenInput: typeof TokenInput;
                                                 Checkbox: typeof Checkbox;
                                                 RadioGroup: typeof RadioGroup;
+                                                Rating: typeof Rating;
+                                                SegmentedControl: typeof SegmentedControl;
                                                 Switch: typeof Switch;
                                                 Slider: typeof Slider;
                                                 DatePicker: typeof DatePicker;
                                                 DateRangePicker: typeof DateRangePicker;
+                                                DateInput: typeof DateInput;
+                                                TimeInput: typeof TimeInput;
+                                                ColorPicker: typeof ColorPicker;
                                                 InputOTP: typeof InputOTP;
                                                 FileDropzone: typeof FileDropzone;
                                             } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7 & TNewField_8 & TNewField_9, {
@@ -2485,12 +3298,20 @@ export declare const ravandForm: {
                                                 NativeSelect: typeof NativeSelect;
                                                 Combobox: typeof Combobox;
                                                 AsyncCombobox: typeof AsyncCombobox;
+                                                Listbox: typeof Listbox;
+                                                Autocomplete: typeof Autocomplete;
+                                                TokenInput: typeof TokenInput;
                                                 Checkbox: typeof Checkbox;
                                                 RadioGroup: typeof RadioGroup;
+                                                Rating: typeof Rating;
+                                                SegmentedControl: typeof SegmentedControl;
                                                 Switch: typeof Switch;
                                                 Slider: typeof Slider;
                                                 DatePicker: typeof DatePicker;
                                                 DateRangePicker: typeof DateRangePicker;
+                                                DateInput: typeof DateInput;
+                                                TimeInput: typeof TimeInput;
+                                                ColorPicker: typeof ColorPicker;
                                                 InputOTP: typeof InputOTP;
                                                 FileDropzone: typeof FileDropzone;
                                             } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7 & TNewField_8 & TNewField_9, {
@@ -2506,12 +3327,20 @@ export declare const ravandForm: {
                                                     NativeSelect: typeof NativeSelect;
                                                     Combobox: typeof Combobox;
                                                     AsyncCombobox: typeof AsyncCombobox;
+                                                    Listbox: typeof Listbox;
+                                                    Autocomplete: typeof Autocomplete;
+                                                    TokenInput: typeof TokenInput;
                                                     Checkbox: typeof Checkbox;
                                                     RadioGroup: typeof RadioGroup;
+                                                    Rating: typeof Rating;
+                                                    SegmentedControl: typeof SegmentedControl;
                                                     Switch: typeof Switch;
                                                     Slider: typeof Slider;
                                                     DatePicker: typeof DatePicker;
                                                     DateRangePicker: typeof DateRangePicker;
+                                                    DateInput: typeof DateInput;
+                                                    TimeInput: typeof TimeInput;
+                                                    ColorPicker: typeof ColorPicker;
                                                     InputOTP: typeof InputOTP;
                                                     FileDropzone: typeof FileDropzone;
                                                 } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7 & TNewField_8 & TNewField_9] ? any : {
@@ -2524,12 +3353,20 @@ export declare const ravandForm: {
                                                     NativeSelect: typeof NativeSelect;
                                                     Combobox: typeof Combobox;
                                                     AsyncCombobox: typeof AsyncCombobox;
+                                                    Listbox: typeof Listbox;
+                                                    Autocomplete: typeof Autocomplete;
+                                                    TokenInput: typeof TokenInput;
                                                     Checkbox: typeof Checkbox;
                                                     RadioGroup: typeof RadioGroup;
+                                                    Rating: typeof Rating;
+                                                    SegmentedControl: typeof SegmentedControl;
                                                     Switch: typeof Switch;
                                                     Slider: typeof Slider;
                                                     DatePicker: typeof DatePicker;
                                                     DateRangePicker: typeof DateRangePicker;
+                                                    DateInput: typeof DateInput;
+                                                    TimeInput: typeof TimeInput;
+                                                    ColorPicker: typeof ColorPicker;
                                                     InputOTP: typeof InputOTP;
                                                     FileDropzone: typeof FileDropzone;
                                                 } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7 & TNewField_8 & TNewField_9, [unknown] extends [{
@@ -2548,12 +3385,20 @@ export declare const ravandForm: {
                                                 NativeSelect: typeof NativeSelect;
                                                 Combobox: typeof Combobox;
                                                 AsyncCombobox: typeof AsyncCombobox;
+                                                Listbox: typeof Listbox;
+                                                Autocomplete: typeof Autocomplete;
+                                                TokenInput: typeof TokenInput;
                                                 Checkbox: typeof Checkbox;
                                                 RadioGroup: typeof RadioGroup;
+                                                Rating: typeof Rating;
+                                                SegmentedControl: typeof SegmentedControl;
                                                 Switch: typeof Switch;
                                                 Slider: typeof Slider;
                                                 DatePicker: typeof DatePicker;
                                                 DateRangePicker: typeof DateRangePicker;
+                                                DateInput: typeof DateInput;
+                                                TimeInput: typeof TimeInput;
+                                                ColorPicker: typeof ColorPicker;
                                                 InputOTP: typeof InputOTP;
                                                 FileDropzone: typeof FileDropzone;
                                             } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7 & TNewField_8 & TNewField_9, {
@@ -2569,12 +3414,20 @@ export declare const ravandForm: {
                                                     NativeSelect: typeof NativeSelect;
                                                     Combobox: typeof Combobox;
                                                     AsyncCombobox: typeof AsyncCombobox;
+                                                    Listbox: typeof Listbox;
+                                                    Autocomplete: typeof Autocomplete;
+                                                    TokenInput: typeof TokenInput;
                                                     Checkbox: typeof Checkbox;
                                                     RadioGroup: typeof RadioGroup;
+                                                    Rating: typeof Rating;
+                                                    SegmentedControl: typeof SegmentedControl;
                                                     Switch: typeof Switch;
                                                     Slider: typeof Slider;
                                                     DatePicker: typeof DatePicker;
                                                     DateRangePicker: typeof DateRangePicker;
+                                                    DateInput: typeof DateInput;
+                                                    TimeInput: typeof TimeInput;
+                                                    ColorPicker: typeof ColorPicker;
                                                     InputOTP: typeof InputOTP;
                                                     FileDropzone: typeof FileDropzone;
                                                 } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7 & TNewField_8 & TNewField_9, {
@@ -2589,12 +3442,20 @@ export declare const ravandForm: {
                                                     NativeSelect: typeof NativeSelect;
                                                     Combobox: typeof Combobox;
                                                     AsyncCombobox: typeof AsyncCombobox;
+                                                    Listbox: typeof Listbox;
+                                                    Autocomplete: typeof Autocomplete;
+                                                    TokenInput: typeof TokenInput;
                                                     Checkbox: typeof Checkbox;
                                                     RadioGroup: typeof RadioGroup;
+                                                    Rating: typeof Rating;
+                                                    SegmentedControl: typeof SegmentedControl;
                                                     Switch: typeof Switch;
                                                     Slider: typeof Slider;
                                                     DatePicker: typeof DatePicker;
                                                     DateRangePicker: typeof DateRangePicker;
+                                                    DateInput: typeof DateInput;
+                                                    TimeInput: typeof TimeInput;
+                                                    ColorPicker: typeof ColorPicker;
                                                     InputOTP: typeof InputOTP;
                                                     FileDropzone: typeof FileDropzone;
                                                 } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7 & TNewField_8 & TNewField_9, {
@@ -2612,12 +3473,20 @@ export declare const ravandForm: {
                                                 NativeSelect: typeof NativeSelect;
                                                 Combobox: typeof Combobox;
                                                 AsyncCombobox: typeof AsyncCombobox;
+                                                Listbox: typeof Listbox;
+                                                Autocomplete: typeof Autocomplete;
+                                                TokenInput: typeof TokenInput;
                                                 Checkbox: typeof Checkbox;
                                                 RadioGroup: typeof RadioGroup;
+                                                Rating: typeof Rating;
+                                                SegmentedControl: typeof SegmentedControl;
                                                 Switch: typeof Switch;
                                                 Slider: typeof Slider;
                                                 DatePicker: typeof DatePicker;
                                                 DateRangePicker: typeof DateRangePicker;
+                                                DateInput: typeof DateInput;
+                                                TimeInput: typeof TimeInput;
+                                                ColorPicker: typeof ColorPicker;
                                                 InputOTP: typeof InputOTP;
                                                 FileDropzone: typeof FileDropzone;
                                             } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7 & TNewField_8 & TNewField_9, {
@@ -2633,12 +3502,20 @@ export declare const ravandForm: {
                                                 NativeSelect: typeof NativeSelect;
                                                 Combobox: typeof Combobox;
                                                 AsyncCombobox: typeof AsyncCombobox;
+                                                Listbox: typeof Listbox;
+                                                Autocomplete: typeof Autocomplete;
+                                                TokenInput: typeof TokenInput;
                                                 Checkbox: typeof Checkbox;
                                                 RadioGroup: typeof RadioGroup;
+                                                Rating: typeof Rating;
+                                                SegmentedControl: typeof SegmentedControl;
                                                 Switch: typeof Switch;
                                                 Slider: typeof Slider;
                                                 DatePicker: typeof DatePicker;
                                                 DateRangePicker: typeof DateRangePicker;
+                                                DateInput: typeof DateInput;
+                                                TimeInput: typeof TimeInput;
+                                                ColorPicker: typeof ColorPicker;
                                                 InputOTP: typeof InputOTP;
                                                 FileDropzone: typeof FileDropzone;
                                             } & TNewField & TNewField_1 & TNewField_2 & TNewField_3 & TNewField_4 & TNewField_5 & TNewField_6 & TNewField_7 & TNewField_8 & TNewField_9 extends infer T_18 ? { [K_18 in keyof T_18]?: "Error: field component names must be unique — this key already exists in the base form" | undefined; } : never), const TNewForm_10 extends Record<string, import("react").ComponentType<any>> & ({
@@ -2668,12 +3545,20 @@ export declare const useAppForm: <TFormData, TOnMount extends undefined | import
     NativeSelect: typeof NativeSelect;
     Combobox: typeof Combobox;
     AsyncCombobox: typeof AsyncCombobox;
+    Listbox: typeof Listbox;
+    Autocomplete: typeof Autocomplete;
+    TokenInput: typeof TokenInput;
     Checkbox: typeof Checkbox;
     RadioGroup: typeof RadioGroup;
+    Rating: typeof Rating;
+    SegmentedControl: typeof SegmentedControl;
     Switch: typeof Switch;
     Slider: typeof Slider;
     DatePicker: typeof DatePicker;
     DateRangePicker: typeof DateRangePicker;
+    DateInput: typeof DateInput;
+    TimeInput: typeof TimeInput;
+    ColorPicker: typeof ColorPicker;
     InputOTP: typeof InputOTP;
     FileDropzone: typeof FileDropzone;
 }, {
@@ -2689,12 +3574,20 @@ export declare const withForm: <TFormData, TOnMount extends undefined | import("
     NativeSelect: typeof NativeSelect;
     Combobox: typeof Combobox;
     AsyncCombobox: typeof AsyncCombobox;
+    Listbox: typeof Listbox;
+    Autocomplete: typeof Autocomplete;
+    TokenInput: typeof TokenInput;
     Checkbox: typeof Checkbox;
     RadioGroup: typeof RadioGroup;
+    Rating: typeof Rating;
+    SegmentedControl: typeof SegmentedControl;
     Switch: typeof Switch;
     Slider: typeof Slider;
     DatePicker: typeof DatePicker;
     DateRangePicker: typeof DateRangePicker;
+    DateInput: typeof DateInput;
+    TimeInput: typeof TimeInput;
+    ColorPicker: typeof ColorPicker;
     InputOTP: typeof InputOTP;
     FileDropzone: typeof FileDropzone;
 }, {
@@ -2710,12 +3603,20 @@ export declare const withForm: <TFormData, TOnMount extends undefined | import("
         NativeSelect: typeof NativeSelect;
         Combobox: typeof Combobox;
         AsyncCombobox: typeof AsyncCombobox;
+        Listbox: typeof Listbox;
+        Autocomplete: typeof Autocomplete;
+        TokenInput: typeof TokenInput;
         Checkbox: typeof Checkbox;
         RadioGroup: typeof RadioGroup;
+        Rating: typeof Rating;
+        SegmentedControl: typeof SegmentedControl;
         Switch: typeof Switch;
         Slider: typeof Slider;
         DatePicker: typeof DatePicker;
         DateRangePicker: typeof DateRangePicker;
+        DateInput: typeof DateInput;
+        TimeInput: typeof TimeInput;
+        ColorPicker: typeof ColorPicker;
         InputOTP: typeof InputOTP;
         FileDropzone: typeof FileDropzone;
     }, {
@@ -2732,12 +3633,20 @@ export declare const withFieldGroup: <TFieldGroupData, TSubmitMeta, TRenderProps
     NativeSelect: typeof NativeSelect;
     Combobox: typeof Combobox;
     AsyncCombobox: typeof AsyncCombobox;
+    Listbox: typeof Listbox;
+    Autocomplete: typeof Autocomplete;
+    TokenInput: typeof TokenInput;
     Checkbox: typeof Checkbox;
     RadioGroup: typeof RadioGroup;
+    Rating: typeof Rating;
+    SegmentedControl: typeof SegmentedControl;
     Switch: typeof Switch;
     Slider: typeof Slider;
     DatePicker: typeof DatePicker;
     DateRangePicker: typeof DateRangePicker;
+    DateInput: typeof DateInput;
+    TimeInput: typeof TimeInput;
+    ColorPicker: typeof ColorPicker;
     InputOTP: typeof InputOTP;
     FileDropzone: typeof FileDropzone;
 }, {
@@ -2753,12 +3662,20 @@ export declare const withFieldGroup: <TFieldGroupData, TSubmitMeta, TRenderProps
         NativeSelect: typeof NativeSelect;
         Combobox: typeof Combobox;
         AsyncCombobox: typeof AsyncCombobox;
+        Listbox: typeof Listbox;
+        Autocomplete: typeof Autocomplete;
+        TokenInput: typeof TokenInput;
         Checkbox: typeof Checkbox;
         RadioGroup: typeof RadioGroup;
+        Rating: typeof Rating;
+        SegmentedControl: typeof SegmentedControl;
         Switch: typeof Switch;
         Slider: typeof Slider;
         DatePicker: typeof DatePicker;
         DateRangePicker: typeof DateRangePicker;
+        DateInput: typeof DateInput;
+        TimeInput: typeof TimeInput;
+        ColorPicker: typeof ColorPicker;
         InputOTP: typeof InputOTP;
         FileDropzone: typeof FileDropzone;
     }, {
@@ -2773,12 +3690,20 @@ export declare const withFieldGroup: <TFieldGroupData, TSubmitMeta, TRenderProps
         NativeSelect: typeof NativeSelect;
         Combobox: typeof Combobox;
         AsyncCombobox: typeof AsyncCombobox;
+        Listbox: typeof Listbox;
+        Autocomplete: typeof Autocomplete;
+        TokenInput: typeof TokenInput;
         Checkbox: typeof Checkbox;
         RadioGroup: typeof RadioGroup;
+        Rating: typeof Rating;
+        SegmentedControl: typeof SegmentedControl;
         Switch: typeof Switch;
         Slider: typeof Slider;
         DatePicker: typeof DatePicker;
         DateRangePicker: typeof DateRangePicker;
+        DateInput: typeof DateInput;
+        TimeInput: typeof TimeInput;
+        ColorPicker: typeof ColorPicker;
         InputOTP: typeof InputOTP;
         FileDropzone: typeof FileDropzone;
     }, {
@@ -2820,8 +3745,11 @@ export { FormActions, type FormActionsProps, } from './components/FormActions/Fo
 export { FormActionsTarget } from '../dialog';
 export { SubmitButton, type SubmitButtonProps, } from './components/SubmitButton/SubmitButton';
 export { AsyncCombobox as AsyncComboboxField, type AsyncComboboxProps, } from './fields/AsyncCombobox/AsyncCombobox';
+export { Autocomplete as AutocompleteField, type AutocompleteProps, } from './fields/Autocomplete/Autocomplete';
 export { Checkbox as CheckboxField, type CheckboxProps, } from './fields/Checkbox/Checkbox';
+export { ColorPicker as ColorPickerField, type ColorPickerProps, } from './fields/ColorPicker/ColorPicker';
 export { Combobox as ComboboxField, type ComboboxProps, } from './fields/Combobox/Combobox';
+export { DateInput as DateInputField, type DateInputProps, } from './fields/DateInput/DateInput';
 export { DatePicker as DatePickerField, type DatePickerProps, } from './fields/DatePicker/DatePicker';
 export { DateRangePicker as DateRangePickerField, type DateRangePickerProps, } from './fields/DateRangePicker/DateRangePicker';
 export { FieldFrame, type FieldFrameProps, type FieldOptions, } from './fields/FieldFrame';
@@ -2829,15 +3757,20 @@ export type { SelectOption, SelectOptions } from './fields/options';
 export { FileDropzone as FileDropzoneField, type FileDropzoneProps, } from './fields/FileDropzone/FileDropzone';
 export { Input as InputField, type InputProps } from './fields/Input/Input';
 export { InputOTP as InputOTPField, type InputOTPProps, } from './fields/InputOTP/InputOTP';
+export { Listbox as ListboxField, type ListboxProps, } from './fields/Listbox/Listbox';
 export { MoneyInput as MoneyInputField, type MoneyInputProps, } from './fields/MoneyInput/MoneyInput';
 export { NativeSelect as NativeSelectField, type NativeSelectProps, } from './fields/NativeSelect/NativeSelect';
 export { NumberInput as NumberInputField, type NumberInputProps, } from './fields/NumberInput/NumberInput';
 export { PasswordInput as PasswordInputField, type PasswordInputProps, } from './fields/PasswordInput/PasswordInput';
 export { RadioGroup as RadioGroupField, type RadioGroupProps, } from './fields/RadioGroup/RadioGroup';
+export { Rating as RatingField, type RatingProps } from './fields/Rating/Rating';
+export { SegmentedControl as SegmentedControlField, type SegmentedControlProps, } from './fields/SegmentedControl/SegmentedControl';
 export { Select as SelectField, type SelectProps } from './fields/Select/Select';
 export { Slider as SliderField, type SliderProps } from './fields/Slider/Slider';
 export { Switch as SwitchField, type SwitchProps } from './fields/Switch/Switch';
 export { Textarea as TextareaField, type TextareaProps, } from './fields/Textarea/Textarea';
+export { TimeInput as TimeInputField, type TimeInputProps, } from './fields/TimeInput/TimeInput';
+export { TokenInput as TokenInputField, type TokenInputProps, } from './fields/TokenInput/TokenInput';
 export { fieldContext, formContext, useFieldContext, useFormContext, } from './formContext';
 export { ravandFieldComponents, ravandForm, ravandFormComponents, useAppForm, withFieldGroup, withForm, } from './formHook';
 export { useFieldError } from './hooks/useFieldError/useFieldError';
@@ -2850,6 +3783,16 @@ export interface CommandPaletteProps {
     children?: (run: (action: () => void) => void) => ReactNode;
 }
 export declare function CommandPalette({ children }: CommandPaletteProps): import("react").JSX.Element;
+
+=== layouts/CreateButton/CreateButton.d.ts
+import { type ComponentProps } from 'react';
+import { Button } from '@bonyad/ui/button';
+import { type Permission } from '../../router';
+export interface CreateButtonProps extends Omit<ComponentProps<typeof Button>, 'children' | 'ref'> {
+    children: string;
+    permission?: Permission | readonly Permission[];
+}
+export declare function CreateButton({ permission, ...props }: CreateButtonProps): import("react").JSX.Element | null;
 
 === layouts/MainLayout/MainLayout.d.ts
 import { type ReactNode } from 'react';
@@ -2957,6 +3900,7 @@ export declare function TabLayout({ title, description, actions, pager, width, b
 
 === layouts/index.d.ts
 export { CommandPalette, type CommandPaletteProps, } from './CommandPalette/CommandPalette';
+export { CreateButton, type CreateButtonProps, } from './CreateButton/CreateButton';
 export { MainLayout, type MainLayoutBottomNavOptions, type MainLayoutProps, } from './MainLayout/MainLayout';
 export { MainLayoutError, type MainLayoutErrorProps, } from './MainLayoutError/MainLayoutError';
 export { PageLayout, type PageLayoutProps } from './PageLayout/PageLayout';
@@ -3096,8 +4040,10 @@ export declare function DateCell({ withTime }: {
 
 === table/cells/LtrCell/LtrCell.d.ts
 import type { ComponentProps } from 'react';
-export type LtrCellProps = Omit<ComponentProps<'span'>, 'children' | 'dir'>;
-export declare function LtrCell({ className, title, ...props }: LtrCellProps): import("react").JSX.Element;
+export interface LtrCellProps extends Omit<ComponentProps<'span'>, 'children' | 'dir'> {
+    digits?: boolean;
+}
+export declare function LtrCell({ digits, className, title, ...props }: LtrCellProps): import("react").JSX.Element;
 
 === table/cells/MoneyCell/MoneyCell.d.ts
 export declare function MoneyCell({ unit, currency, }: {
@@ -3131,7 +4077,7 @@ export interface TextCellProps {
 export declare function TextCell({ truncate, className }?: TextCellProps): import("react").JSX.Element;
 
 === table/columns/actionsColumn/actionsColumn.d.ts
-import { type ComponentProps, type ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Button } from '@bonyad/ui/button';
 import { TooltipContent } from '@bonyad/ui/tooltip';
 import type { ColumnDef, RowData } from '@tanstack/react-table';
@@ -3145,7 +4091,7 @@ export type RowActionProps = Omit<ComponentProps<typeof Button>, 'aria-label'> &
     label: string;
     tooltipSide?: ComponentProps<typeof TooltipContent>['side'];
 };
-export declare function RowAction({ label, tooltipSide, variant, size, render, nativeButton, type, children, ...props }: RowActionProps): import("react").JSX.Element;
+export declare function RowAction({ label, tooltipSide, variant, size, render, type, children, ...props }: RowActionProps): import("react").JSX.Element;
 export interface ActionsColumnOptions {
     label?: string;
 }
@@ -3252,9 +4198,8 @@ export declare function DataTableToolbar({ children, actions, viewOptions, }: Da
 import type { TableSearchController } from '../../search/useTableSearch/useTableSearch';
 export interface FilterChipsProps {
     search: TableSearchController;
-    custom?: boolean;
 }
-export declare function FilterChips({ search, custom }: FilterChipsProps): import("react").JSX.Element | null;
+export declare function FilterChips({ search }: FilterChipsProps): import("react").JSX.Element | null;
 
 === table/components/DataTableToolbar/FilterControl.d.ts
 import { type RavandStrings } from '../../../app';

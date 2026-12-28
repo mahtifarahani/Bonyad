@@ -11,7 +11,7 @@ function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   return (
     <nav
       role="navigation"
-      aria-label="pagination"
+      aria-label={React.use(UiStringsContext)["pagination"]}
       data-slot="pagination"
       className={cn("mx-auto flex w-full justify-center", className)}
       {...props}
@@ -52,7 +52,6 @@ function PaginationLink({
       variant={isActive ? "outline" : "ghost"}
       size={size}
       className={cn(className)}
-      nativeButton={false}
       render={
         <a
           aria-current={isActive ? "page" : undefined}
@@ -131,3 +130,6 @@ export {
   PaginationNext,
   PaginationPrevious,
 }
+
+/** The props of `Pagination`. */
+export type PaginationProps = React.ComponentProps<typeof Pagination>

@@ -14,313 +14,105 @@ import {
   resolveImport,
   tvConfigs,
 } from './source.mjs'
+import { readUiTypes } from './types.mjs'
+import { SAME_WORDS, STOP_WORDS, SYNONYMS } from './words.mjs'
 
 const STORYBOOK_EXAMPLES = 'apps/storybook/src/examples'
 const STORIES = 'apps/storybook/src/stories/bonyad'
 
-/** Words people use for a component that aren't in its name or description (English + Persian). */
-const SYNONYMS = {
-  button: ['action', 'submit', 'cta', 'دکمه'],
-  dialog: ['modal', 'popup', 'دیالوگ', 'مودال'],
-  'alert-dialog': [
-    'confirm',
-    'confirmation',
-    'are you sure',
-    'delete confirmation',
-    'تأیید',
-  ],
-  drawer: ['bottom sheet', 'mobile dialog'],
-  sheet: ['side panel', 'off-canvas'],
-  sonner: ['toast', 'notification', 'snackbar', 'اعلان'],
-  select: ['dropdown', 'picker', 'choose one', 'انتخاب'],
-  'native-select': ['html select', 'simple dropdown'],
-  combobox: [
-    'autocomplete',
-    'searchable select',
-    'searchable dropdown',
-    'select with search',
-    'typeahead',
-    'multi select',
-    'جستجو',
-  ],
-  command: ['command palette', 'search list', 'cmdk'],
-  table: ['grid', 'data table', 'list', 'جدول'],
-  pagination: ['pager', 'pages', 'صفحه‌بندی'],
-  tabs: ['tab', 'segmented', 'تب'],
-  sidebar: [
-    'navigation',
-    'menu',
-    'nav',
-    'side navigation',
-    'side menu',
-    'panel layout',
-    'منو',
-  ],
-  'bottom-navigation': [
-    'bottom nav',
-    'bottom bar',
-    'mobile nav',
-    'mobile navigation',
-    'tab bar',
-    'mobile menu',
-    'dock',
-    'floating nav',
-    'safe area',
-    'ios home indicator',
-    'نوار پایین',
-    'منوی پایین',
-    'ناوبری پایین',
-    'منوی موبایل',
-    'تب بار',
-  ],
-  'navigation-menu': ['top nav', 'mega menu'],
-  breadcrumb: ['trail', 'path'],
-  field: ['form field', 'label', 'error message', 'validation', 'فرم'],
-  input: ['text field', 'textbox', 'ورودی'],
-  textarea: ['multiline', 'text area', 'description'],
-  checkbox: ['tick', 'boolean', 'accept terms'],
-  switch: ['toggle on off', 'boolean setting'],
-  'radio-group': ['radio', 'single choice'],
-  badge: ['chip', 'tag', 'status', 'label', 'وضعیت'],
-  skeleton: ['loading placeholder', 'shimmer'],
-  spinner: ['loading', 'loader', 'busy'],
-  empty: ['empty state', 'no data', 'no results', 'خالی'],
-  tooltip: ['hint', 'title'],
-  truncate: [
-    'ellipsis',
-    'cut text',
-    'overflow',
-    'long text',
-    'tooltip',
-    'متن طولانی',
-    'بریده',
-  ],
-  popover: ['floating panel', 'popup'],
-  'dropdown-menu': [
-    'actions menu',
-    'kebab menu',
-    'more menu',
-    'context actions',
-  ],
-  calendar: ['gregorian calendar', 'day picker'],
-  'jalali-calendar': [
-    'persian calendar',
-    'shamsi',
-    'solar hijri',
-    'تقویم',
-    'شمسی',
-  ],
-  'date-picker': [
-    'date input',
-    'date field',
-    'pick a date',
-    'jalali date',
-    'birth date',
-    'birthday',
-    'date of birth',
-    'تاریخ',
-    'تاریخ تولد',
-  ],
-  'date-range-picker': ['date range', 'period', 'from to', 'بازه'],
-  'number-input': [
-    'numeric',
-    'quantity',
-    'count',
-    'persian digits',
-    'عدد',
-    'تعداد',
-  ],
-  'number-stepper': [
-    'quantity stepper',
-    'plus minus counter',
-    'plus minus',
-    'counter',
-    'quantity',
-    'increment decrement',
-    'تعداد',
-    'شمارنده',
-    'کم و زیاد',
-  ],
-  'money-input': [
-    'price',
-    'amount',
-    'currency',
-    'toman',
-    'rial',
-    'مبلغ',
-    'قیمت',
-    'تومان',
-  ],
-  'password-input': ['password', 'secret', 'show password', 'رمز'],
-  'file-dropzone': [
-    'upload',
-    'file input',
-    'attachment',
-    'drag and drop',
-    'فایل',
-    'آپلود',
-  ],
-  'input-otp': ['otp', 'verification code', 'pin', 'کد تأیید'],
-  avatar: ['profile picture', 'user image'],
-  card: ['panel', 'box', 'container'],
-  alert: ['banner', 'callout', 'message', 'error message'],
-  accordion: ['collapse', 'faq', 'expandable'],
-  item: ['list item', 'row', 'media object'],
-  kbd: ['keyboard shortcut', 'key'],
-  slider: ['range', 'slide'],
-  progress: ['progress bar', 'percent'],
-  chart: [
-    'graph',
-    'tanstack charts',
-    'plot',
-    'bar',
-    'line',
-    'area',
-    'pie',
-    'نمودار',
-  ],
-  direction: [
-    'rtl',
-    'ltr',
-    'right to left',
-    'left to right',
-    'reading direction',
-    'راست‌چین',
-    'چپ‌چین',
-    'جهت',
-  ],
-  locale: [
-    'locale provider',
-    'use locale',
-    'language',
-    'i18n',
-    'internationalization',
-    'localization',
-    'translation',
-    'translate',
-    'strings',
-    'ui strings',
-    'currency',
-    'format number',
-    'format money',
-    'format date',
-    'format relative',
-    'format digits',
-    'زبان',
-    'محلی‌سازی',
-    'ترجمه',
-    'متن کامپوننت',
-    'ارز',
-    'واحد پول',
-  ],
-  'aspect-ratio': [
-    'ratio',
-    '16:9',
-    'responsive media',
-    'image frame',
-    'نسبت تصویر',
-  ],
-  'button-group': [
-    'grouped buttons',
-    'segmented buttons',
-    'split button',
-    'toolbar',
-    'گروه دکمه',
-  ],
-  carousel: ['slider', 'slideshow', 'gallery', 'swipe', 'embla', 'اسلایدر'],
-  collapsible: [
-    'expand',
-    'collapse',
-    'show more',
-    'disclosure',
-    'toggle section',
-    'بازشو',
-  ],
-  'context-menu': ['right click menu', 'long press menu', 'منوی راست‌کلیک'],
-  'hover-card': [
-    'preview card',
-    'profile preview',
-    'hover preview',
-    'کارت شناور',
-  ],
-  'input-group': [
-    'input addon',
-    'prefix',
-    'suffix',
-    'input with icon',
-    'input with button',
-    'search box',
-    'ورودی با آیکن',
-  ],
-  label: ['form label', 'caption', 'field name', 'برچسب'],
-  menubar: ['app menu', 'top menu', 'file edit view menu', 'نوار منو'],
-  resizable: ['split pane', 'splitter', 'panels', 'resize', 'تقسیم صفحه'],
-  'scroll-area': [
-    'scrollbar',
-    'scrollable',
-    'overflow',
-    'custom scroll',
-    'اسکرول',
-  ],
-  separator: ['divider', 'hr', 'rule', 'line', 'جداکننده'],
-  'toggle-group': [
-    'segmented control',
-    'button toggle group',
-    'view switcher',
-    'single select buttons',
-    'گروه تاگل',
-  ],
-  toggle: ['toggle button', 'pressed', 'on off button', 'bold italic', 'تاگل'],
+const RULES = [
+  'Import one component per subpath (`@bonyad/ui/<name>`); no root import. Swap `@/components/ui/<name>` → `@bonyad/ui/<name>` in shadcn examples. Use `cn` and `tv` from `tailwind-variants` (never cva, clsx or `@/lib/utils`).',
+  'Icons: `@tabler/icons-react`, with `data-icon="inline-start"` / `"inline-end"` inside buttons.',
+  'Stylesheet: one `.css` file with `@import "@bonyad/ui/styles.css";`, imported by the app entry. Never import `tailwindcss` again.',
+  'Language and direction are separate: `<html lang="…" dir="rtl|ltr">`, `<DirectionProvider direction="rtl|ltr">` (layout/arrows), and `<LocaleProvider locale="fa-IR">` (texts, digits, calendar, currency; default `en-US`, LTR; other languages pass `strings`). In Ravand, `<RavandProvider locale="…">` mounts both.',
+  'Logical classes only (`ms-`, `ps-`, `start-`, `end-`, `text-start`), never `ml-`/`left-`/`text-left`.',
+  'Colours: `primary` (electric blue) and `secondary` (a soft neutral surface). Statuses (`success`, `warning`, `info`, `destructive`) are by meaning only, via `color` apart from `variant` on `Button`, `Badge`, `Alert` (`<Badge variant="secondary" color="success">`), always paired with text or an icon. Hex values: `theme.md`.',
+  'UI SDK (`@ui-sdk/react`), not Radix or Base UI: compose with `render` (`<DialogTrigger render={<Button variant="outline" />}>`), never `asChild` or `nativeButton`. Pass `items` on `<Select items={items}>` so `SelectValue` shows labels instead of raw values.',
+  'Components follow `LocaleProvider` for texts, digits, calendar and currency (toman only in Persian; else `currency` or `unit`). Format with `useLocale()` (`@bonyad/ui/locale`), `createFormatters` (`@bonyad/ui/lib/locale`), or `@bonyad/ui/lib/persian` (`numberToWords`, `parseJalaliDate`). Values stay machine-friendly.',
+  'Examples use Persian sample copy; write text in the app language. Never edit `node_modules/@bonyad/ui`; copy with the shadcn CLI and `@bonyad/ui/configs/components.json`.',
+]
+
+/** What a panel's charts need of TanStack Charts' options; a test checks each name against its types. */
+export const CHART_OPTIONS = {
+  barY: 'x y color z layout radius maxThickness inset fill fillOpacity key',
+  barX: 'x y color z layout radius maxThickness inset fill fillOpacity key',
+  lineY: 'x y color z curve stroke strokeWidth strokeDasharray points key',
+  areaY: 'x y color z layout curve fill fillOpacity key',
+  dot: 'x y color z r fill fillOpacity stroke key',
+  cell: 'x y color radius inset fill key',
+  radialArc: 'color innerRadius outerRadius cornerRadius padAngle fill key',
+  radialText: 'text angle radius fill fontSize fontWeight anchor baseline',
+  pie: 'value gapAngle startAngle endAngle orderBy order',
+  polar: 'marks scales inset radiusRatio startAngle endAngle guides',
+  group: 'padding scale',
+  stack: 'order offset reverse',
+  defineChart:
+    'marks scales color tooltip focus margin guides gradients keyboard',
 }
 
-const RULES = [
-  'Import one component per subpath: `@bonyad/ui/<name>` (e.g. `@bonyad/ui/button`). There is no root import.',
-  'A shadcn example works after one change: `@/components/ui/<name>` → `@bonyad/ui/<name>`. `cn` and `tv` come from `tailwind-variants` (never cva, clsx or `@/lib/utils`).',
-  'Icons are Tabler: `import { IconPlus } from "@tabler/icons-react"`, with `data-icon="inline-start"` / `"inline-end"` inside buttons.',
-  'The app has one `.css` file with `@import "@bonyad/ui/styles.css";`, and its entry imports that file (`import "./index.css"`). It includes Tailwind and scans the package; do not import tailwindcss again.',
-  'Language and direction are set separately: `<html lang="…" dir="rtl|ltr">`, `<DirectionProvider direction="rtl|ltr">` (layout and arrow keys), and `<LocaleProvider locale="fa-IR">` (texts, digits, calendar, currency; default `en-US`, LTR; other languages pass `strings`). In a Ravand app, `<RavandProvider locale="…">` mounts both and picks `dir` from the locale.',
-  'Use logical classes (`ms-`, `ps-`, `start-`, `end-`, `text-start`), never `ml-` / `left-` / `text-left`.',
-  'Brand colours are only `primary` (electric blue) and `secondary` (a soft neutral surface, for quiet buttons and badges). `success`, `warning`, `info` and `destructive` are for meaning, never decoration: `Button`, `Badge` and `Alert` take them as `color`, apart from the shape in `variant`: `<Badge variant="secondary" color="success">`, `<Button variant="outline" color="warning">`. Always with a text or an icon too. What each is for, with its hex: the `theme` page.',
-  '`@bonyad/ui` is built on Base UI, not Radix: there is no `asChild`. Compose with the `render` prop (`<DialogTrigger render={<Button variant="outline" />}>`, `<Button render={<Link to="/orders" />}>`), and add `nativeButton={false}` when `render` swaps a button for a non-button element (a link, `a`, `span`).',
-  'Numbers, money and dates on screen: use `useLocale()` from `@bonyad/ui/locale` (or `createFormatters` from `@bonyad/ui/lib/locale` outside React). In a Persian-only UI `@bonyad/ui/lib/persian` also has `fa-IR` formatters and Persian-only helpers (`numberToWords`, `parseJalaliDate`). Values stay machine-friendly (number, ISO date).',
-  'Components follow `LocaleProvider` for texts, digits, calendar and currency (`DatePicker`, `DateRangePicker`, `NumberInput`, `MoneyInput`, `NumberStepper`, `PasswordInput`, `FileDropzone`, `InputOTP`, `Progress`). `DirectionProvider` only controls layout and arrow keys. Default money unit is toman only in Persian; else `currency` or `unit`.',
-  'The text in the examples is Persian sample copy: keep the markup and write the text in the language of the app.',
-  'Never edit `src/components/ui/*` in the package: it is generated. To change a component for one app, copy it with the shadcn CLI and `@bonyad/ui/configs/components.json`.',
-]
+const CHART_FUNCTIONS = [
+  'Each mark is `mark(rows, options)`; `x`, `y`, `color`, `z` and `key` take a field name or `(row) => value`.',
+  '',
+  ...[
+    ...Map.groupBy(Object.entries(CHART_OPTIONS), ([, options]) => options),
+  ].map(
+    ([options, marks]) =>
+      `- ${marks.map(([name]) => `\`${name}\``).join(', ')} { ${options.replaceAll(' ', ', ')} }`,
+  ),
+  '',
+  'Already done, or not:',
+  '',
+  '- Corners are square, and there is no `rx`. `radius: { end: 4 }` rounds a bar at its value end (in a stack, only the outer one), `radius: 4` all four.',
+  '- Series take `--chart-1..5` in order; others: `color: { domain, range }` in `defineChart`. A line is 2.25 px, an area 20% opaque.',
+  '- Bars and areas on one `x` stack; `layout: group({ padding: 0.16 })` puts bars side by side. The gap between bars is the scale’s: `scaleBand().padding(0.25)`.',
+  '- An axis is `scales: { y: { scale: scaleLinear, nice, grid, axis } }`: `grid: true` draws lines, `axis: { line: false, ticks: { size: 0, format } }` is the quiet look, `axis: false` hides it. A donut has `scales: { x: null, y: null }`.',
+  "- No tooltip until `tooltip` is in `defineChart` (`focus: 'group-x'` for every series of an `x`). The legend is `ChartLegend`.",
+].join('\n')
+
+/** The ones of DayPicker's sixty props a page needs. */
+const calendarProps = (
+  name,
+) => `// react-day-picker's DayPicker props. Values are Date objects; DatePicker works with ISO strings.
+type ${name} = {
+  mode?: 'single' | 'multiple' | 'range'
+  selected?: Date | Date[] | { from: Date; to?: Date } // by mode
+  onSelect?: (selected, triggerDate: Date, modifiers, event) => void
+  required?: boolean // a chosen day can't be cleared
+  disabled?: Matcher | Matcher[] // a Date, { before }, { after }, { from, to }, { dayOfWeek: [5] }, or (date) => boolean
+  hidden?: Matcher | Matcher[]
+  modifiers?: Record<string, Matcher | Matcher[]> // your own marks, styled with modifiersClassNames
+  month?: Date
+  defaultMonth?: Date
+  onMonthChange?: (month: Date) => void
+  startMonth?: Date
+  endMonth?: Date
+  numberOfMonths?: number
+  captionLayout?: 'label' | 'dropdown' | 'dropdown-months' | 'dropdown-years'
+  showOutsideDays?: boolean // default true
+  showWeekNumber?: boolean
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6
+  footer?: React.ReactNode
+  locale?: Partial<Locale> // month and day names, from 'react-day-picker/locale'
+  buttonVariant?: 'default' | 'outline' | 'secondary' | 'ghost' | 'destructive' | 'link' // default 'ghost'
+}`
 
 /**
  * What a generated shadcn file can't say about itself (it has no TSDoc and no official example):
  * description, props, notes and example, shown on the component's page.
  */
 const HAND_WRITTEN = {
-  direction: {
-    description:
-      'Sets the reading direction, `rtl` or `ltr`, for Base UI layout and arrow keys. It does not change texts, digits, calendar or currency: those belong to `LocaleProvider` (`@bonyad/ui/locale`). Wrap the app in it once.',
-    props: `type DirectionProviderProps = {
-  /** The same value as <html dir>. */
-  direction?: 'rtl' | 'ltr' // default 'ltr'
-  children?: React.ReactNode
-}`,
-    notes: [
-      '`useDirection()` returns the current direction, `rtl` or `ltr`.',
-      'The prop is `direction`, not `dir`. It does not set `dir` in the document: write that on `<html>` too, with the same value.',
-      'Direction is separate from language: pair it with `<LocaleProvider locale="…">` from `@bonyad/ui/locale` (or use `localeDirection(locale)` from `@bonyad/ui/lib/locale` when switching languages).',
-    ],
-    example: `// src/main.tsx, with <html lang="en" dir="ltr"> in index.html
-import { DirectionProvider } from '@bonyad/ui/direction'
-
-createRoot(document.getElementById('root')!).render(
-  <DirectionProvider direction="ltr">
-    <App />
-  </DirectionProvider>,
-)
-
-// A Persian app: <html lang="fa" dir="rtl"> and
-// <DirectionProvider direction="rtl">
-//   <LocaleProvider locale="fa-IR">
-//     <App />
-//   </LocaleProvider>
-// </DirectionProvider>`,
+  calendar: {
+    props: calendarProps('CalendarProps'),
+    ownParts: ['Calendar'],
+  },
+  'jalali-calendar': {
+    props: calendarProps('JalaliCalendarProps'),
+    ownParts: ['JalaliCalendar'],
+  },
+  chart: {
+    functions: CHART_FUNCTIONS,
+    // `Chart` and `ChartContainer` use them; an app hardly ever does.
+    inner: ['ChartStyle', 'chartTheme', 'useChart'],
   },
   command: {
     props: `type CommandDialogProps = React.ComponentProps<typeof Dialog> & {
@@ -383,7 +175,7 @@ function ViewSwitcher() {
       '`Card` has the vertical padding and the gap between its parts, and the parts have only the side padding. So no `p-*` / `py-*` on `CardContent`: it doubles the space. For a tighter card use `size="sm"`.',
       'In a form, put `<form>` around `Card`. Inside it, the form hides the parts from the gap: then give it `className="flex flex-col gap-(--card-spacing)"`.',
       'A title with an icon: put the icon inside `CardTitle`, and mute only the icon: `<CardTitle className="flex items-center gap-2"><IconPackage className="size-4 text-muted-foreground" />سفارش‌ها</CardTitle>`. `CardTitle` takes the colour around it (so it works on `bg-primary`): inside a `text-muted-foreground` wrapper the title turns grey.',
-      '`CardTitle` is a `<div>`. Where it names a page or a section, make it a heading: `<CardTitle render={<h2 />}>`.',
+      "`CardTitle` is a `<div>`. Where it names a page or a section, make it a heading: `<CardTitle render={<h2 />}>`. Right under the page's title it is an `<h2>`; an `<h3>` only inside a section that has its own `<h2>`.",
     ],
   },
   badge: {
@@ -450,7 +242,7 @@ const referencedTypes = (source, self) =>
 function typeDeclaration(root, file, text, name) {
   const local = findDeclaration(text, name)
   if (local && (local.kind === 'type' || local.kind === 'interface'))
-    return local
+    return { ...local, file, text }
   const imported = new RegExp(
     `import\\s+(?:type\\s+)?\\{[^}]*\\b${name}\\b[^}]*\\}\\s+from\\s+['"]([^'"]+)['"]`,
   ).exec(text)
@@ -465,10 +257,42 @@ function typeDeclaration(root, file, text, name) {
       ? resolveImport(file, specifier)
       : undefined
   if (!target) return undefined
-  const found = findDeclaration(read(target), name)
+  const targetText = read(target)
+  const found = findDeclaration(targetText, name)
   return found && (found.kind === 'type' || found.kind === 'interface')
-    ? found
+    ? { ...found, file: target, text: targetText }
     : undefined
+}
+
+/** An export that is only another name for UI SDK's. */
+const POINTS_AT_UI_SDK =
+  /^(?:export )?(?:const [a-z]\w* = [\w.]+|type \w+ = \w+Primitive\.\w+);?$/
+
+/**
+ * The props of a component's parts that its page does not show already, from the type checker:
+ * parts with the same ones share a line, and `tv` variants have a section of their own.
+ */
+function resolvedParts(types, file, variants, shown = '', written = []) {
+  const known = new Set(
+    variants.flatMap((config) => Object.keys(config.variants)),
+  )
+  const isShown = (name) => new RegExp(`^ +${name}\\??:`, 'm').test(shown)
+  const lines = new Map()
+  const lists = new Map()
+  for (const part of types.parts(file)) {
+    if (written.includes(part.name)) continue
+    const props = part.props.filter(
+      ({ name }) => !known.has(name) && !isShown(name),
+    )
+    const rare = part.rare.filter((name) => !isShown(name))
+    for (const list of part.lists) lists.set(list.name, list)
+    if (!props.length && !rare.length) continue
+    const key = JSON.stringify([props, rare])
+    const same = lines.get(key)
+    if (same) same.names.push(part.name)
+    else lines.set(key, { names: [part.name], props, rare })
+  }
+  return { parts: [...lines.values()], lists: [...lists.values()] }
 }
 
 /** Main export of an addition (`date-picker.tsx` → `DatePicker`, `locale.tsx` → `LocaleProvider`) with its TSDoc and props type. */
@@ -482,10 +306,17 @@ function additionDetails(root, file, text, name, entries) {
   // The props type, followed by the option types it is built from, so `onValueChange` & co. show.
   let propsSource = props?.source
   if (propsSource) {
-    for (const used of referencedTypes(propsSource, `${main}Props`)) {
-      const declaration = typeDeclaration(root, file, text, used)
-      if (declaration) propsSource += `\n\n${declaration.source}`
-    }
+    const seen = new Set([`${main}Props`])
+    const queue = [{ source: propsSource, name: `${main}Props`, file, text }]
+    for (const from of queue)
+      for (const used of referencedTypes(from.source, from.name)) {
+        if (seen.has(used)) continue
+        seen.add(used)
+        const declaration = typeDeclaration(root, from.file, from.text, used)
+        if (!declaration) continue
+        propsSource += `\n\n${declaration.source}`
+        queue.push({ ...declaration, name: used })
+      }
   }
   const additionalExports = entries
     .filter((entry) => entry.name !== main && entry.name !== `${main}Props`)
@@ -808,15 +639,23 @@ const sampleLine = (example, pattern) =>
     .find((line) => pattern.test(line) && line.length <= 110)
 
 /**
- * Notes for components built on Base UI (`@base-ui/react`): how its API differs from the Radix
- * shadcn examples people (and models) remember.
+ * Notes for components built on UI SDK (`@ui-sdk/react`): how its API differs from the Radix and
+ * Base UI shadcn examples people (and models) remember.
  */
-function baseUiNotes(name, text, exports, example) {
+function uiSdkNotes(root, name, text, exports, example) {
+  // A patched component may reach its UI SDK part through Bonyad's own shared file.
+  const shared = [
+    ...text.matchAll(/from\s+["']@\/(components\/bonyad\/shared\/[\w-]+)["']/g),
+  ]
+    .map((match) => join(root, 'packages/ui/src', `${match[1]}.tsx`))
+    .filter((file) => existsSync(file))
+    .map(read)
   const primitive = [
-    ...text.matchAll(/from\s+["']@base-ui\/react\/([\w-]+)["']/g),
+    ...[text, ...shared]
+      .join('\n')
+      .matchAll(/from\s+["']@ui-sdk\/react\/([\w-]+)["']/g),
   ].map((match) => match[1])
-  if (!primitive.length || primitive.every((p) => /^direction/.test(p)))
-    return []
+  if (!primitive.length) return []
   const notes = []
   const parts = exports.filter((e) => /^[A-Z]/.test(e)).join('|')
   // A line of this component's own example that uses `render` on one of its parts.
@@ -824,28 +663,28 @@ function baseUiNotes(name, text, exports, example) {
     example,
     new RegExp(`<(?:${parts})\\b[^>]*\\brender=\\{<`),
   )
-  // A part that is a `<button>` until `render` changes it.
-  const isButton =
-    exports.some((e) => /Trigger$/.test(e)) ||
-    primitive.some((p) => /^(button|toggle)$/.test(p))
   notes.push(
-    `Base UI, not Radix: compose with \`render\`, never \`asChild\`${renderLine ? `, e.g. \`${renderLine}\`` : ''}.${isButton ? ' A non-button in `render` (`Link`, `a`, `span`) also needs `nativeButton={false}`.' : ''}`,
+    `UI SDK, not Radix or Base UI: compose with \`render\`, never \`asChild\` or \`nativeButton\`${renderLine ? `, e.g. \`${renderLine}\`` : ''}.`,
   )
   const main = pascal(name)
-  if (example && new RegExp(`<${main}\\b[^>]*\\bitems=`).test(example)) {
+  if (
+    exports.includes(`${main}Value`) &&
+    example &&
+    new RegExp(`<${main}\\b[^>]*\\bitems=`).test(example)
+  ) {
     const itemsLine = sampleLine(
       example,
       new RegExp(`<${main}\\b[^>]*\\bitems=`),
     )
     notes.push(
       name === 'combobox'
-        ? `Pass the options as \`items\` on the root (${itemsLine ? `\`${itemsLine}\`` : '`<Combobox items={frameworks}>`'}): Base UI filters them and renders each through \`ComboboxList\`'s child function.`
-        : `Pass \`items\` (\`{ label, value }[]\` or a value → label record) on the root (${itemsLine ? `\`${itemsLine}\`` : `\`<${main} items={items}>\``}) so \`${main}Value\` shows the selected item's label instead of its raw value.`,
+        ? `Pass the options as \`items\` on the root (${itemsLine ? `\`${itemsLine}\`` : '`<Combobox items={frameworks}>`'}): it filters them and renders each through \`ComboboxList\`'s child function.`
+        : `Pass \`items\` (\`{ label, value }[]\`, or a list of strings) on the root (${itemsLine ? `\`${itemsLine}\`` : `\`<${main} items={items}>\``}) so \`${main}Value\` shows the selected item's label instead of its raw value.`,
     )
   }
   if (primitive.some((p) => /^(progress|meter)$/.test(p)))
     notes.unshift(
-      `Name every bar: put a \`${main}Label\` inside \`${main}\`, or give it an \`aria-label\` (\`<${main} value={40} aria-label="…" />\`). A bar with no name fails accessibility checks (axe \`aria-progressbar-name\`).`,
+      `Name every bar: put a \`${main}Label\` inside \`${main}\`, or give it an \`aria-label\` (\`<${main} value={40} aria-label="…" />\`). A bar with no name fails accessibility checks (axe \`${name === 'meter' ? 'aria-meter-name' : 'aria-progressbar-name'}\`).`,
     )
   if (primitive.includes('slider'))
     notes.push(
@@ -854,7 +693,7 @@ function baseUiNotes(name, text, exports, example) {
   return notes
 }
 
-/** `{ [uiComponent]: 'field.<Name>' }` from Ravand's form fields (an exact name wins). */
+/** `{ [uiComponent]: { name: 'field.<Name>', difference } }` from Ravand's form fields (an exact name wins). */
 function ravandFieldLinks(root) {
   const links = {}
   if (!existsSync(join(root, 'packages/ravand/src/form/fields'))) return links
@@ -863,7 +702,10 @@ function ravandFieldLinks(root) {
     const exact =
       pascal(field.uiComponent).toLowerCase() === field.name.toLowerCase()
     if (!links[field.uiComponent] || exact)
-      links[field.uiComponent] = `field.${field.name}`
+      links[field.uiComponent] = {
+        name: `field.${field.name}`,
+        difference: field.difference,
+      }
   }
   return links
 }
@@ -981,6 +823,186 @@ function themeTokens(root) {
   }
 }
 
+/**
+ * The types the components' pages mention but a component does not export (`UiStrings`,
+ * `TriggerMenuItemProps`), so that `ui_get_component` can answer for every name it shows.
+ */
+function otherTypes(root, components) {
+  const src = join(root, 'packages/ui/src')
+  const dirs = ['lib', 'components/bonyad/shared', 'components/bonyad']
+  const exported = new Set(components.flatMap((entry) => entry.exports))
+  const types = new Map()
+  for (const dir of dirs)
+    for (const file of readdirSync(join(src, dir))) {
+      if (!/\.tsx?$/.test(file) || file.includes('.test.')) continue
+      const text = read(join(src, dir, file))
+      for (const [, isPublic, name] of text.matchAll(
+        /^(export )?(?:type|interface) (\w+)/gm,
+      )) {
+        if (exported.has(name) || types.has(name)) continue
+        const subpath = `${dir === 'lib' ? 'lib/' : ''}${file.replace(/\.tsx?$/, '')}`
+        types.set(name, {
+          name,
+          // Only what an app can import has a path.
+          ...(isPublic && dir === 'lib'
+            ? { importPath: `@bonyad/ui/${subpath}` }
+            : {}),
+          description: findDeclaration(text, name).jsdoc?.description ?? '',
+          signature: findDeclaration(text, name).source.trim(),
+          usedBy: components
+            .filter((entry) =>
+              new RegExp(`\\b${name}\\b`).test(
+                entry.source ??
+                  read(join(src, 'components/ui', `${entry.name}.tsx`)),
+              ),
+            )
+            .map((entry) => entry.name),
+        })
+      }
+    }
+  return [...types.values()].filter(
+    (type) => type.importPath || type.usedBy.length,
+  )
+}
+
+const kebab = (name) =>
+  name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
+
+const sdkSlotMapCache = new Map()
+
+/**
+ * Maps each exported React component of `@ui-sdk/react/<mod>` to the DOM `data-slot` value(s) it
+ * renders at runtime (context-only roots such as `Dialog` or `Combobox` have none).
+ */
+function sdkModuleSlotMap(root, mod) {
+  const key = `${root}:${mod}`
+  if (sdkSlotMapCache.has(key)) return sdkSlotMapCache.get(key)
+  const reactFile = join(
+    root,
+    'packages/ui/node_modules/@ui-sdk/react/dist',
+    `${mod}.js`,
+  )
+  const map = new Map()
+  sdkSlotMapCache.set(key, map)
+  if (!existsSync(reactFile)) return map
+  const text = read(reactFile)
+  const coreMod =
+    /from\s+["']@ui-sdk\/core\/([\w-]+)["']/.exec(text)?.[1] ?? mod
+  let owner = coreMod
+  const coreFile = join(
+    root,
+    'packages/ui/node_modules/@ui-sdk/core/dist/components',
+    coreMod,
+    `${coreMod}.js`,
+  )
+  if (existsSync(coreFile)) {
+    const declared = /name:\s*["']([\w-]+)["']/.exec(read(coreFile))?.[1]
+    if (declared) owner = declared
+  }
+  const slotName = (slot) => (slot === 'root' ? owner : `${owner}-${slot}`)
+  const partVars = new Set(
+    [
+      ...text.matchAll(/^var\s+(\w+)\s*=\s*(?:createParts|dialogParts)\(/gm),
+    ].map((m) => m[1]),
+  )
+  const dialogPartVars = new Set(
+    [...text.matchAll(/^var\s+(\w+)\s*=\s*dialogParts\(/gm)].map((m) => m[1]),
+  )
+  const partPropToSlot = (varName, prop) => {
+    if (!partVars.has(varName)) return undefined
+    const slot = kebab(prop)
+    if (dialogPartVars.has(varName) && slot === 'root') return undefined
+    return slotName(slot)
+  }
+
+  // `var ComboboxItem = parts.Item` / `parts["group-label"]`
+  for (const match of text.matchAll(
+    /^var\s+(\w+)\s*=\s*(\w+)\.(?:"([\w-]+)"|(\w+))/gm,
+  )) {
+    const slot = partPropToSlot(match[2], match[3] ?? match[4])
+    if (slot) map.set(match[1], [slot])
+  }
+
+  // Top-level functions and wrapped components (`var X = notLabel(function …)`).
+  const blocks = new Map()
+  const decls = [
+    ...text.matchAll(
+      /^(?:function\s+(\w+)\(|var\s+([A-Z]\w*)\s*=\s*(?:\/\*[^*]*\*\/\s*)?\w+\(\s*function\b)/gm,
+    ),
+  ]
+  for (let i = 0; i < decls.length; i++) {
+    const name = decls[i][1] ?? decls[i][2]
+    const start = decls[i].index
+    const end = i + 1 < decls.length ? decls[i + 1].index : text.length
+    blocks.set(name, text.slice(start, end))
+  }
+  const slotsOfBlock = (name, seen = new Set()) => {
+    if (seen.has(name)) return []
+    seen.add(name)
+    const body = blocks.get(name)
+    if (!body) return []
+    const found = []
+    for (const match of body.matchAll(
+      /usePart\(\s*\w+\s*,\s*["']([\w-]+)["']/g,
+    ))
+      found.push(slotName(match[1]))
+    for (const match of body.matchAll(
+      /jsxs?\(\s*(\w+)\.(?:"([\w-]+)"|([A-Z]\w*))\s*,/g,
+    )) {
+      const slot = partPropToSlot(match[1], match[2] ?? match[3])
+      if (slot) found.push(slot)
+    }
+    for (const match of body.matchAll(/jsxs?\(\s*([A-Z]\w*)\s*,/g)) {
+      if (blocks.has(match[1])) found.push(...slotsOfBlock(match[1], seen))
+    }
+    return [...new Set(found)]
+  }
+  for (const name of blocks.keys()) {
+    const found = slotsOfBlock(name)
+    if (found.length) map.set(name, found)
+  }
+  return map
+}
+
+/** DOM `data-slot` parts rendered by `@ui-sdk/react` primitives used in a component file, plus explicit `data-slot` attributes. */
+function componentDataSlots(root, text) {
+  const slots = []
+  for (const match of text.matchAll(
+    /import\s+\*\s+as\s+(\w+)\s+from\s+["']@ui-sdk\/react\/([\w-]+)["']/g,
+  )) {
+    const [, alias, mod] = match
+    if (mod === 'primitive') continue
+    const slotMap = sdkModuleSlotMap(root, mod)
+    const used = [
+      ...new Set(
+        // `useLabelPart(SelectPrimitive.SelectGroupLabel)` renders its argument.
+        [...text.matchAll(new RegExp(`[<(]${alias}\\.(\\w+)`, 'g'))].map(
+          (m) => m[1],
+        ),
+      ),
+    ]
+    for (const part of used) slots.push(...(slotMap.get(part) ?? []))
+  }
+  for (const match of text.matchAll(
+    /import\s+\{([^}]+)\}\s+from\s+["']@ui-sdk\/react\/([\w-]+)["']/g,
+  )) {
+    const [, specifiers, mod] = match
+    if (mod === 'primitive') continue
+    const slotMap = sdkModuleSlotMap(root, mod)
+    for (const part of specifiers.split(',')) {
+      const trimmed = part.trim()
+      if (!trimmed || trimmed.startsWith('type ')) continue
+      const [imported, local = imported] = trimmed
+        .split(/\s+as\s+/)
+        .map((s) => s.trim())
+      if (new RegExp(`<${local}\\b`).test(text))
+        slots.push(...(slotMap.get(imported) ?? []))
+    }
+  }
+  slots.push(...dataSlots(text))
+  return [...new Set(slots)]
+}
+
 /** `examplesPath`: where to read shadcn's examples (the docs site reads the English ones). */
 export function buildUiManifest(
   root,
@@ -998,6 +1020,7 @@ export function buildUiManifest(
     typeExports: entries.filter((e) => e.isType).map((e) => e.name),
   })
 
+  const types = readUiTypes(root)
   const components = []
   for (const file of componentFiles(root, 'ui')) {
     const name = file.replace(/\.tsx$/, '')
@@ -1020,19 +1043,27 @@ export function buildUiManifest(
       exports,
       ...imports(entries),
       variants: tvConfigs(text),
-      dataSlots: dataSlots(text),
+      dataSlots: componentDataSlots(root, text),
       synonyms: SYNONYMS[name] ?? [],
       shadcnDocs: `https://ui.shadcn.com/docs/components/base/${name}`,
       story: lock.noExample?.includes(name)
         ? undefined
         : `ui-${name}--all-states`,
-      baseUiNotes: [
+      notes: [
         ...(written?.notes ?? []),
-        ...baseUiNotes(name, text, exports, rawExample),
+        ...uiSdkNotes(root, name, text, exports, rawExample),
       ],
       props: written?.props,
+      ...resolvedParts(
+        types,
+        `ui/${file}`,
+        tvConfigs(text),
+        written?.props,
+        written?.ownParts,
+      ),
       compactExample: written?.example,
-      ravandField: fieldLinks[name],
+      ravandField: fieldLinks[name]?.name,
+      ravandDifference: fieldLinks[name]?.difference,
       ...(parsed && {
         exampleNames: parsed.exampleNames,
         exampleSections: parsed.exampleSections,
@@ -1048,6 +1079,10 @@ export function buildUiManifest(
     const text = read(path)
     const entries = exportEntries(text)
     const details = additionDetails(root, path, text, name, entries)
+    for (const entry of details.additionalExports)
+      if (POINTS_AT_UI_SDK.test(entry.signature ?? ''))
+        entry.signature =
+          types.signature(`bonyad/${file}`, entry.name) ?? entry.signature
     const exports = exportListNames(text)
     components.push({
       name,
@@ -1059,14 +1094,31 @@ export function buildUiManifest(
       exports,
       ...imports(entries),
       variants: tvConfigs(text),
-      dataSlots: dataSlots(text),
+      dataSlots: componentDataSlots(root, text),
       synonyms: SYNONYMS[name] ?? [],
-      props: details.props,
-      additionalExports: details.additionalExports,
+      props: HAND_WRITTEN[name]?.props ?? details.props,
+      ...resolvedParts(
+        types,
+        `bonyad/${file}`,
+        tvConfigs(text),
+        [
+          details.props,
+          ...details.additionalExports.map((entry) => entry.signature),
+        ].join('\n'),
+        HAND_WRITTEN[name]?.ownParts,
+      ),
+      functions: HAND_WRITTEN[name]?.functions,
+      additionalExports: details.additionalExports.filter(
+        (entry) => !HAND_WRITTEN[name]?.inner?.includes(entry.name),
+      ),
       examples: details.examples,
       compactExample: details.examples[0]?.replace(/^```\w*\n?|```$/g, ''),
-      baseUiNotes: baseUiNotes(name, text, exports, details.examples[0]),
-      ravandField: fieldLinks[name],
+      notes: [
+        ...(HAND_WRITTEN[name]?.notes ?? []),
+        ...uiSdkNotes(root, name, text, exports, details.examples[0]),
+      ],
+      ravandField: fieldLinks[name]?.name,
+      ravandDifference: fieldLinks[name]?.difference,
       stories: storiesFor(
         root,
         { 'money-input': 'number-input', 'date-range-picker': 'date-picker' }[
@@ -1082,12 +1134,14 @@ export function buildUiManifest(
     version: pkg.version,
     shadcn: {
       version: lock.shadcn,
-      style: 'base-vega',
+      style: 'ui-sdk-vega',
       iconLibrary: 'tabler',
       rtl: true,
     },
     rules: RULES,
+    words: { same: SAME_WORDS, stop: STOP_WORDS },
     components,
+    types: otherTypes(root, components),
     locale: libExports(root, 'lib/locale.ts'),
     persian: libExports(root, 'lib/persian.ts'),
     theme: themeTokens(root),

@@ -6,6 +6,7 @@ import type { DateRange } from 'react-day-picker'
 import { cn } from 'tailwind-variants'
 
 import { useLocale } from '@/components/bonyad/locale'
+import { DatePickerButton } from '@/components/bonyad/shared/date-picker-button'
 import { PickerCalendar } from '@/components/bonyad/shared/picker-calendar'
 import { parseValidISODate } from '@/components/bonyad/shared/valid-date'
 import { useIsMobile } from '@/hooks/use-mobile'
@@ -108,6 +109,7 @@ function DateRangePicker({
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue)
   const [open, setOpen] = React.useState(false)
   const isMobile = useIsMobile()
+  const valueId = React.useId()
   const contentRef = React.useRef<HTMLDivElement>(null)
   const current = value !== undefined ? value : uncontrolled
   const selected = toRange(current)
@@ -134,9 +136,9 @@ function DateRangePicker({
       <PopoverTrigger
         disabled={disabled}
         render={
-          <Button
-            variant="outline"
-            data-slot="date-range-picker"
+          <DatePickerButton
+            // An app's own content is named by the app.
+            valueId={children ? undefined : valueId}
             data-empty={!label || undefined}
             data-active={label ? '' : undefined}
             className={cn(
@@ -150,7 +152,13 @@ function DateRangePicker({
         {children ?? (
           <>
             <IconCalendar data-icon="inline-start" />
-            <span className="min-w-0 truncate">{label ?? placeholder}</span>
+            <span
+              id={valueId}
+
+              className="min-w-0 truncate"
+            >
+              {label ?? placeholder}
+            </span>
           </>
         )}
       </PopoverTrigger>
@@ -163,7 +171,7 @@ function DateRangePicker({
         initialFocus={() =>
           contentRef.current?.querySelector<HTMLElement>(
             '[role="grid"] button[tabindex="0"]',
-          ) ?? true
+          )
         }
       >
         <PickerCalendar

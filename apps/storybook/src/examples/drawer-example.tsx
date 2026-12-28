@@ -1,5 +1,3 @@
-"use client"
-
 import {
   Example,
   ExampleWrapper,
@@ -352,7 +350,7 @@ function DrawerScrollable() {
   )
 }
 
-const SNAP_POINTS = ["31rem", 1]
+const SNAP_POINTS = ["31rem" as const, 1]
 
 function DrawerSnapPoints() {
   return (
@@ -458,7 +456,7 @@ function DrawerNested() {
 function DrawerNonModal() {
   return (
     <Example title="غیرمودال">
-      <Drawer modal={false} disablePointerDismissal swipeDirection="right">
+      <Drawer modal={false} closeOnOutsidePress={false} swipeDirection="right">
         <DrawerTrigger render={<Button variant="outline" />}>
           غیرمودال
         </DrawerTrigger>

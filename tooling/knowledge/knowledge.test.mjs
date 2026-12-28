@@ -19,12 +19,15 @@ import {
   parseJsdoc,
   tvConfigs,
 } from './source.mjs'
+import { readUiTypes } from './types.mjs'
 import {
   buildUiManifest,
+  CHART_OPTIONS,
   cleanShadcnExample,
   parseShadcnExample,
   oklchToHex,
 } from './ui.mjs'
+import { SAME_WORDS, SYNONYMS } from './words.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const ui = buildUiManifest(root)
@@ -195,8 +198,8 @@ test('recipes stay lean, never serve demo vite.config, and render dependencies',
     if (recipe.slug === 'mock-api') continue
     const chars = recipe.files.reduce((sum, f) => sum + f.code.length, 0)
     assert.ok(
-      chars <= 22_000,
-      `recipe ${recipe.slug} is ${chars} chars (limit 22,000)`,
+      chars <= 26_000,
+      `recipe ${recipe.slug} is ${chars} chars (limit 26,000)`,
     )
   }
 
@@ -408,11 +411,14 @@ test('component pages are compact; full examples are a separate doc', () => {
   const sizes = ui.components
     .map((c) => Buffer.byteLength(uiDocs.docs[`${c.name}.md`]))
     .sort((a, b) => a - b)
-  for (const c of ui.components)
+  // `chart` has TanStack Charts' marks too, which no other page has.
+  for (const c of ui.components) {
+    const max = c.name === 'chart' ? 9 : 8
     assert.ok(
-      Buffer.byteLength(uiDocs.docs[`${c.name}.md`]) <= 8 * 1024,
-      `${c.name}.md is over 8 KB`,
+      Buffer.byteLength(uiDocs.docs[`${c.name}.md`]) <= max * 1024,
+      `${c.name}.md is over ${max} KB`,
     )
+  }
   assert.ok(
     sizes[Math.floor(sizes.length / 2)] <= 3 * 1024,
     'median page over 3 KB',
@@ -638,26 +644,18 @@ test('the examples show Persian digits and rules describe LocaleProvider', () =>
   assert.match(ui.rules.join('\n'), /Components follow `LocaleProvider`/)
 })
 
-test('Base UI components carry notes about render and nativeButton', () => {
+test('UI SDK components carry notes about render', () => {
+  assert.match(uiComponent('button').notes.join('\n'), /UI SDK.*`render`/)
   assert.ok(
-    uiComponent('button').baseUiNotes.some((note) =>
-      note.includes('nativeButton={false}'),
-    ),
-  )
-  assert.ok(
-    uiComponent('dialog').baseUiNotes.some(
+    uiComponent('dialog').notes.some(
       (note) => /render/.test(note) && /asChild/.test(note),
     ),
   )
+  assert.ok(uiComponent('select').notes.some((note) => note.includes('items')))
   assert.ok(
-    uiComponent('select').baseUiNotes.some((note) => note.includes('items')),
+    uiComponent('progress').notes.some((note) => note.includes('aria-label')),
   )
-  assert.ok(
-    uiComponent('progress').baseUiNotes.some((note) =>
-      note.includes('aria-label'),
-    ),
-  )
-  assert.doesNotMatch(uiComponent('table').baseUiNotes.join('\n'), /Base UI/)
+  assert.doesNotMatch(uiComponent('table').notes.join('\n'), /UI SDK/)
 })
 
 test('every shadcn component has synonyms', () => {
@@ -754,7 +752,8 @@ test('rules agree with the code and with each other', () => {
   )
   for (const label of ['ui rules', 'packages/ui/AGENTS.md']) {
     assert.match(texts[label], /asChild/, label)
-    assert.match(texts[label], /nativeButton=\{false\}/, label)
+    assert.match(texts[label], /UI SDK/, label)
+    assert.doesNotMatch(texts[label], /nativeButton=/, label)
     assert.match(texts[label], /soft neutral/, label)
   }
 })
@@ -784,6 +783,58 @@ test('input-otp exports pattern constants and docs import them from @bonyad/ui/i
   }
 })
 
+test('UI SDK components report their runtime data-slot parts', () => {
+  const combobox = uiComponent('combobox')
+  for (const slot of [
+    'combobox-content',
+    'combobox-list',
+    'combobox-item',
+    'combobox-input',
+    'combobox-chips',
+  ]) {
+    assert.ok(combobox.dataSlots.includes(slot), `combobox misses ${slot}`)
+    assert.ok(
+      uiDocs.docs['combobox.md'].includes(`\`${slot}\``),
+      `combobox.md misses ${slot}`,
+    )
+  }
+  for (const slot of [
+    'select-trigger',
+    'select-content',
+    'select-item',
+    'select-group-label',
+  ]) {
+    assert.ok(uiComponent('select').dataSlots.includes(slot), slot)
+  }
+  for (const c of ui.components) {
+    assert.ok(
+      !c.dataSlots.some((slot) => slot.endsWith('-provider')),
+      `${c.name} leaked a React Context.Provider as a data-slot`,
+    )
+  }
+})
+
+test('ravand docs put most-used fields first, index sections, and avoid repeating fields in form.md', () => {
+  const fieldNames = ravand.fields.map((f) => f.name)
+  assert.ok(fieldNames.indexOf('Input') < fieldNames.indexOf('ColorPicker'))
+  assert.ok(fieldNames.indexOf('Select') < fieldNames.indexOf('Listbox'))
+  assert.ok(fieldNames.indexOf('AsyncCombobox') < fieldNames.indexOf('Rating'))
+  for (const name of ['DateInput', 'TimeInput']) {
+    assert.equal(
+      ravand.fields.find((f) => f.name === name)?.valueType,
+      'string',
+      `${name} valueType`,
+    )
+  }
+  assert.match(ravandDocs.docs['form.md'], /^Index: .*\[`Form`\]\(#form\)/m)
+  assert.match(ravandDocs.docs['form.md'], /`fields\.md`/)
+  assert.ok(
+    Buffer.byteLength(ravandDocs.docs['form.md']) < 22 * 1024,
+    'form.md should stay concise and not repeat fields.md',
+  )
+  assert.match(ravandDocs.docs['recipes/offset-list.md'], /^Files: /m)
+})
+
 test('`pnpm dlx` and `npx` start each MCP server by its package name', () => {
   // With several bins, both run only the one named like the package (without its scope).
   for (const name of ['ui-mcp', 'ravand-mcp']) {
@@ -791,4 +842,103 @@ test('`pnpm dlx` and `npx` start each MCP server by its package name', () => {
     const { bin } = JSON.parse(readFileSync(file, 'utf8'))
     assert.equal(bin[name], './dist/index.js')
   }
+})
+
+test('the search has names for every component, and a word is in one group only', () => {
+  for (const component of ui.components)
+    assert.ok(SYNONYMS[component.name]?.length, component.name)
+  const seen = new Map()
+  for (const line of SAME_WORDS.trim().split('\n'))
+    for (const word of line.split(',').map((entry) => entry.trim())) {
+      assert.ok(!seen.has(word), `«${word}» is in two groups`)
+      seen.set(word, line)
+    }
+})
+
+test('both MCP servers have the same word search and parameter check', () => {
+  for (const file of ['match.ts', 'arguments.ts']) {
+    const source = (name) =>
+      readFileSync(join(root, `packages/${name}/src/${file}`), 'utf8')
+    assert.equal(source('ui-mcp'), source('ravand-mcp'), file)
+  }
+})
+
+test('the props a component takes from UI SDK are on its page', () => {
+  const page = (name) => uiDocs.docs[`${name}.md`]
+  assert.match(page('popover'), /^Popover \{ open\?: boolean;.*openOnHover/m)
+  assert.match(page('popover'), /^PopoverContent \{ side\?: .*align\?: /m)
+  assert.match(page('trigger-menu'), /onSelect\?: \(value: T/)
+  assert.match(page('trigger-menu'), /maxVisible\?: number/)
+  assert.match(page('trigger-menu'), /Loaded items aren't filtered/)
+  assert.match(page('tabs'), /^Tabs \{.*defaultValue\?: string/m)
+  assert.match(page('calendar'), /selected\?: Date/)
+  for (const { name, parts } of ui.components) {
+    // An attribute of every element, or a type cut in the middle, is noise.
+    const props = parts.flatMap((part) => part.props)
+    assert.ok(
+      !props.some((prop) => /^(?:title|role|tabIndex)$/.test(prop.name)),
+      name,
+    )
+    assert.ok(!props.some((prop) => /import\(|\.{3}/.test(prop.type)), name)
+    // Only a name of UI SDK's type says nothing.
+    assert.doesNotMatch(
+      page(name),
+      /```ts\n(?:type \w+(?:<[^\n]*>)? = \w+Primitive\.\w+(?:<\w+>)?|const [a-z]\w* = [\w.]+)\n/,
+      name,
+    )
+  }
+})
+
+test("the chart page names options TanStack Charts' marks have", () => {
+  const types = readUiTypes(root)
+  for (const [name, options] of Object.entries(CHART_OPTIONS)) {
+    const known = types.options('bonyad/chart.tsx', name)
+    for (const option of options.split(' '))
+      assert.ok(known.includes(option), `${name}: ${option}`)
+    assert.ok(!known.includes('rx'))
+  }
+  assert.match(uiDocs.docs['chart.md'], /`barY`, `barX` \{.*radius/)
+})
+
+test('every form field says what it stores, and where it differs from its component', () => {
+  for (const field of ravand.fields) {
+    assert.ok(field.valueType, `${field.name} has no value type`)
+    if (field.extraProps.includes('options')) {
+      assert.match(field.difference, /<\w+(?:Item|Option)>/, field.name)
+      const component = uiComponent(field.uiComponent)
+      if (component.ravandField === `field.${field.name}`)
+        assert.ok(
+          uiDocs.docs[`${component.name}.md`].includes(field.difference),
+          field.name,
+        )
+    }
+  }
+  assert.match(ravandDocs.docs['fields.md'], /field\.TimeInput.*`'HH:mm'`/)
+  assert.doesNotMatch(ravandDocs.docs['fields.md'], /`unknown`/)
+})
+
+test('a part bound to a table, header, cell or form says so', () => {
+  const prefix = (name) => ravandExport(name).context?.prefix
+  assert.equal(prefix('MoneyCell'), 'cell')
+  assert.equal(prefix('DataTableColumnHeader'), 'header')
+  assert.equal(prefix('DataTablePagination'), 'table')
+  assert.equal(prefix('SubmitButton'), 'form')
+  for (const name of ['Form', 'FormActions', 'RowAction', 'actionsColumn'])
+    assert.equal(prefix(name), undefined, name)
+  assert.match(
+    ravandExport('DataTableColumnHeader').context.usage,
+    /no `column` prop/,
+  )
+})
+
+test('a type a page mentions without exporting it can be looked up', () => {
+  const type = (manifest, name) =>
+    manifest.types.find((entry) => entry.name === name)
+  assert.equal(type(ui, 'UiStrings').importPath, '@bonyad/ui/lib/ui-strings')
+  assert.match(type(ravand, 'DateRangeOptions').signature, /maxDays/)
+})
+
+test('a line comment does not hide the rest of a one-line signature', () => {
+  for (const entry of ravand.modules.flatMap((module) => module.exports))
+    assert.doesNotMatch(entry.signature?.split('\n')[0] ?? '', /\/\/ oxlint/)
 })

@@ -9,6 +9,8 @@
   stays. It now sits on raw shadcn, and it lives in this repo next to the ui package.
 - **Research behind it:** `docs/research/2026-11-30/04-external-rnd.md` (external R&D) and a check of
   shadcn 4.23 (Base UI styles, `rtl`, the TanStack Form guide, the data-table recipe).
+- **Changed on 2026-12-27:** the components moved from Base UI to UI SDK (`@ui-sdk/react`), whose
+  components an agent can read and operate. The sections below describe the UI SDK version.
 
 ---
 
@@ -19,7 +21,7 @@
 | What Bonyad is       | **A standalone open-source UI and admin panel foundation for apps in any language, RTL or LTR.** Built from scratch as a clean monorepo with public npm packages.                                                                                                                                                                                                                               |
 | Language & direction | **Language and reading direction are separate.** `DirectionProvider` controls layout and arrow keys only; `LocaleProvider` (and `RavandProvider`'s `locale`) controls texts, digits, calendar and currency. Defaults to English (`en-US`), LTR. English and Persian texts are built in; other languages pass their own `strings`, and `Intl` handles digits, separators, months and currencies. |
 | What it publishes    | **`@bonyad/ui`**, **`@bonyad/ravand`**, an MCP server for each (**`@bonyad/ui-mcp`**, **`@bonyad/ravand-mcp`**), and the docs. Later packages also go under `@bonyad/*`.                                                                                                                                                                                                                        |
-| The UI layer         | `ui` is **raw shadcn on Base UI**. The shadcn CLI writes the components and nobody edits them. The theme sets only two brand colours: **primary** and **secondary**.                                                                                                                                                                                                                            |
+| The UI layer         | `ui` is **raw shadcn on UI SDK**. The shadcn CLI writes the components and nobody edits them. The theme sets only two brand colours: **primary** and **secondary**.                                                                                                                                                                                                                             |
 | Class names          | **tailwind-variants only**: `tv` and its `cn`. No cva, no `cn` package, no `lib/utils`. One codemod applies this on top of the CLI output (§3.3).                                                                                                                                                                                                                                               |
 | Font                 | **YekanBakh** (shipped inside `@bonyad/ui`) for Arabic-script languages (`fa`, `ar`, `ur`, `ckb`, `ps`, `sd`, `ug`), and **Inter / system** for other languages, selected by `:lang(...)`.                                                                                                                                                                                                      |
 | Icons                | **Tabler** (`@tabler/icons-react`, through shadcn's `iconLibrary: "tabler"`).                                                                                                                                                                                                                                                                                                                   |
@@ -135,7 +137,7 @@ packages/ui/
 ```json
 {
   "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "base-vega",
+  "style": "ui-sdk-vega",
   "rsc": false,
   "tsx": true,
   "rtl": true,
@@ -156,8 +158,10 @@ packages/ui/
 }
 ```
 
-- `base-vega` is shadcn's classic look, built on Base UI. Changing to another `base-*` style means
+- `ui-sdk-vega` is shadcn's classic look, built on UI SDK. Changing to another `ui-sdk-*` style means
   changing this one line and running `pnpm shadcn:sync`.
+- What shadcn's UI SDK registry doesn't have comes from `base-vega`, listed in `shadcn.lock.json` as
+  `fromBaseUi`: `calendar` and `sonner` (neither imports Base UI) and most of the examples.
 - `rtl: true` makes the CLI write logical classes (`ms-`, `ps-`, `start-`), so the components come
   out RTL-correct.
 - `iconLibrary: "tabler"` makes the CLI write Tabler icons in place of lucide inside the components.
@@ -291,9 +295,10 @@ text on dark cards reaches 4.5:1. The two contrast fixes sit under `:root:not(.d
    The codemod fails loudly on any shape it doesn't know.
 
 3. **Patches.** `patches/*.patch` are applied with `git apply`. Each patch starts with its reason.
-   Today there are two (`button`, `toggle`). tailwind-variants types `className` as a string, while
-   Base UI also allows `(state) => string`, so the patches resolve the function first. A
-   state-based `className` now works; cva used to drop it silently. The goal is zero patches.
+   Those in `patches/examples/` change the English examples before they become Persian.
+   Usually there is one for each component, with the theme's shapes, the phone drawer and what
+   Bonyad needs that shadcn doesn't have. The goal is as few as possible: when shadcn or UI SDK
+   covers one, it goes.
 4. **Files.** The results are written to `components/ui/`, `hooks/` and `styles/globals.css`, and
    the examples and one story per component to `apps/storybook`.
 
@@ -311,9 +316,9 @@ These components are written the way shadcn writes its own, so they look and beh
 
 - one file per component, function components, `data-slot` attributes, `cn()`, and `tv()` for
   variants (both from `tailwind-variants`);
-- built only from the package's own `ui/` components and from Base UI;
+- built only from the package's own `ui/` components and from UI SDK;
 - props that follow the raw component they wrap. For example, `DatePicker` takes `value` /
-  `onValueChange`, like the Base UI inputs do;
+  `onValueChange`, like the UI SDK inputs do;
 - language and direction stay separate: components read formatting from `useLocale()` and texts
   from `useUiStrings()`, never from `useDirection()`.
 
@@ -344,7 +349,7 @@ Notes from building them:
 Each addition has a hand-written Storybook story, and the following tests:
 
 - Vitest tests next to the file, for the value contract and the keyboard;
-- axe on every story, in light and dark, with no baseline entries;
+- axe on every story, in light and dark;
 - `tests/interactions.spec.ts` in real Chromium, for what jsdom can't run: DayPicker's arrow keys
   in RTL, and the caret in a grouped number.
 
@@ -430,7 +435,7 @@ recipe's.
 </RavandProvider>
 ```
 
-- **`RavandProvider`** mounts ui's `DirectionProvider` and `LocaleProvider`, `TooltipProvider`,
+- **`RavandProvider`** mounts ui's `DirectionProvider` and `LocaleProvider`,
   `ThemeProvider` (`next-themes`), `HotkeysProvider`, the modal provider and sonner's `Toaster`.
   It defaults to `locale="en-US"` and `dir={localeDirection(locale)}` (`dir` can be set
   independently of `locale`). It also accepts `currency`, `strings` (Ravand texts), `uiStrings`
@@ -925,10 +930,8 @@ light/dark toggle. It uses the ui source through the `bonyad-source` condition.
   variant the shadcn docs show. Stories for Bonyad's additions are written by hand.
 - **a11y:** `tests/a11y.spec.ts` runs axe on every story, in light and dark, against the static
   build.
-  - shadcn's example content breaks some rules by itself, such as icon-only buttons without a
-    label. Those rule ids are recorded per story in `tests/a11y-baseline.json`.
-  - A new violation fails the test, and so does a baseline entry that has been fixed, so the list
-    only shrinks.
+  - There are no exceptions. shadcn's example content breaks some rules by itself, such as icon-only
+    buttons without a label: `patches/examples/accessible-names.patch` names them.
   - The theme's contrast fixes (§3.3) came out of this test.
 - **Visual:** `tests/visual.spec.ts` takes a screenshot of every story, in light and dark, and
   compares it with Linux baselines. The baselines are made with `pnpm test:visual:baselines`, which

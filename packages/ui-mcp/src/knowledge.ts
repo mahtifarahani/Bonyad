@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
 
+import type { SearchWords } from './match.js'
+
 export interface UiComponent {
   name: string
   kind: 'shadcn' | 'addition'
@@ -24,7 +26,7 @@ export interface UiComponent {
   valueExports?: string[]
   typeExports?: string[]
   ravandField?: string
-  baseUiNotes?: string[]
+  notes?: string[]
   compactExample?: string
   exampleNames?: string[]
   exampleSections?: Record<string, string>
@@ -42,11 +44,24 @@ export interface UiHelperExport {
   examples: string[]
 }
 
+/** A type a component's page mentions without exporting it. */
+export interface UiType {
+  name: string
+  /** Set when an app can import it. */
+  importPath?: string
+  description: string
+  signature: string
+  usedBy: string[]
+}
+
 export interface UiKnowledge {
+  /** The search's vocabulary, from `tooling/knowledge/words.mjs`. */
+  words: SearchWords
   package: string
   version: string
   rules: string[]
   components: UiComponent[]
+  types?: UiType[]
   locale?: UiHelperExport[]
   persian: UiHelperExport[]
   docs: Record<string, string>

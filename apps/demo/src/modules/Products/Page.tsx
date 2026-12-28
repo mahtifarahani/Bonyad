@@ -1,13 +1,15 @@
 import { useCallback, useMemo } from 'react'
 
 import { showModal } from '@bonyad/ravand/dialog'
-import { PageLayout } from '@bonyad/ravand/layouts'
-import { useCan } from '@bonyad/ravand/router'
+import { CreateButton, PageLayout } from '@bonyad/ravand/layouts'
 import { useAppTable, useTableSearch } from '@bonyad/ravand/table'
-import { Button } from '@bonyad/ui/button'
 import { Card, CardContent, CardHeader } from '@bonyad/ui/card'
 import { Skeleton } from '@bonyad/ui/skeleton'
-import { IconLayoutGrid, IconPlus, IconTable } from '@tabler/icons-react'
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@bonyad/ui/segmented-control'
+import { IconLayoutGrid, IconTable } from '@tabler/icons-react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 
@@ -18,7 +20,7 @@ import { productsQuery } from './api'
 import { ProductDialog } from './components/ProductDialog/ProductDialog'
 import { ProductGrid } from './components/ProductGrid/ProductGrid'
 import { ProductQuickLookSheet } from './components/ProductQuickLookSheet'
-import { getProductColumns } from './components/ProductsTable/columns'
+import { getProductColumns } from './components/ProductsTable'
 import { productMessages } from './messages'
 import { productsSearchByLocale, type ProductView } from './schemas'
 
@@ -51,7 +53,6 @@ export function ProductsPage() {
   const { locale } = useDemoLocale()
   const t = productMessages[locale]
   useDemoRole()
-  const can = useCan()
   const search = route.useSearch()
   const navigate = route.useNavigate()
   const view: ProductView = search.view ?? 'table'
@@ -108,12 +109,12 @@ export function ProductsPage() {
     <PageLayout
       description={t.description}
       actions={
-        can('products.write') && (
-          <Button onClick={() => void showModal(ProductDialog)}>
-            <IconPlus data-icon="inline-start" />
-            {t.add}
-          </Button>
-        )
+        <CreateButton
+          onClick={() => void showModal(ProductDialog)}
+          permission="products.write"
+        >
+          {t.add}
+        </CreateButton>
       }
     >
       <table.AppTable>
@@ -122,29 +123,18 @@ export function ProductsPage() {
             <div className="min-w-0 flex-1">
               <table.DataTableToolbar viewOptions={view === 'table'} />
             </div>
-            <fieldset className="flex gap-1">
-              <legend className="sr-only">{t.view}</legend>
-              <Button
-                type="button"
-                variant={view === 'table' ? 'secondary' : 'ghost'}
-                size="icon"
-                aria-label={t.table}
-                aria-pressed={view === 'table'}
-                onClick={() => setView('table')}
-              >
+            <SegmentedControl
+              aria-label={t.view}
+              value={view}
+              onValueChange={(next) => next && setView(next)}
+            >
+              <SegmentedControlItem value="table" aria-label={t.table}>
                 <IconTable />
-              </Button>
-              <Button
-                type="button"
-                variant={view === 'grid' ? 'secondary' : 'ghost'}
-                size="icon"
-                aria-label={t.grid}
-                aria-pressed={view === 'grid'}
-                onClick={() => setView('grid')}
-              >
+              </SegmentedControlItem>
+              <SegmentedControlItem value="grid" aria-label={t.grid}>
                 <IconLayoutGrid />
-              </Button>
-            </fieldset>
+              </SegmentedControlItem>
+            </SegmentedControl>
           </div>
           {view === 'table' || products.isError ? (
             <table.DataTable query={products} />

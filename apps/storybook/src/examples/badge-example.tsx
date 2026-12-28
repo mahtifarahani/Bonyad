@@ -25,9 +25,9 @@ function BadgeVariants() {
     <Example title="گونه‌ها">
       <div className="flex flex-wrap gap-2 style-sera:gap-6">
         <Badge>Default</Badge>
-        <Badge variant="secondary">Secondary</Badge>
+        <Badge variant="secondary">فرعی</Badge>
         <Badge variant="destructive">Destructive</Badge>
-        <Badge variant="outline">Outline</Badge>
+        <Badge variant="outline">خطی</Badge>
         <Badge variant="ghost">Ghost</Badge>
         <Badge variant="link">Link</Badge>
       </div>
@@ -45,7 +45,7 @@ function BadgeWithIconLeft() {
         </Badge>
         <Badge variant="secondary">
           <IconRosetteDiscountCheck data-icon="inline-start" />
-          Secondary
+          فرعی
         </Badge>
         <Badge variant="destructive">
           <IconRosetteDiscountCheck data-icon="inline-start" />
@@ -53,7 +53,7 @@ function BadgeWithIconLeft() {
         </Badge>
         <Badge variant="outline">
           <IconRosetteDiscountCheck data-icon="inline-start" />
-          Outline
+          خطی
         </Badge>
         <Badge variant="ghost">
           <IconRosetteDiscountCheck data-icon="inline-start" />
@@ -77,7 +77,7 @@ function BadgeWithIconRight() {
           <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Badge>
         <Badge variant="secondary">
-          Secondary
+          فرعی
           <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Badge>
         <Badge variant="destructive">
@@ -85,7 +85,7 @@ function BadgeWithIconRight() {
           <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Badge>
         <Badge variant="outline">
-          Outline
+          خطی
           <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Badge>
         <Badge variant="ghost">
@@ -111,7 +111,7 @@ function BadgeWithSpinner() {
         </Badge>
         <Badge variant="secondary">
           <Spinner data-icon="inline-start" />
-          Secondary
+          فرعی
         </Badge>
         <Badge variant="destructive">
           <Spinner data-icon="inline-start" />
@@ -119,7 +119,7 @@ function BadgeWithSpinner() {
         </Badge>
         <Badge variant="outline">
           <Spinner data-icon="inline-start" />
-          Outline
+          خطی
         </Badge>
         <Badge variant="ghost">
           <Spinner data-icon="inline-start" />
@@ -197,10 +197,10 @@ function BadgeCustomColors() {
         <Badge className="bg-blue-600 text-blue-50 dark:bg-blue-600 dark:text-blue-50">
           آبی
         </Badge>
-        <Badge className="bg-green-600 text-green-50 dark:bg-green-600 dark:text-green-50">
+        <Badge className="bg-green-700 text-green-50 dark:bg-green-700 dark:text-green-50">
           سبز
         </Badge>
-        <Badge className="bg-sky-600 text-sky-50 dark:bg-sky-600 dark:text-sky-50">
+        <Badge className="bg-sky-700 text-sky-50 dark:bg-sky-700 dark:text-sky-50">
           آسمانی
         </Badge>
         <Badge className="bg-purple-600 text-purple-50 dark:bg-purple-600 dark:text-purple-50">

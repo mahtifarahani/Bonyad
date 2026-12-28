@@ -69,13 +69,13 @@
 
 برای اپ فارسی و راست‌به‌چپ به‌جای آن `<html lang="fa" dir="rtl">` بنویسید.
 
-بعد در `src/main.tsx` اپ را داخل [`DirectionProvider`](/docs/ui/direction)، ‏`LocaleProvider`، ‏[`TooltipProvider`](/docs/ui/tooltip) و [`Toaster`](/docs/ui/sonner) بگذارید:
+بعد در `src/main.tsx` اپ را داخل [`DirectionProvider`](/docs/ui/direction)، ‏`LocaleProvider` و [`Toaster`](/docs/ui/sonner) بگذارید:
 
 <!-- code 7 -->
 
-`DirectionProvider` جهت خواندن Base UI را تعیین می‌کند و کامپوننت‌های وابسته به جهت مثل [`Calendar`](/docs/ui/calendar)، ‏[`Carousel`](/docs/ui/carousel)، ‏[`Sidebar`](/docs/ui/sidebar)، ‏[`Sheet`](/docs/ui/sheet) و [`Toaster`](/docs/ui/sonner) را هماهنگ نگه می‌دارد. `LocaleProvider` جدا از آن، متن‌های آمادهٔ کامپوننت‌ها، رقم‌ها، تقویم و واحد پول را تعیین می‌کند. برای فارسی، آلمانی و زبان‌های دیگر [زبان و جهت](/docs/persian) را ببینید.
+`DirectionProvider` کامپوننت‌های وابسته به جهت مثل [`Calendar`](/docs/ui/calendar)، ‏[`Carousel`](/docs/ui/carousel)، ‏[`Sidebar`](/docs/ui/sidebar)، ‏[`Sheet`](/docs/ui/sheet) و [`Toaster`](/docs/ui/sonner) را هماهنگ نگه می‌دارد. `LocaleProvider` جدا از آن، متن‌های آمادهٔ کامپوننت‌ها، رقم‌ها، تقویم و واحد پول را تعیین می‌کند. برای فارسی، آلمانی و زبان‌های دیگر [زبان و جهت](/docs/persian) را ببینید.
 
-> اگر با `@bonyad/ravand` پنل ادمین می‌سازید، `RavandProvider` خودش `DirectionProvider`، ‏`LocaleProvider`، ‏`TooltipProvider` و `Toaster` را می‌گذارد. [ساخت پنل ادمین](/docs/panel) را ببینید.
+> اگر با `@bonyad/ravand` پنل ادمین می‌سازید، `RavandProvider` خودش `DirectionProvider`، ‏`LocaleProvider` و `Toaster` را می‌گذارد. [ساخت پنل ادمین](/docs/panel) را ببینید.
 
 ## ۶. ساخت اولین فرم
 
@@ -111,11 +111,11 @@
 
 ### ۲. پراپ `render` به‌جای `asChild`
 
-`@bonyad/ui` روی Base UI ساخته شده، نه Radix UI، و پراپ `asChild` ندارد. برای ترکیب کردن دکمه‌ها و عنصرهای دیگر از `render` استفاده کنید:
+`@bonyad/ui` روی UI SDK ساخته شده، نه Radix UI، و پراپ `asChild` ندارد. برای ترکیب کردن دکمه‌ها و عنصرهای دیگر از `render` استفاده کنید:
 
 <!-- code 10 -->
 
-هر وقت `render` جای [`Button`](/docs/ui/button) را با عنصری غیر از دکمه (`a`، ‏`span` یا `Link` روتر) عوض می‌کند، `nativeButton={false}` بدهید تا رفتار صفحه‌کلید و ARIA در Base UI درست بماند.
+هر وقت می‌خواهید [`Button`](/docs/ui/button) یا یک بازکننده به‌صورت لینک (`a` یا `Link` روتر) یا عنصر دیگری رندر شود، از `render` استفاده کنید.
 
 ### ۳. آیکون‌های Tabler با `data-icon`
 
@@ -129,7 +129,7 @@
 
 ### ۵. تغییر یک کامپوننت در اپ خودتان
 
-فایل‌های داخل `node_modules/@bonyad/ui` را هیچ‌وقت دستی تغییر ندهید. اگر یک اپ به ساختار متفاوتی برای یک کامپوننت نیاز دارد، آن را با CLI خود shadcn و تنظیمات آمادهٔ بنیاد (`@bonyad/ui/configs/components.json`، با استایل `base-vega`، ‏`rtl: true` و آیکون‌های `tabler`) به پروژه کپی کنید:
+فایل‌های داخل `node_modules/@bonyad/ui` را هیچ‌وقت دستی تغییر ندهید. اگر یک اپ به ساختار متفاوتی برای یک کامپوننت نیاز دارد، آن را با CLI خود shadcn و تنظیمات آمادهٔ بنیاد (`@bonyad/ui/configs/components.json`، با استایل `ui-sdk-vega`، ‏`rtl: true` و آیکون‌های `tabler`) به پروژه کپی کنید:
 
 <!-- code 12 -->
 
@@ -140,7 +140,7 @@
 - **import مستقیم از `@bonyad/ui`:** این پکیج ورودی ریشه ندارد. همیشه `@bonyad/ui/<name>` بنویسید (مثلاً `@bonyad/ui/button`).
 - **دو بار import کردن `tailwindcss`:** `@bonyad/ui/styles.css` خودش `@import "tailwindcss"` دارد. import تکراری را حذف کنید تا ترتیب کلاس‌ها و تغییرهای تم خراب نشود.
 - **ناهماهنگی `dir` و `DirectionProvider`، یا نبودن `LocaleProvider`:** پیش‌فرض پراپ `direction` مقدار `"ltr"` است و فقط چیدمان و کلیدهای جهت‌نما را کنترل می‌کند. اگر `<html dir="rtl">` باشد ولی `<DirectionProvider direction="rtl">` نباشد، منوها، Sheet، ‏Sidebar و تقویم از سمت اشتباه باز می‌شوند. برای فارسی شدن متن‌های آماده، رقم‌ها، واحد پول و تقویم، `LocaleProvider` را هم کنارش بگذارید.
-- **استفاده از `asChild`:** ‏Base UI آن را نادیده می‌گیرد یا خطا می‌دهد. `render={<... />}` بنویسید.
+- **استفاده از `asChild`:** ‏UI SDK آن را نادیده می‌گیرد یا خطا می‌دهد. `render={<... />}` بنویسید.
 - **استفاده از `lucide-react`، ‏`cva`، ‏`clsx` یا `tailwind-merge`:** فقط از `@tabler/icons-react` و `cn` / `tv` از `tailwind-variants` استفاده کنید.
 - **رنگ hex یا رنگ خام پالت (`text-emerald-600`):** وضعیت را با `color` در [`Badge`](/docs/ui/badge) نشان دهید (`success`، ‏`warning`، ‏`info`، ‏`destructive`) و برای بقیه از توکن‌های معنایی مثل `bg-card` و `text-muted-foreground` استفاده کنید.
 

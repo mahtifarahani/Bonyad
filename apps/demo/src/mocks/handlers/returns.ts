@@ -3,6 +3,8 @@ import { delay, http, HttpResponse } from 'msw'
 import {
   customers,
   isEnglishRequest,
+  type Order,
+  type OrderItem,
   orders,
   type PaymentMethod,
   products,
@@ -299,13 +301,43 @@ const returnableOrders = (waitHours: number) =>
       Date.parse(o.createdAt) < Date.now() - (waitHours + 48) * HOUR,
   )
 
+/** What a request says about its order, customer and item. */
+function orderFacts(order: Order, item: OrderItem) {
+  const customer =
+    customers.find((c) => c.id === order.customerId) ?? customers[0]
+  const product = products.find((p) => p.id === item.productId) ?? products[0]
+  return {
+    orderId: order.id,
+    orderCode: order.code,
+    orderDate: order.createdAt,
+    orderTotal: order.total,
+    orderItemsCount: order.items.reduce((sum, entry) => sum + entry.qty, 0),
+    orderPaymentMethod: order.paymentMethod,
+    customerId: customer.id,
+    customerName: customer.name,
+    customerNameEn: customer.nameEn,
+    customerEmail: customer.email,
+    customerPhone: customer.phone,
+    customerCity: customer.city,
+    customerCityEn: customer.cityEn,
+    customerTier: customer.tier,
+    customerOrdersCount: customer.ordersCount,
+    customerTotalSpent: customer.totalSpent,
+    productId: product.id,
+    productName: item.name,
+    productNameEn: item.nameEn,
+    productSku: product.sku,
+    qty: item.qty,
+    amount: item.price * item.qty,
+  }
+}
+
 const returnsList: ReturnRequest[] = SEED_SPECS.map((spec) => {
   const returnable = returnableOrders(spec.waitHours)
   const order = returnable.at(-1 - spec.orderOffsetFromEnd) ?? orders[0]
   const customer =
     customers.find((c) => c.id === order.customerId) ?? customers[0]
   const item = order.items[0]
-  const product = products.find((p) => p.id === item.productId) ?? products[0]
   const createdAt = hoursAgo(spec.waitHours)
   const amount = item.price * item.qty
   const refundedAmount =
@@ -363,28 +395,7 @@ const returnsList: ReturnRequest[] = SEED_SPECS.map((spec) => {
     id: spec.id,
     code: spec.code,
     status: spec.status,
-    orderId: order.id,
-    orderCode: order.code,
-    orderDate: order.createdAt,
-    orderTotal: order.total,
-    orderItemsCount: order.items.reduce((sum, entry) => sum + entry.qty, 0),
-    orderPaymentMethod: order.paymentMethod,
-    customerId: customer.id,
-    customerName: customer.name,
-    customerNameEn: customer.nameEn,
-    customerEmail: customer.email,
-    customerPhone: customer.phone,
-    customerCity: customer.city,
-    customerCityEn: customer.cityEn,
-    customerTier: customer.tier,
-    customerOrdersCount: customer.ordersCount,
-    customerTotalSpent: customer.totalSpent,
-    productId: product.id,
-    productName: item.name,
-    productNameEn: item.nameEn,
-    productSku: product.sku,
-    qty: item.qty,
-    amount,
+    ...orderFacts(order, item),
     refundedAmount,
     reasonCategory: spec.reasonCategory,
     reasonFa: spec.reasonFa,
@@ -417,6 +428,85 @@ const list = http.get('/api/returns', async ({ request }) => {
       done: doneItems.length,
     },
   })
+})
+
+const create = http.post('/api/returns', async ({ request }) => {
+  await delay(180)
+  const input = (await request.json()) as {
+    orderId: string
+    productId: string
+    qty: number
+    reasonCategory: ReturnReasonCategory
+    reason: string
+  }
+  const en = isEnglishRequest(request)
+  const order = orders.find((o) => o.id === input.orderId)
+  const item = order?.items.find((i) => i.productId === input.productId)
+  const invalid = (field: string, message: string) =>
+    HttpResponse.json(
+      {
+        message: en ? 'Validation failed.' : 'اطلاعات نامعتبر است.',
+        errors: { [field]: message },
+      },
+      { status: 422 },
+    )
+  if (!order || !item) {
+    return invalid(
+      'productId',
+      en ? 'This order has no such item.' : 'این کالا در سفارش نیست.',
+    )
+  }
+  // A rule only the server knows: one open request for each item of an order.
+  if (
+    returnsList.some(
+      (r) =>
+        r.status === 'pending' &&
+        r.orderId === order.id &&
+        r.productId === item.productId,
+    )
+  ) {
+    return invalid(
+      'productId',
+      en
+        ? 'This item already has a return in the queue.'
+        : 'برای این کالا یک مرجوعی در صف است.',
+    )
+  }
+  if (input.qty > item.qty) {
+    return invalid(
+      'qty',
+      en
+        ? 'The order has fewer of this item.'
+        : 'تعداد این کالا در سفارش کمتر است.',
+    )
+  }
+
+  const number = returnsList.length + 1
+  const createdAt = new Date().toISOString()
+  const created: ReturnRequest = {
+    id: `ret-${number}`,
+    code: `RET-${400 + number}`,
+    status: 'pending',
+    ...orderFacts(order, { ...item, qty: input.qty }),
+    reasonCategory: input.reasonCategory,
+    reasonFa: input.reason,
+    reasonEn: input.reason,
+    photos: [],
+    createdAt,
+    history: [
+      {
+        id: `ret-${number}-h1`,
+        at: createdAt,
+        actorFa: 'نیما کاظمی',
+        actorEn: 'Nima Kazemi',
+        actionFa: 'درخواست مرجوعی ثبت شد.',
+        actionEn: 'Return request submitted.',
+        tone: 'info',
+      },
+    ],
+  }
+  returnsList.push(created)
+  return HttpResponse.json(created, { status: 201 })
 })
 
 const approve = http.post(
@@ -534,4 +624,4 @@ const reject = http.post(
   },
 )
 
-export const returnHandlers = [list, approve, reject]
+export const returnHandlers = [list, create, approve, reject]

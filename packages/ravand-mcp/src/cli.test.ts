@@ -1,9 +1,12 @@
 // The `ravand` CLI as people run it: built, spawned, with stdout as a pipe.
 import { execFileSync, spawn } from 'node:child_process'
 import {
+  cpSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs'
@@ -21,8 +24,10 @@ const dirs: string[] = []
 
 beforeAll(() => {
   // Build into a temporary folder so the test runs this source without touching dist/.
-  out = mkdtempSync(join(tmpdir(), 'ravand-cli-build-'))
-  dirs.push(out)
+  const root = mkdtempSync(join(tmpdir(), 'ravand-cli-build-'))
+  dirs.push(root)
+  out = join(root, 'dist')
+  cpSync(join(pkg, 'data'), join(root, 'data'), { recursive: true })
   execFileSync(
     join(pkg, 'node_modules/.bin/tsc'),
     ['-p', join(pkg, 'tsconfig.build.json'), '--outDir', out],
@@ -42,6 +47,8 @@ function ravand(args: string[], cwd = pkg) {
     (done, fail) => {
       const child = spawn(process.execPath, [cli, ...args], {
         cwd,
+        // pnpm's NODE_PATH would find this repo's msw in every app.
+        env: { ...process.env, NODE_PATH: '' },
         stdio: ['ignore', 'pipe', 'pipe'],
       })
       const stdout: Buffer[] = []
@@ -232,7 +239,8 @@ describe('ravand add', () => {
   })
 
   it('scaffolds a starter panel without a feature name and passes ravand check', async () => {
-    const dir = app({})
+    // An msw without a worker to copy, wherever the temporary folder is.
+    const dir = app({ 'node_modules/msw/package.json': '{ "exports": {} }' })
     const added = await ravand(['add', 'panel', '--locale', 'en'], dir)
     expect(added.code).toBe(0)
     expect(added.stdout).toContain('wrote vite.config.ts')
@@ -240,9 +248,45 @@ describe('ravand add', () => {
     expect(readFileSync(join(dir, 'vite.config.ts'), 'utf8')).toContain(
       "routeToken: '__layout'",
     )
+    expect(added.stdout).toContain('msw init public --save')
+    // The check says what to run.
     const checked = await ravand(['check', dir])
-    expect(checked.code).toBe(0)
-    expect(checked.stdout).toMatch(/ 0 problems/)
+    expect(checked.code).toBe(1)
+    expect(checked.stdout).toContain('msw init public --save')
+    expect(checked.stdout).toMatch(/ 1 problem,/)
+  })
+
+  it("copies MSW's worker, and writes features in the panel's language", async () => {
+    const dir = app({})
+    const msw = join(dir, 'node_modules/msw')
+    mkdirSync(msw, { recursive: true })
+    writeFileSync(join(msw, 'mockServiceWorker.js'), '// worker')
+    writeFileSync(join(dir, 'package.json'), '{}')
+    const added = await ravand(['add', 'panel', '--title', 'کلینیک مهر'], dir)
+    expect(added.stdout).toContain('wrote public/mockServiceWorker.js')
+    expect((await ravand(['check', dir])).stdout).toMatch(/ 0 problems/)
+    // Written just now: no word about it, or about the files that are new.
+    expect(added.stdout).not.toMatch(/msw init|are kept/)
+    const feature = await ravand(['add', 'list', 'form', 'Patients'], dir)
+    expect(feature.stdout).toContain(
+      "changed src/modules/Panel/auth.ts: added 'patients.read' and 'patients.write'",
+    )
+    expect(feature.stdout).not.toContain('REQUIRED')
+    expect(
+      readFileSync(join(dir, 'src/modules/Patients/schemas.ts'), 'utf8'),
+    ).toContain("label: 'جستجو'")
+  })
+
+  it("takes a name after `panel` as the panel's name, with the same steps done", async () => {
+    const dir = app({ 'node_modules/msw/mockServiceWorker.js': '// worker' })
+    writeFileSync(join(dir, 'package.json'), '{}')
+    const added = await ravand(['add', 'panel', 'کلینیک مهر'], dir)
+    expect(added.code).toBe(0)
+    expect(added.stdout).toContain('wrote public/mockServiceWorker.js')
+    expect(added.stdout).not.toContain('msw init')
+    const html = readFileSync(join(dir, 'index.html'), 'utf8')
+    expect(html).toContain('<html lang="fa" dir="rtl">')
+    expect(html).toContain('<title>کلینیک مهر</title>')
   })
 
   it('keeps an index.html and tsconfig.json that are already there', async () => {
@@ -253,6 +297,53 @@ describe('ravand add', () => {
     expect(added.stdout).toContain('kept your index.html')
     expect(added.stdout).toContain('wrote tsconfig.json')
     expect(readFileSync(join(dir, 'index.html'), 'utf8')).toBe('<!-- mine -->')
+  })
+
+  it.each([
+    ['pnpm-workspace.yaml', "packages:\n  - 'apps/*'\n"],
+    ['package.json', '{ "workspaces": ["apps/*"] }'],
+  ])('writes nothing in a workspace root (%s)', async (file, code) => {
+    const root = app({ [file]: code, 'apps/admin/package.json': '{}' })
+    const before = readdirSync(root)
+    for (const args of [
+      ['add', 'panel', 'Shop'],
+      ['add', 'list', 'Orders'],
+    ]) {
+      const { code: exit, stderr, stdout } = await ravand(args, root)
+      expect(exit).toBe(1)
+      expect(stdout).toBe('')
+      expect(stderr).toContain(
+        `${realpathSync(root)} is the root of a workspace (`,
+      )
+      expect(stderr).toContain('--dir <app folder>/src')
+    }
+    expect(readdirSync(root)).toEqual(before)
+    // An app in the workspace, from its folder or by --dir, and the first line names it.
+    const admin = join(realpathSync(root), 'apps/admin')
+    const added = await ravand(
+      ['add', 'panel', 'Shop', '--dir', 'apps/admin/src'],
+      root,
+    )
+    expect(added.code).toBe(0)
+    expect(added.stdout.split('\n')[0]).toBe(`Writing to ${admin}`)
+    expect(readFileSync(join(admin, 'index.html'), 'utf8')).toContain('Shop')
+    expect((await ravand(['add', 'list', 'Orders'], admin)).code).toBe(0)
+    // The app's folder without src/ is the same app.
+    await ravand(['add', 'panel', '--dir', 'apps/shop'], root)
+    expect(readdirSync(join(root, 'apps')).sort()).toEqual(['admin', 'shop'])
+    expect(readdirSync(join(root, 'apps/shop'))).toContain('index.html')
+  })
+
+  it('writes in a single app that has a workspace file or is the root itself', async () => {
+    const settings = app({
+      'pnpm-workspace.yaml': 'allowBuilds:\n  esbuild: true\n',
+    })
+    expect((await ravand(['add', 'panel'], settings)).code).toBe(0)
+    const rootApp = app({
+      'package.json': '{ "workspaces": ["packages/*"] }',
+      'vite.config.ts': 'export default {}',
+    })
+    expect((await ravand(['add', 'list', 'Orders'], rootApp)).code).toBe(0)
   })
 
   it('rejects --api-prefix without a value', async () => {
@@ -275,7 +366,7 @@ describe('ravand add', () => {
       '<html lang="de-DE" dir="ltr">',
     )
     expect(readFileSync(join(dir, 'src/routes/__root.tsx'), 'utf8')).toContain(
-      '<RavandProvider locale="de-DE" errors={errors}>',
+      '<RavandProvider locale="de-DE" strings={strings} uiStrings={uiStrings} errors={errors}>',
     )
     expect(readFileSync(join(dir, 'src/main.tsx'), 'utf8')).toContain(
       'z.locales.de()',
@@ -300,7 +391,7 @@ describe('ravand add', () => {
     expect(stdout).toContain("label: 'Search'")
     expect(stdout).not.toMatch(/\p{Script=Arabic}/u)
     expect(stdout).toContain(
-      "REQUIRED (won't type-check otherwise): add 'vehicles.read'",
+      "REQUIRED (won't type-check otherwise): in src/modules/Panel/auth.ts add `| 'vehicles.read'`",
     )
   })
 })

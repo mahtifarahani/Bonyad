@@ -6,14 +6,17 @@ export async function previewOption(
   role: 'menuitem' | 'menuitemcheckbox' | 'menuitemradio',
   name: string,
 ) {
-  if (!(await page.getByRole('menu').count()))
+  const item = page.getByRole(role, { name, exact: true })
+  if (!(await item.count()))
     await page
       .getByRole('button', { name: 'گزینه‌های پیش‌نمایش', exact: true })
       .click()
-  const item = page.getByRole(role, { name, exact: true })
   await item.waitFor()
   return item
 }
 
-export const showPrevious = async (page: Page) =>
-  (await previewOption(page, 'menuitemcheckbox', 'دیدن نسخهٔ قبل')).click()
+export async function showPrevious(page: Page) {
+  await (await previewOption(page, 'menuitemcheckbox', 'دیدن نسخهٔ قبل')).click()
+  // The next call must open the menu again, not find this one closing.
+  await page.getByRole('menu').waitFor({ state: 'hidden' })
+}

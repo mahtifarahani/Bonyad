@@ -22,6 +22,48 @@ export function uiImportLines(component) {
 const examplesPath = (component) => `${component.name}.examples.md`
 const hasExamplesDoc = (component) => Boolean(component.exampleNames?.length)
 
+/** A type or signature that only points at UI SDK's: the resolved props say more. */
+const isOnlyName = (code) =>
+  /\w+Primitive\b/.test(code) && !/^ +['\w-]+\??:/m.test(code)
+
+const isPart = (component, entry) =>
+  /^[A-Z]/.test(entry.name) &&
+  !entry.isType &&
+  component.kind === 'addition' &&
+  Boolean(component.parts)
+
+// A default that is not the one you'd expect of an optional prop, when it is short.
+const defaultText = (value) =>
+  value && value.length < 24 && !/^(?:false|undefined|null)$/.test(value)
+    ? ` = ${value}`
+    : ''
+
+const uiProp = ({ name, optional, type, default: value }) =>
+  `${/^[\w$]+$/.test(name) ? name : `'${name}'`}${optional ? '?' : ''}: ${type}${defaultText(value)}`
+
+/** Own props as in the source, then those of each part as TypeScript resolves them. */
+function uiPropsBlock(component, source) {
+  return [
+    ...(source ? [component.props] : []),
+    ...(component.parts ?? []).map(({ names, props, rare }) =>
+      [
+        `${names.join(', ')} { ${props.map(uiProp).join('; ')} }`,
+        ...(rare.length ? [`  // rarely: ${rare.join(', ')}`] : []),
+      ].join('\n'),
+    ),
+    ...(component.lists ?? []).map(({ name, props }) =>
+      [
+        `type ${name} = {`,
+        ...props.map(
+          (prop) =>
+            `  ${uiProp(prop)}${prop.description ? ` // ${prop.description}` : ''}`,
+        ),
+        '}',
+      ].join('\n'),
+    ),
+  ].join('\n\n')
+}
+
 /**
  * A component's page, compact, since an agent reads ten at once: what to import (every export is in
  * those lines), notes, the Ravand field that wraps it, its API (variants, parts, props) and one
@@ -36,7 +78,7 @@ export function uiComponentDoc(component) {
   if (typeImport) lines.push(`- Type import: \`${typeImport}\``)
   if (component.ravandField)
     lines.push(
-      `- In a Ravand form: \`${component.ravandField}\` (\`@bonyad/ravand/form\`; see @bonyad/ravand's \`fields.md\`)`,
+      `- In a Ravand form: \`${component.ravandField}\` (\`@bonyad/ravand/form\`; see @bonyad/ravand's \`fields.md\`)${component.ravandDifference ? `. ${component.ravandDifference}` : ''}`,
     )
   if (hasExamplesDoc(component)) {
     const names = component.exampleNames
@@ -64,15 +106,18 @@ export function uiComponentDoc(component) {
       component.dataSlots.map((slot) => `\`${slot}\``).join(', '),
       '',
     )
-  if (component.baseUiNotes?.length)
+  if (component.notes?.length)
     lines.push(
       '## Notes',
       '',
-      ...component.baseUiNotes.map((note) => `- ${note}`),
+      ...component.notes.map((note) => `- ${note}`),
       '',
     )
-  if (component.props)
-    lines.push('## Props', '', fence(component.props, 'ts'), '')
+  const source = component.props && !isOnlyName(component.props)
+  if (source || component.parts?.length)
+    lines.push('## Props', '', fence(uiPropsBlock(component, source), 'ts'), '')
+  if (component.functions)
+    lines.push('## Marks and their options', '', component.functions, '')
   const extras = component.additionalExports ?? []
   const propsOf = (entry) =>
     extras.find((other) => other.name === `${entry.name}Props`)
@@ -80,6 +125,7 @@ export function uiComponentDoc(component) {
     (entry) =>
       // A `tv` config is under Variants, and a part's props type goes with the part.
       !component.variants.some((config) => config.name === entry.name) &&
+      Boolean(entry.description || entry.signature) &&
       !extras.some((other) => propsOf(other) === entry),
   )
   if (shown.length) {
@@ -88,8 +134,13 @@ export function uiComponentDoc(component) {
       lines.push(`### ${entry.name}`, '')
       if (entry.description) lines.push(entry.description, '')
       // A component is its props; its signature only repeats them.
-      const signature = propsOf(entry)?.signature ?? entry.signature
-      if (signature) lines.push(fence(signature, 'ts'), '')
+      const signature = (propsOf(entry)?.signature ?? entry.signature)
+        ?.split(/\n\n(?=(?:export )?(?:type|interface) )/)
+        // The types under it, unless the page has them above.
+        .filter((block, i) => i === 0 || !lines.some((l) => l.includes(block)))
+        .join('\n\n')
+      if (signature && !(isPart(component, entry) && isOnlyName(signature)))
+        lines.push(fence(signature, 'ts'), '')
       for (const example of entry.examples ?? [])
         lines.push(fence(example.replace(/^```\w*\n?|```$/g, '')), '')
     }
@@ -303,7 +354,7 @@ export function renderUi(manifest) {
   const index = [
     `# ${manifest.package}`,
     '',
-    `> Bonyad's HeroUI-inspired shadcn/ui kit for any language, RTL or LTR (Base UI, base-vega style, Tabler icons, YekanBakh for Arabic-script languages) plus Bonyad additions. One import path per component.`,
+    `> Bonyad's HeroUI-inspired shadcn/ui kit for any language, RTL or LTR (UI SDK, ui-sdk-vega style, Tabler icons, YekanBakh for Arabic-script languages) plus Bonyad additions. One import path per component.`,
     '',
     '## Rules',
     '',
@@ -339,6 +390,12 @@ export function renderUi(manifest) {
 
 // ---------------------------------------------------------------- ravand
 
+const anchor = (heading) =>
+  heading
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-|-$/g, '') || 'section'
+
 export function ravandExportDoc(entry) {
   const lines = [`### ${entry.name}`, '']
   if (entry.description) lines.push(entry.description, '')
@@ -353,14 +410,38 @@ export function ravandExportDoc(entry) {
   return lines.join('\n')
 }
 
-export function ravandModuleDoc(module) {
+export function ravandModuleDoc(module, { fieldNames } = {}) {
+  const fieldExports =
+    module.name === 'form' && fieldNames?.size
+      ? new Set(
+          [...fieldNames].flatMap((name) => [`${name}Field`, `${name}Props`]),
+        )
+      : null
+  const shown = fieldExports
+    ? module.exports.filter((entry) => !fieldExports.has(entry.name))
+    : module.exports
+  const indexLinks = shown
+    .filter((entry) => !entry.typeOnly)
+    .map((entry) => `[\`${entry.name}\`](#${anchor(entry.name)})`)
+  const fieldSummary = fieldExports
+    ? [
+        '## Field components',
+        '',
+        'Every `field.<Name>` is documented in `fields.md`. Individual exports for custom `createFormHook` setups: ' +
+          [...fieldNames].map((name) => `\`${name}Field\``).join(', ') +
+          ' (and `<Name>Props`).',
+        '',
+      ]
+    : []
   return (
     [
       `# ${module.importPath}`,
       '',
       module.summary,
       '',
-      ...module.exports.map(ravandExportDoc),
+      ...(indexLinks.length ? [`Index: ${indexLinks.join(' · ')}`, ''] : []),
+      ...shown.map(ravandExportDoc),
+      ...fieldSummary,
     ]
       .join('\n')
       .trimEnd() + '\n'
@@ -371,6 +452,10 @@ const fenceLang = (path) =>
   path.endsWith('.tsx') ? 'tsx' : path.endsWith('.css') ? 'css' : 'ts'
 
 export function ravandRecipeDoc(recipe) {
+  const fileIndex = recipe.files.map(
+    (file) =>
+      `[\`${file.path.replace(/^src\/(?:modules\/)?/, '')}\`](#${anchor(file.path)})`,
+  )
   const dependencyLines = recipe.dependencies?.length
     ? [
         '## Other files used',
@@ -391,6 +476,7 @@ export function ravandRecipeDoc(recipe) {
       '',
       recipe.summary,
       '',
+      ...(fileIndex.length ? [`Files: ${fileIndex.join(' · ')}`, ''] : []),
       ...(recipe.points.length
         ? [...recipe.points.map((point) => `- ${point}`), '']
         : []),
@@ -412,21 +498,22 @@ export function ravandFieldsDoc(fields) {
   const lines = [
     '# Form fields (`field.<Name>`)',
     '',
-    'Inside `<form.AppField name="…">{(field) => …}</form.AppField>` (from `useAppForm`, `@bonyad/ravand/form`). Each field renders shadcn\'s Field markup (label, control, description, error) around the `@bonyad/ui` input it is named after. Every field also takes `label`, `description` and `required` (`FieldOptions`); props not listed go to the input.',
+    'Inside `<form.AppField name="…">{(field) => …}</form.AppField>` (`useAppForm`, `@bonyad/ravand/form`). Most-used fields first. Every field takes `label`, `description`, `required` (`FieldOptions`) plus its `@bonyad/ui` props.',
     '',
-    '| Field | `@bonyad/ui` input | Value in the form | Extra props |',
+    '| Field | `@bonyad/ui` input | Value | Extra props |',
     '| --- | --- | --- | --- |',
     ...fields.map(
       (field) =>
-        `| \`field.${field.name}\` | ${field.uiImport ? `\`${field.uiImport}\`` : '—'} | \`${(field.valueType ?? 'unknown').replaceAll('|', '\\|')}\` | ${field.extraProps?.length ? field.extraProps.map((prop) => `\`${prop}\``).join(', ') : '—'} |`,
+        `| \`field.${field.name}\` | ${field.uiImport ? `\`${field.uiImport}\`` : '—'} | \`${field.valueType.replaceAll('|', '\\|')}\`${field.valueFormat ? `: \`${field.valueFormat}\`` : ''} | ${field.extraProps?.length ? field.extraProps.map((prop) => `\`${prop}\``).join(', ') : '—'} |`,
     ),
     '',
   ]
   for (const field of fields) {
     lines.push(`## field.${field.name}`, '')
     if (field.description) lines.push(field.description, '')
-    if (field.example)
-      lines.push(fence(field.example.replace(/^```\w*\n?|```$/g, '')), '')
+    if (field.difference) lines.push(field.difference, '')
+    for (const example of field.examples)
+      lines.push(fence(example.replace(/^```\w*\n?|```$/g, '')), '')
   }
   return lines.join('\n').trimEnd() + '\n'
 }
@@ -456,8 +543,9 @@ export function ravandPageIdeasDoc(ideas) {
 
 export function renderRavand(manifest) {
   const docs = {}
+  const fieldNames = new Set((manifest.fields ?? []).map((f) => f.name))
   for (const module of manifest.modules)
-    docs[`${module.name}.md`] = ravandModuleDoc(module)
+    docs[`${module.name}.md`] = ravandModuleDoc(module, { fieldNames })
   for (const recipe of manifest.recipes)
     docs[`recipes/${recipe.slug}.md`] = ravandRecipeDoc(recipe)
   if (manifest.fields?.length)
@@ -466,6 +554,19 @@ export function renderRavand(manifest) {
     docs['staticData.md'] = ravandStaticDataDoc(manifest.staticData)
   if (manifest.pageIdeas?.length)
     docs['page-ideas.md'] = ravandPageIdeasDoc(manifest.pageIdeas)
+  const moduleExportsList = (module) => {
+    const names = module.exports
+      .filter(
+        (entry) =>
+          !entry.typeOnly &&
+          !(
+            module.name === 'form' &&
+            fieldNames.has(entry.name.replace(/Field$/, ''))
+          ),
+      )
+      .map((entry) => `\`${entry.name}\``)
+    return names.length ? ` — ${names.join(', ')}` : ''
+  }
   const index = [
     `# ${manifest.package}`,
     '',
@@ -479,24 +580,24 @@ export function renderRavand(manifest) {
     '',
     ...manifest.modules.map(
       (module) =>
-        `- [${module.importPath}](docs/${module.name}.md): ${module.summary}`,
+        `- [${module.importPath}](docs/${module.name}.md)${moduleExportsList(module)}`,
     ),
     '',
     '## Reference',
     '',
     ...(docs['fields.md']
       ? [
-          '- [Form fields](docs/fields.md): every `field.<Name>`, the `@bonyad/ui` input it renders and the value it stores.',
+          '- [Form fields](docs/fields.md): every `field.<Name>` (most-used first), `@bonyad/ui` input, value type and props.',
         ]
       : []),
     ...(docs['staticData.md']
       ? [
-          '- [Route staticData](docs/staticData.md): `title`, `icon`, `permission`, `menu`, `tab`.',
+          '- [Route staticData](docs/staticData.md): `title`, `icon`, `permission`, `menu`, `tab`, `hotkey`.',
         ]
       : []),
     ...(docs['page-ideas.md']
       ? [
-          '- [Page ideas](docs/page-ideas.md): layouts for dashboards, reports, lists, details, queues and boards, to choose from before writing a page.',
+          '- [Page ideas](docs/page-ideas.md): layouts for dashboards, reports, lists, details, queues and boards.',
         ]
       : []),
     '',
@@ -504,7 +605,7 @@ export function renderRavand(manifest) {
     '',
     ...manifest.recipes.map(
       (recipe) =>
-        `- [${recipe.title}](docs/recipes/${recipe.slug}.md): ${recipe.summary}`,
+        `- [${recipe.title}](docs/recipes/${recipe.slug}.md): ${recipe.summary} (${recipe.files.map((f) => f.path.replace(/^src\/(?:modules\/)?/, '')).join(', ')})`,
     ),
     '',
   ].join('\n')

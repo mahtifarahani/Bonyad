@@ -8,6 +8,7 @@ import ravandGuidelines from '../../../../docs/ravand-guidelines.md?raw'
 import storybookGuidelines from '../../../../docs/storybook-guidelines.md?raw'
 import stylingGuidelines from '../../../../docs/styling-guidelines.md?raw'
 import testing from '../../../../docs/testing.md?raw'
+import migrating from '../../../../docs/migrating-to-2.md?raw'
 import versioning from '../../../../docs/versioning.md?raw'
 import evalsReadme from '../../../../tooling/evals/README.md?raw'
 import ravandMcpReadme from '../../../../packages/ravand-mcp/README.md?raw'
@@ -78,6 +79,15 @@ export const wikiArticles: WikiArticle[] = [
     group: 'Guidelines',
     path: 'docs/versioning.md',
     content: versioning,
+  },
+  {
+    slug: 'migrating-to-2',
+    title: 'Moving to version 2',
+    description:
+      'What changes in an app that comes from version 1, now that the components run on UI SDK.',
+    group: 'Guidelines',
+    path: 'docs/migrating-to-2.md',
+    content: migrating,
   },
   {
     slug: 'component-guidelines',

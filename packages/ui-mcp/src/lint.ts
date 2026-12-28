@@ -272,21 +272,7 @@ function mutedCardTitles(code: string): number[] {
     // `**:[svg]:text-muted-foreground` and `hover:…` don't colour the text inside.
     if (tag.endsWith('/>') || !/(?<=["'`\s])text-muted-foreground\b/.test(tag))
       continue
-    // The matching closing tag, past nested elements of the same name.
-    const name = m[1]!.replace('.', '\\.')
-    let depth = 1
-    let close = code.length
-    for (const t of code
-      .slice(end)
-      .matchAll(new RegExp(`<(/?)${name}(?=[\\s>/])`, 'g'))) {
-      const at = end + t.index
-      if (t[1]) depth--
-      else if (!code.slice(at, openingTagEnd(code, at)).endsWith('/>')) depth++
-      if (depth === 0) {
-        close = at
-        break
-      }
-    }
+    const close = closingTagStart(code, m[1]!, end)
     for (const title of code
       .slice(end, close)
       .matchAll(/<CardTitle(?=[\s>])/g)) {
@@ -298,15 +284,408 @@ function mutedCardTitles(code: string): number[] {
   return [...found]
 }
 
-/** End (exclusive) of the JSX opening tag at `start`: its `>` outside braces. */
+/** End (exclusive) of the JSX opening tag at `start`: its `>` outside braces and quotes. */
 function openingTagEnd(code: string, start: number): number {
   let depth = 0
   for (let i = start; i < code.length; i++) {
-    if (code[i] === '{') depth++
-    else if (code[i] === '}') depth--
-    else if (code[i] === '>' && depth === 0) return i + 1
+    const c = code[i]!
+    if (c === '{') depth++
+    else if (c === '}') depth--
+    else if (depth === 0 && (c === '"' || c === "'")) {
+      // `className="[&>svg]:size-4"`
+      const close = code.indexOf(c, i + 1)
+      if (close === -1) return code.length
+      i = close
+    } else if (c === '>' && depth === 0) return i + 1
   }
   return code.length
+}
+
+/** Start of the tag that closes `<name>` whose children begin at `from`, past nested ones. */
+function closingTagStart(code: string, name: string, from: number): number {
+  let depth = 1
+  for (const t of code
+    .slice(from)
+    .matchAll(
+      new RegExp(`<(/?)${name.replaceAll('.', '\\.')}(?=[\\s>/])`, 'g'),
+    )) {
+    const at = from + t.index
+    if (t[1]) depth--
+    else if (!code.slice(at, openingTagEnd(code, at)).endsWith('/>')) depth++
+    if (depth === 0) return at
+  }
+  return code.length
+}
+
+// Buttons that take their name from their children. Others (`RowAction`, `CreateButton`,
+// `ConfirmButton`, `SidebarTrigger`, `DialogClose`…) are left alone: they may name themselves.
+const NAMED_BY_CHILDREN =
+  /<(Button|InputGroupButton|button|\w+Trigger)(?=[\s>])/g
+// `{…}` spreads may bring the name; an id may belong to a `<label htmlFor>`.
+const MAY_HAVE_NAME =
+  /(?<=\s)\{\s*\.\.\.|(?<![\w.-])(?:aria-label|aria-labelledby|title|id|children)\s*=|(?<![\w.-])aria-hidden(?=[\s=/>])/
+const ICON = /<(?:[\w.]+\.)?(?:Icon[A-Z\d]?\w*|\w+Icon|icon)(?=[\s/>])/g
+
+/** `children` are only icons: `<IconX />`, an `<svg>`, or a choice between them. */
+function onlyIcons(children: string): boolean {
+  let rest = children
+  let icons = 0
+  for (;;) {
+    ICON.lastIndex = 0
+    const m = ICON.exec(rest)
+    if (!m) break
+    const end = openingTagEnd(rest, m.index)
+    const tag = rest.slice(m.index, end)
+    if (
+      !tag.endsWith('/>') ||
+      MAY_HAVE_NAME.test(tag.replace('aria-hidden', ''))
+    )
+      return false
+    rest = rest.slice(0, m.index) + rest.slice(end)
+    icons++
+  }
+  rest = rest.replace(/<svg\b[\s\S]*?<\/svg>/g, (svg) => {
+    if (/<(?:title|text)\b|aria-label/.test(svg)) return svg
+    icons++
+    return ''
+  })
+  if (!icons) return false
+  // What is left of `{open ? <IconX /> : <IconMenu />}` and `{busy && <IconLoader />}`.
+  const choice =
+    /\{\s*(?:[^{}<>?'"`]+\?\s*(?:\(\s*\))?\s*:\s*(?:\(\s*\)|null)?|[^{}<>'"`]+&&\s*(?:\(\s*\))?|)\s*\}/g
+  return !rest.replace(choice, '').trim()
+}
+
+// `hidden sm:inline` or `max-sm:hidden`: text that isn't there on a phone names nothing there.
+const HIDDEN_ON_PHONE =
+  /<(span|div|p)\b[^<>]*\bclassName="(?:[^"]*\s)?(?:max-(?:sm|md|lg):)?hidden(?:\s[^"]*)?"[^<>]*>[^<]*<\/\1>/g
+
+/** Where each button is that holds only an icon and says its name nowhere (at least on a phone). */
+function namelessButtons(code: string): number[] {
+  const found: number[] = []
+  // UI SDK's tooltip names a trigger that has no name of its own.
+  const tooltips = [...code.matchAll(/<Tooltip(?=[\s>])/g)].map(({ index }) => [
+    index,
+    closingTagStart(code, 'Tooltip', openingTagEnd(code, index)),
+  ])
+  for (const m of code.matchAll(NAMED_BY_CHILDREN)) {
+    const end = openingTagEnd(code, m.index)
+    const tag = code.slice(m.index, end)
+    if (tag.endsWith('/>') || MAY_HAVE_NAME.test(tag)) continue
+    // A trigger may name itself (`SidebarTrigger`), unless it renders one of our buttons.
+    if (
+      m[1]!.endsWith('Trigger') &&
+      !/\brender=\{\s*\(?\s*<(?:Button|InputGroupButton|button)\b[^<]*\/>\s*\)?\s*\}/.test(
+        tag,
+      )
+    )
+      continue
+    const children = code.slice(end, closingTagStart(code, m[1]!, end))
+    const onPhone = children.replace(HIDDEN_ON_PHONE, '')
+    // A tooltip only describes a button that has text, also when a phone doesn't show that text.
+    if (
+      onPhone === children &&
+      tooltips.some(([from, to]) => m.index > from! && m.index < to!)
+    )
+      continue
+    if (onlyIcons(onPhone)) found.push(m.index)
+  }
+  return found
+}
+
+// Names a position in a list usually has.
+const INDEX_NAME = /^(?:i|j|k|n|idx|index|\w+Index)$/
+
+/** The parts of the code where `name` is a list's index: `rows.map((row, i) => …)`, `for (let i = 0…`. */
+function isIndex(code: string, at: number, name: string): boolean {
+  if (!INDEX_NAME.test(name)) return false
+  const callback = new RegExp(
+    `(?:\\.(?:map|flatMap|forEach)\\(|\\bArray\\s*\\.\\s*from\\((?:[^()]|\\([^()]*\\))*?,)\\s*(?:async\\s+)?\\(\\s*(?:\\w+|\\[[^\\]]*\\]|\\{[^}]*\\})\\s*(?::[^,()]*)?,\\s*${name}\\s*(?::\\s*number\\s*)?,?\\s*\\)\\s*(?::[^=]*)?=>`,
+    'g',
+  )
+  for (const m of code.matchAll(callback)) {
+    if (m.index > at) break
+    if (at < expressionEnd(code, m.index + m[0].length, true, [])) return true
+  }
+  for (const m of code.matchAll(
+    new RegExp(`\\bfor\\s*\\(\\s*let\\s+${name}\\s*=\\s*\\d`, 'g'),
+  )) {
+    if (m.index > at) break
+    const body = code.indexOf('{', m.index)
+    if (
+      body !== -1 &&
+      at > body &&
+      at < expressionEnd(code, body + 1, true, [])
+    )
+      return true
+  }
+  return false
+}
+
+/**
+ * Is `expression` surely a plain number: a literal, arithmetic, an index, `Math.…`, `….length` or
+ * `random.int(1, 40)`? A name or a call that may give a formatted text never is.
+ */
+function isPlainNumber(code: string, at: number, expression: string): boolean {
+  let e = expression.trim()
+  for (;;) {
+    const inner = /^(?:String)?\(([\s\S]*)\)$/.exec(e)?.[1]
+    // `(a) + (b)` isn't wrapped.
+    if (inner === undefined || expressionEnd(inner, 0, true, []) < inner.length)
+      break
+    e = inner.trim()
+  }
+  e = e.replace(/\.toString\(\)$/, '')
+  // Quotes, conditions and comparisons may choose between texts.
+  if (/['"`?=<>&|{}]/.test(e)) return false
+  let call: string
+  do {
+    call = e
+    e = e
+      .replace(/\bMath\.\w+\([^()]*\)/g, '0')
+      .replace(
+        /\b(?:\w+\.)*(?:int|integer|randomInt|randInt)\(\s*[\d_]+\s*,\s*[\d_]+\s*\)/g,
+        '0',
+      )
+      .replace(/(?<!\w)\(([^()]*)\)/g, (_, inner: string) =>
+        /^[\w.\s]+$/.test(inner) ? inner : /[-+*/%]/.test(inner) ? '0' : inner,
+      )
+  } while (e !== call)
+  if (e.includes('(')) return false
+  // `NAMES[i % 3]` is a name, not a number.
+  e = e.replace(/\[[^[\]]*\]/g, '')
+  if (!/^[\w.\s\-+*/%]+$/.test(e)) return false
+  const operands = e.split(/[-+*/%]/).map((part) => part.trim())
+  const isNumber = (part: string) =>
+    /^\d[\d_.]*$/.test(part) ||
+    /^\w+(?:\.\w+)*\.length$/.test(part) ||
+    isIndex(code, at, part)
+  if (operands.length === 1) return isNumber(operands[0]!)
+  // `city + 1` still ends in a Latin digit; `first + last` may be two texts.
+  return /[-*/%]/.test(e) || operands.some(isNumber)
+}
+
+// `patient.nationalId`, `row.original.guardian_phone`: the server's digits. A bare `phone` may be formatted already.
+const DIGITS_FIELD =
+  /^\w+(?:(?:\?|!)?\.\w+)*(?:\?|!)?\.(?:(?:\w*_)?(?:phone|mobile|tel|telephone|(?:phone|mobile)_?number|national_?(?:id|code)|postal_?code)|\w*[a-z](?:Phone|Mobile|Tel|Telephone|(?:Phone|Mobile)Number|National(?:Id|ID|Code)|PostalCode)|(?:phone|mobile)Number|national(?:Id|ID|Code)|postalCode)$/
+
+/** `کد ملی {patient.nationalId}` in JSX text: a phone number or an ID as the server gives it. */
+function digitFieldsInJsx(code: string): { index: number; text: string }[] {
+  const text = new RegExp(
+    `(?<=[>}])[^<>{}"'\`;=$]*${PERSIAN}[^<>{}"'\`;=$]*\\{\\s*([\\w.?!]+)\\s*\\}`,
+    'gu',
+  )
+  return [...code.matchAll(text)]
+    .filter((m) => DIGITS_FIELD.test(m[1]!))
+    .map((m) => ({ index: m.index + m[0].lastIndexOf(m[1]!), text: m[1]! }))
+}
+
+/** `${…}` that puts a plain number, a phone number or an ID in a Persian template literal. */
+function numbersInPersian(
+  code: string,
+): { index: number; text: string; digits?: boolean }[] {
+  const found: { index: number; text: string; digits?: boolean }[] = []
+  const persian = new RegExp(PERSIAN, 'u')
+  const scan = (from: number, to: number) => {
+    for (let i = from; i < to;) {
+      if (!opensLiteral(code, i)) {
+        i++
+        continue
+      }
+      if (code[i] !== '`') {
+        i = literalEnd(code, i, [])
+        continue
+      }
+      const start = i
+      const parts: [number, number][] = []
+      let text = ''
+      for (i++; i < to && code[i] !== '`';) {
+        if (code[i] === '\\') i += 2
+        else if (code[i] === '$' && code[i + 1] === '{') {
+          const end = expressionEnd(code, i + 2, true, [])
+          parts.push([i + 2, end])
+          i = end + 1
+        } else text += code[i++]
+      }
+      i++
+      const shown =
+        persian.test(text) &&
+        !CONVERTED.test(code.slice(Math.max(0, start - 40), start))
+      for (const [open, end] of parts) {
+        const expression = code.slice(open, end)
+        if (shown && isPlainNumber(code, open, expression))
+          found.push({ index: open, text: expression.trim() })
+        else if (shown && DIGITS_FIELD.test(expression.trim()))
+          found.push({ index: open, text: expression.trim(), digits: true })
+        else scan(open, end)
+      }
+    }
+  }
+  scan(0, code.length)
+  return found
+}
+
+/**
+ * Where bars are drawn by hand: a `height` in percent, or a share of a maximum, inside a `.map()`.
+ * A width may be a progress bar, a `Skeleton` is no chart, and an element with a `top` is an event
+ * on a day's calendar.
+ */
+function handMadeBars(code: string): number[] {
+  const found: number[] = []
+  let mapEnd = 0
+  let reported = false
+  for (const m of code.matchAll(/\.map\(|<([A-Za-z][\w.]*)(?=\s)/g)) {
+    if (!m[1]) {
+      if (m.index < mapEnd) continue
+      mapEnd = expressionEnd(code, m.index + m[0].length, true, [])
+      reported = false
+      continue
+    }
+    if (m.index > mapEnd || reported || /Skeleton/.test(m[1])) continue
+    const tag = code.slice(m.index, openingTagEnd(code, m.index))
+    const style = /\sstyle=\{\{/.exec(tag)
+    if (
+      !style ||
+      /animate-pulse/.test(tag) ||
+      /[\s{,](?:top|bottom|insetBlockStart)\s*[:,}]/.test(
+        tag.slice(style.index),
+      )
+    )
+      continue
+    const height = /\b(?:height|blockSize)\s*:\s*/.exec(tag.slice(style.index))
+    if (!height) continue
+    const from = style.index + height.index + height[0].length
+    let value = tag.slice(from, expressionEnd(tag, from, false, []))
+    // `height: barHeight`, with `const barHeight = \`${…}%\`` above.
+    const name = /^\w+$/.exec(value.trim())?.[0]
+    if (name) {
+      const declared = [
+        ...code
+          .slice(0, m.index)
+          .matchAll(new RegExp(`\\bconst\\s+${name}\\s*=\\s*`, 'g')),
+      ].at(-1)
+      if (!declared) continue
+      const at = declared.index + declared[0].length
+      value = code.slice(at, expressionEnd(code, at, false, []))
+    }
+    // `100%` alone is a layout; a value in percent comes from the data.
+    if (
+      /\}%`|\+\s*['"]%['"]/.test(value) ||
+      /\/\s*\(?\s*[\w.]*(?:max|peak|highest|largest)/i.test(value)
+    ) {
+      found.push(m.index)
+      reported = true
+    }
+  }
+  return found
+}
+
+// UI SDK throws for a part outside its own root. Sheet is Dialog's primitive, so their parts mix.
+const OVERLAYS: Record<string, string> = {
+  Dialog: 'Dialog',
+  Sheet: 'Dialog',
+  AlertDialog: 'AlertDialog',
+  Drawer: 'Drawer',
+  Popover: 'Popover',
+  HoverCard: 'HoverCard',
+}
+const OVERLAY_ROOT =
+  /^(Dialog|Sheet|AlertDialog|Drawer|Popover|HoverCard)(?:Content)?$/
+const OVERLAY_PART =
+  /^(Dialog|Sheet|AlertDialog|Drawer|Popover)(Title|Description|Close|Cancel)$/
+const RADIO_ITEM = /^(DropdownMenu|ContextMenu|Menubar)RadioItem$/
+const MENU_CONTENT = /^(?:DropdownMenu|ContextMenu|Menubar)(?:Sub)?Content$/
+
+/** The components around the tag at `at`, outermost first; `undefined` when it is in a tag's prop. */
+function componentsAround(code: string, at: number): string[] | undefined {
+  const around: string[] = []
+  for (const m of code
+    .slice(0, at)
+    .matchAll(/(?<![\w.])<([A-Za-z][\w.]*)(?=[\s>/])/g)) {
+    const end = openingTagEnd(code, m.index)
+    if (end > at) return undefined
+    if (
+      /^[A-Z]|\./.test(m[1]!) &&
+      code[end - 2] !== '/' &&
+      closingTagStart(code, m[1]!, end) > at
+    )
+      around.push(m[1]!)
+  }
+  return around
+}
+
+/** Parts of `@bonyad/ui` that crash the page: in the JSX of another overlay, or without their group. */
+function misplacedParts(
+  code: string,
+): { index: number; message: string; fix: string }[] {
+  const imported = new Set(
+    [
+      ...code.matchAll(
+        /\bimport\s*\{([^}]*)\}\s*from\s*['"]@bonyad\/ui\/[^'"]+['"]/g,
+      ),
+    ].flatMap((m) => m[1]!.split(',').map((name) => name.trim())),
+  )
+  const found: { index: number; message: string; fix: string }[] = []
+  for (const m of code.matchAll(/(?<![\w.])<([A-Z]\w*)(?=[\s/>])/g)) {
+    const name = m[1]!
+    if (!imported.has(name)) continue
+    const part = OVERLAY_PART.exec(name)
+    const menu = RADIO_ITEM.exec(name)?.[1]
+    if (!part && !menu) continue
+    const around = componentsAround(code, m.index)
+    if (!around) continue
+    const isWrong = (parent: string) =>
+      imported.has(parent) && (part ? OVERLAY_ROOT : MENU_CONTENT).test(parent)
+    const nearest = around.findLastIndex(isWrong)
+    if (nearest === -1) continue
+    // A component of the app's own may bring the right parent.
+    if (
+      around
+        .slice(nearest + 1)
+        .some(
+          (parent) =>
+            !imported.has(parent) &&
+            !/^(?:React\.)?Fragment$|^(?:Form|ModalHotkeysScope)$|\.AppForm$/.test(
+              parent,
+            ),
+        )
+    )
+      continue
+    if (menu) {
+      if (around.some((parent) => parent.endsWith('RadioGroup'))) continue
+      found.push({
+        index: m.index,
+        message: `<${name}> is outside <${menu}RadioGroup>, so the page crashes when the menu opens.`,
+        fix: `Put <${menu}RadioGroup value={…} onValueChange={…}> around the <${name}>s.`,
+      })
+      continue
+    }
+    const family = OVERLAYS[part![1]!]
+    if (
+      around.some(
+        (parent) => OVERLAYS[OVERLAY_ROOT.exec(parent)?.[1] ?? ''] === family,
+      )
+    )
+      continue
+    const root = OVERLAY_ROOT.exec(around[nearest]!)![1]!
+    // A popover in a dialog may close the dialog.
+    const closes = part![2] === 'Close' || part![2] === 'Cancel'
+    if (closes && /^(?:Popover|HoverCard)$/.test(root)) continue
+    const right = closes
+      ? root === 'AlertDialog'
+        ? 'AlertDialogCancel'
+        : `${root}Close`
+      : `${root}${part![2]}`
+    found.push({
+      index: m.index,
+      message: `<${name}> is inside <${root}>, so the page crashes when it opens.`,
+      fix:
+        root === 'HoverCard'
+          ? 'A hover card has no such part: write a plain <p>, or use Popover.'
+          : `Use <${right}> from '@bonyad/ui/${root === 'AlertDialog' ? 'alert-dialog' : root.toLowerCase()}'.`,
+    })
+  }
+  return found
 }
 
 const isCode = (file: string) => /\.[cm]?[jt]sx?$/.test(file)
@@ -428,7 +807,7 @@ export function classText(code: string): string {
 }
 
 /**
- * Bonyad's source rules for one file: `@bonyad/ui` imports, Base UI's `render` prop, Tabler
+ * Bonyad's source rules for one file: `@bonyad/ui` imports, UI SDK's `render` prop, Tabler
  * icons, `tailwind-variants` helpers, logical (RTL/LTR) classes and theme colours. Comments
  * never report, and physical classes report only in a styling context (`className`, `class`,
  * `tv(…)`, `cn(…)`…), never in copy or other strings; every issue has its line and a fix.
@@ -511,10 +890,10 @@ export function lintUiSource(
     for (const m of code.matchAll(AS_CHILD))
       add(
         'error',
-        'base-ui',
+        'as-child',
         m.index,
-        'asChild is a Radix prop; @bonyad/ui components are built on Base UI.',
-        '@bonyad/ui uses Base UI, not Radix: replace asChild with the render prop, e.g. render={<Link ... />}',
+        'asChild is a Radix prop; @bonyad/ui components are built on UI SDK.',
+        '@bonyad/ui uses UI SDK, not Radix: replace asChild with the render prop, e.g. render={<Link ... />}',
       )
 
   for (const m of code.matchAll(LUCIDE_IMPORT))
@@ -551,6 +930,44 @@ export function lintUiSource(
     }
   }
 
+  if (options.persianDigits)
+    for (const { index, text, digits } of [
+      ...numbersInPersian(code),
+      ...(/\.[jt]sx$/.test(file)
+        ? digitFieldsInJsx(code).map((hit) => ({ ...hit, digits: true }))
+        : []),
+    ])
+      if (digits)
+        add(
+          'warn',
+          'digits',
+          index,
+          `Latin digits in Persian text: ${text} is shown as the server gives it.`,
+          `Write formatDigits(${text}), from useLocale(), or toPersianDigits(${text}) from '@bonyad/ui/lib/persian' outside a component.`,
+        )
+      else
+        add(
+          'warn',
+          'digits',
+          index,
+          `Latin digits in Persian text: \${${text}} is a plain number.`,
+          `Write \${formatNumber(${/^String\(/.test(text) ? text.slice(7, -1) : text})}: from useLocale(), or '@bonyad/ui/lib/persian' outside a component (toPersianDigits for a code or a year).`,
+        )
+
+  if (/\.[jt]sx$/.test(file))
+    for (const index of handMadeBars(code))
+      add(
+        'warn',
+        'chart',
+        index,
+        'Hand-made bar chart (heights from the data): bars with a height in % stay empty when a parent has no fixed height, and it has no axis, tooltip or text for a screen reader.',
+        "Use Chart, defineChart and barY from '@bonyad/ui/chart': ui_get_component({ name: \"chart\" }) has a bar chart to copy. For one value's progress use Progress or Meter.",
+      )
+
+  if (importsUi && /\.[jt]sx$/.test(file))
+    for (const { index, message, fix } of misplacedParts(code))
+      add('error', 'parts', index, message, fix)
+
   if (importsUi && /\.[jt]sx$/.test(file))
     for (const index of mutedCardTitles(code))
       add(
@@ -559,6 +976,16 @@ export function lintUiSource(
         index,
         'CardTitle is inside a text-muted-foreground element, so the title is grey, unlike other cards.',
         'Put the muted colour on the icon or the description only, e.g. <CardTitle className="flex items-center gap-2"><IconPackage className="size-4 text-muted-foreground" />…</CardTitle>.',
+      )
+
+  if (importsUi && /\.[jt]sx$/.test(file))
+    for (const index of namelessButtons(code))
+      add(
+        'warn',
+        'a11y',
+        index,
+        'Icon-only button without a name, at least on a phone: a screen reader only says "button".',
+        'Say what it does: aria-label="Close" on the button (in the app\'s language), or <span className="sr-only">Close</span> beside the icon. Text under `hidden` or `max-sm:hidden` is no name on a phone. A Tooltip names a button that has no text at all.',
       )
 
   // Only real class names: `ml-2` in copy, a label or a URL is not a class.

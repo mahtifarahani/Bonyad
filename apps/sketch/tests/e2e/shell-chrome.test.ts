@@ -444,11 +444,12 @@ test('settings uses effective defaults, writes effort and opens submenus to the 
   const model = data.models.find((m) => m.id === data.default)!
   await page.getByTestId('settings-menu-trigger').click()
   await page.getByRole('menuitem', { name: /^میزان استدلال / }).click()
-  const sub = page.locator('[data-slot="dropdown-menu-sub-content"]')
+  const sub = page.getByRole('menu', { name: /^میزان استدلال/ })
   await sub.waitFor()
   await expect
     .poll(() => sub.getByRole('menuitemradio', { checked: true }).textContent())
     .toBe(EFFORT_LABELS[model.defaultEffort!])
+  await settle(page)
   const menu = await page.getByTestId('settings-menu').boundingBox()
   const subBox = await sub.boundingBox()
   // shadcn's sub content overlaps its menu by a few pixels.

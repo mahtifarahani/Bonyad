@@ -41,4 +41,21 @@ describe('HotkeyKbd', () => {
       '[@media(hover:none)]:hidden',
     )
   })
+
+  it('keeps its keys out of a control’s name, and readable elsewhere', () => {
+    render(
+      <>
+        <button type="button">
+          New order <HotkeyKbd hotkey="C" />
+        </button>
+        <p data-testid="text">
+          Press <HotkeyKbd hotkey="C" />
+        </p>
+      </>,
+    )
+    expect(screen.getByRole('button', { name: 'New order' })).toBeTruthy()
+    expect(
+      screen.getByTestId('text').querySelector('[aria-hidden="true"]'),
+    ).toBeNull()
+  })
 })

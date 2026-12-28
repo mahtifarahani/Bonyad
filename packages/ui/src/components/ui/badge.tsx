@@ -1,5 +1,9 @@
-import { mergeProps } from "@base-ui/react/merge-props"
-import { useRender } from "@base-ui/react/use-render"
+import type * as React from "react"
+import {
+  mergeProps,
+  renderElement,
+  type RenderProp,
+} from "@ui-sdk/react/primitive"
 import { cn, tv, type VariantProps } from "tailwind-variants"
 
 const badgeVariants = tv({
@@ -10,7 +14,7 @@ const badgeVariants = tv({
         secondary:
           "border-border/60 bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
         destructive:
-          "border-destructive-soft/50 bg-destructive-soft/20 text-destructive focus-visible:ring-destructive/20 dark:border-destructive-soft/30 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive-soft/24",
+          "border-destructive-soft/50 bg-tint-destructive-soft/20 text-destructive focus-visible:ring-destructive/20 dark:border-destructive-soft/30 dark:focus-visible:ring-destructive/40 [a]:hover:bg-tint-destructive-soft/24",
         outline:
           "border-border bg-card text-foreground [a]:hover:bg-accent",
         ghost:
@@ -37,19 +41,19 @@ const badgeVariants = tv({
         variant: "secondary",
         color: ["primary", "success", "warning", "info", "destructive"],
         class:
-          "border-tone-soft/50 bg-tone-soft/20 text-tone-text focus-visible:ring-tone-text/20 dark:border-tone-soft/30 [a]:hover:bg-tone-soft/24",
+          "border-tone-soft/50 bg-tint-tone-soft/20 text-tone-text focus-visible:ring-tone-text/20 dark:border-tone-soft/30 [a]:hover:bg-tint-tone-soft/24",
       },
       {
         variant: "outline",
         color: ["primary", "secondary", "success", "warning", "info", "destructive"],
         class:
-          "border-tone-text/30 text-tone-text focus-visible:ring-tone-text/20 [a]:hover:bg-tone-soft/16",
+          "border-tone-text/30 text-tone-text focus-visible:ring-tone-text/20 [a]:hover:bg-tint-tone-soft/16",
       },
       {
         variant: "ghost",
         color: ["primary", "secondary", "success", "warning", "info", "destructive"],
         class:
-          "text-tone-text hover:bg-tone-soft/16 hover:text-tone-text",
+          "text-tone-text hover:bg-tint-tone-soft/16 hover:text-tone-text",
       },
       {
         variant: "link",
@@ -70,22 +74,23 @@ function Badge({
   color,
   render,
   ...props
-}: useRender.ComponentProps<"span"> & VariantProps<typeof badgeVariants>) {
-  return useRender({
-    defaultTagName: "span",
-    props: mergeProps<"span">(
+}: Omit<React.ComponentProps<"span">, "color"> & { render?: RenderProp } & VariantProps<
+    typeof badgeVariants
+  >) {
+  return renderElement(
+    "span",
+    mergeProps(
+      { "data-slot": "badge", "data-variant": variant, "data-color": color },
       {
         className: cn(badgeVariants({ variant, color }), className),
       },
       props
     ),
-    render,
-    state: {
-      slot: "badge",
-      variant,
-      color,
-    },
-  })
+    render
+  )
 }
 
 export { Badge, badgeVariants }
+
+/** The props of `Badge`. */
+export type BadgeProps = React.ComponentProps<typeof Badge>

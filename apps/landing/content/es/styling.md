@@ -132,7 +132,7 @@ Usa `cn` y `tv` de `tailwind-variants` en lugar de `class-variance-authority`, `
 
 <!-- code 6 -->
 
-[`Button`](/docs/ui/button) y [`Toggle`](/docs/ui/toggle) también admiten la firma funcional `className={(state) => ...}` de Base UI; Bonyad resuelve la función antes de pasar el resultado a `tv`.
+[`Button`](/docs/ui/button) y [`Toggle`](/docs/ui/toggle) también admiten la firma funcional `className={(state) => ...}` de UI SDK; Bonyad resuelve la función antes de pasar el resultado a `tv`.
 
 ## Layout RTL y LTR con utilidades lógicas
 

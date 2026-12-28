@@ -1,8 +1,11 @@
 'use client'
 
 import * as React from 'react'
-import { mergeProps } from '@base-ui/react/merge-props'
-import { useRender } from '@base-ui/react/use-render'
+import {
+  mergeProps,
+  renderElement,
+  type RenderProp,
+} from '@ui-sdk/react/primitive'
 import { cn, tv, type VariantProps } from 'tailwind-variants'
 
 import { useUiStrings } from '@/lib/ui-strings'
@@ -311,17 +314,20 @@ function BottomNavigationList({
   )
 }
 
-type BottomNavigationItemProps = useRender.ComponentProps<'button'> &
-  Omit<React.ComponentProps<'button'>, 'color'> &
-  VariantProps<typeof bottomNavigationItemVariants> & {
+type BottomNavigationItemProps = Omit<
+  React.ComponentProps<'button'>,
+  'color'
+> & { render?: RenderProp } & VariantProps<
+    typeof bottomNavigationItemVariants
+  > & {
     /** Marks this destination as active and sets `aria-current="page"` unless overridden. */
     isActive?: boolean
   }
 
 /**
  * One interactive destination (or center primary `action`) inside
- * `BottomNavigationList`. Renders a `<button>` by default; pass Base UI's
- * `render` prop to compose with router links (`render={<Link to="/orders" />}`).
+ * `BottomNavigationList`. Renders a `<button>` by default; the
+ * `render` prop composes it with router links (`render={<Link to="/orders" />}`).
  *
  * @example
  * <BottomNavigationItem isActive render={<Link to="/orders" />}>
@@ -339,26 +345,24 @@ function BottomNavigationItem({
 }: BottomNavigationItemProps) {
   const { labelVisibility } = React.use(BottomNavigationContext)
 
-  return useRender({
-    defaultTagName: 'button',
-    props: mergeProps<'button'>(
+  return renderElement(
+    'button',
+    mergeProps(
       {
-        ...(render ? {} : { type: 'button' as const }),
+        'data-slot': 'bottom-navigation-item',
+        'data-variant': variant,
+        'data-active': isActive ? '' : undefined,
+        'data-labelvisibility': labelVisibility,
+        ...(render ? {} : { type: 'button' }),
         'aria-current':
           ariaCurrent ??
           (isActive && variant !== 'action' ? 'page' : undefined),
-        className: cn(bottomNavigationItemVariants({ variant }), className),
       },
+      { className: cn(bottomNavigationItemVariants({ variant }), className) },
       props,
     ),
     render,
-    state: {
-      slot: 'bottom-navigation-item',
-      variant,
-      active: isActive,
-      labelVisibility,
-    },
-  })
+  )
 }
 
 type BottomNavigationIconProps = React.ComponentProps<'span'>

@@ -95,3 +95,5 @@ function JalaliCalendar({
 }
 
 export { JalaliCalendar }
+/** The props of `JalaliCalendar`: those of `Calendar`. */
+export type { CalendarProps as JalaliCalendarProps }

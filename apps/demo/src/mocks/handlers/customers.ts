@@ -1,3 +1,4 @@
+import { normalizeSearchText } from '@bonyad/ui/lib/locale'
 import { toPersianDigits } from '@bonyad/ui/lib/persian'
 import { delay, HttpResponse, http } from 'msw'
 
@@ -57,7 +58,8 @@ const vipRefusal = (request: Request) =>
     { status: 409 },
   )
 
-const includes = (value: string, q: string) => value.toLowerCase().includes(q)
+const includes = (value: string, q: string) =>
+  normalizeSearchText(value).includes(q)
 
 /**
  * GET /api/customers?page&size&sort=field.dir&q&tier=a,b&active&joined_from&joined_to — offset
@@ -70,7 +72,7 @@ const list = http.get('/api/customers', async ({ request }) => {
   const size = Number(params.get('size') ?? 20)
   const tiers = params.get('tier')?.split(',').filter(Boolean) ?? []
   const active = params.get('active')
-  const q = params.get('q')?.trim().toLowerCase()
+  const q = normalizeSearchText(params.get('q') ?? '')
   const from = params.get('joined_from')
   const to = params.get('joined_to')
   const [field, dir] = (params.get('sort') ?? 'joinedAt.desc').split('.') as [

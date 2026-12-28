@@ -132,7 +132,7 @@ Utilisez `cn` et `tv` de `tailwind-variants` plutôt que `class-variance-authori
 
 <!-- code 6 -->
 
-[`Button`](/docs/ui/button) et [`Toggle`](/docs/ui/toggle) acceptent aussi la signature fonctionnelle `className={(state) => ...}` de Base UI : Bonyad résout la fonction avant de passer le résultat à `tv`.
+[`Button`](/docs/ui/button) et [`Toggle`](/docs/ui/toggle) acceptent aussi la signature fonctionnelle `className={(state) => ...}` d’UI SDK : Bonyad résout la fonction avant de passer le résultat à `tv`.
 
 ## Mises en page RTL et LTR avec les classes logiques
 

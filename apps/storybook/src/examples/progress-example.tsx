@@ -1,5 +1,3 @@
-"use client"
-
 import * as React from "react"
 
 import {
@@ -37,11 +35,11 @@ function ProgressValues() {
   return (
     <Example title="نوار پیشرفت">
       <div className="flex w-full flex-col gap-4">
-        <Progress value={0} />
-        <Progress value={25} className="w-full" />
-        <Progress value={50} />
-        <Progress value={75} />
-        <Progress value={100} />
+        <Progress aria-label="پیشرفت بارگذاری" value={0} />
+        <Progress aria-label="پیشرفت بارگذاری" value={25} className="w-full" />
+        <Progress aria-label="پیشرفت بارگذاری" value={50} />
+        <Progress aria-label="پیشرفت بارگذاری" value={75} />
+        <Progress aria-label="پیشرفت بارگذاری" value={100} />
       </div>
     </Example>
   )
@@ -64,8 +62,9 @@ function ProgressControlled() {
   return (
     <Example title="کنترل‌شده">
       <div className="flex w-full flex-col gap-4">
-        <Progress value={value} className="w-full" />
+        <Progress aria-label="پیشرفت بارگذاری" value={value} className="w-full" />
         <Slider
+          aria-label="پیشرفت"
           value={value}
           onValueChange={(value) => setValue(value as number)}
           min={0}
@@ -112,7 +111,7 @@ function FileUploadList() {
     <Example title="فهرست بارگذاری فایل">
       <ItemGroup>
         {files.map((file) => (
-          <Item key={file.id} size="xs" className="px-0">
+          <Item role="listitem" key={file.id} size="xs" className="px-0">
             <ItemMedia variant="icon">
               <IconFile className="size-5" />
             </ItemMedia>
@@ -120,7 +119,7 @@ function FileUploadList() {
               <ItemTitle className="inline">{file.name}</ItemTitle>
             </ItemContent>
             <ItemContent>
-              <Progress value={file.progress} className="w-32" />
+              <Progress aria-label={file.name} value={file.progress} className="w-32" />
             </ItemContent>
             <ItemActions className="w-16 justify-end">
               <span className="text-sm text-muted-foreground">

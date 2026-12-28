@@ -42,7 +42,8 @@ test('returns work queue: three panes, hotkeys, approve and reject flow', async 
   await approveDialog
     .getByRole('button', { name: /تأیید و ثبت بازگشت وجه/ })
     .click()
-  await expect(approveDialog).toBeHidden()
+  // Out of the page: a dialog that is still fading keeps the page's hotkeys off.
+  await expect(page.locator('[role="dialog"]')).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'RET-402' })).toBeVisible()
 
   // Reject via R hotkey with a reason and move to the next item
@@ -61,6 +62,31 @@ test('returns work queue: three panes, hotkeys, approve and reject flow', async 
   await expect.poll(() => search(page).tab).toBe('done')
   await expect(page.getByText('RET-401')).toBeVisible()
   await expectNoAxeViolations(page)
+})
+
+test('the internal note suggests teammates after @, and Escape closes only the list', async ({
+  page,
+}) => {
+  await page.goto('/returns?id=ret-1')
+  await page.getByRole('button', { name: /^تأیید و بازگشت وجه/ }).click()
+  const dialog = page.getByRole('dialog')
+  const note = dialog.getByRole('textbox', { name: /یادداشت داخلی/ })
+  const people = page.getByRole('option')
+
+  await note.pressSequentially('لطفاً @')
+  await expect(people.first()).toBeVisible()
+  await expectNoAxeViolations(page)
+  await page.keyboard.press('Escape')
+  await expect(people).toHaveCount(0)
+  await expect(dialog).toBeVisible()
+
+  await note.fill('')
+  await note.pressSequentially('لطفاً @نیما')
+  await expect(people).toHaveText(['نیما کاظمی'])
+  await page.keyboard.press('Enter')
+  await expect(note).toHaveValue('لطفاً @نیما کاظمی ')
+  await dialog.getByRole('button', { name: /تأیید و ثبت بازگشت وجه/ }).click()
+  await expect(dialog).toBeHidden()
 })
 
 test.describe('on a phone', () => {
@@ -92,4 +118,57 @@ test.describe('on a phone', () => {
     await page.getByRole('button', { name: 'بازگشت به صف' }).click()
     await expect.poll(() => search(page).id).toBeUndefined()
   })
+})
+
+test('a return is registered in steps, each checked before the next', async ({
+  page,
+}) => {
+  await page.goto('/returns')
+  // The queue's own «new» button answers C too.
+  await page.getByRole('heading', { name: 'RET-401' }).waitFor()
+  await page.keyboard.press('c')
+  await expect(page).toHaveURL(/\/returns\/new/)
+  const next = page.getByRole('button', { name: 'مرحلهٔ بعد' })
+  const order = page.getByLabel('سفارش ارسال‌شده')
+
+  // An empty step stays, shows its own error and focuses the field.
+  await next.click()
+  await expect(page.getByText('سفارش را انتخاب کنید.')).toBeVisible()
+  await expect(order).toBeFocused()
+  await expectNoAxeViolations(page)
+
+  const fill = async () => {
+    await order.click()
+    await page.getByRole('option').first().click()
+    await next.click()
+    // The next step starts without errors.
+    await expect(page.getByLabel('تعداد')).toBeVisible()
+    await expect(page.getByText('کالا را انتخاب کنید.')).toHaveCount(0)
+    await page.getByLabel('کالای مرجوعی').click()
+    await page.getByRole('option').first().click()
+    await next.click()
+    await page.getByLabel('علت').click()
+    await page.getByRole('option', { name: 'انصراف از خرید' }).click()
+    await page.getByLabel('توضیح مشتری').fill('رنگ دیگری می‌خواست.')
+  }
+  await fill()
+  await expectNoAxeViolations(page)
+
+  // Back keeps what was filled in.
+  await page.getByRole('button', { name: 'مرحلهٔ قبل' }).click()
+  await expect(page.getByLabel('تعداد')).toHaveValue('۱')
+  await next.click()
+  await expect(page.getByLabel('توضیح مشتری')).toHaveValue('رنگ دیگری می‌خواست.')
+  await page.getByRole('button', { name: 'ثبت مرجوعی' }).click()
+  await expect(page).toHaveURL(/\/returns\?id=ret-10/)
+  await expect(page.getByRole('heading', { name: 'RET-410' })).toBeVisible()
+
+  // The same item again: the server refuses it, and the form opens the step it belongs to.
+  await page.getByRole('link', { name: /ثبت مرجوعی/ }).click()
+  await fill()
+  await page.getByRole('button', { name: 'ثبت مرجوعی' }).click()
+  await expect(
+    page.getByText('برای این کالا یک مرجوعی در صف است.'),
+  ).toBeVisible()
+  await expect(page.getByLabel('کالای مرجوعی')).toBeVisible()
 })

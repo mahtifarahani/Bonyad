@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 import { afterAll, describe, expect, it } from 'vitest'
 
-import { check, formatCheck, resolveSrc } from './check.js'
+import { check, formatCheck, panelLocale, resolveSrc } from './check.js'
 
 const demoSrc = resolve(
   dirname(fileURLToPath(import.meta.url)),
@@ -138,7 +138,7 @@ describe('ravand check', () => {
         rule: 'page-name',
         file: 'modules/Reports/Page.tsx',
         message:
-          'modules/Reports/Page.tsx should export ReportsPage (or ReportPage)',
+          'modules/Reports/Page.tsx should export ReportsPage (or ReportPage), not WrongPage',
       },
     ])
   })
@@ -283,9 +283,7 @@ describe('ravand check', () => {
 
     const result = check(dir)
     expect(result.problems.map((p) => `${p.rule} ${p.file}:${p.line}`)).toEqual(
-      [
-        'base-ui-as-child modules/Orders/components/ActionLink/ActionLink.tsx:8',
-      ],
+      ['as-child modules/Orders/components/ActionLink/ActionLink.tsx:8'],
     )
     expect(result.problems[0].fix).toContain('render={<Link ... />}')
   })
@@ -449,6 +447,152 @@ describe('ravand check', () => {
     expect(result.problems[0].fix).toContain('actionsColumn')
   })
 
+  it("flags a list's create button that isn't a CreateButton", () => {
+    const page = (name: string, body: string) =>
+      `export function ${name}Page() {\n  return (\n${body}\n  )\n}\n`
+    const dir = app({
+      'modules/Orders/Page.tsx': page(
+        'Orders',
+        `<PageLayout actions={can('x') && (\n<Link to="/orders/new">New order</Link>)}>`,
+      ),
+      'modules/Trainers/Page.tsx': page(
+        'Trainers',
+        `<PageLayout actions={\n<Button onClick={() => add()}>\n<IconUserPlus /> New trainer</Button>}>`,
+      ),
+      'modules/Rooms/Page.tsx': page(
+        'Rooms',
+        `<PageLayout actions={<Button onClick={() => void showModal(CreateRoomDialog)}>New</Button>}>`,
+      ),
+      'modules/Settings/modules/Grades/Page.tsx': page(
+        'SettingsGrades',
+        `<div><Button onClick={() => void showModal(GradeDialog)}>\n<IconPlus />Grade</Button>\n<table.DataTable /></div>`,
+      ),
+      // Fine: the part itself, by hand with its key, no create button, a form's "add row".
+      'modules/Customers/Page.tsx': page(
+        'Customers',
+        `<PageLayout actions={<><Button><IconPlus /></Button><CreateButton>New</CreateButton></>}>`,
+      ),
+      'modules/Tasks/Page.tsx': page(
+        'Tasks',
+        `useHotkey(ravandHotkeys.create, add), <PageLayout actions={<Button><IconPlus /><HotkeyKbd /></Button>}>`,
+      ),
+      'modules/Logs/Page.tsx': page(
+        'Logs',
+        `<PageLayout actions={<Button>Export</Button>}><table.DataTable />`,
+      ),
+      'modules/Orders/modules/Detail/Page.tsx': page(
+        'OrderDetail',
+        `<PageLayout actions={<Button><IconPlus /> Add a note</Button>}>`,
+      ),
+      'modules/Profile/Page.tsx': page(
+        'Profile',
+        `<PageLayout><Button><IconPlus /> Add a phone</Button>`,
+      ),
+    })
+    expect(rules(dir)).toEqual([
+      'create-button modules/Orders/Page.tsx:4',
+      'create-button modules/Rooms/Page.tsx:3',
+      'create-button modules/Settings/modules/Grades/Page.tsx:3',
+      'create-button modules/Trainers/Page.tsx:5',
+    ])
+    expect(check(dir).problems[0].fix).toContain('<CreateButton render=')
+  })
+
+  it('says how to fix a missing worker, a vendor split by size and English texts', () => {
+    const root = app({
+      'src/mocks/browser.ts':
+        'export const worker = setupWorker(...handlers)\n',
+      'src/routes/__root.tsx':
+        'const x = (\n  <RavandProvider locale="ar-EG" errors={errors}>\n)\n',
+      'src/modules/Panel/strings.ts':
+        "export const strings = {\n  cancel: 'Cancel',\n}\n",
+      'vite.config.ts': [
+        'export default defineConfig({ build: { rolldownOptions: { output: {',
+        "  codeSplitting: { groups: [{ name: 'vendor', test: /node_modules/,",
+        '    maxSize: 300_000 }] },',
+        '} } } })',
+      ].join('\n'),
+    })
+    const src = join(root, 'src')
+    expect(rules(src)).toEqual([
+      'mock-worker mocks/browser.ts:1',
+      'vendor-split ../vite.config.ts:3',
+      'panel-strings routes/__root.tsx:2',
+      'panel-strings modules/Panel/strings.ts:2',
+    ])
+    expect(formatCheck(check(src))).toContain('msw init public --save')
+    // Only some files: nothing about the app as a whole.
+    expect(check(src, ['routes']).problems).toEqual([])
+
+    mkdirSync(join(root, 'public'))
+    writeFileSync(join(root, 'public/mockServiceWorker.js'), '')
+    writeFileSync(
+      join(root, 'vite.config.ts'),
+      "codeSplitting: { groups: [{ name: 'react', test: /react/ }] }",
+    )
+    expect(rules(src)).toEqual([
+      'panel-strings routes/__root.tsx:2',
+      'panel-strings modules/Panel/strings.ts:2',
+    ])
+  })
+
+  it('finds a label record given to z.enum', () => {
+    const src = join(
+      app({
+        'src/modules/Stays/schemas.ts': [
+          'const a = {',
+          '  status: z.enum(STATUSES).optional().meta({ options: STATUS_LABELS }),',
+          "  kind: z.enum(kinds).optional().meta({ label: 'Kind', options: kinds }),",
+          '}',
+        ].join('\n'),
+      }),
+      'src',
+    )
+    expect(rules(src)).toEqual(['enum-labels modules/Stays/schemas.ts:3'])
+  })
+
+  it("reads the panel's locale", () => {
+    const of = (attrs: string, html = '') =>
+      panelLocale(
+        join(
+          app({
+            'src/routes/__root.tsx': `<RavandProvider ${attrs}>`,
+            'index.html': html,
+          }),
+          'src',
+        ),
+      )
+    expect(of('locale="fa-IR"')).toBe('fa-IR')
+    expect(of('errors={errors}')).toBe('en-US')
+    expect(of('locale={LOCALE}', '<html lang="ar-EG" dir="rtl">')).toBe('ar-EG')
+    expect(panelLocale(app({ 'main.tsx': 'x' }))).toBeUndefined()
+    expect(panelLocale('/no/such/src')).toBeUndefined()
+  })
+
+  it('lets pages import types and helpers from modules/API, not the client', () => {
+    const dir = app({
+      'modules/API/client.ts': 'export const request = () => fetch(url)\n',
+      'modules/API/model.ts': 'export const isOverdue = (x) => x.due < now\n',
+      'modules/Orders/Page.tsx':
+        "import { isOverdue } from '@/modules/API/model'\nimport { request } from '@/modules/API/client'\nexport function OrdersPage() {}\n",
+    })
+    expect(rules(dir)).toEqual(['http-client modules/Orders/Page.tsx:2'])
+  })
+
+  it("names the table's folder and barrel for its columns", () => {
+    const dir = app({
+      'modules/Invoices/components/InvoicesTable/columns.tsx':
+        'export const invoiceColumns = []\n',
+      'modules/Invoices/components/invoiceColumns/index.ts':
+        "export { x } from './x'\n",
+    })
+    const [table, columns] = check(dir).problems
+    expect(table.fix).toContain("export { invoiceColumns } from './columns'")
+    expect(columns.fix).toContain(
+      'modules/Invoices/components/InvoiceTable/columns.tsx',
+    )
+  })
+
   it('flags MoneyCell / formatMoney without currency on a non-Persian RavandProvider', () => {
     const missingCurrency = app({
       'routes/__root.tsx': [
@@ -523,5 +667,536 @@ describe('ravand check', () => {
       'modules/Orders/Page.tsx': `export function OrdersPage() { return <cell.MoneyCell /> }\n`,
     })
     expect(check(arrowBeforeCurrency).problems).toEqual([])
+  })
+})
+
+const PAGE = `export function OrdersPage() { return <table.DataTableToolbar /> }
+import { ordersSearch } from './schemas'
+`
+const CONSTANTS = `export const ORDER_COLORS = { paid: 'success', in_transit: 'info' }
+export const ORDER_LABELS: Record<Status, string> = { paid: 'پرداخت‌شده', in_transit: 'در راه' }
+export const ORDER_STATUSES = Object.keys(ORDER_LABELS) as [Status, ...Status[]]
+`
+const schemas = (filter: string) =>
+  `import { ORDER_STATUSES } from './constants'
+export const ordersSearch = tableSearch({
+  filters: {
+    q: z.string().optional().meta({ label: 'جستجو' }),
+    status: ${filter},
+  },
+  sort: ['total'],
+})
+`
+
+describe('filter-options', () => {
+  const problems = (filter: string, page = PAGE) =>
+    check(
+      app({
+        'modules/Orders/constants.ts': CONSTANTS,
+        'modules/Orders/schemas.ts': schemas(filter),
+        'modules/Orders/Page.tsx': page,
+      }),
+    ).problems.filter(({ rule }) => rule === 'filter-options')
+
+  it('gives the line to write for an enum filter without options', () => {
+    const [problem, ...rest] = problems(
+      "z\n      .array(z.enum(ORDER_STATUSES))\n      .optional()\n      .meta({ label: 'وضعیت' })",
+    )
+    expect(rest).toEqual([])
+    expect(problem).toMatchObject({
+      file: 'modules/Orders/schemas.ts',
+      line: 5,
+      message: expect.stringContaining('(paid, in_transit)'),
+    })
+    expect(problem!.fix).toContain(
+      "Write .meta({ label: 'وضعیت', options: ORDER_LABELS }) and import { ORDER_LABELS } from './constants'.",
+    )
+  })
+
+  it('finds the labels by their keys, and lists the values when there are none', () => {
+    expect(
+      problems("z.enum(['paid', 'in_transit']).optional()")[0]!.fix,
+    ).toContain('options: ORDER_LABELS })')
+    expect(
+      problems(
+        "z.enum(['low', 'high']).optional().meta({ label: 'اولویت' })",
+      )[0]!.fix,
+    ).toContain("options: { low: '…', high: '…' } })")
+  })
+
+  it.each([
+    [
+      "z.enum(ORDER_STATUSES).optional().meta({ label: 'x', options: ORDER_LABELS })",
+    ],
+    ['z.enum(ORDER_STATUSES).optional().meta({ hidden: true })'],
+    ['z.enum(ORDER_STATUSES).optional().meta(hidden)'],
+    ["z.enum(ORDER_STATUSES).optional().meta({ ...shared, label: 'x' })"],
+    // Its options come from the server.
+    ["z.array(z.string()).optional().meta({ label: 'محله' })"],
+    // The values are the words the user reads.
+    [
+      "z.enum(['Ready for approval', 'Paid']).optional().meta({ label: 'Status' })",
+    ],
+  ])('says nothing about %s', (filter) => {
+    expect(problems(filter)).toEqual([])
+  })
+
+  it('says nothing when the page draws its own filters', () => {
+    const filter = "z.enum(ORDER_STATUSES).optional().meta({ label: 'x' })"
+    const own = PAGE.replace(
+      '<table.DataTableToolbar />',
+      "<table.DataTableToolbar>{(bind) => <Status {...bind('status')} />}</table.DataTableToolbar>",
+    )
+    expect(problems(filter, own)).toEqual([])
+    expect(
+      problems(
+        filter,
+        PAGE.replace('<table.DataTableToolbar />', '<Filters />'),
+      ),
+    ).toEqual([])
+  })
+})
+
+describe('package-export', () => {
+  const problems = (code: string, files: Record<string, string> = {}) => {
+    const dir = app({ 'src/hooks/x.ts': code, ...files })
+    return check(join(dir, 'src')).problems
+  }
+
+  it('names the real exports for a guessed one, or where the name lives', () => {
+    const found = problems(
+      "import {\n  useAppTable,\n  DataTableFilters,\n  type RowActionProps,\n  CreateButton as New,\n} from '@bonyad/ravand/table'\n",
+    )
+    expect(found.map(({ rule, line }) => `${rule}:${line}`)).toEqual([
+      'package-export:3',
+      'package-export:5',
+    ])
+    expect(found[0]!.fix).toMatch(/^It exports DataTable/)
+    expect(found[1]!.fix).toBe(
+      "Import CreateButton from '@bonyad/ravand/layouts'.",
+    )
+  })
+
+  it('takes the installed version at its word', () => {
+    const installed = {
+      'node_modules/@bonyad/ravand/package.json': JSON.stringify({
+        exports: { './table': { types: './table.d.ts' } },
+      }),
+      'node_modules/@bonyad/ravand/table.d.ts':
+        "export { type A, NewThing } from './x';\n",
+    }
+    const code = (name: string) =>
+      `import { ${name} } from '@bonyad/ravand/table'\n`
+    expect(problems(code('NewThing'), installed)).toEqual([])
+    expect(problems(code('Gone'), installed)[0]!.fix).toContain('A, NewThing')
+  })
+})
+
+describe('wrapper', () => {
+  const found = (page: string) =>
+    check(app({ 'modules/Orders/components/A/A.tsx': page }))
+      .problems.filter(({ rule }) => rule === 'wrapper')
+      .map(({ line, message }) => `${line} ${/<[^>]+>/.exec(message)![0]}`)
+  const table = (jsx: string, before = '') => `export function A() {
+  const table = useAppTable({ columns, data })
+  ${before}
+  return (
+    ${jsx}
+  )
+}
+`
+
+  it('flags a part of a table outside its AppTable', () => {
+    expect(
+      found(
+        table(`<PageLayout actions={can && <Button onClick={() => go()}>a</Button>}>
+      <div>{view === 'table' && <table.DataTableToolbar />}</div>
+      <table.AppTable><table.DataTable query={q} /></table.AppTable>
+      <table.DataTablePagination />
+    </PageLayout>`),
+      ),
+    ).toEqual(['6 <table.DataTableToolbar>', '8 <table.DataTablePagination>'])
+    expect(
+      found(`export function A() {
+  const table = useAppTable<Order>({ data })
+  if (small) {
+    return <table.DataTable query={q} />
+  }
+  return <table.AppTable><table.DataTable query={q} /></table.AppTable>
+}`),
+    ).toEqual(['4 <table.DataTable>'])
+  })
+
+  it('flags a submit button outside its form', () => {
+    const form = (jsx: string) => `export function A() {
+  const form = useAppForm({ defaultValues })
+  return (
+    ${jsx}
+  )
+}`
+    expect(
+      found(
+        form(
+          '<div><Form form={form}><X /></Form><FormActions><form.SubmitButton>Save</form.SubmitButton></FormActions></div>',
+        ),
+      ),
+    ).toEqual(['4 <form.SubmitButton>'])
+    for (const jsx of [
+      '<Form form={form}><FormActions><form.SubmitButton>Save</form.SubmitButton></FormActions></Form>',
+      '<form.AppForm><form.SubmitButton /></form.AppForm>',
+      '<OrderShell form={form}><form.SubmitButton /></OrderShell>',
+    ])
+      expect(found(form(jsx))).toEqual([])
+  })
+
+  it('flags a part in a prop of a layout, whose children have the wrapper', () => {
+    const page = (jsx: string) =>
+      found(
+        `import { PageLayout } from '@bonyad/ravand/layouts'\n${table(jsx)}`,
+      )
+    const list =
+      '<table.AppTable><table.DataTable query={q} /></table.AppTable>'
+    expect(
+      page(
+        `<PageLayout actions={can && (<><table.DataTableViewOptions /></>)}>${list}</PageLayout>`,
+      ),
+    ).toEqual(['6 <table.DataTableViewOptions>'])
+    for (const jsx of [
+      `<table.AppTable><PageLayout actions={<table.DataTableViewOptions />}><table.DataTable query={q} /></PageLayout></table.AppTable>`,
+      `<PageLayout actions={<Menu extra={<table.DataTableViewOptions />} />}>${list}</PageLayout>`,
+      `<PageLayout actions={<Menu table={table}><table.DataTableViewOptions /></Menu>}>${list}</PageLayout>`,
+    ])
+      expect(page(jsx)).toEqual([])
+  })
+
+  it('says nothing when something else may put the part inside', () => {
+    for (const page of [
+      // A prop, a variable, a callback, an argument.
+      table('<Shell toolbar={<table.DataTableToolbar />} />'),
+      table(
+        '<table.AppTable>{bar}</table.AppTable>',
+        'const bar = <table.DataTableToolbar />',
+      ),
+      table(
+        '<table.AppTable>{bar()}</table.AppTable>',
+        'const bar = () => { return <table.DataTableToolbar /> }',
+      ),
+      table(
+        '<table.AppTable>{bar}</table.AppTable>',
+        'let bar; if (wide) bar = <table.DataTableToolbar />',
+      ),
+      table(
+        '<table.AppTable>{wrap(<table.DataTableToolbar />)}</table.AppTable>',
+      ),
+      // A component that gets the table, or one that is given it.
+      table('<Shell table={table}><table.DataTable query={q} /></Shell>'),
+      'export function A({ table }) { return <table.DataTable query={q} /> }',
+    ])
+      expect(found(page)).toEqual([])
+  })
+})
+
+describe('cell-digits', () => {
+  const lines = (locale: string) =>
+    check(
+      app({
+        'main.tsx': `<RavandProvider locale="${locale}" currency="USD" strings={s} uiStrings={u} />`,
+        'modules/A/components/T/columns.tsx': `col.accessor('guardianPhone', { header: 'a', cell: ({ cell }) => <cell.LtrCell /> })
+col.accessor('national_id', { cell: ({ cell }) => <cell.LtrCell className="x" /> })
+col.accessor('phone', { cell: ({ cell }) => <cell.LtrCell digits /> })
+col.accessor('sku', { cell: ({ cell }) => <cell.LtrCell /> })
+col.accessor('phoneModel', { cell: ({ cell }) => <cell.LtrCell /> })
+`,
+      }),
+    )
+      .suggestions.filter(({ rule }) => rule === 'cell-digits')
+      .map(({ line }) => line)
+
+  it('suggests digits for phones and IDs, only in Persian', () => {
+    expect(lines('fa-IR')).toEqual([1, 2])
+    expect(lines('fa-IR-u-nu-latn')).toEqual([])
+    expect(lines('en-US')).toEqual([])
+  })
+})
+
+describe('mock-path', () => {
+  const run = (api: string, extra: Record<string, string> = {}) => {
+    const { problems, suggestions } = check(
+      join(
+        app({
+          'src/mocks/handlers/orders.ts': `http.get('/api/orders', a)
+http.get<{ id: string }>('/api/orders/:id', b)`,
+          'src/modules/API/client.ts': `export async function request(path, init) { const res = await fetch(path, init) }`,
+          'src/modules/Orders/api.ts': `import { request } from '@/modules/API/client'\n${api}`,
+          ...extra,
+        }),
+        'src',
+      ),
+    )
+    const own = ({ rule }: { rule: string }) => rule === 'mock-path'
+    return [
+      ...problems.filter(own).map((p) => `P${p.line} ${p.fix!.split('.')[0]}`),
+      ...suggestions
+        .filter(own)
+        .map((p) => `s${p.line} ${p.message.split(':')[0]}`),
+    ]
+  }
+
+  it('names the path with the handler’s prefix', () => {
+    expect(
+      run(`request<{ items: Order[] }>(\n  \`/orders?\${toSearchParams({ a: 1 })}\`, { signal })
+request<Order>(\`/orders/\${id}\`)`),
+    ).toEqual([
+      'P3 Request /api/orders, and correct the other path of this file the same way',
+    ])
+    expect(run("request('/v1/api/orders')")).toEqual(['P2 Request /api/orders'])
+  })
+
+  it('takes only a plain prefix for the same path, not another resource', () => {
+    const handlers = (...paths: string[]) => ({
+      'src/mocks/handlers/orders.ts': paths
+        .map((path) => `http.get('${path}', a)`)
+        .join('\n'),
+    })
+    const missing = ['s2 no mock handler answers /status']
+    for (const paths of [
+      ['/api/orders', '/api/orders/:id/status'],
+      ['/api/orders/status', '/api/orders'],
+      ['/api/orders/status'],
+    ])
+      expect(run("request('/status')", handlers(...paths))).toEqual(missing)
+    expect(run("request('/api/orders/1/status')", handlers('/status'))).toEqual(
+      ['s2 no mock handler answers /api/orders/1/status'],
+    )
+    expect(run("request('/products')", handlers('/api/v1/products'))).toEqual([
+      'P2 Request /api/v1/products',
+    ])
+    expect(
+      run("request('/products')", handlers('/shop/products', '/shop/orders')),
+    ).toEqual(['P2 Request /shop/products'])
+  })
+
+  it('suggests a handler for a path that has none', () => {
+    expect(run("request('/api/invoices')")).toEqual([
+      's2 no mock handler answers /api/invoices',
+    ])
+  })
+
+  it('says nothing when it is not sure', () => {
+    expect(
+      run("request('/api/orders?all=1'); request(`/api/orders/${id}`)"),
+    ).toEqual([])
+    expect(
+      run('request(`/api/${name}`); request(path); navigate("/orders")'),
+    ).toEqual([])
+    const wrong = "request('/orders')"
+    const unsure: Record<string, string>[] = [
+      {
+        'src/modules/API/client.ts':
+          'export const request = (path) => fetch(BASE + path)',
+      },
+      { 'src/mocks/handlers/more.ts': 'http.get(`${API}/x`, a)' },
+      { 'src/mocks/handlers/more.ts': "http.get('*/orders', a)" },
+      {
+        'vite.config.ts':
+          "export default { server: { proxy: { '/orders': 'x' } } }",
+      },
+    ]
+    for (const extra of unsure) expect(run(wrong, extra)).toEqual([])
+  })
+})
+
+describe('blank-page', () => {
+  const lines = (body: string) =>
+    check(
+      app({
+        'modules/Settings/Page.tsx': `export function SettingsPage() {
+${body}
+  return <PageLayout />
+}
+`,
+      }),
+    ).problems.map(
+      ({ rule, line, fix }) =>
+        `${rule}:${line} ${/useSuspenseQuery\(.*?\) without/.exec(fix!)?.[0]}`,
+    )
+
+  it('flags a page that is null until its data is there', () => {
+    expect(
+      lines(`  const settings = useQuery(settingsQuery(id))
+  if (!settings.data) return null`),
+    ).toEqual(['blank-page:3 useSuspenseQuery(settingsQuery(id)) without'])
+    expect(
+      lines(`  const { data: order } = useQuery(orderQuery())
+  if (!order) {
+    return null
+  }`),
+    ).toEqual(['blank-page:3 useSuspenseQuery(orderQuery()) without'])
+  })
+
+  it('leaves a page that shows its states, and other nulls', () => {
+    for (const body of [
+      `  const a = useQuery(q())
+  if (a.isError) return <Failed />
+  if (!a.data) return null`,
+      `  const { data: a } = useSuspenseQuery(q())
+  if (!a) return null`,
+      `  const a = useQuery(q())
+  const rows = list.map((row) => {
+    if (!a.data) return null
+  })`,
+    ])
+      expect(lines(body)).toEqual([])
+  })
+})
+
+describe('suggestions', () => {
+  it('names an older way without failing the check', () => {
+    const result = check(
+      app({
+        'modules/Orders/Page.tsx': `export function OrdersPage() {
+  useHotkey(ravandHotkeys.create, create)
+  return <PageLayout actions={<Button><IconPlus />New<HotkeyKbd hotkey={ravandHotkeys.create} /></Button>} />
+}
+`,
+        'modules/Panel/errors.ts': `export const errors = {
+  toMessage: (error) =>
+    error instanceof Error ? error.message : 'خطا',
+}
+`,
+      }),
+    )
+    expect(result.problems).toEqual([])
+    expect(
+      result.suggestions.map(({ rule, line }) => `${rule}:${line}`),
+    ).toEqual(['create-button:2', 'error-message:2'])
+    expect(formatCheck(result)).toContain('suggestions (2)')
+    expect(formatCheck(result)).toContain('0 problems')
+  })
+
+  it('has none for an API error of its own, or a CreateButton', () => {
+    expect(
+      check(
+        app({
+          'modules/Orders/Page.tsx': `export function OrdersPage() { useHotkey(ravandHotkeys.create, x); return <CreateButton>New</CreateButton> }`,
+          'modules/Panel/errors.ts': `export const errors = { toMessage: (e) => e instanceof ApiError ? e.message : 'خطا' }`,
+        }),
+      ).suggestions,
+    ).toEqual([])
+  })
+})
+
+describe('tab-index', () => {
+  it('flags a tab layout route without an index route', () => {
+    const dir = app({
+      'modules/Orders/modules/Detail/Page.tsx': `import { TabLayout } from '@bonyad/ravand/layouts'\nexport function OrderDetailPage() { return <TabLayout /> }\n`,
+      'routes/(app)/orders/$id/__layout.tsx': `import { createFileRoute } from '@tanstack/react-router'\nimport { OrderDetailPage } from '@/modules/Orders/modules/Detail/Page'\nexport const Route = createFileRoute('/(app)/orders/$id')({ component: OrderDetailPage })\n`,
+      'routes/(app)/orders/$id/overview.tsx': `import { createFileRoute } from '@tanstack/react-router'\nexport const Route = createFileRoute('/(app)/orders/$id/overview')({ staticData: { tab: { label: 'Overview', order: 1 } } })\n`,
+    })
+    expect(rules(dir)).toEqual([
+      'tab-index routes/(app)/orders/$id/__layout.tsx:3',
+    ])
+  })
+
+  it('passes when an index route or beforeLoad redirect exists', () => {
+    const withIndex = app({
+      'routes/(app)/settings/__layout.tsx': `import { TabLayout } from '@bonyad/ravand/layouts'\nimport { createFileRoute } from '@tanstack/react-router'\nexport const Route = createFileRoute('/(app)/settings')({ component: TabLayout })\n`,
+      'routes/(app)/settings/index.tsx': `import { createFileRoute } from '@tanstack/react-router'\nexport const Route = createFileRoute('/(app)/settings/')({ staticData: { tab: { label: 'General', order: 1 } } })\n`,
+    })
+    expect(rules(withIndex)).toEqual([])
+
+    const withRedirect = app({
+      'routes/(app)/settings/__layout.tsx': `import { TabLayout } from '@bonyad/ravand/layouts'\nimport { createFileRoute, redirect } from '@tanstack/react-router'\nexport const Route = createFileRoute('/(app)/settings')({ beforeLoad: () => { throw redirect({ to: '/settings/general' }) }, component: TabLayout })\n`,
+      'routes/(app)/settings/general.tsx': `import { createFileRoute } from '@tanstack/react-router'\nexport const Route = createFileRoute('/(app)/settings/general')({ staticData: { tab: { label: 'General', order: 1 } } })\n`,
+    })
+    expect(rules(withRedirect)).toEqual([])
+  })
+})
+
+describe('utc-day', () => {
+  it('flags toISOString().slice(0, 10) built from local time as a suggestion', () => {
+    const res = check(
+      app({
+        'modules/Orders/schemas.ts': `export const today = () => new Date().toISOString().slice(0, 10)
+export const ago = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString().slice(0, 10)
+export const nextMonth = () => {
+  const d = new Date()
+  d.setMonth(d.getMonth() + 1)
+  return d.toISOString().slice(0, 10)
+}
+`,
+      }),
+    )
+    expect(res.problems).toEqual([])
+    expect(res.suggestions.map((s) => `${s.rule}:${s.line}`)).toEqual([
+      'utc-day:1',
+      'utc-day:2',
+      'utc-day:6',
+    ])
+  })
+
+  it('ignores pure UTC arithmetic and Date parameters', () => {
+    const res = check(
+      app({
+        'modules/Hotel/model.ts': `export const iso = (date: Date) => date.toISOString().slice(0, 10)
+export function addDays(date: string, days: number) {
+  const value = new Date(date + 'T00:00:00Z')
+  value.setUTCDate(value.getUTCDate() + days)
+  return value.toISOString().slice(0, 10)
+}
+export const fromUtc = (y: number, m: number) => new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10)
+`,
+      }),
+    )
+    expect(res.suggestions).toEqual([])
+  })
+})
+
+describe('conditional-required', () => {
+  it('warns when a required schema field is rendered only under a condition', () => {
+    const res = check(
+      app({
+        'modules/Members/schemas.ts': `import * as z from 'zod'
+export const memberFormSchema = z.object({
+  name: z.string().min(1),
+  freezeUntil: z.string(),
+  notes: z.string().optional(),
+})
+`,
+        'modules/Members/components/MemberForm/index.ts': `export { MemberForm } from './MemberForm'\n`,
+        'modules/Members/components/MemberForm/MemberForm.tsx': `import { Form, useAppForm } from '@bonyad/ravand/form'
+import { memberFormSchema } from '../../schemas'
+export function MemberForm() {
+  const form = useAppForm({
+    defaultValues: { name: '', freezeUntil: undefined, notes: '' },
+    validators: { onChange: memberFormSchema },
+  })
+  return (
+    <Form form={form}>
+      <form.AppField name="name">{(f) => <f.Input />}</form.AppField>
+      <form.Subscribe selector={(s) => s.values.name}>
+        {(name) =>
+          name === 'frozen' ? (
+            <form.AppField name="freezeUntil">{(f) => <f.DatePicker />}</form.AppField>
+          ) : null
+        }
+      </form.Subscribe>
+      <form.Subscribe selector={(s) => s.values.name}>
+        {(name) =>
+          name === 'frozen' ? (
+            <form.AppField name="notes">{(f) => <f.Textarea />}</form.AppField>
+          ) : null
+        }
+      </form.Subscribe>
+    </Form>
+  )
+}
+`,
+      }),
+    )
+    expect(res.problems).toEqual([])
+    expect(res.suggestions.map((s) => `${s.rule}:${s.line}`)).toEqual([
+      'conditional-required:14',
+    ])
   })
 })

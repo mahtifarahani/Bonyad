@@ -3,13 +3,12 @@ import {
   ExampleWrapper,
 } from "./example"
 import { Button } from "@bonyad/ui/button"
-import { Kbd } from "@bonyad/ui/kbd"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@bonyad/ui/tooltip"
-import { IconInfoCircle, IconDeviceFloppy } from "@tabler/icons-react"
+import { IconInfoCircle } from "@tabler/icons-react"
 
 export default function TooltipExample() {
   return (
@@ -19,7 +18,6 @@ export default function TooltipExample() {
       <TooltipWithIcon />
       <TooltipLongContent />
       <TooltipDisabled />
-      <TooltipWithKeyboard />
       <TooltipOnLink />
       <TooltipFormatted />
     </ExampleWrapper>
@@ -45,27 +43,22 @@ function TooltipSides() {
   return (
     <Example title="Sides">
       <div className="flex flex-wrap gap-2">
-        {(
-          [
-            "inline-start",
-            "left",
-            "top",
-            "bottom",
-            "right",
-            "inline-end",
-          ] as const
-        ).map((side) => (
-          <Tooltip key={side}>
-            <TooltipTrigger
-              render={<Button variant="outline" className="w-fit capitalize" />}
-            >
-              {side.replace("-", " ")}
-            </TooltipTrigger>
-            <TooltipContent side={side}>
-              <p>Add to library</p>
-            </TooltipContent>
-          </Tooltip>
-        ))}
+        {(["start", "left", "top", "bottom", "right", "end"] as const).map(
+          (side) => (
+            <Tooltip key={side}>
+              <TooltipTrigger
+                render={
+                  <Button variant="outline" className="w-fit capitalize" />
+                }
+              >
+                {side.replace("-", " ")}
+              </TooltipTrigger>
+              <TooltipContent side={side}>
+                <p>Add to library</p>
+              </TooltipContent>
+            </Tooltip>
+          )
+        )}
       </div>
     </Example>
   )
@@ -115,22 +108,6 @@ function TooltipDisabled() {
         </TooltipTrigger>
         <TooltipContent>
           <p>This feature is currently unavailable</p>
-        </TooltipContent>
-      </Tooltip>
-    </Example>
-  )
-}
-
-function TooltipWithKeyboard() {
-  return (
-    <Example title="With Keyboard Shortcut">
-      <Tooltip>
-        <TooltipTrigger render={<Button variant="outline" size="icon-sm" />}>
-          <IconDeviceFloppy
-          />
-        </TooltipTrigger>
-        <TooltipContent>
-          Save Changes <Kbd>S</Kbd>
         </TooltipContent>
       </Tooltip>
     </Example>

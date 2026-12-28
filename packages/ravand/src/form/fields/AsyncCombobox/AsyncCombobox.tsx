@@ -20,6 +20,7 @@ import {
 import { useRavandStrings } from '../../../app'
 import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
 import { FieldFrame, type FieldOptions } from '../FieldFrame'
+import { pickedOf, type SelectOption } from '../options'
 
 export interface AsyncComboboxProps<
   TItem,
@@ -111,14 +112,17 @@ export function AsyncCombobox<TItem, TQueryKey extends QueryKey = QueryKey>({
     <FieldFrame field={field} description={description}>
       <UiCombobox
         name={field.name}
-        items={(options.data ?? []).map(getValue)}
+        items={(options.data ?? []).map((item) => ({
+          value: getValue(item),
+          label: getLabel(item),
+        }))}
         // The server filters; show every option it returns.
-        filter={null}
-        itemToStringLabel={(id: string) => labels.get(id) ?? id}
-        value={field.value ?? null}
+        filter={false}
+        itemToLabel={(id: string) => labels.get(id) ?? id}
+        value={pickedOf(field.value)}
         onValueChange={(id: string | null) => field.onChange(id ?? undefined)}
-        inputValue={search}
-        onInputValueChange={setSearch}
+        query={search}
+        onQueryChange={(next) => setSearch(next)}
         onOpenChange={(open) => {
           if (!open) field.onBlur()
           else if (isMobile) setSearch('')
@@ -135,9 +139,9 @@ export function AsyncCombobox<TItem, TQueryKey extends QueryKey = QueryKey>({
             {options.isFetching ? <Spinner aria-hidden /> : t.noMatches}
           </ComboboxEmpty>
           <ComboboxList>
-            {(id: string) => (
-              <ComboboxItem key={id} value={id}>
-                {labels.get(id)}
+            {({ value, label: text }: SelectOption) => (
+              <ComboboxItem key={value} value={value} label={text}>
+                {text}
               </ComboboxItem>
             )}
           </ComboboxList>

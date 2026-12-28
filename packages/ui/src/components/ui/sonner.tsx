@@ -1,57 +1,69 @@
 "use client"
 
+import { useDirection } from "@/components/bonyad/direction"
 import { createPortal } from "react-dom"
+import { useToastLayer } from "@/components/bonyad/shared/toast-layer"
+import { useUiStrings } from "@/lib/ui-strings"
 import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
-import { useDirection } from "@/components/ui/direction"
-import { IconCircleCheck, IconInfoCircle, IconAlertTriangle, IconAlertOctagon, IconLoader } from "@tabler/icons-react"
+import {
+  IconAlertOctagon,
+  IconAlertTriangle,
+  IconCircleCheck,
+  IconInfoCircle,
+  IconLoader,
+} from "@tabler/icons-react"
 
-const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme()
+const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
   const direction = useDirection()
+  const strings = useUiStrings()
+  const { theme = "system" } = useTheme()
 
-  // Nothing to show on the server, and a portal needs the document.
+  const layer = useToastLayer()
+
   if (typeof document === "undefined") return null
 
   return createPortal(
-    <Sonner
-      theme={theme as ToasterProps["theme"]}
-      className="toaster group"
-      icons={{
-        success: (
-          <IconCircleCheck className="size-4" />
-        ),
-        info: (
-          <IconInfoCircle className="size-4" />
-        ),
-        warning: (
-          <IconAlertTriangle className="size-4" />
-        ),
-        error: (
-          <IconAlertOctagon className="size-4" />
-        ),
-        loading: (
-          <IconLoader className="size-4 animate-spin" />
-        ),
-      }}
-      style={
-        {
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)",
-        } as React.CSSProperties
-      }
-      toastOptions={{
-        classNames: {
-          toast: "cn-toast",
-        },
-      }}
-      dir={direction}
-      {...props}
-    />,
+    <div
+      ref={layer}
+      data-bonyad-toast-layer=""
+      popover="manual"
+      className="pointer-events-none fixed inset-0 m-0 block size-full max-h-none max-w-none overflow-visible border-0 bg-transparent [&_[data-sonner-toast]]:pointer-events-auto"
+    >
+      <Sonner
+        dir={direction}
+        containerAriaLabel={strings.Notifications}
+        theme={theme as ToasterProps["theme"]}
+        className="toaster group"
+        icons={{
+          success: <IconCircleCheck className="size-4" />,
+          info: <IconInfoCircle className="size-4" />,
+          warning: <IconAlertTriangle className="size-4" />,
+          error: <IconAlertOctagon className="size-4" />,
+          loading: <IconLoader className="size-4 animate-spin" />,
+        }}
+        style={
+          {
+            "--normal-bg": "var(--popover)",
+            "--normal-text": "var(--popover-foreground)",
+            "--normal-border": "var(--border)",
+            "--border-radius": "var(--radius)",
+          } as React.CSSProperties
+        }
+        toastOptions={{
+          closeButtonAriaLabel: strings.Close,
+          classNames: {
+            toast: "cn-toast",
+          },
+          ...toastOptions,
+        }}
+        {...props}
+      />
+    </div>,
     document.body
   )
 }
 
 export { Toaster }
+
+export type { ToasterProps }

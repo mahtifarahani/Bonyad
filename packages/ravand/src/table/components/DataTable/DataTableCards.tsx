@@ -106,11 +106,15 @@ function partitionCells(cells: AnyCell[]): CardSlots {
   return { select, actions, title, subtitle, badges, fields: candidates }
 }
 
+/** One column on a phone; as many as fit on a wider screen. */
+const cardGridClass =
+  'grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3'
+
 const cardSurfaceClass =
-  'rounded-xl bg-card text-card-foreground shadow-sm ring-1 ring-border transition-[box-shadow,background-color] data-[state=selected]:bg-primary/4 data-[state=selected]:ring-primary/40 dark:data-[state=selected]:bg-primary/8'
+  'h-full rounded-xl bg-card text-card-foreground shadow-sm ring-1 ring-border transition-[box-shadow,background-color] data-[state=selected]:bg-primary/4 data-[state=selected]:ring-primary/40 dark:data-[state=selected]:bg-primary/8'
 
 /**
- * Responsive card list for `DataTable`: renders a select-all + sort bar above stacked cards,
+ * Responsive card list for `DataTable`: renders a select-all + sort bar above the cards,
  * with every cell going through `AppCell` so registered cells keep their formatting.
  */
 export function DataTableCards({
@@ -179,10 +183,12 @@ export function DataTableCards({
             <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium select-none">
               <Checkbox
                 aria-label={t.selectAllRows}
-                checked={table.getIsAllPageRowsSelected()}
-                indeterminate={
-                  !table.getIsAllPageRowsSelected() &&
-                  table.getIsSomePageRowsSelected()
+                checked={
+                  table.getIsAllPageRowsSelected()
+                    ? true
+                    : table.getIsSomePageRowsSelected()
+                      ? 'indeterminate'
+                      : false
                 }
                 onCheckedChange={(checked) =>
                   table.toggleAllPageRowsSelected(checked === true)
@@ -235,7 +241,7 @@ export function DataTableCards({
       )}
 
       {query?.isPending ? (
-        <div className="flex flex-col gap-3">
+        <div className={cardGridClass}>
           {Array.from(
             { length: Math.min(table.state.pagination.pageSize, 4) },
             (_, i) => (
@@ -285,7 +291,8 @@ export function DataTableCards({
       ) : (
         <ul
           className={cn(
-            'flex flex-col gap-3 transition-opacity duration-150',
+            cardGridClass,
+            'transition-opacity duration-150',
             refreshing && 'opacity-60',
           )}
         >

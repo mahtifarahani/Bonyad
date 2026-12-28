@@ -1,5 +1,9 @@
-import { mergeProps } from "@base-ui/react/merge-props"
-import { useRender } from "@base-ui/react/use-render"
+import * as React from "react"
+import {
+  mergeProps,
+  renderElement,
+  type RenderProp,
+} from "@ui-sdk/react/primitive"
 import { cn, tv, type VariantProps } from "tailwind-variants"
 
 import { Separator } from "@/components/ui/separator"
@@ -9,9 +13,9 @@ const buttonGroupVariants = tv({
     variants: {
       orientation: {
         horizontal:
-          "*:data-slot:rounded-e-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-e-md! [&>[data-slot]~[data-slot]]:rounded-s-none [&>[data-slot]~[data-slot]]:border-s-0",
+          "[&>[data-slot]:not(:has(~[data-slot]))]:rounded-e-md! [&>[data-slot]:not([popover])]:rounded-e-none [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-md! [&>[data-slot]~[data-slot]:not([popover])]:rounded-s-none [&>[data-slot]~[data-slot]:not([popover])]:border-s-0",
         vertical:
-          "flex-col *:data-slot:rounded-b-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-md! [&>[data-slot]~[data-slot]]:rounded-t-none [&>[data-slot]~[data-slot]]:border-t-0",
+          "flex-col [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-md! [&>[data-slot]:not([popover])]:rounded-b-none [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-md! [&>[data-slot]~[data-slot]:not([popover])]:rounded-t-none [&>[data-slot]~[data-slot]:not([popover])]:border-t-0",
       },
     },
     defaultVariants: {
@@ -40,10 +44,11 @@ function ButtonGroupText({
   className,
   render,
   ...props
-}: useRender.ComponentProps<"div">) {
-  return useRender({
-    defaultTagName: "div",
-    props: mergeProps<"div">(
+}: React.ComponentProps<"div"> & { render?: RenderProp }) {
+  return renderElement(
+    "div",
+    mergeProps(
+      { "data-slot": "button-group-text" },
       {
         className: cn(
           "flex items-center gap-2 rounded-md border bg-muted px-2.5 text-sm font-medium shadow-xs [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
@@ -52,11 +57,8 @@ function ButtonGroupText({
       },
       props
     ),
-    render,
-    state: {
-      slot: "button-group-text",
-    },
-  })
+    render
+  )
 }
 
 function ButtonGroupSeparator({
@@ -83,3 +85,6 @@ export {
   ButtonGroupText,
   buttonGroupVariants,
 }
+
+/** The props of `ButtonGroup`. */
+export type ButtonGroupProps = React.ComponentProps<typeof ButtonGroup>

@@ -1,13 +1,14 @@
 // Lines, one per series: `lineY` with `color: '<field>'`, coloured from the config
 import { useMemo } from 'react'
-import { defineChart, lineY } from '@tanstack/charts'
-import { scaleLinear } from '@tanstack/charts/scales/linear'
-import { scalePoint } from '@tanstack/charts/scales/point'
 import {
   Chart,
   type ChartConfig,
   ChartContainer,
   ChartLegend,
+  defineChart,
+  lineY,
+  scaleLinear,
+  scalePoint,
 } from '@/components/bonyad/chart'
 
 type Visit = { month: string; channel: 'web' | 'app'; visits: number }

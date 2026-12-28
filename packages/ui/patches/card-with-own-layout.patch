@@ -1,0 +1,19 @@
+Why: shadcn's `CardContent` is `flex flex-col`, so `<CardContent className="flex items-center
+justify-between">` stays a column and centres everything in it. The stack is now only the default: a
+`flex` of the app's own is a row, like on any element. After the other card patches (by name).
+
+--- a/packages/ui/src/components/ui/card.tsx
++++ b/packages/ui/src/components/ui/card.tsx
+@@ -85,7 +85,11 @@
+   return (
+     <div
+       data-slot="card-content"
+-      className={cn("flex flex-col gap-3 px-(--card-spacing)", className)}
++      // A stack until the app gives it a layout: `flex items-center` is then a row, as written.
++      className={cn(
++        "gap-3 px-(--card-spacing) [:where(&)]:flex [:where(&:not(.flex))]:flex-col",
++        className
++      )}
+       {...props}
+     />
+   )

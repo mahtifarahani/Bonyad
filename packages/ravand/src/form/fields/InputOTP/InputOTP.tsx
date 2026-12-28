@@ -49,7 +49,7 @@ export function InputOTP({
   disabled,
 }: InputOTPProps) {
   const field = useFieldProps<string>({ label, required, emptyValue: '' })
-  const ref = useRef<HTMLInputElement>(null)
+  const ref = useRef<HTMLDivElement>(null)
   return (
     <FieldFrame field={field} description={description}>
       {/* The code reads left to right in either direction; the box sits at the inline start. */}
@@ -61,16 +61,20 @@ export function InputOTP({
             name={field.name}
             maxLength={length}
             inputMode="numeric"
+            pattern={/[0-9\u06F0-\u06F9\u0660-\u0669]/}
             value={field.value ?? ''}
             // Persian/Arabic digits from a Persian keyboard become Latin; anything else is dropped.
-            onChange={(code) =>
+            onValueChange={(code) =>
               field.onChange(toLatinDigits(code).replace(/\D/g, ''))
             }
             onBlur={field.onBlur}
             // oxlint-disable-next-line jsx-a11y/no-autofocus -- the page's choice, off by default
             autoFocus={autoFocus}
-            onComplete={(code: string) =>
-              onComplete?.(code, ref.current?.form ?? null)
+            onValueCommit={(code) =>
+              onComplete?.(
+                toLatinDigits(code).replace(/\D/g, ''),
+                ref.current?.closest('form') ?? null,
+              )
             }
             disabled={disabled}
             aria-invalid={field.invalid || undefined}

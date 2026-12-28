@@ -4,7 +4,6 @@ import { Avatar, AvatarFallback } from '@bonyad/ui/avatar'
 import { Badge } from '@bonyad/ui/badge'
 import { buttonVariants } from '@bonyad/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@bonyad/ui/card'
-import { parseISODate } from '@bonyad/ui/lib/locale'
 import { useLocale } from '@bonyad/ui/locale'
 import { Separator } from '@bonyad/ui/separator'
 import {
@@ -19,14 +18,12 @@ import {
   IconAlertTriangle,
   IconArrowLeft,
   IconArrowRight,
-  IconBan,
   IconCalendar,
   IconCheck,
   IconClock,
   IconCreditCard,
   IconHash,
   IconMapPin,
-  IconShoppingBag,
   IconTruckDelivery,
   IconWallet,
 } from '@tabler/icons-react'
@@ -45,7 +42,7 @@ import {
   ORDER_STATUS_COLORS,
 } from '../../../../constants'
 import { useOrdersMessages } from '../../../../messages'
-import type { Order } from '../../../../types'
+import { OrderTimeline } from '../OrderTimeline'
 
 const route = getRouteApi('/(app)/orders/$id/')
 
@@ -54,92 +51,6 @@ const STEPS = [
   { status: 'paid', icon: IconCreditCard },
   { status: 'shipped', icon: IconTruckDelivery },
 ] as const
-
-interface TimelineEvent {
-  key: string
-  title: string
-  detail: string
-  actor: string
-  at: Date
-  tone: 'default' | 'success' | 'info' | 'destructive'
-  icon: typeof IconShoppingBag
-}
-
-/** Derives a deterministic activity timeline from the order's date, payment, status and note. */
-function buildTimeline(
-  order: Order,
-  locale: 'fa' | 'en',
-  formatNumber: (n: number) => string,
-  t: ReturnType<typeof useOrdersMessages>['t'],
-): TimelineEvent[] {
-  const base = parseISODate(order.createdAt)
-  const now = Date.now()
-  // Place deterministic intra-day hours from the order id, clamped so today's orders never land in the future.
-  const seed = Number(order.id) || 1
-  const rawPlaced =
-    base.getTime() + ((seed % 7) + 9) * 3_600_000 + ((seed * 17) % 50) * 60_000
-  const maxStart = now - 30 * 60_000
-  const placedMs = Math.min(rawPlaced, maxStart)
-  const placedAt = new Date(placedMs)
-  const customerName =
-    locale === 'en' ? (order.customerEn ?? order.customer) : order.customer
-  const itemsCount = order.items.reduce((sum, item) => sum + item.qty, 0)
-  const paymentLabel = getPaymentMethodLabels(locale)[order.paymentMethod]
-  const note = locale === 'en' ? (order.noteEn ?? order.note) : order.note
-
-  const events: TimelineEvent[] = [
-    {
-      key: 'placed',
-      title: t.detail.activity.placedTitle,
-      detail: t.detail.activity.placedDetail(formatNumber(itemsCount)),
-      actor: customerName,
-      at: placedAt,
-      tone: 'default',
-      icon: IconShoppingBag,
-    },
-  ]
-
-  if (order.status === 'paid' || order.status === 'shipped') {
-    const paidMs = Math.min(placedMs + 2 * 3_600_000, now - 15 * 60_000)
-    events.push({
-      key: 'paid',
-      title: t.detail.activity.paidTitle,
-      detail: t.detail.activity.paidDetail(paymentLabel),
-      actor: t.detail.activity.actorGateway,
-      at: new Date(Math.max(placedMs + 60_000, paidMs)),
-      tone: 'success',
-      icon: IconCreditCard,
-    })
-  }
-
-  if (order.status === 'shipped') {
-    const shippedMs = Math.min(placedMs + 26 * 3_600_000, now - 5 * 60_000)
-    events.push({
-      key: 'shipped',
-      title: t.detail.activity.shippedTitle,
-      detail: t.detail.activity.shippedDetail,
-      actor: t.detail.activity.actorWarehouse,
-      at: new Date(Math.max(placedMs + 120_000, shippedMs)),
-      tone: 'info',
-      icon: IconTruckDelivery,
-    })
-  }
-
-  if (order.status === 'cancelled') {
-    const cancelledMs = Math.min(placedMs + 4 * 3_600_000, now - 5 * 60_000)
-    events.push({
-      key: 'cancelled',
-      title: t.detail.activity.cancelledTitle,
-      detail: note || t.detail.cancelledTitle,
-      actor: t.detail.activity.actorManager,
-      at: new Date(Math.max(placedMs + 60_000, cancelledMs)),
-      tone: 'destructive',
-      icon: IconBan,
-    })
-  }
-
-  return events.toReversed()
-}
 
 /** The summary tab: state leads, wide items + activity column, and side customer + delivery column. */
 export function OrderSummary() {
@@ -160,7 +71,6 @@ export function OrderSummary() {
     (sum, item) => sum + item.price * item.qty,
     0,
   )
-  const timeline = buildTimeline(order, locale, formatNumber, t)
   const ArrowIcon = isRtl ? IconArrowLeft : IconArrowRight
 
   return (
@@ -336,57 +246,7 @@ export function OrderSummary() {
               <CardTitle>{t.detail.activityCard}</CardTitle>
             </CardHeader>
             <CardContent>
-              <ol className="flex flex-col">
-                {timeline.map((event, index) => {
-                  const Icon = event.icon
-                  const isLast = index === timeline.length - 1
-                  return (
-                    <li
-                      key={event.key}
-                      className="relative flex gap-3 pb-5 last:pb-0"
-                    >
-                      {!isLast && (
-                        <span
-                          aria-hidden
-                          className="absolute start-4 top-8 bottom-0 w-px bg-border"
-                        />
-                      )}
-                      <span
-                        aria-hidden
-                        className={cn(
-                          'relative z-10 flex size-8 shrink-0 items-center justify-center rounded-full border',
-                          event.tone === 'success' &&
-                            'border-success/40 bg-success/10 text-success',
-                          event.tone === 'info' &&
-                            'border-info/40 bg-info/10 text-info',
-                          event.tone === 'destructive' &&
-                            'border-destructive/40 bg-destructive/10 text-destructive',
-                          event.tone === 'default' &&
-                            'border-border bg-muted text-foreground',
-                        )}
-                      >
-                        <Icon className="size-4" />
-                      </span>
-                      <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-0.5">
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <span className="text-sm font-medium">
-                            {event.title}
-                          </span>
-                          <span className="text-xs text-muted-foreground">
-                            {formatRelative(event.at)}
-                          </span>
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                          {event.detail}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {event.actor} · {formatDate(event.at)}
-                        </p>
-                      </div>
-                    </li>
-                  )
-                })}
-              </ol>
+              <OrderTimeline order={order} />
             </CardContent>
           </Card>
         </div>

@@ -14,7 +14,7 @@
 
 <!-- code 1 -->
 
-`DirectionProvider`, Base UI की पढ़ने की दिशा सेट करता है और दिशा-आधारित कंपोनेंट्स (जैसे [`Calendar`](/docs/ui/calendar), [`Carousel`](/docs/ui/carousel), [`Sidebar`](/docs/ui/sidebar), [`Sheet`](/docs/ui/sheet), और [`Toaster`](/docs/ui/sonner)) को सिंक में रखता है:
+`DirectionProvider`, दिशा-आधारित कंपोनेंट्स (जैसे [`Calendar`](/docs/ui/calendar), [`Carousel`](/docs/ui/carousel), [`Sidebar`](/docs/ui/sidebar), [`Sheet`](/docs/ui/sheet), और [`Toaster`](/docs/ui/sonner)) को सिंक में रखता है:
 
 - **[`Calendar`](/docs/ui/calendar):** कीबोर्ड ऐरो कीज़ को सक्रिय पढ़ने की दिशा से मैप करता है (RTL में `ArrowLeft` अगले दिन पर ले जाता है)।
 - **[`Carousel`](/docs/ui/carousel):** स्क्रॉल दिशा, कीबोर्ड ऐरो और शेवरॉन की दिशा कॉन्फ़िगर करता है।

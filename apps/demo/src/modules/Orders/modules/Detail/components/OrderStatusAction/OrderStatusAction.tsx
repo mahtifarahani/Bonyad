@@ -13,6 +13,8 @@ import {
 } from '@tabler/icons-react'
 import { useMutation } from '@tanstack/react-query'
 
+import { ApiError } from '@/modules/API/client'
+
 import { updateOrderStatus } from '../../../../api'
 import { NEXT_ORDER_STATUS } from '../../../../constants'
 import { useOrdersMessages } from '../../../../messages'
@@ -62,7 +64,7 @@ export function OrderStatusAction({ order }: { order: Order }) {
           }
           onConfirm={async () => {
             const trimmed = reason.trim()
-            if (!trimmed) throw new Error(t.validation.note)
+            if (!trimmed) throw new ApiError(t.validation.note, 422, null)
             await update.mutateAsync({ status: 'cancelled', note: trimmed })
             setReason('')
           }}

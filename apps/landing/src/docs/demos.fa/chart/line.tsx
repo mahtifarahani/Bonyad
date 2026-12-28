@@ -1,16 +1,17 @@
 import { useMemo } from 'react'
 import {
   Chart,
+  type ChartConfig,
   ChartContainer,
   ChartLegend,
   ChartTooltipContent,
-  type ChartConfig,
+  defineChart,
+  lineY,
+  scaleLinear,
+  scalePoint,
+  tooltip,
 } from '@bonyad/ui/chart'
 import { useLocale } from '@bonyad/ui/locale'
-import { defineChart, lineY } from '@tanstack/charts'
-import { scaleLinear } from '@tanstack/charts/scales/linear'
-import { scalePoint } from '@tanstack/charts/scales/point'
-import { tooltip } from '@tanstack/charts/tooltip'
 
 const ROWS = [
   { month: 'فروردین', channel: 'desktop', label: 'دسکتاپ', visitors: 186 },

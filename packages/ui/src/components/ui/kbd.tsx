@@ -1,3 +1,4 @@
+import type * as React from "react"
 import { cn } from "tailwind-variants"
 
 function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
@@ -24,3 +25,6 @@ function KbdGroup({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 export { Kbd, KbdGroup }
+
+/** The props of `Kbd`. */
+export type KbdProps = React.ComponentProps<typeof Kbd>

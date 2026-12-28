@@ -132,7 +132,7 @@ Bonyad 在 `:root` 上维护了两套内置字体栈：
 
 <!-- code 6 -->
 
-[`Button`](/docs/ui/button) 和 [`Toggle`](/docs/ui/toggle) 还支持 Base UI 的函数式 `className={(state) => ...}` 写法，Bonyad 会在传入 `tv` 之前先执行该函数。
+[`Button`](/docs/ui/button) 和 [`Toggle`](/docs/ui/toggle) 还支持 UI SDK 的函数式 `className={(state) => ...}` 写法，Bonyad 会在传入 `tv` 之前先执行该函数。
 
 ## 使用逻辑样式类实现 RTL 与 LTR 布局
 

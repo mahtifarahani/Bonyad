@@ -10,6 +10,7 @@ import { updateSettings } from '../../api'
 import { settingsMessages } from '../../messages'
 import { createGeneralSettingsSchema } from '../../schemas'
 import type { StoreSettings } from '../../types'
+import { BrandPreview } from '../BrandPreview'
 
 export function GeneralSettingsForm({
   settings,
@@ -29,12 +30,14 @@ export function GeneralSettingsForm({
     supportEmail,
     currency,
     taxRate,
+    brandColor,
   }: StoreSettings): z.input<typeof schema> => ({
     storeNameFa,
     storeNameEn,
     supportEmail,
     currency,
     taxRate,
+    brandColor,
     files: [],
   })
   const form = useAppForm({
@@ -105,6 +108,27 @@ export function GeneralSettingsForm({
           />
         )}
       </form.AppField>
+      <div className="grid gap-6 sm:grid-cols-2">
+        <form.AppField name="brandColor">
+          {(field) => (
+            <field.ColorPicker
+              label={t.brandColor}
+              description={t.brandColorHelp}
+              disabled={readOnly}
+            />
+          )}
+        </form.AppField>
+        <form.Subscribe selector={(state) => state.values}>
+          {(values) => (
+            <BrandPreview
+              color={values.brandColor}
+              storeName={
+                locale === 'en' ? values.storeNameEn : values.storeNameFa
+              }
+            />
+          )}
+        </form.Subscribe>
+      </div>
       {settings.logoName && (
         <p className="text-sm text-muted-foreground">
           {t.currentLogo} <bdi>{settings.logoName}</bdi>

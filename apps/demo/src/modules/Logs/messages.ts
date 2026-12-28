@@ -18,7 +18,8 @@ export const logsMessages = {
       actor: 'عامل',
       time: 'زمان',
       actions: 'عملیات',
-      viewDetails: 'جزئیات رویداد',
+      viewDetails: (id: number) =>
+        `جزئیات رویداد ${id.toLocaleString('fa-IR')}`,
     },
     sheet: {
       title: (id: string) => `رویداد ${id}`,
@@ -29,6 +30,10 @@ export const logsMessages = {
       duration: 'مدت پاسخ',
       ms: (value: string) => `${value} میلی‌ثانیه`,
       relatedOrder: 'سفارش مرتبط',
+      trace: 'زمان هر مرحله',
+      step: 'مرحله',
+      failedAt: (step: string, time: string) =>
+        `مرحلهٔ \u2068${step}\u2069 بعد از ${time} ناموفق شد.`,
       payload: 'بدنهٔ JSON رویداد',
       copy: 'کپی JSON',
       copied: 'کپی شد',
@@ -53,7 +58,8 @@ export const logsMessages = {
       actor: 'Actor',
       time: 'Time',
       actions: 'Actions',
-      viewDetails: 'Event details',
+      viewDetails: (id: number) =>
+        `Details of event ${id.toLocaleString('en-US')}`,
     },
     sheet: {
       title: (id: string) => `Event #${id}`,
@@ -64,6 +70,9 @@ export const logsMessages = {
       duration: 'Duration',
       ms: (value: string) => `${value} ms`,
       relatedOrder: 'Related order',
+      trace: 'Time per step',
+      step: 'Step',
+      failedAt: (step: string, time: string) => `${step} failed after ${time}.`,
       payload: 'JSON payload',
       copy: 'Copy JSON',
       copied: 'Copied',

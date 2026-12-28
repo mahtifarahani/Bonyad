@@ -1,4 +1,4 @@
-// The progress-track-locale patch (patches/progress-track-locale.patch).
+// What patches/progress.patch adds.
 import { render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
@@ -15,7 +15,7 @@ import { Persian } from '@/test/persian'
 const inDirection = (direction: 'ltr' | 'rtl' | undefined, node: ReactNode) =>
   direction === 'rtl' ? <Persian>{node}</Persian> : node
 const slots = (name: string) => document.querySelectorAll(`[data-slot=${name}]`)
-// The slotted children of the root, in order (Base UI adds an unslotted node).
+// The slotted children of the root, in order.
 const order = () =>
   [...screen.getByRole('progressbar').children]
     .map((child) => child.getAttribute('data-slot'))
@@ -119,7 +119,7 @@ describe('ProgressValue digits', () => {
     progress(
       'rtl',
       <ProgressValue>
-        {(formatted, raw) => `${raw} از ۱۰۰ (${formatted})`}
+        {({ text, value }) => `${value} از ۱۰۰ (${text})`}
       </ProgressValue>,
     )
     expect(value()).toBe('50 از ۱۰۰ (۵۰٪)')

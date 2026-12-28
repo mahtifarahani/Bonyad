@@ -1,14 +1,9 @@
 import { useMemo } from 'react'
 
-import { HotkeyKbd, outsideOverlay, ravandHotkeys } from '@bonyad/ravand/app'
-import { PageLayout } from '@bonyad/ravand/layouts'
-import { useCan } from '@bonyad/ravand/router'
+import { CreateButton, PageLayout } from '@bonyad/ravand/layouts'
 import { useAppTable, useTableSearch } from '@bonyad/ravand/table'
-import { Button } from '@bonyad/ui/button'
-import { IconPlus } from '@tabler/icons-react'
-import { useHotkey } from '@tanstack/react-hotkeys'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
+import { getRouteApi, Link } from '@tanstack/react-router'
 
 import { useDemoRole } from '@/modules/Panel/auth'
 import { useDemoLocale } from '@/modules/Panel/i18n'
@@ -25,18 +20,7 @@ export function DiscountsPage() {
   const { locale } = useDemoLocale()
   const t = getDiscountsMessages(locale).list
   useDemoRole()
-  const can = useCan()
-  const navigate = useNavigate()
   const search = route.useSearch()
-
-  useHotkey(
-    ravandHotkeys.create,
-    () => void navigate({ to: '/discounts/new' }),
-    {
-      enabled: () => can('discounts.write') && outsideOverlay(),
-      meta: { name: t.newDiscount },
-    },
-  )
 
   const discounts = useQuery({
     ...discountsQuery(search),
@@ -54,17 +38,12 @@ export function DiscountsPage() {
     <PageLayout
       description={t.description}
       actions={
-        can('discounts.write') && (
-          <Button
-            nativeButton={false}
-            aria-keyshortcuts="C"
-            render={<Link to="/discounts/new" />}
-          >
-            <IconPlus data-icon="inline-start" />
-            {t.newDiscount}
-            <HotkeyKbd hotkey={ravandHotkeys.create} aria-hidden />
-          </Button>
-        )
+        <CreateButton
+          render={<Link to="/discounts/new" />}
+          permission="discounts.write"
+        >
+          {t.newDiscount}
+        </CreateButton>
       }
     >
       <table.AppTable>

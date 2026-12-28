@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   createFormatters,
   localeDirection,
+  normalizeSearchText,
   resolveLocale,
   toLatinDigits,
 } from './locale'
@@ -65,5 +66,36 @@ describe('createFormatters', () => {
 describe('toLatinDigits', () => {
   it('reads every script people type digits in', () => {
     expect(toLatinDigits('۱۲ ٣٤ ५६ ৭৮ ๙ ０')).toBe('12 34 56 78 9 0')
+  })
+})
+
+describe('normalizeSearchText', () => {
+  it.each([
+    ['علي', 'علی', undefined],
+    ['كريم', 'کریم', undefined],
+    ['سفارش ۱۲۳', 'سفارش 123', undefined],
+    ['سفارش ١٢٣', 'سفارش ۱۲۳', undefined],
+    ['می‌شود', 'می شود', undefined],
+    ['خانهٔ ما', 'خانه ما', undefined],
+    ['عَلِيّ', 'علی', undefined],
+    ['كـتاب', 'کتاب', undefined],
+    ['Ali Reza', 'ali   reza', undefined],
+    ['أحمد', 'احمد', 'ar-EG'],
+    ['إبراهيم', 'ابراهیم', 'ar-EG'],
+    ['مدرسة', 'مدرسه', 'ar-EG'],
+    ['مؤمن', 'مومن', 'ar-EG'],
+    ['مسؤول', 'مسوول', 'ar-EG'],
+    ['رئيس', 'رییس', 'ar-EG'],
+  ])('matches %s and %s (locale: %s)', (a, b, locale) => {
+    expect(normalizeSearchText(a, locale)).toBe(normalizeSearchText(b, locale))
+  })
+
+  it('keeps Persian آ distinct from ا unless Arabic locale is passed', () => {
+    expect(normalizeSearchText('آباد', 'fa-IR')).not.toBe(
+      normalizeSearchText('اباد', 'fa-IR'),
+    )
+    expect(normalizeSearchText('آباد', 'ar-EG')).toBe(
+      normalizeSearchText('اباد', 'ar-EG'),
+    )
   })
 })

@@ -180,7 +180,10 @@ test('paperclip, drop and paste each add a chip; remove deletes; reload keeps', 
 
 test('an unsupported file shows the Persian error on its chip', async () => {
   await input().setInputFiles(textFile('bad.exe'))
-  await chips().getByText('این نوع فایل پشتیبانی نمی‌شود.').waitFor()
+  await chips()
+    .getByText('این نوع فایل پشتیبانی نمی‌شود.')
+    .filter({ visible: true })
+    .waitFor()
   expect(await list()).toEqual([])
   await chips().getByRole('button', { name: 'حذف' }).click()
   await expect.poll(() => chips().count()).toBe(0)
@@ -195,6 +198,7 @@ test('an image on a non-vision chat is refused', async () => {
   })
   await chips()
     .getByText('مدل این گفتگو تصویر را نمی‌بیند؛ تصویر اضافه نشد.')
+    .filter({ visible: true })
     .waitFor()
   expect(await list()).toEqual([])
 })
@@ -540,7 +544,10 @@ const notFrame =
 
 test('pasting a figma link without a token shows the Persian error chip', async () => {
   expect(await pasteLink(`  ${frameUrl}  `)).toBe(true)
-  await chips().getByText('توکن فیگما تنظیم نشده است.').waitFor()
+  await chips()
+    .getByText('توکن فیگما تنظیم نشده است.')
+    .filter({ visible: true })
+    .waitFor()
   expect(await list()).toEqual([])
   expect(await composer().inputValue()).toBe('')
 })
@@ -631,11 +638,17 @@ describe('Figma attachments with a fake API', () => {
     })
     expect(await pasteLink(frameUrl)).toBe(true)
     try {
-      await chips().getByText('در حال دریافت از فیگما…').waitFor()
+      await chips()
+        .getByText('در حال دریافت از فیگما…')
+        .filter({ visible: true })
+        .waitFor()
     } finally {
       release()
     }
-    await chips().getByText('مدیریت سفارش‌ها.png', { exact: true }).waitFor()
+    await chips()
+      .getByText('مدیریت سفارش‌ها.png', { exact: true })
+      .filter({ visible: true })
+      .waitFor()
     const [attachment] = await list()
     expect(attachment).toMatchObject({
       kind: 'figma',
@@ -655,7 +668,10 @@ describe('Figma attachments with a fake API', () => {
       ),
     ).toEqual(png)
     await page.reload()
-    await chips().getByText('مدیریت سفارش‌ها.png', { exact: true }).waitFor()
+    await chips()
+      .getByText('مدیریت سفارش‌ها.png', { exact: true })
+      .filter({ visible: true })
+      .waitFor()
     const start = server.fake.requests.length
     await composer().fill(`INP_READ ${attachment.id}`)
     await page.getByRole('button', { name: 'ارسال', exact: true }).click()
@@ -696,6 +712,7 @@ describe('Figma attachments with a fake API', () => {
     await pasteLink(frameUrl.replace('1-2', '0-1'))
     await chips()
       .getByText(notFrame + ' فریم‌های این صفحه: مدیریت سفارش‌ها')
+      .filter({ visible: true })
       .waitFor()
     expect(await list()).toEqual([])
     expect(await readdir(chatDir(id))).not.toContain('prepared')
@@ -703,7 +720,10 @@ describe('Figma attachments with a fake API', () => {
 
   test('a forbidden Figma frame shows the Persian error and stores nothing', async () => {
     await pasteLink(frameUrl.replace('File123', 'Forbidden'))
-    await chips().getByText('به این فایل فیگما دسترسی نداریم.').waitFor()
+    await chips()
+      .getByText('به این فایل فیگما دسترسی نداریم.')
+      .filter({ visible: true })
+      .waitFor()
     expect(await list()).toEqual([])
     expect(await readdir(chatDir(id))).not.toContain('files')
   })
@@ -712,7 +732,10 @@ describe('Figma attachments with a fake API', () => {
     await create('fake-2')
     const start = calls.length
     await pasteLink(frameUrl)
-    await chips().getByText('مدیریت سفارش‌ها.png', { exact: true }).waitFor()
+    await chips()
+      .getByText('مدیریت سفارش‌ها.png', { exact: true })
+      .filter({ visible: true })
+      .waitFor()
     const [attachment] = await list()
     expect(
       calls

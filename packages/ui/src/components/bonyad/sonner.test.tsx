@@ -14,7 +14,9 @@ describe('Toaster (patched)', () => {
     )
     expect(container.querySelector('[data-sonner-toaster]')).toBeNull()
     expect(
-      document.body.querySelector(':scope > section[aria-label]'),
+      document.body.querySelector(
+        ':scope > [data-bonyad-toast-layer] > section[aria-label]',
+      ),
     ).not.toBeNull()
   })
 

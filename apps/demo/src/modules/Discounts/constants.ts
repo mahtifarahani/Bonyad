@@ -1,3 +1,5 @@
+import type { BadgeProps } from '@bonyad/ui/badge'
+
 import type { DiscountStatus, DiscountType, ProductCategory } from './types'
 
 export const DISCOUNT_STATUSES = [
@@ -18,7 +20,7 @@ export const DISCOUNT_CATEGORIES = [
 
 export const DISCOUNT_STATUS_COLORS: Record<
   DiscountStatus,
-  'success' | 'info' | 'secondary' | 'warning'
+  BadgeProps['color']
 > = {
   active: 'success',
   scheduled: 'info',

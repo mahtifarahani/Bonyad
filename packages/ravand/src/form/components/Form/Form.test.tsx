@@ -278,6 +278,189 @@ describe('Form', () => {
     fireEvent.click(screen.getByRole('button', { name: 'ثبت' }))
     await waitFor(() => expect(save).toHaveBeenCalledWith({ title: 'سفارش' }))
   })
+
+  it('shows a general message (not the internal name) when a hidden required field fails, and warns in dev', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const p10Schema = z.object({
+      name: z.string().min(1, 'نام الزامی است'),
+      freezeUntil: z.string('تاریخ توقف الزامی است'),
+    })
+    function ConditionalForm() {
+      const form = useAppForm({
+        defaultValues: {
+          name: 'علی',
+          freezeUntil: undefined as unknown as string,
+        },
+        validators: { onChange: p10Schema },
+        onSubmit: async () => {},
+      })
+      return (
+        <Form form={form}>
+          <form.AppField name="name">
+            {(f) => <f.Input label="نام" />}
+          </form.AppField>
+          <form.SubmitButton />
+        </Form>
+      )
+    }
+
+    renderInRouter(() => <ConditionalForm />)
+    await submit()
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toBe(
+      'برخی از مقادیر فرم معتبر نیستند. فرم را بررسی کنید و دوباره تلاش کنید.',
+    )
+    expect(alert.textContent).not.toContain('freezeUntil')
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('freezeUntil'))
+    warn.mockRestore()
+  })
+
+  it('shows the field label in the form alert when a hidden field has .meta({ label })', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const labeledSchema = z.object({
+      name: z.string().min(1),
+      freezeUntil: z.string('الزامی است').meta({ label: 'تاریخ توقف' }),
+    })
+    function LabeledHiddenForm() {
+      const form = useAppForm({
+        defaultValues: {
+          name: 'علی',
+          freezeUntil: undefined as unknown as string,
+        },
+        validators: { onChange: labeledSchema },
+        onSubmit: async () => {},
+      })
+      return (
+        <Form form={form}>
+          <form.AppField name="name">
+            {(f) => <f.Input label="نام" />}
+          </form.AppField>
+          <form.SubmitButton />
+        </Form>
+      )
+    }
+
+    renderInRouter(() => <LabeledHiddenForm />)
+    await submit()
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toBe('تاریخ توقف: الزامی است')
+    expect(alert.textContent).not.toContain('freezeUntil')
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('freezeUntil'))
+    warn.mockRestore()
+  })
+
+  it('remembers the label of a field that was mounted earlier and then hidden', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const stepSchema = z.object({
+      name: z.string().min(1),
+      secretCode: z.string().min(3, 'حداقل ۳ حرف'),
+    })
+    function SteppedLikeForm({ showSecret }: { showSecret: boolean }) {
+      const form = useAppForm({
+        defaultValues: { name: 'علی', secretCode: '' },
+        validators: { onChange: stepSchema },
+        onSubmit: async () => {},
+      })
+      return (
+        <Form form={form}>
+          <form.AppField name="name">
+            {(f) => <f.Input label="نام" />}
+          </form.AppField>
+          {showSecret && (
+            <form.AppField name="secretCode">
+              {(f) => <f.Input label="کد محرمانه" />}
+            </form.AppField>
+          )}
+          <form.SubmitButton />
+        </Form>
+      )
+    }
+
+    const { rerender } = render(
+      <RavandProvider locale="fa-IR" errors={errors}>
+        <SteppedLikeForm showSecret={true} />
+      </RavandProvider>,
+    )
+    expect(screen.getByRole('textbox', { name: 'کد محرمانه' })).toBeTruthy()
+    rerender(
+      <RavandProvider locale="fa-IR" errors={errors}>
+        <SteppedLikeForm showSecret={false} />
+      </RavandProvider>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'ذخیره' }))
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toBe('کد محرمانه: حداقل ۳ حرف')
+    expect(alert.textContent).not.toContain('secretCode')
+    warn.mockRestore()
+  })
+
+  it('shows server field errors for fields not on screen in the form alert', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    renderInRouter(() => (
+      <TitleForm
+        save={async () => {
+          throw new FieldsError({ hiddenKey: 'مقدار نامعتبر' })
+        }}
+      />
+    ))
+    fireEvent.change(await screen.findByRole('textbox', { name: 'عنوان' }), {
+      target: { value: 'سفارش' },
+    })
+    await submit()
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toBe(
+      'برخی از مقادیر فرم معتبر نیستند. فرم را بررسی کنید و دوباره تلاش کنید.',
+    )
+    expect(alert.textContent).not.toContain('hiddenKey')
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('hiddenKey'))
+    warn.mockRestore()
+  })
+})
+
+describe('Form server errors across steps', () => {
+  it('drops the alert once the field was fixed and is off screen again', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    function Steps({ step }: { step: 1 | 2 }) {
+      const form = useAppForm({
+        defaultValues: { code: 'A1', note: '' },
+        onSubmit: async () => {
+          throw new FieldsError({ code: 'تکراری است' })
+        },
+      })
+      return (
+        <Form form={form}>
+          {step === 1 ? (
+            <form.AppField name="code">
+              {(f) => <f.Input label="کد" />}
+            </form.AppField>
+          ) : (
+            <form.AppField name="note">
+              {(f) => <f.Input label="یادداشت" />}
+            </form.AppField>
+          )}
+          <form.SubmitButton />
+        </Form>
+      )
+    }
+    const at = (step: 1 | 2) => (
+      <RavandProvider locale="fa-IR" errors={errors}>
+        <Steps step={step} />
+      </RavandProvider>
+    )
+    const { rerender } = render(at(1))
+    rerender(at(2))
+    fireEvent.click(screen.getByRole('button', { name: 'ذخیره' }))
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'کد: تکراری است',
+    )
+    rerender(at(1))
+    fireEvent.change(screen.getByRole('textbox', { name: 'کد' }), {
+      target: { value: 'A2' },
+    })
+    rerender(at(2))
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
+    warn.mockRestore()
+  })
 })
 
 describe('Form keyboard shortcut', () => {

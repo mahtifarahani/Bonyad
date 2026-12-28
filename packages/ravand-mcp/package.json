@@ -20,12 +20,12 @@
   ],
   "homepage": "https://bonyad-landing.vercel.app",
   "bugs": {
-    "url": "https://github.com/mahtifarahani/bonyad/issues"
+    "url": "https://github.com/mahtifarahani/Bonyad/issues"
   },
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mahtifarahani/bonyad.git",
+    "url": "git+https://github.com/mahtifarahani/Bonyad.git",
     "directory": "packages/ravand-mcp"
   },
   "bin": {
@@ -51,7 +51,7 @@
     "access": "public"
   },
   "scripts": {
-    "knowledge": "node ../../tooling/knowledge/cli.mjs ravand data --json-only",
+    "knowledge": "node ../../tooling/knowledge/cli.mjs ravand data --json-only && node scripts/strings.mjs",
     "build": "pnpm knowledge && tsc -p tsconfig.build.json",
     "test": "pnpm knowledge && vitest run",
     "test:scaffold": "node scripts/scaffold-typecheck.mjs",
@@ -66,6 +66,14 @@
     "@types/node": "^26.6.6",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "playwright": ">=1.40.0"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=22.0.0"

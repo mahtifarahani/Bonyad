@@ -150,3 +150,51 @@ test('the header and the tabs stay in place when the tab changes', async ({
     expect(await tabs.boundingBox()).toEqual(before)
   }
 })
+
+test('the brand colour changes the email preview and is saved', async ({
+  page,
+}) => {
+  await page.goto('/settings')
+  const code = page.getByRole('textbox', { name: 'کد رنگ' })
+  const header = page
+    .getByRole('figure', { name: 'پیش‌نمایش ایمیل' })
+    .getByText('فروشگاه بنیاد')
+  await expect(header).toHaveCSS('background-color', 'rgb(37, 99, 235)')
+  await code.fill('#fde047')
+  await code.press('Enter')
+  await expect(header).toHaveCSS('background-color', 'rgb(253, 224, 71)')
+  // The text stays readable on a light colour.
+  await expectNoAxeViolations(page)
+
+  await page.getByRole('button', { name: 'ذخیره' }).click()
+  await expect(page.getByText('تنظیمات ذخیره شد.')).toBeVisible()
+  await page.getByRole('tab', { name: 'اعلان‌ها' }).click()
+  await page.getByRole('tab', { name: 'عمومی' }).click()
+  await expect(code).toHaveValue('#fde047')
+})
+
+test('quiet hours need two different times, and hide when they are off', async ({
+  page,
+}) => {
+  await page.goto('/settings/notifications')
+  const from = page.getByRole('group', { name: 'از ساعت' })
+  const to = page.getByRole('group', { name: 'تا ساعت' })
+  await to.getByRole('spinbutton', { name: 'ساعت' }).click()
+  await page.keyboard.type('2200')
+  await expect(
+    page.getByText('پایان باید با شروع فرق داشته باشد.'),
+  ).toBeVisible()
+  await expectNoAxeViolations(page)
+
+  await to.getByRole('spinbutton', { name: 'ساعت' }).click()
+  await page.keyboard.type('0615')
+  await expect(
+    page.getByText('پایان باید با شروع فرق داشته باشد.'),
+  ).toBeHidden()
+  await page.getByRole('button', { name: 'ذخیره' }).click()
+  await expect(page.getByText('تنظیمات ذخیره شد.')).toBeVisible()
+
+  await page.getByRole('switch', { name: 'ساعت‌های سکوت' }).click()
+  await expect(from).toBeHidden()
+  await expect(to).toBeHidden()
+})

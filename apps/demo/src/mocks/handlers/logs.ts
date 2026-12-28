@@ -1,6 +1,14 @@
+import { normalizeSearchText } from '@bonyad/ui/lib/locale'
 import { delay, HttpResponse, http } from 'msw'
 
-import { isEnglishRequest, logs as allLogs, type LogEntry, orders } from '../db'
+import {
+  isEnglishRequest,
+  logs as allLogs,
+  type LogEntry,
+  orders,
+  type TraceSpan,
+} from '../db'
+import { traceOf } from '../traces'
 
 export interface LogRecord extends LogEntry {
   requestId: string
@@ -8,6 +16,7 @@ export interface LogRecord extends LogEntry {
   orderId?: string
   orderCode?: string
   payload: Record<string, unknown>
+  trace: TraceSpan[]
 }
 
 const ORDER_CODE_RE = /ORD-\d{4}/
@@ -23,7 +32,8 @@ function enrichLog(entry: LogEntry): LogRecord {
     entry.level === 'error'
       ? 1240 + (entry.id % 9) * 310
       : entry.level === 'warn'
-        ? 480 + (entry.id % 7) * 140
+        ? // The one warning of `system` is the courier's answer after more than five seconds.
+          (entry.source === 'system' ? 5000 : 0) + 480 + (entry.id % 7) * 140
         : 38 + (entry.id % 13) * 19
 
   const payload: Record<string, unknown> = {
@@ -56,6 +66,7 @@ function enrichLog(entry: LogEntry): LogRecord {
     orderId: order?.id,
     orderCode,
     payload,
+    trace: traceOf(entry, durationMs),
   }
 }
 
@@ -69,7 +80,7 @@ const list = http.get('/api/logs', async ({ request }) => {
   const cursor = params.get('cursor')
   const level = params.get('level')
   const sources = params.get('source')?.split(',').filter(Boolean) ?? []
-  const q = params.get('q')?.trim().toLowerCase()
+  const q = normalizeSearchText(params.get('q') ?? '')
   const from = params.get('created_from')
   const to = params.get('created_to')
 
@@ -80,17 +91,17 @@ const list = http.get('/api/logs', async ({ request }) => {
     if (from && date < from) return false
     if (to && date > to) return false
     if (q) {
-      const hay = [
-        String(entry.id),
-        entry.message,
-        entry.messageEn,
-        entry.actor,
-        entry.actorEn,
-        entry.requestId,
-        entry.orderCode ?? '',
-      ]
-        .join(' ')
-        .toLowerCase()
+      const hay = normalizeSearchText(
+        [
+          String(entry.id),
+          entry.message,
+          entry.messageEn,
+          entry.actor,
+          entry.actorEn,
+          entry.requestId,
+          entry.orderCode ?? '',
+        ].join(' '),
+      )
       if (!hay.includes(q)) return false
     }
     return true

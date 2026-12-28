@@ -1,11 +1,15 @@
 // Stacked bars (one row per bar segment) with a Persian tooltip and a typed axis `format`.
-// Side by side: `layout: group()` from '@tanstack/charts' in `barY`. One series: no `color`.
+// Side by side: `layout: group()` in `barY`. One series: no `color`.
 import { useMemo } from 'react'
-import { barY, defineChart } from '@tanstack/charts'
-import { scaleBand } from '@tanstack/charts/scales/band'
-import { scaleLinear } from '@tanstack/charts/scales/linear'
-import { tooltip } from '@tanstack/charts/tooltip'
-import { Chart, ChartTooltipContent } from '@/components/bonyad/chart'
+import {
+  barY,
+  Chart,
+  ChartTooltipContent,
+  defineChart,
+  scaleBand,
+  scaleLinear,
+  tooltip,
+} from '@/components/bonyad/chart'
 import { formatMoney, formatNumber } from '@/lib/persian'
 
 type Sale = { month: string; branch: string; total: number }

@@ -14,3 +14,13 @@
   descent-override: 47.5%;
   line-gap-override: 0%;
 }
+
+/* The same file for the Arabic script only: the first font of --ui-font-mono (theme.css). */
+@font-face {
+  font-family: 'YekanBakh Arabic';
+  src: url('../fonts/YekanBakh-VF.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC;
+}

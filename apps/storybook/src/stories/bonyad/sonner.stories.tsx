@@ -16,6 +16,25 @@ import {
   DrawerTrigger,
 } from '@bonyad/ui/drawer'
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@bonyad/ui/dropdown-menu'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTitle,
+  PopoverTrigger,
+} from '@bonyad/ui/popover'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@bonyad/ui/select'
+import {
   Sheet,
   SheetContent,
   SheetDescription,
@@ -65,7 +84,7 @@ function OverlayWithToast() {
         </SheetContent>
       </Sheet>
 
-      <Sheet modal={false}>
+      <Sheet modal={false} closeOnOutsidePress>
         <SheetTrigger render={<Button variant="outline" />}>
           شیت غیرمودال
         </SheetTrigger>
@@ -107,6 +126,43 @@ function OverlayWithToast() {
           </div>
         </DrawerContent>
       </Drawer>
+
+      <Popover>
+        <PopoverTrigger render={<Button variant="outline" />}>
+          باز کردن پاپ‌اور
+        </PopoverTrigger>
+        <PopoverContent>
+          <PopoverTitle>برچسب‌ها</PopoverTitle>
+          <Button onClick={showToast}>حذف آیتم (پاپ‌اور)</Button>
+        </PopoverContent>
+      </Popover>
+
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button variant="outline" />}>
+          باز کردن منو
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem closeOnSelect={false} onSelect={showToast}>
+            حذف آیتم (منو)
+          </DropdownMenuItem>
+          <DropdownMenuItem>جزئیات</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <Select
+        defaultValue="تهران"
+        onOpenChange={(open) => {
+          if (open) showToast()
+        }}
+      >
+        <SelectTrigger aria-label="شهر">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="تهران">تهران</SelectItem>
+          <SelectItem value="شیراز">شیراز</SelectItem>
+        </SelectContent>
+      </Select>
 
       <span data-testid="undo-count">بازگردانی: {undone}</span>
       <Toaster position="bottom-center" />

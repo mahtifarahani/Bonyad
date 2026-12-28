@@ -59,7 +59,7 @@
     "carousel": {
       "title": "Carousel",
       "category": "Display & Media",
-      "description": "Carousel component using Embla Carousel."
+      "description": "Carousel component."
     },
     "checkbox": {
       "title": "Checkbox",
@@ -79,7 +79,7 @@
     "command": {
       "title": "Command",
       "category": "Overlays & Dialogs",
-      "description": "Command palette component (cmdk)."
+      "description": "Command palette component."
     },
     "context-menu": {
       "title": "Context Menu",

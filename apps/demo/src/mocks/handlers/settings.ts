@@ -76,6 +76,7 @@ const update = http.put('/api/settings', async ({ request }) => {
     currency,
     taxRate,
     logoName,
+    brandColor,
     notifications,
     security,
   } = (await request.json()) as SettingsPatch
@@ -86,6 +87,7 @@ const update = http.put('/api/settings', async ({ request }) => {
   storeSettings.currency = currency ?? storeSettings.currency
   storeSettings.taxRate = taxRate ?? storeSettings.taxRate
   storeSettings.logoName = logoName ?? storeSettings.logoName
+  storeSettings.brandColor = brandColor ?? storeSettings.brandColor
   Object.assign(storeSettings.notifications, notifications)
   storeSettings.security.twoFactorRequired =
     security?.twoFactorRequired ?? storeSettings.security.twoFactorRequired

@@ -13,6 +13,7 @@ import {
   reExports,
   resolveImport,
 } from './source.mjs'
+import { SAME_WORDS, STOP_WORDS, SYNONYMS } from './words.mjs'
 
 const MODULE_SUMMARIES = {
   app: 'One-time panel setup: RavandProvider (locale, direction, currency, strings, theme, tooltips, modals, toasts, hotkeys, error adapter), createRavandStrings and createQueryClient.',
@@ -22,22 +23,19 @@ const MODULE_SUMMARIES = {
     'TanStack Table v9 via createTableHook, shadcn data-table parts, cells, and list state in the URL (tableSearch → useTableSearch).',
   form: 'TanStack Form via createFormHook with every @bonyad/ui input bound as field.<Name>, Form, FormActions, SubmitButton, useLeaveGuard.',
   layouts:
-    'MainLayout (sidebar from useMenu), PageLayout (title + breadcrumbs + actions), TabLayout, MainLayoutError.',
+    'MainLayout (sidebar from useMenu), PageLayout (title + breadcrumbs + actions), CreateButton (a list\'s "new" button, pressed with C), TabLayout, RecordPager, MainLayoutError.',
   dialog:
     'Modals opened from code (createModal/showModal), showConfirm, ConfirmButton and FormDialog (Dialog on desktop, Drawer on mobile).',
 }
 
 export const RAVAND_RULES = [
-  'Import from module subpaths only: `@bonyad/ravand/{app,router,table,form,layouts,dialog}`. Components come from `@bonyad/ui/<name>`.',
-  'Route files are thin: `createFileRoute` with staticData, validateSearch, loader and `component: <Feature>Page` (or `<Feature><Sub>Page`). Logic lives in recursive `src/modules/<Feature>/`.',
-  'A module has `Page.tsx` exporting `<Feature>Page`, child pages in recursive PascalCase `modules/<Sub>/Page.tsx` exporting `<Feature><Sub>Page` (e.g. `modules/Create/Page.tsx` → `OrderCreatePage`), `schemas.ts` (zod search/form schemas), `api.ts` (query options + mutations; the only file that calls the HTTP client), `constants.ts`, optional `Layout.tsx` / `hooks/` / `utils/`, and `components/<Name>/<Name>.tsx` with an `index.ts` barrel export.',
-  'Cross-module and shared (`@/components`, `@/hooks`, `@/utils`) imports go through the `@/` alias (`@/modules/Panel/...`), never `../../`; inside a feature module (including its nested `modules/<Sub>/`) use relative paths.',
-  'List state is the URL: declare it with `tableSearch(...)`, use it in `validateSearch` with `search: { middlewares: tableSearchMiddlewares(schema) }`, read it with `useTableSearch(route, schema)` (`getRouteApi(...)` + the same schema), spread it into `useAppTable`.',
-  'Forms use `useAppForm` and `form.AppField` with `field.<Input>`; never wire `@bonyad/ui` inputs to TanStack Form by hand.',
-  'Dialogs are opened from code: `createModal(Component)` + `showModal(Modal, props)`, `showConfirm({...})` or `ConfirmButton`; FormDialog for a form in a dialog.',
-  'Permissions come from route `staticData.permission`; `guard()` once on the protected layout; `useCan()` in components.',
-  "Errors: mutations show a toast through the app's `ErrorsAdapter`; set `meta: { errorMessage }` instead of try/catch.",
-  'Anything that breaks a rule is marked `// ravand-escape: <reason>` so `ravand check` can count it.',
+  'Import from subpaths only: `@bonyad/ravand/{app,router,table,form,layouts,dialog}`, `@bonyad/ui/<name>`.',
+  'Keep route files thin (`createFileRoute` options only). Put pages in `src/modules/<Feature>/Page.tsx` (`<Feature>Page`), child pages in `modules/<Sub>/Page.tsx` exporting `<Feature><Sub>Page`, HTTP calls only in `api.ts`, and components in `components/<Name>/<Name>.tsx` + `index.ts`.',
+  'Across modules use `@/…`; inside one feature module (including `modules/<Sub>/`) use relative paths (`./…`, `../…`), never `@/modules/<Same>/…`.',
+  'Lists: `tableSearch` → `validateSearch` + `tableSearchMiddlewares` → `useTableSearch(route, schema)` spread into `useAppTable`. Set `meta: { card: "title" | "subtitle" | "badge" }` for phone cards. The "new" button is `CreateButton`.',
+  'Forms: `useAppForm` + `form.AppField` + `field.<Input>`. Short forms (≤ ~5 fields) go in `FormDialog` over the list; wrap `<form.SubmitButton />` in `<FormActions>` (`sticky` only for forms taller than the screen). Match required fields to the API.',
+  "Dialogs: `createModal` + `showModal`, `showConfirm`, `ConfirmButton`, `FormDialog`. Mutations use `meta: { successMessage, invalidates }`; errors show through the app's `ErrorsAdapter`, not try/catch. Permissions live in `staticData.permission` with `guard()` once on the protected layout, and `useCan()` in components.",
+  'Before finishing: `vite build`, `tsc --noEmit`, `ravand check` (exceptions: `// ravand-escape: <reason>`).',
 ]
 
 /** Keys of a named object-literal const in a file (`const x = { a, b: c }` → ['a', 'b']). */
@@ -108,16 +106,22 @@ function factoryShapes(srcDir) {
     '// Inside a custom field: const field = useFieldContext<TValue>() (field.state.value, field.handleChange, field.handleBlur)',
     '// Inside a form component: const form = useFormContext() (form.handleSubmit, form.state, …)',
   ]
+  const formRefLines = [
+    '// Shares the same form.* and field.* members as useAppForm (see fields.md).',
+  ]
+  const contextRefLines = [
+    '// Inside a registered table/header/cell component: same hook family as useCellContext().',
+  ]
   return {
     useAppTable: tableLines,
     createAppColumnHelper: tableLines,
-    useTableContext: contextLines,
-    useHeaderContext: contextLines,
+    useTableContext: contextRefLines,
+    useHeaderContext: contextRefLines,
     useCellContext: contextLines,
     useAppForm: formLines,
-    withForm: formLines,
-    withFieldGroup: formLines,
-    ravandForm: formLines,
+    withForm: formRefLines,
+    withFieldGroup: formRefLines,
+    ravandForm: formRefLines,
     ravandFieldComponents: [`// field: ${members('field', fields)}`],
     ravandFormComponents: [`// form: ${members('form', formComponents)}`],
     useFieldContext: fieldContextLines,
@@ -166,6 +170,70 @@ function typeMembers(source) {
 
 const NOT_THE_CONTROL = /^(field|spinner|lib\/.*|label|button)$/
 
+/** What a value's type does not say of its format. */
+const VALUE_FORMATS = {
+  ColorPicker: "'#rrggbb'",
+  DateInput: "'yyyy-MM-dd'",
+  DatePicker: "'yyyy-MM-dd'",
+  DateRangePicker: "{ from: 'yyyy-MM-dd', to?: 'yyyy-MM-dd' }",
+  TimeInput: "'HH:mm'",
+}
+
+/** Where a field and the component of the same name take different props. */
+const FIELD_DIFFERENCES = {
+  AsyncCombobox:
+    '`field.AsyncCombobox` takes `query`, `getLabel` and `getValue` and loads the options itself; `Combobox` on its own takes loaded `items`.',
+  FileDropzone:
+    '`field.FileDropzone` takes `dropTitle` for the drop area’s heading, which is `title` in `FileDropzone` on its own.',
+  InputOTP:
+    '`field.InputOTP` takes `length` and draws the boxes; `InputOTP` on its own takes `maxLength` and `<InputOTPSlot>` children.',
+  Slider:
+    '`field.Slider` holds one number, and its `format` is `(value) => string`; `Slider` on its own takes `value={[40]}`, one number per thumb, and `format` is `Intl.NumberFormat` options.',
+}
+
+/** `options` is Ravand's: the component itself takes its items as children. */
+function optionsDifference(name, ui, text) {
+  const item = new RegExp(`<(${pascal(ui)}(?:Item|Option))\\b`).exec(text)?.[1]
+  const items = new RegExp(`<Ui${pascal(ui)}\\b[\\s\\S]{0,400}?\\bitems=`).test(
+    text,
+  )
+  return `\`field.${name}\` takes \`options\` (\`{ value: 'label' }\` or \`{ value, label, disabled }[]\`) and draws the items; \`${pascal(ui)}\` on its own has no \`options\`: it takes ${items ? '`items` and ' : ''}\`<${item}>\` children.`
+}
+
+/** Most-used form fields first so the top of `fields.md` covers typical admin forms in one read. */
+const FIELD_PRIORITY = [
+  'Input',
+  'Textarea',
+  'Select',
+  'Combobox',
+  'AsyncCombobox',
+  'DatePicker',
+  'DateRangePicker',
+  'NumberInput',
+  'MoneyInput',
+  'Checkbox',
+  'Switch',
+  'RadioGroup',
+  'PasswordInput',
+  'NativeSelect',
+  'FileDropzone',
+  'TokenInput',
+  'Autocomplete',
+  'SegmentedControl',
+  'DateInput',
+  'TimeInput',
+  'Slider',
+  'Rating',
+  'ColorPicker',
+  'InputOTP',
+  'Listbox',
+]
+
+const fieldRank = (name) => {
+  const index = FIELD_PRIORITY.indexOf(name)
+  return index === -1 ? FIELD_PRIORITY.length : index
+}
+
 /**
  * Ravand's form fields (`form/fields/<Name>/<Name>.tsx`): the `@bonyad/ui` component each one
  * renders, the value it stores, and the props it adds on top of `FieldOptions`.
@@ -177,6 +245,10 @@ export function ravandFields(root) {
       (entry) =>
         entry.isDirectory() &&
         existsSync(join(dir, entry.name, `${entry.name}.tsx`)),
+    )
+    .sort(
+      (a, b) =>
+        fieldRank(a.name) - fieldRank(b.name) || a.name.localeCompare(b.name),
     )
     .map(({ name }) => {
       const file = join(dir, name, `${name}.tsx`)
@@ -205,17 +277,27 @@ export function ravandFields(root) {
             )
             .replace(/\s+/g, ' ')
             .trim()
-        : undefined
+        : // `useTypedField` is `useFieldProps<string>` for a value typed part by part.
+          /\buseTypedField\(/.test(text)
+          ? 'string'
+          : undefined
       const props = findDeclaration(text, `${name}Props`)
       const component = findDeclaration(text, name)
+      const extraProps = props ? typeMembers(props.source) : []
       return {
         name,
         uiComponent: ui?.component,
         uiImport: ui ? `@bonyad/ui/${ui.component}` : undefined,
         valueType,
-        extraProps: props ? typeMembers(props.source) : [],
+        valueFormat: VALUE_FORMATS[name],
+        extraProps,
+        difference:
+          FIELD_DIFFERENCES[name] ??
+          (ui && extraProps.includes('options')
+            ? optionsDifference(name, ui.component, text)
+            : undefined),
         description: component?.jsdoc?.description ?? '',
-        example: component?.jsdoc?.examples?.[0],
+        examples: component?.jsdoc?.examples ?? [],
         file: relative(join(root, 'packages/ravand'), file),
       }
     })
@@ -235,6 +317,56 @@ function staticData(srcDir) {
       "The keys Ravand adds to every route's `staticData` (a module augmentation of TanStack Router's `StaticDataRouteOption`): menus, breadcrumbs, tabs, document titles and `guard()` read them.",
     file: relative(join(srcDir, '..'), file),
   }
+}
+
+/** What a registered part reads from the table, header, cell or form around it, so nobody passes it. */
+const CONTEXTS = [
+  {
+    hook: 'useCellContext',
+    prefix: 'cell',
+    gets: 'the value comes from the cell',
+    usage: (name) =>
+      `Used as \`cell: ({ cell }) => <cell.${name} />\` in a column: the value comes from the cell, so there is no \`value\` or \`row\` prop.`,
+  },
+  {
+    hook: 'useHeaderContext',
+    prefix: 'header',
+    gets: 'the column comes from the header',
+    usage: (name) =>
+      `Used as \`header: ({ header }) => <header.${name} title={…} />\` in a column: the column comes from the header, so there is no \`column\` prop.`,
+  },
+  {
+    hook: 'useTableContext',
+    prefix: 'table',
+    gets: 'the table comes from AppTable',
+    usage: (name) =>
+      `Used as \`<table.${name} />\` inside \`<table.AppTable>\` (\`table\` from \`useAppTable\`): the table comes from there, so there is no \`table\` prop.`,
+  },
+  {
+    hook: 'useFormContext',
+    prefix: 'form',
+    gets: 'the form comes from Form',
+    usage: (name) =>
+      `Used as \`<form.${name}>\` inside \`<Form form={form}>\` (\`form\` from \`useAppForm\`): the form comes from there, so there is no \`form\` prop.`,
+  },
+]
+
+function contextOf(name, declaration, text) {
+  if (!/^[A-Z][a-z]/.test(name) || declaration?.kind !== 'function')
+    return undefined
+  const found = CONTEXTS.find(({ hook }) =>
+    new RegExp(`= (?:Boolean\\()?${hook}\\b`).test(text),
+  )
+  // `Form` is what the others read the form from.
+  if (new RegExp(`\\{\\s*${found?.prefix}\\b`).test(declaration.source))
+    return undefined
+  return (
+    found && {
+      prefix: found.prefix,
+      gets: found.gets,
+      usage: found.usage(name),
+    }
+  )
 }
 
 /** Ravand names a recipe file uses: imported from `@bonyad/ravand/*`, or as `table.X`, `field.X`, …. */
@@ -292,6 +424,11 @@ function exportsOf(srcDir, moduleName, shapes) {
         description: declaration?.jsdoc?.description ?? '',
         examples: declaration?.jsdoc?.examples ?? [],
         tags: declaration?.jsdoc?.tags ?? {},
+        context: contextOf(
+          exported,
+          declaration,
+          declaredIn ? read(declaredIn) : '',
+        ),
         signature: shapes[local]
           ? [declaration?.source, ...shapes[local]].filter(Boolean).join('\n')
           : declaration?.source,
@@ -558,6 +695,39 @@ function recipes(root) {
   })
 }
 
+/**
+ * The types the signatures mention without a public export (`DateRangeOptions`), so that
+ * `ravand_get_api` can answer for every name it shows.
+ */
+function otherTypes(srcDir, modules) {
+  const exports = modules.flatMap((module) => module.exports)
+  const known = new Set(exports.map((entry) => entry.name))
+  const usedBy = new Map()
+  for (const entry of exports)
+    for (const [name] of (entry.signature ?? '').matchAll(/\b[A-Z]\w+/g))
+      if (!known.has(name))
+        usedBy.set(name, (usedBy.get(name) ?? new Set()).add(entry.name))
+  const files = readdirSync(srcDir, { recursive: true })
+    .filter((file) => /\.tsx?$/.test(file) && !file.includes('.test.'))
+    .sort()
+    .map((file) => read(join(srcDir, file)))
+  return [...usedBy].flatMap(([name, users]) => {
+    const declared = new RegExp(
+      `^(?:export )?(?:type|interface) ${name}\\b`,
+      'm',
+    )
+    const text = files.find((file) => declared.test(file))
+    if (!text) return []
+    const { jsdoc, source } = findDeclaration(text, name)
+    return {
+      name,
+      description: jsdoc?.description ?? '',
+      signature: source.trim(),
+      usedBy: [...users],
+    }
+  })
+}
+
 export function buildRavandManifest(root) {
   const pkg = JSON.parse(read(join(root, 'packages/ravand/package.json')))
   const srcDir = join(root, 'packages/ravand/src')
@@ -574,26 +744,31 @@ export function buildRavandManifest(root) {
     slug: recipe.slug,
     names: ravandNamesIn(recipe.files.map((file) => file.code).join('\n')),
   }))
+  const moduleList = modules.map((name) => {
+    const { header, exports } = exportsOf(srcDir, name, shapes)
+    return {
+      name,
+      importPath: `${pkg.name}/${name}`,
+      summary: MODULE_SUMMARIES[name] ?? header ?? '',
+      exports: exports.map((entry) => {
+        const usedInRecipes = recipeNames
+          .filter((recipe) => recipe.names.has(entry.name))
+          .map((recipe) => recipe.slug)
+        return usedInRecipes.length ? { ...entry, usedInRecipes } : entry
+      }),
+    }
+  })
   return {
     package: pkg.name,
     version: pkg.version,
     description: pkg.description,
     rules: RAVAND_RULES,
+    words: { same: SAME_WORDS, stop: STOP_WORDS },
+    // So ravand_find can point at a @bonyad/ui component instead of finding nothing.
+    uiNames: SYNONYMS,
     peerDependencies: pkg.peerDependencies ?? {},
-    modules: modules.map((name) => {
-      const { header, exports } = exportsOf(srcDir, name, shapes)
-      return {
-        name,
-        importPath: `${pkg.name}/${name}`,
-        summary: MODULE_SUMMARIES[name] ?? header ?? '',
-        exports: exports.map((entry) => {
-          const usedInRecipes = recipeNames
-            .filter((recipe) => recipe.names.has(entry.name))
-            .map((recipe) => recipe.slug)
-          return usedInRecipes.length ? { ...entry, usedInRecipes } : entry
-        }),
-      }
-    }),
+    modules: moduleList,
+    types: otherTypes(srcDir, moduleList),
     fields: ravandFields(root),
     staticData: staticData(srcDir),
     recipes: recipeList,

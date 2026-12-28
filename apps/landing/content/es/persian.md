@@ -14,7 +14,7 @@ Envuelve tu aplicación en [`DirectionProvider`](/docs/ui/direction) de `@bonyad
 
 <!-- code 1 -->
 
-`DirectionProvider` configura la dirección de lectura de Base UI y mantiene sincronizados los componentes sensibles a la dirección, como [`Calendar`](/docs/ui/calendar), [`Carousel`](/docs/ui/carousel), [`Sidebar`](/docs/ui/sidebar), [`Sheet`](/docs/ui/sheet) y [`Toaster`](/docs/ui/sonner):
+`DirectionProvider` mantiene sincronizados los componentes sensibles a la dirección, como [`Calendar`](/docs/ui/calendar), [`Carousel`](/docs/ui/carousel), [`Sidebar`](/docs/ui/sidebar), [`Sheet`](/docs/ui/sheet) y [`Toaster`](/docs/ui/sonner):
 
 - **[`Calendar`](/docs/ui/calendar):** asigna las teclas de flecha a la dirección de lectura activa (`ArrowLeft` avanza al día siguiente en RTL).
 - **[`Carousel`](/docs/ui/carousel):** configura la dirección de desplazamiento, las flechas del teclado y la orientación de los cheurones.

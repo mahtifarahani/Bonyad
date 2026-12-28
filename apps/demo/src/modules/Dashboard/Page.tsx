@@ -1,11 +1,12 @@
 import { showModal } from '@bonyad/ravand/dialog'
-import { PageLayout } from '@bonyad/ravand/layouts'
-import { useCan } from '@bonyad/ravand/router'
+import { CreateButton, PageLayout } from '@bonyad/ravand/layouts'
 import { Button } from '@bonyad/ui/button'
 import { Card, CardContent, CardHeader } from '@bonyad/ui/card'
 import { Skeleton } from '@bonyad/ui/skeleton'
-import { ToggleGroup, ToggleGroupItem } from '@bonyad/ui/toggle-group'
-import { IconPlus } from '@tabler/icons-react'
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@bonyad/ui/segmented-control'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 
@@ -80,7 +81,6 @@ function DashboardSkeleton() {
 export function DashboardPage() {
   const { locale } = useDemoLocale()
   const copy = useDashboardCopy(locale)
-  const can = useCan()
   const search = route.useSearch()
   const navigate = route.useNavigate()
   const range: DashboardRange = search.range ?? '6m'
@@ -104,30 +104,23 @@ export function DashboardPage() {
       description={copy.description}
       actions={
         <>
-          <ToggleGroup
-            value={[range]}
-            variant="outline"
-            spacing={0}
+          <SegmentedControl
             aria-label={copy.rangeLabel}
-            onValueChange={(values) => {
-              const next = values[0]
-              if (next === '30d' || next === '6m' || next === '12m') {
-                setRange(next)
-              }
-            }}
+            value={range}
+            onValueChange={(next) => next && setRange(next)}
           >
             {DASHBOARD_RANGES.map((value) => (
-              <ToggleGroupItem key={value} value={value}>
+              <SegmentedControlItem key={value} value={value}>
                 {copy.ranges[value]}
-              </ToggleGroupItem>
+              </SegmentedControlItem>
             ))}
-          </ToggleGroup>
-          {can('orders.write') && (
-            <Button onClick={() => void showModal(CreateOrderDialog)}>
-              <IconPlus data-icon="inline-start" aria-hidden="true" />
-              {copy.quickOrder}
-            </Button>
-          )}
+          </SegmentedControl>
+          <CreateButton
+            onClick={() => void showModal(CreateOrderDialog)}
+            permission="orders.write"
+          >
+            {copy.quickOrder}
+          </CreateButton>
         </>
       }
     >

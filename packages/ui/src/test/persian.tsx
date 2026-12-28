@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { render } from '@testing-library/react'
 
 import { LocaleProvider } from '@/components/bonyad/locale'
-import { DirectionProvider } from '@/components/ui/direction'
+import { DirectionProvider } from '@/components/bonyad/direction'
 
 /** A Persian, right-to-left app. */
 export const Persian = ({ children }: { children?: ReactNode }) => (

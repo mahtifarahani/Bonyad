@@ -1,42 +1,48 @@
 "use client"
 
+import { useDirection } from "@/components/bonyad/direction"
 import * as React from "react"
-import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
+import * as SheetPrimitive from "@ui-sdk/react/dialog"
 import { cn } from "tailwind-variants"
-import { PhoneDrawerGrip } from "@/components/bonyad/shared/phone-drawer"
+import { closeTopOnly } from "@/components/bonyad/shared/close-top-only"
+import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
 
 import { Button } from "@/components/ui/button"
-import { useDirection } from "@/components/ui/direction"
 import { IconX } from "@tabler/icons-react"
-import { ignoreToastDismiss } from "@/components/bonyad/shared/toast-dismiss"
 import { UiStringsContext } from "@/lib/ui-strings"
 
-function Sheet({ onOpenChange, ...props }: SheetPrimitive.Root.Props) {
+function Sheet({
+  onOpenChange,
+  ...props
+}: React.ComponentProps<typeof SheetPrimitive.Dialog>) {
+  const phone = usePhoneDrawer()
   return (
-    <SheetPrimitive.Root
-      data-slot="sheet"
-      onOpenChange={ignoreToastDismiss(onOpenChange)}
+    <SheetPrimitive.Dialog
+      presentation={phone ? "sheet" : "dialog"}
+      onOpenChange={closeTopOnly(onOpenChange)}
       {...props}
     />
   )
 }
 
-function SheetTrigger({ ...props }: SheetPrimitive.Trigger.Props) {
-  return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />
+function SheetTrigger({
+  ...props
+}: React.ComponentProps<typeof SheetPrimitive.DialogTrigger>) {
+  return <SheetPrimitive.DialogTrigger {...props} />
 }
 
-function SheetClose({ ...props }: SheetPrimitive.Close.Props) {
-  return <SheetPrimitive.Close data-slot="sheet-close" {...props} />
+function SheetClose({
+  ...props
+}: React.ComponentProps<typeof SheetPrimitive.DialogClose>) {
+  return <SheetPrimitive.DialogClose {...props} />
 }
 
-function SheetPortal({ ...props }: SheetPrimitive.Portal.Props) {
-  return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />
-}
-
-function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
+function SheetOverlay({
+  className,
+  ...props
+}: React.ComponentProps<typeof SheetPrimitive.DialogBackdrop>) {
   return (
-    <SheetPrimitive.Backdrop
-      data-slot="sheet-overlay"
+    <SheetPrimitive.DialogBackdrop
       className={cn(
         "fixed inset-0 z-50 bg-(--overlay-scrim) transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-sm",
         className
@@ -52,19 +58,22 @@ function SheetContent({
   side: sideProp,
   showCloseButton,
   ...props
-}: SheetPrimitive.Popup.Props & {
+}: Omit<
+  React.ComponentProps<typeof SheetPrimitive.DialogContent>,
+  "children"
+> & {
+  children?: React.ReactNode
+} & {
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
 }) {
-  // Open on the inline end by default: the left side in RTL.
+  // The inline end by default: the left side in RTL.
   const direction = useDirection()
   const side = sideProp ?? (direction === "rtl" ? "left" : "right")
-
   return (
-    <SheetPortal>
+    <>
       <SheetOverlay />
-      <SheetPrimitive.Popup
-        data-slot="sheet-content"
+      <SheetPrimitive.DialogContent
         data-side={side}
         className={cn(
           "fixed z-50 flex flex-col gap-4 bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg transition duration-200 ease-in-out data-ending-style:opacity-0 data-starting-style:opacity-0 data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=bottom]:data-ending-style:translate-y-[2.5rem] data-[side=bottom]:data-starting-style:translate-y-[2.5rem] data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=left]:data-ending-style:translate-x-[-2.5rem] data-[side=left]:data-starting-style:translate-x-[-2.5rem] data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=right]:data-ending-style:translate-x-[2.5rem] data-[side=right]:data-starting-style:translate-x-[2.5rem] data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=top]:data-ending-style:translate-y-[-2.5rem] data-[side=top]:data-starting-style:translate-y-[-2.5rem] data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm",
@@ -72,11 +81,9 @@ function SheetContent({
         )}
         {...props}
       >
-        <PhoneDrawerGrip />
         {children}
         {showCloseButton !== false && (
-          <SheetPrimitive.Close
-            data-slot="sheet-close"
+          <SheetPrimitive.DialogClose
             data-wide-only={showCloseButton ? undefined : ""}
             render={
               <Button
@@ -89,10 +96,10 @@ function SheetContent({
             <IconX
             />
             <span className="sr-only">{React.use(UiStringsContext)["Close"]}</span>
-          </SheetPrimitive.Close>
+          </SheetPrimitive.DialogClose>
         )}
-      </SheetPrimitive.Popup>
-    </SheetPortal>
+      </SheetPrimitive.DialogContent>
+    </>
   )
 }
 
@@ -116,10 +123,12 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
+function SheetTitle({
+  className,
+  ...props
+}: React.ComponentProps<typeof SheetPrimitive.DialogTitle>) {
   return (
-    <SheetPrimitive.Title
-      data-slot="sheet-title"
+    <SheetPrimitive.DialogTitle
       className={cn("font-heading font-medium text-foreground", className)}
       {...props}
     />
@@ -129,10 +138,9 @@ function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
 function SheetDescription({
   className,
   ...props
-}: SheetPrimitive.Description.Props) {
+}: React.ComponentProps<typeof SheetPrimitive.DialogDescription>) {
   return (
-    <SheetPrimitive.Description
-      data-slot="sheet-description"
+    <SheetPrimitive.DialogDescription
       className={cn("text-sm text-muted-foreground", className)}
       {...props}
     />
@@ -149,3 +157,6 @@ export {
   SheetTitle,
   SheetDescription,
 }
+
+/** The props of `Sheet`. */
+export type SheetProps = React.ComponentProps<typeof Sheet>

@@ -1,6 +1,5 @@
 import type { PaletteCommand } from '@/lib/commands'
 
-import { Command as CommandPrimitive } from 'cmdk'
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 
@@ -29,6 +28,8 @@ import {
 import { Skeleton } from '@bonyad/ui/skeleton'
 import { DIR, tx } from '@/lib/i18n'
 
+/** Marks the values of the chats' rows. */
+const CHAT = 'chat:'
 const itemClass = 'h-8 gap-2.5 px-2.5 transition-none! active:transform-none!'
 
 export function CommandPalette() {
@@ -55,7 +56,8 @@ export function CommandPalette() {
         .map((command) => (
           <CommandItem
             key={command.id}
-            value={`${command.label} ${command.id}`}
+            value={command.id}
+            label={command.label}
             keywords={command.keywords}
             data-checked={command.checked}
             className={itemClass}
@@ -101,24 +103,30 @@ export function CommandPalette() {
         <Command
           dir={DIR}
           loop
-          vimBindings={false}
-          filter={(value, search, keywords) =>
-            matchesQuery([value, ...(keywords ?? [])].join(' '), search) ? 1 : 0
+          query={query}
+          onQueryChange={setQuery}
+          status={status === 'ready' ? 'idle' : status}
+          filter={(item, search) =>
+            // The chats are matched above; a failed load can be retried whatever is typed.
+            item.value.startsWith(CHAT) ||
+            matchesQuery(
+              [item.label, ...(item.keywords ?? [])].join(' '),
+              search,
+            )
           }
         >
           <CommandInput
-            value={query}
-            onValueChange={setQuery}
             aria-label={tx('جستجو و فرمان‌ها', 'Search and commands')}
             placeholder={tx(
               'یک فرمان یا عنوان گفتگو را بنویسید…',
               'Type a command or a chat title…',
             )}
           />
+          {/* Messages stay outside the list: a listbox holds only its options. */}
+          <CommandEmpty className="flex items-center justify-center data-empty:h-16 data-empty:py-0">
+            {tx('نتیجه‌ای پیدا نشد.', 'No results.')}
+          </CommandEmpty>
           <CommandList>
-            <CommandEmpty className="flex h-16 items-center justify-center py-0">
-              {tx('نتیجه‌ای پیدا نشد.', 'No results.')}
-            </CommandEmpty>
             {group('actions', tx('کارها', 'Steps'))}
             <CommandGroup
               heading={
@@ -126,29 +134,10 @@ export function CommandPalette() {
                   ? tx('گفتگوها', 'Chats')
                   : tx('گفتگوهای اخیر', 'Recent chats')
               }
-              forceMount={status !== 'ready'}
             >
-              {status === 'loading' && (
-                <CommandPrimitive.Loading
-                  aria-label={tx('در حال دریافت گفتگوها…', 'Loading chats…')}
-                >
-                  <span className="sr-only">
-                    {tx('در حال دریافت گفتگوها…', 'Loading chats…')}
-                  </span>
-                  {['w-3/5', 'w-2/5'].map((width) => (
-                    <div key={width} className="flex h-8 items-center px-2.5">
-                      <Skeleton className={`h-3 animate-none ${width}`} />
-                    </div>
-                  ))}
-                </CommandPrimitive.Loading>
-              )}
               {status === 'error' && (
                 <CommandItem
-                  forceMount
-                  value={tx(
-                    'گفتگوها دریافت نشدند. تلاش دوباره',
-                    'Could not load the chats. Try again',
-                  )}
+                  value={`${CHAT}retry`}
                   className={itemClass}
                   onSelect={refresh}
                 >
@@ -162,7 +151,8 @@ export function CommandPalette() {
               {chats.map((s) => (
                 <CommandItem
                   key={s.id}
-                  value={`${displayTitle(s)} ${s.id}`}
+                  value={CHAT + s.id}
+                  label={displayTitle(s)}
                   className={itemClass}
                   onSelect={() => run(() => navigate({ to: '/c/' + s.id }))}
                 >
@@ -184,6 +174,18 @@ export function CommandPalette() {
             {group('view', tx('نما', 'View'))}
             {group('theme', tx('پوسته', 'Theme'))}
           </CommandList>
+          {status === 'loading' && (
+            <div className="px-1 pb-1">
+              <output className="sr-only">
+                {tx('در حال دریافت گفتگوها…', 'Loading chats…')}
+              </output>
+              {['w-3/5', 'w-2/5'].map((width) => (
+                <div key={width} className="flex h-8 items-center px-2.5">
+                  <Skeleton className={`h-3 animate-none ${width}`} />
+                </div>
+              ))}
+            </div>
+          )}
         </Command>
       </DialogContent>
     </Dialog>

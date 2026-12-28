@@ -70,7 +70,7 @@ Eingebaute Zellkomponenten (alle rendern `—` bei `null`, `undefined` oder `''`
 | Zelle              | Rendert                                                                              | Zusätzliche Props                                                              |
 | ------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
 | `cell.TextCell`    | Einfachen Text                                                                       | –                                                                              |
-| `cell.LtrCell`     | Links-nach-rechts-Text in RTL (Codes, E-Mails, Telefonnummern)                       | –                                                                              |
+| `cell.LtrCell`     | Links-nach-rechts-Text in RTL (Codes, E-Mails, Telefonnummern)                       | `digits`                                                                       |
 | `cell.NumberCell`  | Ziffern im Locale-Format mit Gruppierung (`tabular-nums`)                            | `options?: Intl.NumberFormatOptions`                                           |
 | `cell.MoneyCell`   | Formatierten Geldbetrag für `locale` und `currency` (`$1,250.00`, `۱٬۲۵۰٬۰۰۰ تومان`) | `unit?: string`, `currency?: string`                                           |
 | `cell.DateCell`    | Lokalisiertes Datum (`Dec 1, 2026`, `۱۰ آذر ۱۴۰۵`)                                   | `withTime?: boolean`                                                           |

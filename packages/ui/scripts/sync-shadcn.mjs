@@ -4,6 +4,8 @@
 //
 //   node scripts/sync-shadcn.mjs           write the generated files into the repo
 //   node scripts/sync-shadcn.mjs --check   fail if the repo differs from what the CLI writes
+//   … --from <dir>                         reuse the CLI output kept in <dir> (made there when it
+//                                          is missing), to try a patch in seconds
 //
 // Generated, never hand-edited:
 //   packages/ui/src/components/ui/*  src/hooks/*  src/styles/globals.css  src/styles/shadcn.css
@@ -15,11 +17,13 @@
 // the strings of the app's language (src/lib/ui-strings.tsx, keys from
 // i18n/components.fa.json); the Storybook examples become Persian
 // (i18n/components.fa.json + i18n/examples.fa.json) and their arrows mirror in
-// RTL. Patches in packages/ui/patches/*.patch are applied last.
+// RTL. Patches in packages/ui/patches/examples/*.patch are applied to the English examples before
+// that, and the ones in packages/ui/patches/*.patch to everything, last.
 import { execFileSync } from 'node:child_process'
 import {
   cpSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -27,7 +31,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, relative } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { loadMap, translate } from './i18n.mjs'
@@ -62,62 +66,105 @@ const shadcn = (args, cwd) =>
   pnpm(['dlx', `shadcn@${lock.shadcn}`, ...args], cwd)
 
 // 1. A throwaway Vite project with this package's tsconfig and Vite config.
-const tmp = mkdtempSync(join(tmpdir(), 'bonyad-shadcn-'))
-for (const file of ['tsconfig.json', 'vite.config.ts']) {
-  cpSync(join(pkgDir, file), join(tmp, file))
-}
-const pkg = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'))
-writeFileSync(
-  join(tmp, 'package.json'),
-  JSON.stringify(
-    {
-      name: 'bonyad-shadcn-sync',
-      private: true,
-      type: 'module',
-      devDependencies: {
-        '@tailwindcss/vite': pkg.devDependencies['@tailwindcss/vite'],
-        tailwindcss: pkg.devDependencies.tailwindcss,
-        vite: pkg.devDependencies.vite,
+const fromAt = process.argv.indexOf('--from')
+const kept = fromAt === -1 ? undefined : resolve(process.argv[fromAt + 1])
+const reuse = kept !== undefined && existsSync(join(kept, 'done'))
+const tmp = kept ?? mkdtempSync(join(tmpdir(), 'bonyad-shadcn-'))
+const [base, preset] = config.style.match(/^(.+)-([^-]+)$/).slice(1)
+if (!reuse) {
+  mkdirSync(tmp, { recursive: true })
+  for (const file of ['tsconfig.json', 'vite.config.ts']) {
+    cpSync(join(pkgDir, file), join(tmp, file))
+  }
+  const pkg = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'))
+  writeFileSync(
+    join(tmp, 'package.json'),
+    JSON.stringify(
+      {
+        name: 'bonyad-shadcn-sync',
+        private: true,
+        type: 'module',
+        devDependencies: {
+          '@tailwindcss/vite': pkg.devDependencies['@tailwindcss/vite'],
+          tailwindcss: pkg.devDependencies.tailwindcss,
+          vite: pkg.devDependencies.vite,
+        },
       },
-    },
-    null,
-    2,
-  ),
-)
-execFileSync('mkdir', ['-p', join(tmp, 'src', 'styles')])
-writeFileSync(
-  join(tmp, 'src', 'styles', 'globals.css'),
-  '@import "tailwindcss";\n',
-)
+      null,
+      2,
+    ),
+  )
+  execFileSync('mkdir', ['-p', join(tmp, 'src', 'styles')])
+  writeFileSync(
+    join(tmp, 'src', 'styles', 'globals.css'),
+    '@import "tailwindcss";\n',
+  )
 
-// 2. init with the same style, then set the icon library, then add everything.
-const [base, preset] = config.style.split('-')
-shadcn(
-  [
-    'init',
-    '-t',
-    'vite',
-    '-b',
-    base,
-    '-p',
-    preset,
-    '--rtl',
-    '--no-monorepo',
-    '-y',
-  ],
-  tmp,
-)
-const generatedConfig = JSON.parse(
-  readFileSync(join(tmp, 'components.json'), 'utf8'),
-)
-writeFileSync(
-  join(tmp, 'components.json'),
-  `${JSON.stringify({ ...generatedConfig, iconLibrary: config.iconLibrary }, null, 2)}\n`,
-)
-const examples = lock.components
-  .filter((name) => !lock.noExample?.includes(name))
-  .map((name) => `${name}-example`)
-shadcn(['add', ...lock.components, ...examples, '--overwrite', '-y'], tmp)
+  // 2. init with the same style, then set the icon library, then add everything.
+  shadcn(
+    [
+      'init',
+      '-t',
+      'vite',
+      '-b',
+      base,
+      '-p',
+      preset,
+      '--rtl',
+      '--no-monorepo',
+      '-y',
+    ],
+    tmp,
+  )
+  // `rsc: true` keeps the registry's own "use client" lines. With `false` the CLI drops them from
+  // some files and not from others, a different set in every run.
+  const generatedConfig = JSON.parse(
+    readFileSync(join(tmp, 'components.json'), 'utf8'),
+  )
+  writeFileSync(
+    join(tmp, 'components.json'),
+    `${JSON.stringify({ ...generatedConfig, iconLibrary: config.iconLibrary, rsc: config.rsc }, null, 2)}\n`,
+  )
+  // shadcn's UI SDK base has no `sonner` (it has its own toast) and examples for only a few
+  // components (its dialog one has no form), and its calendar draws Persian dates in the Gregorian
+  // calendar. Those come from the Base UI registry of the same preset, which for them imports
+  // nothing from Base UI: only `@/components/ui/*`, which the CLI resolves to the files added first.
+  const examples = lock.components
+    .filter((name) => !lock.noExample?.includes(name))
+    .map((name) => `${name}-example`)
+  const borrowed = new Set(lock.fromBaseUi)
+  const items = [...lock.components, ...examples]
+  shadcn(
+    [
+      'add',
+      ...items.filter((name) => !borrowed.has(name)),
+      '--overwrite',
+      '-y',
+    ],
+    tmp,
+  )
+  // An item names the others it needs, which the CLI looks up in the UI SDK registry: the
+  // borrowed ones aren't there, and they are all in this list anyway.
+  mkdirSync(join(tmp, 'borrowed'), { recursive: true })
+  const files = await Promise.all(
+    items
+      .filter((name) => borrowed.has(name))
+      .map(async (name) => {
+        const url = `https://ui.shadcn.com/r/styles/base-${preset}/${name}.json`
+        const response = await fetch(url)
+        if (!response.ok) throw new Error(`${url}: ${response.status}`)
+        const item = await response.json()
+        item.registryDependencies = item.registryDependencies?.filter(
+          (dependency) => !borrowed.has(dependency),
+        )
+        const file = join(tmp, 'borrowed', `${name}.json`)
+        writeFileSync(file, JSON.stringify(item))
+        return file
+      }),
+  )
+  shadcn(['add', ...files, '--overwrite', '-y'], tmp)
+  writeFileSync(join(tmp, 'done'), '')
+}
 
 // 3. The one codemod on top of the CLI output: tailwind-variants in place of
 //    cva (class-variance-authority) and the `cn` package.
@@ -190,6 +237,31 @@ const toTailwindVariants = (source, file) => {
     throw new Error(`${file}: cva/cn left after the codemod; extend it`)
   }
   return result
+}
+
+/** Applies a folder's patches, in the order of their names, to `files` (repo path -> content). */
+function applyPatches(files, dir) {
+  const patches = existsSync(dir)
+    ? readdirSync(dir).filter((f) => f.endsWith('.patch'))
+    : []
+  if (!patches.length) return
+  const scratch = mkdtempSync(join(tmpdir(), 'bonyad-patched-'))
+  for (const [path, content] of files) {
+    const target = join(scratch, relative(repoDir, path))
+    mkdirSync(dirname(target), { recursive: true })
+    writeFileSync(target, content)
+  }
+  for (const patch of patches)
+    execFileSync('git', ['apply', join(dir, patch)], {
+      cwd: scratch,
+      stdio: 'inherit',
+    })
+  for (const path of files.keys())
+    files.set(
+      path,
+      readFileSync(join(scratch, relative(repoDir, path)), 'utf8'),
+    )
+  rmSync(scratch, { recursive: true, force: true })
 }
 
 // 4. Map generated files to their place in the repo.
@@ -299,31 +371,65 @@ outputs.set(
 // The examples are shown right to left, where "forward" is left: an arrow beside a
 // text (`data-icon`) mirrors, as the components' own arrows do.
 const mirrorArrows = (source) =>
-  source.replace(
-    /<(IconArrow(?:Right|Left)) (data-icon="inline-(?:start|end)") \/>/g,
-    '<$1 $2 className="rtl:rotate-180" />',
-  )
+  source
+    // shadcn forgot `data-icon` on one of them.
+    .replace(
+      /(\{" "\}\s*<IconArrowRight)\s*\/>/g,
+      '$1 data-icon="inline-end" />',
+    )
+    .replace(
+      /<(IconArrow(?:Right|Left)) (data-icon="inline-(?:start|end)") \/>/g,
+      '<$1 $2 className="rtl:rotate-180" />',
+    )
+// The borrowed Base UI examples use a few props that differ on UI SDK: drop `nativeButton`,
+// pass string values to `Select`, `value` to `ComboboxChip`, and
+// `onValueChange` to `InputOTP`.
+const toUiSdkExample = (source) =>
+  source
+    .replace(/\n[ \t]*nativeButton=\{false\}/g, '')
+    .replace(/ nativeButton=\{false\}/g, '')
+    .replace(
+      /(<Select\b[^>]*\bitems=\{(\w+)\}[^>]*\bdefaultValue=\{\2\[0\])\}/g,
+      '$1.value}',
+    )
+    .replace(
+      /<SelectItem key=\{(\w+)\.value\} value=\{\1\}>/g,
+      '<SelectItem key={$1.value} value={$1.value}>',
+    )
+    .replace(
+      /<ComboboxChip key=\{(\w+)\}(?!\s+value=)/g,
+      '<ComboboxChip key={$1} value={$1}',
+    )
+    .replace(/<InputOTP\b[\s\S]*?>/g, (tag) =>
+      tag.replace(/\bonChange=/, 'onValueChange='),
+    )
 // Examples (and their shared `example.tsx` wrapper) land outside components/ui:
 // Persian in Storybook, English in the docs (which have their own wrapper).
+// The patches in patches/examples are applied to the English source first, so one patch
+// serves both, and its texts are translated like shadcn's own.
+const examples = new Map() // docs path -> English source
 for (const entry of readdirSync(join(tmp, 'src', 'components'), {
   withFileTypes: true,
 })) {
-  if (entry.isFile()) {
-    const english = toUiImports(
-      mirrorArrows(
-        toTailwindVariants(
-          readFileSync(join(tmp, 'src', 'components', entry.name), 'utf8'),
-          entry.name,
-        ),
-      ),
-    )
-    outputs.set(
-      join(examplesDir, entry.name),
-      toPersian(english, { ...componentStrings, ...exampleStrings }),
-    )
-    if (entry.name.endsWith('-example.tsx'))
-      outputs.set(join(docsExamplesDir, entry.name), english)
-  }
+  if (!entry.isFile()) continue
+  const source = readFileSync(
+    join(tmp, 'src', 'components', entry.name),
+    'utf8',
+  ).replace(/^"use client"\n+/, '')
+  examples.set(
+    join(docsExamplesDir, entry.name),
+    toUiSdkExample(
+      toUiImports(mirrorArrows(toTailwindVariants(source, entry.name))),
+    ),
+  )
+}
+applyPatches(examples, join(pkgDir, 'patches', 'examples'))
+for (const [path, english] of examples) {
+  outputs.set(
+    join(examplesDir, basename(path)),
+    toPersian(english, { ...componentStrings, ...exampleStrings }),
+  )
+  if (path.endsWith('-example.tsx')) outputs.set(path, english)
 }
 
 // One story per example: the example renders every variant of the component.
@@ -355,27 +461,57 @@ export const AllStates: StoryObj<typeof meta> = {}
   )
 }
 
-// 5. Patches: one unified diff per file, applied to the generated content.
-const patchesDir = join(pkgDir, 'patches')
-if (existsSync(patchesDir)) {
-  for (const patch of readdirSync(patchesDir).filter((f) =>
-    f.endsWith('.patch'),
-  )) {
-    const scratch = join(tmp, 'patched')
-    rmSync(scratch, { recursive: true, force: true })
-    for (const [path, content] of outputs) {
-      const target = join(scratch, relative(repoDir, path))
-      execFileSync('mkdir', ['-p', dirname(target)])
-      writeFileSync(target, content)
-    }
-    execFileSync('git', ['apply', join(patchesDir, patch)], { cwd: scratch })
-    for (const path of outputs.keys()) {
-      outputs.set(
-        path,
-        readFileSync(join(scratch, relative(repoDir, path)), 'utf8'),
-      )
-    }
+// 5. Patches: unified diffs, applied to the generated content in the order of their names.
+applyPatches(outputs, join(pkgDir, 'patches'))
+
+// 5a. Each component's props type: `BadgeProps` from `@bonyad/ui/badge`, for the component the file is
+//     named after. shadcn's files export none, and an app needs them for a status -> colour map
+//     (`Record<Status, BadgeProps['color']>`) or a wrapper.
+const MAIN_COMPONENT = { sonner: 'Toaster', resizable: 'ResizablePanelGroup' }
+for (const [path, content] of outputs) {
+  if (dirname(path) !== join(pkgDir, 'src', 'components', 'ui')) continue
+  const file = basename(path, '.tsx')
+  const pascal = file.replace(/(?:^|-)(\w)/g, (_, letter) =>
+    letter.toUpperCase(),
+  )
+  const name = MAIN_COMPONENT[file] ?? pascal.replace(/Otp$/, 'OTP')
+  if (!new RegExp(`^(?:function|const) ${name}\\b`, 'm').test(content))
+    throw new Error(
+      `${file}.tsx: no component ${name}; add it to MAIN_COMPONENT`,
+    )
+  // Its own type, or the library's, is there already: only export it.
+  const own = new RegExp(`^type ${name}Props\\b`, 'm')
+  if (own.test(content)) {
+    outputs.set(path, content.replace(own, `export type ${name}Props`))
+    continue
   }
+  if (new RegExp(`\\btype ${name}Props\\b`).test(content)) {
+    outputs.set(path, `${content.trimEnd()}\n\nexport type { ${name}Props }\n`)
+    continue
+  }
+  // `ComponentProps` of a generic component loses its type parameters, so UI SDK's own type is used.
+  const parameters = new RegExp(`^function ${name}<([^>]+)>`, 'm').exec(
+    content,
+  )?.[1]
+  const args = parameters
+    ?.split(',')
+    .map((parameter) => /\w+/.exec(parameter)[0])
+    .join(', ')
+  const type = parameters
+    ? `${name}Props<${parameters}> = ${name}Primitive.${name}Props<${args}>`
+    : `${name}Props = React.ComponentProps<typeof ${name}>`
+  const react = /^import (?:type )?\* as React from "react"$/m.test(content)
+    ? ''
+    : 'import type * as React from "react"\n'
+  const directive = /^["']use client["']\n+/.exec(content)?.[0] ?? ''
+  outputs.set(
+    path,
+    `${directive}${react}${content.slice(directive.length).trimEnd()}
+
+/** The props of \`${name}\`. */
+export type ${type}
+`,
+  )
 }
 
 // 5b. A file that calls a hook or creates a context is a client component. shadcn marks its own;
@@ -426,7 +562,7 @@ for (const path of existing) {
     problems.push(`not generated by shadcn: ${relative(repoDir, path)}`)
   else rmSync(path)
 }
-rmSync(tmp, { recursive: true, force: true })
+if (!kept) rmSync(tmp, { recursive: true, force: true })
 
 // A translation nobody uses any more (shadcn changed the text): drop or update it.
 const unused = Object.keys({ ...componentStrings, ...exampleStrings }).filter(

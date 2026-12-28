@@ -2,22 +2,30 @@ import { createFormHook } from '@tanstack/react-form'
 
 import { SubmitButton } from './components/SubmitButton/SubmitButton'
 import { AsyncCombobox } from './fields/AsyncCombobox/AsyncCombobox'
+import { Autocomplete } from './fields/Autocomplete/Autocomplete'
 import { Checkbox } from './fields/Checkbox/Checkbox'
+import { ColorPicker } from './fields/ColorPicker/ColorPicker'
 import { Combobox } from './fields/Combobox/Combobox'
+import { DateInput } from './fields/DateInput/DateInput'
 import { DatePicker } from './fields/DatePicker/DatePicker'
 import { DateRangePicker } from './fields/DateRangePicker/DateRangePicker'
 import { FileDropzone } from './fields/FileDropzone/FileDropzone'
 import { Input } from './fields/Input/Input'
 import { InputOTP } from './fields/InputOTP/InputOTP'
+import { Listbox } from './fields/Listbox/Listbox'
 import { MoneyInput } from './fields/MoneyInput/MoneyInput'
 import { NativeSelect } from './fields/NativeSelect/NativeSelect'
 import { NumberInput } from './fields/NumberInput/NumberInput'
 import { PasswordInput } from './fields/PasswordInput/PasswordInput'
 import { RadioGroup } from './fields/RadioGroup/RadioGroup'
+import { Rating } from './fields/Rating/Rating'
+import { SegmentedControl } from './fields/SegmentedControl/SegmentedControl'
 import { Select } from './fields/Select/Select'
 import { Slider } from './fields/Slider/Slider'
 import { Switch } from './fields/Switch/Switch'
 import { Textarea } from './fields/Textarea/Textarea'
+import { TimeInput } from './fields/TimeInput/TimeInput'
+import { TokenInput } from './fields/TokenInput/TokenInput'
 import { fieldContext, formContext } from './formContext'
 
 /**
@@ -48,12 +56,20 @@ export const ravandFieldComponents = {
   NativeSelect,
   Combobox,
   AsyncCombobox,
+  Listbox,
+  Autocomplete,
+  TokenInput,
   Checkbox,
   RadioGroup,
+  Rating,
+  SegmentedControl,
   Switch,
   Slider,
   DatePicker,
   DateRangePicker,
+  DateInput,
+  TimeInput,
+  ColorPicker,
   InputOTP,
   FileDropzone,
 }
@@ -87,7 +103,7 @@ export const ravandForm = /*#__PURE__*/ createFormHook({
 /**
  * TanStack Form's `useAppForm`, with Ravand's fields (`field.Input`, …) and `form.SubmitButton`.
  *
- * It registers all 17 fields, so it bundles every one of them (the Jalali date pickers and
+ * It registers every field, so it bundles every one of them (the Jalali date pickers and
  * `raqam`'s number inputs too). A panel that uses a few fields can register only those with
  * TanStack's `createFormHook` and the exported fields (`InputField`, `SelectField`, …): the
  * fields keep their names (`field.Input`) and work exactly the same.

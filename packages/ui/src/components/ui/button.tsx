@@ -1,6 +1,7 @@
 import * as React from "react"
-import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { tv, type VariantProps } from "tailwind-variants"
+
+import { ButtonBase } from "@/components/bonyad/shared/button-base"
 
 const buttonVariants = tv({
   base: "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,scale] duration-150 outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/35 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -15,7 +16,7 @@ const buttonVariants = tv({
         ghost:
           "hover:bg-accent hover:text-foreground aria-expanded:bg-accent aria-expanded:text-foreground",
         destructive:
-          "border-destructive-soft/50 bg-destructive-soft/16 text-destructive hover:border-destructive-soft/80 hover:bg-destructive-soft/24 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:border-destructive-soft/30 dark:focus-visible:ring-destructive/40",
+          "border-destructive-soft/50 bg-tint-destructive-soft/16 text-destructive hover:border-destructive-soft/80 hover:bg-tint-destructive-soft/24 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:border-destructive-soft/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
       },
       color: {
@@ -51,19 +52,19 @@ const buttonVariants = tv({
         variant: "secondary",
         color: ["primary", "success", "warning", "info", "destructive"],
         class:
-          "border-tone-soft/50 bg-tone-soft/16 text-tone-text hover:border-tone-soft/80 hover:bg-tone-soft/24 aria-expanded:bg-tone-soft/24 aria-expanded:text-tone-text dark:border-tone-soft/30 focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
+          "border-tone-soft/50 bg-tint-tone-soft/16 text-tone-text hover:border-tone-soft/80 hover:bg-tint-tone-soft/24 aria-expanded:bg-tint-tone-soft/24 aria-expanded:text-tone-text dark:border-tone-soft/30 focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
       },
       {
         variant: "outline",
         color: ["primary", "secondary", "success", "warning", "info", "destructive"],
         class:
-          "border-tone-text/30 text-tone-text hover:border-tone-text/50 hover:bg-tone-soft/16 aria-expanded:bg-tone-soft/16 aria-expanded:text-tone-text focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
+          "border-tone-text/30 text-tone-text hover:border-tone-text/50 hover:bg-tint-tone-soft/16 aria-expanded:bg-tint-tone-soft/16 aria-expanded:text-tone-text focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
       },
       {
         variant: "ghost",
         color: ["primary", "secondary", "success", "warning", "info", "destructive"],
         class:
-          "text-tone-text hover:bg-tone-soft/16 hover:text-tone-text aria-expanded:bg-tone-soft/16 aria-expanded:text-tone-text focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
+          "text-tone-text hover:bg-tint-tone-soft/16 hover:text-tone-text aria-expanded:bg-tint-tone-soft/16 aria-expanded:text-tone-text focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
       },
       {
         variant: "link",
@@ -79,26 +80,16 @@ const buttonVariants = tv({
   }
 )
 
-/** `<a href>`, or a router's `<Link to>`. */
-function isLink(render: ButtonPrimitive.Props["render"]) {
-  if (!React.isValidElement<{ href?: unknown; to?: unknown }>(render)) return false
-  return render.props.href !== undefined || render.props.to !== undefined
-}
-
 function Button({
   className,
   variant = "default",
   color,
   size = "default",
-  render,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: React.ComponentProps<typeof ButtonBase> &
+  VariantProps<typeof buttonVariants>) {
   return (
-    <ButtonPrimitive
-      data-slot="button"
-      render={render}
-      // Base UI gives every non-<button> role="button"; a link stays a link.
-      {...(isLink(render) && { role: undefined })}
+    <ButtonBase
       // A string unless the app passes a function: a server component can't pass functions on.
       className={
         typeof className === "function"
@@ -112,3 +103,6 @@ function Button({
 }
 
 export { Button, buttonVariants }
+
+/** The props of `Button`. */
+export type ButtonProps = React.ComponentProps<typeof Button>

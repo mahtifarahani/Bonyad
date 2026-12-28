@@ -197,10 +197,10 @@ function BadgeCustomColors() {
         <Badge className="bg-blue-600 text-blue-50 dark:bg-blue-600 dark:text-blue-50">
           Blue
         </Badge>
-        <Badge className="bg-green-600 text-green-50 dark:bg-green-600 dark:text-green-50">
+        <Badge className="bg-green-700 text-green-50 dark:bg-green-700 dark:text-green-50">
           Green
         </Badge>
-        <Badge className="bg-sky-600 text-sky-50 dark:bg-sky-600 dark:text-sky-50">
+        <Badge className="bg-sky-700 text-sky-50 dark:bg-sky-700 dark:text-sky-50">
           Sky
         </Badge>
         <Badge className="bg-purple-600 text-purple-50 dark:bg-purple-600 dark:text-purple-50">

@@ -15,7 +15,7 @@
 
 | Package                                                                  | What it is                                                                                                                                | Where                                             | When                                            |
 | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------- |
-| [`@bonyad/ui`](https://www.npmjs.com/package/@bonyad/ui)                 | The components (shadcn on Base UI), theme, languages                                                                                      | App dependency                                    | Always: start here                              |
+| [`@bonyad/ui`](https://www.npmjs.com/package/@bonyad/ui)                 | The components (shadcn on UI SDK), theme, languages                                                                                       | App dependency                                    | Always: start here                              |
 | **`@bonyad/ravand`**                                                     | Completes `@bonyad/ui` for admin panels: routes, tables, forms, layouts, dialogs on TanStack                                              | App dependency, on top of `@bonyad/ui` (required) | When you build a panel                          |
 | [`@bonyad/ui-mcp`](https://www.npmjs.com/package/@bonyad/ui-mcp)         | Teaches an AI assistant `@bonyad/ui`, and checks its work (`ui_doctor` / `bonyad-ui doctor`)                                              | Assistant's MCP config, never imported by the app | With `@bonyad/ui`, when you use an AI assistant |
 | [`@bonyad/ravand-mcp`](https://www.npmjs.com/package/@bonyad/ravand-mcp) | Teaches an AI assistant `@bonyad/ravand` with tested recipes; also the `ravand` CLI (`ravand add`, `ravand check`), useful without AI too | MCP config; dev dependency for the CLI            | With `@bonyad/ravand`                           |
@@ -146,8 +146,8 @@ Import only the layer you need — dependencies point one way (`form → dialog 
 | `@bonyad/ravand/app`     | `RavandProvider` (any language via `locale`, independent `dir`, `currency`, `strings`/`uiStrings`, light/dark theme, tooltips, modals, sonner toasts, TanStack Hotkeys + the `?` shortcuts dialog), `ThemeToggle`, `useRavandStrings`, `createRavandStrings`, `createQueryClient`, `ErrorsAdapter`, `ravandHotkeys`, `HotkeyKbd`, `useShortcuts` |
 | `@bonyad/ravand/router`  | Typed route `staticData` (`title`, `icon`, `permission`, `menu`, `tab`, `hotkey`), `guard()`, `useCan`, `useMenu`, `useRouteHotkeys`, default pending / error / not-found pages                                                                                                                                                                  |
 | `@bonyad/ravand/table`   | `useAppTable`, `tableSearch` / `useTableSearch` (URL filters, sort, offset & cursor paging), shadcn `DataTable*` parts, locale-aware cells, `selectColumn`                                                                                                                                                                                       |
-| `@bonyad/ravand/form`    | `useAppForm` with 17 bound `@bonyad/ui` fields (`field.Input`, `field.DatePicker`, …), each also exported (`InputField`, …) for lighter hooks, `Form`, `FormActions`, `useLeaveGuard`                                                                                                                                                            |
-| `@bonyad/ravand/layouts` | `MainLayout` (sidebar from route metadata), `MainLayoutError` (keeps sidebar on 403), `PageLayout` (breadcrumbs + title + actions), `TabLayout`, `CommandPalette` (`Mod+K`)                                                                                                                                                                      |
+| `@bonyad/ravand/form`    | `useAppForm` with the bound `@bonyad/ui` fields (`field.Input`, `field.DatePicker`, …), each also exported (`InputField`, …) for lighter hooks, `Form`, `FormActions`, `useLeaveGuard`                                                                                                                                                           |
+| `@bonyad/ravand/layouts` | `MainLayout` (sidebar from route metadata), `MainLayoutError` (keeps sidebar on 403), `PageLayout` (breadcrumbs + title + actions), `CreateButton` (a list's "new" button with the `C` key), `TabLayout`, `CommandPalette` (`Mod+K`)                                                                                                             |
 | `@bonyad/ravand/dialog`  | Imperative modals (`createModal`, `showModal`, `useModal`), `showConfirm`, `ConfirmButton`, responsive `FormDialog`, `ModalHotkeysScope`                                                                                                                                                                                                         |
 
 ---
@@ -359,7 +359,9 @@ export function SwitchablePanel() {
 
 ### Choosing digits or calendar in the locale tag
 
-BCP 47 Unicode extensions pick digits (`nu`) or calendar (`ca`) without changing the language:
+A locale brings its calendar: Jalali for `fa-IR`, Buddhist for `th-TH`, Gregorian for most others,
+`ar-SA` included. Hijri and Hebrew can't be shown and become Gregorian. BCP 47 Unicode extensions pick
+other digits (`nu`) or another calendar (`ca`) without changing the language:
 
 ```tsx
 // Persian texts with Gregorian dates and Latin digits
@@ -505,7 +507,7 @@ export const orderColumns = col.columns([
 | `table.DataTablePagination`                                                                    | Offset pagination («صفحهٔ ۲ از ۷») or cursor pagination (`cursors={{ next, prev }}`) + page size selector                                                                                                                                            |
 | `table.DataTableSelectionBar`                                                                  | Appears when rows are selected via `selectColumn()`, rendering your bulk actions                                                                                                                                                                    |
 | `header.DataTableColumnHeader`                                                                 | Sort menu enabled only for fields listed in `sort`                                                                                                                                                                                                  |
-| `cell.TextCell`, `NumberCell`, `MoneyCell`, `DateCell`, `StatusCell`, `BooleanCell`, `LtrCell` | Formatted for the active `locale` and `currency` (with «—» for empty values); `<cell.LtrCell className="font-mono" />` takes span props                                                                                                             |
+| `cell.TextCell`, `NumberCell`, `MoneyCell`, `DateCell`, `StatusCell`, `BooleanCell`, `LtrCell` | Formatted for the active `locale` and `currency` (with «—» for empty values); `<cell.LtrCell className="font-mono" />` takes span props, and `<cell.LtrCell digits />` shows a phone number or national ID in the panel's digits                    |
 
 `dateRange()` is recognised however it is wrapped (`dateRange().meta({ … })`, `.optional()`
 before or after `.meta()`), invalid or impossible dates in the URL (`2026-02-30~`, a range whose
@@ -564,27 +566,35 @@ return (
 
 ### Built-in form fields
 
-| Field             | Renders (`@bonyad/ui`)         | Value type                                           |
-| ----------------- | ------------------------------ | ---------------------------------------------------- |
-| `Input`           | `Input`                        | `string`                                             |
-| `Textarea`        | `Textarea`                     | `string`                                             |
-| `PasswordInput`   | `PasswordInput`                | `string`                                             |
-| `NumberInput`     | `NumberInput`                  | `number \| undefined`                                |
-| `MoneyInput`      | `MoneyInput`                   | `number \| undefined`                                |
-| `Select`          | `Select`                       | `string \| undefined`                                |
-| `NativeSelect`    | `NativeSelect`                 | `string \| undefined`                                |
-| `Combobox`        | `Combobox`                     | `string \| undefined`, or `string[]` with `multiple` |
-| `AsyncCombobox`   | `Combobox` + TanStack Query    | Selected id (`string \| undefined`)                  |
-| `Checkbox`        | `Checkbox`                     | `boolean`                                            |
-| `RadioGroup`      | `RadioGroup` in a `FieldSet`   | `string \| undefined`                                |
-| `Switch`          | `Switch`                       | `boolean`                                            |
-| `Slider`          | `Slider`                       | `number`                                             |
-| `DatePicker`      | `DatePicker` (locale calendar) | ISO `"yyyy-MM-dd"` (`''` when empty)                 |
-| `DateRangePicker` | `DateRangePicker`              | `{ from, to? }` ISO \| `undefined`                   |
-| `InputOTP`        | `InputOTP`                     | `string` (Latin digits)                              |
-| `FileDropzone`    | `FileDropzone`                 | `File[]`                                             |
+| Field              | Renders (`@bonyad/ui`)         | Value type                                           |
+| ------------------ | ------------------------------ | ---------------------------------------------------- |
+| `Input`            | `Input`                        | `string`                                             |
+| `Textarea`         | `Textarea`                     | `string`                                             |
+| `PasswordInput`    | `PasswordInput`                | `string`                                             |
+| `NumberInput`      | `NumberInput`                  | `number \| undefined`                                |
+| `MoneyInput`       | `MoneyInput`                   | `number \| undefined`                                |
+| `Select`           | `Select`                       | `string \| undefined`                                |
+| `NativeSelect`     | `NativeSelect`                 | `string \| undefined`                                |
+| `Combobox`         | `Combobox`                     | `string \| undefined`, or `string[]` with `multiple` |
+| `AsyncCombobox`    | `Combobox` + TanStack Query    | Selected id (`string \| undefined`)                  |
+| `Autocomplete`     | `Autocomplete`                 | `string` (any text, not only a suggestion)           |
+| `TokenInput`       | `TokenInput`                   | `string[]`                                           |
+| `Listbox`          | `Listbox`                      | `string \| undefined`, or `string[]` with `multiple` |
+| `Checkbox`         | `Checkbox`                     | `boolean`                                            |
+| `RadioGroup`       | `RadioGroup` in a `FieldSet`   | `string \| undefined`                                |
+| `Rating`           | `Rating`                       | `number \| null`                                     |
+| `SegmentedControl` | `SegmentedControl`             | `string \| undefined`                                |
+| `Switch`           | `Switch`                       | `boolean`                                            |
+| `Slider`           | `Slider`                       | `number`                                             |
+| `DatePicker`       | `DatePicker` (locale calendar) | ISO `"yyyy-MM-dd"` (`''` when empty)                 |
+| `DateRangePicker`  | `DateRangePicker`              | `{ from, to? }` ISO \| `undefined`                   |
+| `DateInput`        | `DateInput` (typed)            | ISO `"yyyy-MM-dd"` (`''` when empty)                 |
+| `TimeInput`        | `TimeInput`                    | `"HH:mm"` (`''` when empty)                          |
+| `ColorPicker`      | `ColorPicker`                  | hex `string` (`"#0ea5e9"`)                           |
+| `InputOTP`         | `InputOTP`                     | `string` (Latin digits)                              |
+| `FileDropzone`     | `FileDropzone`                 | `File[]`                                             |
 
-**Options:** `Select`, `NativeSelect`, `Combobox` and `RadioGroup` take a value → label record, or a list of `{ value, label, disabled }`. Use the list for numeric ids (JavaScript sorts such keys of a record) and for one disabled option.
+**Options:** `Select`, `NativeSelect`, `Combobox`, `Listbox` and `RadioGroup` take a value → label record, or a list of `{ value, label, disabled }`. Use the list for numeric ids (JavaScript sorts such keys of a record) and for one disabled option.
 
 **After a failed submit** the first invalid field gets the focus and scrolls into view, also for server field errors.
 
@@ -592,7 +602,7 @@ return (
 
 ### A lighter form hook
 
-`useAppForm` registers all 17 fields, so a panel that uses it bundles every one of them, the
+`useAppForm` registers every field, so a panel that uses it bundles every one of them, the
 date pickers and the `raqam` number inputs included. Importing anything else from
 `@bonyad/ravand/form` (`Form`, `FormActions`, `fieldContext`, …) pulls in no field. When a panel
 uses only a few fields, register just those with TanStack's own `createFormHook`; each field is
@@ -673,20 +683,27 @@ same keys (`ravandHotkeys`), so every panel feels the same:
 | `/`                     | `DataTableToolbar`               | Jump to the search box                                                                 |
 | `J` / `K`, `X`, `Enter` | `DataTable`                      | Next / previous row, select it, open its link                                          |
 | `Escape`                | `DataTableSelectionBar`          | Clear the selection                                                                    |
-| `C`                     | your list page                   | `ravandHotkeys.create`: the "new" action                                               |
+| `C`                     | `CreateButton`                   | Press the page's "new" button                                                          |
 
 While a Ravand dialog is open (`createModal`, `ConfirmButton`, the palette, `?`) the page's
 shortcuts pause. Register your own with TanStack's `useHotkey`; a `meta.name` puts it in `?` and in
 the palette:
 
 ```tsx
-import { HotkeyKbd, ravandHotkeys } from '@bonyad/ravand/app'
 import { useHotkey } from '@tanstack/react-hotkeys'
 
-useHotkey(ravandHotkeys.create, () => showModal(CreateOrderDialog), {
-  meta: { name: 'سفارش جدید' },
-})
-// <Button aria-keyshortcuts="C">سفارش جدید <HotkeyKbd hotkey={ravandHotkeys.create} aria-hidden /></Button>
+useHotkey('Mod+E', exportOrders, { meta: { name: 'خروجی اکسل' } })
+```
+
+The "new" button of every list (a table, cards, a tree or a calendar) is a `CreateButton` in
+`PageLayout`'s `actions`: `C` presses it, the key shows on it (not on a phone), and nothing renders
+without the permission:
+
+```tsx
+import { CreateButton } from '@bonyad/ravand/layouts'
+
+<CreateButton render={<Link to="/orders/new" />} permission="orders.write">سفارش جدید</CreateButton>
+<CreateButton onClick={() => void showModal(CreateOrderDialog)}>سفارش جدید</CreateButton>
 ```
 
 Pass TanStack's provider props through `RavandProvider`'s `hotkeys` (e.g. to save the single-key

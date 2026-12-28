@@ -262,8 +262,10 @@ export function findDeclaration(text, name) {
 /** Joins a multi-line header into one line; a line break between type members becomes `; `. */
 const oneLine = (source) =>
   source
+    // On one line, a `//` comment (a lint directive) would hide the rest of the code.
+    .replace(/^\s*\/\/.*$/gm, '')
     .trim()
-    .replace(/([^\s,;{([<|&=:])\s*\n\s*(?=[^\s}\])>|&])/g, '$1; ')
+    .replace(/(?<!\*\/)(?<=[^\s,;{([<|&=:])\s*\n\s*(?=[^\s}\])>|&])/g, '; ')
     .replace(/\s+/g, ' ')
     // Trailing commas of multi-line lists: `{ a, b, }` → `{ a, b }`, `f(x, )` → `f(x)`.
     .replace(/,\s*\)/g, ')')

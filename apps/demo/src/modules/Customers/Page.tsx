@@ -1,11 +1,13 @@
 import { useMemo } from 'react'
 
 import { showModal } from '@bonyad/ravand/dialog'
-import { PageLayout, useRememberList } from '@bonyad/ravand/layouts'
+import {
+  CreateButton,
+  PageLayout,
+  useRememberList,
+} from '@bonyad/ravand/layouts'
 import { useCan } from '@bonyad/ravand/router'
 import { useAppTable, useTableSearch } from '@bonyad/ravand/table'
-import { Button } from '@bonyad/ui/button'
-import { IconPlus } from '@tabler/icons-react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 
@@ -14,7 +16,7 @@ import { useDemoLocale } from '@/modules/Panel/i18n'
 import { customersQuery } from './api'
 import { BulkDeleteCustomersButton } from './components/BulkDeleteCustomersButton/BulkDeleteCustomersButton'
 import { CustomerDialog } from './components/CustomerDialog/CustomerDialog'
-import { getCustomerColumns } from './components/CustomersTable/columns'
+import { getCustomerColumns } from './components/CustomersTable'
 import { customerText } from './messages'
 import { customersSearchByLocale } from './schemas'
 import type { Customer } from './types'
@@ -44,12 +46,12 @@ export function CustomersPage() {
     <PageLayout
       description={t.listDescription}
       actions={
-        can('customers.write') && (
-          <Button onClick={() => void showModal(CustomerDialog)}>
-            <IconPlus data-icon="inline-start" />
-            {t.newCustomer}
-          </Button>
-        )
+        <CreateButton
+          onClick={() => void showModal(CustomerDialog)}
+          permission="customers.write"
+        >
+          {t.newCustomer}
+        </CreateButton>
       }
     >
       <table.AppTable>

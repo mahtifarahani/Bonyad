@@ -3,7 +3,13 @@ import { join } from 'node:path'
 
 import type { Page } from '@playwright/test'
 
-type IndexEntry = { id: string; type: string; title: string; name: string }
+type IndexEntry = {
+  id: string
+  type: string
+  title: string
+  name: string
+  tags?: string[]
+}
 
 /** Every story in the built Storybook; a new component is covered as soon as it has a story. */
 export const stories = Object.values(

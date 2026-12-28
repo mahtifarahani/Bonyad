@@ -1,107 +1,7 @@
-// Finds components and helper pages for a described need, in English or Persian.
-import { CONCEPTS, type Concept } from './concepts.js'
-import type { UiComponent, UiKnowledge } from './knowledge.js'
-
-/** Lower case, Arabic ي/ك → Persian ی/ک, ZWNJ and punctuation → spaces. */
-export function normalize(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/ي/g, 'ی')
-    .replace(/ك/g, 'ک')
-    .replace(/[‌‏‎]/g, ' ')
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim()
-}
-
-const STOP = new Set(
-  'a an the and or of for to in on with by is are be it this that component components use using want need show shows some any my our from as at into like which can should i we you user users page یک و به با از در برای که را این آن یا می ها های'.split(
-    ' ',
-  ),
-)
-
-/** Lightweight English & Persian plural/suffix stemmer. */
-export function stem(token: string): string {
-  // Persian plurals without ZWNJ (e.g. دکمه‌ها already splits on ZWNJ, دکمهها → دکمه)
-  if (token.length > 4 && token.endsWith('های')) return token.slice(0, -3)
-  if (token.length > 3 && token.endsWith('ها')) return token.slice(0, -2)
-  // English plurals
-  if (token.length > 4 && token.endsWith('ies')) return `${token.slice(0, -3)}y`
-  if (token.length > 4 && /(?:s|x|z|ch|sh)es$/.test(token))
-    return token.slice(0, -2)
-  if (
-    token.length > 3 &&
-    token.endsWith('s') &&
-    !token.endsWith('ss') &&
-    !token.endsWith('us') &&
-    !token.endsWith('is')
-  ) {
-    return token.slice(0, -1)
-  }
-  return token
-}
-
-export const tokens = (text: string) =>
-  normalize(text)
-    .split(' ')
-    .filter((token) => token && !STOP.has(token))
-
-/** Optimal string alignment (Damerau-Levenshtein) distance with early exit. */
-export function levenshtein(a: string, b: string, maxDist = 2): number {
-  if (a === b) return 0
-  const alen = a.length
-  const blen = b.length
-  if (Math.abs(alen - blen) > maxDist) return maxDist + 1
-  if (alen === 0) return blen
-  if (blen === 0) return alen
-
-  let prev2 = new Array<number>(blen + 1)
-  let prev = new Array<number>(blen + 1)
-  let curr = new Array<number>(blen + 1)
-  for (let j = 0; j <= blen; j++) prev[j] = j
-
-  for (let i = 1; i <= alen; i++) {
-    curr[0] = i
-    let rowMin = i
-    for (let j = 1; j <= blen; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1
-      let val = Math.min(prev[j]! + 1, curr[j - 1]! + 1, prev[j - 1]! + cost)
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
-        val = Math.min(val, prev2[j - 2]! + 1)
-      }
-      curr[j] = val
-      if (val < rowMin) rowMin = val
-    }
-    if (rowMin > maxDist) return maxDist + 1
-    const tmp = prev2
-    prev2 = prev
-    prev = curr
-    curr = tmp
-  }
-  return prev[blen]!
-}
-
-/** Words that name many things: alone they are no evidence for one component. */
-const GENERIC_NAME_WORDS = new Set(
-  'input group menu button picker area bar'.split(' '),
-)
-const GENERIC_SYNONYMS = new Set('bar line area box picker'.split(' '))
-
-const stemPhrase = (text: string) =>
-  normalize(text).split(' ').map(stem).join(' ')
-
-/** The concept whose longest alias is in the need: "date time picker" beats "time picker". */
-function findConcept(need: string): { concept: Concept; alias: string } | null {
-  const text = ` ${stemPhrase(need)} `
-  let best: { concept: Concept; alias: string } | null = null
-  for (const concept of CONCEPTS)
-    for (const alias of concept.aliases.split('|'))
-      if (
-        text.includes(` ${stemPhrase(alias)} `) &&
-        alias.length > (best?.alias.length ?? 0)
-      )
-        best = { concept, alias }
-  return best
-}
+// Finds components and helper pages for a described need, in English, Persian or Finglish.
+import { CONCEPTS } from './concepts.js'
+import { knowledge, type UiComponent, type UiKnowledge } from './knowledge.js'
+import { createMatcher, type DocMatch, type Matcher } from './match.js'
 
 export interface Match {
   component: UiComponent
@@ -121,8 +21,10 @@ export interface TargetMatch {
   target: SearchTarget
   score: number
   reasons: string[]
-  /** Only the spelling is similar: a guess at a typo, not an answer. */
+  /** Only some words or the spelling fit: the closest candidates, not an answer. */
   weak?: boolean
+  /** How to use it for this need, when the component alone does not say. */
+  note?: string
 }
 
 /** A need @bonyad/ui has no component for. */
@@ -135,143 +37,10 @@ export interface MissingComponent {
 
 interface SearchableEntry {
   target: SearchTarget
-  title: string
   synonyms: string[]
   exports: string[]
-  extraTokens?: string[]
+  text?: string
   component?: UiComponent
-}
-
-function scoreEntry(
-  entry: SearchableEntry,
-  normalizedQuery: string,
-  queryTokens: string[],
-  stemmedQueryTokens: Set<string>,
-  compactQuery: string,
-): { score: number; reasons: string[]; strong: boolean; named: boolean } {
-  const text = ` ${normalizedQuery} `
-  const stemmedText = ` ${queryTokens.map(stem).join(' ')} `
-  const words = new Set(queryTokens)
-  let score = 0
-  const reasons: string[] = []
-  // Words of a description alone don't answer a need; they only rank the entries that do.
-  let strong = false
-  let named = false
-  const hit = (weight: number, reason: string, isStrong = true) => {
-    score += weight
-    strong ||= isStrong
-    if (!reasons.includes(reason)) reasons.push(reason)
-  }
-
-  const nameWords = entry.target.name.split('-')
-  const stemmedNameWords = nameWords.map(stem)
-  const compactName = nameWords.join('')
-  const stemmedCompactName = stem(compactName)
-
-  if (
-    text.includes(` ${nameWords.join(' ')} `) ||
-    stemmedText.includes(` ${stemmedNameWords.join(' ')} `) ||
-    words.has(compactName) ||
-    stemmedQueryTokens.has(compactName) ||
-    stemmedQueryTokens.has(stemmedCompactName) ||
-    (nameWords.length > 1 &&
-      compactQuery.length >= compactName.length &&
-      compactQuery === compactName)
-  ) {
-    hit(8, `name "${entry.target.name}"`)
-    named = true
-  } else {
-    // Part of the name: `date` fits date-picker (1 of 2 words) better than date-range-picker (1 of 3).
-    const matched = nameWords.filter(
-      (word, index) =>
-        words.has(word) || stemmedQueryTokens.has(stemmedNameWords[index]!),
-    )
-    if (matched.length)
-      hit(
-        (6 * matched.length) / nameWords.length,
-        `name "${entry.target.name}"`,
-        queryTokens.length === 1 ||
-          matched.some((word) => !GENERIC_NAME_WORDS.has(word)),
-      )
-  }
-
-  for (const synonym of entry.synonyms) {
-    const phrase = normalize(synonym)
-    if (!phrase) continue
-    const phraseWords = phrase.split(' ')
-    const stemmedPhrase = phraseWords.map(stem).join(' ')
-    const compactPhrase = phraseWords.join('')
-    if (phraseWords.length > 1) {
-      if (
-        text.includes(` ${phrase} `) ||
-        stemmedText.includes(` ${stemmedPhrase} `) ||
-        words.has(compactPhrase) ||
-        stemmedQueryTokens.has(compactPhrase)
-      ) {
-        hit(7, `also called "${synonym}"`)
-      }
-    } else if (words.has(phrase) || stemmedQueryTokens.has(stemmedPhrase)) {
-      hit(
-        5,
-        `also called "${synonym}"`,
-        queryTokens.length === 1 || !GENERIC_SYNONYMS.has(phrase),
-      )
-    }
-  }
-
-  for (const word of tokens(entry.title)) {
-    const s = stem(word)
-    if (
-      (words.has(word) || stemmedQueryTokens.has(s)) &&
-      !nameWords.includes(word) &&
-      !stemmedNameWords.includes(s)
-    ) {
-      hit(2, `title "${entry.title}"`)
-    }
-  }
-
-  const described = new Set(tokens(entry.target.description).map(stem))
-  if (entry.extraTokens) {
-    for (const extra of entry.extraTokens) described.add(stem(extra))
-  }
-  for (const word of queryTokens) {
-    if (described.has(stem(word)))
-      hit(1, `description mentions "${word}"`, false)
-  }
-
-  for (const exported of entry.exports) {
-    const lower = exported.toLowerCase()
-    const split = normalize(exported.replace(/([a-z0-9])([A-Z])/g, '$1 $2'))
-    if (
-      words.has(lower) ||
-      stemmedQueryTokens.has(stem(lower)) ||
-      (split.includes(' ') && text.includes(` ${split} `))
-    ) {
-      hit(5, `exports ${exported}`)
-    }
-  }
-
-  return { score, reasons, strong, named }
-}
-
-/** The whole need is one misspelt name: "datepickr", "combobx". */
-function isSimilarSpelling(entry: SearchableEntry, compactQuery: string) {
-  if (compactQuery.length < 4) return false
-  const max = compactQuery.length >= 8 ? 2 : 1
-  return [entry.target.name, ...entry.exports, ...entry.synonyms].some(
-    (label) => {
-      const compact = normalize(label).replaceAll(' ', '')
-      return (
-        compact.length >= 4 && levenshtein(compactQuery, compact, max) <= max
-      )
-    },
-  )
-}
-
-const KIND_RANK: Record<SearchTarget['kind'], number> = {
-  addition: 0,
-  shadcn: 1,
-  helper: 2,
 }
 
 function componentToEntry(component: UiComponent): SearchableEntry {
@@ -282,7 +51,6 @@ function componentToEntry(component: UiComponent): SearchableEntry {
       importPath: component.importPath,
       description: component.description,
     },
-    title: component.title,
     synonyms: component.synonyms,
     exports: component.exports,
     component,
@@ -294,9 +62,7 @@ function helperEntries(
   locale: UiKnowledge['locale'] = [],
 ): SearchableEntry[] {
   const persianExports = persian.map((fn) => fn.name)
-  const persianExtraTokens = persian.flatMap((fn) => tokens(fn.description))
   const localeExports = locale.map((fn) => fn.name)
-  const localeExtraTokens = locale.flatMap((fn) => tokens(fn.description))
   return [
     {
       target: {
@@ -306,7 +72,6 @@ function helperEntries(
         description:
           'Formatting and direction helpers for any BCP 47 locale (createFormatters, localeDirection, resolveLocale, moneyUnit, toLatinDigits, ISO dates)',
       },
-      title: 'Locale helpers',
       synonyms: [
         'locale helpers',
         'lib locale',
@@ -324,7 +89,7 @@ function helperEntries(
         'جهت زبان',
       ],
       exports: localeExports,
-      extraTokens: localeExtraTokens,
+      text: locale.map((fn) => fn.description).join(' '),
     },
     {
       target: {
@@ -334,7 +99,6 @@ function helperEntries(
         description:
           'Persian-only helpers: fa-IR digits, numbers, money, Jalali dates and numbers in words',
       },
-      title: 'Persian helpers',
       synonyms: [
         'persian helpers',
         'farsi',
@@ -350,20 +114,21 @@ function helperEntries(
         'amount in words',
         'مبلغ به حروف',
         'عدد به حروف',
-        'jalali date',
-        'iso date',
-        'shamsi',
+        'convert to jalali',
+        'parse jalali date',
+
         'ارقام فارسی',
         'عدد فارسی',
         'تبدیل ارقام',
         'فرمت تاریخ',
         'فرمت مبلغ',
         'فرمت عدد',
-        'تاریخ شمسی',
+
         'فارسی',
+        'persian text',
       ],
       exports: persianExports,
-      extraTokens: persianExtraTokens,
+      text: persian.map((fn) => fn.description).join(' '),
     },
     {
       target: {
@@ -373,11 +138,11 @@ function helperEntries(
         description:
           'Theme CSS tokens, dark mode, primary and secondary brand colors, and re-branding',
       },
-      title: 'Theme tokens',
       synonyms: [
         'theme',
         'theming',
         'dark mode',
+        'dark mode switch',
         'light mode',
         'rebrand',
         're-brand',
@@ -403,71 +168,116 @@ function helperEntries(
   ]
 }
 
-type EntryMatch = TargetMatch & { component?: UiComponent }
+type Knowledge = Pick<UiKnowledge, 'components'> &
+  Partial<Pick<UiKnowledge, 'persian' | 'locale' | 'words'>>
 
-function searchEntries(
-  entries: SearchableEntry[],
-  need: string,
-  limit: number,
-): EntryMatch[] {
-  const found = findConcept(need)
-  const missing = Boolean(found?.concept.missing)
-  // Without the words of the missing component, a need can still name others: "kanban in a dialog".
-  const query = missing
-    ? ` ${stemPhrase(need)} `.replace(` ${stemPhrase(found!.alias)} `, ' ')
-    : need
-  const normalizedQuery = normalize(query)
-  if (!normalizedQuery) return []
+interface SearchIndex {
+  matcher: Matcher
+  entries: Map<string, SearchableEntry>
+}
 
-  const queryTokens = tokens(query)
-  const stemmedQueryTokens = new Set(queryTokens.map(stem))
-  const compactQuery = queryTokens.join('')
+const MISSING = 'missing:'
+const indexes = new WeakMap<object, SearchIndex>()
 
-  const matches: EntryMatch[] = []
-  for (const entry of entries) {
-    const { target, component } = entry
-    const { score, reasons, strong, named } = scoreEntry(
-      entry,
-      normalizedQuery,
-      queryTokens,
-      stemmedQueryTokens,
-      compactQuery,
-    )
-    if (missing) {
-      if (named) matches.push({ target, component, score, reasons })
-      continue
-    }
-    const place = found?.concept.targets.indexOf(target.name) ?? -1
-    if (found && place >= 0) {
-      matches.push({
-        target,
-        component,
-        // Above any word score, in the concept's own order.
-        score: 100 - place,
-        reasons: [`related to "${found.alias}"`, ...reasons],
-      })
-    } else if (strong) {
-      matches.push({ target, component, score, reasons })
-    }
+/** One index per component list: components, helper pages and the needs without a component. */
+function searchIndex(k: Knowledge): SearchIndex {
+  // With helper pages or without them is not the same index.
+  const key = k.persian ?? k.components
+  const cached = indexes.get(key)
+  if (cached) return cached
+  const entries = new Map(
+    [
+      ...k.components.map(componentToEntry),
+      ...(k.persian ? helperEntries(k.persian, k.locale) : []),
+    ].map((entry) => [entry.target.name, entry]),
+  )
+  const docs = [...entries.values()].map((entry) => ({
+    id: entry.target.name,
+    names: [entry.target.name, ...entry.exports],
+    phrases: [
+      { text: entry.target.name.replaceAll('-', ' '), weight: 1.1 },
+      ...entry.synonyms.map((text) => ({ text })),
+      // `AvatarGroup` answers "avatar group", behind what is written for a need.
+      ...entry.exports.map((text) => ({ text, weight: 0.7 })),
+      // Their first target is the answer; the others stay below it.
+      ...CONCEPTS.filter((concept) => !concept.missing).flatMap((concept) => {
+        const place = concept.targets.indexOf(entry.target.name)
+        return place < 0
+          ? []
+          : concept.aliases
+              .split('|')
+              .map((text) => ({ text, weight: 1.15 - 0.15 * place }))
+      }),
+    ],
+    text: `${entry.target.description} ${entry.text ?? ''}`,
+  }))
+  const missing = CONCEPTS.filter((concept) => concept.missing).map(
+    (concept) => ({
+      id: `${MISSING}${concept.missing}`,
+      names: [],
+      phrases: `${concept.missing}|${concept.aliases}`
+        .split('|')
+        .map((text) => ({ text, weight: 1.15 })),
+    }),
+  )
+  const index = {
+    matcher: createMatcher(k.words ?? knowledge().words, [...docs, ...missing]),
+    entries,
   }
-  if (!matches.length && !missing)
-    for (const entry of entries)
-      if (isSimilarSpelling(entry, compactQuery))
-        matches.push({
-          target: entry.target,
-          component: entry.component,
-          score: 1,
-          reasons: ['similar spelling'],
-          weak: true,
-        })
+  indexes.set(key, index)
+  return index
+}
 
-  return matches
-    .sort(
-      (a, b) =>
-        b.score - a.score ||
-        KIND_RANK[a.target.kind] - KIND_RANK[b.target.kind],
-    )
+const isMissing = (match: DocMatch) => match.id.startsWith(MISSING)
+
+/** The best answer to a need, when it is that there is no such component. */
+function missingMatch({ matcher }: SearchIndex, need: string) {
+  const [best] = matcher.search(need)
+  return best?.sure && isMissing(best) ? best : undefined
+}
+
+/** What to say with the first answer of a concept, when that concept is what the need asks for. */
+function noteFor({ matcher }: SearchIndex, match: DocMatch) {
+  const asked = match.words.join(' ')
+  return CONCEPTS.find(
+    (concept) =>
+      concept.note &&
+      !concept.missing &&
+      concept.targets[0] === match.id &&
+      concept.aliases
+        .split('|')
+        .some((alias) => matcher.words(alias).join(' ') === asked),
+  )?.note
+}
+
+function searchEntries(index: SearchIndex, need: string, limit: number) {
+  const { matcher, entries } = index
+  const missing = missingMatch(index, need)
+  let found = missing
+    ? // Without the words of the missing part, a need can still name others: "kanban in a dialog".
+      matcher
+        .searchWithout(need, missing.words)
+        .filter((match) => match.named && match.sure)
+    : matcher.search(need)
+  found = found.filter((match) => !isMissing(match))
+  const sure = found.filter((match) => match.sure)
+  const kept = sure.length ? sure : found.slice(0, 3)
+  const enough = (kept[0]?.score ?? 0) * (sure.length ? 0.45 : 0.6)
+  return kept
+    .filter((match) => match.score >= enough)
     .slice(0, limit)
+    .map((match, place) => {
+      const note = place === 0 ? noteFor(index, match) : undefined
+      return {
+        entry: entries.get(match.id)!,
+        score: Math.round(match.score * 10) / 10,
+        reasons: match.phrases.length
+          ? match.phrases.slice(0, 3).map((phrase) => `fits "${phrase}"`)
+          : ['only some words fit'],
+        ...(match.sure ? {} : { weak: true }),
+        ...(note ? { note } : {}),
+      }
+    })
 }
 
 export function findComponents(
@@ -475,47 +285,37 @@ export function findComponents(
   need: string,
   limit = 5,
 ): Match[] {
-  return searchEntries(components.map(componentToEntry), need, limit).map(
-    ({ component, score, reasons, weak }) => ({
-      component: component!,
-      score,
-      reasons,
-      ...(weak ? { weak } : {}),
-    }),
+  return searchEntries(searchIndex({ components }), need, limit).map(
+    ({ entry, ...match }) => ({ component: entry.component!, ...match }),
   )
 }
 
+/** Components and helper pages for a need, best first; `weak` ones are only the closest. */
 export function findTargets(
-  k: Pick<UiKnowledge, 'components' | 'persian' | 'locale'>,
+  k: Knowledge,
   need: string,
   limit = 5,
 ): TargetMatch[] {
-  const entries = [
-    ...k.components.map(componentToEntry),
-    ...helperEntries(k.persian, k.locale),
-  ]
-  return searchEntries(entries, need, limit).map(
-    ({ target, score, reasons, weak }) => ({
-      target,
-      score,
-      reasons,
-      ...(weak ? { weak } : {}),
-    }),
+  return searchEntries(searchIndex(k), need, limit).map(
+    ({ entry, ...match }) => ({ target: entry.target, ...match }),
   )
 }
 
 /** Says that @bonyad/ui has no component for a need, and what to build it from. */
 export function findMissing(
-  k: Pick<UiKnowledge, 'components'>,
+  k: Knowledge,
   need: string,
 ): MissingComponent | undefined {
-  const concept = findConcept(need)?.concept
+  const index = searchIndex(k)
+  const match = missingMatch(index, need)
+  const concept =
+    match && CONCEPTS.find((entry) => `${MISSING}${entry.missing}` === match.id)
   if (!concept?.missing) return undefined
   return {
     name: concept.missing,
     buildingBlocks: concept.targets.flatMap((name) => {
-      const component = k.components.find((c) => c.name === name)
-      return component ? [componentToEntry(component).target] : []
+      const entry = index.entries.get(name)
+      return entry ? [entry.target] : []
     }),
     ...(concept.note ? { note: concept.note } : {}),
   }

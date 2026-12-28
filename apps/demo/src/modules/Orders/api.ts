@@ -1,4 +1,5 @@
 import { parseDateRange } from '@bonyad/ravand/table'
+import { normalizeSearchText } from '@bonyad/ui/lib/locale'
 import { mutationOptions, queryOptions } from '@tanstack/react-query'
 
 import { request, toSearchParams } from '@/modules/API/client'
@@ -7,8 +8,8 @@ import { getLocale } from '@/modules/Panel/i18n'
 import type { Product } from '@/modules/Products/types'
 
 import { getOrdersMessages } from './messages'
-import type { OrdersSearch } from './schemas'
-import type { Order, OrderItem, OrderStatus } from './types'
+import { type OrdersSearch, resolveDatePreset } from './schemas'
+import type { Order, OrderAuditEntry, OrderItem, OrderStatus } from './types'
 
 // The only file that touches the data source. Pages and forms use these options.
 
@@ -36,20 +37,30 @@ export interface OrdersListResponse {
 export const ordersKeys = {
   all: ['orders'] as const,
   list: (search: OrdersSearch) => ['orders', 'list', search] as const,
-  board: (search: Pick<OrdersSearch, 'q' | 'createdAt' | 'sort' | 'status'>) =>
-    ['orders', 'board', search] as const,
+  board: (
+    search: Pick<
+      OrdersSearch,
+      'q' | 'createdAt' | 'datePreset' | 'sort' | 'status'
+    >,
+  ) => ['orders', 'board', search] as const,
   detail: (id: string) => ['orders', 'detail', id] as const,
+  audit: (id: string) => ['orders', 'audit', id] as const,
   nextCode: () => ['orders', 'next-code'] as const,
   customerSearch: (text: string) => ['orders', 'customers', text] as const,
   productsCatalog: () => ['orders', 'products'] as const,
 }
 
 function buildOrdersParams(
-  search: Pick<OrdersSearch, 'q' | 'status' | 'createdAt' | 'sort'>,
+  search: Pick<
+    OrdersSearch,
+    'q' | 'status' | 'createdAt' | 'datePreset' | 'sort'
+  >,
   page: number,
   size: number,
 ) {
-  const created = parseDateRange(search.createdAt)
+  const created =
+    parseDateRange(search.createdAt) ??
+    (search.datePreset ? resolveDatePreset(search.datePreset) : undefined)
   const [field, dir] = search.sort?.startsWith('-')
     ? [search.sort.slice(1), 'desc']
     : [search.sort, 'asc']
@@ -57,7 +68,7 @@ function buildOrdersParams(
     page,
     size,
     sort: field && `${field}.${dir}`,
-    q: search.q,
+    q: search.q ? normalizeSearchText(search.q, getLocale()) : undefined,
     status: search.status?.join(','),
     created_from: created?.from,
     created_to: created?.to,
@@ -77,12 +88,16 @@ export const ordersQuery = (search: OrdersSearch) =>
 
 /** Board query: loads up to 80 orders matching the active search/date filters so all columns stay populated. */
 export const ordersBoardQuery = (
-  search: Pick<OrdersSearch, 'q' | 'createdAt' | 'sort' | 'status'>,
+  search: Pick<
+    OrdersSearch,
+    'q' | 'createdAt' | 'datePreset' | 'sort' | 'status'
+  >,
 ) =>
   queryOptions({
     queryKey: ordersKeys.board({
       q: search.q,
       createdAt: search.createdAt,
+      datePreset: search.datePreset,
       sort: search.sort,
       status: search.status,
     }),
@@ -97,6 +112,14 @@ export const orderQuery = (id: string) =>
   queryOptions({
     queryKey: ordersKeys.detail(id),
     queryFn: ({ signal }) => request<Order>(`/api/orders/${id}`, { signal }),
+  })
+
+/** Server-recorded field diffs for an order (omits fields the reader may not see). */
+export const orderAuditQuery = (id: string) =>
+  queryOptions({
+    queryKey: ordersKeys.audit(id),
+    queryFn: ({ signal }) =>
+      request<OrderAuditEntry[]>(`/api/orders/${id}/history`, { signal }),
   })
 
 export const nextOrderCodeQuery = () =>
@@ -168,6 +191,23 @@ export const removeOrders = () =>
     meta: {
       successMessage: getOrdersMessages(getLocale()).toasts.removedMany,
       invalidates: [ordersKeys.all, ['dashboard'], ['reports']],
+    },
+  })
+
+/** A server-generated CSV of all orders matching the current filters. */
+export const exportOrders = () =>
+  mutationOptions({
+    mutationFn: (
+      search: Pick<
+        OrdersSearch,
+        'q' | 'status' | 'createdAt' | 'datePreset' | 'sort'
+      >,
+    ) => {
+      const params = buildOrdersParams(search, 1, 1)
+      params.delete('page')
+      params.delete('size')
+      // A Blob, not text(): decoding would drop the BOM that Excel needs for Persian.
+      return request<Blob>(`/api/orders/export?${params}`, { as: 'blob' })
     },
   })
 

@@ -29,6 +29,7 @@ import {
 } from '../../constants'
 import { getLogsMessages } from '../../messages'
 import type { LogRecord } from '../../types'
+import { RequestTrace } from '../RequestTrace'
 
 export interface LogDetailSheetProps {
   eventId: number | undefined
@@ -186,7 +187,6 @@ export function LogDetailSheet({
                           <Button
                             variant="outline"
                             size="sm"
-                            nativeButton={false}
                             render={
                               <Link
                                 to="/orders/$id"
@@ -201,6 +201,8 @@ export function LogDetailSheet({
                       </div>
                     )}
                   </dl>
+
+                  <RequestTrace trace={log.trace} />
 
                   <Separator />
 

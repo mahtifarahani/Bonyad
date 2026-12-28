@@ -1,5 +1,3 @@
-"use client"
-
 import * as React from "react"
 
 import {
@@ -135,7 +133,7 @@ function CollapsibleFileTree() {
           <Tabs defaultValue="explorer">
             <TabsList className="w-full">
               <TabsTrigger value="explorer">پیمایشگر</TabsTrigger>
-              <TabsTrigger value="settings">Outline</TabsTrigger>
+              <TabsTrigger value="settings">خطی</TabsTrigger>
             </TabsList>
           </Tabs>
         </CardHeader>
@@ -172,30 +170,31 @@ function CollapsibleSettings() {
                 <FieldLabel htmlFor="radius-x" className="sr-only">
                   گردی افقی
                 </FieldLabel>
-                <Input id="radius" placeholder="0" defaultValue={0} />
+                <Input id="radius" placeholder="0" defaultValue="0" />
               </Field>
               <Field>
                 <FieldLabel htmlFor="radius-y" className="sr-only">
                   گردی عمودی
                 </FieldLabel>
-                <Input id="radius" placeholder="0" defaultValue={0} />
+                <Input id="radius" placeholder="0" defaultValue="0" />
               </Field>
               <CollapsibleContent className="col-span-full grid grid-cols-subgrid gap-2">
                 <Field>
                   <FieldLabel htmlFor="radius-x" className="sr-only">
                     گردی افقی
                   </FieldLabel>
-                  <Input id="radius" placeholder="0" defaultValue={0} />
+                  <Input id="radius" placeholder="0" defaultValue="0" />
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="radius-y" className="sr-only">
                     گردی عمودی
                   </FieldLabel>
-                  <Input id="radius" placeholder="0" defaultValue={0} />
+                  <Input id="radius" placeholder="0" defaultValue="0" />
                 </Field>
               </CollapsibleContent>
             </FieldGroup>
             <CollapsibleTrigger
+              aria-label={isOpen ? "نمایش کمتر" : "نمایش بیشتر"}
               render={<Button variant="outline" size="icon" />}
             >
               {isOpen ? (

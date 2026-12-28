@@ -69,13 +69,13 @@ Actualiza `index.html`:
 
 Para una aplicación en persa y RTL, usa `<html lang="fa" dir="rtl">` en su lugar.
 
-A continuación, envuelve tu aplicación en [`DirectionProvider`](/docs/ui/direction), `LocaleProvider`, [`TooltipProvider`](/docs/ui/tooltip) y [`Toaster`](/docs/ui/sonner) en `src/main.tsx`:
+A continuación, envuelve tu aplicación en [`DirectionProvider`](/docs/ui/direction), `LocaleProvider` y [`Toaster`](/docs/ui/sonner) en `src/main.tsx`:
 
 <!-- code 7 -->
 
-`DirectionProvider` configura la dirección de lectura de Base UI y mantiene sincronizados los componentes sensibles a la dirección, como [`Calendar`](/docs/ui/calendar), [`Carousel`](/docs/ui/carousel), [`Sidebar`](/docs/ui/sidebar), [`Sheet`](/docs/ui/sheet) y [`Toaster`](/docs/ui/sonner). `LocaleProvider` define de forma independiente las etiquetas integradas de los componentes, los dígitos, el calendario y la moneda (consulta [Idiomas y dirección](/docs/persian) para persa, alemán y otros idiomas).
+`DirectionProvider` mantiene sincronizados los componentes sensibles a la dirección, como [`Calendar`](/docs/ui/calendar), [`Carousel`](/docs/ui/carousel), [`Sidebar`](/docs/ui/sidebar), [`Sheet`](/docs/ui/sheet) y [`Toaster`](/docs/ui/sonner). `LocaleProvider` define de forma independiente las etiquetas integradas de los componentes, los dígitos, el calendario y la moneda (consulta [Idiomas y dirección](/docs/persian) para persa, alemán y otros idiomas).
 
-> Si estás construyendo un panel de administración con `@bonyad/ravand`, `RavandProvider` renderiza `DirectionProvider`, `LocaleProvider`, `TooltipProvider` y `Toaster` por ti. Consulta [Construye un panel de administración](/docs/panel).
+> Si estás construyendo un panel de administración con `@bonyad/ravand`, `RavandProvider` renderiza `DirectionProvider`, `LocaleProvider` y `Toaster` por ti. Consulta [Construye un panel de administración](/docs/panel).
 
 ## 6. Construye tu primer formulario
 
@@ -109,13 +109,13 @@ No existe un barrel raíz en `@bonyad/ui`. Importa cada componente desde su prop
 | `cn` de `@/lib/utils`               | `cn` de `tailwind-variants`   |
 | `cva` de `class-variance-authority` | `tv` de `tailwind-variants`   |
 
-### 2. Prop `render` de Base UI en lugar de `asChild`
+### 2. Prop `render` de UI SDK en lugar de `asChild`
 
-`@bonyad/ui` usa primitivas de Base UI, no de Radix UI. No existe la prop `asChild`. Compón disparadores y elementos polimórficos con la prop `render`:
+`@bonyad/ui` usa primitivas de UI SDK, no de Radix UI. No existe la prop `asChild`. Compón disparadores y elementos polimórficos con la prop `render`:
 
 <!-- code 10 -->
 
-Pasa siempre `nativeButton={false}` cuando `render` reemplaza un [`Button`](/docs/ui/button) por un elemento que no es un botón (`a`, `span` o un `Link` del router) para que Base UI mantenga válidas la semántica de teclado y ARIA.
+Usa `render` siempre que quieras renderizar un [`Button`](/docs/ui/button) o un disparador como enlace (`a` o `Link` del router) o como otro elemento.
 
 ### 3. Iconos de Tabler con `data-icon`
 
@@ -129,7 +129,7 @@ Escribe `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `border-s`, `rounded-e-*` 
 
 ### 5. Personalizar un solo componente localmente
 
-Nunca edites archivos dentro de `node_modules/@bonyad/ui`. Si una aplicación necesita marcado personalizado para un componente concreto, cópialo en tu proyecto usando la CLI de shadcn con el preset de Bonyad (`@bonyad/ui/configs/components.json`, que usa el estilo `base-vega`, `rtl: true` e iconos `tabler`):
+Nunca edites archivos dentro de `node_modules/@bonyad/ui`. Si una aplicación necesita marcado personalizado para un componente concreto, cópialo en tu proyecto usando la CLI de shadcn con el preset de Bonyad (`@bonyad/ui/configs/components.json`, que usa el estilo `ui-sdk-vega`, `rtl: true` e iconos `tabler`):
 
 <!-- code 12 -->
 
@@ -140,7 +140,7 @@ Después edita tu copia local mientras sigues importando el resto de componentes
 - **Importar directamente desde `@bonyad/ui`:** `@bonyad/ui` no tiene punto de entrada raíz. Importa siempre `@bonyad/ui/<name>` (por ejemplo, `@bonyad/ui/button`).
 - **Importar `tailwindcss` dos veces:** `@bonyad/ui/styles.css` ya contiene `@import "tailwindcss"`. Eliminar cualquier `@import "tailwindcss"` duplicado evita errores en el orden de utilidades y en la sobrescritura del tema.
 - **Desajuste entre `dir` y `DirectionProvider`, o falta de `LocaleProvider`:** la prop `direction` de `DirectionProvider` vale `"ltr"` por defecto y controla solo el layout y las teclas de flecha. Si pones `<html dir="rtl">` sin `<DirectionProvider direction="rtl">`, los menús, sheets, barras laterales y calendarios se abrirán por el lado equivocado. Para cambiar los textos integrados, los dígitos, la moneda y el calendario al persa u otro idioma, monta `LocaleProvider` junto a él.
-- **Usar `asChild`:** Base UI ignora `asChild` o lanza error. Usa `render={<... />}` en su lugar.
+- **Usar `asChild`:** UI SDK ignora `asChild` o lanza error. Usa `render={<... />}` en su lugar.
 - **Usar `lucide-react`, `cva`, `clsx` o `tailwind-merge`:** unifica el proyecto en `@tabler/icons-react` y `cn` / `tv` de `tailwind-variants`.
 - **Usar colores hexadecimales o de paleta sin semántica (`text-emerald-600`):** representa el estado con la prop `color` de [`Badge`](/docs/ui/badge) (`success`, `warning`, `info`, `destructive`) y usa tokens semánticos como `bg-card` y `text-muted-foreground`.
 

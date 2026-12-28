@@ -1,9 +1,8 @@
 {
   "name": "@bonyad/ui",
   "version": "1.2.2",
-  "description": "shadcn/ui on Base UI for React apps in any language, RTL or LTR. Start here. For an admin panel add @bonyad/ravand; if you code with an AI assistant, add @bonyad/ui-mcp too.",
+  "description": "shadcn/ui on UI SDK for React apps in any language, RTL or LTR. Start here. For an admin panel add @bonyad/ravand; if you code with an AI assistant, add @bonyad/ui-mcp too.",
   "keywords": [
-    "base-ui",
     "bonyad",
     "components",
     "date-picker",
@@ -22,16 +21,17 @@
     "tailwind-variants",
     "tailwindcss",
     "tanstack-intent",
-    "ui"
+    "ui",
+    "ui-sdk"
   ],
   "homepage": "https://bonyad-landing.vercel.app",
   "bugs": {
-    "url": "https://github.com/mahtifarahani/bonyad/issues"
+    "url": "https://github.com/mahtifarahani/Bonyad/issues"
   },
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mahtifarahani/bonyad.git",
+    "url": "git+https://github.com/mahtifarahani/Bonyad.git",
     "directory": "packages/ui"
   },
   "files": [
@@ -144,11 +144,6 @@
       "bonyad-source": "./src/components/ui/dialog.tsx",
       "types": "./dist/components/ui/dialog.d.ts",
       "import": "./dist/components/ui/dialog.js"
-    },
-    "./direction": {
-      "bonyad-source": "./src/components/ui/direction.tsx",
-      "types": "./dist/components/ui/direction.d.ts",
-      "import": "./dist/components/ui/direction.js"
     },
     "./drawer": {
       "bonyad-source": "./src/components/ui/drawer.tsx",
@@ -325,6 +320,11 @@
       "types": "./dist/components/ui/tooltip.d.ts",
       "import": "./dist/components/ui/tooltip.js"
     },
+    "./autocomplete": {
+      "bonyad-source": "./src/components/bonyad/autocomplete.tsx",
+      "types": "./dist/components/bonyad/autocomplete.d.ts",
+      "import": "./dist/components/bonyad/autocomplete.js"
+    },
     "./bottom-navigation": {
       "bonyad-source": "./src/components/bonyad/bottom-navigation.tsx",
       "types": "./dist/components/bonyad/bottom-navigation.d.ts",
@@ -334,6 +334,16 @@
       "bonyad-source": "./src/components/bonyad/chart.tsx",
       "types": "./dist/components/bonyad/chart.d.ts",
       "import": "./dist/components/bonyad/chart.js"
+    },
+    "./color-picker": {
+      "bonyad-source": "./src/components/bonyad/color-picker.tsx",
+      "types": "./dist/components/bonyad/color-picker.d.ts",
+      "import": "./dist/components/bonyad/color-picker.js"
+    },
+    "./date-input": {
+      "bonyad-source": "./src/components/bonyad/date-input.tsx",
+      "types": "./dist/components/bonyad/date-input.d.ts",
+      "import": "./dist/components/bonyad/date-input.js"
     },
     "./date-picker": {
       "bonyad-source": "./src/components/bonyad/date-picker.tsx",
@@ -345,20 +355,40 @@
       "types": "./dist/components/bonyad/date-range-picker.d.ts",
       "import": "./dist/components/bonyad/date-range-picker.js"
     },
+    "./direction": {
+      "bonyad-source": "./src/components/bonyad/direction.tsx",
+      "types": "./dist/components/bonyad/direction.d.ts",
+      "import": "./dist/components/bonyad/direction.js"
+    },
     "./file-dropzone": {
       "bonyad-source": "./src/components/bonyad/file-dropzone.tsx",
       "types": "./dist/components/bonyad/file-dropzone.d.ts",
       "import": "./dist/components/bonyad/file-dropzone.js"
+    },
+    "./image-cropper": {
+      "bonyad-source": "./src/components/bonyad/image-cropper.tsx",
+      "types": "./dist/components/bonyad/image-cropper.d.ts",
+      "import": "./dist/components/bonyad/image-cropper.js"
     },
     "./jalali-calendar": {
       "bonyad-source": "./src/components/bonyad/jalali-calendar.tsx",
       "types": "./dist/components/bonyad/jalali-calendar.d.ts",
       "import": "./dist/components/bonyad/jalali-calendar.js"
     },
+    "./listbox": {
+      "bonyad-source": "./src/components/bonyad/listbox.tsx",
+      "types": "./dist/components/bonyad/listbox.d.ts",
+      "import": "./dist/components/bonyad/listbox.js"
+    },
     "./locale": {
       "bonyad-source": "./src/components/bonyad/locale.tsx",
       "types": "./dist/components/bonyad/locale.d.ts",
       "import": "./dist/components/bonyad/locale.js"
+    },
+    "./meter": {
+      "bonyad-source": "./src/components/bonyad/meter.tsx",
+      "types": "./dist/components/bonyad/meter.d.ts",
+      "import": "./dist/components/bonyad/meter.js"
     },
     "./money-input": {
       "bonyad-source": "./src/components/bonyad/money-input.tsx",
@@ -380,10 +410,60 @@
       "types": "./dist/components/bonyad/password-input.d.ts",
       "import": "./dist/components/bonyad/password-input.js"
     },
+    "./rating": {
+      "bonyad-source": "./src/components/bonyad/rating.tsx",
+      "types": "./dist/components/bonyad/rating.d.ts",
+      "import": "./dist/components/bonyad/rating.js"
+    },
+    "./segmented-control": {
+      "bonyad-source": "./src/components/bonyad/segmented-control.tsx",
+      "types": "./dist/components/bonyad/segmented-control.d.ts",
+      "import": "./dist/components/bonyad/segmented-control.js"
+    },
+    "./stepper": {
+      "bonyad-source": "./src/components/bonyad/stepper.tsx",
+      "types": "./dist/components/bonyad/stepper.d.ts",
+      "import": "./dist/components/bonyad/stepper.js"
+    },
+    "./time-input": {
+      "bonyad-source": "./src/components/bonyad/time-input.tsx",
+      "types": "./dist/components/bonyad/time-input.d.ts",
+      "import": "./dist/components/bonyad/time-input.js"
+    },
+    "./timeline": {
+      "bonyad-source": "./src/components/bonyad/timeline.tsx",
+      "types": "./dist/components/bonyad/timeline.d.ts",
+      "import": "./dist/components/bonyad/timeline.js"
+    },
+    "./token-input": {
+      "bonyad-source": "./src/components/bonyad/token-input.tsx",
+      "types": "./dist/components/bonyad/token-input.d.ts",
+      "import": "./dist/components/bonyad/token-input.js"
+    },
+    "./toolbar": {
+      "bonyad-source": "./src/components/bonyad/toolbar.tsx",
+      "types": "./dist/components/bonyad/toolbar.d.ts",
+      "import": "./dist/components/bonyad/toolbar.js"
+    },
+    "./tree": {
+      "bonyad-source": "./src/components/bonyad/tree.tsx",
+      "types": "./dist/components/bonyad/tree.d.ts",
+      "import": "./dist/components/bonyad/tree.js"
+    },
+    "./trigger-menu": {
+      "bonyad-source": "./src/components/bonyad/trigger-menu.tsx",
+      "types": "./dist/components/bonyad/trigger-menu.d.ts",
+      "import": "./dist/components/bonyad/trigger-menu.js"
+    },
     "./truncate": {
       "bonyad-source": "./src/components/bonyad/truncate.tsx",
       "types": "./dist/components/bonyad/truncate.d.ts",
       "import": "./dist/components/bonyad/truncate.js"
+    },
+    "./waterfall": {
+      "bonyad-source": "./src/components/bonyad/waterfall.tsx",
+      "types": "./dist/components/bonyad/waterfall.d.ts",
+      "import": "./dist/components/bonyad/waterfall.js"
     },
     "./hooks/use-mobile": {
       "bonyad-source": "./src/hooks/use-mobile.ts",
@@ -492,10 +572,6 @@
       "./dialog": {
         "types": "./dist/components/ui/dialog.d.ts",
         "import": "./dist/components/ui/dialog.js"
-      },
-      "./direction": {
-        "types": "./dist/components/ui/direction.d.ts",
-        "import": "./dist/components/ui/direction.js"
       },
       "./drawer": {
         "types": "./dist/components/ui/drawer.d.ts",
@@ -637,6 +713,10 @@
         "types": "./dist/components/ui/tooltip.d.ts",
         "import": "./dist/components/ui/tooltip.js"
       },
+      "./autocomplete": {
+        "types": "./dist/components/bonyad/autocomplete.d.ts",
+        "import": "./dist/components/bonyad/autocomplete.js"
+      },
       "./bottom-navigation": {
         "types": "./dist/components/bonyad/bottom-navigation.d.ts",
         "import": "./dist/components/bonyad/bottom-navigation.js"
@@ -644,6 +724,14 @@
       "./chart": {
         "types": "./dist/components/bonyad/chart.d.ts",
         "import": "./dist/components/bonyad/chart.js"
+      },
+      "./color-picker": {
+        "types": "./dist/components/bonyad/color-picker.d.ts",
+        "import": "./dist/components/bonyad/color-picker.js"
+      },
+      "./date-input": {
+        "types": "./dist/components/bonyad/date-input.d.ts",
+        "import": "./dist/components/bonyad/date-input.js"
       },
       "./date-picker": {
         "types": "./dist/components/bonyad/date-picker.d.ts",
@@ -653,17 +741,33 @@
         "types": "./dist/components/bonyad/date-range-picker.d.ts",
         "import": "./dist/components/bonyad/date-range-picker.js"
       },
+      "./direction": {
+        "types": "./dist/components/bonyad/direction.d.ts",
+        "import": "./dist/components/bonyad/direction.js"
+      },
       "./file-dropzone": {
         "types": "./dist/components/bonyad/file-dropzone.d.ts",
         "import": "./dist/components/bonyad/file-dropzone.js"
+      },
+      "./image-cropper": {
+        "types": "./dist/components/bonyad/image-cropper.d.ts",
+        "import": "./dist/components/bonyad/image-cropper.js"
       },
       "./jalali-calendar": {
         "types": "./dist/components/bonyad/jalali-calendar.d.ts",
         "import": "./dist/components/bonyad/jalali-calendar.js"
       },
+      "./listbox": {
+        "types": "./dist/components/bonyad/listbox.d.ts",
+        "import": "./dist/components/bonyad/listbox.js"
+      },
       "./locale": {
         "types": "./dist/components/bonyad/locale.d.ts",
         "import": "./dist/components/bonyad/locale.js"
+      },
+      "./meter": {
+        "types": "./dist/components/bonyad/meter.d.ts",
+        "import": "./dist/components/bonyad/meter.js"
       },
       "./money-input": {
         "types": "./dist/components/bonyad/money-input.d.ts",
@@ -681,9 +785,49 @@
         "types": "./dist/components/bonyad/password-input.d.ts",
         "import": "./dist/components/bonyad/password-input.js"
       },
+      "./rating": {
+        "types": "./dist/components/bonyad/rating.d.ts",
+        "import": "./dist/components/bonyad/rating.js"
+      },
+      "./segmented-control": {
+        "types": "./dist/components/bonyad/segmented-control.d.ts",
+        "import": "./dist/components/bonyad/segmented-control.js"
+      },
+      "./stepper": {
+        "types": "./dist/components/bonyad/stepper.d.ts",
+        "import": "./dist/components/bonyad/stepper.js"
+      },
+      "./time-input": {
+        "types": "./dist/components/bonyad/time-input.d.ts",
+        "import": "./dist/components/bonyad/time-input.js"
+      },
+      "./timeline": {
+        "types": "./dist/components/bonyad/timeline.d.ts",
+        "import": "./dist/components/bonyad/timeline.js"
+      },
+      "./token-input": {
+        "types": "./dist/components/bonyad/token-input.d.ts",
+        "import": "./dist/components/bonyad/token-input.js"
+      },
+      "./toolbar": {
+        "types": "./dist/components/bonyad/toolbar.d.ts",
+        "import": "./dist/components/bonyad/toolbar.js"
+      },
+      "./tree": {
+        "types": "./dist/components/bonyad/tree.d.ts",
+        "import": "./dist/components/bonyad/tree.js"
+      },
+      "./trigger-menu": {
+        "types": "./dist/components/bonyad/trigger-menu.d.ts",
+        "import": "./dist/components/bonyad/trigger-menu.js"
+      },
       "./truncate": {
         "types": "./dist/components/bonyad/truncate.d.ts",
         "import": "./dist/components/bonyad/truncate.js"
+      },
+      "./waterfall": {
+        "types": "./dist/components/bonyad/waterfall.d.ts",
+        "import": "./dist/components/bonyad/waterfall.js"
       },
       "./hooks/use-mobile": {
         "types": "./dist/hooks/use-mobile.d.ts",
@@ -718,19 +862,16 @@
     "shadcn:check": "node scripts/sync-shadcn.mjs --check"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
     "@daypicker/persian": "10.0.2",
     "@tabler/icons-react": "^3.55.0",
     "@tanstack/charts": "^1.5.1",
-    "cmdk": "^1.1.1",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/react": "0.1.0-beta.26",
     "date-fns": "^4.4.0",
     "date-fns-jalali": "^4.1.0-0",
-    "embla-carousel-react": "^8.6.0",
-    "input-otp": "^1.5.0",
     "next-themes": "^0.4.6",
     "raqam": "^0.4.4",
     "react-day-picker": "^10.0.2",
-    "react-resizable-panels": "^4.27.0",
     "sonner": "^2.0.8",
     "tailwind-variants": "^4.1.0",
     "tw-animate-css": "^1.4.0"
@@ -745,6 +886,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "jsdom": "^31.0.1",
+    "lightningcss": "^1.33.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",

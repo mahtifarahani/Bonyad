@@ -55,7 +55,7 @@ function SpinnerInButtons() {
           <Spinner data-icon="inline-start" /> غیرفعال
         </Button>
         <Button variant="outline" disabled>
-          <Spinner data-icon="inline-start" /> Outline
+          <Spinner data-icon="inline-start" /> خطی
         </Button>
         <Button variant="outline" size="icon" disabled>
           <Spinner data-icon="inline-start" />
@@ -122,7 +122,7 @@ function SpinnerInEmpty() {
         </EmptyHeader>
         <EmptyContent>
           <div className="flex gap-2">
-            <Button render={<a href="#" />} nativeButton={false}>
+            <Button render={<a href="#" />}>
               ساخت پروژه
             </Button>
             <Button variant="outline">وارد کردن پروژه</Button>
@@ -130,12 +130,10 @@ function SpinnerInEmpty() {
           <Button
             variant="link"
             render={<a href="#" />}
-            nativeButton={false}
             className="text-muted-foreground"
           >
             بیشتر بدانید{" "}
-            <IconArrowRight
-            />
+            <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
           </Button>
         </EmptyContent>
       </Empty>

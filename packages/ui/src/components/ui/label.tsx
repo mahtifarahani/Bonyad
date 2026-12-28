@@ -17,3 +17,6 @@ function Label({ className, ...props }: React.ComponentProps<"label">) {
 }
 
 export { Label }
+
+/** The props of `Label`. */
+export type LabelProps = React.ComponentProps<typeof Label>

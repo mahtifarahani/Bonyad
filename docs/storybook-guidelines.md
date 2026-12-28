@@ -12,8 +12,8 @@
     story;
   - controlled examples as named components (`function ControlledDatePicker()`), not hooks
     inside `render`.
-- **The preview.** Every story renders inside `DirectionProvider`, `LocaleProvider` and
-  `TooltipProvider`, with separate Direction and Locale toolbars and a light/dark switch, matching
+- **The preview.** Every story renders inside `DirectionProvider` and
+  `LocaleProvider`, with separate Direction and Locale toolbars and a light/dark switch, matching
   how a Bonyad app separates direction and language.
 
 ## Tests against the static build
@@ -22,7 +22,7 @@
 
 | Project        | Spec                   | Notes                                                                                               |
 | -------------- | ---------------------- | --------------------------------------------------------------------------------------------------- |
-| `a11y`         | `a11y.spec.ts`         | ratchet in `a11y-baseline.json`; `A11Y_UPDATE=1` rewrites it                                        |
+| `a11y`         | `a11y.spec.ts`         | every story, light and dark, with no exceptions                                                     |
 | `interactions` | `interactions.spec.ts` | real-browser keyboard tests                                                                         |
 | `visual`       | `visual.spec.ts`       | Linux baselines in `visual.spec.ts-snapshots/`, recorded with `pnpm test:visual:baselines` (Docker) |
 

@@ -9,7 +9,7 @@ import { useDemoLocale } from '@/modules/Panel/i18n'
 
 import { logsQuery } from './api'
 import { LogDetailSheet } from './components/LogDetailSheet'
-import { getLogColumns } from './components/LogsTable/columns'
+import { getLogColumns } from './components/LogsTable'
 import { getLogsMessages } from './messages'
 import { logsSearchByLocale } from './schemas'
 

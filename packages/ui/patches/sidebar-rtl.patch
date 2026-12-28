@@ -1,24 +1,15 @@
-Why: shadcn's `--rtl` conversion turns the sidebar's physical classes into logical
-or rtl:-mirrored ones, but the sidebar itself is placed physically (left-0 /
-right-0 from `side`). In RTL that put the border, the rail, its hover line and
-its resize cursors on the wrong edge. They are physical again here (as in
-shadcn's LTR output), so they sit on the edge next to the content for either
-side and direction. The collapsed-menu tooltip opens on the inline end.
-`side` now defaults to the inline start (right in RTL) instead of "left", so
-a bare <Sidebar> opens where the reader expects it.
-Remove when shadcn's RTL output keeps these classes physical.
+Why: Default to inline start and keep explicitly selected edges and the rail physical.
 
 --- a/packages/ui/src/components/ui/sidebar.tsx
 +++ b/packages/ui/src/components/ui/sidebar.tsx
-@@ -7,6 +7,7 @@
+@@ -1,5 +1,6 @@
+ "use client"
  
- import { useIsMobile } from "@/hooks/use-mobile"
- import { Button } from "@/components/ui/button"
-+import { useDirection } from "@/components/ui/direction"
- import { Input } from "@/components/ui/input"
- import { Separator } from "@/components/ui/separator"
++import { useDirection } from "@/components/bonyad/direction"
+ import * as React from "react"
  import {
-@@ -150,7 +151,7 @@
+   mergeProps,
+@@ -170,7 +171,7 @@
  }
  
  function Sidebar({
@@ -27,17 +18,25 @@ Remove when shadcn's RTL output keeps these classes physical.
    variant = "sidebar",
    collapsible = "offcanvas",
    className,
-@@ -163,6 +164,9 @@
+@@ -183,6 +184,9 @@
    collapsible?: "offcanvas" | "icon" | "none"
  }) {
    const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
-+  // Open on the inline start by default: the right side in RTL.
++
 +  const direction = useDirection()
-+  const side = sideProp ?? (direction === "rtl" ? "right" : "left")
++  const side = sideProp ?? ((dir ?? direction) === "rtl" ? "right" : "left")
  
    if (collapsible === "none") {
      return (
-@@ -234,7 +238,7 @@
+@@ -213,6 +217,7 @@
+               "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
+             } as React.CSSProperties
+           }
++          showCloseButton={false}
+           side={side}
+         >
+           <SheetHeader className="sr-only">
+@@ -254,7 +259,7 @@
            // Adjust the padding for floating and inset variants.
            variant === "floating" || variant === "inset"
              ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
@@ -46,7 +45,7 @@ Remove when shadcn's RTL output keeps these classes physical.
            className
          )}
          {...props}
-@@ -289,12 +293,12 @@
+@@ -309,12 +314,12 @@
        onClick={toggleSidebar}
        title={React.use(UiStringsContext)["Toggle Sidebar"]}
        className={cn(
@@ -65,12 +64,12 @@ Remove when shadcn's RTL output keeps these classes physical.
          className
        )}
        {...props}
-@@ -540,7 +544,7 @@
-     <Tooltip>
+@@ -570,7 +575,7 @@
+       onOpenChange={setTooltipOpen}
+     >
        {comp}
-       <TooltipContent
--        side="right"
-+        side="inline-end"
-         align="center"
-         hidden={state !== "collapsed" || isMobile}
-         {...tooltip}
+-      <TooltipContent side="right" align="center" {...tooltip} />
++      <TooltipContent side="inline-end" align="center" {...tooltip} />
+     </Tooltip>
+   )
+ }

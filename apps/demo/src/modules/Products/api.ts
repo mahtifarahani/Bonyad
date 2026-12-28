@@ -5,13 +5,15 @@ import { getLocale } from '@/modules/Panel/i18n'
 
 import { productMessages } from './messages'
 import type { ProductsSearch } from './schemas'
-import type { Product, ProductDetail } from './types'
+import type { Product, ProductDetail, ProductTag } from './types'
 
+/** Without `photo` the product keeps the one it has. */
 type ProductInput = Omit<Product, 'id' | 'lowStockThreshold' | 'updatedAt'>
 
 export const productsKeys = {
   all: ['products'] as const,
   list: (search: ProductsSearch) => ['products', 'list', search] as const,
+  tags: ['products', 'tags'] as const,
   detail: (id: string) => ['products', 'detail', id] as const,
 }
 
@@ -38,6 +40,14 @@ export const productDetailQuery = (id: string) =>
     queryKey: productsKeys.detail(id),
     queryFn: ({ signal }) =>
       request<ProductDetail>(`/api/products/${id}`, { signal }),
+  })
+
+/** The tags in use, to suggest in the form. */
+export const productTagsQuery = () =>
+  queryOptions({
+    queryKey: productsKeys.tags,
+    queryFn: ({ signal }) =>
+      request<ProductTag[]>('/api/products/tags', { signal }),
   })
 
 export const saveProduct = (id?: string) =>

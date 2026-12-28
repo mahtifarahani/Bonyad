@@ -49,6 +49,9 @@ function Truncate({
   side = 'top',
 }: TruncateProps) {
   const [open, setOpen] = React.useState(false)
+  // Closed content stays in the page as the trigger's description, so there is none until it is
+  // needed: text that fits would be read twice.
+  const [overflowed, setOverflowed] = React.useState(false)
   const [textContent, setTextContent] = React.useState<string | null>(null)
   const ref = React.useRef<HTMLElement>(null)
 
@@ -73,6 +76,7 @@ function Truncate({
       }
       setTextContent(text)
     }
+    setOverflowed(true)
     setOpen(true)
   }
 
@@ -82,16 +86,17 @@ function Truncate({
   return (
     <Tooltip open={open} onOpenChange={handleOpenChange}>
       <TooltipTrigger
-        data-slot="truncate"
         ref={ref as never}
         render={render}
         className={cn('block max-w-full min-w-0 truncate', className)}
       >
         {children}
       </TooltipTrigger>
-      <TooltipContent side={side} className="break-words">
-        {content}
-      </TooltipContent>
+      {overflowed && (
+        <TooltipContent side={side} className="break-words">
+          {content}
+        </TooltipContent>
+      )}
     </Tooltip>
   )
 }

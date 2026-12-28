@@ -1,6 +1,6 @@
 # Accessibilité
 
-`@bonyad/ui` vise le niveau **WCAG 2.2 AA** en RTL comme en LTR, en thème clair comme en thème sombre, avec une navigation complète au clavier. Chaque composant s’appuie sur les primitives de [Base UI](https://base-ui.com) et est vérifié par des audits automatiques `axe-core` dans les deux thèmes, des tests unitaires sur les rôles et noms ARIA, ainsi que des tests clavier dans Chromium.
+`@bonyad/ui` vise le niveau **WCAG 2.2 AA** en RTL comme en LTR, en thème clair comme en thème sombre, avec une navigation complète au clavier. Chaque composant s’appuie sur les primitives d’[UI SDK](https://ui-sdk.dev) et est vérifié par des audits automatiques `axe-core` dans les deux thèmes, des tests unitaires sur les rôles et noms ARIA, ainsi que des tests clavier dans Chromium.
 
 ## Ce que `@bonyad/ui` gère pour vous
 
@@ -46,13 +46,13 @@ Bonyad corrige les primitives en amont là où la navigation clavier en RTL éch
 
 Des primitives accessibles dépendent toujours d’une sémantique juste dans votre code applicatif. Appliquez ces règles : chacune provient directement de vrais audits d’accessibilité.
 
-### 1. Passer `nativeButton={false}` lorsqu’un `Button` rend un lien
+### 1. Composer les liens dans `Button` avec `render`
 
-Le [`Button`](/docs/ui/button) de Base UI adopte par défaut la sémantique d’un `<button>` natif. Chaque fois que vous utilisez la prop `render` pour rendre un autre élément comme `<a>`, `<span>` ou un `<Link>` de routeur, ajoutez `nativeButton={false}` :
+Le [`Button`](/docs/ui/button) d’UI SDK rend par défaut un élément `<button>`. Lorsque vous voulez une sémantique de lien — comme `<a>` ou un `<Link>` de routeur — passez-le via la prop `render` :
 
 <!-- code 1 -->
 
-Omettre `nativeButton={false}` applique des attributs de bouton natif incohérents sur un élément lien.
+N’imbriquez jamais un `<a>` dans un `<button>`, et n’utilisez pas la prop `asChild` de Radix.
 
 ### 2. Relier libellés, descriptions et erreurs avec `Field`
 

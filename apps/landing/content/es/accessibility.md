@@ -1,6 +1,6 @@
 # Accesibilidad
 
-`@bonyad/ui` apunta a **WCAG 2.2 AA** tanto en layouts RTL como LTR, en modo claro y oscuro, con navegación completa por teclado. Cada componente se apoya en primitivas de [Base UI](https://base-ui.com) y se verifica mediante auditorías automáticas con `axe-core` en modo claro y oscuro, pruebas unitarias de roles y nombres ARIA, y pruebas de teclado en Chromium real.
+`@bonyad/ui` apunta a **WCAG 2.2 AA** tanto en layouts RTL como LTR, en modo claro y oscuro, con navegación completa por teclado. Cada componente se apoya en primitivas de [UI SDK](https://ui-sdk.dev) y se verifica mediante auditorías automáticas con `axe-core` en modo claro y oscuro, pruebas unitarias de roles y nombres ARIA, y pruebas de teclado en Chromium real.
 
 ## Qué resuelve `@bonyad/ui` por ti
 
@@ -46,13 +46,13 @@ Bonyad corrige las primitivas base allí donde el comportamiento de teclado en R
 
 Las primitivas accesibles siguen dependiendo de una semántica correcta en el código de tu aplicación. Sigue estos patrones; cada uno proviene directamente de auditorías reales de accesibilidad.
 
-### 1. Pasa `nativeButton={false}` al renderizar enlaces dentro de `Button`
+### 1. Compón enlaces dentro de `Button` con `render`
 
-El [`Button`](/docs/ui/button) de Base UI asume por defecto la semántica de un `<button>` nativo. Siempre que uses la prop `render` para renderizar un elemento que no sea un botón, como `<a>`, `<span>` o un `<Link>` del router, añade `nativeButton={false}`:
+El [`Button`](/docs/ui/button) de UI SDK renderiza por defecto un elemento `<button>`. Cuando quieras semántica de enlace—como `<a>` o un `<Link>` del router—pásalo mediante la prop `render`:
 
 <!-- code 1 -->
 
-Omitir `nativeButton={false}` deja atributos propios de botón nativo sobre un elemento de enlace.
+Nunca anides un `<a>` dentro de un `<button>`, ni uses la prop `asChild` de Radix.
 
 ### 2. Vincula etiquetas, descripciones y errores con `Field`
 

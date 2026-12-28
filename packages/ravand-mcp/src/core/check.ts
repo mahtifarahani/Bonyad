@@ -3,7 +3,17 @@ import { existsSync } from 'node:fs'
 import { isAbsolute, join, posix, relative } from 'node:path'
 
 import { readText, sourceFiles } from './files.js'
+import { closing, rawFilters } from './filter-options.js'
+import { clientAddsNothing, mockPaths, unansweredPath } from './mock-paths.js'
 import { singular } from './names.js'
+import { unknownRavandExports } from './package-exports.js'
+import { mswInit, packageManager } from './package-manager.js'
+import {
+  conditionalRequiredFields,
+  missingTabIndex,
+  utcDayCalls,
+} from './static-checks.js'
+import { partsOutside } from './wrappers.js'
 
 export const RAVAND_MODULES = [
   'app',
@@ -25,7 +35,7 @@ export type RuleId =
   | 'http-client'
   | 'icons'
   | 'class-utils'
-  | 'base-ui-as-child'
+  | 'as-child'
   | 'ravand-form'
   | 'mutation-toast'
   | 'escape-reason'
@@ -33,6 +43,21 @@ export type RuleId =
   | 'column-label'
   | 'actions-column'
   | 'money-currency'
+  | 'create-button'
+  | 'mock-worker'
+  | 'vendor-split'
+  | 'panel-strings'
+  | 'enum-labels'
+  | 'filter-options'
+  | 'package-export'
+  | 'error-message'
+  | 'wrapper'
+  | 'cell-digits'
+  | 'mock-path'
+  | 'blank-page'
+  | 'tab-index'
+  | 'utc-day'
+  | 'conditional-required'
 
 export const RULES: Record<RuleId, string> = {
   'package-subpath':
@@ -54,8 +79,7 @@ export const RULES: Record<RuleId, string> = {
   icons: 'Icons come from @tabler/icons-react.',
   'class-utils':
     'cn and tv come from tailwind-variants (no cva, clsx, tailwind-merge or @/lib/utils) outside copied components/ui.',
-  'base-ui-as-child':
-    '@bonyad/ui uses Base UI (render prop), not Radix asChild.',
+  'as-child': '@bonyad/ui uses UI SDK (render prop), not Radix asChild.',
   'ravand-form':
     'Use useAppForm from @bonyad/ravand/form instead of useForm from @tanstack/react-form.',
   'mutation-toast':
@@ -69,6 +93,36 @@ export const RULES: Record<RuleId, string> = {
     "Use actionsColumn() from @bonyad/ravand/table instead of a hand-made col.display({ id: 'actions', … }) so every table shares the same header, alignment and row actions.",
   'money-currency':
     'Set currency (ISO 4217, e.g. currency="USD") on <RavandProvider> when using MoneyCell or formatMoney in a non-Persian panel; otherwise amounts render as bare numbers.',
+  'create-button':
+    'The "new" button of a list (table, cards, tree or calendar) is <CreateButton> from @bonyad/ravand/layouts, so C presses it and the key shows on it.',
+  'mock-worker':
+    'A panel with MSW mocks has public/mockServiceWorker.js (msw init public --save); without it the panel cannot start.',
+  'vendor-split':
+    'Never split node_modules into chunks by size (maxSize): the parts load in the wrong order and the built page is blank.',
+  'panel-strings':
+    "A panel in a language other than English or Persian passes its own strings and uiStrings to <RavandProvider>: the packages' texts are English there.",
+  'enum-labels':
+    'z.enum() takes the list of values, never the value → label record: with the record, the labels become the values and the type is only string.',
+  'filter-options':
+    'A z.enum() filter the user sees has options (value → label) in its .meta(): without them the filter bar shows the raw values.',
+  wrapper:
+    'The parts of a table are inside its <table.AppTable>, and form.SubmitButton is inside <Form> or <form.AppForm>: outside them the page crashes in the browser, which no type or build shows.',
+  'cell-digits':
+    'In a Persian table a phone number or a national ID is <cell.LtrCell digits />: without digits it is in Latin digits.',
+  'mock-path':
+    'The paths api.ts requests are the ones the mock handlers answer, with the same prefix.',
+  'blank-page':
+    'A page never returns null while its data loads or after an error: it uses useSuspenseQuery, and the router shows PendingPage and ErrorPage.',
+  'package-export':
+    'Only names a subpath of @bonyad/ravand really exports are imported from it.',
+  'error-message':
+    "errors.toMessage shows an API error's own message only; anything else (a lost connection) gets the panel's own text.",
+  'tab-index':
+    'A tab layout route needs an index.tsx (or a beforeLoad redirect), otherwise opening the parent URL leaves the area below the tabs blank.',
+  'utc-day':
+    'Do not build a local calendar day with toISOString().slice(0, 10): it returns the UTC day, which is yesterday after midnight in positive timezones.',
+  'conditional-required':
+    'A required form schema field rendered only under a condition blocks saving silently when hidden: make it optional in the schema and check it in superRefine when active.',
 }
 
 export interface Problem {
@@ -90,6 +144,8 @@ export interface CheckResult {
   root: string
   files: number
   problems: Problem[]
+  /** Code that works but is written the older way: no problem, and `ravand check` still passes. */
+  suggestions: Problem[]
   escapes: Escape[]
 }
 
@@ -200,7 +256,7 @@ const moduleOf = (file: string) => /^modules\/([^/]+)\//.exec(file)?.[1]
  * Replaces JS/TS line and block comments with spaces while preserving newlines,
  * so regex scans keep accurate line numbers and ignore commented-out code.
  */
-function stripComments(text: string): string {
+export function stripComments(text: string): string {
   const out: string[] = []
   let i = 0
   const n = text.length
@@ -284,6 +340,42 @@ function tagAttributes(text: string, start: number): string {
   return text.slice(start, i)
 }
 
+/**
+ * Where a list page has a create button that isn't a `CreateButton`, if it has one: a plus icon, a
+ * link to `…/new` or a `showModal(Create…)` in the page's `actions`; a button with a plus anywhere on a page with a table.
+ */
+function plainCreateButton(text: string): number | undefined {
+  if (/<CreateButton\b/.test(text)) return undefined
+  // Made by hand, with its key shown.
+  if (
+    /\buseHotkeys?\([\s\S]{0,40}(?:ravandHotkeys\.create|['"]C['"])/.test(
+      text,
+    ) &&
+    /<HotkeyKbd\b/.test(text)
+  )
+    return undefined
+  for (const { index } of text.matchAll(/\sactions=\{/g)) {
+    const body = braces(text, text.indexOf('{', index))
+    const hit =
+      /<Icon\w*Plus\b|\bto=['"][^'"]*\/new['"]|\bshowModal\(\s*(?:Create|New|Add)[A-Z]/.exec(
+        body,
+      )
+    if (hit) return text.indexOf('{', index) + hit.index
+  }
+  if (!/<(?:\w+\.)?DataTable\b/.test(text)) return undefined
+  return /<(?:Button|Link)\b(?:[^<>]|=>)*>\s*<Icon\w*Plus\b/.exec(text)?.index
+}
+
+/** The `{…}` that opens at `open`, with nested ones. */
+function braces(text: string, open: number): string {
+  let depth = 0
+  for (let i = open; i < text.length; i++) {
+    if (text[i] === '{') depth++
+    else if (text[i] === '}' && --depth === 0) return text.slice(open, i + 1)
+  }
+  return text.slice(open)
+}
+
 /** Finds `RavandProvider` in `srcDir` and reports the file when a non-Persian panel has no `currency` or `strings`. */
 function findProviderMissingCurrency(
   srcDir: string,
@@ -327,6 +419,205 @@ function singleArgFormatMoneyCalls(text: string): number[] {
   return hits
 }
 
+/** Every `<RavandProvider …>` of the app: its file, line and attributes. */
+function providers(srcDir: string, all: string[]) {
+  return all
+    .filter((file) => file.endsWith('.tsx'))
+    .flatMap((file) => {
+      const text = readText(join(srcDir, file))
+      if (!text.includes('<RavandProvider')) return []
+      const stripped = stripComments(text)
+      return [...stripped.matchAll(/<RavandProvider\b/g)].map(({ index }) => ({
+        file,
+        line: lineOf(stripped, index),
+        attrs: tagAttributes(stripped, index),
+      }))
+    })
+}
+
+/**
+ * The panel's locale: `<RavandProvider locale="…">`, or `<html lang>` when it comes from a variable.
+ * `undefined` without a provider.
+ *
+ * @example
+ * panelLocale('/app/src') // 'fa-IR'
+ */
+export function panelLocale(srcDir: string): string | undefined {
+  if (!existsSync(srcDir)) return undefined
+  const [provider] = providers(srcDir, sourceFiles(srcDir))
+  if (!provider) return undefined
+  const literal = /\blocale\s*=\s*\{?\s*['"`]([\w-]+)['"`]/.exec(provider.attrs)
+  if (literal) return literal[1]
+  if (!/\blocale\s*=|\{\s*\.\.\./.test(provider.attrs)) return 'en-US'
+  const html = join(srcDir, '../index.html')
+  return existsSync(html)
+    ? /<html[^>]*\slang=["']([\w-]+)["']/.exec(readText(html))?.[1]
+    : undefined
+}
+
+/** `if (!order.data) return null` in a page component that says nothing else about loading or errors. */
+function blankPages(text: string): { query: string; index: number }[] {
+  const pages = [...text.matchAll(/^export\s+(?:function|const)\s+\w+Page\b/gm)]
+  return pages.flatMap(({ index: start }) => {
+    // The component ends at the first line that closes it.
+    const end = text.indexOf('\n}', start)
+    const body = text.slice(start, end === -1 ? undefined : end)
+    const hit = /\n  if \(!(\w+)(\.data)?\)\s*(?:\{\s*)?return null\b/.exec(
+      body,
+    )
+    if (!hit) return []
+    const name = hit[1]!
+    const before = body.slice(0, hit.index)
+    const query = new RegExp(
+      hit[2]
+        ? `\\bconst ${name} = useQuery\\(`
+        : `\\bconst \\{\\s*data(?::\\s*|(?=\\s*\\}))${name === 'data' ? '' : name}\\s*\\} = useQuery\\(`,
+    ).exec(before)
+    if (!query) return []
+    // It shows the states itself.
+    if (
+      /\b(?:isPending|isLoading|isError|isFetching|status|error)\b/.test(before)
+    )
+      return []
+    const open = query.index + query[0].length - 1
+    return [
+      {
+        query: before.slice(open + 1, closing(before, open)).trim(),
+        index: start + hit.index + 1,
+      },
+    ]
+  })
+}
+
+/** Is it a number people read digit by digit: `phone`, `guardianPhone`, `national_id`, `postalCode`? */
+const isDigitsName = (name: string) =>
+  /(?:^|_)(?:phone|mobile|tel|telephone)(?:_?number)?$|(?:^|_)(?:national_?(?:id|code)|postal_?code)$/i.test(
+    name.replace(/([a-z0-9])([A-Z])/g, '$1_$2'),
+  )
+
+const viteConfigName = (srcDir: string) =>
+  ['ts', 'mts', 'js', 'mjs']
+    .map((ext) => `vite.config.${ext}`)
+    .find((name) => existsSync(join(srcDir, '..', name)))
+
+/** The app's Vite config without comments, `''` when it has none. */
+function viteConfig(srcDir: string): string {
+  const name = viteConfigName(srcDir)
+  return name ? stripComments(readText(join(srcDir, '..', name))) : ''
+}
+
+/** Problems of the app as a whole, which no single source file shows. */
+function projectProblems(srcDir: string, all: string[]): Problem[] {
+  const problems: Problem[] = []
+  const app = join(srcDir, '..')
+  const configName = viteConfigName(srcDir)
+  const config = viteConfig(srcDir)
+
+  // mock-worker (`mocks/` isn't in `all`)
+  const mocks = ['ts', 'tsx', 'js']
+    .map((ext) => `mocks/browser.${ext}`)
+    .find((file) => existsSync(join(srcDir, file)))
+  if (
+    mocks &&
+    /\bsetupWorker\s*\(/.test(readText(join(srcDir, mocks))) &&
+    // Another folder or address: the app knows better.
+    !/\bpublicDir\b/.test(config) &&
+    !/\bserviceWorker\b/.test(readText(join(srcDir, mocks))) &&
+    !existsSync(join(app, 'public/mockServiceWorker.js'))
+  )
+    problems.push({
+      rule: 'mock-worker',
+      file: mocks,
+      line: 1,
+      message:
+        'public/mockServiceWorker.js is missing, so the mocks and the panel cannot start',
+      fix: `Run in the app folder: ${mswInit(packageManager(app))}`,
+      recipe: 'mock-api',
+    })
+
+  // vendor-split
+  const split =
+    /\b(?:codeSplitting|advancedChunks)\s*:\s*\{[\s\S]*?\bmaxSize\s*:/.exec(
+      config,
+    )
+  if (configName && split)
+    problems.push({
+      rule: 'vendor-split',
+      file: `../${configName}`,
+      line: lineOf(config, split.index + split[0].length),
+      message:
+        'maxSize cuts node_modules up by size: the built page can stay blank ("… is not a constructor") while dev works',
+      fix: 'Remove the codeSplitting groups. For the "chunks are larger than 500 kB" warning set build: { chunkSizeWarningLimit: 1000 }; every page is already a chunk of its own.',
+      recipe: 'setup',
+    })
+
+  // panel-strings
+  for (const { file, line, attrs } of providers(srcDir, all)) {
+    const locale = /\blocale\s*=\s*\{?\s*['"`]([\w-]+)['"`]/.exec(attrs)?.[1]
+    if (!locale || /^(?:fa|en)\b/i.test(locale) || /\{\s*\.\.\./.test(attrs))
+      continue
+    const missing = ['strings', 'uiStrings'].filter(
+      (name) => !new RegExp(`\\b${name}\\s*=`).test(attrs),
+    )
+    if (missing.length)
+      problems.push({
+        rule: 'panel-strings',
+        file,
+        line,
+        message: `no ${missing.join(' and ')} for "${locale}": those texts stay English`,
+        fix: `ravand add panel --locale ${locale} --dry-run (or ravand_scaffold with kinds: ["panel"]) prints modules/Panel/strings.ts with every key; translate it and pass strings={strings} uiStrings={uiStrings}.`,
+      })
+  }
+  const strings = 'modules/Panel/strings.ts'
+  if (all.includes(strings)) {
+    const text = stripComments(readText(join(srcDir, strings)))
+    const english = /^\s*(?:cancel: 'Cancel'|Close: 'Close'),/m.exec(text)
+    if (english)
+      problems.push({
+        rule: 'panel-strings',
+        file: strings,
+        line: lineOf(text, english.index + english[0].length),
+        message: 'the texts are still in English',
+        fix: "Translate every value in this file into the panel's language; keep the keys.",
+      })
+  }
+  return problems
+}
+
+/** What the missing `index.ts` of a component's folder should say. */
+function barrelLine(
+  srcDir: string,
+  all: string[],
+  dir: string,
+  name: string,
+): string {
+  const main =
+    [`${name}.tsx`, 'columns.tsx', 'columns.ts'].find((file) =>
+      all.includes(`${dir}/${file}`),
+    ) ?? `${name}.tsx`
+  const path = `${dir}/${main}`
+  const names = all.includes(path)
+    ? [
+        ...readText(join(srcDir, path)).matchAll(
+          /^export\s+(?:const|function)\s+(\w+)/gm,
+        ),
+      ].map((match) => match[1])
+    : []
+  return `export { ${names.join(', ') || name} } from './${main.replace(/\.tsx?$/, '')}'`
+}
+
+/** Does this module call the server itself? Types and pure helpers in modules/API don't. */
+function isHttpClient(srcDir: string, target: string): boolean {
+  const file = ['.ts', '.tsx', '/index.ts', '']
+    .map((end) => join(srcDir, `${target}${end}`))
+    .find((path) => /\.tsx?$/.test(path) && existsSync(path))
+  // Not found (an alias of the app's own): judge by the folder.
+  if (!file) return true
+  return /(?<![\w.])fetch\s*\(|\bfrom\s+['"](?:axios|ky|ofetch|redaxios)['"]|^export\s[^'"]*\bfrom\s+['"]\./m.test(
+    stripComments(readText(file)),
+  )
+}
+
 export function check(srcDir: string, only?: string[]): CheckResult {
   const all = sourceFiles(srcDir)
   const allSet = new Set(all)
@@ -350,9 +641,32 @@ export function check(srcDir: string, only?: string[]): CheckResult {
       `No source files under "${srcDir}" matched filter: ${only.join(', ')}.${hint}`,
     )
   }
-  const problems: Problem[] = []
+  const problems: Problem[] = only?.length ? [] : projectProblems(srcDir, all)
+  const suggestions: Problem[] = []
   const escapes: Escape[] = []
+  // Every file without its comments, for the rules that look across files.
+  let loaded: Map<string, string> | undefined
+  const sources = () =>
+    (loaded ??= new Map(
+      all.map((path) => [path, stripComments(readText(join(srcDir, path)))]),
+    ))
+  let digits: boolean | undefined
+  const persianDigits = () =>
+    (digits ??= /^fa\b(?!.*-nu-)/i.test(panelLocale(srcDir) ?? ''))
+  let handlers: string[] | null | undefined
+  const mocked = () => {
+    if (handlers === undefined)
+      handlers =
+        (!/\bproxy\s*:/.test(viteConfig(srcDir)) &&
+          clientAddsNothing(sources()) &&
+          mockPaths(srcDir, (path) => stripComments(readText(path)))) ||
+        null
+    return handlers
+  }
   const reportedMissingBarrel = new Set<string>()
+  const tabIndexByFile = new Map(
+    missingTabIndex(all, sources).map((hit) => [hit.file, hit]),
+  )
 
   for (const file of files) {
     const text = readText(join(srcDir, file))
@@ -389,6 +703,16 @@ export function check(srcDir: string, only?: string[]): CheckResult {
       if (fix) problem.fix = fix
       if (recipe) problem.recipe = recipe
       problems.push(problem)
+    }
+    const suggest = (
+      rule: RuleId,
+      line: number,
+      message: string,
+      fix: string,
+      recipe: string,
+    ) => {
+      if (!escaped.has(line))
+        suggestions.push({ rule, file, line, message, fix, recipe })
     }
 
     const stripped = stripComments(text)
@@ -468,7 +792,12 @@ export function check(srcDir: string, only?: string[]): CheckResult {
       const target = specifier.startsWith('.')
         ? posix.normalize(posix.join(posix.dirname(file), specifier))
         : specifier.replace(/^@\//, '')
-      if (!isApi && /^modules\/API(\/|$)/.test(target) && !statement.typeOnly) {
+      if (
+        !isApi &&
+        /^modules\/API(\/|$)/.test(target) &&
+        !statement.typeOnly &&
+        isHttpClient(srcDir, target)
+      ) {
         const values = statement.names.filter((name) => !/Error$/.test(name))
         if (values.length)
           report(
@@ -551,13 +880,68 @@ export function check(srcDir: string, only?: string[]): CheckResult {
       }
     }
 
+    // mock-path: `/products` beside a handler of `/api/products` gets index.html.
+    const paths = isFeatureApi ? mocked() : null
+    const wrong = paths ? unansweredPath(stripped, paths) : undefined
+    if (wrong?.handler)
+      report(
+        'mock-path',
+        lineOf(stripped, wrong.index),
+        `no mock handler answers ${wrong.path} (the handler is ${wrong.handler}), so the app's own index.html comes back and the page shows an error`,
+        `Request ${wrong.expected}${wrong.more ? `, and correct the ${wrong.more > 1 ? `${wrong.more} other paths` : 'other path'} of this file the same way` : ''}. api.ts and src/mocks/handlers use the same full paths.`,
+        'mock-api',
+      )
+    else if (wrong)
+      suggest(
+        'mock-path',
+        lineOf(stripped, wrong.index),
+        `no mock handler answers ${wrong.path}${wrong.more ? ` (and ${wrong.more} more of this file)` : ''}: without a backend the page shows an error`,
+        'Add a handler with this path to src/mocks/handlers, unless a real backend answers it.',
+        'mock-api',
+      )
+
+    // blank-page: `if (!order.data) return null`.
+    if (/(?:^|\/)Page\.tsx$/.test(file))
+      for (const { query, index } of blankPages(stripped))
+        report(
+          'blank-page',
+          lineOf(stripped, index),
+          'the page is blank while its data loads, and stays blank after an error',
+          `Write const { data } = useSuspenseQuery(${query}) without this line: the router shows PendingPage while it loads, and ErrorPage with a retry. In the route: loader: ({ context }) => context.queryClient.ensureQueryData(…).`,
+          'tabs',
+        )
+
+    // utc-day: local Date -> toISOString().slice(0, 10) gives UTC day (yesterday after midnight in +TZ).
+    for (const { index } of utcDayCalls(stripped))
+      suggest(
+        'utc-day',
+        lineOf(stripped, index),
+        'toISOString().slice(0, 10) on a local Date returns the UTC day, not the local day (yesterday between 00:00 and 03:30 in Tehran)',
+        "Use toISODate(new Date()) from '@bonyad/ui/lib/locale' (or format the local year, month and day with getFullYear/getMonth/getDate).",
+        'form',
+      )
+
+    // conditional-required: required schema field rendered only under a condition.
+    for (const { index, field, schema } of conditionalRequiredFields(
+      file,
+      stripped,
+      sources,
+    ))
+      suggest(
+        'conditional-required',
+        lineOf(stripped, index),
+        `field "${field}" is required in ${schema} but rendered only conditionally: when hidden, validation can block Save with no visible error`,
+        `Mark "${field}" as .optional() in ${schema} and enforce it with .superRefine(...) only when the condition holds.`,
+        'form',
+      )
+
     if (file.endsWith('.tsx') && importsBonyadUi) {
       for (const match of stripped.matchAll(/\basChild\b/g)) {
         report(
-          'base-ui-as-child',
+          'as-child',
           lineOf(stripped, match.index),
-          'asChild is a Radix prop; @bonyad/ui uses Base UI',
-          '@bonyad/ui uses Base UI, not Radix: replace asChild with the render prop, e.g. render={<Link ... />}',
+          'asChild is a Radix prop; @bonyad/ui uses UI SDK',
+          '@bonyad/ui uses UI SDK, not Radix: replace asChild with the render prop, e.g. render={<Link ... />}',
         )
       }
     }
@@ -631,6 +1015,96 @@ export function check(srcDir: string, only?: string[]): CheckResult {
       }
     }
 
+    // enum-labels: z.enum(LABELS).meta({ options: LABELS }) accepts the labels, not their keys.
+    for (const match of stripped.matchAll(
+      /\bz\s*\.\s*enum\(\s*(\w+)\s*\)[^;{}]*?\.meta\(\s*\{[^{}]*?\boptions\s*:\s*(\w+)/g,
+    )) {
+      if (match[1] !== match[2]) continue
+      report(
+        'enum-labels',
+        lineOf(stripped, match.index),
+        `z.enum(${match[1]}) gets the value → label record, so the labels are its values and its type is only string`,
+        `Give z.enum the list of values (e.g. export const STATUSES = ['paid', 'sent'] as const) and keep ${match[1]} in options.`,
+        'offset-list',
+      )
+    }
+
+    // filter-options: an enum filter without options shows `in_visit` to the user.
+    if (stripped.includes('tableSearch'))
+      for (const filter of rawFilters(sources(), file)) {
+        const shown = filter.values.slice(0, 3).join(', ')
+        report(
+          'filter-options',
+          lineOf(stripped, filter.index),
+          `filter "${filter.key}" has no options, so the filter bar shows its raw values${shown ? ` (${shown}${filter.values.length > 3 ? ', …' : ''})` : ''}`,
+          `Write ${filter.meta}${filter.import ? ` and ${filter.import}` : ''}. Choices that come from the server (a doctor) are z.string() without options here, and useTableSearch(route, schema, { options: { doctorId: names } }) in the page. A filter the page shows itself: .meta({ hidden: true }).`,
+          'offset-list',
+        )
+      }
+
+    // package-export: a guessed name, with the real ones.
+    for (const { name, index, module: from, fix } of unknownRavandExports(
+      join(srcDir, '..'),
+      stripped,
+    ))
+      report(
+        'package-export',
+        lineOf(stripped, index),
+        `@bonyad/ravand/${from} has no ${name}, so the app does not build`,
+        fix,
+      )
+
+    // wrapper: `useTableContext must be used within an AppTable`, which no type or build shows.
+    if (file.endsWith('.tsx'))
+      for (const { part, owner, kind, index, layout } of partsOutside(stripped))
+        report(
+          'wrapper',
+          lineOf(stripped, index),
+          `<${part}> is outside ${kind === 'table' ? `<${owner}.AppTable>` : `<Form form={${owner}}>`}, so the page crashes in the browser`,
+          kind === 'table'
+            ? layout
+              ? `Put <${owner}.AppTable> around <${layout}>: a prop of it is not among its children.`
+              : `Put one <${owner}.AppTable> around the whole list: the toolbar, the table, the pagination and what is between them.`
+            : `Move the button into <Form form={${owner}}> (@bonyad/ravand/form), in its <FormActions>${layout ? `, or put the <Form> around <${layout}>` : ''}. <${owner}.AppForm> alone is not enough: the button would submit nothing.`,
+          kind === 'table' ? 'offset-list' : 'form',
+        )
+
+    // cell-digits: a phone number in Latin digits among Persian ones.
+    if (/<cell\.LtrCell\b/.test(stripped) && persianDigits())
+      for (const m of stripped.matchAll(
+        /\baccessor\(\s*['"](\w+)['"]\s*,\s*(?=\{)/g,
+      )) {
+        if (!isDigitsName(m[1])) continue
+        const open = m.index + m[0].length
+        const column = stripped.slice(open, closing(stripped, open))
+        const cell = /<cell\.LtrCell\b/.exec(column)
+        if (
+          cell &&
+          !/\bdigits\b|\.\.\./.test(tagAttributes(column, cell.index))
+        )
+          suggest(
+            'cell-digits',
+            lineOf(stripped, open + cell.index),
+            `"${m[1]}" shows Latin digits in a Persian table`,
+            "Write <cell.LtrCell digits />: the panel's own digits, still left to right.",
+            'offset-list',
+          )
+      }
+
+    // error-message: `error instanceof Error ? error.message` shows "Failed to fetch" to the user.
+    const anyMessage =
+      /\btoMessage\s*:\s*\(?\s*(\w+)[^)=]*\)?\s*=>\s*\(?\s*\1\s+instanceof\s+Error\s*(?:&&[^?]*)?\?\s*\1\.message/.exec(
+        stripped,
+      )
+    if (anyMessage)
+      suggest(
+        'error-message',
+        lineOf(stripped, anyMessage.index),
+        "toMessage shows any error's message, so a lost connection shows the browser's English text (Failed to fetch)",
+        "Write error instanceof ApiError ? error.message : '…', with the panel's own text for everything else, and throw your own texts for the user as new ApiError(text, 422, null).",
+        'setup',
+      )
+
     // actions-column: use actionsColumn() instead of hand-made id: 'actions' columns.
     if (file.endsWith('.tsx') || file.endsWith('.ts')) {
       for (const match of stripped.matchAll(
@@ -643,6 +1117,33 @@ export function check(srcDir: string, only?: string[]): CheckResult {
           "Replace col.display({ id: 'actions', … }) with actionsColumn<Row>((row) => <RowAction label=\"…\" … />) from '@bonyad/ravand/table'.",
           'offset-list',
         )
+      }
+    }
+
+    // create-button: every list's "new" button answers C. A dashboard or one record isn't a list.
+    if (
+      /^modules\/.*\/Page\.tsx$/.test(file) &&
+      !/\/(?:Dashboard|Overview|Home|Detail)\/Page\.tsx$/.test(file)
+    ) {
+      const at = plainCreateButton(stripped)
+      if (at !== undefined)
+        report(
+          'create-button',
+          lineOf(stripped, at),
+          'the page\'s "new" button has no C shortcut: use CreateButton',
+          `Import CreateButton from '@bonyad/ravand/layouts' and write <CreateButton render={<Link to="/…/new" />} permission="….write">New …</CreateButton>, or onClick={() => void showModal(…)} for a dialog. It has the plus icon, the C key and the permission check.`,
+          'offset-list',
+        )
+      else if (!/<CreateButton\b/.test(stripped)) {
+        const byHand = /\buseHotkey\(\s*ravandHotkeys\.create\b/.exec(stripped)
+        if (byHand)
+          suggest(
+            'create-button',
+            lineOf(stripped, byHand.index),
+            'the "new" button and its C key are wired by hand: CreateButton does both now',
+            "Replace the button, useHotkey(ravandHotkeys.create, …) and <HotkeyKbd> with <CreateButton> from '@bonyad/ravand/layouts'.",
+            'offset-list',
+          )
       }
     }
 
@@ -683,6 +1184,21 @@ export function check(srcDir: string, only?: string[]): CheckResult {
     }
 
     if (isRoute) {
+      // tab-index: a tab layout without an index route shows a blank page below the tabs.
+      const tabHit = tabIndexByFile.get(file)
+      if (tabHit) {
+        const target = `${tabHit.childDir}/index.tsx`
+        report(
+          'tab-index',
+          tabHit.line,
+          'tab layout has no index route, so opening this address shows a blank page below the tabs',
+          tabHit.firstTab
+            ? `Rename ${tabHit.childDir}/${tabHit.firstTab} to ${target} (keeping staticData.tab on it), or add ${target} as the default tab.`
+            : `Add ${target} with staticData.tab so it is both the default view and the first tab.`,
+          'tabs',
+        )
+      }
+
       // flat-route
       const base = posix.basename(file)
       const extMatch = /\.tsx?$/.exec(base)
@@ -787,6 +1303,19 @@ export function check(srcDir: string, only?: string[]): CheckResult {
           )
           break
         }
+        // A folder named after its columns (`invoiceColumns`) isn't a component.
+        const columnsOf = /^(\w+?)Columns$/.exec(compName)?.[1]
+        if (columnsOf) {
+          const table = `${prefix}/${columnsOf[0].toUpperCase()}${columnsOf.slice(1)}Table`
+          report(
+            'component-file',
+            1,
+            `${prefix}/${compName}/: columns belong to their table's folder`,
+            `Move the columns to ${table}/columns.tsx, and export them from ${table}/index.ts (export { … } from './columns').`,
+            'offset-list',
+          )
+          break
+        }
         if (!PASCAL_CASE.test(compName)) {
           report(
             'component-file',
@@ -806,7 +1335,7 @@ export function check(srcDir: string, only?: string[]): CheckResult {
             'component-file',
             1,
             `${compDir}/ is missing an index.ts barrel export`,
-            `Add ${compDir}/index.ts exporting the component (e.g. export { ${compName} } from './${compName}').`,
+            `Add ${compDir}/index.ts: ${barrelLine(srcDir, all, compDir, compName)}`,
           )
         }
       }
@@ -863,8 +1392,10 @@ export function check(srcDir: string, only?: string[]): CheckResult {
           report(
             'page-name',
             1,
-            `${dir}/Page.tsx should export ${expected}`,
-            `Export ${expected} from ${dir}/Page.tsx.`,
+            `${dir}/Page.tsx should export ${expected}${exported.length ? `, not ${exported[0]}` : ''}`,
+            exported.length
+              ? `Rename ${exported[0]} to ${allowed.at(-1)} here and in its route: a page, also a tab's, is named <Feature><Folder>Page.`
+              : `Export ${expected} from ${dir}/Page.tsx.`,
             'offset-list',
           )
         }
@@ -904,17 +1435,24 @@ export function check(srcDir: string, only?: string[]): CheckResult {
     }
   }
 
-  return { root: srcDir, files: files.length, problems, escapes }
+  return { root: srcDir, files: files.length, problems, suggestions, escapes }
 }
 
 export function formatCheck(result: CheckResult): string {
-  const lines = result.problems.flatMap((p) => {
+  const show = (p: Problem) => {
     const out = [`${p.file}:${p.line}  ${p.rule}  ${p.message}`]
     if (p.fix) {
       out.push(`  fix: ${p.fix}${p.recipe ? ` (recipe: ${p.recipe})` : ''}`)
     }
     return out
-  })
+  }
+  const lines = result.problems.flatMap(show)
+  if (result.suggestions.length)
+    lines.push(
+      '',
+      `suggestions (${result.suggestions.length}): this works, a newer way is shorter or safer`,
+      ...result.suggestions.flatMap(show),
+    )
   if (result.escapes.length) {
     lines.push(
       '',

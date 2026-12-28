@@ -1,3 +1,5 @@
+import type { BadgeProps } from '@bonyad/ui/badge'
+
 import type { LogLevel, LogSource } from './types'
 
 export const LOG_LEVELS = ['info', 'warn', 'error'] as const
@@ -10,10 +12,7 @@ export const LOG_SOURCES = [
   'system',
 ] as const
 
-export const LOG_LEVEL_COLORS: Record<
-  LogLevel,
-  'info' | 'warning' | 'destructive'
-> = {
+export const LOG_LEVEL_COLORS: Record<LogLevel, BadgeProps['color']> = {
   info: 'info',
   warn: 'warning',
   error: 'destructive',

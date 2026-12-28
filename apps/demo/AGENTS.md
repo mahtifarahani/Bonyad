@@ -1,7 +1,7 @@
 # apps/demo: agent instructions
 
 - `apps/demo`: a full panel on an MSW mock API (`src/mocks`): orders (offset list, board, bulk
-  delete, tabs, form page, form dialog), returns (a queue in three panes), discounts (a long form),
+  delete, tabs, form page, form dialog), returns (a queue in three panes, and a form in steps), discounts (a long form),
   customers, products, logs (cursor list), reports (denied), settings (route tabs, team, roles), login
   and notifications. Its data ends today on every visit (`src/mocks/db.ts`). Uses thin
   `routes/(app)/<feature>/…` files, behaviour in recursive `modules/<Feature>/` (`Page.tsx`,

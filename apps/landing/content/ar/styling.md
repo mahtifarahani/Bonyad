@@ -132,7 +132,7 @@
 
 <!-- code 6 -->
 
-يدعم كل من [`Button`](/docs/ui/button) و[`Toggle`](/docs/ui/toggle) أيضاً صيغة الدالة `className={(state) => ...}` من Base UI؛ إذ يحل Bonyad الدالة قبل تمرير الناتج إلى `tv`.
+يدعم كل من [`Button`](/docs/ui/button) و[`Toggle`](/docs/ui/toggle) أيضاً صيغة الدالة `className={(state) => ...}` من UI SDK؛ إذ يحل Bonyad الدالة قبل تمرير الناتج إلى `tv`.
 
 ## تخطيط RTL وLTR بالفئات المنطقية
 

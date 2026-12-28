@@ -2,42 +2,17 @@
 
 ## @bonyad/ui
 
-- Components are raw shadcn/ui (Base UI, `base-vega`, RTL, Tabler icons). Any shadcn example works
-  after one change: `@/components/ui/<name>` → `@bonyad/ui/<name>`. One subpath per component; there
-  is no root import.
-- `cn` and `tv` come from `tailwind-variants`. Never add cva, clsx, tailwind-merge or `@/lib/utils`.
-- Icons: `@tabler/icons-react` only (`<IconPlus data-icon="inline-start" />` inside a Button).
-- One stylesheet: a `.css` file with `@import "@bonyad/ui/styles.css";`, imported by the app's entry
-  (it includes Tailwind; don't import tailwindcss again).
-- Language and direction are separate: set `<html dir>` to match `<DirectionProvider direction="rtl" | "ltr">`
-  (layout and arrow keys only), and `<html lang>` to match `<LocaleProvider locale="…" currency="…" strings={…}>`
-  from `@bonyad/ui/locale` (texts, digits, calendar, currency). Default without providers: English (`en-US`), LTR.
-  Persian: `<html lang="fa" dir="rtl">` + `<DirectionProvider direction="rtl">` + `<LocaleProvider locale="fa-IR">`.
-  Use `localeDirection(locale)` from `@bonyad/ui/lib/locale` when switching languages at run time.
-- Logical classes only: `ms-`/`me-`/`ps-`/`pe-`/`start-`/`end-`/`text-start`. Never pick text, digits, or calendar from direction.
-- Base UI, not Radix: there is no `asChild`. Compose with the `render` prop
-  (`<DialogTrigger render={<Button variant="outline" />}>`, `<Button render={<Link to="/orders" />}>`),
-  plus `nativeButton={false}` when `render` swaps a button for a non-button element (link, `a`, `span`).
-- On phones (below 768px) every overlay (menu, select, combobox, popover, date picker, dialog, confirm,
-  sheet) opens as a drawer at the bottom by itself. Use the normal components: never swap them for
-  `Drawer` with `useIsMobile`, and never position an overlay by hand. Tooltips and hover cards don't
-  open on touch, so say anything important elsewhere too.
-- Colours: `primary` (electric blue) and `secondary` (a soft neutral surface); by
-  meaning, `success` (done, approved), `warning` (needs attention), `info` (in progress) and
-  `destructive` (error, delete), as `color` on `Button`, `Badge` and `Alert`, apart from the shape in `variant`:
-  `<Badge variant="secondary" color="success">`. Hex values: `dist/docs/theme.md`. No hex
-  values or arbitrary colours.
-- Bonyad additions: `LocaleProvider` / `useLocale` (`@bonyad/ui/locale`), `DatePicker`/`DateRangePicker`
-  (locale-aware: Jalali in `fa-IR`, Gregorian otherwise; ISO values), `JalaliCalendar`, `NumberInput`/`NumberStepper`/`MoneyInput`
-  (follow `LocaleProvider` for digits and currency), `PasswordInput`, `FileDropzone`, `Truncate`
-  (`@bonyad/ui/truncate`, single-line ellipsis with a `Tooltip` only when overflowing), `BottomNavigation`
-  (`@bonyad/ui/bottom-navigation`, mobile bar with `mobileOnly`, `floating`/`docked` variants, sliding active indicator,
-  and Apple safe-area spacing). Format numbers/money/dates with `useLocale()` or `@bonyad/ui/lib/locale`
-  (`@bonyad/ui/lib/persian` for Persian-only helpers like `numberToWords` and `parseJalaliDate`). In Persian text,
-  format every digit (`formatNumber(65)`, `formatDigits('13:30')` / `toPersianDigits('13:30')`).
-- Don't edit `node_modules/@bonyad/ui`. To change a component for this app, copy it with
-  `npx shadcn@latest add <name>` and `@bonyad/ui/configs/components.json`.
-- Reference: `node_modules/@bonyad/ui/dist/llms.txt` (index), `dist/docs/<name>.md` (compact) and
-  `dist/docs/<name>.examples.md` (every shadcn example); or the
-  `@bonyad/ui-mcp` server (`ui_find_component`, `ui_get_component`, `ui_doctor`).
-- Skills: `ui-setup`, `ui-components`, `ui-theme` (in `node_modules/@bonyad/ui/skills`).
+- Raw shadcn/ui on UI SDK (`@ui-sdk/react`, `ui-sdk-vega`, RTL/LTR, Tabler icons). One subpath per component (`@bonyad/ui/<name>`); no root import. Any shadcn example works after swapping `@/components/ui/<name>` → `@bonyad/ui/<name>`.
+- `cn` and `tv` come from `tailwind-variants` (never cva, clsx, tailwind-merge or `@/lib/utils`).
+- Icons: `@tabler/icons-react` only (`<IconPlus data-icon="inline-start" />` inside a `Button`).
+- One stylesheet: a `.css` file with `@import "@bonyad/ui/styles.css";`, imported by the entry (`main.tsx`). It includes Tailwind; never import `tailwindcss` again.
+- Language and direction are separate: match `<html dir>` to `<DirectionProvider direction="rtl" | "ltr">` (layout/arrows only), and `<html lang>` to `<LocaleProvider locale="…" currency="…" strings={…}>` from `@bonyad/ui/locale` (texts, digits, calendar, currency; defaults to `en-US`, LTR). Persian: `<html lang="fa" dir="rtl">` + `direction="rtl"` + `locale="fa-IR"`. Runtime switching: `localeDirection(locale)` from `@bonyad/ui/lib/locale`.
+- Logical classes only (`ms-`/`me-`/`ps-`/`pe-`/`start-`/`end-`/`text-start`); never pick text, digits, or calendar from direction.
+- **UI SDK, not Radix or Base UI:** no `asChild`, no `nativeButton`, no `Portal`/`Positioner`. Compose with `render` (`<DialogTrigger render={<Button variant="outline" />}>`, `<Button render={<Link to="/orders" />}>`).
+- **`Select` labels:** pass `items` (`{ label, value }[]` or `string[]`) on `<Select items={items}>` so `SelectValue` shows labels instead of raw values (in Ravand forms, use `field.Select`).
+- **Phones (<768px):** every overlay (menu, select, combobox, popover, date picker, dialog, confirm, sheet) opens as a bottom drawer automatically. Use the normal components — never swap them for `Drawer` with `useIsMobile` or hand-position them. Tooltips/hover cards don't open on touch.
+- **Accessibility:** never give several buttons the same name (e.g. three `"Change"` buttons) — name what each acts on in visible text or `aria-label` (`aria-label="Change status"`). When a dialog action disables or removes its opener, move focus to a remaining element (heading, tab, next control) so focus doesn't fall to `body`.
+- **Colours:** `primary` (electric blue) and `secondary` (a soft neutral surface). Statuses are by meaning only: `success` (done, approved), `warning` (needs attention), `info` (in progress), `destructive` (error, delete), via `color` apart from `variant` on `Button`, `Badge`, `Alert` (`<Badge variant="secondary" color="success">`). No hex or Tailwind palette classes (`dist/docs/theme.md` lists tokens).
+- **Bonyad additions:** `LocaleProvider`/`useLocale` (`@bonyad/ui/locale`), `DatePicker`/`DateRangePicker` (Jalali in `fa-IR`, ISO values), `JalaliCalendar`, `DateInput`/`TimeInput`, `NumberInput`/`NumberStepper`/`MoneyInput`, `Autocomplete`, `TokenInput`, `TriggerMenu`, `PasswordInput`, `FileDropzone`, `ColorPicker`, `ImageCropper`, `Truncate`, `BottomNavigation`, `Tree`, `Listbox`, `Toolbar`, `Waterfall`. Format with `useLocale()` or `@bonyad/ui/lib/locale` (`@bonyad/ui/lib/persian` for `numberToWords`/`parseJalaliDate`). In Persian text, format every digit (`formatNumber(65)`, `formatDigits('13:30')`).
+- Don't edit `node_modules/@bonyad/ui`; copy a component with `npx shadcn@latest add <name>` and `@bonyad/ui/configs/components.json`.
+- Reference: `node_modules/@bonyad/ui/dist/llms.txt` (index), `dist/docs/<name>.md` (compact), `dist/docs/<name>.examples.md`; MCP: `@bonyad/ui-mcp` (`ui_find_component`, `ui_get_component`, `ui_doctor`). Skills: `ui-setup`, `ui-components`, `ui-theme`.

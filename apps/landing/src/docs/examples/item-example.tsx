@@ -995,7 +995,7 @@ function MutedVariantItemsExtraSmall() {
 function DefaultLinkItems() {
   return (
     <Example title="asChild">
-      <ItemGroup>
+      <ItemGroup role="group">
         <Item render={<a href="#" />}>
           <ItemContent>
             <ItemTitle>Title Only (Link)</ItemTitle>
@@ -1051,7 +1051,7 @@ function DefaultLinkItems() {
 function OutlineLinkItems() {
   return (
     <Example title="Outline - asChild">
-      <ItemGroup>
+      <ItemGroup role="group">
         <Item variant="outline" render={<a href="#" />}>
           <ItemContent>
             <ItemTitle>Title Only (Link)</ItemTitle>
@@ -1107,7 +1107,7 @@ function OutlineLinkItems() {
 function MutedLinkItems() {
   return (
     <Example title="Muted - asChild">
-      <ItemGroup>
+      <ItemGroup role="group">
         <Item variant="muted" render={<a href="#" />}>
           <ItemContent>
             <ItemTitle>Title Only (Link)</ItemTitle>
@@ -1164,19 +1164,19 @@ function DefaultItemGroup() {
   return (
     <Example title="ItemGroup">
       <ItemGroup>
-        <Item>
+        <Item role="listitem">
           <ItemContent>
             <ItemTitle>Item 1</ItemTitle>
             <ItemDescription>First item in the group.</ItemDescription>
           </ItemContent>
         </Item>
-        <Item>
+        <Item role="listitem">
           <ItemContent>
             <ItemTitle>Item 2</ItemTitle>
             <ItemDescription>Second item in the group.</ItemDescription>
           </ItemContent>
         </Item>
-        <Item>
+        <Item role="listitem">
           <ItemContent>
             <ItemTitle>Item 3</ItemTitle>
             <ItemDescription>Third item in the group.</ItemDescription>
@@ -1191,7 +1191,7 @@ function OutlineItemGroup() {
   return (
     <Example title="Outline - ItemGroup">
       <ItemGroup>
-        <Item variant="outline">
+        <Item role="listitem" variant="outline">
           <ItemMedia variant="icon">
             <IconArchive
             />
@@ -1201,7 +1201,7 @@ function OutlineItemGroup() {
             <ItemDescription>First item with icon.</ItemDescription>
           </ItemContent>
         </Item>
-        <Item variant="outline">
+        <Item role="listitem" variant="outline">
           <ItemMedia variant="icon">
             <IconArchive
             />
@@ -1211,7 +1211,7 @@ function OutlineItemGroup() {
             <ItemDescription>Second item with icon.</ItemDescription>
           </ItemContent>
         </Item>
-        <Item variant="outline">
+        <Item role="listitem" variant="outline">
           <ItemMedia variant="icon">
             <IconArchive
             />
@@ -1230,7 +1230,7 @@ function MutedItemGroup() {
   return (
     <Example title="Muted - ItemGroup">
       <ItemGroup>
-        <Item variant="muted">
+        <Item role="listitem" variant="muted">
           <ItemContent>
             <ItemTitle>Item 1</ItemTitle>
             <ItemDescription>First item in muted group.</ItemDescription>
@@ -1241,7 +1241,7 @@ function MutedItemGroup() {
             </Button>
           </ItemActions>
         </Item>
-        <Item variant="muted">
+        <Item role="listitem" variant="muted">
           <ItemContent>
             <ItemTitle>Item 2</ItemTitle>
             <ItemDescription>Second item in muted group.</ItemDescription>
@@ -1252,7 +1252,7 @@ function MutedItemGroup() {
             </Button>
           </ItemActions>
         </Item>
-        <Item variant="muted">
+        <Item role="listitem" variant="muted">
           <ItemContent>
             <ItemTitle>Item 3</ItemTitle>
             <ItemDescription>Third item in muted group.</ItemDescription>
@@ -1271,7 +1271,7 @@ function MutedItemGroup() {
 function ItemSeparatorExample() {
   return (
     <Example title="ItemSeparator">
-      <ItemGroup>
+      <ItemGroup role="group">
         <Item variant="outline">
           <ItemMedia variant="icon">
             <IconArchive

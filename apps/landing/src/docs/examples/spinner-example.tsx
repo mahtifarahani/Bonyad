@@ -123,7 +123,7 @@ function SpinnerInEmpty() {
         </EmptyHeader>
         <EmptyContent>
           <div className="flex gap-2">
-            <Button render={<a href="#" />} nativeButton={false}>
+            <Button render={<a href="#" />}>
               Create project
             </Button>
             <Button variant="outline">Import project</Button>
@@ -131,12 +131,10 @@ function SpinnerInEmpty() {
           <Button
             variant="link"
             render={<a href="#" />}
-            nativeButton={false}
             className="text-muted-foreground"
           >
             Learn more{" "}
-            <IconArrowRight
-            />
+            <IconArrowRight data-icon="inline-end" className="rtl:rotate-180" />
           </Button>
         </EmptyContent>
       </Empty>

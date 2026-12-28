@@ -69,13 +69,13 @@ Bonyad किसी भी भाषा में RTL या LTR काम क�
 
 फारसी RTL ऐप के लिए इसकी जगह `<html lang="fa" dir="rtl">` इस्तेमाल करें।
 
-इसके बाद, `src/main.tsx` में अपने ऐप को [`DirectionProvider`](/docs/ui/direction), `LocaleProvider`, [`TooltipProvider`](/docs/ui/tooltip) और [`Toaster`](/docs/ui/sonner) में रैप करें:
+इसके बाद, `src/main.tsx` में अपने ऐप को [`DirectionProvider`](/docs/ui/direction), `LocaleProvider` और [`Toaster`](/docs/ui/sonner) में रैप करें:
 
 <!-- code 7 -->
 
-`DirectionProvider`, Base UI की पढ़ने की दिशा कॉन्फ़िगर करता है और दिशा-आधारित कंपोनेंट्स (जैसे [`Calendar`](/docs/ui/calendar), [`Carousel`](/docs/ui/carousel), [`Sidebar`](/docs/ui/sidebar), [`Sheet`](/docs/ui/sheet) और [`Toaster`](/docs/ui/sonner)) को सिंक में रखता है। `LocaleProvider` बिल्ट-इन कंपोनेंट लेबल, अंक, कैलेंडर और करेंसी को स्वतंत्र रूप से सेट करता है (फारसी, जर्मन और अन्य भाषाओं के लिए [भाषाएं और दिशा](/docs/persian) देखें)।
+`DirectionProvider`, दिशा-आधारित कंपोनेंट्स (जैसे [`Calendar`](/docs/ui/calendar), [`Carousel`](/docs/ui/carousel), [`Sidebar`](/docs/ui/sidebar), [`Sheet`](/docs/ui/sheet) और [`Toaster`](/docs/ui/sonner)) को सिंक में रखता है। `LocaleProvider` बिल्ट-इन कंपोनेंट लेबल, अंक, कैलेंडर और करेंसी को स्वतंत्र रूप से सेट करता है (फारसी, जर्मन और अन्य भाषाओं के लिए [भाषाएं और दिशा](/docs/persian) देखें)।
 
-> यदि आप `@bonyad/ravand` के साथ एडमिन पैनल बना रहे हैं, तो `RavandProvider` आपके लिए `DirectionProvider`, `LocaleProvider`, `TooltipProvider` और `Toaster` खुद रेंडर कर देता है। [एडमिन पैनल बनाएं](/docs/panel) देखें।
+> यदि आप `@bonyad/ravand` के साथ एडमिन पैनल बना रहे हैं, तो `RavandProvider` आपके लिए `DirectionProvider`, `LocaleProvider` और `Toaster` खुद रेंडर कर देता है। [एडमिन पैनल बनाएं](/docs/panel) देखें।
 
 ## 6. अपना पहला फॉर्म बनाएं
 
@@ -109,13 +109,13 @@ Bonyad किसी भी भाषा में RTL या LTR काम क�
 | `@/lib/utils` से `cn`               | `tailwind-variants` से `cn`    |
 | `class-variance-authority` से `cva` | `tailwind-variants` से `tv`    |
 
-### 2. `asChild` के बजाय Base UI का `render` prop
+### 2. `asChild` के बजाय UI SDK का `render` prop
 
-`@bonyad/ui`, Radix UI नहीं बल्कि Base UI प्रिमिटिव्स उपयोग करता है। इसमें कोई `asChild` prop नहीं होता। ट्रिगर और पॉलीमॉर्फिक एलिमेंट्स को `render` prop से कंपोज़ करें:
+`@bonyad/ui`, Radix UI नहीं बल्कि UI SDK प्रिमिटिव्स उपयोग करता है। इसमें कोई `asChild` prop नहीं होता। ट्रिगर और पॉलीमॉर्फिक एलिमेंट्स को `render` prop से कंपोज़ करें:
 
 <!-- code 10 -->
 
-जब `render` किसी [`Button`](/docs/ui/button) को नॉन-बटन एलिमेंट (`a`, `span`, या राउटर `Link`) से बदलता है, तो हमेशा `nativeButton={false}` पास करें ताकि Base UI कीबोर्ड और ARIA सिमेंटिक्स सही रखे।
+जब भी आप किसी [`Button`](/docs/ui/button) या ट्रिगर को लिंक (`a` या राउटर `Link`) या किसी अन्य एलिमेंट के रूप में रेंडर करना चाहें, तो `render` का उपयोग करें।
 
 ### 3. `data-icon` के साथ Tabler आइकन
 
@@ -129,7 +129,7 @@ Bonyad किसी भी भाषा में RTL या LTR काम क�
 
 ### 5. किसी एक कंपोनेंट को लोकल कस्टमाइज़ करना
 
-कभी भी `node_modules/@bonyad/ui` की फाइलें एडिट न करें। यदि किसी एक ऐप को किसी खास कंपोनेंट के लिए कस्टम मार्कअप चाहिए, तो Bonyad के प्रीसेट कॉन्फ़िग (`@bonyad/ui/configs/components.json`, जो `base-vega` स्टाइल, `rtl: true` और `tabler` आइकन इस्तेमाल करता है) के साथ shadcn CLI से उसे अपने प्रोजेक्ट में कॉपी करें:
+कभी भी `node_modules/@bonyad/ui` की फाइलें एडिट न करें। यदि किसी एक ऐप को किसी खास कंपोनेंट के लिए कस्टम मार्कअप चाहिए, तो Bonyad के प्रीसेट कॉन्फ़िग (`@bonyad/ui/configs/components.json`, जो `ui-sdk-vega` स्टाइल, `rtl: true` और `tabler` आइकन इस्तेमाल करता है) के साथ shadcn CLI से उसे अपने प्रोजेक्ट में कॉपी करें:
 
 <!-- code 12 -->
 
@@ -140,7 +140,7 @@ Bonyad किसी भी भाषा में RTL या LTR काम क�
 - **सीधे `@bonyad/ui` से इम्पोर्ट करना:** `@bonyad/ui` में कोई रूट एंट्री नहीं है। हमेशा `@bonyad/ui/<name>` से इम्पोर्ट करें (जैसे `@bonyad/ui/button`)।
 - **`tailwindcss` दो बार इम्पोर्ट करना:** `@bonyad/ui/styles.css` में पहले से `@import "tailwindcss"` है। किसी भी डुप्लिकेट `@import "tailwindcss"` को हटाने से यूटिलिटी क्रम और थीम ओवरराइड खराब होने से बचते हैं।
 - **`dir` और `DirectionProvider` का बेमेल होना, या `LocaleProvider` छूट जाना:** `DirectionProvider` का `direction` prop डिफ़ॉल्ट रूप से `"ltr"` होता है और यह सिर्फ लेआउट व ऐरो कीज़ नियंत्रित करता है। यदि `<DirectionProvider direction="rtl">` के बिना `<html dir="rtl">` सेट हो, तो मेनू, शीट, साइडबार और कैलेंडर गलत तरफ खुलेंगे। बिल्ट-इन स्ट्रिंग्स, अंक, करेंसी और कैलेंडर को फारसी या किसी अन्य भाषा में बदलने के लिए साथ में `LocaleProvider` माउंट करें।
-- **`asChild` का उपयोग करना:** Base UI `asChild` को अनदेखा करता है या एरर देता है। इसके बजाय `render={<... />}` उपयोग करें।
+- **`asChild` का उपयोग करना:** UI SDK `asChild` को अनदेखा करता है या एरर देता है। इसके बजाय `render={<... />}` उपयोग करें।
 - **`lucide-react`, `cva`, `clsx`, या `tailwind-merge` इस्तेमाल करना:** `@tabler/icons-react` और `tailwind-variants` से `cn` / `tv` को मानक बनाएं।
 - **कच्चे हेक्स या पैलेट रंग (`text-emerald-600`) इस्तेमाल करना:** स्थिति दिखाने के लिए [`Badge`](/docs/ui/badge) का `color` (`success`, `warning`, `info`, `destructive`) इस्तेमाल करें, और `bg-card` व `text-muted-foreground` जैसे सिमेंटिक टोकन अपनाएं।
 

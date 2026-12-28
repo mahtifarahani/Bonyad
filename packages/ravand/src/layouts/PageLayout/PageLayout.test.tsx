@@ -9,13 +9,13 @@ describe('PageLayout', () => {
   it('shows the route title, and no breadcrumb on a top-level page', async () => {
     renderApp('/orders')
     expect(await screen.findByRole('heading', { name: 'سفارش‌ها' })).toBeTruthy()
-    expect(screen.queryByRole('navigation', { name: /breadcrumb/i })).toBeNull()
+    expect(screen.queryByRole('navigation', { name: 'مسیر صفحه' })).toBeNull()
     expect(document.title).toBe('سفارش‌ها')
   })
 
   it('shows the breadcrumb trail of a nested page, the last one not a link', async () => {
     renderApp('/orders/7/items')
-    const trail = await screen.findByRole('navigation', { name: /breadcrumb/i })
+    const trail = await screen.findByRole('navigation', { name: 'مسیر صفحه' })
     expect(
       within(trail).getByRole('link', { name: 'سفارش‌ها' }).getAttribute('href'),
     ).toBe('/orders')
@@ -60,5 +60,21 @@ describe('PageLayout', () => {
       await screen.findByRole('heading', { name: 'حساب' })
     ).closest('section')
     expect(narrow?.className).toMatch(/mx-auto max-w-4xl/)
+  })
+
+  it('is a section of the page when it is inside another one', async () => {
+    renderPage({
+      component: () => (
+        <PageLayout title="علی">
+          <PageLayout title="ویرایش">فرم</PageLayout>
+        </PageLayout>
+      ),
+    })
+    expect(
+      await screen.findByRole('heading', { name: 'علی', level: 1 }),
+    ).toBeTruthy()
+    expect(
+      screen.getByRole('heading', { name: 'ویرایش', level: 2 }),
+    ).toBeTruthy()
   })
 })

@@ -246,7 +246,7 @@ const en: LandingCopy = {
     packages: {
       '@bonyad/ui': {
         role: 'App dependency',
-        what: 'shadcn/ui components on Base UI, theme tokens, and locale-aware inputs for any language, RTL or LTR.',
+        what: 'shadcn/ui components on UI SDK, theme tokens, and locale-aware inputs for any language, RTL or LTR.',
         when: 'Always — start here.',
         goesWith: 'Add @bonyad/ui-mcp if you use an AI assistant.',
       },
@@ -401,7 +401,7 @@ const en: LandingCopy = {
       {
         question: 'What is Bonyad?',
         answer:
-          'Bonyad is an open-source, MIT-licensed foundation for React apps and admin panels. @bonyad/ui packages the shadcn/ui components on Base UI with a theme and locale-aware inputs. @bonyad/ravand adds the panel layer on TanStack: routes, permissions, tables, forms, layouts, and dialogs.',
+          'Bonyad is an open-source, MIT-licensed foundation for React apps and admin panels. @bonyad/ui packages the shadcn/ui components on UI SDK with a theme and locale-aware inputs. @bonyad/ravand adds the panel layer on TanStack: routes, permissions, tables, forms, layouts, and dialogs.',
       },
       {
         question: 'How is it different from copying shadcn/ui into my project?',

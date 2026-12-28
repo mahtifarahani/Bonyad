@@ -29,7 +29,7 @@ export default function NativeSelectExample() {
 function NativeSelectBasic() {
   return (
     <Example title="پایه">
-      <NativeSelect>
+      <NativeSelect aria-label="وضعیت">
         <NativeSelectOption value="">یک میوه انتخاب کنید</NativeSelectOption>
         <NativeSelectOption value="apple">سیب</NativeSelectOption>
         <NativeSelectOption value="banana">موز</NativeSelectOption>
@@ -46,7 +46,7 @@ function NativeSelectBasic() {
 function NativeSelectWithGroups() {
   return (
     <Example title="با گروه‌ها">
-      <NativeSelect>
+      <NativeSelect aria-label="بخش">
         <NativeSelectOption value="">یک خوراکی انتخاب کنید</NativeSelectOption>
         <NativeSelectOptGroup label="میوه‌ها">
           <NativeSelectOption value="apple">سیب</NativeSelectOption>
@@ -67,13 +67,13 @@ function NativeSelectSizes() {
   return (
     <Example title="اندازه‌ها">
       <div className="flex flex-col gap-4">
-        <NativeSelect size="sm">
+        <NativeSelect aria-label="اندازه" size="sm">
           <NativeSelectOption value="">یک میوه انتخاب کنید</NativeSelectOption>
           <NativeSelectOption value="apple">سیب</NativeSelectOption>
           <NativeSelectOption value="banana">موز</NativeSelectOption>
           <NativeSelectOption value="blueberry">بلوبری</NativeSelectOption>
         </NativeSelect>
-        <NativeSelect size="default">
+        <NativeSelect aria-label="اندازه" size="default">
           <NativeSelectOption value="">یک میوه انتخاب کنید</NativeSelectOption>
           <NativeSelectOption value="apple">سیب</NativeSelectOption>
           <NativeSelectOption value="banana">موز</NativeSelectOption>
@@ -105,7 +105,7 @@ function NativeSelectWithField() {
 function NativeSelectDisabled() {
   return (
     <Example title="غیرفعال">
-      <NativeSelect disabled>
+      <NativeSelect aria-label="وضعیت" disabled>
         <NativeSelectOption value="">غیرفعال</NativeSelectOption>
         <NativeSelectOption value="apple">سیب</NativeSelectOption>
         <NativeSelectOption value="banana">موز</NativeSelectOption>
@@ -118,7 +118,7 @@ function NativeSelectDisabled() {
 function NativeSelectInvalid() {
   return (
     <Example title="نامعتبر">
-      <NativeSelect aria-invalid="true">
+      <NativeSelect aria-label="وضعیت" aria-invalid="true">
         <NativeSelectOption value="">حالت خطا</NativeSelectOption>
         <NativeSelectOption value="apple">سیب</NativeSelectOption>
         <NativeSelectOption value="banana">موز</NativeSelectOption>

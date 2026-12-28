@@ -71,7 +71,7 @@ test.describe('orders list (offset)', () => {
 test('form page: a server error lands on its field', async ({ page }) => {
   await page.goto('/orders/new')
   await expect(
-    page.getByRole('navigation', { name: /breadcrumb/i }),
+    page.getByRole('navigation', { name: 'مسیر صفحه' }),
   ).toContainText('سفارش‌ها')
   const code = page.getByRole('textbox', { name: 'کد سفارش' })
   // The suggested code arrives first, then is replaced.
@@ -129,7 +129,7 @@ test('order page: tabs are routes', async ({ page }) => {
   await expect(page.getByRole('textbox', { name: 'کد سفارش' })).toHaveValue(
     'ORD-1000',
   )
-  const trail = page.getByRole('navigation', { name: /breadcrumb/i })
+  const trail = page.getByRole('navigation', { name: 'مسیر صفحه' })
   await expect(trail).toContainText('سفارش‌ها')
   await expect(trail).toContainText('ویرایش')
 })
@@ -306,7 +306,7 @@ test.describe('bilingual demo, dashboard, CRM, products, settings & roles', () =
     await expectNoAxeViolations(page)
 
     // Switch to grid view
-    await page.getByRole('button', { name: 'نمای شبکه' }).click()
+    await page.getByRole('radio', { name: 'نمای شبکه' }).click()
     await expect(page.locator('[data-slot="data-table"]')).toHaveCount(0)
     await expectNoAxeViolations(page)
   })
@@ -376,7 +376,7 @@ test.describe('keyboard shortcuts', () => {
     await page.keyboard.press('?')
     const help = page.getByRole('dialog', { name: 'میانبرهای صفحه‌کلید' })
     await expect(help).toBeVisible()
-    await expect(help.getByText('ثبت سریع', { exact: true })).toBeVisible()
+    await expect(help.getByText('سفارش جدید', { exact: true })).toBeVisible()
     await expect(help.getByText('رفتن به سفارش‌ها')).toBeVisible()
     await expect(help.getByText('ردیف بعد')).toBeVisible()
     // Let the open animation finish before checking contrast.
@@ -404,12 +404,35 @@ test.describe('keyboard shortcuts', () => {
     await expect(page.getByRole('searchbox', { name: 'جستجو' })).toBeFocused()
   })
 
-  test('C opens quick create; Mod+S submits the form in the dialog', async ({
+  test('C presses the "new" button of every list, a link or a dialog', async ({
     page,
   }) => {
     await page.goto('/orders')
     await expect(bodyRows(page)).toHaveCount(10)
+    await expect(
+      page.locator('[aria-keyshortcuts="C"]').getByText('C'),
+    ).toBeVisible()
     await page.keyboard.press('c')
+    await expect(page).toHaveURL(/\/orders\/new$/)
+    // The page itself, not only its address: WebKit cancels a goto while one is on its way.
+    await expect(page.getByLabel('کد سفارش')).toBeVisible()
+
+    for (const path of ['/customers', '/products', '/dashboard']) {
+      await page.goto(path)
+      await expect(page.locator('[aria-keyshortcuts="C"]')).toBeVisible()
+      await page.keyboard.press('c')
+      await expect(page.getByRole('dialog')).toBeVisible()
+    }
+    await page.goto('/discounts')
+    await expect(page.locator('[aria-keyshortcuts="C"]')).toBeVisible()
+    await page.keyboard.press('c')
+    await expect(page).toHaveURL(/\/discounts\/new$/)
+  })
+
+  test('Mod+S submits the form in a dialog', async ({ page }) => {
+    await page.goto('/orders')
+    await expect(bodyRows(page)).toHaveCount(10)
+    await page.getByRole('button', { name: 'ثبت سریع' }).click()
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
     await dialog.getByRole('textbox').first().focus()

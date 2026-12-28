@@ -12,7 +12,6 @@ import {
   ComboboxChip,
   ComboboxChips,
   ComboboxChipsInput,
-  ComboboxCollection,
   ComboboxContent,
   ComboboxEmpty,
   ComboboxGroup,
@@ -96,7 +95,7 @@ const frameworks = [
   "Nuxt.js",
   "Remix",
   "Astro",
-] as const
+]
 
 const countries = [
   { code: "", value: "", continent: "", label: "انتخاب کشور" },
@@ -543,7 +542,7 @@ const timezones = [
       "(GMT+9) سئول",
     ],
   },
-] as const
+]
 
 function ComboboxBasic() {
   return (
@@ -716,23 +715,21 @@ function ComboboxWithClear() {
 function ComboboxWithGroups() {
   return (
     <Example title="با گروه‌ها">
-      <Combobox items={timezones}>
+      <Combobox>
         <ComboboxInput placeholder="یک منطقهٔ زمانی انتخاب کنید" />
         <ComboboxContent>
           <ComboboxEmpty>منطقهٔ زمانی‌ای پیدا نشد.</ComboboxEmpty>
           <ComboboxList>
-            {(group) => (
-              <ComboboxGroup key={group.value} items={group.items}>
+            {timezones.map((group) => (
+              <ComboboxGroup key={group.value}>
                 <ComboboxLabel>{group.value}</ComboboxLabel>
-                <ComboboxCollection>
-                  {(item) => (
-                    <ComboboxItem key={item} value={item}>
-                      {item}
-                    </ComboboxItem>
-                  )}
-                </ComboboxCollection>
+                {group.items.map((item) => (
+                  <ComboboxItem key={item} value={item}>
+                    {item}
+                  </ComboboxItem>
+                ))}
               </ComboboxGroup>
-            )}
+            ))}
           </ComboboxList>
         </ComboboxContent>
       </Combobox>
@@ -743,24 +740,22 @@ function ComboboxWithGroups() {
 function ComboboxWithGroupsAndSeparator() {
   return (
     <Example title="با گروه‌ها و جداکننده">
-      <Combobox items={timezones}>
+      <Combobox>
         <ComboboxInput placeholder="یک منطقهٔ زمانی انتخاب کنید" />
         <ComboboxContent>
           <ComboboxEmpty>منطقهٔ زمانی‌ای پیدا نشد.</ComboboxEmpty>
           <ComboboxList>
-            {(group) => (
-              <ComboboxGroup key={group.value} items={group.items}>
+            {timezones.map((group) => (
+              <ComboboxGroup key={group.value}>
                 <ComboboxLabel>{group.value}</ComboboxLabel>
-                <ComboboxCollection>
-                  {(item) => (
-                    <ComboboxItem key={item} value={item}>
-                      {item}
-                    </ComboboxItem>
-                  )}
-                </ComboboxCollection>
+                {group.items.map((item) => (
+                  <ComboboxItem key={item} value={item}>
+                    {item}
+                  </ComboboxItem>
+                ))}
                 <ComboboxSeparator />
               </ComboboxGroup>
-            )}
+            ))}
           </ComboboxList>
         </ComboboxContent>
       </Combobox>
@@ -865,7 +860,7 @@ function ComboboxAutoHighlight() {
 function ComboxboxInputAddon() {
   return (
     <Example title="با افزونهٔ آیکن">
-      <Combobox items={timezones}>
+      <Combobox>
         <ComboboxInput placeholder="یک منطقهٔ زمانی انتخاب کنید">
           <InputGroupAddon>
             <IconGlobe
@@ -875,18 +870,16 @@ function ComboxboxInputAddon() {
         <ComboboxContent alignOffset={-28} className="w-60">
           <ComboboxEmpty>منطقهٔ زمانی‌ای پیدا نشد.</ComboboxEmpty>
           <ComboboxList>
-            {(group) => (
-              <ComboboxGroup key={group.value} items={group.items}>
+            {timezones.map((group) => (
+              <ComboboxGroup key={group.value}>
                 <ComboboxLabel>{group.value}</ComboboxLabel>
-                <ComboboxCollection>
-                  {(item) => (
-                    <ComboboxItem key={item} value={item}>
-                      {item}
-                    </ComboboxItem>
-                  )}
-                </ComboboxCollection>
+                {group.items.map((item) => (
+                  <ComboboxItem key={item} value={item}>
+                    {item}
+                  </ComboboxItem>
+                ))}
               </ComboboxGroup>
-            )}
+            ))}
           </ComboboxList>
         </ComboboxContent>
       </Combobox>
@@ -897,7 +890,7 @@ function ComboxboxInputAddon() {
 function ComboboxInPopup() {
   return (
     <Example title="Combobox در Popup">
-      <Combobox items={countries} defaultValue={countries[0]}>
+      <Combobox items={countries} defaultValue={countries[0].value}>
         <ComboboxTrigger
           render={
             <Button
@@ -913,7 +906,7 @@ function ComboboxInPopup() {
           <ComboboxEmpty>آیتمی پیدا نشد.</ComboboxEmpty>
           <ComboboxList>
             {(item) => (
-              <ComboboxItem key={item.code} value={item}>
+              <ComboboxItem key={item.code} value={item.value}>
                 {item.label}
               </ComboboxItem>
             )}
@@ -940,9 +933,9 @@ function ComboboxMultiple() {
             {(values) => (
               <React.Fragment>
                 {values.map((value: string) => (
-                  <ComboboxChip key={value}>{value}</ComboboxChip>
+                  <ComboboxChip key={value} value={value}>{value}</ComboboxChip>
                 ))}
-                <ComboboxChipsInput />
+                <ComboboxChipsInput aria-label="فریم‌ورک‌ها" />
               </React.Fragment>
             )}
           </ComboboxValue>
@@ -979,9 +972,9 @@ function ComboboxMultipleDisabled() {
             {(values) => (
               <React.Fragment>
                 {values.map((value: string) => (
-                  <ComboboxChip key={value}>{value}</ComboboxChip>
+                  <ComboboxChip key={value} value={value}>{value}</ComboboxChip>
                 ))}
-                <ComboboxChipsInput disabled />
+                <ComboboxChipsInput aria-label="فریم‌ورک‌ها" disabled />
               </React.Fragment>
             )}
           </ComboboxValue>
@@ -1019,9 +1012,9 @@ function ComboboxMultipleInvalid() {
               {(values) => (
                 <React.Fragment>
                   {values.map((value: string) => (
-                    <ComboboxChip key={value}>{value}</ComboboxChip>
+                    <ComboboxChip key={value} value={value}>{value}</ComboboxChip>
                   ))}
-                  <ComboboxChipsInput aria-invalid="true" />
+                  <ComboboxChipsInput aria-label="فریم‌ورک‌ها" aria-invalid="true" />
                 </React.Fragment>
               )}
             </ComboboxValue>
@@ -1052,7 +1045,7 @@ function ComboboxMultipleInvalid() {
                 {(values) => (
                   <React.Fragment>
                     {values.map((value: string) => (
-                      <ComboboxChip key={value}>{value}</ComboboxChip>
+                      <ComboboxChip key={value} value={value}>{value}</ComboboxChip>
                     ))}
                     <ComboboxChipsInput
                       id="combobox-multiple-invalid"
@@ -1099,11 +1092,11 @@ function ComboboxMultipleNoRemove() {
             {(values) => (
               <React.Fragment>
                 {values.map((value: string) => (
-                  <ComboboxChip key={value} showRemove={false}>
+                  <ComboboxChip key={value} value={value} showRemove={false}>
                     {value}
                   </ComboboxChip>
                 ))}
-                <ComboboxChipsInput />
+                <ComboboxChipsInput aria-label="فریم‌ورک‌ها" />
               </React.Fragment>
             )}
           </ComboboxValue>
@@ -1128,16 +1121,17 @@ function ComboboxWithCustomItems() {
     <Example title="با نمایش سفارشی آیتم">
       <Combobox
         items={countries.filter((country) => country.code !== "")}
-        itemToStringValue={(country: (typeof countries)[number]) =>
-          country.label
-        }
       >
         <ComboboxInput placeholder="جستجوی کشور..." />
         <ComboboxContent>
           <ComboboxEmpty>کشوری پیدا نشد.</ComboboxEmpty>
           <ComboboxList>
             {(country) => (
-              <ComboboxItem key={country.code} value={country}>
+              <ComboboxItem
+                key={country.code}
+                value={country.value}
+                label={country.label}
+              >
                 <Item size="xs" className="p-0">
                   <ItemContent>
                     <ItemTitle className="whitespace-nowrap">
@@ -1270,7 +1264,7 @@ function ComboboxWithOtherInputs() {
         </ComboboxContent>
       </Combobox>
       <Select items={items}>
-        <SelectTrigger className="w-52">
+        <SelectTrigger aria-label="فریم‌ورک" className="w-52">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

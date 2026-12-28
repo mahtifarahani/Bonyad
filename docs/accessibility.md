@@ -11,10 +11,9 @@ The goal is WCAG 2.2 AA, in RTL and LTR, with a keyboard.
 | keyboard in real Chromium | `apps/storybook/tests/interactions.spec.ts`, demo e2e | DayPicker arrows in RTL, caret in grouped numbers, … |
 | roles, names, keyboard    | Vitest + Testing Library next to each component       | each component and field                             |
 
-Some of shadcn's own example content breaks rules (icon-only buttons without a label, inputs
-without a label). Those rule ids are listed per story in `apps/storybook/tests/a11y-baseline.json`.
-The baseline only shrinks: a new violation fails, and a fixed one must be removed from the file.
-Stories for Bonyad's own components may not have baseline entries.
+There are no exceptions. Some of shadcn's own example content breaks rules (icon-only buttons and
+inputs without a label): `packages/ui/patches/examples/accessible-names.patch` names them, in Storybook
+and in the docs people copy from.
 
 ## Rules that came from real findings
 

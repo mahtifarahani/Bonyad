@@ -1,5 +1,3 @@
-"use client"
-
 import * as React from "react"
 import { REGEXP_ONLY_DIGITS, REGEXP_ONLY_DIGITS_AND_CHARS } from "@bonyad/ui/input-otp"
 
@@ -99,7 +97,7 @@ function InputOTPWithSeparator() {
           id="with-separator"
           maxLength={6}
           value={value}
-          onChange={setValue}
+          onValueChange={setValue}
         >
           <InputOTPGroup>
             <InputOTPSlot index={0} />
@@ -201,7 +199,7 @@ function InputOTPInvalid() {
         <FieldDescription>
           Example showing the invalid error state.
         </FieldDescription>
-        <InputOTP id="invalid" maxLength={6} value={value} onChange={setValue}>
+        <InputOTP id="invalid" maxLength={6} value={value} onValueChange={setValue}>
           <InputOTPGroup>
             <InputOTPSlot index={0} aria-invalid />
             <InputOTPSlot index={1} aria-invalid />

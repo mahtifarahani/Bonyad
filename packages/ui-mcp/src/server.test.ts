@@ -26,6 +26,12 @@ const call = async (name: string, args: Record<string, unknown> = {}) => {
   }
 }
 
+/** The arguments of the "Next:" call an answer ends with. */
+const nextCall = (text: string) =>
+  JSON.parse(
+    [...text.matchAll(/Next: \w+\((\{.*?\})\)/g)].at(-1)![1]!,
+  ) as Record<string, unknown>
+
 describe('@bonyad/ui-mcp', () => {
   it('lists its read-only tools and sharp instructions', async () => {
     const { tools } = await client.listTools()
@@ -38,8 +44,8 @@ describe('@bonyad/ui-mcp', () => {
     expect(tools.every((t) => t.annotations?.readOnlyHint)).toBe(true)
     const instructions = client.getInstructions() ?? ''
     expect(instructions).toContain('ui_find_component')
-    expect(instructions).toContain('needs[]')
-    expect(instructions).toContain('names[]')
+    expect(instructions).toContain('needs: [')
+    expect(instructions).toContain('names: [')
     expect(instructions).toContain('asChild')
     expect(instructions).toContain('render')
     expect(instructions).toContain('@bonyad/ravand-mcp')
@@ -207,39 +213,53 @@ describe('@bonyad/ui-mcp', () => {
   })
 
   it('says when there is no such component and names the building blocks', async () => {
-    const tree = await call('ui_find_component', {
-      needs: ['tree view nested departments'],
+    const board = await call('ui_find_component', {
+      needs: ['kanban board'],
     })
-    expect(tree.text).toContain(
-      'There is no tree view component in @bonyad/ui. Nearest building blocks: collapsible, accordion.',
+    expect(board.text).toContain(
+      'There is no kanban board component in @bonyad/ui. Nearest building blocks: card, badge, scroll-area.',
     )
-    expect(tree.text).not.toContain('theme')
-    expect(tree.structuredContent?.results).toEqual([
+    expect(board.text).not.toContain('theme')
+    expect(board.structuredContent?.results).toEqual([
       {
-        need: 'tree view nested departments',
+        need: 'kanban board',
         matches: [],
         missing: {
-          name: 'tree view',
+          name: 'kanban board',
           buildingBlocks: [
-            { name: 'collapsible', importPath: '@bonyad/ui/collapsible' },
-            { name: 'accordion', importPath: '@bonyad/ui/accordion' },
+            { name: 'card', importPath: '@bonyad/ui/card' },
+            { name: 'badge', importPath: '@bonyad/ui/badge' },
+            { name: 'scroll-area', importPath: '@bonyad/ui/scroll-area' },
           ],
+          note: 'Dragging cards needs a drag-and-drop library.',
         },
       },
     ])
 
     const typo = await call('ui_find_component', { need: 'datepickr' })
-    expect(typo.text).toContain('Weak match')
-    const nothing = await call('ui_find_component', { need: 'print invoice' })
-    expect(nothing.text).toContain('No component matches "print invoice"')
+    expect(typo.text).toContain('Not sure about "datepickr"')
+    const nothing = await call('ui_find_component', { need: 'zebra' })
+    expect(nothing.text).toContain('Nothing in @bonyad/ui matches "zebra"')
+    expect(nothing.text).toContain('ui_list_components')
 
     const cn = await call('ui_get_component', { name: 'cn' })
     expect(cn.text).toContain("import { cn } from 'tailwind-variants'")
 
-    const got = await call('ui_get_component', { name: 'TreeView' })
+    const got = await call('ui_get_component', { name: 'KanbanBoard' })
     expect(got.isError).toBe(true)
-    expect(got.text).toContain('collapsible, accordion')
+    expect(got.text).toContain('card, badge, scroll-area')
     expect(got.text).not.toContain('Did you mean')
+  })
+
+  it('answers for the types and UI SDK parts a page mentions', async () => {
+    const strings = await call('ui_get_component', { name: 'UiStrings' })
+    expect(strings.text).toContain("from '@bonyad/ui/lib/ui-strings'")
+    expect(strings.text).toContain("'Go to next page': string")
+    const inner = await call('ui_get_component', {
+      name: 'SheetPrimitive.Popup.Props',
+    })
+    expect(inner.isError).toBe(false)
+    expect(inner.text).toContain('ui_get_component({ name: "sheet" })')
   })
 
   it('shows a controlled month with marked days for jalali-calendar', async () => {
@@ -265,63 +285,97 @@ describe('@bonyad/ui-mcp', () => {
     ]
     const got = await call('ui_get_component', { names })
     expect(got.isError).toBe(false)
+    expect(got.text).toContain('# Select')
     expect(got.text).toContain('# Sheet')
     expect(got.text).not.toContain('# Drawer')
-    expect(got.text).toContain('names: ["drawer","popover"]')
+    expect(nextCall(got.text).names).toEqual(['drawer', 'popover'])
 
     const found = await call('ui_find_component', { needs: names, limit: 1 })
     expect(found.isError).toBe(false)
     expect(found.structuredContent?.results).toHaveLength(10)
     expect(found.structuredContent?.omitted).toEqual(['drawer', 'popover'])
-    expect(found.text).toContain('needs: ["drawer","popover"]')
+    expect(found.text).toContain(
+      'Next: ui_find_component({"needs":["drawer","popover"],"limit":1})',
+    )
   })
 
-  it('keeps a batch of ten well under 20 kB, with the parts, props and an example of each', async () => {
-    const common =
-      'button card badge dialog accordion tabs select checkbox textarea file-dropzone'
-    const bytes = (text: string) => Buffer.byteLength(text)
-    const got = await call('ui_get_component', { names: common.split(' ') })
-    expect(bytes(got.text)).toBeLessThan(16_500)
-    expect(got.text.match(/^## Example$/gm)).toHaveLength(10)
+  it('keeps every answer small, whole for the first names, with the call for the rest', async () => {
+    const batches = [
+      'button card badge dialog accordion tabs select checkbox textarea file-dropzone',
+      'chart bottom-navigation navigation-menu field collapsible number-input date-range-picker persian button',
+      'button date-picker number-input carousel dialog toggle-group sonner checkbox persian theme',
+    ]
+    for (const detail of ['compact', 'examples', 'full'])
+      for (const batch of batches) {
+        const wanted = batch.split(' ')
+        const answered: string[] = []
+        let args: Record<string, unknown> = { names: wanted, detail }
+        for (let calls = 0; calls < 10; calls++) {
+          const { text } = await call('ui_get_component', args)
+          // One page is never cut, so an answer with only that may be longer.
+          expect(Buffer.byteLength(text)).toBeLessThan(20_000)
+          const asked = args.names as string[]
+          const next = /Next: ui_get_component\(\{"names"/.test(text)
+            ? nextCall(text)
+            : undefined
+          const left = (next?.names as string[] | undefined) ?? []
+          expect(left.length).toBeLessThan(asked.length)
+          answered.push(...asked.slice(0, asked.length - left.length))
+          if (!next) break
+          expect(next.detail ?? 'compact').toBe(detail)
+          args = next
+        }
+        expect(answered).toEqual(wanted)
+      }
+  })
+
+  it('has the parts, props and an example of each in a batch', async () => {
+    const { text } = await call('ui_get_component', {
+      names: ['button', 'dialog', 'tabs', 'file-dropzone'],
+    })
+    expect(Buffer.byteLength(text)).toBeLessThan(12_000)
+    expect(text.match(/^## Example$/gm)).toHaveLength(4)
     for (const part of [
       'DialogFooter',
       '`dialog-footer`',
       '<TabsContent',
-      '<CardContent>',
       'onValueChange?: (files: File[]) => void',
       '`destructive`',
     ])
-      expect(got.text).toContain(part)
-
-    for (const names of [
-      'button card badge dialog accordion tabs select file-dropzone theme persian',
-      'button date-picker number-input carousel dialog toggle-group sonner checkbox persian theme',
-    ])
-      expect(
-        bytes(
-          (await call('ui_get_component', { names: names.split(' ') })).text,
-        ),
-      ).toBeLessThan(19_000)
+      expect(text).toContain(part)
   })
 
-  it('leaves out the pages that make a compact answer too long, and names them', async () => {
+  it('names the examples of one component that do not fit', async () => {
     const { text } = await call('ui_get_component', {
-      names: [
-        ...'chart bottom-navigation navigation-menu field collapsible'.split(
-          ' ',
-        ),
-        'number-input',
-        'date-range-picker',
-        'persian',
-        'button',
-      ],
+      name: 'item',
+      detail: 'examples',
     })
     expect(Buffer.byteLength(text)).toBeLessThan(20_000)
-    expect(text).toContain('# Chart')
-    const left = JSON.parse(/names: (\[.*\])/.exec(text)![1]!) as string[]
-    expect(left.length).toBeGreaterThan(0)
-    const next = await call('ui_get_component', { names: left })
-    expect(next.text).not.toContain('## Left out')
+    const next = await call('ui_get_component', nextCall(text))
+    expect(next.isError).toBe(false)
+    expect(next.text).toContain('Example:')
+  })
+
+  it('says which parameters a tool has when one is misnamed, and suggests closest Tabler icon', async () => {
+    const doctor = await call('ui_doctor', { folder: '/app' })
+    expect(doctor.isError).toBe(true)
+    expect(doctor.text).toContain(
+      'ui_doctor has no parameter "folder". Its parameters: appDir, dir, srcDir, files',
+    )
+    const get = await call('ui_get_component', { component: 'button' })
+    expect(get.text).toContain('Its parameters: name, names, detail, example')
+
+    const guessedIcon = await call('ui_get_component', {
+      name: 'IconTriangleAlert',
+    })
+    expect(guessedIcon.isError).toBe(true)
+    expect(guessedIcon.text).toContain('IconAlertTriangle')
+
+    const realIcon = await call('ui_get_component', {
+      name: 'IconAlertTriangle',
+    })
+    expect(realIcon.isError).toBe(false)
+    expect(realIcon.text).toContain('@tabler/icons-react')
   })
 
   it('gives a page once in a batch, and the long version on request', async () => {
@@ -356,12 +410,12 @@ describe('@bonyad/ui-mcp', () => {
   it('shows lines, stacked bars, the tooltip context and axis format for chart', async () => {
     const { text } = await call('ui_get_component', { name: 'chart' })
     for (const part of [
-      "import { defineChart, lineY } from '@tanstack/charts'",
       "color: 'branch'",
       'ctx.primaryPoint?.datum',
       'format: (value: number) =>',
     ])
       expect(text).toContain(part)
+    expect(text).toMatch(/import \{[^}]*\blineY\b[^}]*\} from '@/)
   })
 
   it('states the digits rule in the instructions and the persian page', async () => {
@@ -384,19 +438,22 @@ describe('@bonyad/ui-mcp', () => {
     expect(Array.isArray(res.structuredContent?.findings)).toBe(true)
   })
 
-  it('takes ui_doctor srcDir as documented', async () => {
+  it('takes ui_doctor dir alias and srcDir as documented', async () => {
     const { tools } = await client.listTools()
     const schema = tools.find((t) => t.name === 'ui_doctor')!.inputSchema
     expect(Object.keys(schema.properties ?? {}).sort()).toEqual([
       'appDir',
+      'dir',
       'files',
       'srcDir',
     ])
-    expect(schema.required).toEqual(['appDir'])
     const demo = resolve(
       dirname(fileURLToPath(import.meta.url)),
       '../../../apps/demo',
     )
+    const byDir = await call('ui_doctor', { dir: demo })
+    expect(byDir.isError).toBe(false)
+    expect(byDir.structuredContent).toMatchObject({ errors: 0 })
     const res = await call('ui_doctor', { appDir: demo, srcDir: 'src' })
     expect(res.structuredContent).toMatchObject({ errors: 0 })
     const missing = await call('ui_doctor', { appDir: demo, srcDir: 'web' })

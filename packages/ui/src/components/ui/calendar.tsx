@@ -10,7 +10,7 @@ import {
 } from "react-day-picker"
 
 import { Button, buttonVariants } from "@/components/ui/button"
-import { useDirection } from "@/components/ui/direction"
+import { useDirection } from "@/components/bonyad/direction"
 import { IconChevronLeft, IconChevronRight, IconChevronDown } from "@tabler/icons-react"
 
 function Calendar({
@@ -21,6 +21,7 @@ function Calendar({
   buttonVariant = "ghost",
   locale,
   formatters,
+  labels,
   components,
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
@@ -41,6 +42,12 @@ function Calendar({
       )}
       captionLayout={captionLayout}
       locale={locale}
+      // "December 29, 2026" holds the number people see and say; "29th" doesn't.
+      labels={
+        (locale?.code ?? "en").startsWith("en")
+          ? { labelDayButton: dayLabel(locale?.code ?? "en-US"), ...labels }
+          : labels
+      }
       formatters={{
         formatMonthDropdown: (date) =>
           date.toLocaleString(locale?.code, { month: "short" }),
@@ -167,13 +174,13 @@ function Calendar({
         DayButton: ({ ...props }) => (
           <CalendarDayButton locale={locale} {...props} />
         ),
-        WeekNumber: ({ children, ...props }) => {
+        WeekNumber: ({ children, week: _week, className, ...props }) => {
           return (
-            <td {...props}>
+            <th className={cn("font-normal", className)} {...props}>
               <div className="flex size-(--cell-size) items-center justify-center text-center">
                 {children}
               </div>
-            </td>
+            </th>
           )
         },
         ...components,
@@ -183,6 +190,17 @@ function Calendar({
     />
   )
 }
+
+const dayLabel =
+  (locale: string) =>
+  (date: Date, modifiers: { today?: boolean; selected?: boolean }) =>
+    [
+      modifiers.today && "Today",
+      date.toLocaleDateString(locale, { dateStyle: "full" }),
+      modifiers.selected && "selected",
+    ]
+      .filter(Boolean)
+      .join(", ")
 
 function CalendarDayButton({
   className,
@@ -226,3 +244,6 @@ function CalendarDayButton({
 }
 
 export { Calendar, CalendarDayButton }
+
+/** The props of `Calendar`. */
+export type CalendarProps = React.ComponentProps<typeof Calendar>

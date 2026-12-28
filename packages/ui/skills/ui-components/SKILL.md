@@ -18,15 +18,12 @@ sources:
 
 # Using @bonyad/ui components
 
-## Find the component
+## Find a component
 
-- `node_modules/@bonyad/ui/dist/llms.txt` lists every component by category, with a one-line purpose;
-  `dist/docs/<name>.md` has its exports, variants, parts and an example.
-- With the MCP server: `ui_find_component({ need: "searchable dropdown" })`, then
-  `ui_get_component({ name: "combobox" })`.
-- shadcn's docs apply as-is (`https://ui.shadcn.com/docs/components/base/<name>`). Change the import.
+- Files: `node_modules/@bonyad/ui/dist/llms.txt` (index) and `dist/docs/<name>.md` (exports, variants, parts, example).
+- MCP: `ui_find_component({ needs: [...] })`, then `ui_get_component({ names: [...] })`.
 
-## Imports
+## Compose (UI SDK, not Radix or Base UI)
 
 ```tsx
 import { Button } from '@bonyad/ui/button'
@@ -36,24 +33,19 @@ import { IconPlus } from '@tabler/icons-react'
 import { cn } from 'tailwind-variants'
 ```
 
-## Compose like shadcn
-
-Base UI components take a `render` prop (not `asChild`):
-
-```tsx
-<DialogTrigger render={<Button variant="outline" />}>ویرایش</DialogTrigger>
-```
-
-Icons inside buttons get `data-icon`:
+- Use `render`, never `asChild` or `nativeButton`: `<DialogTrigger render={<Button variant="outline" />}>ویرایش</DialogTrigger>`.
+- Icons inside buttons take `data-icon`: `<Button><IconPlus data-icon="inline-start" />سفارش جدید</Button>`.
+- **`Select` needs `items` on the root** so `SelectValue` renders labels instead of raw values:
 
 ```tsx
-<Button>
-  <IconPlus data-icon="inline-start" />
-  سفارش جدید
-</Button>
+const items = [{ value: 'open', label: 'Open' }, { value: 'closed', label: 'Closed' }]
+<Select items={items} value={status} onValueChange={setStatus}>
+  <SelectTrigger><SelectValue /></SelectTrigger>
+  <SelectContent>{items.map((i) => <SelectItem key={i.value} value={i.value}>{i.label}</SelectItem>)}</SelectContent>
+</Select>
 ```
 
-An icon-only button needs an accessible name: `<Button size="icon" aria-label="حذف">`.
+- **Accessible names & focus:** give every icon button or repeated action a distinct name (`aria-label="Change status"`, `"Change assignee"` — never three `"Change"` buttons). If a dialog action disables or removes its opener, move focus to a remaining element (heading, tab, next control) so focus doesn't fall to `body`.
 
 ## Labelled inputs
 
@@ -65,39 +57,30 @@ An icon-only button needs an accessible name: `<Button size="icon" aria-label="�
 </Field>
 ```
 
-In a Ravand form, use `field.Input` etc. from `@bonyad/ravand/form` instead (they render the Field).
+In a Ravand form, use `field.<Name>` from `@bonyad/ravand/form` instead.
 
 ## Bonyad additions
 
-| Need                           | Use                                                                           | Value                        |
-| ------------------------------ | ----------------------------------------------------------------------------- | ---------------------------- |
-| app language, digits, currency | `LocaleProvider` / `useLocale` from `@bonyad/ui/locale`                       | Provider / hook              |
-| a date (locale-aware calendar) | `DatePicker` from `@bonyad/ui/date-picker`                                    | ISO `"yyyy-MM-dd"` or `null` |
-| a date range                   | `DateRangePicker` from `@bonyad/ui/date-range-picker`                         | `{ from, to? }` or `null`    |
-| a Jalali calendar on the page  | `JalaliCalendar` from `@bonyad/ui/jalali-calendar`                            | `Date` (DayPicker)           |
-| a number (locale digits)       | `NumberInput` from `@bonyad/ui/number-input`                                  | `number` or `null`           |
-| a quantity (`-` / value / `+`) | `NumberStepper` from `@bonyad/ui/number-stepper`                              | `number` or `null`           |
-| an amount of money             | `MoneyInput` from `@bonyad/ui/money-input` (currency symbol, «تومان» in `fa`) | `number` or `null`           |
-| a password                     | `PasswordInput` from `@bonyad/ui/password-input`                              | `string`                     |
-| files                          | `FileDropzone` from `@bonyad/ui/file-dropzone`                                | `File[]`                     |
-| mobile bottom bar              | `BottomNavigation` from `@bonyad/ui/bottom-navigation`                        | Composable (`render` prop)   |
+| Need                       | Import                                                                | Value                                          |
+| -------------------------- | --------------------------------------------------------------------- | ---------------------------------------------- |
+| language, digits, currency | `LocaleProvider`, `useLocale` (`@bonyad/ui/locale`)                   | Provider / hook                                |
+| date / date range          | `DatePicker` (`date-picker`), `DateRangePicker` (`date-range-picker`) | ISO `"yyyy-MM-dd"` / `{ from, to? }` or `null` |
+| inline Jalali calendar     | `JalaliCalendar` (`@bonyad/ui/jalali-calendar`)                       | `Date`                                         |
+| typed date / time          | `DateInput` (`date-input`), `TimeInput` (`time-input`)                | ISO date / `"HH:mm"` or `null`                 |
+| number / stepper / money   | `NumberInput`, `NumberStepper`, `MoneyInput`                          | `number \| null`                               |
+| password / files           | `PasswordInput` (`onChange`), `FileDropzone`                          | `string` / `File[]`                            |
+| free text + suggestions    | `Autocomplete` (`@bonyad/ui/autocomplete`; fixed choices: `Combobox`) | `string`                                       |
+| chips / `@` mentions       | `TokenInput` (`token-input`), `TriggerMenu` (`trigger-menu`)          | `string[]` / `string`                          |
+| color / cropper            | `ColorPicker` (`color-picker`), `ImageCropper` + `cropImage`          | hex `string` / `ImageCrop`                     |
+| overflow tooltip           | `Truncate` (`@bonyad/ui/truncate`)                                    | text                                           |
+| mobile nav / toolbar       | `BottomNavigation` (`bottom-navigation`), `Toolbar` (`toolbar`)       | Composable (`render`)                          |
+| tree / open list / trace   | `Tree`, `Listbox`, `Waterfall`                                        | `string` / `string[]` / span                   |
 
-They take `value` / `onValueChange` (PasswordInput: `value` / `onChange`) and pass `id`,
-`aria-invalid` and `disabled` to the focusable element. `NumberInput`, `NumberStepper`, and
-`MoneyInput` are `spinbutton`s (raqam): `min`, `max` and `step` work with the arrow keys and clamp
-on blur, and digits follow `LocaleProvider` automatically (no need to pass `locale` on each input).
+Additions take `value`/`onValueChange` (except `PasswordInput`: `onChange`), forward `id`/`aria-invalid`/`disabled` to the focusable control, and follow `LocaleProvider` automatically. Format with `useLocale()` or `@bonyad/ui/lib/locale` (`@bonyad/ui/lib/persian` for `numberToWords`, `parseJalaliDate`). Compare search text with `normalizeSearchText` (`@bonyad/ui/lib/locale`). In Persian text, format every digit: `${formatNumber(65)} متری`, `formatDigits('13:30')`.
 
-Format values with `useLocale()` (`formatNumber`, `formatMoney`, `formatDate`, `formatRelative`,
-`formatDigits`) or `createFormatters` from `@bonyad/ui/lib/locale`. For Persian-only helpers
-(`numberToWords`, `parseJalaliDate`), use `@bonyad/ui/lib/persian`. In a Persian UI no Latin digit
-goes inside Persian text, also in labels and options: `${formatNumber(65)} متری`,
-`formatDigits('13:30')`.
+## Status colours
 
-## Status
-
-`variant` is the shape (`default` solid, `secondary` soft, `outline`, `ghost`, `link`), `color` the
-meaning; `Button`, `Badge` and `Alert` take both. Map a status to a colour: `success` done or approved,
-`warning` needs attention, `info` in progress, `destructive` failed, `secondary` no meaning:
+`variant` is the shape (`default`, `secondary`, `outline`, `ghost`, `link`), `color` is the meaning (`success`, `warning`, `info`, `destructive`, `secondary`):
 
 ```tsx
 const STATUS_COLORS = { pending: 'warning', paid: 'success', shipped: 'info', cancelled: 'destructive' } as const
@@ -106,7 +89,6 @@ const STATUS_COLORS = { pending: 'warning', paid: 'success', shipped: 'info', ca
 
 ## Don't
 
-- Hex colours, `bg-[#…]`, `text-green-600`: use tokens (`bg-primary`, `text-muted-foreground`).
-- `ml-`/`mr-`/`left-`/`right-`/`text-left`: use `ms-`/`me-`/`start-`/`end-`/`text-start`.
-- `dir` on portals or components: the provider handles direction.
-- cva / clsx / `@/lib/utils`.
+- Hex/palette classes (`bg-[#…]`, `text-green-600`) → use tokens (`bg-primary`, `text-muted-foreground`).
+- Physical directions (`ml-`/`left-`/`text-left`) → use logical (`ms-`/`start-`/`text-start`).
+- `dir` on portals/components, `useIsMobile` + `Drawer` swaps, or `cva`/`clsx`/`@/lib/utils`.

@@ -24,8 +24,7 @@ sources:
 
 # Ravand panel setup
 
-The full files are the `setup` recipe: `node_modules/@bonyad/ravand/dist/docs/recipes/setup.md`
-(or `ravand_get_recipe({ slug: "setup" })`).
+Full files: `node_modules/@bonyad/ravand/dist/docs/recipes/setup.md` (or `ravand_get_recipe({ slug: "setup" })`). Scaffold a fresh panel, in the app's own folder, with `npx -y -p @bonyad/ravand-mcp ravand add panel "My shop" --locale fa-IR`.
 
 ```bash
 pnpm add @bonyad/ui @bonyad/ravand @tabler/icons-react \
@@ -34,15 +33,13 @@ pnpm add @bonyad/ui @bonyad/ravand @tabler/icons-react \
 pnpm add -D @bonyad/ravand-mcp @tanstack/router-plugin tailwindcss @tailwindcss/vite
 ```
 
-With an AI assistant, configure **both** `@bonyad/ui-mcp` and `@bonyad/ravand-mcp` (`claude mcp add bonyad-ui -- pnpm dlx @bonyad/ui-mcp` and `claude mcp add bonyad-ravand -- pnpm dlx @bonyad/ravand-mcp`).
-
 ```css
 /* src/styles/index.css */
 @import '@bonyad/ui/styles.css';
 @import '@bonyad/ravand/styles.css';
 ```
 
-## Files
+## Core files
 
 ```ts
 // src/router.ts
@@ -54,7 +51,6 @@ export const router = createRouter({
   defaultPendingComponent: PendingPage,
   defaultErrorComponent: ErrorPage,
   defaultNotFoundComponent: NotFoundPage,
-  // MainLayout scrolls the page inside the shell: open a new page at its top, restore on Back.
   scrollRestoration: true,
   scrollToTopSelectors: ['[data-slot="main-content"]'],
 })
@@ -69,17 +65,16 @@ createRoot(root).render(
   </QueryClientProvider>,
 )
 
-// src/routes/__root.tsx — RavandProvider inside the router, so modals can use router hooks
+// src/routes/__root.tsx — RavandProvider inside the router so modals can use router hooks
 export const Route = createRootRouteWithContext<RavandRouterContext>()({
   component: () => (
-    // Defaults to English (en-US, LTR). Use locale="fa-IR" for Persian (RTL).
     <RavandProvider locale="fa-IR" errors={errors}>
       <Outlet />
     </RavandProvider>
   ),
 })
 
-// src/routes/(app)/__layout.tsx — the only guard; ?redirect= is app-relative (no basepath)
+// src/routes/(app)/__layout.tsx — single guard for auth + staticData.permission
 export const Route = createFileRoute('/(app)')({
   beforeLoad: guard(),
   component: () => <MainLayout brand={brand} />,
@@ -88,7 +83,7 @@ export const Route = createFileRoute('/(app)')({
 ```
 
 ```ts
-// src/modules/Panel/auth.ts — permissions are a registered union, so typos fail to compile
+// src/modules/Panel/auth.ts — typed Permission union
 export type Permission = 'orders.read' | 'orders.write'
 declare module '@bonyad/ravand/router' {
   interface Register {
@@ -97,10 +92,14 @@ declare module '@bonyad/ravand/router' {
 }
 export const auth: RavandAuth = { isAuthenticated, can, loginPath: '/login' }
 
-// src/modules/Panel/errors.ts — the only file that knows the backend's error format
+// src/modules/Panel/errors.ts — the only file that knows backend error format
 export const errors = {
+  // Only an ApiError's message reaches the user: any other (a lost connection) is the browser's, in
+  // English. For your own text throw new ApiError(text, 422, null).
   toMessage: (error) =>
-    error instanceof Error ? error.message : 'خطای ناشناخته',
+    error instanceof ApiError
+      ? error.message
+      : 'خطایی رخ داد. دوباره تلاش کنید.',
   toFieldErrors: (error) => (error instanceof ApiError ? error.fields : null),
   toStatus: (error) => (error instanceof ApiError ? error.status : undefined),
 } satisfies ErrorsAdapter
@@ -108,17 +107,6 @@ export const errors = {
 
 ## Rules
 
-- `RavandProvider` replaces DirectionProvider/LocaleProvider/TooltipProvider/Toaster and next-themes'
-  ThemeProvider; don't add them again (`theme={false}` if the app keeps its own). `ThemeToggle`
-  from `@bonyad/ravand/app` switches light / dark.
-- Language and direction are separate: `RavandProvider` defaults to `locale="en-US"` (`dir="ltr"`).
-  Pass `locale="fa-IR"` for Persian (`dir` defaults to `localeDirection(locale)`, toman by default).
-  For any non-Persian panel that shows money (`MoneyCell`, `MoneyInput`, `formatMoney`), pass
-  `currency` (ISO 4217, e.g. `currency="USD"` or `"EUR"`) on `<RavandProvider>` — without it,
-  amounts render as bare numbers (`unit` only appends a text suffix). For languages other than
-  English and Persian, also pass `strings` (Ravand texts) and `uiStrings` (`@bonyad/ui` texts;
-  missing keys fall back to English). Keep `<html lang>` and `<html dir>` in sync (use
-  `localeDirection(locale)` when switching at run time); override digits/calendar in the tag
-  (`fa-IR-u-ca-gregory-nu-latn`). Date pickers render Jalali or Gregorian-month grids.
-- New permission → add it to the `Permission` union.
-- Don't check permissions in pages; `guard()` reads `staticData.permission` of every matched route.
+- `RavandProvider` mounts `DirectionProvider`, `LocaleProvider`, `Toaster`, and `ThemeProvider` (`theme={false}` to bring your own; `ThemeToggle` switches light/dark).
+- Default locale is `en-US` (`dir="ltr"`). For Persian pass `locale="fa-IR"` (toman by default). For non-Persian panels displaying money (`MoneyCell`, `MoneyInput`, `formatMoney`), set `currency` (e.g. `currency="USD"`) on `<RavandProvider>` — without it, amounts format as bare numbers. Other languages pass `strings` and `uiStrings`. Keep `<html lang>` and `<html dir>` in sync.
+- Register new permissions in `Permission`; don't guard inside pages (`guard()` reads `staticData.permission`).

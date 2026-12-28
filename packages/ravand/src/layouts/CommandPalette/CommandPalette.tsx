@@ -11,6 +11,8 @@ import {
   CommandList,
   CommandShortcut,
 } from '@bonyad/ui/command'
+import { normalizeSearchText } from '@bonyad/ui/lib/locale'
+import { useLocale } from '@bonyad/ui/locale'
 import { IconMoon, IconSearch, IconSun } from '@tabler/icons-react'
 import {
   HotkeysProvider,
@@ -83,12 +85,12 @@ export function CommandPalette({ children }: CommandPaletteProps) {
         type="button"
         variant="outline"
         size="sm"
-        className="h-9 gap-2 px-3 text-muted-foreground hover:text-foreground max-sm:size-9 max-sm:border-transparent max-sm:bg-transparent max-sm:px-0 max-sm:shadow-none sm:w-52 sm:min-w-0 sm:shrink lg:w-64"
+        className="h-9 gap-2 px-3 text-muted-foreground hover:text-foreground max-sm:size-9 max-sm:border-transparent max-sm:bg-transparent max-sm:px-0 max-sm:shadow-none sm:max-w-80 sm:min-w-0 sm:shrink lg:min-w-64"
         aria-keyshortcuts={formatForAria(ravandHotkeys.commandPalette)}
         onClick={() => setOpen(true)}
       >
         <IconSearch className="size-4 shrink-0" aria-hidden />
-        <span className="sr-only truncate text-xs sm:not-sr-only">
+        <span className="sr-only text-xs sm:not-sr-only sm:min-w-0 sm:truncate">
           {t.commandPalette}
         </span>
         <HotkeyKbd
@@ -134,6 +136,7 @@ function PaletteBody({
   children: CommandPaletteProps['children']
 }) {
   const t = useRavandStrings()
+  const { locale } = useLocale()
   const navigate = useNavigate()
   const menu = useMenu()
   const { resolvedTheme, setTheme } = useTheme()
@@ -148,10 +151,25 @@ function PaletteBody({
   useHotkey(ravandHotkeys.commandPalette, close, { requireReset: true })
 
   return (
-    <Command>
+    <Command
+      filter={(item, query) => {
+        const q = normalizeSearchText(query, locale)
+        if (!q) return true
+        return (
+          normalizeSearchText(item.label, locale).includes(q) ||
+          normalizeSearchText(String(item.value), locale).includes(q) ||
+          Boolean(
+            item.keywords?.some((kw) =>
+              normalizeSearchText(kw, locale).includes(q),
+            ),
+          )
+        )
+      }}
+    >
       <CommandInput placeholder={t.commandPlaceholder} />
+      {/* Outside the list: a listbox holds only its options. */}
+      <CommandEmpty>{t.noMatches}</CommandEmpty>
       <CommandList>
-        <CommandEmpty>{t.noMatches}</CommandEmpty>
         {menu.length > 0 && (
           <CommandGroup heading={t.commandPages}>
             {menu.map(({ to, title, icon: Icon, hotkey }) => (

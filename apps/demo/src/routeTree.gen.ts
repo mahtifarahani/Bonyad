@@ -28,6 +28,7 @@ import { Route as appOrdersNewRouteImport } from './routes/(app)/orders/new'
 import { Route as appProductsIndexRouteImport } from './routes/(app)/products/index'
 import { Route as appReportsIndexRouteImport } from './routes/(app)/reports/index'
 import { Route as appReturnsIndexRouteImport } from './routes/(app)/returns/index'
+import { Route as appReturnsNewRouteImport } from './routes/(app)/returns/new'
 import { Route as appSettingsIndexRouteImport } from './routes/(app)/settings/index'
 import { Route as appSettingsNotificationsRouteImport } from './routes/(app)/settings/notifications'
 import { Route as appSettingsRolesRouteImport } from './routes/(app)/settings/roles'
@@ -38,6 +39,7 @@ import { Route as appCustomersIdOrdersRouteImport } from './routes/(app)/custome
 import { Route as appDiscountsIdEditRouteImport } from './routes/(app)/discounts/$id/edit'
 import { Route as appOrdersIdIndexRouteImport } from './routes/(app)/orders/$id/index'
 import { Route as appOrdersIdEditRouteImport } from './routes/(app)/orders/$id/edit'
+import { Route as appOrdersIdHistoryRouteImport } from './routes/(app)/orders/$id/history'
 import { Route as appOrdersIdItemsRouteImport } from './routes/(app)/orders/$id/items'
 
 const IndexRoute = IndexRouteImport.update({
@@ -134,6 +136,11 @@ const appReturnsIndexRoute = appReturnsIndexRouteImport.update({
   path: '/returns/',
   getParentRoute: () => app_layoutRoute,
 } as any)
+const appReturnsNewRoute = appReturnsNewRouteImport.update({
+  id: '/returns/new',
+  path: '/returns/new',
+  getParentRoute: () => app_layoutRoute,
+} as any)
 const appSettingsIndexRoute = appSettingsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -185,6 +192,11 @@ const appOrdersIdEditRoute = appOrdersIdEditRouteImport.update({
   path: '/edit',
   getParentRoute: () => appOrdersId_layoutRoute,
 } as any)
+const appOrdersIdHistoryRoute = appOrdersIdHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => appOrdersId_layoutRoute,
+} as any)
 const appOrdersIdItemsRoute = appOrdersIdItemsRouteImport.update({
   id: '/items',
   path: '/items',
@@ -202,6 +214,7 @@ export interface FileRoutesByFullPath {
   '/orders/$id': typeof appOrdersId_layoutRouteWithChildren
   '/discounts/new': typeof appDiscountsNewRoute
   '/orders/new': typeof appOrdersNewRoute
+  '/returns/new': typeof appReturnsNewRoute
   '/settings/notifications': typeof appSettingsNotificationsRoute
   '/settings/roles': typeof appSettingsRolesRoute
   '/settings/security': typeof appSettingsSecurityRoute
@@ -218,6 +231,7 @@ export interface FileRoutesByFullPath {
   '/customers/$id/orders': typeof appCustomersIdOrdersRoute
   '/discounts/$id/edit': typeof appDiscountsIdEditRoute
   '/orders/$id/edit': typeof appOrdersIdEditRoute
+  '/orders/$id/history': typeof appOrdersIdHistoryRoute
   '/orders/$id/items': typeof appOrdersIdItemsRoute
   '/customers/$id/': typeof appCustomersIdIndexRoute
   '/orders/$id/': typeof appOrdersIdIndexRoute
@@ -227,6 +241,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginIndexRoute
   '/discounts/new': typeof appDiscountsNewRoute
   '/orders/new': typeof appOrdersNewRoute
+  '/returns/new': typeof appReturnsNewRoute
   '/settings/notifications': typeof appSettingsNotificationsRoute
   '/settings/roles': typeof appSettingsRolesRoute
   '/settings/security': typeof appSettingsSecurityRoute
@@ -243,6 +258,7 @@ export interface FileRoutesByTo {
   '/customers/$id/orders': typeof appCustomersIdOrdersRoute
   '/discounts/$id/edit': typeof appDiscountsIdEditRoute
   '/orders/$id/edit': typeof appOrdersIdEditRoute
+  '/orders/$id/history': typeof appOrdersIdHistoryRoute
   '/orders/$id/items': typeof appOrdersIdItemsRoute
   '/customers/$id': typeof appCustomersIdIndexRoute
   '/orders/$id': typeof appOrdersIdIndexRoute
@@ -260,6 +276,7 @@ export interface FileRoutesById {
   '/(app)/orders/$id': typeof appOrdersId_layoutRouteWithChildren
   '/(app)/discounts/new': typeof appDiscountsNewRoute
   '/(app)/orders/new': typeof appOrdersNewRoute
+  '/(app)/returns/new': typeof appReturnsNewRoute
   '/(app)/settings/notifications': typeof appSettingsNotificationsRoute
   '/(app)/settings/roles': typeof appSettingsRolesRoute
   '/(app)/settings/security': typeof appSettingsSecurityRoute
@@ -276,6 +293,7 @@ export interface FileRoutesById {
   '/(app)/customers/$id/orders': typeof appCustomersIdOrdersRoute
   '/(app)/discounts/$id/edit': typeof appDiscountsIdEditRoute
   '/(app)/orders/$id/edit': typeof appOrdersIdEditRoute
+  '/(app)/orders/$id/history': typeof appOrdersIdHistoryRoute
   '/(app)/orders/$id/items': typeof appOrdersIdItemsRoute
   '/(app)/customers/$id/': typeof appCustomersIdIndexRoute
   '/(app)/orders/$id/': typeof appOrdersIdIndexRoute
@@ -293,6 +311,7 @@ export interface FileRouteTypes {
     | '/orders/$id'
     | '/discounts/new'
     | '/orders/new'
+    | '/returns/new'
     | '/settings/notifications'
     | '/settings/roles'
     | '/settings/security'
@@ -309,6 +328,7 @@ export interface FileRouteTypes {
     | '/customers/$id/orders'
     | '/discounts/$id/edit'
     | '/orders/$id/edit'
+    | '/orders/$id/history'
     | '/orders/$id/items'
     | '/customers/$id/'
     | '/orders/$id/'
@@ -318,6 +338,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/discounts/new'
     | '/orders/new'
+    | '/returns/new'
     | '/settings/notifications'
     | '/settings/roles'
     | '/settings/security'
@@ -334,6 +355,7 @@ export interface FileRouteTypes {
     | '/customers/$id/orders'
     | '/discounts/$id/edit'
     | '/orders/$id/edit'
+    | '/orders/$id/history'
     | '/orders/$id/items'
     | '/customers/$id'
     | '/orders/$id'
@@ -350,6 +372,7 @@ export interface FileRouteTypes {
     | '/(app)/orders/$id'
     | '/(app)/discounts/new'
     | '/(app)/orders/new'
+    | '/(app)/returns/new'
     | '/(app)/settings/notifications'
     | '/(app)/settings/roles'
     | '/(app)/settings/security'
@@ -366,6 +389,7 @@ export interface FileRouteTypes {
     | '/(app)/customers/$id/orders'
     | '/(app)/discounts/$id/edit'
     | '/(app)/orders/$id/edit'
+    | '/(app)/orders/$id/history'
     | '/(app)/orders/$id/items'
     | '/(app)/customers/$id/'
     | '/(app)/orders/$id/'
@@ -512,6 +536,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appReturnsIndexRouteImport
       parentRoute: typeof app_layoutRoute
     }
+    '/(app)/returns/new': {
+      id: '/(app)/returns/new'
+      path: '/returns/new'
+      fullPath: '/returns/new'
+      preLoaderRoute: typeof appReturnsNewRouteImport
+      parentRoute: typeof app_layoutRoute
+    }
     '/(app)/settings/': {
       id: '/(app)/settings/'
       path: '/'
@@ -582,6 +613,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof appOrdersIdEditRouteImport
       parentRoute: typeof appOrdersId_layoutRoute
     }
+    '/(app)/orders/$id/history': {
+      id: '/(app)/orders/$id/history'
+      path: '/history'
+      fullPath: '/orders/$id/history'
+      preLoaderRoute: typeof appOrdersIdHistoryRouteImport
+      parentRoute: typeof appOrdersId_layoutRoute
+    }
     '/(app)/orders/$id/items': {
       id: '/(app)/orders/$id/items'
       path: '/items'
@@ -637,12 +675,14 @@ const appDiscounts_layoutRouteWithChildren =
 
 interface appOrdersId_layoutRouteChildren {
   appOrdersIdEditRoute: typeof appOrdersIdEditRoute
+  appOrdersIdHistoryRoute: typeof appOrdersIdHistoryRoute
   appOrdersIdItemsRoute: typeof appOrdersIdItemsRoute
   appOrdersIdIndexRoute: typeof appOrdersIdIndexRoute
 }
 
 const appOrdersId_layoutRouteChildren: appOrdersId_layoutRouteChildren = {
   appOrdersIdEditRoute: appOrdersIdEditRoute,
+  appOrdersIdHistoryRoute: appOrdersIdHistoryRoute,
   appOrdersIdItemsRoute: appOrdersIdItemsRoute,
   appOrdersIdIndexRoute: appOrdersIdIndexRoute,
 }
@@ -689,6 +729,7 @@ interface app_layoutRouteChildren {
   appDiscounts_layoutRoute: typeof appDiscounts_layoutRouteWithChildren
   appOrders_layoutRoute: typeof appOrders_layoutRouteWithChildren
   appSettings_layoutRoute: typeof appSettings_layoutRouteWithChildren
+  appReturnsNewRoute: typeof appReturnsNewRoute
   appDashboardIndexRoute: typeof appDashboardIndexRoute
   appLogsIndexRoute: typeof appLogsIndexRoute
   appProductsIndexRoute: typeof appProductsIndexRoute
@@ -701,6 +742,7 @@ const app_layoutRouteChildren: app_layoutRouteChildren = {
   appDiscounts_layoutRoute: appDiscounts_layoutRouteWithChildren,
   appOrders_layoutRoute: appOrders_layoutRouteWithChildren,
   appSettings_layoutRoute: appSettings_layoutRouteWithChildren,
+  appReturnsNewRoute: appReturnsNewRoute,
   appDashboardIndexRoute: appDashboardIndexRoute,
   appLogsIndexRoute: appLogsIndexRoute,
   appProductsIndexRoute: appProductsIndexRoute,

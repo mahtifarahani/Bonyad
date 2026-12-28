@@ -21,6 +21,26 @@ describe('Card (patched)', () => {
     expect(heading.className).toContain('text-lg')
   })
 
+  it('is no scroll container, so that something sticky in it sticks to the page', () => {
+    const { container } = render(<Card />)
+    const { className } = container.querySelector('[data-slot="card"]')!
+    expect(className).toContain('overflow-clip')
+    expect(className).not.toContain('overflow-hidden')
+  })
+
+  it('stacks CardContent until the app lays it out', () => {
+    const { container } = render(
+      <CardContent className="flex items-center justify-between" />,
+    )
+    const classes = [
+      ...container.querySelector('[data-slot="card-content"]')!.classList,
+    ]
+    // `flex` is the app's own, and `:not(.flex)` then turns the column off.
+    expect(classes).toContain('flex')
+    expect(classes).toContain('[:where(&:not(.flex))]:flex-col')
+    expect(classes).not.toContain('flex-col')
+  })
+
   it('drops bottom padding via :has() instead of negative margin on a bordered CardFooter', () => {
     const { container } = render(
       <Card className="overflow-hidden p-0">

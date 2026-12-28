@@ -2,8 +2,8 @@ import { hotkey } from '@tanstack/react-hotkeys'
 
 /**
  * The keyboard shortcuts Ravand registers, so every panel uses the same keys. Ravand's components
- * register them with `useHotkey` from `@tanstack/react-hotkeys`; reuse `create` for a list page's
- * "new" button so it matches every other panel. `?` lists the shortcuts of the current page.
+ * register them with `useHotkey` from `@tanstack/react-hotkeys`. `?` lists the shortcuts of the
+ * current page.
  *
  * - `commandPalette` (`Mod+K`): `CommandPalette`.
  * - `showShortcuts` (`?`): the shortcuts dialog `RavandProvider` mounts.
@@ -13,20 +13,11 @@ import { hotkey } from '@tanstack/react-hotkeys'
  * - `nextRow` / `previousRow` (`J` / `K`), `toggleRow` (`X`), `openRow` (`Enter`),
  *   `clearSelection` (`Escape`): `DataTable`.
  * - `nextRecord` / `previousRecord` (`ArrowRight` / `ArrowLeft`): `RecordPager`.
- * - `create` (`C`): the app's "new" button.
+ * - `create` (`C`): `CreateButton`, a list page's "new" button.
  *
  * @example
- * import { useHotkey } from '@tanstack/react-hotkeys'
- *
- * function CreateOrderButton() {
- *   const open = () => showModal(CreateOrderDialog)
- *   useHotkey(ravandHotkeys.create, open, { meta: { name: 'سفارش جدید' } })
- *   return (
- *     <Button onClick={open}>
- *       سفارش جدید <HotkeyKbd hotkey={ravandHotkeys.create} />
- *     </Button>
- *   )
- * }
+ * // Show a shared key beside its control
+ * <HotkeyKbd hotkey={ravandHotkeys.commandPalette} aria-hidden />
  */
 export const ravandHotkeys = {
   commandPalette: hotkey('Mod+K'),

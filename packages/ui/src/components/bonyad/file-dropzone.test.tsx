@@ -72,4 +72,27 @@ describe('FileDropzone', () => {
     await userEvent.keyboard('{Enter}')
     expect(click).toHaveBeenCalled()
   })
+
+  it('leaves the type to the schema, and controlled files to the app', () => {
+    const onValueChange = vi.fn<(files: File[]) => void>()
+    const { container } = renderPersian(
+      <form>
+        <FileDropzone
+          accept=".pdf"
+          value={[file('kept.png')]}
+          onValueChange={onValueChange}
+        />
+      </form>,
+    )
+    fireEvent.drop(container.querySelector('[data-slot=empty]')!, {
+      dataTransfer: { files: [file('new.png')] },
+    })
+    expect(onValueChange).toHaveBeenCalledOnce()
+    expect(onValueChange).toHaveBeenCalledWith([
+      expect.objectContaining({ name: 'new.png' }),
+    ])
+    fireEvent.reset(container.querySelector('form')!)
+    expect(onValueChange).toHaveBeenCalledOnce()
+    expect(screen.getByText('kept.png')).toBeTruthy()
+  })
 })

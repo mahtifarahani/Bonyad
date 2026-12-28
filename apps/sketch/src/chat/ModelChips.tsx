@@ -66,26 +66,23 @@ export function ModelPicker({
         <Command
           dir={DIR}
           loop
-          filter={(itemValue, search, keywords) =>
-            matchesQuery([itemValue, ...(keywords ?? [])].join(' '), search)
-              ? 1
-              : 0
+          filter={(item, query) =>
+            matchesQuery(`${item.label} ${item.value}`, query)
           }
         >
           <CommandInput
             aria-label={tx('جستجوی مدل', 'Search models')}
             placeholder={tx('جستجوی مدل…', 'Search models…')}
           />
+          {/* Outside the list: a listbox holds only its options. */}
+          <CommandEmpty>{tx('مدلی پیدا نشد.', 'No model found.')}</CommandEmpty>
           <CommandList>
-            <CommandEmpty>
-              {tx('مدلی پیدا نشد.', 'No model found.')}
-            </CommandEmpty>
             <CommandGroup heading={tx('مدل', 'Model')}>
               {models?.map((model) => (
                 <CommandItem
                   key={model.id}
                   value={model.id}
-                  keywords={[modelLabel(model)]}
+                  label={modelLabel(model)}
                   data-checked={model.id === value}
                   onSelect={() => {
                     setOpen(false)
@@ -154,7 +151,7 @@ export function EffortPicker({
               <DropdownMenuRadioItem
                 key={effort}
                 value={effort}
-                closeOnClick
+                closeOnSelect
                 className="text-sm"
               >
                 {effortLabel(effort)}

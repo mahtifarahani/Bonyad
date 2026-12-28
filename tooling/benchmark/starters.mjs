@@ -41,7 +41,7 @@ export const stacks = {
   bonyad: {
     name: 'Bonyad',
     about:
-      'Vite, @bonyad/ui (shadcn components on Base UI) and @bonyad/ravand (TanStack panel layer)',
+      'Vite, @bonyad/ui (shadcn components on UI SDK) and @bonyad/ravand (TanStack panel layer)',
     mcp: {
       'bonyad-ui': { command: 'npx', args: ['bonyad-ui-mcp'] },
       'bonyad-ravand': { command: 'npx', args: ['bonyad-ravand-mcp'] },

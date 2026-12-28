@@ -10,6 +10,7 @@ import { approveReturn } from '../../api'
 import { getReturnsMessages } from '../../messages'
 import { createApproveReturnSchema } from '../../schemas'
 import type { ReturnRequest } from '../../types'
+import { NoteField } from '../NoteField'
 
 export interface ApproveReturnDialogProps {
   request: ReturnRequest
@@ -88,11 +89,11 @@ function ApproveReturnForm({
         </form.Subscribe>
 
         <form.AppField name="note">
-          {(field) => (
-            <field.Textarea
+          {() => (
+            <NoteField
               label={t.noteLabel}
+              description={t.noteHelp}
               placeholder={t.notePlaceholder}
-              rows={3}
             />
           )}
         </form.AppField>

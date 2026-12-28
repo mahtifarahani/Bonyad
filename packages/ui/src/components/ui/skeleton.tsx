@@ -1,3 +1,4 @@
+import type * as React from "react"
 import { cn } from "tailwind-variants"
 
 function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
@@ -11,3 +12,6 @@ function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 export { Skeleton }
+
+/** The props of `Skeleton`. */
+export type SkeletonProps = React.ComponentProps<typeof Skeleton>

@@ -1,3 +1,5 @@
+import * as React from "react"
+
 import {
   Example,
   ExampleWrapper,
@@ -11,23 +13,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@bonyad/ui/dialog"
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from "@bonyad/ui/field"
-import { Input } from "@bonyad/ui/input"
-import {
-  Item,
-  ItemContent,
-  ItemDescription,
-  ItemTitle,
-} from "@bonyad/ui/item"
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@bonyad/ui/native-select"
 import {
   Select,
   SelectContent,
@@ -50,12 +35,8 @@ export default function SelectExample() {
       <SelectLargeList />
       <SelectMultiple />
       <SelectSizes />
-      <SelectPlan />
       <SelectWithButton />
       <SelectItemAligned />
-      <SelectWithField />
-      <SelectInvalid />
-      <SelectInline />
       <SelectDisabled />
       <SelectInDialog />
     </ExampleWrapper>
@@ -74,7 +55,7 @@ function SelectBasic() {
   return (
     <Example title="پایه">
       <Select items={items}>
-        <SelectTrigger>
+        <SelectTrigger aria-label="میوه">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -101,31 +82,24 @@ function SelectSides() {
   return (
     <Example title="سمت‌ها" containerClassName="col-span-2">
       <div className="flex flex-wrap justify-center gap-2">
-        {(
-          [
-            "inline-start",
-            "left",
-            "top",
-            "bottom",
-            "right",
-            "inline-end",
-          ] as const
-        ).map((side) => (
-          <Select key={side} items={items}>
-            <SelectTrigger className="w-28 capitalize">
-              <SelectValue placeholder={side.replace("-", " ")} />
-            </SelectTrigger>
-            <SelectContent side={side} alignItemWithTrigger={false}>
-              <SelectGroup>
-                {items.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        ))}
+        {(["start", "left", "top", "bottom", "right", "end"] as const).map(
+          (side) => (
+            <Select key={side} items={items}>
+              <SelectTrigger aria-label={side} className="w-28 capitalize">
+                <SelectValue placeholder={side.replace("-", " ")} />
+              </SelectTrigger>
+              <SelectContent side={side} alignItemWithTrigger={false}>
+                <SelectGroup>
+                  {items.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          )
+        )}
       </div>
     </Example>
   )
@@ -133,78 +107,55 @@ function SelectSides() {
 
 function SelectWithIcons() {
   const items = [
-    {
-      label: (
-        <>
-          <IconChartLine
-          />
-          نوع نمودار
-        </>
-      ),
-      value: null,
-    },
-    {
-      label: (
-        <>
-          <IconChartLine
-          />
-          Line
-        </>
-      ),
-      value: "line",
-    },
-    {
-      label: (
-        <>
-          <IconChartBar
-          />
-          میله‌ای
-        </>
-      ),
-      value: "bar",
-    },
-    {
-      label: (
-        <>
-          <IconChartPie
-          />
-          دایره‌ای
-        </>
-      ),
-      value: "pie",
-    },
+    { label: "خطی", value: "line" },
+    { label: "میله‌ای", value: "bar" },
+    { label: "دایره‌ای", value: "pie" },
   ]
+  const icons: Record<string, React.ReactNode> = {
+    line: (
+      <IconChartLine
+      />
+    ),
+    bar: (
+      <IconChartBar
+      />
+    ),
+    pie: (
+      <IconChartPie
+      />
+    ),
+  }
   return (
     <Example title="با آیکن‌ها">
       <div className="flex flex-col gap-4">
-        <Select items={items}>
-          <SelectTrigger size="sm">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              {items.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-        <Select items={items}>
-          <SelectTrigger size="default">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              {items.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
+        {(["sm", "default"] as const).map((size) => (
+          <Select key={size} items={items} placeholder="نوع نمودار">
+            <SelectTrigger aria-label="نوع نمودار" size={size}>
+              <SelectValue>
+                {(state) =>
+                  state.placeholder ? (
+                    state.label || "نوع نمودار"
+                  ) : (
+                    <>
+                      {icons[state.value as string]}
+                      {state.label}
+                    </>
+                  )
+                }
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {items.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {icons[item.value]}
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        ))}
       </div>
     </Example>
   )
@@ -229,7 +180,7 @@ function SelectWithGroups() {
   return (
     <Example title="با گروه‌ها و برچسب‌ها">
       <Select items={allItems}>
-        <SelectTrigger>
+        <SelectTrigger aria-label="خوراکی">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -267,7 +218,7 @@ function SelectLargeList() {
   return (
     <Example title="فهرست بلند">
       <Select items={items}>
-        <SelectTrigger>
+        <SelectTrigger aria-label="مورد">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -295,7 +246,7 @@ function SelectSizes() {
     <Example title="اندازه‌ها">
       <div className="flex flex-col gap-4">
         <Select items={items}>
-          <SelectTrigger size="sm">
+          <SelectTrigger aria-label="میوه" size="sm">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -309,7 +260,7 @@ function SelectSizes() {
           </SelectContent>
         </Select>
         <Select items={items}>
-          <SelectTrigger size="default">
+          <SelectTrigger aria-label="میوه" size="default">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -339,7 +290,7 @@ function SelectWithButton() {
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-2">
           <Select items={items}>
-            <SelectTrigger size="sm">
+            <SelectTrigger aria-label="میوه" size="sm">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -358,7 +309,7 @@ function SelectWithButton() {
         </div>
         <div className="flex items-center gap-2">
           <Select items={items}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="میوه">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -390,7 +341,7 @@ function SelectItemAligned() {
   return (
     <Example title="چیده با آیتم">
       <Select items={items}>
-        <SelectTrigger>
+        <SelectTrigger aria-label="میوه">
           <SelectValue />
         </SelectTrigger>
         <SelectContent alignItemWithTrigger={true}>
@@ -411,126 +362,6 @@ function SelectItemAligned() {
   )
 }
 
-function SelectWithField() {
-  const items = [
-    { label: "یک میوه انتخاب کنید", value: null },
-    { label: "سیب", value: "apple" },
-    { label: "موز", value: "banana" },
-    { label: "بلوبری", value: "blueberry" },
-    { label: "انگور", value: "grapes" },
-    { label: "آناناس", value: "pineapple" },
-  ]
-  return (
-    <Example title="با Field">
-      <Field>
-        <FieldLabel htmlFor="select-fruit">میوهٔ دلخواه</FieldLabel>
-        <Select items={items}>
-          <SelectTrigger id="select-fruit">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              {items.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-        <FieldDescription>
-          میوهٔ دلخواهتان را از فهرست انتخاب کنید.
-        </FieldDescription>
-      </Field>
-    </Example>
-  )
-}
-
-function SelectInvalid() {
-  const items = [
-    { label: "یک میوه انتخاب کنید", value: null },
-    { label: "سیب", value: "apple" },
-    { label: "موز", value: "banana" },
-    { label: "بلوبری", value: "blueberry" },
-    { label: "انگور", value: "grapes" },
-    { label: "آناناس", value: "pineapple" },
-  ]
-  return (
-    <Example title="نامعتبر">
-      <div className="flex flex-col gap-4">
-        <Select items={items}>
-          <SelectTrigger aria-invalid="true">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              {items.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-        <Field data-invalid>
-          <FieldLabel htmlFor="select-fruit-invalid">میوهٔ دلخواه</FieldLabel>
-          <Select items={items}>
-            <SelectTrigger id="select-fruit-invalid" aria-invalid>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {items.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-          <FieldError errors={[{ message: "یک میوهٔ معتبر انتخاب کنید." }]} />
-        </Field>
-      </div>
-    </Example>
-  )
-}
-
-function SelectInline() {
-  const items = [
-    { label: "فیلتر", value: null },
-    { label: "همه", value: "all" },
-    { label: "فعال", value: "active" },
-    { label: "غیرفعال", value: "inactive" },
-  ]
-  return (
-    <Example title="درون‌خطی با Input و NativeSelect">
-      <div className="flex items-center gap-2">
-        <Input placeholder="جستجو..." className="flex-1" />
-        <Select items={items}>
-          <SelectTrigger className="w-[140px]">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              {items.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-        <NativeSelect className="w-[140px]">
-          <NativeSelectOption value="">مرتب‌سازی بر اساس</NativeSelectOption>
-          <NativeSelectOption value="name">نام</NativeSelectOption>
-          <NativeSelectOption value="date">تاریخ</NativeSelectOption>
-          <NativeSelectOption value="status">وضعیت</NativeSelectOption>
-        </NativeSelect>
-      </div>
-    </Example>
-  )
-}
-
 function SelectDisabled() {
   const items = [
     { label: "یک میوه انتخاب کنید", value: null },
@@ -543,7 +374,7 @@ function SelectDisabled() {
   return (
     <Example title="غیرفعال">
       <Select items={items} disabled>
-        <SelectTrigger>
+        <SelectTrigger aria-label="میوه">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -579,45 +410,6 @@ const plans = [
   },
 ]
 
-function SelectPlan() {
-  return (
-    <Example title="طرح اشتراک">
-      <Select
-        defaultValue={plans[0]}
-        itemToStringValue={(plan: (typeof plans)[number]) => plan.name}
-      >
-        <SelectTrigger className="h-auto! w-72">
-          <SelectValue>
-            {(value: (typeof plans)[number]) => <SelectPlanItem plan={value} />}
-          </SelectValue>
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            {plans.map((plan) => (
-              <SelectItem key={plan.name} value={plan}>
-                <SelectPlanItem plan={plan} />
-              </SelectItem>
-            ))}
-          </SelectGroup>
-        </SelectContent>
-      </Select>
-    </Example>
-  )
-}
-
-function SelectPlanItem({ plan }: { plan: (typeof plans)[number] }) {
-  return (
-    <Item size="xs" className="w-full p-0">
-      <ItemContent className="gap-0 normal-case">
-        <ItemTitle className="font-sans">{plan.name}</ItemTitle>
-        <ItemDescription className="text-xs font-normal tracking-normal">
-          {plan.description}
-        </ItemDescription>
-      </ItemContent>
-    </Item>
-  )
-}
-
 function SelectMultiple() {
   const items = [
     { label: "سیب", value: "apple" },
@@ -631,16 +423,17 @@ function SelectMultiple() {
   return (
     <Example title="انتخاب چندتایی">
       <Select items={items} multiple defaultValue={[]}>
-        <SelectTrigger className="w-72">
+        <SelectTrigger aria-label="میوه‌ها" className="w-72">
           <SelectValue>
-            {(value: string[]) => {
-              if (value.length === 0) {
+            {({ value }) => {
+              const values = value as string[]
+              if (values.length === 0) {
                 return "انتخاب میوه‌ها"
               }
-              if (value.length === 1) {
-                return items.find((item) => item.value === value[0])?.label
+              if (values.length === 1) {
+                return items.find((item) => item.value === values[0])?.label
               }
-              return `${value.length} fruits selected`
+              return `${values.length} fruits selected`
             }}
           </SelectValue>
         </SelectTrigger>
@@ -681,7 +474,7 @@ function SelectInDialog() {
             </DialogDescription>
           </DialogHeader>
           <Select items={items}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="میوه">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

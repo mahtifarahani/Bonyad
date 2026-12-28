@@ -156,3 +156,27 @@ test('Typography: the type scale follows lang, also in an English island', async
     tight: -0.45,
   })
 })
+
+test('Combobox: typing in an opened field replaces the chosen label', async ({
+  page,
+}) => {
+  await openStory(page, 'bonyad-combobox--in-a-form', 'light')
+  const origin = page.getByRole('combobox', { name: 'مبدأ' })
+  await expect(origin).toHaveValue('شیراز')
+  await origin.click()
+  // Typed at once, without waiting for the list.
+  await page.keyboard.type('اصف')
+  await expect(origin).toHaveValue('اصف')
+  await expect(page.getByRole('option')).toHaveText(['اصفهان'])
+
+  // The same after a choice, when the arrow button opens the list again.
+  const city = page.getByRole('combobox', { name: 'شهر' })
+  await page.keyboard.press('Escape')
+  await city.click()
+  await page.getByRole('option', { name: 'تهران' }).click()
+  await expect(city).toHaveValue('تهران')
+  await page.getByRole('button', { name: 'نمایش گزینه‌ها' }).first().click()
+  await page.keyboard.type('شی')
+  await expect(city).toHaveValue('شی')
+  await expect(page.getByRole('option')).toHaveText(['شیراز'])
+})

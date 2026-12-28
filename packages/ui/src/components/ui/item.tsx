@@ -1,14 +1,26 @@
+"use client"
+
 import * as React from "react"
-import { mergeProps } from "@base-ui/react/merge-props"
-import { useRender } from "@base-ui/react/use-render"
+import {
+  mergeProps,
+  renderElement,
+  type RenderProp,
+} from "@ui-sdk/react/primitive"
 import { cn, tv, type VariantProps } from "tailwind-variants"
 
 import { Separator } from "@/components/ui/separator"
 
-function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
-  return (
+// Whether the nearest ItemGroup is a list, so its items are its list items.
+const ItemListContext = React.createContext(false)
+
+function ItemGroup({
+  className,
+  role = "list",
+  ...props
+}: React.ComponentProps<"div">) {
+  const group = (
     <div
-      role="list"
+      role={role}
       data-slot="item-group"
       className={cn(
         "group/item-group flex w-full flex-col gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2",
@@ -17,6 +29,7 @@ function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
       {...props}
     />
   )
+  return <ItemListContext value={role === "list"}>{group}</ItemListContext>
 }
 
 function ItemSeparator({
@@ -25,6 +38,8 @@ function ItemSeparator({
 }: React.ComponentProps<typeof Separator>) {
   return (
     <Separator
+      // A list owns only list items.
+      decorative={React.use(ItemListContext)}
       data-slot="item-separator"
       orientation="horizontal"
       className={cn("my-2", className)}
@@ -59,23 +74,45 @@ function Item({
   variant = "default",
   size = "default",
   render,
+  role,
   ...props
-}: useRender.ComponentProps<"div"> & VariantProps<typeof itemVariants>) {
-  return useRender({
-    defaultTagName: "div",
-    props: mergeProps<"div">(
+}: React.ComponentProps<"div"> & { render?: RenderProp } & VariantProps<
+    typeof itemVariants
+  >) {
+  const listed = React.use(ItemListContext)
+  // A link or a button keeps its own role, inside a list item.
+  const isListItem =
+    role === "listitem" ||
+    (React.isValidElement(render) && render.type === "li")
+  const wrapped = listed && !isListItem && Boolean(render || role)
+  const item = renderElement(
+    "div",
+    mergeProps(
+      {
+        role: listed && !wrapped ? "listitem" : role,
+        "data-slot": "item",
+        "data-variant": variant,
+        "data-size": size,
+      },
       {
         className: cn(itemVariants({ variant, size, className })),
       },
       props
     ),
-    render,
-    state: {
-      slot: "item",
-      variant,
-      size,
-    },
-  })
+    render
+  )
+  if (!listed) return item
+  return (
+    <ItemListContext value={false}>
+      {wrapped ? (
+        <div role="listitem" className="grid w-full grid-cols-1">
+          {item}
+        </div>
+      ) : (
+        item
+      )}
+    </ItemListContext>
+  )
 }
 
 const itemMediaVariants = tv({
@@ -196,3 +233,6 @@ export {
   ItemHeader,
   ItemFooter,
 }
+
+/** The props of `Item`. */
+export type ItemProps = React.ComponentProps<typeof Item>

@@ -21,10 +21,12 @@
   for lives in `COLOUR_USES` (`tooling/knowledge/ui.mjs`), which the MCP serves with the hex.
 - Each status colour has a brighter `-soft` shade (`--success-soft`) for tints and their borders,
   because a tint of the dark text colour looks grey. Use it with an opacity (`bg-success-soft/16
-  text-success`), never as text. In dark mode it is the colour itself.
+  text-success`), never as text. In dark mode it is the colour itself. A tint that can sit on a grey,
+  selected or tinted surface is `bg-tint-success-soft/16`: it is mixed with the card's colour, so nothing
+  behind it darkens it below 4.5:1. The Badge story "On Every Surface" checks every colour.
 - **Shape and colour are apart.** `variant` is shadcn's and means the shape; `color` (`primary`,
   `secondary`, `success`, `warning`, `info`, `destructive`) is Bonyad's, on `Button`, `Badge` and
-  `Alert` (`patches/craft-tones.patch`). A colour is a `tone-*` utility of `theme.css` that sets
+  `Alert` (`patches/badge.patch`, `button.patch`, `alert.patch`). A colour is a `tone-*` utility of `theme.css` that sets
   `--tone`, `--tone-foreground`, `--tone-soft` and `--tone-text`; variants read only those, so a new colour or a
   re-brand is a token change, never a component change.
 - Dark mode is the `.dark` class. Light-only fixes go under `:root:not(.dark)`, because

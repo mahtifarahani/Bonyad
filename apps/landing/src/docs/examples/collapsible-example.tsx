@@ -1,5 +1,3 @@
-"use client"
-
 import * as React from "react"
 
 import {
@@ -172,30 +170,31 @@ function CollapsibleSettings() {
                 <FieldLabel htmlFor="radius-x" className="sr-only">
                   Radius X
                 </FieldLabel>
-                <Input id="radius" placeholder="0" defaultValue={0} />
+                <Input id="radius" placeholder="0" defaultValue="0" />
               </Field>
               <Field>
                 <FieldLabel htmlFor="radius-y" className="sr-only">
                   Radius Y
                 </FieldLabel>
-                <Input id="radius" placeholder="0" defaultValue={0} />
+                <Input id="radius" placeholder="0" defaultValue="0" />
               </Field>
               <CollapsibleContent className="col-span-full grid grid-cols-subgrid gap-2">
                 <Field>
                   <FieldLabel htmlFor="radius-x" className="sr-only">
                     Radius X
                   </FieldLabel>
-                  <Input id="radius" placeholder="0" defaultValue={0} />
+                  <Input id="radius" placeholder="0" defaultValue="0" />
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="radius-y" className="sr-only">
                     Radius Y
                   </FieldLabel>
-                  <Input id="radius" placeholder="0" defaultValue={0} />
+                  <Input id="radius" placeholder="0" defaultValue="0" />
                 </Field>
               </CollapsibleContent>
             </FieldGroup>
             <CollapsibleTrigger
+              aria-label={isOpen ? "Show less" : "Show more"}
               render={<Button variant="outline" size="icon" />}
             >
               {isOpen ? (

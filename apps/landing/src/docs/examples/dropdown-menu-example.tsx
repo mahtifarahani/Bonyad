@@ -4,11 +4,6 @@ import {
   Example,
   ExampleWrapper,
 } from "./example"
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@bonyad/ui/avatar"
 import { Button } from "@bonyad/ui/button"
 import {
   Dialog,
@@ -25,7 +20,6 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuPortal,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
@@ -35,7 +29,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@bonyad/ui/dropdown-menu"
-import { IconUser, IconCreditCard, IconSettings, IconLogout, IconLayout, IconActivity, IconLayoutSidebar, IconArrowUp, IconArrowDown, IconArrowRight, IconMail, IconMessage, IconBell, IconWallet, IconBuildingBank, IconPencil, IconShare, IconArchive, IconTrash, IconRosetteDiscountCheck, IconSelector, IconCopy, IconCut, IconClipboard, IconUsers, IconCirclePlus, IconHelpCircle } from "@tabler/icons-react"
+import { IconUser, IconCreditCard, IconSettings, IconLogout, IconLayout, IconActivity, IconLayoutSidebar, IconArrowUp, IconArrowDown, IconArrowRight, IconMail, IconMessage, IconBell, IconWallet, IconBuildingBank, IconPencil, IconShare, IconArchive, IconTrash, IconCopy, IconCut, IconClipboard, IconUsers, IconCirclePlus, IconHelpCircle } from "@tabler/icons-react"
 
 export default function DropdownMenuExample() {
   return (
@@ -51,7 +45,6 @@ export default function DropdownMenuExample() {
       <DropdownMenuWithRadio />
       <DropdownMenuWithRadioIcons />
       <DropdownMenuWithDestructive />
-      <DropdownMenuWithAvatar />
       <DropdownMenuInDialog />
       <DropdownMenuWithInset />
     </ExampleWrapper>
@@ -88,31 +81,26 @@ function DropdownMenuSides() {
   return (
     <Example title="Sides" containerClassName="col-span-2">
       <div className="flex flex-wrap justify-center gap-2">
-        {(
-          [
-            "inline-start",
-            "left",
-            "top",
-            "bottom",
-            "right",
-            "inline-end",
-          ] as const
-        ).map((side) => (
-          <DropdownMenu key={side}>
-            <DropdownMenuTrigger
-              render={<Button variant="outline" className="w-fit capitalize" />}
-            >
-              {side.replace("-", " ")}
-            </DropdownMenuTrigger>
-            <DropdownMenuContent side={side}>
-              <DropdownMenuGroup>
-                <DropdownMenuItem>Profile</DropdownMenuItem>
-                <DropdownMenuItem>Billing</DropdownMenuItem>
-                <DropdownMenuItem>Settings</DropdownMenuItem>
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ))}
+        {(["start", "left", "top", "bottom", "right", "end"] as const).map(
+          (side) => (
+            <DropdownMenu key={side}>
+              <DropdownMenuTrigger
+                render={
+                  <Button variant="outline" className="w-fit capitalize" />
+                }
+              >
+                {side.replace("-", " ")}
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side={side}>
+                <DropdownMenuGroup>
+                  <DropdownMenuItem>Profile</DropdownMenuItem>
+                  <DropdownMenuItem>Billing</DropdownMenuItem>
+                  <DropdownMenuItem>Settings</DropdownMenuItem>
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )
+        )}
       </div>
     </Example>
   )
@@ -209,14 +197,12 @@ function DropdownMenuWithSubmenu() {
             <DropdownMenuItem>Team</DropdownMenuItem>
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>Invite users</DropdownMenuSubTrigger>
-              <DropdownMenuPortal>
-                <DropdownMenuSubContent>
-                  <DropdownMenuItem>Email</DropdownMenuItem>
-                  <DropdownMenuItem>Message</DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem>More...</DropdownMenuItem>
-                </DropdownMenuSubContent>
-              </DropdownMenuPortal>
+              <DropdownMenuSubContent>
+                <DropdownMenuItem>Email</DropdownMenuItem>
+                <DropdownMenuItem>Message</DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>More...</DropdownMenuItem>
+              </DropdownMenuSubContent>
             </DropdownMenuSub>
             <DropdownMenuItem>
               New Team
@@ -451,83 +437,6 @@ function DropdownMenuWithDestructive() {
   )
 }
 
-function DropdownMenuWithAvatar() {
-  const menuContent = (
-    <>
-      <DropdownMenuGroup>
-        <DropdownMenuItem>
-          <IconRosetteDiscountCheck
-          />
-          Account
-        </DropdownMenuItem>
-        <DropdownMenuItem>
-          <IconCreditCard
-          />
-          Billing
-        </DropdownMenuItem>
-        <DropdownMenuItem>
-          <IconBell
-          />
-          Notifications
-        </DropdownMenuItem>
-      </DropdownMenuGroup>
-      <DropdownMenuSeparator />
-      <DropdownMenuItem>
-        <IconLogout
-        />
-        Sign Out
-      </DropdownMenuItem>
-    </>
-  )
-
-  return (
-    <Example title="With Avatar">
-      <div className="flex items-center justify-between gap-4">
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                variant="outline"
-                className="h-12 justify-start px-2 md:max-w-[200px] style-sera:font-normal style-sera:tracking-normal style-sera:normal-case"
-              />
-            }
-          >
-            <Avatar>
-              <AvatarImage src="https://github.com/shadcn.png" alt="Shadcn" />
-              <AvatarFallback className="rounded-lg">CN</AvatarFallback>
-            </Avatar>
-            <div className="grid flex-1 text-start text-sm leading-tight">
-              <span className="truncate font-semibold">shadcn</span>
-              <span className="truncate text-xs text-muted-foreground">
-                shadcn@example.com
-              </span>
-            </div>
-            <IconSelector className="ms-auto text-muted-foreground" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent className="w-(--anchor-width) min-w-56">
-            {menuContent}
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button variant="ghost" size="icon" className="rounded-full" />
-            }
-          >
-            <Avatar>
-              <AvatarImage src="https://github.com/shadcn.png" alt="shadcn" />
-              <AvatarFallback>LR</AvatarFallback>
-            </Avatar>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" side="top">
-            {menuContent}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-    </Example>
-  )
-}
-
 function DropdownMenuInDialog() {
   return (
     <Example title="In Dialog">
@@ -567,15 +476,13 @@ function DropdownMenuInDialog() {
               <DropdownMenuSeparator />
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>More Options</DropdownMenuSubTrigger>
-                <DropdownMenuPortal>
-                  <DropdownMenuSubContent>
-                    <DropdownMenuItem>Save Page...</DropdownMenuItem>
-                    <DropdownMenuItem>Create Shortcut...</DropdownMenuItem>
-                    <DropdownMenuItem>Name Window...</DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem>Developer Tools</DropdownMenuItem>
-                  </DropdownMenuSubContent>
-                </DropdownMenuPortal>
+                <DropdownMenuSubContent>
+                  <DropdownMenuItem>Save Page...</DropdownMenuItem>
+                  <DropdownMenuItem>Create Shortcut...</DropdownMenuItem>
+                  <DropdownMenuItem>Name Window...</DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem>Developer Tools</DropdownMenuItem>
+                </DropdownMenuSubContent>
               </DropdownMenuSub>
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive">
@@ -655,14 +562,12 @@ function DropdownMenuWithInset() {
           <DropdownMenuSeparator />
           <DropdownMenuSub>
             <DropdownMenuSubTrigger inset>More Options</DropdownMenuSubTrigger>
-            <DropdownMenuPortal>
-              <DropdownMenuSubContent>
-                <DropdownMenuGroup>
-                  <DropdownMenuItem>Save Page...</DropdownMenuItem>
-                  <DropdownMenuItem>Create Shortcut...</DropdownMenuItem>
-                </DropdownMenuGroup>
-              </DropdownMenuSubContent>
-            </DropdownMenuPortal>
+            <DropdownMenuSubContent>
+              <DropdownMenuGroup>
+                <DropdownMenuItem>Save Page...</DropdownMenuItem>
+                <DropdownMenuItem>Create Shortcut...</DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuSubContent>
           </DropdownMenuSub>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -732,30 +637,28 @@ function DropdownMenuComplex() {
                 />
                 Invite Users
               </DropdownMenuSubTrigger>
-              <DropdownMenuPortal>
-                <DropdownMenuSubContent>
-                  <DropdownMenuGroup>
-                    <DropdownMenuItem>
-                      <IconMail
-                      />
-                      Email
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                      <IconMessage
-                      />
-                      Message
-                    </DropdownMenuItem>
-                  </DropdownMenuGroup>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuGroup>
-                    <DropdownMenuItem>
-                      <IconCirclePlus
-                      />
-                      More...
-                    </DropdownMenuItem>
-                  </DropdownMenuGroup>
-                </DropdownMenuSubContent>
-              </DropdownMenuPortal>
+              <DropdownMenuSubContent>
+                <DropdownMenuGroup>
+                  <DropdownMenuItem>
+                    <IconMail
+                    />
+                    Email
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <IconMessage
+                    />
+                    Message
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  <DropdownMenuItem>
+                    <IconCirclePlus
+                    />
+                    More...
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+              </DropdownMenuSubContent>
             </DropdownMenuSub>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />

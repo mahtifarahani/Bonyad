@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 import { useRavandStrings } from '@bonyad/ravand/app'
 import {
   Form,
@@ -6,16 +8,23 @@ import {
   useLeaveGuard,
 } from '@bonyad/ravand/form'
 import { FieldGroup } from '@bonyad/ui/field'
-import { useMutation } from '@tanstack/react-query'
+import { cropImage, type ImageCrop } from '@bonyad/ui/image-cropper'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import type { z } from 'zod'
 
 import { useDemoLocale } from '@/modules/Panel/i18n'
 
-import { saveProduct } from '../../api'
+import { productTagsQuery, saveProduct } from '../../api'
 import { PRODUCT_CATEGORY_LABELS, PRODUCT_STATUS_LABELS } from '../../constants'
 import { productMessages } from '../../messages'
-import { createProductFormSchema } from '../../schemas'
+import {
+  createProductFormSchema,
+  MAX_PRODUCT_TAGS,
+  toProductTags,
+} from '../../schemas'
 import type { Product } from '../../types'
+import { toDataUrl } from '../../utils/toDataUrl'
+import { ProductPhotoCropper } from '../ProductPhotoCropper'
 
 type ProductFormValues = Omit<
   z.input<ReturnType<typeof createProductFormSchema>>,
@@ -36,6 +45,8 @@ export function ProductForm({
   const { formatNumber } = useRavandStrings()
   const t = productMessages[locale]
   const schema = createProductFormSchema(locale)
+  const tags = useQuery(productTagsQuery())
+  const [crop, setCrop] = useState<ImageCrop>()
   const save = useMutation(saveProduct(product?.id))
   const defaultValues: ProductFormValues = {
     sku: product?.sku ?? '',
@@ -49,14 +60,28 @@ export function ProductForm({
     rating: product?.rating ?? 3,
     description: product?.description ?? '',
     descriptionEn: product?.descriptionEn ?? '',
+    tags: product?.tags.map((tag) => tag[locale]) ?? [],
     files: [],
   }
   const form = useAppForm({
     defaultValues,
     validators: { onChange: schema },
     onSubmit: async ({ value }) => {
-      const { files: _files, ...input } = schema.parse(value)
-      await save.mutateAsync(input)
+      const { files, tags: texts, ...input } = schema.parse(value)
+      const file = files?.[0]
+      // The mock API keeps the photo in JSON; a real one takes the file as `FormData`.
+      const photo =
+        file && crop
+          ? await toDataUrl(await cropImage(file, crop, { width: 640 }))
+          : undefined
+      await save.mutateAsync({
+        ...input,
+        tags: toProductTags(texts, [
+          ...(product?.tags ?? []),
+          ...(tags.data ?? []),
+        ]),
+        photo,
+      })
       onSuccess()
     },
   })
@@ -118,6 +143,16 @@ export function ProductForm({
           {(field) => <field.Textarea label={t.descriptionEn} dir="ltr" />}
         </form.AppField>
       </FieldGroup>
+      <form.AppField name="tags">
+        {(field) => (
+          <field.TokenInput
+            label={t.tags}
+            description={t.tagsHelp}
+            max={MAX_PRODUCT_TAGS}
+            suggestions={tags.data?.map((tag) => tag[locale]) ?? []}
+          />
+        )}
+      </form.AppField>
       <form.AppField name="featured">
         {(field) => <field.Switch label={t.featured} />}
       </form.AppField>
@@ -137,6 +172,13 @@ export function ProductForm({
           />
         )}
       </form.AppField>
+      <form.Subscribe selector={(state) => state.values.files?.[0]}>
+        {(file) =>
+          file?.type.startsWith('image/') && (
+            <ProductPhotoCropper file={file} onCropChange={setCrop} />
+          )
+        }
+      </form.Subscribe>
       <FormActions>
         <form.SubmitButton />
       </FormActions>

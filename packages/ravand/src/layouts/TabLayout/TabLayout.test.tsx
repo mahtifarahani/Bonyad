@@ -29,6 +29,15 @@ describe('TabLayout', () => {
     ).toBe('true')
   })
 
+  it('moves focus with the arrow keys and stays on the page', async () => {
+    const router = renderApp('/orders/7')
+    const [first, second] = await screen.findAllByRole('tab')
+    first.focus()
+    fireEvent.keyDown(first, { key: 'ArrowLeft' })
+    await waitFor(() => expect(document.activeElement).toBe(second))
+    expect(router.state.location.pathname).toBe('/orders/7')
+  })
+
   it('shows a tab that needs a permission to a user who has it', async () => {
     renderApp('/orders/7', ['orders.read', 'orders.audit'])
     expect(await screen.findByRole('tab', { name: 'تاریخچه' })).toBeTruthy()

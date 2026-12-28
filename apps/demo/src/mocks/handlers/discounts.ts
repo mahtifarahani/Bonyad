@@ -1,3 +1,4 @@
+import { normalizeSearchText } from '@bonyad/ui/lib/locale'
 import { delay, http, HttpResponse } from 'msw'
 
 import {
@@ -318,7 +319,7 @@ const list = http.get('/api/discounts', async ({ request }) => {
   const size = Number(params.get('size') ?? 10)
   const statuses = params.get('status')?.split(',').filter(Boolean) ?? []
   const type = params.get('type')
-  const q = params.get('q')?.trim().toLowerCase()
+  const q = normalizeSearchText(params.get('q') ?? '')
   const [field, dir] = (params.get('sort') ?? 'endsAt.desc').split('.') as [
     'code' | 'value' | 'usedCount' | 'endsAt',
     'asc' | 'desc',
@@ -330,9 +331,9 @@ const list = http.get('/api/discounts', async ({ request }) => {
     .filter(
       (d) =>
         !q ||
-        d.code.toLowerCase().includes(q) ||
-        d.titleFa.toLowerCase().includes(q) ||
-        d.titleEn.toLowerCase().includes(q),
+        normalizeSearchText(d.code).includes(q) ||
+        normalizeSearchText(d.titleFa).includes(q) ||
+        normalizeSearchText(d.titleEn).includes(q),
     )
     .toSorted(
       (a, b) => (a[field] > b[field] ? 1 : -1) * (dir === 'desc' ? -1 : 1),
@@ -348,14 +349,16 @@ const searchProducts = http.get(
   '/api/discounts/products',
   async ({ request }) => {
     await delay(120)
-    const q = new URL(request.url).searchParams.get('q')?.trim().toLowerCase()
+    const q = normalizeSearchText(
+      new URL(request.url).searchParams.get('q') ?? '',
+    )
     const matched = products
       .filter(
         (p) =>
           !q ||
-          p.name.toLowerCase().includes(q) ||
-          p.nameEn.toLowerCase().includes(q) ||
-          p.sku.toLowerCase().includes(q),
+          normalizeSearchText(p.name).includes(q) ||
+          normalizeSearchText(p.nameEn).includes(q) ||
+          normalizeSearchText(p.sku).includes(q),
       )
       .slice(0, 12)
       .map((p) => ({

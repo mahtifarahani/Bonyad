@@ -16,6 +16,8 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // A calendar is slow in jsdom when every package's tests run at once (the pre-push hook).
+    testTimeout: 20_000,
     setupFiles: ['src/test/setup.ts'],
     passWithNoTests: true,
   },

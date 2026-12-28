@@ -110,7 +110,8 @@ export function PreviewToolbar({
           <ToggleGroup
             aria-label={tx('اندازهٔ صفحه', 'Screen size')}
             value={[device]}
-            onValueChange={([next]) => next && onDevice(next as Device)}
+            deselectable={false}
+            onValueChange={([next]) => onDevice(next as Device)}
             spacing={0}
             className="h-8 rounded-lg bg-muted p-0.5"
           >
@@ -187,7 +188,7 @@ export function PreviewToolbar({
               />
               <DropdownMenuItem
                 disabled={!visible || checking}
-                onClick={onCheck}
+                onSelect={onCheck}
               >
                 <Icon name="inspect" />
                 {tx('بررسی دوباره', 'Check again')}
@@ -196,7 +197,7 @@ export function PreviewToolbar({
               <DropdownMenuCheckboxItem
                 checked={shown?.mode === 'compare'}
                 disabled={compareDisabled}
-                closeOnClick
+                closeOnSelect
                 onCheckedChange={(on) =>
                   void (on ? slot.show('compare') : slot.hide())
                 }
@@ -230,13 +231,13 @@ export function PreviewToolbar({
                 <DropdownMenuLabel>
                   {tx('عرض دسکتاپ', 'Desktop width')}
                 </DropdownMenuLabel>
-                <DropdownMenuRadioItem value="1440" closeOnClick>
+                <DropdownMenuRadioItem value="1440" closeOnSelect>
                   {tx('۱۴۴۰', '1440')}
                 </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="1280" closeOnClick>
+                <DropdownMenuRadioItem value="1280" closeOnSelect>
                   {tx('۱۲۸۰', '1280')}
                 </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="panel" closeOnClick>
+                <DropdownMenuRadioItem value="panel" closeOnSelect>
                   {tx('هم‌عرض پنل', 'Fit the panel')}
                 </DropdownMenuRadioItem>
               </DropdownMenuRadioGroup>

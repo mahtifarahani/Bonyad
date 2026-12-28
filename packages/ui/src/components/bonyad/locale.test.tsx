@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
-import { DirectionProvider } from '@/components/ui/direction'
+import { DirectionProvider } from '@/components/bonyad/direction'
 import {
   InputOTP,
   InputOTPGroup,
@@ -169,7 +169,7 @@ describe('numbers and money', () => {
   it('InputOTP shows the digits of the locale', () => {
     render(
       <LocaleProvider locale="ar-EG">
-        <InputOTP maxLength={2} value="12" onChange={() => {}}>
+        <InputOTP aria-label="Code" maxLength={2} value="12">
           <InputOTPGroup>
             <InputOTPSlot index={0} />
             <InputOTPSlot index={1} />
@@ -178,7 +178,7 @@ describe('numbers and money', () => {
       </LocaleProvider>,
     )
     expect(
-      document.querySelector('[data-slot=input-otp-group]')?.textContent,
+      document.querySelector('[data-slot=otp-input-group]')?.textContent,
     ).toBe('١٢')
   })
 })
