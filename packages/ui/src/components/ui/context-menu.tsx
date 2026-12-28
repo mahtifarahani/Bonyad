@@ -4,6 +4,10 @@ import * as React from "react"
 import * as MenuPrimitive from "@ui-sdk/react/menu"
 import { cn } from "tailwind-variants"
 import {
+  LabelScope,
+  useLabelPart,
+} from "@/components/bonyad/shared/group-label"
+import {
   useSubmenuPress,
   withPhoneDrawerGrip,
 } from "@/components/bonyad/shared/phone-drawer"
@@ -53,7 +57,11 @@ function ContextMenuContent({
 function ContextMenuGroup({
   ...props
 }: React.ComponentProps<typeof MenuPrimitive.MenuGroup>) {
-  return <MenuPrimitive.MenuGroup {...props} />
+  return (
+    <LabelScope value={true}>
+      <MenuPrimitive.MenuGroup {...props} />
+    </LabelScope>
+  )
 }
 
 function ContextMenuLabel({
@@ -63,8 +71,9 @@ function ContextMenuLabel({
 }: React.ComponentProps<typeof MenuPrimitive.MenuGroupLabel> & {
   inset?: boolean
 }) {
+  const Label = useLabelPart(MenuPrimitive.MenuGroupLabel)
   return (
-    <MenuPrimitive.MenuGroupLabel
+    <Label
       data-inset={inset}
       className={cn(
         "px-2.5 py-1.5 text-xs font-medium text-muted-foreground data-inset:ps-8",
@@ -146,16 +155,18 @@ function ContextMenuSubContent({
   ...props
 }: React.ComponentProps<typeof MenuPrimitive.MenuSubContent>) {
   return (
-    <MenuPrimitive.MenuSubContent
-      align={align}
-      alignOffset={alignOffset}
-      side={side}
-      sideOffset={sideOffset}
-      className={cn("max-h-(--available-height) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1.5 text-popover-foreground shadow-lg ring-1 ring-border duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
-      {...props}
-    >
-      {withPhoneDrawerGrip(children)}
-    </MenuPrimitive.MenuSubContent>
+    <LabelScope value={false}>
+      <MenuPrimitive.MenuSubContent
+        align={align}
+        alignOffset={alignOffset}
+        side={side}
+        sideOffset={sideOffset}
+        className={cn("max-h-(--available-height) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1.5 text-popover-foreground shadow-lg ring-1 ring-border duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
+        {...props}
+      >
+        {withPhoneDrawerGrip(children)}
+      </MenuPrimitive.MenuSubContent>
+    </LabelScope>
   )
 }
 
@@ -201,7 +212,11 @@ function ContextMenuCheckboxItem({
 function ContextMenuRadioGroup({
   ...props
 }: React.ComponentProps<typeof MenuPrimitive.MenuRadioGroup>) {
-  return <MenuPrimitive.MenuRadioGroup {...props} />
+  return (
+    <LabelScope value={true}>
+      <MenuPrimitive.MenuRadioGroup {...props} />
+    </LabelScope>
+  )
 }
 
 function ContextMenuRadioItem({

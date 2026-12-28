@@ -4,6 +4,10 @@ import { UiStringsContext } from "@/lib/ui-strings"
 import * as React from "react"
 import * as ComboboxPrimitive from "@ui-sdk/react/combobox"
 import { cn } from "tailwind-variants"
+import {
+  LabelScope,
+  useLabelPart,
+} from "@/components/bonyad/shared/group-label"
 import { useListAnnouncement } from "@/components/bonyad/shared/list-data"
 import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
 
@@ -292,7 +296,9 @@ function ComboboxGroup({
   ...props
 }: React.ComponentProps<typeof ComboboxPrimitive.ComboboxGroup>) {
   return (
-    <ComboboxPrimitive.ComboboxGroup className={cn(className)} {...props} />
+    <LabelScope value={true}>
+      <ComboboxPrimitive.ComboboxGroup className={cn(className)} {...props} />
+    </LabelScope>
   )
 }
 
@@ -300,8 +306,9 @@ function ComboboxLabel({
   className,
   ...props
 }: React.ComponentProps<typeof ComboboxPrimitive.ComboboxGroupLabel>) {
+  const Label = useLabelPart(ComboboxPrimitive.ComboboxGroupLabel)
   return (
-    <ComboboxPrimitive.ComboboxGroupLabel
+    <Label
       className={cn("px-2 py-1.5 text-xs text-muted-foreground", className)}
       {...props}
     />

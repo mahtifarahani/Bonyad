@@ -3,6 +3,10 @@
 import * as React from "react"
 import * as SelectPrimitive from "@ui-sdk/react/select"
 import { cn } from "tailwind-variants"
+import {
+  LabelScope,
+  useLabelPart,
+} from "@/components/bonyad/shared/group-label"
 import { usePhoneDrawer } from "@/components/bonyad/shared/phone-drawer"
 import { IconSelector, IconCheck } from "@tabler/icons-react"
 
@@ -31,10 +35,12 @@ function SelectGroup({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.SelectGroup>) {
   return (
-    <SelectPrimitive.SelectGroup
-      className={cn("scroll-my-1.5 p-1.5", className)}
-      {...props}
-    />
+    <LabelScope value={true}>
+      <SelectPrimitive.SelectGroup
+        className={cn("scroll-my-1.5 p-1.5", className)}
+        {...props}
+      />
+    </LabelScope>
   )
 }
 
@@ -104,8 +110,9 @@ function SelectLabel({
   className,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.SelectGroupLabel>) {
+  const Label = useLabelPart(SelectPrimitive.SelectGroupLabel)
   return (
-    <SelectPrimitive.SelectGroupLabel
+    <Label
       className={cn("px-2 py-1.5 text-xs text-muted-foreground", className)}
       {...props}
     />
