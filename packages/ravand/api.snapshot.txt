@@ -114,7 +114,7 @@ export { createRavandStrings, enRavandStrings, faRavandStrings, type RavandDateV
 export { ThemeToggle, type ThemeToggleProps } from './ThemeToggle/ThemeToggle';
 export { useRavandStrings } from './useRavandStrings/useRavandStrings';
 export { type Shortcut, useShortcuts } from './useShortcuts/useShortcuts';
-export { type RavandTheme, type ThemeConfig, useTheme, } from './useTheme/useTheme';
+export { type RavandTheme, type ThemeConfig, type ThemeTransitionOrigin, transitionTheme, useTheme, } from './useTheme/useTheme';
 
 === app/strings.d.ts
 import { type DateValue } from '@bonyad/ui/lib/locale';
@@ -240,6 +240,16 @@ export declare function useShortcuts(): Shortcut[];
 import { type ThemeProviderProps, type UseThemeProps } from 'next-themes';
 export type ThemeConfig = Omit<ThemeProviderProps, 'children'>;
 export type RavandTheme = UseThemeProps;
+export type ThemeTransitionOrigin = {
+    x: number;
+    y: number;
+} | {
+    clientX?: number;
+    clientY?: number;
+    currentTarget?: EventTarget | null;
+    target?: EventTarget | null;
+} | Element | null | undefined;
+export declare function transitionTheme(update: () => void, origin?: ThemeTransitionOrigin): void;
 export declare function useTheme(): RavandTheme;
 
 === dialog/ConfirmButton/ConfirmButton.d.ts

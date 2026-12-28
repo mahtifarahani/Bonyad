@@ -5,7 +5,7 @@ import { IconMoon, IconSun } from '@tabler/icons-react'
 import { cn } from 'tailwind-variants'
 
 import { useRavandStrings } from '../useRavandStrings/useRavandStrings'
-import { useTheme } from '../useTheme/useTheme'
+import { transitionTheme, useTheme } from '../useTheme/useTheme'
 
 export type ThemeToggleProps = Omit<
   ComponentProps<typeof Button>,
@@ -37,13 +37,15 @@ export function ThemeToggle({
       aria-label={label}
       title={label}
       {...props}
-      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      onClick={(event) =>
+        transitionTheme(() => setTheme(isDark ? 'light' : 'dark'), event)
+      }
     >
       <span className="relative inline-flex size-4 items-center justify-center">
         <IconSun
           aria-hidden
           className={cn(
-            'size-4 transition-[opacity,transform] duration-200 motion-reduce:transition-opacity',
+            'size-4 transition-[opacity,scale,rotate] duration-200 motion-reduce:transition-opacity',
             isDark
               ? 'scale-100 rotate-0 opacity-100'
               : 'scale-75 rotate-45 opacity-0 motion-reduce:scale-100 motion-reduce:rotate-0',
@@ -52,7 +54,7 @@ export function ThemeToggle({
         <IconMoon
           aria-hidden
           className={cn(
-            'absolute inset-0 size-4 transition-[opacity,transform] duration-200 motion-reduce:transition-opacity',
+            'absolute inset-0 size-4 transition-[opacity,scale,rotate] duration-200 motion-reduce:transition-opacity',
             isDark
               ? 'scale-75 -rotate-45 opacity-0 motion-reduce:scale-100 motion-reduce:rotate-0'
               : 'scale-100 rotate-0 opacity-100',

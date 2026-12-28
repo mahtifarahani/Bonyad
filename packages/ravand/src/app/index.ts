@@ -32,5 +32,7 @@ export { type Shortcut, useShortcuts } from './useShortcuts/useShortcuts'
 export {
   type RavandTheme,
   type ThemeConfig,
+  type ThemeTransitionOrigin,
+  transitionTheme,
   useTheme,
 } from './useTheme/useTheme'

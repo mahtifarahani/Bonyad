@@ -24,6 +24,7 @@ import { useNavigate } from '@tanstack/react-router'
 import {
   HotkeyKbd,
   ravandHotkeys,
+  transitionTheme,
   useRavandStrings,
   useShortcuts,
   useTheme,
@@ -204,7 +205,11 @@ function PaletteBody({
           ))}
           <CommandItem
             value={isDark ? t.switchToLight : t.switchToDark}
-            onSelect={() => run(() => setTheme(isDark ? 'light' : 'dark'))}
+            onSelect={() =>
+              run(() =>
+                transitionTheme(() => setTheme(isDark ? 'light' : 'dark')),
+              )
+            }
           >
             {isDark ? <IconSun aria-hidden /> : <IconMoon aria-hidden />}
             <span>{isDark ? t.switchToLight : t.switchToDark}</span>

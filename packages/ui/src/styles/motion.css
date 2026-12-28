@@ -803,3 +803,21 @@
     transform: none;
   }
 }
+
+/* --------------------------------------------------------------------------
+ * 11. Theme reveal — disable default View Transition cross-fade during a
+ *     circular theme switch so WAAPI drives `::view-transition-new(root)`.
+ * -------------------------------------------------------------------------- */
+:root[data-theme-transition]::view-transition-old(root),
+:root[data-theme-transition]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root[data-theme-transition]::view-transition-old(root) {
+  z-index: 1;
+}
+
+:root[data-theme-transition]::view-transition-new(root) {
+  z-index: 2;
+}
