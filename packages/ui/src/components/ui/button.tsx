@@ -8,13 +8,13 @@ const buttonVariants = tv({
     variants: {
       variant: {
         default:
-          "bg-primary font-semibold text-primary-foreground shadow-(--shadow-primary) hover:bg-(--primary-hover) aria-expanded:bg-(--primary-hover)",
+          "bg-primary bg-clip-border font-semibold text-primary-foreground shadow-(--shadow-primary) hover:bg-(--primary-hover) aria-expanded:bg-(--primary-hover)",
         outline:
           "border-border bg-card text-foreground shadow-xs hover:border-(--input-hover) hover:bg-accent/60 aria-expanded:bg-accent/60 aria-expanded:text-foreground dark:hover:bg-accent",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "bg-secondary bg-clip-border text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
-          "hover:bg-accent hover:text-foreground aria-expanded:bg-accent aria-expanded:text-foreground",
+          "bg-clip-border hover:bg-accent hover:text-foreground aria-expanded:bg-accent aria-expanded:text-foreground",
         destructive:
           "border-destructive-soft/50 bg-tint-destructive-soft/16 text-destructive hover:border-destructive-soft/80 hover:bg-tint-destructive-soft/24 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:border-destructive-soft/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
@@ -52,7 +52,7 @@ const buttonVariants = tv({
         variant: "secondary",
         color: ["primary", "success", "warning", "info", "destructive"],
         class:
-          "border-tone-soft/50 bg-tint-tone-soft/16 text-tone-text hover:border-tone-soft/80 hover:bg-tint-tone-soft/24 aria-expanded:bg-tint-tone-soft/24 aria-expanded:text-tone-text dark:border-tone-soft/30 focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
+          "border-tone-soft/50 bg-tint-tone-soft/16 bg-clip-padding text-tone-text hover:border-tone-soft/80 hover:bg-tint-tone-soft/24 aria-expanded:bg-tint-tone-soft/24 aria-expanded:text-tone-text dark:border-tone-soft/30 focus-visible:border-tone-text/40 focus-visible:ring-tone-text/20 dark:focus-visible:ring-tone-text/40",
       },
       {
         variant: "outline",

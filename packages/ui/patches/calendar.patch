@@ -7,10 +7,14 @@ Why:
    also applied Button's `disabled:opacity-50` (double-fading muted text to 25%); keep disabled
    days as crisp `text-muted-foreground` with `disabled:opacity-100`.
 4. A day's props carry the HTML `color` attribute (any string), which is not Button's `color`.
+5. Every `CalendarDayButton` has `z-10`, so a later sibling's hover background painted over the
+   focused day's 3px focus ring (and `range_start`/`range_end` cells trap z-index in `z-0`).
+   Elevate both the focused `<td>` (`data-[focused=true]:z-20 has-focus-visible:z-20`) and button
+   (`group-data-[focused=true]/day:z-20 focus-visible:z-20`).
 
 --- a/packages/ui/src/components/ui/calendar.tsx
 +++ b/packages/ui/src/components/ui/calendar.tsx
-@@ -89,16 +89,16 @@
+@@ -89,19 +89,20 @@
          month_grid: cn("w-full border-collapse", defaultClassNames.month_grid),
          weekdays: cn("flex", defaultClassNames.weekdays),
          weekday: cn(
@@ -29,7 +33,11 @@ Why:
            defaultClassNames.week_number
          ),
          day: cn(
-@@ -115,15 +115,15 @@
++          "data-[focused=true]:z-20 has-focus-visible:z-20",
+           "group/day relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center select-none [&:last-child[data-selected=true]_button]:rounded-e-(--cell-radius)",
+           props.showWeekNumber
+             ? "[&:nth-child(2)[data-selected=true]_button]:rounded-s-(--cell-radius)"
+@@ -115,15 +116,15 @@
            defaultClassNames.range_end
          ),
          today: cn(
@@ -47,12 +55,12 @@ Why:
            defaultClassNames.disabled
          ),
          hidden: cn("invisible", defaultClassNames.hidden),
-@@ -214,11 +214,13 @@
+@@ -214,11 +215,13 @@
        data-range-end={modifiers.range_end}
        data-range-middle={modifiers.range_middle}
        className={cn(
 -        "relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 border-0 leading-none font-normal group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-[3px] group-data-[focused=true]/day:ring-ring/50 data-[range-end=true]:rounded-(--cell-radius) data-[range-end=true]:rounded-e-(--cell-radius) data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-muted data-[range-middle=true]:text-foreground data-[range-start=true]:rounded-(--cell-radius) data-[range-start=true]:rounded-s-(--cell-radius) data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground dark:hover:text-foreground [&>span]:text-xs [&>span]:opacity-70",
-+        "relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 border-0 leading-none font-normal disabled:opacity-100 group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-[3px] group-data-[focused=true]/day:ring-ring/50 data-[range-end=true]:rounded-(--cell-radius) data-[range-end=true]:rounded-e-(--cell-radius) data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-muted data-[range-middle=true]:text-foreground data-[range-start=true]:rounded-(--cell-radius) data-[range-start=true]:rounded-s-(--cell-radius) data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground dark:hover:text-foreground [&>span]:text-xs [&>span]:opacity-70",
++        "relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 border-0 leading-none font-normal disabled:opacity-100 focus-visible:z-20 group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-20 group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-[3px] group-data-[focused=true]/day:ring-ring/50 data-[range-end=true]:rounded-(--cell-radius) data-[range-end=true]:rounded-e-(--cell-radius) data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-muted data-[range-middle=true]:text-foreground data-[range-start=true]:rounded-(--cell-radius) data-[range-start=true]:rounded-s-(--cell-radius) data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground dark:hover:text-foreground [&>span]:text-xs [&>span]:opacity-70",
          defaultClassNames.day,
          className
        )}
