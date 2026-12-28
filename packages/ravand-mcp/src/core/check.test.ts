@@ -669,3 +669,161 @@ describe('ravand check', () => {
     expect(check(arrowBeforeCurrency).problems).toEqual([])
   })
 })
+
+const PAGE = `export function OrdersPage() { return <table.DataTableToolbar /> }
+import { ordersSearch } from './schemas'
+`
+const CONSTANTS = `export const ORDER_COLORS = { paid: 'success', in_transit: 'info' }
+export const ORDER_LABELS: Record<Status, string> = { paid: 'پرداخت‌شده', in_transit: 'در راه' }
+export const ORDER_STATUSES = Object.keys(ORDER_LABELS) as [Status, ...Status[]]
+`
+const schemas = (filter: string) =>
+  `import { ORDER_STATUSES } from './constants'
+export const ordersSearch = tableSearch({
+  filters: {
+    q: z.string().optional().meta({ label: 'جستجو' }),
+    status: ${filter},
+  },
+  sort: ['total'],
+})
+`
+
+describe('filter-options', () => {
+  const problems = (filter: string, page = PAGE) =>
+    check(
+      app({
+        'modules/Orders/constants.ts': CONSTANTS,
+        'modules/Orders/schemas.ts': schemas(filter),
+        'modules/Orders/Page.tsx': page,
+      }),
+    ).problems.filter(({ rule }) => rule === 'filter-options')
+
+  it('gives the line to write for an enum filter without options', () => {
+    const [problem, ...rest] = problems(
+      "z\n      .array(z.enum(ORDER_STATUSES))\n      .optional()\n      .meta({ label: 'وضعیت' })",
+    )
+    expect(rest).toEqual([])
+    expect(problem).toMatchObject({
+      file: 'modules/Orders/schemas.ts',
+      line: 5,
+      message: expect.stringContaining('(paid, in_transit)'),
+    })
+    expect(problem!.fix).toContain(
+      "Write .meta({ label: 'وضعیت', options: ORDER_LABELS }) and import { ORDER_LABELS } from './constants'.",
+    )
+  })
+
+  it('finds the labels by their keys, and lists the values when there are none', () => {
+    expect(
+      problems("z.enum(['paid', 'in_transit']).optional()")[0]!.fix,
+    ).toContain('options: ORDER_LABELS })')
+    expect(
+      problems(
+        "z.enum(['low', 'high']).optional().meta({ label: 'اولویت' })",
+      )[0]!.fix,
+    ).toContain("options: { low: '…', high: '…' } })")
+  })
+
+  it.each([
+    [
+      "z.enum(ORDER_STATUSES).optional().meta({ label: 'x', options: ORDER_LABELS })",
+    ],
+    ['z.enum(ORDER_STATUSES).optional().meta({ hidden: true })'],
+    ['z.enum(ORDER_STATUSES).optional().meta(hidden)'],
+    ["z.enum(ORDER_STATUSES).optional().meta({ ...shared, label: 'x' })"],
+    // Its options come from the server.
+    ["z.array(z.string()).optional().meta({ label: 'محله' })"],
+    // The values are the words the user reads.
+    [
+      "z.enum(['Ready for approval', 'Paid']).optional().meta({ label: 'Status' })",
+    ],
+  ])('says nothing about %s', (filter) => {
+    expect(problems(filter)).toEqual([])
+  })
+
+  it('says nothing when the page draws its own filters', () => {
+    const filter = "z.enum(ORDER_STATUSES).optional().meta({ label: 'x' })"
+    const own = PAGE.replace(
+      '<table.DataTableToolbar />',
+      "<table.DataTableToolbar>{(bind) => <Status {...bind('status')} />}</table.DataTableToolbar>",
+    )
+    expect(problems(filter, own)).toEqual([])
+    expect(
+      problems(
+        filter,
+        PAGE.replace('<table.DataTableToolbar />', '<Filters />'),
+      ),
+    ).toEqual([])
+  })
+})
+
+describe('package-export', () => {
+  const problems = (code: string, files: Record<string, string> = {}) => {
+    const dir = app({ 'src/hooks/x.ts': code, ...files })
+    return check(join(dir, 'src')).problems
+  }
+
+  it('names the real exports for a guessed one, or where the name lives', () => {
+    const found = problems(
+      "import {\n  useAppTable,\n  DataTableFilters,\n  type RowActionProps,\n  CreateButton as New,\n} from '@bonyad/ravand/table'\n",
+    )
+    expect(found.map(({ rule, line }) => `${rule}:${line}`)).toEqual([
+      'package-export:3',
+      'package-export:5',
+    ])
+    expect(found[0]!.fix).toMatch(/^It exports DataTable/)
+    expect(found[1]!.fix).toBe(
+      "Import CreateButton from '@bonyad/ravand/layouts'.",
+    )
+  })
+
+  it('takes the installed version at its word', () => {
+    const installed = {
+      'node_modules/@bonyad/ravand/package.json': JSON.stringify({
+        exports: { './table': { types: './table.d.ts' } },
+      }),
+      'node_modules/@bonyad/ravand/table.d.ts':
+        "export { type A, NewThing } from './x';\n",
+    }
+    const code = (name: string) =>
+      `import { ${name} } from '@bonyad/ravand/table'\n`
+    expect(problems(code('NewThing'), installed)).toEqual([])
+    expect(problems(code('Gone'), installed)[0]!.fix).toContain('A, NewThing')
+  })
+})
+
+describe('suggestions', () => {
+  it('names an older way without failing the check', () => {
+    const result = check(
+      app({
+        'modules/Orders/Page.tsx': `export function OrdersPage() {
+  useHotkey(ravandHotkeys.create, create)
+  return <PageLayout actions={<Button><IconPlus />New<HotkeyKbd hotkey={ravandHotkeys.create} /></Button>} />
+}
+`,
+        'modules/Panel/errors.ts': `export const errors = {
+  toMessage: (error) =>
+    error instanceof Error ? error.message : 'خطا',
+}
+`,
+      }),
+    )
+    expect(result.problems).toEqual([])
+    expect(
+      result.suggestions.map(({ rule, line }) => `${rule}:${line}`),
+    ).toEqual(['create-button:2', 'error-message:2'])
+    expect(formatCheck(result)).toContain('suggestions (2)')
+    expect(formatCheck(result)).toContain('0 problems')
+  })
+
+  it('has none for an API error of its own, or a CreateButton', () => {
+    expect(
+      check(
+        app({
+          'modules/Orders/Page.tsx': `export function OrdersPage() { useHotkey(ravandHotkeys.create, x); return <CreateButton>New</CreateButton> }`,
+          'modules/Panel/errors.ts': `export const errors = { toMessage: (e) => e instanceof ApiError ? e.message : 'خطا' }`,
+        }),
+      ).suggestions,
+    ).toEqual([])
+  })
+})

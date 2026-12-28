@@ -140,11 +140,20 @@ try {
         wrong.push(`a step is left to do by hand:\n${output}`)
       await run(bin('vite'), ['build', '--mode', 'mock'], { cwd })
       await run(bin('tsc'), ['--noEmit', '-p', cwd], { cwd })
-      const { problems } = check(join(cwd, 'src'))
+      const { problems, suggestions } = check(join(cwd, 'src'))
       // Another language's texts are still to be translated, and the check says so.
+      if (suggestions.length) wrong.push('the scaffold writes an older way')
       const expected = /^(?:fa|en)\b/.test(locale) ? [] : ['panel-strings']
       if (problems.map(({ rule }) => rule).join() !== expected.join())
-        wrong.push(formatCheck({ root: cwd, files: 0, problems, escapes: [] }))
+        wrong.push(
+          formatCheck({
+            root: cwd,
+            files: 0,
+            problems,
+            suggestions: [],
+            escapes: [],
+          }),
+        )
       console.log(
         `${name} + 3 features: ${wrong.length ? 'FAILED' : `build and tsc OK, ${problems.length} check problems (${expected.length} expected)`}`,
       )

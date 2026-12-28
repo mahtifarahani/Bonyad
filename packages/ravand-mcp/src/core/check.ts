@@ -3,7 +3,10 @@ import { existsSync } from 'node:fs'
 import { isAbsolute, join, posix, relative } from 'node:path'
 
 import { readText, sourceFiles } from './files.js'
+import { rawFilters } from './filter-options.js'
 import { singular } from './names.js'
+import { unknownRavandExports } from './package-exports.js'
+import { mswInit, packageManager } from './package-manager.js'
 
 export const RAVAND_MODULES = [
   'app',
@@ -39,6 +42,9 @@ export type RuleId =
   | 'vendor-split'
   | 'panel-strings'
   | 'enum-labels'
+  | 'filter-options'
+  | 'package-export'
+  | 'error-message'
 
 export const RULES: Record<RuleId, string> = {
   'package-subpath':
@@ -77,13 +83,19 @@ export const RULES: Record<RuleId, string> = {
   'create-button':
     'The "new" button of a list (table, cards, tree or calendar) is <CreateButton> from @bonyad/ravand/layouts, so C presses it and the key shows on it.',
   'mock-worker':
-    'A panel with MSW mocks has public/mockServiceWorker.js (pnpm exec msw init public --save); without it the panel cannot start.',
+    'A panel with MSW mocks has public/mockServiceWorker.js (msw init public --save); without it the panel cannot start.',
   'vendor-split':
     'Never split node_modules into chunks by size (maxSize): the parts load in the wrong order and the built page is blank.',
   'panel-strings':
     "A panel in a language other than English or Persian passes its own strings and uiStrings to <RavandProvider>: the packages' texts are English there.",
   'enum-labels':
     'z.enum() takes the list of values, never the value → label record: with the record, the labels become the values and the type is only string.',
+  'filter-options':
+    'A z.enum() filter the user sees has options (value → label) in its .meta(): without them the filter bar shows the raw values.',
+  'package-export':
+    'Only names a subpath of @bonyad/ravand really exports are imported from it.',
+  'error-message':
+    "errors.toMessage shows an API error's own message only; anything else (a lost connection) gets the panel's own text.",
 }
 
 export interface Problem {
@@ -105,6 +117,8 @@ export interface CheckResult {
   root: string
   files: number
   problems: Problem[]
+  /** Code that works but is written the older way: no problem, and `ravand check` still passes. */
+  suggestions: Problem[]
   escapes: Escape[]
 }
 
@@ -443,7 +457,7 @@ function projectProblems(srcDir: string, all: string[]): Problem[] {
       line: 1,
       message:
         'public/mockServiceWorker.js is missing, so the mocks and the panel cannot start',
-      fix: 'Run in the app folder: pnpm exec msw init public --save (npx msw init public --save with npm).',
+      fix: `Run in the app folder: ${mswInit(packageManager(app))}`,
       recipe: 'mock-api',
     })
 
@@ -554,7 +568,14 @@ export function check(srcDir: string, only?: string[]): CheckResult {
     )
   }
   const problems: Problem[] = only?.length ? [] : projectProblems(srcDir, all)
+  const suggestions: Problem[] = []
   const escapes: Escape[] = []
+  // Every file without its comments, for the rules that look across files.
+  let loaded: Map<string, string> | undefined
+  const sources = () =>
+    (loaded ??= new Map(
+      all.map((path) => [path, stripComments(readText(join(srcDir, path)))]),
+    ))
   const reportedMissingBarrel = new Set<string>()
 
   for (const file of files) {
@@ -592,6 +613,16 @@ export function check(srcDir: string, only?: string[]): CheckResult {
       if (fix) problem.fix = fix
       if (recipe) problem.recipe = recipe
       problems.push(problem)
+    }
+    const suggest = (
+      rule: RuleId,
+      line: number,
+      message: string,
+      fix: string,
+      recipe: string,
+    ) => {
+      if (!escaped.has(line))
+        suggestions.push({ rule, file, line, message, fix, recipe })
     }
 
     const stripped = stripComments(text)
@@ -853,6 +884,45 @@ export function check(srcDir: string, only?: string[]): CheckResult {
       )
     }
 
+    // filter-options: an enum filter without options shows `in_visit` to the user.
+    if (stripped.includes('tableSearch'))
+      for (const filter of rawFilters(sources(), file)) {
+        const shown = filter.values.slice(0, 3).join(', ')
+        report(
+          'filter-options',
+          lineOf(stripped, filter.index),
+          `filter "${filter.key}" has no options, so the filter bar shows its raw values${shown ? ` (${shown}${filter.values.length > 3 ? ', …' : ''})` : ''}`,
+          `Write ${filter.meta}${filter.import ? ` and ${filter.import}` : ''}. A filter the page shows itself: .meta({ hidden: true }).`,
+          'offset-list',
+        )
+      }
+
+    // package-export: a guessed name, with the real ones.
+    for (const { name, index, module: from, fix } of unknownRavandExports(
+      join(srcDir, '..'),
+      stripped,
+    ))
+      report(
+        'package-export',
+        lineOf(stripped, index),
+        `@bonyad/ravand/${from} has no ${name}, so the app does not build`,
+        fix,
+      )
+
+    // error-message: `error instanceof Error ? error.message` shows "Failed to fetch" to the user.
+    const anyMessage =
+      /\btoMessage\s*:\s*\(?\s*(\w+)[^)=]*\)?\s*=>\s*\(?\s*\1\s+instanceof\s+Error\s*(?:&&[^?]*)?\?\s*\1\.message/.exec(
+        stripped,
+      )
+    if (anyMessage)
+      suggest(
+        'error-message',
+        lineOf(stripped, anyMessage.index),
+        "toMessage shows any error's message, so a lost connection shows the browser's English text (Failed to fetch)",
+        "Write error instanceof ApiError ? error.message : '…', with the panel's own text for everything else, and throw your own texts for the user as new ApiError(text, 422, null).",
+        'setup',
+      )
+
     // actions-column: use actionsColumn() instead of hand-made id: 'actions' columns.
     if (file.endsWith('.tsx') || file.endsWith('.ts')) {
       for (const match of stripped.matchAll(
@@ -882,6 +952,17 @@ export function check(srcDir: string, only?: string[]): CheckResult {
           `Import CreateButton from '@bonyad/ravand/layouts' and write <CreateButton render={<Link to="/…/new" />} permission="….write">New …</CreateButton>, or onClick={() => void showModal(…)} for a dialog. It has the plus icon, the C key and the permission check.`,
           'offset-list',
         )
+      else if (!/<CreateButton\b/.test(stripped)) {
+        const byHand = /\buseHotkey\(\s*ravandHotkeys\.create\b/.exec(stripped)
+        if (byHand)
+          suggest(
+            'create-button',
+            lineOf(stripped, byHand.index),
+            'the "new" button and its C key are wired by hand: CreateButton does both now',
+            "Replace the button, useHotkey(ravandHotkeys.create, …) and <HotkeyKbd> with <CreateButton> from '@bonyad/ravand/layouts'.",
+            'offset-list',
+          )
+      }
     }
 
     // money-currency: non-Persian RavandProvider without currency renders bare numbers in MoneyCell / formatMoney.
@@ -1157,17 +1238,24 @@ export function check(srcDir: string, only?: string[]): CheckResult {
     }
   }
 
-  return { root: srcDir, files: files.length, problems, escapes }
+  return { root: srcDir, files: files.length, problems, suggestions, escapes }
 }
 
 export function formatCheck(result: CheckResult): string {
-  const lines = result.problems.flatMap((p) => {
+  const show = (p: Problem) => {
     const out = [`${p.file}:${p.line}  ${p.rule}  ${p.message}`]
     if (p.fix) {
       out.push(`  fix: ${p.fix}${p.recipe ? ` (recipe: ${p.recipe})` : ''}`)
     }
     return out
-  })
+  }
+  const lines = result.problems.flatMap(show)
+  if (result.suggestions.length)
+    lines.push(
+      '',
+      `suggestions (${result.suggestions.length}): this works, a newer way is shorter or safer`,
+      ...result.suggestions.flatMap(show),
+    )
   if (result.escapes.length) {
     lines.push(
       '',

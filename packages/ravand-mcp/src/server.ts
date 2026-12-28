@@ -463,6 +463,17 @@ export function createServer(k = knowledge()): McpServer {
             })
             .passthrough(),
         ),
+        suggestions: z.array(
+          z
+            .object({
+              rule: z.string(),
+              file: z.string(),
+              line: z.number(),
+              message: z.string(),
+              fix: z.string().optional(),
+            })
+            .passthrough(),
+        ),
         escapes: z.array(
           z
             .object({ file: z.string(), line: z.number(), reason: z.string() })

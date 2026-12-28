@@ -149,8 +149,13 @@ Add `pnpm ravand check` alongside `tsc` and your linter in CI so structural rule
 | `create-button`   | A list page's "new" button (table, cards, tree, calendar) is `CreateButton`                                                                                          | `C` works and shows on every list                                           |
 | `mock-worker`     | A panel with MSW mocks has `public/mockServiceWorker.js`                                                                                                             | Without it the panel cannot start                                           |
 | `enum-labels`     | `z.enum()` in a filter takes the list of values, not the label record given to `options`                                                                             | With the record, the labels become the values and the type is only `string` |
+| `filter-options`  | A `z.enum()` filter in `tableSearch` has `options` (value → label), unless it is `hidden` or the page draws its own filters                                          | Without them the filter bar shows raw values (`in_visit`)                   |
+| `package-export`  | Every name imported from `@bonyad/ravand/<module>` exists; the fix lists the real ones                                                                               | A guessed name breaks the build                                             |
+| `error-message`   | A suggestion: `errors.toMessage` shows only an API error's own message                                                                                               | A lost connection shows the browser's English text                          |
 | `vendor-split`    | No `maxSize` in Vite's `codeSplitting` groups                                                                                                                        | Splitting libraries by size blanks the built page while dev works           |
 | `panel-strings`   | A panel in another language passes translated `strings` and `uiStrings`                                                                                              | The packages have Persian and English texts only                            |
+
+Suggestions are printed after the problems and don't fail the check: code that works but is written the older way, such as `useHotkey(ravandHotkeys.create, …)` with a button that `CreateButton` replaces.
 
 `mocks/`, `test/`, test files, Storybook stories, and `*.gen.ts` files are skipped automatically.
 
