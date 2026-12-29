@@ -1,6 +1,13 @@
 'use client'
 
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import {
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
+import { createPortal } from 'react-dom'
 
 import { useIsMobile } from '@bonyad/ui/hooks/use-mobile'
 import { Skeleton } from '@bonyad/ui/skeleton'
@@ -111,6 +118,10 @@ const stickyHeadClass = cn(
   stickyEdgeShadow,
 )
 
+const subscribeNoop = () => () => {}
+const isClient = () => true
+const isServer = () => false
+
 /**
  * The table itself (shadcn `Table` on desktop, responsive cards on mobile by default), with
  * every state a list needs: skeleton rows/cards while the first page loads, an error with retry,
@@ -215,16 +226,23 @@ export function DataTable({
     }
   }, [fetching, settledMessage])
 
-  const liveRegion = (
-    <output
-      data-slot="data-table-status"
-      className="sr-only"
-      aria-live="polite"
-      aria-atomic="true"
-    >
-      {announcement}
-    </output>
-  )
+  // Portal the polite live region to document.body so modal dialogs' inert management (which keeps
+  // live regions and their ancestors non-inert) never leaves MainLayout's scrollable main-content
+  // non-inert with zero focusable descendants (axe scrollable-region-focusable).
+  const mounted = useSyncExternalStore(subscribeNoop, isClient, isServer)
+  const liveRegion = mounted
+    ? createPortal(
+        <output
+          data-slot="data-table-status"
+          className="sr-only"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {announcement}
+        </output>,
+        document.body,
+      )
+    : null
 
   if (cards) {
     return (

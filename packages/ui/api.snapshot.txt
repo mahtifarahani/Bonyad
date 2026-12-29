@@ -484,7 +484,7 @@ type MoneyInputProps = Omit<NumberInputProps, 'grouping'> & {
     currency?: string;
     unit?: React.ReactNode;
 };
-declare function MoneyInput({ currency: currencyProp, unit: unitProp, decimal, className, ...props }: MoneyInputProps): React.JSX.Element;
+declare function MoneyInput({ locale: localeProp, currency: currencyProp, unit: unitProp, decimal, className, ...props }: MoneyInputProps): React.JSX.Element;
 export { MoneyInput };
 export type { MoneyInputProps };
 

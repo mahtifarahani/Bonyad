@@ -161,6 +161,7 @@ function PaletteBody({
 
   return (
     <Command
+      data-ravand-command-palette=""
       filter={(item, query) => {
         const q = normalizeSearchText(query, locale)
         if (!q) return true

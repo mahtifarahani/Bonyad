@@ -45,5 +45,11 @@ const OVERLAYS =
  * own keys (type-ahead, Enter) win. Ravand's dialogs also suspend page shortcuts with an
  * exclusive scope; this covers the app's own overlays.
  */
-export const outsideOverlay = () =>
-  typeof document === 'undefined' || !document.activeElement?.closest(OVERLAYS)
+export const outsideOverlay = () => {
+  if (typeof document === 'undefined') return true
+  const active = document.activeElement
+  // CommandPalette suspends page hotkeys with its own exclusive HotkeysProvider scope;
+  // keeping outsideOverlay() true there lets its command list still see page shortcuts.
+  if (active?.closest('[data-ravand-command-palette]')) return true
+  return !active?.closest(OVERLAYS)
+}

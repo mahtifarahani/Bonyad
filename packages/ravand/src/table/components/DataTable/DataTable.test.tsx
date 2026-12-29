@@ -851,6 +851,7 @@ describe('DataTable string sortable headers', () => {
     })
     expect(status.className).toContain('sr-only')
     expect(status.getAttribute('aria-live')).toBe('polite')
+    expect(status.parentElement).toBe(document.body)
     expect(status.textContent).toBe('')
 
     resolveFetch({ items: rows.slice(0, 2), total: 2 })
