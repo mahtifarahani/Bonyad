@@ -355,7 +355,7 @@ export function doctor(appDir: string, options: DoctorOptions = {}): Finding[] {
   else
     add('error', 'package', '@bonyad/ui is not a dependency.', {
       file: 'package.json',
-      fix: '`pnpm add @bonyad/ui @tabler/icons-react`',
+      fix: '`pnpm add @bonyad/ui @tabler/icons-react tailwind-variants`',
     })
   if (!deps['@tabler/icons-react'])
     add(

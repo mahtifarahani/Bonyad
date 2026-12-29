@@ -95,6 +95,30 @@ describe('lintUiSource', () => {
     expect(lint('export const A = () => <Slot asChild />')).toEqual([])
   })
 
+  it('reports a trigger whose text its rendered button hides', () => {
+    const trigger = (jsx: string) =>
+      lint(
+        `import { Button } from '@bonyad/ui/button'\nimport { PopoverTrigger } from '@bonyad/ui/popover'\nexport const A = () => ${jsx}`,
+      ).filter(({ check }) => check === 'parts')
+    expect(
+      trigger(
+        '<PopoverTrigger render={<Button><Icon /></Button>}>Filters</PopoverTrigger>',
+      ),
+    ).toEqual([
+      expect.objectContaining({
+        line: 3,
+        message: expect.stringContaining("only the <Button>'s is shown"),
+      }),
+    ])
+    for (const fine of [
+      '<PopoverTrigger render={<Button variant="outline" />}>Filters</PopoverTrigger>',
+      '<PopoverTrigger render={<Button><Icon /> Filters</Button>} />',
+      '<PopoverTrigger render={<Button>Filters</Button>}></PopoverTrigger>',
+      '<PopoverTrigger render={(props) => <Button {...props}>A</Button>}>B</PopoverTrigger>',
+    ])
+      expect(trigger(fine)).toEqual([])
+  })
+
   it('reports lucide-react and class helpers', () => {
     expect(
       checks(

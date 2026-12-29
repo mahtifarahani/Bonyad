@@ -614,17 +614,58 @@ function componentsAround(code: string, at: number): string[] | undefined {
   return around
 }
 
-/** Parts of `@bonyad/ui` that crash the page: in the JSX of another overlay, or without their group. */
-function misplacedParts(
-  code: string,
-): { index: number; message: string; fix: string }[] {
-  const imported = new Set(
+/** The names a file imports from `@bonyad/ui/<name>`. */
+const uiNames = (code: string) =>
+  new Set(
     [
       ...code.matchAll(
         /\bimport\s*\{([^}]*)\}\s*from\s*['"]@bonyad\/ui\/[^'"]+['"]/g,
       ),
     ].flatMap((m) => m[1]!.split(',').map((name) => name.trim())),
   )
+
+/**
+ * `<PopoverTrigger render={<Button>Filter</Button>}>Filters</PopoverTrigger>`: both have content, and
+ * only the rendered element's is shown.
+ */
+function hiddenContent(
+  code: string,
+): { index: number; name: string; inner: string }[] {
+  const imported = uiNames(code)
+  const found: { index: number; name: string; inner: string }[] = []
+  for (const m of code.matchAll(/(?<![\w.])<([A-Z]\w*)(?=\s)/g)) {
+    const name = m[1]!
+    if (!imported.has(name)) continue
+    const end = openingTagEnd(code, m.index)
+    const tag = code.slice(m.index, end)
+    if (tag.endsWith('/>')) continue
+    const render = /\srender=\{\s*\(?\s*(?=<([A-Za-z][\w.]*))/.exec(tag)
+    // A `render` of something deeper in the tag belongs to that element.
+    if (
+      !render ||
+      /[<{]/.test(tag.slice(1, render.index).replace(/\{[^{}]*\}/g, ''))
+    )
+      continue
+    const innerStart = m.index + render.index + render[0].length
+    const innerEnd = openingTagEnd(code, innerStart)
+    if (code.slice(innerStart, innerEnd).endsWith('/>')) continue
+    const inner = render[1]!
+    const hasContent = (from: number, tagName: string) =>
+      code
+        .slice(from, closingTagStart(code, tagName, from))
+        .replace(/\{\s*\}/g, '')
+        .trim() !== ''
+    if (hasContent(innerEnd, inner) && hasContent(end, name))
+      found.push({ index: m.index, name, inner })
+  }
+  return found
+}
+
+/** Parts of `@bonyad/ui` that crash the page: in the JSX of another overlay, or without their group. */
+function misplacedParts(
+  code: string,
+): { index: number; message: string; fix: string }[] {
+  const imported = uiNames(code)
   const found: { index: number; message: string; fix: string }[] = []
   for (const m of code.matchAll(/(?<![\w.])<([A-Z]\w*)(?=[\s/>])/g)) {
     const name = m[1]!
@@ -967,6 +1008,16 @@ export function lintUiSource(
   if (importsUi && /\.[jt]sx$/.test(file))
     for (const { index, message, fix } of misplacedParts(code))
       add('error', 'parts', index, message, fix)
+
+  if (importsUi && /\.[jt]sx$/.test(file))
+    for (const { index, name, inner } of hiddenContent(code))
+      add(
+        'error',
+        'parts',
+        index,
+        `<${name}> and the <${inner}> in its render both have content: only the <${inner}>'s is shown.`,
+        `Keep the content in one place: <${name} render={<${inner} … />}>…</${name}>.`,
+      )
 
   if (importsUi && /\.[jt]sx$/.test(file))
     for (const index of mutedCardTitles(code))

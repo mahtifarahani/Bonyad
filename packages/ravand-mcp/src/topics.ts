@@ -74,7 +74,7 @@ export const TOPICS: Topic[] = [
     aliases:
       'infinite scroll|infinite list|load more|virtual list|virtual table|virtual scroll|virtual row|lazy load|lazy load row|thousand row|thousand record|huge list|big data|10000 row|1000 row|large table',
     targets: ['cursor-list', 'offset-list', 'DataTablePagination'],
-    note: 'Ravand lists are paged on the server, so a long list stays fast; a cursor list has next and previous. For infinite scroll use TanStack Query’s `useInfiniteQuery` with your own markup.',
+    note: 'Ravand lists are paged on the server, so a long list stays fast; a cursor list has next and previous. For a “load more” button pass TanStack Query’s `useInfiniteQuery` result to `<table.DataTablePagination loadMore={query} />`. Virtual rows need your own markup.',
   },
   {
     missing: 'kanban board',
@@ -359,7 +359,7 @@ export const TOPICS: Topic[] = [
     aliases:
       'remember filter|remember list|remember search|back to list|back to list with filter|filter after back',
     targets: ['useRememberList', 'tableSearchMiddlewares', 'useRecordPager'],
-    note: 'The filters are in the URL, so the browser’s Back keeps them; `useRememberList` keeps them for the record’s next / previous buttons.',
+    note: 'The filters are in the URL, so the browser’s Back keeps them; `useRememberList` keeps them for the breadcrumb’s link to the list and the record’s next / previous buttons.',
   },
   {
     aliases:
@@ -584,7 +584,7 @@ export const TOPICS: Topic[] = [
     aliases:
       'authentication|auth|session|logout|token|current user|login user|who is logged in|redirect to login|signed in|احراز هویت',
     targets: ['setup', 'guard', 'useCan', 'clearRememberedLists'],
-    note: '`modules/Panel/auth.ts` holds the session as `RavandAuth`: `isAuthenticated`, `can`, `loginPath`.',
+    note: '`modules/Panel/auth.ts` holds the session as `RavandAuth`: `isAuthenticated`, `can`, `loginPath`. A session restored by a request after a reload: `guard({ ready })`.',
   },
   {
     aliases:

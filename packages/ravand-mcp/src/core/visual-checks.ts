@@ -327,12 +327,19 @@ export function recordTitles(
     noName(text.slice(route.index + route[0].length), route.index)
     const section = posix.dirname(file).replace(/\/\$\w+$/, '')
     const own = /\/(?!\()([\w-]+)$/.exec(section)
-    if (
-      own &&
-      !['/__layout', '/route', ''].some((name) =>
-        all.has(`${section}${name}.tsx`),
-      )
-    )
+    const hasLayout = (dir: string) =>
+      ['/__layout', '/route', ''].some((name) => all.has(`${dir}${name}.tsx`))
+    // `logs/turns/$id` without a list at `logs/turns`: its list is `logs`, which the breadcrumb links.
+    const listAbove = (dir: string) => {
+      if (all.has(`${dir}/index.tsx`)) return false
+      let above = posix.dirname(dir)
+      while (/\/(?!\()[$\w-]+$/.test(above)) {
+        if (hasLayout(above) && all.has(`${above}/index.tsx`)) return true
+        above = posix.dirname(above)
+      }
+      return false
+    }
+    if (own && !hasLayout(section) && !listAbove(section))
       hits.push({
         index: route.index,
         message: `the breadcrumb of this record has no link to its list: ${section} has no layout route`,
@@ -347,7 +354,11 @@ export function recordTitles(
     if (!path) continue
     noName(options, index)
     const parent = /\bgetParentRoute\s*:\s*\(\)\s*=>\s*(\w+)/.exec(options)?.[1]
-    if (/\w\/\$/.test(path) && parent && /^(?:panel|root|app)/i.test(parent))
+    if (
+      /\w\/\$/.test(path) &&
+      parent &&
+      /^(?:[Pp]anel|[Rr]oot|[Aa]pp)(?![a-z])/.test(parent)
+    )
       hits.push({
         index,
         message: `the breadcrumb of '${path}' has no link to its list: the route sits straight under ${parent}`,

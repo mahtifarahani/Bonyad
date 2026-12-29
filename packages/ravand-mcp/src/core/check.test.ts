@@ -158,6 +158,44 @@ describe('ravand check', () => {
     ])
   })
 
+  it('lets any file import only types from an HTTP library', () => {
+    const dir = app({
+      'modules/Panel/errors.ts': `import type { AxiosError } from 'axios'\nimport { type AxiosResponse } from 'axios'\nexport type E = AxiosError | AxiosResponse\n`,
+      'utils/http.ts': `import axios, { type AxiosError } from 'axios'\nexport const a = axios\n`,
+    })
+    expect(rules(dir)).toEqual(['http-client utils/http.ts:1'])
+  })
+
+  it('takes only a component for a page, not a helper such as withPage', () => {
+    const dir = app({
+      'modules/Logs/search.ts':
+        'export function withPage() {}\nexport const nextPage = 1\n',
+    })
+    expect(rules(dir)).toEqual([])
+  })
+
+  it('accepts a record whose list is further up, and still wants the list linked', () => {
+    const record = (path: string) =>
+      `export const Route = createFileRoute('/(app)${path}')({\n  staticData: { title: 'Turn' },\n  head: () => ({ meta: [] }),\n})\n`
+    const layout = `export const Route = createFileRoute('/(app)/logs')({ staticData: { title: 'Logs' } })\n`
+    const index = `export const Route = createFileRoute('/(app)/logs/')({})\n`
+    const files = {
+      'routes/(app)/logs/__layout.tsx': layout,
+      'routes/(app)/logs/index.tsx': index,
+      'routes/(app)/logs/turns/$id.tsx': record('/logs/turns/$id'),
+    }
+    expect(rules(app(files))).toEqual([])
+    // `turns` has a list of its own, which the breadcrumb leaves out.
+    expect(
+      rules(
+        app({
+          ...files,
+          'routes/(app)/logs/turns/index.tsx': `export const Route = createFileRoute('/(app)/logs/turns/')({})\n`,
+        }),
+      ),
+    ).toEqual(['record-title routes/(app)/logs/turns/$id.tsx:1'])
+  })
+
   it('flags lucide and cva outside copied shadcn components', () => {
     const dir = app({
       'modules/Orders/components/A/A.tsx': `import { Plus } from 'lucide-react'\nimport { cva } from 'class-variance-authority'\n`,

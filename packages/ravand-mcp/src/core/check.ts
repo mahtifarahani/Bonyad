@@ -526,7 +526,9 @@ export function panelLocale(srcDir: string): string | undefined {
 
 /** `if (!order.data) return null` in a page component that says nothing else about loading or errors. */
 function blankPages(text: string): { query: string; index: number }[] {
-  const pages = [...text.matchAll(/^export\s+(?:function|const)\s+\w+Page\b/gm)]
+  const pages = [
+    ...text.matchAll(/^export\s+(?:function|const)\s+[A-Z]\w*Page\b/gm),
+  ]
   return pages.flatMap(({ index: start }) => {
     // The component ends at the first line that closes it.
     const end = text.indexOf('\n}', start)
@@ -899,7 +901,11 @@ export function check(
             'offset-list',
           )
       }
-      if (!isApi && /^(axios|ky|ofetch|redaxios)$/.test(specifier)) {
+      if (
+        !isApi &&
+        !statement.typeOnly &&
+        /^(axios|ky|ofetch|redaxios)$/.test(specifier)
+      ) {
         report(
           'http-client',
           line,
@@ -1552,7 +1558,9 @@ export function check(
       // page-name
       if (rest === 'Page.tsx') {
         const exported = [
-          ...stripped.matchAll(/^export\s+(?:function|const)\s+(\w+Page)\b/gm),
+          ...stripped.matchAll(
+            /^export\s+(?:function|const)\s+([A-Z]\w*Page)\b/gm,
+          ),
         ].map((m) => m[1])
         const allowed =
           chain.length === 1
@@ -1605,7 +1613,7 @@ export function check(
         }
       } else if (!rest.includes('/') && rest !== 'Layout.tsx') {
         for (const match of stripped.matchAll(
-          /^export\s+(?:function|const)\s+(\w+Page)\b/gm,
+          /^export\s+(?:function|const)\s+([A-Z]\w*Page)\b/gm,
         )) {
           const target = targetPagePath(mod, match[1])
           report(
