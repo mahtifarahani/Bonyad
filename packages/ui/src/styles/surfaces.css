@@ -183,3 +183,17 @@
   --normal-border: var(--destructive);
   border-width: 2px;
 }
+
+/*
+ * A field the browser filled in. It paints its colour on the bare <input>, whose square corners stick
+ * out of an InputGroup and leave the icon's side bare: the group takes the colour instead. The
+ * browser's background can't be overridden, only clipped away.
+ */
+[data-slot='input-group']:has(:is(input, textarea):autofill) {
+  background-color: var(--field-autofill);
+}
+[data-slot='input-group'] :is(input, textarea):autofill {
+  background-clip: text;
+  -webkit-text-fill-color: var(--foreground);
+  caret-color: var(--foreground);
+}
