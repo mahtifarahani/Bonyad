@@ -86,9 +86,13 @@ Ravand 不存储 Token 或用户状态。你只需通过 `@bonyad/ravand/router`
 2. 它会检查每个匹配路由的 `staticData.permission`。只要任意一项未通过 `auth.can(permission)`，就会抛出 `AccessDeniedError`。
 3. `MainLayoutError` 将 `ErrorPage` 包裹在 `MainLayout` 内，因此出现“无权访问”页面时侧边栏仍保持可见，用户可以继续切换到其他页面。
 
-在页面组件内部不要重复编写路由访问校验，仅在控制条件 UI 元素（如操作按钮或表格列）时使用 `useCan()`：
+`auth.isAuthenticated()` 会立即返回结果。如果会话要等一次请求后才能恢复（令牌只保存在内存中，或使用刷新 Cookie），已登录的用户刷新页面后会被当作未登录。传入 `ready`，`guard()` 会先等待它完成。每次都要返回同一个 promise，因为 `guard()` 在每次导航前都会调用它。无人登录时 `refreshSession` 应正常完成，只有请求本身失败时才抛出错误，此时路由会显示错误页。
 
 <!-- code 12 -->
+
+在页面组件内部不要重复编写路由访问校验，仅在控制条件 UI 元素（如操作按钮或表格列）时使用 `useCan()`：
+
+<!-- code 13 -->
 
 演示应用中的完整文件请参见[初始化实战示例](/docs/recipes/setup)与[无权访问实战示例](/docs/recipes/denied)。
 
@@ -96,19 +100,19 @@ Ravand 不存储 Token 或用户状态。你只需通过 `@bonyad/ravand/router`
 
 `@bonyad/ravand/router` 为 TanStack Router 的 `StaticDataRouteOption` 扩展了五个字段：
 
-| 字段                                              | 使用方                                                                                     |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `title?: string`                                  | 侧边栏标签、标签页标题、面包屑（`useBreadcrumbs`）、`PageLayout` 标题以及 `document.title` |
-| `icon?: RouteIcon`                                | 由 `MainLayout` 通过 `useMenu()` 渲染的 Tabler 图标                                        |
-| `permission?: Permission`                         | 由 `guard()` 强制校验；无权访问的路由会从 `useMenu()` 和 `TabLayout` 中隐藏                |
-| `menu?: { order?: number }`                       | 将不含路径参数的路由加入侧边栏，按升序排列                                                 |
-| `tab?: { order?: number; badge?: ComponentType }` | 将子路由作为链接标签页加入父路由的 `TabLayout`                                             |
+| 字段                                                                                      | 使用方                                                                                     |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `title?: string`                                                                          | 侧边栏标签、标签页标题、面包屑（`useBreadcrumbs`）、`PageLayout` 标题以及 `document.title` |
+| `icon?: RouteIcon`                                                                        | 由 `MainLayout` 通过 `useMenu()` 渲染的 Tabler 图标                                        |
+| `permission?: Permission`                                                                 | 由 `guard()` 强制校验；无权访问的路由会从 `useMenu()` 和 `TabLayout` 中隐藏                |
+| `menu?: { order?: number; bottom?: boolean; shortTitle?: string; badge?: ComponentType }` | 将不含路径参数的路由加入侧边栏，按升序排列；`badge` 在标题旁显示一个组件，例如数量         |
+| `tab?: { order?: number; badge?: ComponentType }`                                         | 将子路由作为链接标签页加入父路由的 `TabLayout`                                             |
 
 ### 分区布局（`__layout.tsx`）
 
 目录中的 `__layout.tsx` 可以为所有子路由设置共享的面包屑标题和分区级权限：
 
-<!-- code 13 -->
+<!-- code 14 -->
 
 请将嵌套路由放在包含 `__layout.tsx` 的目录中，不要在缺少 `orders.tsx` 布局的情况下编写 `orders.new.tsx` 这类扁平点分文件，否则会触发 TanStack Router 插件的生成器 Bug。
 
@@ -118,21 +122,25 @@ Ravand 不存储 Token 或用户状态。你只需通过 `@bonyad/ravand/router`
 
 ### PageLayout
 
-`PageLayout` 只负责页面外框：在嵌套路由下根据 `useBreadcrumbs()` 渲染 `Breadcrumb` 面包屑（布局路由与其索引路由的连续同名标题会自动合并为一个），并渲染页面 `<h1>`、可选的 `description`、`actions` 与 `children`，同时更新 `document.title`。
+`PageLayout` 只负责页面外框：在嵌套路由下根据 `useBreadcrumbs()` 渲染 `Breadcrumb` 面包屑（布局路由与其索引路由的连续同名标题会自动合并为一个），并渲染页面 `<h1>`、可选的 `description`、`actions` 与 `children`，同时更新 `document.title`。如果列表调用了 `useRememberList('orders', search)`，指向它的面包屑链接会按上次的筛选、排序和页码打开。
 
-<!-- code 14 -->
+<!-- code 15 -->
+
+对于聊天、地图或看板，`fill` 会让页面高度与屏幕完全一致。需要滚动的部分使用 `min-h-0 flex-1 overflow-y-auto`：
+
+<!-- code 16 -->
 
 ### TabLayout
 
 当父路由的子路由声明了 `staticData.tab` 时，将 `TabLayout` 用作父路由组件。每个标签页都渲染为真实的 `<Link>`，因此每个标签页都有独立 URL、支持浏览器历史记录；其 `permission` 未通过 `useCan()` 的标签页会被隐藏，同时 `guard()` 仍会拦截直接访问 URL。
 
-<!-- code 15 -->
+<!-- code 17 -->
 
-<!-- code 16 -->
+<!-- code 18 -->
 
 子路由声明 `staticData.tab` 并仅渲染自身标签页内容（不要再嵌套一层 `PageLayout`）：
 
-<!-- code 17 -->
+<!-- code 19 -->
 
 完整的详情页实现参见[标签页实战示例](/docs/recipes/tabs)。
 
@@ -140,7 +148,7 @@ Ravand 不存储 Token 或用户状态。你只需通过 `@bonyad/ravand/router`
 
 Ravand 管理后台保持路由文件精简，并将功能模块逻辑组织在可递归嵌套的 `src/modules/<Feature>/` 目录中：
 
-<!-- code 18 -->
+<!-- code 20 -->
 
 由 [`ravand check`](/docs/agents) 强制校验的核心约定：
 

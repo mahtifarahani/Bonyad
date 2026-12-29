@@ -31,7 +31,8 @@ const characterRect = (field: Locator, index: number) =>
   }, index)
 
 const placeOf = async (list: Locator) => {
-  await expect(list).toBeVisible()
+  // The first frame is transparent, smaller and higher: the style it opens from.
+  await expect(list).toHaveCSS('opacity', '1')
   return list.evaluate(async (el) => {
     // Where it rests, not a frame of its opening.
     await Promise.allSettled(el.getAnimations().map((a) => a.finished))

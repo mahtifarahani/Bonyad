@@ -54,7 +54,7 @@
 - `@import "tailwindcss"`، ‏`tw-animate-css` و ابزارهای Tailwind خود shadcn
 - `@source '../'` تا Tailwind کامپوننت‌های `@bonyad/ui` را داخل `node_modules` خودش پیدا کند
 - توکن‌های OKLCH تم روشن و تیره، گردی گوشه‌ها، سایه‌ها و توکن‌های حرکت
-- فونت متغیر `YekanBakh` (‏`100` تا `900`)
+- فونت متغیر `YekanBakh` (‏`100` تا `950`)
 - ریزه‌کاری سطح‌ها و نشانگر ماوس برای کنترل‌های تعاملی
 
 `@import "tailwindcss";` یا دستور `@source` برای `@bonyad/ui` را **اضافه نکنید**؛ خروجی Tailwind دو بار تولید می‌شود و ترتیب cascade به هم می‌ریزد.

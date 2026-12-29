@@ -321,7 +321,7 @@ export function BrandbookPage() {
         <div className="flex flex-col gap-2">
           <h3 className="font-medium">Arabic script: YekanBakh</h3>
           <p className="text-sm text-muted-foreground">
-            One variable font (weights 100–900), shipped inside @bonyad/ui and
+            One variable font (weights 100–950), shipped inside @bonyad/ui and
             applied to Arabic-script languages (
             <code>:lang(fa, ar, ur, ckb, ps, sd, ug)</code>). Numbers and dates
             follow <code>LocaleProvider</code> through <code>useLocale()</code>.

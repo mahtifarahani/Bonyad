@@ -107,11 +107,19 @@
 
 当上一页就是首页时传入 `prev: ''`（会从 URL 中清除 `?cursor`），传入 `null` 或 `undefined` 则禁用对应按钮。参见[游标分页列表实战示例](/docs/recipes/cursor-list)。
 
+`next` 和 `prev` 也接受函数，适用于不返回上一页游标、由页面自己记录已访问游标的 API：
+
+<!-- code 9 -->
+
+对于不断加长的列表，把 `useInfiniteQuery` 的结果传给 `loadMore`，此时一个“加载更多”按钮会取代分页和每页条数：
+
+<!-- code 10 -->
+
 ## 行级操作与批量操作
 
 将 `OrderRowActions` 和 `DataTableSelectionBar` 与 `@bonyad/ravand/dialog` 提供的 `ConfirmButton` 搭配，用于需要二次确认的危险操作：
 
-<!-- code 9 -->
+<!-- code 11 -->
 
 执行批量操作时，在变更完成后调用 `clear()`（由 `DataTableSelectionBar` 作为第二个参数传入），以便删除完成后关闭选中操作栏。
 
@@ -119,10 +127,10 @@
 
 对于详情标签页或弹窗中不需要 URL 状态和分页的小型表格，可直接调用 `useAppTable({ columns, data })`：
 
-<!-- code 10 -->
+<!-- code 12 -->
 
 如需注册项目专属的单元格或表头，可在 `src/modules/Panel/table.ts` 中使用 TanStack Table v9 的 `createTableHook` 扩展 `ravandTableOptions`：
 
-<!-- code 11 -->
+<!-- code 13 -->
 
 注意 `@bonyad/ravand` 面向 TanStack Table v9，表格状态应通过 `table.state` 读取，而不是 `table.getState()`。完整导出见 [Table API 参考](/docs/ravand/table)。

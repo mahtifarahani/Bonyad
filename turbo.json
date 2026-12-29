@@ -26,6 +26,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/tooling/knowledge/**",
+        "$TURBO_ROOT$/packages/ravand/src/form/fields/**",
         "$TURBO_ROOT$/apps/storybook/src/examples/**",
         "$TURBO_ROOT$/apps/storybook/src/stories/bonyad/**"
       ]
@@ -54,6 +55,7 @@
         "$TURBO_ROOT$/tooling/knowledge/**",
         "$TURBO_ROOT$/packages/ui/**",
         "!$TURBO_ROOT$/packages/ui/dist/**",
+        "$TURBO_ROOT$/packages/ravand/src/form/fields/**",
         "$TURBO_ROOT$/apps/storybook/src/examples/**",
         "$TURBO_ROOT$/apps/storybook/src/stories/bonyad/**"
       ]
@@ -66,6 +68,9 @@
         "$TURBO_ROOT$/tooling/knowledge/**",
         "$TURBO_ROOT$/packages/ui/**",
         "!$TURBO_ROOT$/packages/ui/dist/**",
+        "$TURBO_ROOT$/packages/ravand/src/form/fields/**",
+        "$TURBO_ROOT$/apps/demo/**",
+        "!$TURBO_ROOT$/apps/demo/{dist,node_modules,test-results,playwright-report}/**",
         "$TURBO_ROOT$/apps/storybook/src/examples/**",
         "$TURBO_ROOT$/apps/storybook/src/stories/bonyad/**"
       ]

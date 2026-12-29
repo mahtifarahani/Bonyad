@@ -11,7 +11,7 @@
 包内入口依次组合了以下内容：
 
 1. **`globals.css`**：导入 `tailwindcss`、`tw-animate-css` 和 `shadcn/tailwind.css`，声明 `@custom-variant dark (&:is(.dark *));`，并将语义化 CSS 变量映射到 Tailwind 的 `@theme inline` Token。
-2. **`fonts.css`**：注册内置的 `YekanBakh` 可变字体（`YekanBakh-VF.woff2`，字重 `100 900`，`font-display: swap`）。
+2. **`fonts.css`**：注册内置的 `YekanBakh` 可变字体（`YekanBakh-VF.woff2`，字重 `100 950`，`font-display: swap`）。
 3. **`theme.css`**：唯一的品牌主题文件，定义浅色（`:root:not(.dark)`）与深色（`.dark`）OKLCH 色板、表面层级、圆角、阴影、缓动曲线，以及按文字体系区分的字体栈（`--ui-font-fa`、`--ui-font-en`）。
 4. **`surfaces.css`**：位于 `@layer components` 内的零权重（`:where(...)`）组件质感增强，包括按压缩放触感、实心主按钮微光、抬升模态阴影、磨砂玻璃浮层、弹性开关/滑块手柄以及 `prefers-reduced-motion` 降级。
 5. **`cursor.css`**：为可用的交互元素（`button`、`[role="button"]`、标签页、菜单项、复选框、单选框、开关、组合框、`label[for]`、`summary`、`select`）恢复 `cursor: pointer`，覆盖 Tailwind v4 对按钮的 `cursor: default` 重置。

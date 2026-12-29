@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { expectNoAxeViolations, mod } from './helpers'
+import { expectNoAxeViolations, mod, search } from './helpers'
 
 test('the demo guide opens a page and links to its code', async ({ page }) => {
   await page.goto('/dashboard')
@@ -195,4 +195,37 @@ test('says why when the browser refuses the mock API', async ({ page }) => {
   await page.goto('/dashboard')
   await expect(page.getByText('دمو در این مرورگر باز نمی‌شود')).toBeVisible()
   await expectNoAxeViolations(page)
+})
+
+test('many header actions wrap beside a readable title at 1024px', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 768 })
+  await page.goto('/orders')
+  const title = page.getByRole('heading', { level: 1 })
+  await expect(title).toBeVisible()
+  const actions = page.locator('[data-slot="page-actions"]')
+  await actions.evaluate((bar) => {
+    for (let i = 0; i < 8; i++)
+      bar.append(bar.firstElementChild!.cloneNode(true))
+  })
+  const box = (await title.boundingBox())!
+  expect(box.width).toBeGreaterThanOrEqual(190)
+  expect(
+    await page
+      .locator('[data-slot="main-content"]')
+      .evaluate((main) => main.scrollWidth - main.clientWidth),
+  ).toBe(0)
+})
+
+test('the breadcrumb brings a list back with its filters', async ({ page }) => {
+  await page.goto('/orders?status=["paid"]')
+  await page
+    .locator('[data-slot="data-table"] tbody a[href*="/orders/"]')
+    .first()
+    .click()
+  await expect(page).toHaveURL(/\/orders\/\d+/)
+  await page.locator('[data-slot="page-back-link"]').click()
+  await expect(page).toHaveURL(/\/orders\?/)
+  expect(search(page)).toEqual({ status: '["paid"]' })
 })

@@ -107,11 +107,19 @@
 
 مرّر `prev: ''` عندما تكون الصفحة السابقة هي الصفحة الأولى (ما يزيل `?cursor` من الرابط)، ومرّر `null` أو `undefined` لتعطيل الزر. راجع [وصفة قائمة المؤشر](/docs/recipes/cursor-list).
 
+يقبل `next` و`prev` دالة أيضاً، لواجهة برمجية بلا مؤشر سابق، حيث تحتفظ الصفحة بالمؤشرات التي مرّت بها:
+
+<!-- code 9 -->
+
+للقائمة التي تنمو، مرّر نتيجة `useInfiniteQuery` في `loadMore`. عندها يحل زر واحد لتحميل المزيد محل الصفحات وحجم الصفحة:
+
+<!-- code 10 -->
+
 ## إجراءات الصفوف والإجراءات الجماعية
 
 اقرن `OrderRowActions` و`DataTableSelectionBar` مع `ConfirmButton` من `@bonyad/ravand/dialog` للعمليات التدميرية:
 
-<!-- code 9 -->
+<!-- code 11 -->
 
 في الإجراءات الجماعية، استدعِ `clear()` (المعامل الثاني لـ `DataTableSelectionBar`) بعد نجاح التعديل حتى يُغلق الشريط فور حذف الصفوف.
 
@@ -119,10 +127,10 @@
 
 للجداول الصغيرة داخل تبويب تفاصيل أو نافذة منبثقة لا تحتاج إلى حالة في الرابط أو ترقيم صفحات، استدعِ `useAppTable({ columns, data })` مباشرة:
 
-<!-- code 10 -->
+<!-- code 12 -->
 
 ولتسجيل خلايا أو ترويسات خاصة بمشروعك، وسّع `ravandTableOptions` عبر `createTableHook` في TanStack Table v9 داخل `src/modules/Panel/table.ts`:
 
-<!-- code 11 -->
+<!-- code 13 -->
 
 لاحظ أن `@bonyad/ravand` يستهدف TanStack Table v9، حيث تُقرأ حالة الجدول عبر `table.state` لا `table.getState()`. راجع [مرجع واجهة Table](/docs/ravand/table) لجميع التصديرات.

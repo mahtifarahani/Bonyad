@@ -86,9 +86,13 @@ Bei jeder Navigation unter `/(app)`:
 2. Er prüft `staticData.permission` jeder passenden Route. Schlägt `auth.can(permission)` bei einer davon fehl, wirft er `AccessDeniedError`.
 3. `MainLayoutError` bettet `ErrorPage` in `MainLayout` ein, sodass bei einer „Zugriff verweigert“-Ansicht die Seitenleiste sichtbar bleibt und Nutzende woandershin navigieren können.
 
-Wiederhole Routen-Zugriffsprüfungen niemals in Seitenkomponenten. Nutze `useCan()` ausschließlich für bedingte UI-Elemente wie Aktions-Buttons oder Spalten:
+`auth.isAuthenticated()` antwortet sofort. Kommt die Sitzung erst nach einer Anfrage zurück (ein Token im Speicher, ein Refresh-Cookie), gälte ein angemeldeter Benutzer nach dem Neuladen als abgemeldet. Mit `ready` wartet `guard()` zuerst darauf. Geben Sie jedes Mal dasselbe Promise zurück, denn `guard()` ruft es vor jeder Navigation auf. `refreshSession` soll normal enden, wenn niemand angemeldet ist, und nur fehlschlagen, wenn die Anfrage selbst fehlschlägt: Dann zeigt die Route ihre Fehlerseite.
 
 <!-- code 12 -->
+
+Wiederhole Routen-Zugriffsprüfungen niemals in Seitenkomponenten. Nutze `useCan()` ausschließlich für bedingte UI-Elemente wie Aktions-Buttons oder Spalten:
+
+<!-- code 13 -->
 
 Im [Setup-Rezept](/docs/recipes/setup) und im [Rezept für gesperrte Routen](/docs/recipes/denied) findest du die vollständigen Dateien aus der Demo-App.
 
@@ -96,19 +100,19 @@ Im [Setup-Rezept](/docs/recipes/setup) und im [Rezept für gesperrte Routen](/do
 
 `@bonyad/ravand/router` erweitert `StaticDataRouteOption` von TanStack Router um fünf Felder:
 
-| Feld                                              | Verwendet von                                                                                                 |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `title?: string`                                  | Seitenleisten-Label, Tab-Label, Breadcrumbs (`useBreadcrumbs`), `PageLayout`-Überschrift und `document.title` |
-| `icon?: RouteIcon`                                | Tabler-Icon in `MainLayout` über `useMenu()`                                                                  |
-| `permission?: Permission`                         | Von `guard()` geprüft; Routen ohne Berechtigung werden in `useMenu()` und `TabLayout` ausgeblendet            |
-| `menu?: { order?: number }`                       | Fügt eine nicht-parametrisierte Route aufsteigend sortiert zur Seitenleiste hinzu                             |
-| `tab?: { order?: number; badge?: ComponentType }` | Fügt eine Kind-Route als Link-Tab im `TabLayout` der Eltern-Route hinzu                                       |
+| Feld                                                                                      | Verwendet von                                                                                                                                      |
+| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title?: string`                                                                          | Seitenleisten-Label, Tab-Label, Breadcrumbs (`useBreadcrumbs`), `PageLayout`-Überschrift und `document.title`                                      |
+| `icon?: RouteIcon`                                                                        | Tabler-Icon in `MainLayout` über `useMenu()`                                                                                                       |
+| `permission?: Permission`                                                                 | Von `guard()` geprüft; Routen ohne Berechtigung werden in `useMenu()` und `TabLayout` ausgeblendet                                                 |
+| `menu?: { order?: number; bottom?: boolean; shortTitle?: string; badge?: ComponentType }` | Fügt eine nicht-parametrisierte Route aufsteigend sortiert zur Seitenleiste hinzu; `badge` zeigt neben dem Titel eine Komponente, etwa eine Anzahl |
+| `tab?: { order?: number; badge?: ComponentType }`                                         | Fügt eine Kind-Route als Link-Tab im `TabLayout` der Eltern-Route hinzu                                                                            |
 
 ### Bereichs-Layout (`__layout.tsx`)
 
 Die `__layout.tsx` eines Ordners legt einen gemeinsamen Breadcrumb-Titel und eine bereichsweite Berechtigung für alle Kind-Routen fest:
 
-<!-- code 13 -->
+<!-- code 14 -->
 
 Lege verschachtelte Routen immer in Ordnern mit einer `__layout.tsx` ab statt als flache Dateien mit Punkten wie `orders.new.tsx` ohne `orders.tsx`-Layout – sonst greift ein Generator-Bug im TanStack-Router-Plugin.
 
@@ -118,21 +122,25 @@ Lege verschachtelte Routen immer in Ordnern mit einer `__layout.tsx` ab statt al
 
 ### PageLayout
 
-`PageLayout` rendert ausschließlich den Seitenrahmen: eine `Breadcrumb`-Leiste aus `useBreadcrumbs()` bei verschachtelten Routen (aufeinanderfolgende gleiche Titel eines Layouts und seiner Index-Route werden zusammengefasst), das `<h1>` der Seite, optional `description`, `actions` und `children`. Außerdem aktualisiert es `document.title`.
+`PageLayout` rendert ausschließlich den Seitenrahmen: eine `Breadcrumb`-Leiste aus `useBreadcrumbs()` bei verschachtelten Routen (aufeinanderfolgende gleiche Titel eines Layouts und seiner Index-Route werden zusammengefasst), das `<h1>` der Seite, optional `description`, `actions` und `children`. Außerdem aktualisiert es `document.title`. Breadcrumb-Links zu einer Liste, die `useRememberList('orders', search)` aufruft, öffnen sie mit den zuletzt benutzten Filtern, der Sortierung und der Seite.
 
-<!-- code 14 -->
+<!-- code 15 -->
+
+Für einen Chat, eine Karte oder ein Board macht `fill` die Seite genau so hoch wie den Bildschirm. Der scrollende Teil bekommt `min-h-0 flex-1 overflow-y-auto`:
+
+<!-- code 16 -->
 
 ### TabLayout
 
 Nutze `TabLayout` als Komponente einer Eltern-Route, deren Kind-Routen `staticData.tab` deklarieren. Jeder Tab rendert einen echten `<Link>`, sodass Tabs eigene URLs haben, der Browser-Verlauf funktioniert und Tabs, deren `permission` bei `useCan()` fehlschlägt, ausgeblendet werden, während `guard()` weiterhin den direkten URL-Zugriff blockiert.
 
-<!-- code 15 -->
+<!-- code 17 -->
 
-<!-- code 16 -->
+<!-- code 18 -->
 
 Kind-Routen deklarieren `staticData.tab` und rendern nur ihren Tab-Inhalt (ohne ein weiteres `PageLayout`):
 
-<!-- code 17 -->
+<!-- code 19 -->
 
 Sieh dir das [Tabs-Rezept](/docs/recipes/tabs) für eine vollständige Detailansicht an.
 
@@ -140,7 +148,7 @@ Sieh dir das [Tabs-Rezept](/docs/recipes/tabs) für eine vollständige Detailans
 
 Ravand-Panels halten Route-Dateien schlank und organisieren Feature-Logik in rekursiven Ordnern unter `src/modules/<Feature>/`:
 
-<!-- code 18 -->
+<!-- code 20 -->
 
 Wichtige Konventionen, die [`ravand check`](/docs/agents) prüft:
 

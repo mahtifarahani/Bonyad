@@ -270,7 +270,7 @@ text on dark cards reaches 4.5:1. The two contrast fixes sit under `:root:not(.d
 - **Status colours:** `success`, `warning`, `info` and `destructive`, by meaning only. `Button`,
   `Badge` and `Alert` take them as `color`, apart from shadcn's `variant` (the shape), through the
   `tone-*` utilities of `theme.css`. An icon or a dot uses the token (`text-success`).
-- **Font:** YekanBakh ships as one variable woff2 (weights 100–900, `font-display: swap`).
+- **Font:** YekanBakh ships as one variable woff2 (weights 100–950, `font-display: swap`).
   Localized digits come from formatting (`lib/locale` / `lib/persian`), not from a separate font.
   `[lang]` points `--ui-font-sans` (which `--font-sans` inlines) at `--ui-font-en`, and
   `:lang(fa, ar, ur, ckb, ps, sd, ug)` points it at `--ui-font-fa`; the stacks live only on `:root`,

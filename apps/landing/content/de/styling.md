@@ -11,7 +11,7 @@ Der Import von `@bonyad/ui/styles.css` in der Einstiegs-CSS-Datei deiner App lä
 Im Paket setzt dieser Einstieg folgende Teile zusammen:
 
 1. **`globals.css`**: Importiert `tailwindcss`, `tw-animate-css` und `shadcn/tailwind.css`, deklariert `@custom-variant dark (&:is(.dark *));` und bildet semantische CSS-Variablen auf Tailwinds `@theme inline`-Tokens ab.
-2. **`fonts.css`**: Registriert den mitgelieferten Variable-Font `YekanBakh` (`YekanBakh-VF.woff2`, Gewichte `100 900`, `font-display: swap`).
+2. **`fonts.css`**: Registriert den mitgelieferten Variable-Font `YekanBakh` (`YekanBakh-VF.woff2`, Gewichte `100 950`, `font-display: swap`).
 3. **`theme.css`**: Die einzige Marken-Datei. Definiert helle (`:root:not(.dark)`) und dunkle (`.dark`) OKLCH-Farbpaletten, Oberflächenstufen, Radien, Schatten, Bewegungs-Easing und schriftabhängige Font-Stacks (`--ui-font-fa`, `--ui-font-en`).
 4. **`surfaces.css`**: Feinschliff für Komponenten mit Null-Spezifität (`:where(...)`) innerhalb von `@layer components`: leichte Druckskalierung, subtiler Glanz auf soliden Primär-Buttons, erhabene Modal-Schatten, Milchglas-Popups, federnde Switch-/Slider-Regler und `prefers-reduced-motion`-Fallbacks.
 5. **`cursor.css`**: Stellt `cursor: pointer` für aktivierte interaktive Elemente wieder her (`button`, `[role="button"]`, Tabs, Menüeinträge, Checkboxen, Radios, Switches, Comboboxen, `label[for]`, `summary`, `select`) und überschreibt damit Tailwind v4s `cursor: default`-Reset auf Buttons.

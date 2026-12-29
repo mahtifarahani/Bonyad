@@ -12,6 +12,7 @@ export default function ButtonExample() {
       <ButtonIconRight />
       <ButtonIconLeft />
       <ButtonIconOnly />
+      <ButtonDisabled />
       <ButtonInvalidStates />
       <ButtonExamples />
     </ExampleWrapper>
@@ -445,9 +446,37 @@ function ButtonExamples() {
   )
 }
 
+function ButtonDisabled() {
+  return (
+    <Example title="Disabled">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button disabled>Default</Button>
+        <Button variant="secondary" disabled>
+          Secondary
+        </Button>
+        <Button variant="outline" disabled>
+          Outline
+        </Button>
+        <Button variant="ghost" disabled>
+          Ghost
+        </Button>
+        <Button variant="destructive" disabled>
+          Destructive
+        </Button>
+        <Button variant="link" disabled>
+          Link
+        </Button>
+      </div>
+    </Example>
+  )
+}
+
 function ButtonInvalidStates() {
   return (
     <Example title="Invalid States">
+      <p className="text-sm text-muted-foreground">
+        This is a form error, not a disabled button. Use it only when the button is a form field, such as a date picker with no date chosen.
+      </p>
       <div className="flex flex-wrap items-center gap-2">
         <Button size="xs" aria-invalid="true">
           Default

@@ -224,8 +224,7 @@ function ButtonGroupWithSelect() {
           </Select>
           <Input id="amount" placeholder="مبلغ ارسالی را وارد کنید" />
           <Button aria-label="ارسال" variant="outline">
-            <IconArrowRight
-            />
+            <IconArrowRight className="rtl:rotate-180" />
           </Button>
         </ButtonGroup>
       </Field>
@@ -442,12 +441,10 @@ function ButtonGroupPaginationSplit() {
         </ButtonGroup>
         <ButtonGroup>
           <Button aria-label="قبلی" variant="outline" size="icon-xs">
-            <IconArrowLeft
-            />
+            <IconArrowLeft className="rtl:rotate-180" />
           </Button>
           <Button aria-label="بعدی" variant="outline" size="icon-xs">
-            <IconArrowRight
-            />
+            <IconArrowRight className="rtl:rotate-180" />
           </Button>
         </ButtonGroup>
       </ButtonGroup>
@@ -461,18 +458,15 @@ function ButtonGroupNavigation() {
       <ButtonGroup>
         <ButtonGroup>
           <Button aria-label="قبلی" variant="outline">
-            <IconArrowLeft
-            />
+            <IconArrowLeft className="rtl:rotate-180" />
           </Button>
           <Button aria-label="بعدی" variant="outline">
-            <IconArrowRight
-            />
+            <IconArrowRight className="rtl:rotate-180" />
           </Button>
         </ButtonGroup>
         <ButtonGroup aria-label="دکمهٔ ناوبری تکی">
           <Button aria-label="بازگشت" variant="outline" size="icon">
-            <IconArrowLeft
-            />
+            <IconArrowLeft className="rtl:rotate-180" />
           </Button>
         </ButtonGroup>
       </ButtonGroup>

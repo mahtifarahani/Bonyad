@@ -11,7 +11,7 @@
 داخل پکیج، این فایل از این‌ها ساخته شده است:
 
 1. **`globals.css`**: ‏`tailwindcss`، ‏`tw-animate-css` و `shadcn/tailwind.css` را import می‌کند، `@custom-variant dark (&:is(.dark *));` را تعریف می‌کند و متغیرهای معنایی را به توکن‌های `@theme inline` در Tailwind وصل می‌کند.
-2. **`fonts.css`**: فونت متغیر `YekanBakh` را معرفی می‌کند (`YekanBakh-VF.woff2`، وزن `100 900`، ‏`font-display: swap`).
+2. **`fonts.css`**: فونت متغیر `YekanBakh` را معرفی می‌کند (`YekanBakh-VF.woff2`، وزن `100 950`، ‏`font-display: swap`).
 3. **`theme.css`**: تنها فایل برند. پالت OKLCH روشن (`:root:not(.dark)`) و تیره (`.dark`)، سطح‌ها، گردی گوشه، سایه، منحنی حرکت و فونت‌ها (`--ui-font-fa`، ‏`--ui-font-en`) در آن است.
 4. **`surfaces.css`**: ریزه‌کاری کامپوننت‌ها با وزن صفر (`:where(...)`) داخل `@layer components`: کوچک شدن هنگام فشردن، درخشش ملایم دکمهٔ اصلی، سایهٔ دیالوگ، شیشهٔ مات پنجره‌های شناور، حرکت فنری Switch و Slider و حالت `prefers-reduced-motion`.
 5. **`cursor.css`**: ‏`cursor: pointer` را به عنصرهای تعاملی فعال برمی‌گرداند (`button`، ‏`[role="button"]`، تب‌ها، آیتم‌های منو، چک‌باکس، رادیو، Switch، ‏Combobox، ‏`label[for]`، ‏`summary`، ‏`select`)، چون Tailwind v4 آن را روی دکمه‌ها `cursor: default` می‌کند.

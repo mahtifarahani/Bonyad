@@ -37,7 +37,7 @@ function BadgeVariants() {
 
 function BadgeWithIconLeft() {
   return (
-    <Example title="آیکن در چپ" className="max-w-fit">
+    <Example title="آیکن قبل از متن" className="max-w-fit">
       <div className="flex flex-wrap gap-2 style-sera:gap-6">
         <Badge>
           <IconRosetteDiscountCheck data-icon="inline-start" />
@@ -70,7 +70,7 @@ function BadgeWithIconLeft() {
 
 function BadgeWithIconRight() {
   return (
-    <Example title="آیکن در راست" className="max-w-fit">
+    <Example title="آیکن بعد از متن" className="max-w-fit">
       <div className="flex flex-wrap gap-2 style-sera:gap-6">
         <Badge>
           Default

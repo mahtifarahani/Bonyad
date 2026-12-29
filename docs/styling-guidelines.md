@@ -39,6 +39,9 @@
 - **Variants:** `tv()` from `tailwind-variants`; merge classes with its `cn()`. Never use cva,
   clsx or a local `cn`.
 - **Direction (RTL & LTR):**
+  - `rtl:` and `ltr:` follow the nearest `dir` (`styles/direction.css`), so a left-to-right part of
+    a right-to-left page is laid out in its own direction. On an element with its own `dir="ltr"`,
+    `rtl:` doesn't apply; use `useDirection()` for the direction around it;
   - use logical utilities: `ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `border-s`,
     `rounded-e-*`, `text-start`;
   - a directional icon either comes from a component that already flips it (shadcn uses

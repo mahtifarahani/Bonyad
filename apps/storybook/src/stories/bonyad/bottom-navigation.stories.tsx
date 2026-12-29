@@ -24,7 +24,7 @@ const meta = {
   title: 'Bonyad/Bottom Navigation',
   component: BottomNavigation,
   decorators: [
-    (Story) => <div className="mx-auto max-w-md p-6">{Story()}</div>,
+    (Story) => <div className="mx-auto max-w-md py-6 sm:px-6">{Story()}</div>,
   ],
 } satisfies Meta<typeof BottomNavigation>
 

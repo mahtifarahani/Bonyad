@@ -11,7 +11,7 @@ Importer `@bonyad/ui/styles.css` dans le fichier CSS d’entrée de votre applic
 Dans le paquet, ce point d’entrée assemble :
 
 1. **`globals.css`** : importe `tailwindcss`, `tw-animate-css` et `shadcn/tailwind.css`, déclare `@custom-variant dark (&:is(.dark *));` et associe les variables CSS sémantiques aux jetons `@theme inline` de Tailwind.
-2. **`fonts.css`** : enregistre la police variable embarquée `YekanBakh` (`YekanBakh-VF.woff2`, graisses `100 900`, `font-display: swap`).
+2. **`fonts.css`** : enregistre la police variable embarquée `YekanBakh` (`YekanBakh-VF.woff2`, graisses `100 950`, `font-display: swap`).
 3. **`theme.css`** : l’unique fichier de marque ; il définit les palettes OKLCH claire (`:root:not(.dark)`) et sombre (`.dark`), l’échelle de surfaces, les rayons, les ombres, les courbes d’animation et les piles de polices par écriture (`--ui-font-fa`, `--ui-font-en`).
 4. **`surfaces.css`** : finitions de composants à spécificité nulle (`:where(...)`) dans `@layer components` : mise à l’échelle tactile au clic, léger reflet sur les boutons primaires pleins, ombres renforcées sur les modales, popups en verre dépoli, curseurs à ressort sur les interrupteurs et sliders, et repli `prefers-reduced-motion`.
 5. **`cursor.css`** : rétablit `cursor: pointer` sur les éléments interactifs actifs (`button`, `[role="button"]`, onglets, entrées de menu, cases à cocher, radios, interrupteurs, combobox, `label[for]`, `summary`, `select`), en compensant le reset `cursor: default` de Tailwind v4 sur les boutons.

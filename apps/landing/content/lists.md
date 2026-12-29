@@ -355,6 +355,26 @@ return (
 
 Pass `prev: ''` when the previous page is the first page (which clears `?cursor` from the URL), and `null` or `undefined` to disable the button. See the [cursor list recipe](/docs/recipes/cursor-list).
 
+`next` and `prev` also take a function, for an API without a previous cursor, where the page keeps the cursors it has passed:
+
+```tsx
+<table.DataTablePagination
+  cursors={{
+    next: nextCursor ? () => openNext(nextCursor) : null,
+    prev: visited.length ? openPrevious : null,
+  }}
+/>
+```
+
+For a list that grows, pass the `useInfiniteQuery` result as `loadMore`. One "Load more" button then replaces the pages and the page size:
+
+```tsx
+const logs = useInfiniteQuery(logsQuery(search))
+// data: logs.data?.pages.flatMap((page) => page.items) ?? []
+
+<table.DataTablePagination loadMore={logs} />
+```
+
 ## Row actions and bulk actions
 
 Pair `OrderRowActions` and `DataTableSelectionBar` with `ConfirmButton` from `@bonyad/ravand/dialog` for destructive operations:

@@ -12,7 +12,7 @@ test('Card: bordered CardFooter sits flush on default Card and is not clipped wi
     .filter({ has: page.locator('[data-slot="card-footer"].border-t') })
     .first()
   const footer = card.locator('[data-slot="card-footer"]')
-  const button = footer.getByRole('button')
+  const button = footer.getByRole('button').first()
 
   await expect(footer).toBeVisible()
   await expect(button).toBeVisible()

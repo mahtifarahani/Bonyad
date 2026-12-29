@@ -54,7 +54,7 @@
 - `@import "tailwindcss"`、`tw-animate-css` 以及 shadcn 的 Tailwind 工具类
 - `@source '../'`，让 Tailwind 自动扫描 `node_modules` 中的 `@bonyad/ui` 组件
 - 浅色与深色 OKLCH 主题 Token、圆角、层级阴影和动效 Token
-- 内置的 `YekanBakh` 可变字体（字重 `100` 至 `900`）
+- 内置的 `YekanBakh` 可变字体（字重 `100` 至 `950`）
 - 交互控件的触感细节与默认手型光标
 
 **不要**额外添加 `@import "tailwindcss";` 或针对 `@bonyad/ui` 的 `@source` 指令，否则会重复生成 Tailwind 样式并破坏层叠顺序。

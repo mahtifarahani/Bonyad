@@ -107,11 +107,19 @@
 
 وقتی صفحهٔ قبل همان صفحهٔ اول است `prev: ''` بدهید (که `?cursor` را از URL پاک می‌کند) و برای غیرفعال کردن دکمه `null` یا `undefined`. [نمونهٔ فهرست با کرسر](/docs/recipes/cursor-list) را ببینید.
 
+`next` و `prev` تابع هم می‌گیرند؛ مثلاً وقتی API کرسر صفحهٔ قبل را نمی‌دهد و خود صفحه کرسرهای قبلی را نگه می‌دارد:
+
+<!-- code 9 -->
+
+برای فهرستی که بلندتر می‌شود، نتیجهٔ `useInfiniteQuery` را به `loadMore` بدهید. آن وقت یک دکمهٔ «نمایش موارد بیشتر» جای صفحه‌ها و تعداد ردیف را می‌گیرد:
+
+<!-- code 10 -->
+
 ## عملیات ردیف و عملیات گروهی
 
 برای کارهای مخرب، `OrderRowActions` و `DataTableSelectionBar` را با `ConfirmButton` از `@bonyad/ravand/dialog` همراه کنید:
 
-<!-- code 9 -->
+<!-- code 11 -->
 
 در عملیات گروهی، بعد از موفق شدن میوتیشن `clear()` (ورودی دوم `DataTableSelectionBar`) را صدا بزنید تا نوار بعد از حذف ردیف‌ها بسته شود.
 
@@ -119,10 +127,10 @@
 
 برای جدول کوچکی داخل تب جزئیات یا دیالوگ که به وضعیت در URL یا صفحه‌بندی نیاز ندارد، مستقیم `useAppTable({ columns, data })` را صدا بزنید:
 
-<!-- code 10 -->
+<!-- code 12 -->
 
 برای ثبت سلول یا سرستون مخصوص پروژه، `ravandTableOptions` را با `createTableHook` در TanStack Table v9 در `src/modules/Panel/table.ts` گسترش دهید:
 
-<!-- code 11 -->
+<!-- code 13 -->
 
 `@bonyad/ravand` برای TanStack Table v9 نوشته شده که وضعیت جدول را با `table.state` می‌دهد، نه `table.getState()`. همهٔ exportها در [مرجع Table](/docs/ravand/table) است.

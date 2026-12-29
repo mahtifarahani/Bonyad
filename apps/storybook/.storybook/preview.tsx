@@ -4,11 +4,50 @@ import { DirectionProvider } from '@bonyad/ui/direction'
 import { LocaleProvider } from '@bonyad/ui/locale'
 import { withThemeByClassName } from '@storybook/addon-themes'
 import type { Preview } from '@storybook/react-vite'
+import type { Viewport } from 'storybook/viewport'
 
 type Direction = 'rtl' | 'ltr'
 
+// The widths sit on both sides of the Tailwind breakpoints the components use (md 768px, lg 1024px).
+const VIEWPORTS = {
+  phone: {
+    name: 'Phone · 390',
+    styles: { width: '390px', height: '844px' },
+    type: 'mobile',
+  },
+  phoneLarge: {
+    name: 'Large phone · 430',
+    styles: { width: '430px', height: '932px' },
+    type: 'mobile',
+  },
+  tablet: {
+    name: 'Tablet · 820',
+    styles: { width: '820px', height: '1180px' },
+    type: 'tablet',
+  },
+  tabletLandscape: {
+    name: 'Tablet landscape · 1180',
+    styles: { width: '1180px', height: '820px' },
+    type: 'tablet',
+  },
+  laptop: {
+    name: 'Laptop · 1280',
+    styles: { width: '1280px', height: '800px' },
+    type: 'desktop',
+  },
+  desktop: {
+    name: 'Desktop · 1440',
+    styles: { width: '1440px', height: '900px' },
+    type: 'desktop',
+  },
+} satisfies Record<string, Viewport>
+
 const preview: Preview = {
   parameters: {
+    viewport: { options: VIEWPORTS },
+    // Most stories show fixed examples, where a control would do nothing. A story whose args change what it
+    // renders turns the panel on. Saving is off: it rewrites the story files, and some are generated.
+    controls: { disable: true, disableSaveFromUI: true },
     // Fail the a11y panel on any violation, not just warn.
     a11y: { test: 'error' },
     options: { storySort: { order: ['Docs', 'UI', 'Bonyad'] } },

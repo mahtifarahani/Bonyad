@@ -86,9 +86,13 @@ Passez `bottomNavigation` (optionnel) à `MainLayout` et `MainLayoutError` pour 
 2. Elle vérifie `staticData.permission` sur chaque route correspondante. Si l’une échoue à `auth.can(permission)`, elle lève `AccessDeniedError`.
 3. `MainLayoutError` enveloppe `ErrorPage` dans `MainLayout` afin qu’un écran d’accès refusé conserve la barre latérale visible et permette de naviguer ailleurs.
 
-Dans les composants de page, ne dupliquez jamais le contrôle d’accès de la route : utilisez `useCan()` uniquement pour les éléments conditionnels d’interface comme des boutons d’action ou des colonnes :
+`auth.isAuthenticated()` répond immédiatement. Si la session ne revient qu’après une requête (un jeton gardé en mémoire, un cookie de renouvellement), un utilisateur connecté passerait pour déconnecté en rechargeant la page. Passez `ready` et `guard()` l’attendra d’abord. Renvoyez toujours la même promesse, car `guard()` la demande avant chaque navigation. `refreshSession` doit se terminer normalement quand personne n’est connecté, et n’échouer que si la requête elle-même échoue : la route affiche alors sa page d’erreur.
 
 <!-- code 12 -->
+
+Dans les composants de page, ne dupliquez jamais le contrôle d’accès de la route : utilisez `useCan()` uniquement pour les éléments conditionnels d’interface comme des boutons d’action ou des colonnes :
+
+<!-- code 13 -->
 
 Consultez la [recette de configuration](/docs/recipes/setup) et la [recette de route refusée](/docs/recipes/denied) pour voir les fichiers complets de l’application de démo.
 
@@ -96,19 +100,19 @@ Consultez la [recette de configuration](/docs/recipes/setup) et la [recette de r
 
 `@bonyad/ravand/router` étend `StaticDataRouteOption` de TanStack Router avec cinq champs :
 
-| Champ                                             | Utilisé par                                                                                                     |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `title?: string`                                  | Libellé de barre latérale, d’onglet, fil d’Ariane (`useBreadcrumbs`), titre de `PageLayout` et `document.title` |
-| `icon?: RouteIcon`                                | Icône Tabler affichée dans `MainLayout` via `useMenu()`                                                         |
-| `permission?: Permission`                         | Appliquée par `guard()` ; les routes sans permission sont masquées dans `useMenu()` et `TabLayout`              |
-| `menu?: { order?: number }`                       | Ajoute une route sans paramètre à la barre latérale, triée par ordre croissant                                  |
-| `tab?: { order?: number; badge?: ComponentType }` | Ajoute une route enfant comme onglet lien dans le `TabLayout` parent                                            |
+| Champ                                                                                     | Utilisé par                                                                                                                                      |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `title?: string`                                                                          | Libellé de barre latérale, d’onglet, fil d’Ariane (`useBreadcrumbs`), titre de `PageLayout` et `document.title`                                  |
+| `icon?: RouteIcon`                                                                        | Icône Tabler affichée dans `MainLayout` via `useMenu()`                                                                                          |
+| `permission?: Permission`                                                                 | Appliquée par `guard()` ; les routes sans permission sont masquées dans `useMenu()` et `TabLayout`                                               |
+| `menu?: { order?: number; bottom?: boolean; shortTitle?: string; badge?: ComponentType }` | Ajoute une route sans paramètre à la barre latérale, triée par ordre croissant ; `badge` affiche un composant à côté du titre, comme un compteur |
+| `tab?: { order?: number; badge?: ComponentType }`                                         | Ajoute une route enfant comme onglet lien dans le `TabLayout` parent                                                                             |
 
 ### Mise en page de section (`__layout.tsx`)
 
 Le fichier `__layout.tsx` d’un dossier définit un titre commun pour le fil d’Ariane et une permission de section pour toutes les routes enfants :
 
-<!-- code 13 -->
+<!-- code 14 -->
 
 Rangez les routes imbriquées dans des dossiers avec un `__layout.tsx` plutôt que dans des fichiers plats à points comme `orders.new.tsx` sans mise en page `orders.tsx`, ce qui déclenche un bug du générateur du plugin TanStack Router.
 
@@ -118,21 +122,25 @@ Rangez les routes imbriquées dans des dossiers avec un `__layout.tsx` plutôt q
 
 ### PageLayout
 
-`PageLayout` ne rend que le cadre de page : un `Breadcrumb` issu de `useBreadcrumbs()` dès que la route est imbriquée (les titres identiques consécutifs d’une mise en page et de sa route index sont fusionnés), le `<h1>` de la page, une `description` optionnelle, `actions` et `children`. Il met aussi `document.title` à jour.
+`PageLayout` ne rend que le cadre de page : un `Breadcrumb` issu de `useBreadcrumbs()` dès que la route est imbriquée (les titres identiques consécutifs d’une mise en page et de sa route index sont fusionnés), le `<h1>` de la page, une `description` optionnelle, `actions` et `children`. Il met aussi `document.title` à jour. Les liens du fil d’Ariane vers une liste qui appelle `useRememberList('orders', search)` l’ouvrent avec ses derniers filtres, son tri et sa page.
 
-<!-- code 14 -->
+<!-- code 15 -->
+
+Pour un chat, une carte ou un tableau, `fill` donne à la page exactement la hauteur de l’écran. La partie qui défile reçoit `min-h-0 flex-1 overflow-y-auto` :
+
+<!-- code 16 -->
 
 ### TabLayout
 
 Utilisez `TabLayout` comme composant d’une route parente dont les routes enfants déclarent `staticData.tab`. Chaque onglet rend un vrai `<Link>` : les onglets ont des URL, l’historique du navigateur fonctionne, et les onglets dont la `permission` échoue à `useCan()` sont masqués tandis que `guard()` continue de bloquer l’accès direct par URL.
 
-<!-- code 15 -->
+<!-- code 17 -->
 
-<!-- code 16 -->
+<!-- code 18 -->
 
 Les routes enfants déclarent `staticData.tab` et ne rendent que le contenu de leur onglet (sans imbriquer un autre `PageLayout`) :
 
-<!-- code 17 -->
+<!-- code 19 -->
 
 Consultez la [recette des onglets](/docs/recipes/tabs) pour un exemple complet de vue détail.
 
@@ -140,7 +148,7 @@ Consultez la [recette des onglets](/docs/recipes/tabs) pour un exemple complet d
 
 Les panneaux Ravand gardent les fichiers de route légers et placent la logique métier dans des dossiers récursifs `src/modules/<Feature>/` :
 
-<!-- code 18 -->
+<!-- code 20 -->
 
 Conventions clés vérifiées par [`ravand check`](/docs/agents) :
 

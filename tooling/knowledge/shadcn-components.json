@@ -99,7 +99,7 @@
     "drawer": {
       "title": "Drawer",
       "category": "Overlays & Dialogs",
-      "description": "Mobile-friendly drawer component using Vaul."
+      "description": "Drawer that slides in from an edge of the screen, and can be swiped closed on a phone."
     },
     "dropdown-menu": {
       "title": "Dropdown Menu",

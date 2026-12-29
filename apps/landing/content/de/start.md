@@ -54,7 +54,7 @@ Stelle sicher, dass `src/main.tsx` die Datei `./index.css` importiert.
 - `@import "tailwindcss"`, `tw-animate-css` und die Tailwind-Utilities von shadcn
 - `@source '../'`, damit Tailwind die Komponenten von `@bonyad/ui` in `node_modules` automatisch scannt
 - die hellen und dunklen OKLCH-Theme-Tokens, Radien, Schatten und Bewegungs-Tokens
-- den mitgelieferten Variable-Font `YekanBakh` (`100`–`900`)
+- den mitgelieferten Variable-Font `YekanBakh` (`100`–`950`)
 - Oberflächen-Feinschliff und Standard-Pointer-Cursor für interaktive Steuerelemente
 
 Füge **kein** zusätzliches `@import "tailwindcss";` und keine `@source`-Direktive für `@bonyad/ui` hinzu. Sonst wird Tailwinds Ausgabe doppelt erzeugt und die Kaskadenreihenfolge gerät durcheinander.

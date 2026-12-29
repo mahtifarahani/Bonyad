@@ -704,9 +704,13 @@ const markdown = ({ title, url, body }) =>
   `# ${title}\n\nSource: ${SITE_URL}${url}\n\n${toMarkdown(body)}\n`
 const packageJson = (name) =>
   JSON.parse(readFileSync(resolve(root, `packages/${name}/package.json`)))
-const panelPeers = Object.keys(packageJson('ravand').peerDependencies).filter(
-  (name) => !['react', 'react-dom', '@bonyad/ui'].includes(name),
-)
+// The app imports `cn` and `tv` from tailwind-variants, which is no peer: pnpm hides it otherwise.
+const panelPeers = [
+  'tailwind-variants',
+  ...Object.keys(packageJson('ravand').peerDependencies).filter(
+    (name) => !['react', 'react-dom', '@bonyad/ui'].includes(name),
+  ),
+]
 // What a model must know to answer "what is Bonyad?" or to start using it, before the index.
 const INTRO = `# Bonyad
 

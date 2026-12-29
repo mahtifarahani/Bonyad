@@ -11,7 +11,7 @@
 داخل الحزمة، يركّب هذا المدخل الطبقات التالية:
 
 1. **`globals.css`**: يستورد `tailwindcss` و`tw-animate-css` و`shadcn/tailwind.css`، ويُعرّف `@custom-variant dark (&:is(.dark *));`، ويربط متغيرات CSS الدلالية برموز `@theme inline` في Tailwind.
-2. **`fonts.css`**: يسجّل خط `YekanBakh` المتغير المدمج (`YekanBakh-VF.woff2`، أوزان `100 900`، مع `font-display: swap`).
+2. **`fonts.css`**: يسجّل خط `YekanBakh` المتغير المدمج (`YekanBakh-VF.woff2`، أوزان `100 950`، مع `font-display: swap`).
 3. **`theme.css`**: ملف الهوية البصرية الوحيد؛ يعرّف لوحات ألوان OKLCH الفاتحة (`:root:not(.dark)`) والداكنة (`.dark`)، وتدرّج السطوح، والانحناءات، والظلال، ومنحنيات الحركة، وحزم الخطوط الواعية بنظام الكتابة (`--ui-font-fa`، `--ui-font-en`).
 4. **`surfaces.css`**: لمسات مكونات بأولوية صفرية (`:where(...)`) داخل `@layer components`: تصغير ملموس عند الضغط، ولمعة خفيفة على الأزرار الأساسية المصمتة، وظلال مرتفعة للنوافذ، ونوافذ منبثقة بزجاج ضبابي، ومقابض مرنة لمفاتيح التبديل والمنزلقات، وبدائل `prefers-reduced-motion`.
 5. **`cursor.css`**: يعيد `cursor: pointer` إلى العناصر التفاعلية المفعّلة (`button` و`[role="button"]` والتبويبات وعناصر القوائم ومربعات الاختيار وأزرار الراديو ومفاتيح التبديل والقوائم المركّبة و`label[for]` و`summary` و`select`)، متجاوزاً إعادة التعيين `cursor: default` على الأزرار في Tailwind v4.

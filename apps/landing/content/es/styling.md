@@ -11,7 +11,7 @@ Importar `@bonyad/ui/styles.css` en el CSS de entrada de tu aplicación carga ci
 Dentro del paquete, esa entrada compone:
 
 1. **`globals.css`**: importa `tailwindcss`, `tw-animate-css` y `shadcn/tailwind.css`, declara `@custom-variant dark (&:is(.dark *));` y mapea las variables CSS semánticas a tokens `@theme inline` de Tailwind.
-2. **`fonts.css`**: registra la fuente variable integrada `YekanBakh` (`YekanBakh-VF.woff2`, pesos `100 900`, `font-display: swap`).
+2. **`fonts.css`**: registra la fuente variable integrada `YekanBakh` (`YekanBakh-VF.woff2`, pesos `100 950`, `font-display: swap`).
 3. **`theme.css`**: el único archivo de marca. Define las paletas de color OKLCH clara (`:root:not(.dark)`) y oscura (`.dark`), la escala de superficies, los radios, las sombras, las curvas de animación y las pilas de fuentes según la escritura (`--ui-font-fa`, `--ui-font-en`).
 4. **`surfaces.css`**: acabado de componentes con especificidad cero (`:where(...)`) dentro de `@layer components`: escalado táctil al pulsar, brillo sutil en botones primarios sólidos, sombras elevadas en modales, popups con efecto cristal esmerilado, controles deslizantes e interruptores con rebote y alternativas para `prefers-reduced-motion`.
 5. **`cursor.css`**: restaura `cursor: pointer` en elementos interactivos habilitados (`button`, `[role="button"]`, pestañas, elementos de menú, checkboxes, radios, interruptores, comboboxes, `label[for]`, `summary`, `select`), anulando el reset `cursor: default` de Tailwind v4 en botones.

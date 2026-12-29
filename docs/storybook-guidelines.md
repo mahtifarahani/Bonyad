@@ -12,6 +12,10 @@
     story;
   - controlled examples as named components (`function ControlledDatePicker()`), not hooks
     inside `render`.
+- **Playgrounds.** `src/stories/playground/*` has one `Playground` story per component, with live
+  controls (`playground.tsx` has the helper). They are tagged `no-screenshot`, because the other
+  stories cover their states. The Controls panel is off elsewhere, where a control would do nothing;
+  a story whose args change what it renders sets `controls: { disable: false }`.
 - **The preview.** Every story renders inside `DirectionProvider` and
   `LocaleProvider`, with separate Direction and Locale toolbars and a light/dark switch, matching
   how a Bonyad app separates direction and language.

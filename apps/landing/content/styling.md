@@ -14,7 +14,7 @@ Importing `@bonyad/ui/styles.css` in your app's entry CSS loads five internal la
 Inside the package, that entry composes:
 
 1. **`globals.css`** — Imports `tailwindcss`, `tw-animate-css`, and `shadcn/tailwind.css`, declares `@custom-variant dark (&:is(.dark *));`, and maps semantic CSS variables into Tailwind's `@theme inline` tokens.
-2. **`fonts.css`** — Registers the bundled `YekanBakh` variable font (`YekanBakh-VF.woff2`, weights `100 900`, `font-display: swap`).
+2. **`fonts.css`** — Registers the bundled `YekanBakh` variable font (`YekanBakh-VF.woff2`, weights `100 950`, `font-display: swap`).
 3. **`theme.css`** — The single brand file: defines the light (`:root:not(.dark)`) and dark (`.dark`) OKLCH color palettes, surface ladder, radii, shadows, motion easing, and script-aware font stacks (`--ui-font-fa`, `--ui-font-en`).
 4. **`surfaces.css`** — Zero-specificity (`:where(...)`) component polish inside `@layer components`: tactile active scaling, subtle sheen on solid primary buttons, elevated modal shadows, frosted glass popups, springy switch/slider thumbs, and `prefers-reduced-motion` fallbacks.
 5. **`cursor.css`** — Restores `cursor: pointer` on enabled interactive elements (`button`, `[role="button"]`, tabs, menu items, checkboxes, radios, switches, comboboxes, `label[for]`, `summary`, `select`), overriding Tailwind v4's `cursor: default` reset on buttons.

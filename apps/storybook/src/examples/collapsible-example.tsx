@@ -99,7 +99,7 @@ function CollapsibleFileTree() {
               />
             }
           >
-            <IconChevronRight className="transition-transform group-data-[state=open]:rotate-90" />
+            <IconChevronRight className="transition-transform group-aria-expanded:rotate-90 rtl:not-group-aria-expanded:rotate-180" />
             <IconFolder
             />
             {fileItem.name}
@@ -121,7 +121,7 @@ function CollapsibleFileTree() {
       >
         <IconFile
         />
-        <span>{fileItem.name}</span>
+        <bdi>{fileItem.name}</bdi>
       </Button>
     )
   }

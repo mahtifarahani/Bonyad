@@ -54,7 +54,7 @@ Vérifiez que `src/main.tsx` importe bien `./index.css`.
 - `@import "tailwindcss"`, `tw-animate-css` et les utilitaires Tailwind de shadcn
 - `@source '../'` afin que Tailwind analyse automatiquement les composants de `@bonyad/ui` dans `node_modules`
 - Les jetons de thème OKLCH clair et sombre, les rayons, les ombres d’élévation et les jetons d’animation
-- La police variable `YekanBakh` embarquée (`100` à `900`)
+- La police variable `YekanBakh` embarquée (`100` à `950`)
 - Les finitions tactiles des surfaces et le curseur pointeur par défaut sur les contrôles interactifs
 
 N’ajoutez **pas** `@import "tailwindcss";` ni de directive `@source` pour `@bonyad/ui` : cela duplique la sortie de Tailwind et casse l’ordre de la cascade CSS.

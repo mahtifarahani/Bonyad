@@ -54,7 +54,7 @@ Asegúrate de que `src/main.tsx` importa `./index.css`.
 - `@import "tailwindcss"`, `tw-animate-css` y las utilidades de Tailwind de shadcn
 - `@source '../'` para que Tailwind escanee automáticamente los componentes de `@bonyad/ui` dentro de `node_modules`
 - Los tokens de tema OKLCH claro y oscuro, radios de borde, sombras de elevación y tokens de movimiento
-- La fuente variable integrada `YekanBakh` (`100`–`900`)
+- La fuente variable integrada `YekanBakh` (`100`–`950`)
 - Acabado táctil de superficies y cursor de puntero por defecto en controles interactivos
 
 **No** añadas `@import "tailwindcss";` ni una directiva `@source` para `@bonyad/ui`, porque duplica la salida de Tailwind y rompe el orden de la cascada.

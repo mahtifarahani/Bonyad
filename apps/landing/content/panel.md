@@ -248,6 +248,18 @@ On every navigation under `/(app)`:
 2. It inspects every matched route's `staticData.permission`. If any fails `auth.can(permission)`, it throws `AccessDeniedError`.
 3. `MainLayoutError` wraps `ErrorPage` inside `MainLayout`, so an "access denied" screen keeps the sidebar visible and lets the user navigate elsewhere.
 
+`auth.isAuthenticated()` answers at once. When the session comes back only after a request (a token kept in memory, a refresh cookie), a signed-in user who reloads the page would count as signed out. Pass `ready`, and `guard()` waits for it first. Return the same promise every time, because `guard()` calls it before each navigation. Let `refreshSession` resolve when nobody is signed in, and reject only when the request itself fails: the route then shows its error page.
+
+```ts
+// src/modules/Panel/auth.ts
+let restored: Promise<void> | undefined
+/** Asks the server once who is signed in; `isAuthenticated` then reads the result. */
+export const sessionRestored = () => (restored ??= refreshSession())
+
+// src/routes/(app)/__layout.tsx
+beforeLoad: guard({ ready: sessionRestored }),
+```
+
 Inside page components, never duplicate route access checks—use `useCan()` only for conditional UI elements such as action buttons or columns:
 
 ```tsx
@@ -265,15 +277,15 @@ See the [setup recipe](/docs/recipes/setup) and [denied route recipe](/docs/reci
 
 `@bonyad/ravand/router` augments TanStack Router's `StaticDataRouteOption` with seven fields:
 
-| Field                                                              | Used by                                                                                                                                                                |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title?: string`                                                   | Sidebar label, tab label, breadcrumbs (`useBreadcrumbs`), `PageLayout` heading and `document.title`                                                                    |
-| `description?: string`                                             | Subtitle shown under the title in `PageLayout` and `TabLayout` when no `description` prop is passed                                                                    |
-| `icon?: RouteIcon`                                                 | Tabler icon rendered in `MainLayout` via `useMenu()`                                                                                                                   |
-| `permission?: Permission \| readonly Permission[]`                 | Enforced by `guard()`; routes without permission are hidden from `useMenu()` and `TabLayout`                                                                           |
-| `menu?: { order?: number; bottom?: boolean; shortTitle?: string }` | Adds a non-parameterized route to the sidebar, ordered ascending; `bottom` pins or excludes it in mobile `bottomNavigation`, and `shortTitle` sets a shorter bar label |
-| `tab?: { order?: number; badge?: ComponentType }`                  | Adds a child route as a link tab in its parent's `TabLayout`                                                                                                           |
-| `hotkey?: Hotkey`                                                  | Keyboard shortcut (e.g. `['G', 'O']`) registered by `MainLayout` (`useRouteHotkeys`) to open the route; listed in `?` and `CommandPalette`                             |
+| Field                                                                                     | Used by                                                                                                                                                                                                                             |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title?: string`                                                                          | Sidebar label, tab label, breadcrumbs (`useBreadcrumbs`), `PageLayout` heading and `document.title`                                                                                                                                 |
+| `description?: string`                                                                    | Subtitle shown under the title in `PageLayout` and `TabLayout` when no `description` prop is passed                                                                                                                                 |
+| `icon?: RouteIcon`                                                                        | Tabler icon rendered in `MainLayout` via `useMenu()`                                                                                                                                                                                |
+| `permission?: Permission \| readonly Permission[]`                                        | Enforced by `guard()`; routes without permission are hidden from `useMenu()` and `TabLayout`                                                                                                                                        |
+| `menu?: { order?: number; bottom?: boolean; shortTitle?: string; badge?: ComponentType }` | Adds a non-parameterized route to the sidebar, ordered ascending; `bottom` pins or excludes it in mobile `bottomNavigation`, and `shortTitle` sets a shorter bar label; `badge` shows a component beside the title, such as a count |
+| `tab?: { order?: number; badge?: ComponentType }`                                         | Adds a child route as a link tab in its parent's `TabLayout`                                                                                                                                                                        |
+| `hotkey?: Hotkey`                                                                         | Keyboard shortcut (e.g. `['G', 'O']`) registered by `MainLayout` (`useRouteHotkeys`) to open the route; listed in `?` and `CommandPalette`                                                                                          |
 
 ### Section layout (`__layout.tsx`)
 
@@ -296,7 +308,7 @@ Keep nested routes in folders with a `__layout.tsx` rather than flat dotted file
 
 ### PageLayout
 
-`PageLayout` renders page chrome only: a `Breadcrumb` trail from `useBreadcrumbs()` whenever the route is nested (consecutive identical titles from a layout and its index route are collapsed into one), the page `<h1>`, optional `description`, `actions`, and `children`. It also updates `document.title`.
+`PageLayout` renders page chrome only: a `Breadcrumb` trail from `useBreadcrumbs()` whenever the route is nested (consecutive identical titles from a layout and its index route are collapsed into one), the page `<h1>`, optional `description`, `actions`, and `children`. It also updates `document.title`. Breadcrumb links to a list that calls `useRememberList('orders', search)` open it with the filters, sorting and page it last had.
 
 ```tsx
 import { PageLayout } from '@bonyad/ravand/layouts'
@@ -308,6 +320,15 @@ export function OrderCreatePage() {
     </PageLayout>
   )
 }
+```
+
+For a chat, a map or a board, `fill` makes the page exactly as tall as the screen. The part that scrolls gets `min-h-0 flex-1 overflow-y-auto`:
+
+```tsx
+<PageLayout fill>
+  <div className="min-h-0 flex-1 overflow-y-auto">…</div>
+  <Composer />
+</PageLayout>
 ```
 
 ### TabLayout

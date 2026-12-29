@@ -12,6 +12,7 @@ export default function ButtonExample() {
       <ButtonIconRight />
       <ButtonIconLeft />
       <ButtonIconOnly />
+      <ButtonDisabled />
       <ButtonInvalidStates />
       <ButtonExamples />
     </ExampleWrapper>
@@ -89,7 +90,7 @@ function ButtonVariantsAndSizes() {
 
 function ButtonIconRight() {
   return (
-    <Example title="آیکن در راست">
+    <Example title="آیکن بعد از متن">
       <div className="flex flex-wrap items-center gap-2">
         <Button size="xs">
           Default{" "}
@@ -200,7 +201,7 @@ function ButtonIconRight() {
 
 function ButtonIconLeft() {
   return (
-    <Example title="آیکن در چپ">
+    <Example title="آیکن قبل از متن">
       <div className="flex flex-wrap items-center gap-2">
         <Button size="xs">
           <IconCircleArrowLeft data-icon="inline-start" />{" "}
@@ -314,106 +315,82 @@ function ButtonIconOnly() {
     <Example title="فقط آیکن">
       <div className="flex flex-wrap items-center gap-2">
         <Button aria-label="بعدی" size="icon-xs">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
         <Button aria-label="بعدی" size="icon-xs" variant="secondary">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
         <Button aria-label="بعدی" size="icon-xs" variant="outline">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
         <Button aria-label="بعدی" size="icon-xs" variant="ghost">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
         <Button aria-label="بعدی" size="icon-xs" variant="destructive">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
         <Button aria-label="بعدی" size="icon-xs" variant="link">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button aria-label="بعدی" size="icon-sm">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
         <Button aria-label="بعدی" size="icon-sm" variant="secondary">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
         <Button aria-label="بعدی" size="icon-sm" variant="outline">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
         <Button aria-label="بعدی" size="icon-sm" variant="ghost">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
         <Button aria-label="بعدی" size="icon-sm" variant="destructive">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
         <Button aria-label="بعدی" size="icon-sm" variant="link">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button aria-label="بعدی" size="icon">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
         <Button aria-label="بعدی" size="icon" variant="secondary">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
         <Button aria-label="بعدی" size="icon" variant="outline">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
         <Button aria-label="بعدی" size="icon" variant="ghost">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
         <Button aria-label="بعدی" size="icon" variant="destructive">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
         <Button aria-label="بعدی" size="icon" variant="link">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button aria-label="بعدی" size="icon-lg">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
         <Button aria-label="بعدی" size="icon-lg" variant="secondary">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
         <Button aria-label="بعدی" size="icon-lg" variant="outline">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
         <Button aria-label="بعدی" size="icon-lg" variant="ghost">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
         <Button aria-label="بعدی" size="icon-lg" variant="destructive">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
         <Button aria-label="بعدی" size="icon-lg" variant="link">
-          <IconArrowRight
-          />
+          <IconArrowRight className="rtl:rotate-180" />
         </Button>
       </div>
     </Example>
@@ -445,9 +422,37 @@ function ButtonExamples() {
   )
 }
 
+function ButtonDisabled() {
+  return (
+    <Example title="غیرفعال">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button disabled>Default</Button>
+        <Button variant="secondary" disabled>
+          فرعی
+        </Button>
+        <Button variant="outline" disabled>
+          خطی
+        </Button>
+        <Button variant="ghost" disabled>
+          Ghost
+        </Button>
+        <Button variant="destructive" disabled>
+          Destructive
+        </Button>
+        <Button variant="link" disabled>
+          Link
+        </Button>
+      </div>
+    </Example>
+  )
+}
+
 function ButtonInvalidStates() {
   return (
     <Example title="حالت‌های نامعتبر">
+      <p className="text-sm text-muted-foreground">
+        این حالت خطای فرم است، نه دکمهٔ غیرفعال. فقط وقتی به کار می‌رود که دکمه نقش فیلد فرم را دارد؛ مثل انتخاب تاریخ وقتی تاریخی انتخاب نشده است.
+      </p>
       <div className="flex flex-wrap items-center gap-2">
         <Button size="xs" aria-invalid="true">
           Default

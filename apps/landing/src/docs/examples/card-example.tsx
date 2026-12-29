@@ -106,7 +106,7 @@ function CardContentEdgeToEdge() {
             </p>
           </div>
         </CardContent>
-        <CardFooter className="justify-end gap-2">
+        <CardFooter className="justify-end gap-2 border-t [.border-t]:bg-card">
           <Button variant="outline">Decline</Button>
           <Button>Accept</Button>
         </CardFooter>

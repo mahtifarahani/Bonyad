@@ -11,7 +11,7 @@
 पैकेज के अंदर, वह एंट्री इन्हें जोड़ती है:
 
 1. **`globals.css`**: `tailwindcss`, `tw-animate-css` और `shadcn/tailwind.css` इम्पोर्ट करता है, `@custom-variant dark (&:is(.dark *));` घोषित करता है, और सिमेंटिक CSS वेरिएबल्स को Tailwind के `@theme inline` टोकन में मैप करता है।
-2. **`fonts.css`**: बंडल किए गए `YekanBakh` वेरिएबल फॉन्ट (`YekanBakh-VF.woff2`, वेट `100 900`, `font-display: swap`) को रजिस्टर करता है।
+2. **`fonts.css`**: बंडल किए गए `YekanBakh` वेरिएबल फॉन्ट (`YekanBakh-VF.woff2`, वेट `100 950`, `font-display: swap`) को रजिस्टर करता है।
 3. **`theme.css`**: एकमात्र ब्रांड फाइल, जो लाइट (`:root:not(.dark)`) और डार्क (`.dark`) OKLCH कलर पैलेट, सरफेस लैडर, रेडियस, शैडो, मोशन ईज़िंग और लिपि-आधारित फॉन्ट स्टैक (`--ui-font-fa`, `--ui-font-en`) परिभाषित करती है।
 4. **`surfaces.css`**: `@layer components` के अंदर ज़ीरो-स्पेसिफिसिटी (`:where(...)`) कंपोनेंट पॉलिश: टैक्टाइल एक्टिव स्केलिंग, सॉलिड प्राइमरी बटनों पर हल्की चमक, उभरे हुए मोडल शैडो, फ्रॉस्टेड ग्लास पॉपअप, स्प्रिंगी स्विच/स्लाइडर थंब्स और `prefers-reduced-motion` फॉलबैक्स।
 5. **`cursor.css`**: सक्षम इंटरैक्टिव एलिमेंट्स (`button`, `[role="button"]`, टैब्स, मेनू आइटम्स, चेकबॉक्स, रेडियो, स्विच, कॉम्बोबॉक्स, `label[for]`, `summary`, `select`) पर `cursor: pointer` बहाल करता है और बटनों पर Tailwind v4 के `cursor: default` रीसेट को ओवरराइड करता है।

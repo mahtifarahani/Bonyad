@@ -32,6 +32,9 @@ type Story = StoryObj<typeof meta>
 
 /** A square product photo: move and resize the selection, zoom, turn and flip. */
 export const ProductPhoto: Story = {
+  parameters: {
+    controls: { disable: false, include: ['aspectRatio', 'disabled'] },
+  },
   args: { 'aria-label': 'برش عکس محصول', aspectRatio: 1 },
   decorators: [(Story) => <div className="max-w-md p-6">{Story()}</div>],
 }

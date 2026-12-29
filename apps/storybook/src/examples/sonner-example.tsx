@@ -5,10 +5,12 @@ import {
   ExampleWrapper,
 } from "./example"
 import { Button } from "@bonyad/ui/button"
+import { Toaster } from "@bonyad/ui/sonner"
 
 export default function SonnerExample() {
   return (
     <ExampleWrapper>
+      <Toaster />
       <SonnerBasic />
       <SonnerWithDescription />
     </ExampleWrapper>

@@ -86,9 +86,13 @@ En cada navegación bajo `/(app)`:
 2. Inspecciona `staticData.permission` en cada ruta coincidente. Si alguno falla en `auth.can(permission)`, lanza `AccessDeniedError`.
 3. `MainLayoutError` envuelve `ErrorPage` dentro de `MainLayout`, de modo que la pantalla de «acceso denegado» mantiene visible la barra lateral y permite navegar a otra sección.
 
-Dentro de los componentes de página, nunca dupliques las comprobaciones de acceso de ruta; usa `useCan()` solo para elementos condicionales de la interfaz, como botones de acción o columnas:
+`auth.isAuthenticated()` responde al instante. Si la sesión solo vuelve tras una petición (un token en memoria, una cookie de renovación), un usuario con sesión iniciada contaría como desconectado al recargar la página. Pasa `ready` y `guard()` lo esperará primero. Devuelve siempre la misma promesa, porque `guard()` la pide antes de cada navegación. `refreshSession` debe terminar con normalidad cuando nadie ha iniciado sesión y fallar solo si falla la propia petición: la ruta muestra entonces su página de error.
 
 <!-- code 12 -->
+
+Dentro de los componentes de página, nunca dupliques las comprobaciones de acceso de ruta; usa `useCan()` solo para elementos condicionales de la interfaz, como botones de acción o columnas:
+
+<!-- code 13 -->
 
 Consulta la [receta de configuración](/docs/recipes/setup) y la [receta de ruta denegada](/docs/recipes/denied) para ver los archivos completos de la app demo.
 
@@ -96,19 +100,19 @@ Consulta la [receta de configuración](/docs/recipes/setup) y la [receta de ruta
 
 `@bonyad/ravand/router` amplía `StaticDataRouteOption` de TanStack Router con cinco campos:
 
-| Campo                                             | Usado por                                                                                                      |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `title?: string`                                  | Etiqueta en barra lateral y pestaña, breadcrumbs (`useBreadcrumbs`), título de `PageLayout` y `document.title` |
-| `icon?: RouteIcon`                                | Icono de Tabler renderizado en `MainLayout` mediante `useMenu()`                                               |
-| `permission?: Permission`                         | Aplicado por `guard()`; las rutas sin permiso se ocultan en `useMenu()` y `TabLayout`                          |
-| `menu?: { order?: number }`                       | Añade una ruta sin parámetros a la barra lateral en orden ascendente                                           |
-| `tab?: { order?: number; badge?: ComponentType }` | Añade una ruta hija como pestaña con enlace en el `TabLayout` de su padre                                      |
+| Campo                                                                                     | Usado por                                                                                                                             |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `title?: string`                                                                          | Etiqueta en barra lateral y pestaña, breadcrumbs (`useBreadcrumbs`), título de `PageLayout` y `document.title`                        |
+| `icon?: RouteIcon`                                                                        | Icono de Tabler renderizado en `MainLayout` mediante `useMenu()`                                                                      |
+| `permission?: Permission`                                                                 | Aplicado por `guard()`; las rutas sin permiso se ocultan en `useMenu()` y `TabLayout`                                                 |
+| `menu?: { order?: number; bottom?: boolean; shortTitle?: string; badge?: ComponentType }` | Añade una ruta sin parámetros a la barra lateral en orden ascendente; `badge` muestra un componente junto al título, como un contador |
+| `tab?: { order?: number; badge?: ComponentType }`                                         | Añade una ruta hija como pestaña con enlace en el `TabLayout` de su padre                                                             |
 
 ### Layout de sección (`__layout.tsx`)
 
 El `__layout.tsx` de una carpeta define un título de breadcrumb compartido y un permiso de sección para todas las rutas hijas:
 
-<!-- code 13 -->
+<!-- code 14 -->
 
 Mantén las rutas anidadas en carpetas con un `__layout.tsx` en lugar de archivos planos con puntos como `orders.new.tsx` sin un layout `orders.tsx`, ya que eso dispara un error del generador del plugin de TanStack Router.
 
@@ -118,21 +122,25 @@ Mantén las rutas anidadas en carpetas con un `__layout.tsx` en lugar de archivo
 
 ### PageLayout
 
-`PageLayout` renderiza únicamente el marco de la página: una barra de `Breadcrumb` desde `useBreadcrumbs()` cuando la ruta está anidada (los títulos idénticos consecutivos de un layout y su ruta índice se agrupan en uno), el `<h1>` de la página, una `description` opcional, `actions` y `children`. También actualiza `document.title`.
+`PageLayout` renderiza únicamente el marco de la página: una barra de `Breadcrumb` desde `useBreadcrumbs()` cuando la ruta está anidada (los títulos idénticos consecutivos de un layout y su ruta índice se agrupan en uno), el `<h1>` de la página, una `description` opcional, `actions` y `children`. También actualiza `document.title`. Los enlaces del breadcrumb a una lista que llama a `useRememberList('orders', search)` la abren con los últimos filtros, orden y página que tenía.
 
-<!-- code 14 -->
+<!-- code 15 -->
+
+Para un chat, un mapa o un tablero, `fill` hace que la página tenga exactamente la altura de la pantalla. La parte que se desplaza lleva `min-h-0 flex-1 overflow-y-auto`:
+
+<!-- code 16 -->
 
 ### TabLayout
 
 Usa `TabLayout` como componente de una ruta padre cuyas rutas hijas declaren `staticData.tab`. Cada pestaña renderiza un `<Link>` real, así que las pestañas tienen URL, el historial del navegador funciona y las pestañas cuyo `permission` falle en `useCan()` se ocultan mientras `guard()` sigue bloqueando el acceso directo por URL.
 
-<!-- code 15 -->
+<!-- code 17 -->
 
-<!-- code 16 -->
+<!-- code 18 -->
 
 Las rutas hijas declaran `staticData.tab` y renderizan solo el contenido de su pestaña (sin otro `PageLayout`):
 
-<!-- code 17 -->
+<!-- code 19 -->
 
 Consulta la [receta de pestañas](/docs/recipes/tabs) para ver una vista de detalle completa en funcionamiento.
 
@@ -140,7 +148,7 @@ Consulta la [receta de pestañas](/docs/recipes/tabs) para ver una vista de deta
 
 Los paneles de Ravand mantienen ligeros los archivos de ruta y colocan la lógica de cada funcionalidad en carpetas recursivas `src/modules/<Feature>/`:
 
-<!-- code 18 -->
+<!-- code 20 -->
 
 Convenciones clave que verifica [`ravand check`](/docs/agents):
 

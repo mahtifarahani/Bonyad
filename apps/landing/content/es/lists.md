@@ -107,11 +107,19 @@ En la página, omite `rowCount` y pasa los cursores de la API a `table.DataTable
 
 Pasa `prev: ''` cuando la página anterior es la primera (lo que elimina `?cursor` de la URL), y `null` o `undefined` para deshabilitar el botón. Consulta la [receta de lista con cursor](/docs/recipes/cursor-list).
 
+`next` y `prev` también aceptan una función, para una API sin cursor anterior en la que la página guarda los cursores por los que ha pasado:
+
+<!-- code 9 -->
+
+Para una lista que crece, pasa el resultado de `useInfiniteQuery` como `loadMore`. Un único botón para cargar más sustituye entonces a las páginas y al tamaño de página:
+
+<!-- code 10 -->
+
 ## Acciones de fila y acciones masivas
 
 Combina `OrderRowActions` y `DataTableSelectionBar` con `ConfirmButton` de `@bonyad/ravand/dialog` para operaciones destructivas:
 
-<!-- code 9 -->
+<!-- code 11 -->
 
 En las acciones masivas, llama a `clear()` (recibido como segundo argumento de `DataTableSelectionBar`) cuando la mutación termine para cerrar la barra una vez eliminadas las filas.
 
@@ -119,10 +127,10 @@ En las acciones masivas, llama a `clear()` (recibido como segundo argumento de `
 
 Para tablas pequeñas dentro de una pestaña de detalle o un diálogo que no necesitan estado en la URL ni paginación, llama directamente a `useAppTable({ columns, data })`:
 
-<!-- code 10 -->
+<!-- code 12 -->
 
 Para registrar celdas o cabeceras propias del proyecto, extiende `ravandTableOptions` con `createTableHook` de TanStack Table v9 en `src/modules/Panel/table.ts`:
 
-<!-- code 11 -->
+<!-- code 13 -->
 
 Ten en cuenta que `@bonyad/ravand` apunta a TanStack Table v9, donde el estado de la tabla se lee con `table.state` en lugar de `table.getState()`. Consulta la [referencia de API de Table](/docs/ravand/table) para ver todas las exportaciones.
