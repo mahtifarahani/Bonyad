@@ -201,7 +201,7 @@ Changed rarely and with care. Clear words matter more than layout.
 Keep in mind: centre a page with little on it (`PageLayout` `width="narrow"`). Say what a switch will do, and to whom. Show locked options with the reason. Keep
 destructive actions apart, at the end.
 
-Building blocks: `TabLayout`, recipe `form`, `field`, `switch`, `table`.
+Building blocks: `TabLayout` (`orientation="vertical"` and recipe `settings-with-menu` for a second menu), recipe `form`, `field`, `switch`, `table`.
 
 ## Phone
 

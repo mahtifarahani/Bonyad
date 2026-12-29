@@ -31,6 +31,7 @@ import {
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
@@ -47,6 +48,7 @@ import { cn } from 'tailwind-variants'
 
 import { ravandHotkeys, useRavandStrings } from '../../app'
 import { type MenuItem, useMenu, useRouteHotkeys } from '../../router'
+import { groupMenu } from './groupMenu'
 import { MenuLink } from './MenuLink'
 import { useActivePath } from './useActivePath'
 
@@ -87,7 +89,9 @@ export interface MainLayoutProps {
  * `bottomNavigation` to enable an animated mobile bottom navigation bar (`< md`) with Apple
  * safe-area support. Use it as the component of the protected layout route. It registers the
  * panel's shortcuts: `Mod+B` toggles the sidebar (closed at first below 1024px), and each route's `staticData.hotkey` opens it
- * (`useRouteHotkeys`). A route's `staticData.menu.badge` shows a count beside its title.
+ * (`useRouteHotkeys`). A route's `staticData.menu.group` puts it under a section heading in the
+ * sidebar, the mobile "More" drawer and `CommandPalette`; `staticData.menu.badge` shows a count
+ * beside its title (use `<Badge shape="count" variant="secondary">` for counts).
  *
  * The page scrolls inside the shell (`data-slot="main-content"`), not in the window. Give
  * `createRouter` `scrollRestoration: true` and
@@ -308,6 +312,21 @@ function MenuDrawer({
   // The drawer is portaled, so the bar's `md:hidden` doesn't hide it on a wider window.
   if (open && !isMobile) setOpen(false)
   const closeOnFollow = useCloseOnFollow(useCallback(() => setOpen(false), []))
+  const groups = groupMenu(menu)
+  const hasGroups = groups.some((group) => group.label !== undefined)
+  const renderTile = ({ to, title, icon: Icon, badge: Badge }: MenuItem) => (
+    <MenuLink
+      key={to}
+      to={to}
+      active={to === activePath}
+      onClick={(event) => closeOnFollow(event, to)}
+      className="flex min-h-20 min-w-0 flex-col items-center justify-center gap-2 rounded-2xl bg-muted/50 px-2 py-3 text-center text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-(--primary-hover)"
+    >
+      {Icon && <Icon className="size-6" />}
+      <span className="line-clamp-2 max-w-full">{title}</span>
+      {Badge && <Badge />}
+    </MenuLink>
+  )
 
   return (
     <Drawer showSwipeHandle open={open} onOpenChange={setOpen}>
@@ -320,21 +339,29 @@ function MenuDrawer({
         </DrawerHeader>
         <nav
           aria-label={t.mainMenu}
-          className="grid min-h-0 grid-cols-3 gap-2 overflow-y-auto px-4 pt-0.5 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]"
+          className={cn(
+            'min-h-0 overflow-y-auto px-4 pt-0.5 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]',
+            hasGroups ? 'flex flex-col gap-4' : 'grid grid-cols-3 gap-2',
+          )}
         >
-          {menu.map(({ to, title, icon: Icon, badge: Badge }) => (
-            <MenuLink
-              key={to}
-              to={to}
-              active={to === activePath}
-              onClick={(event) => closeOnFollow(event, to)}
-              className="flex min-h-20 min-w-0 flex-col items-center justify-center gap-2 rounded-2xl bg-muted/50 px-2 py-3 text-center text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-(--primary-hover)"
-            >
-              {Icon && <Icon className="size-6" />}
-              <span className="line-clamp-2 max-w-full">{title}</span>
-              {Badge && <Badge />}
-            </MenuLink>
-          ))}
+          {hasGroups
+            ? groups.map((section, index) => (
+                <section
+                  key={section.label ?? `ungrouped-${index}`}
+                  aria-label={section.label}
+                  className="flex flex-col gap-2"
+                >
+                  {section.label && (
+                    <h3 className="px-1 text-xs font-medium text-muted-foreground">
+                      {section.label}
+                    </h3>
+                  )}
+                  <div className="grid grid-cols-3 gap-2">
+                    {section.items.map(renderTile)}
+                  </div>
+                </section>
+              ))
+            : menu.map(renderTile)}
         </nav>
       </DrawerContent>
     </Drawer>
@@ -388,37 +415,48 @@ function MainSidebar({
     }, [isMobile, setOpenMobile]),
   )
 
+  const groups = groupMenu(menu)
+
   return (
     // shadcn's Sidebar is a raw div: name it as the navigation landmark.
     // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
     <Sidebar role="navigation" aria-label={t.mainMenu}>
       {brand && <SidebarHeader>{brand}</SidebarHeader>}
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu className="gap-1.5">
-              {menu.map(({ to, title, icon: Icon, badge: Badge }) => (
-                <SidebarMenuItem key={to}>
-                  <SidebarMenuButton
-                    className="h-10 gap-2.5 rounded-lg px-3 text-sm [&_svg]:size-[18px]"
-                    isActive={to === activePath}
-                    render={
-                      <MenuLink
-                        to={to}
-                        active={to === activePath}
-                        onClick={(event) => closeOnFollow(event, to)}
-                      />
-                    }
-                  >
-                    {Icon && <Icon />}
-                    <span className="min-w-0 flex-1 truncate">{title}</span>
-                    {Badge && <Badge />}
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {groups.map((section, index) => (
+          <SidebarGroup key={section.label ?? `ungrouped-${index}`}>
+            {section.label && (
+              <SidebarGroupLabel className="px-3">
+                {section.label}
+              </SidebarGroupLabel>
+            )}
+            <SidebarGroupContent>
+              <SidebarMenu className="gap-1.5">
+                {section.items.map(
+                  ({ to, title, icon: Icon, badge: Badge }) => (
+                    <SidebarMenuItem key={to}>
+                      <SidebarMenuButton
+                        className="h-10 gap-2.5 rounded-lg px-3 text-sm [&_svg]:size-[18px]"
+                        isActive={to === activePath}
+                        render={
+                          <MenuLink
+                            to={to}
+                            active={to === activePath}
+                            onClick={(event) => closeOnFollow(event, to)}
+                          />
+                        }
+                      >
+                        {Icon && <Icon />}
+                        <span className="min-w-0 flex-1 truncate">{title}</span>
+                        {Badge && <Badge />}
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ),
+                )}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
     </Sidebar>
   )

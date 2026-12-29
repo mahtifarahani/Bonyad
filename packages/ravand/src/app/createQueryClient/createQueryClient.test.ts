@@ -55,12 +55,14 @@ const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0))
 afterEach(() => vi.clearAllMocks())
 
 describe('createQueryClient', () => {
-  it('toasts meta.successMessage and invalidates meta.invalidates', async () => {
+  it('toasts meta.successMessage and invalidates meta.invalidates (including readonly tuples)', async () => {
     const client = createQueryClient({ errors })
     const invalidate = vi.spyOn(client, 'invalidateQueries')
+    const key = ['orders'] as const
+    const invalidates = [key] as const
     await run(client, {
       mutationFn: async () => 'ok',
-      meta: { successMessage: 'ذخیره شد', invalidates: [['orders']] },
+      meta: { successMessage: 'ذخیره شد', invalidates },
     })
     expect(toast.success).toHaveBeenCalledWith('ذخیره شد')
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['orders'] })

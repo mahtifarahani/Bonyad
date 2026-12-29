@@ -15,6 +15,8 @@ import type { RavandRouterContext, RouteIcon } from '../types'
 export interface MenuItem {
   to: string
   title: string
+  /** From `staticData.menu.group`: optional section heading in the sidebar, mobile drawer and `CommandPalette`. */
+  group?: string
   /** From `staticData.menu.shortTitle`: the label in `MainLayout`'s mobile bottom navigation. */
   shortTitle?: string
   icon?: RouteIcon
@@ -72,6 +74,7 @@ export function useMenu(): MenuItem[] {
     .map((route) => ({
       to: route.fullPath,
       title: route.options.staticData?.title ?? route.fullPath,
+      group: route.options.staticData?.menu?.group?.trim() || undefined,
       shortTitle: route.options.staticData?.menu?.shortTitle,
       icon: route.options.staticData?.icon,
       hotkey: route.options.staticData?.hotkey,

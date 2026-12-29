@@ -77,18 +77,40 @@ declare module '@tanstack/react-router' {
     /**
      * Show this route in the sidebar (and optionally pin or exclude it in `MainLayout`'s mobile
      * `bottomNavigation` with `bottom: true | false`). Nesting follows the route tree.
-     * `shortTitle` replaces a long `title` in that bar, where there is room for about ten letters.
-     * `badge` is a component beside the title, such as a count of open items: it reads its own
-     * number (`useQuery`) and returns a `Badge`, or `null` when there is nothing to show.
+     * `group` puts routes under a shared section heading in the sidebar, the mobile "More" drawer
+     * and `CommandPalette` (ordered by each group's first item; ungrouped items stay without a
+     * heading). `shortTitle` replaces a long `title` in the mobile bar, where there is room for
+     * about ten letters. `badge` is a component beside the title, such as a count of open items:
+     * it reads its own number (`useQuery`) and returns `<Badge shape="count" variant="secondary">`,
+     * or `null` when there is nothing to show.
+     *
+     * @example
+     * function PendingCount() {
+     *   const { data } = useQuery(pendingCountQuery())
+     *   const { formatNumber } = useLocale()
+     *   if (!data) return null
+     *   return <Badge shape="count" variant="secondary">{formatNumber(data)}</Badge>
+     * }
+     * // staticData: { title: 'سفارش‌ها', icon: IconPackage, menu: { order: 2, badge: PendingCount } }
      */
     menu?: {
       order?: number
+      group?: string
       bottom?: boolean
       shortTitle?: string
       badge?: ComponentType
     }
-    /** Show this route as a tab of its parent's `TabLayout`. */
-    tab?: { order?: number; badge?: ComponentType }
+    /**
+     * Show this route as a tab of its parent's `TabLayout`.
+     * `group` puts the route under a shared heading in `<TabLayout orientation="vertical">` (and
+     * its phone `Select` drawer). `badge` renders beside the tab label — for counts use
+     * `<Badge shape="count" variant="secondary">`.
+     *
+     * @example
+     * // staticData: { title: 'اقلام', tab: { order: 2, badge: ItemsCountBadge } }
+     * // staticData: { title: 'امنیت', tab: { order: 3, group: 'دسترسی و امنیت' } }
+     */
+    tab?: { order?: number; group?: string; badge?: ComponentType }
     /**
      * A keyboard shortcut that opens this route, such as the sequence `['G', 'O']` (press G, then
      * O). `MainLayout` registers it (`useRouteHotkeys`) for every route the user may open whose

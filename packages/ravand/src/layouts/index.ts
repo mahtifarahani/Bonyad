@@ -33,4 +33,8 @@ export {
   type UseRecordPagerOptions,
   type UseRecordPagerResult,
 } from './RecordPager/RecordPager'
-export { TabLayout, type TabLayoutProps } from './TabLayout/TabLayout'
+export {
+  TabLayout,
+  type TabLayoutItem,
+  type TabLayoutProps,
+} from './TabLayout/TabLayout'

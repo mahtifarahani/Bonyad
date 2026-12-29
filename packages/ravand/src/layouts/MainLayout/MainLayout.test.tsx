@@ -569,3 +569,139 @@ describe('MainLayout sidebar below 1024px', () => {
     expect((await sidebarState(820, 'true'))()).toBe('expanded')
   })
 })
+
+describe('MainLayout menu groups', () => {
+  const renderGroupedPanel = (
+    initialPath = '/orders',
+    allowed: string[] = [
+      'dashboard.read',
+      'orders.read',
+      'customers.read',
+      'products.read',
+    ],
+    bottomNavigation?: { maxItems?: number },
+  ) => {
+    const root = createRootRouteWithContext<RavandRouterContext>()({
+      component: () => (
+        <RavandProvider locale="fa-IR">
+          <Outlet />
+        </RavandProvider>
+      ),
+    })
+    const app = createRoute({
+      getParentRoute: () => root,
+      id: 'app',
+      component: () => (
+        <MainLayout brand="پنل" bottomNavigation={bottomNavigation ?? true} />
+      ),
+    })
+    const page = (
+      path: string,
+      title: string,
+      order: number,
+      permission: string,
+      group?: string,
+    ) =>
+      createRoute({
+        getParentRoute: () => app,
+        path,
+        staticData: { title, permission, menu: { order, group } },
+        component: () => <PageLayout>{title}</PageLayout>,
+      })
+    const router = createRouter({
+      routeTree: root.addChildren([
+        app.addChildren([
+          page('dashboard', 'داشبورد', 1, 'dashboard.read'),
+          page('orders', 'سفارش‌ها', 10, 'orders.read', 'فروش'),
+          page('products', 'محصولات', 15, 'products.read', 'کاتالوگ'),
+          page('customers', 'مشتری‌ها', 20, 'customers.read', 'فروش'),
+          page('settings', 'تنظیمات', 30, 'settings.read', 'سیستم'),
+        ]),
+      ]),
+      history: createMemoryHistory({ initialEntries: [initialPath] }),
+      context: {
+        queryClient: new QueryClient(),
+        auth: {
+          isAuthenticated: () => true,
+          can: (p) => allowed.includes(p),
+          loginPath: '/login',
+        },
+      },
+    })
+    render(<RouterProvider router={router} />)
+    return router
+  }
+
+  it('leaves a flat menu unchanged with no group headings', async () => {
+    renderApp('/orders')
+    await screen.findByRole('heading', { name: 'سفارش‌ها' })
+    expect(
+      document.querySelectorAll('[data-slot="sidebar-group"]'),
+    ).toHaveLength(1)
+    expect(
+      document.querySelectorAll('[data-slot="sidebar-group-label"]'),
+    ).toHaveLength(0)
+  })
+
+  it('groups sidebar items by staticData.menu.group and hides groups with no permitted routes', async () => {
+    renderGroupedPanel()
+    await screen.findByRole('heading', { name: 'سفارش‌ها' })
+    const labels = [
+      ...document.querySelectorAll('[data-slot="sidebar-group-label"]'),
+    ].map((el) => el.textContent)
+    // Repeated group names merge in order of first appearance; denied group 'سیستم' is omitted.
+    expect(labels).toEqual(['فروش', 'کاتالوگ'])
+    const groups = [
+      ...document.querySelectorAll('[data-slot="sidebar-group"]'),
+    ].map((group) => ({
+      label:
+        group.querySelector('[data-slot="sidebar-group-label"]')?.textContent ??
+        null,
+      items: [
+        ...group.querySelectorAll('[data-slot="sidebar-menu-button"]'),
+      ].map((btn) => btn.textContent),
+    }))
+    expect(groups).toEqual([
+      { label: null, items: ['داشبورد'] },
+      { label: 'فروش', items: ['سفارش‌ها', 'مشتری‌ها'] },
+      { label: 'کاتالوگ', items: ['محصولات'] },
+    ])
+  })
+
+  it('shows group headings inside the mobile More drawer', async () => {
+    const width = window.innerWidth
+    const { matchMedia } = window
+    onTestFinished(() => {
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        value: width,
+      })
+      window.matchMedia = matchMedia
+    })
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      value: 390,
+    })
+    window.matchMedia = (query: string) =>
+      ({
+        matches: /\(max-width:\s*767px\)/.test(query),
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        addListener: () => {},
+        removeListener: () => {},
+      }) as unknown as MediaQueryList
+
+    const user = userEvent.setup()
+    renderGroupedPanel('/orders', undefined, { maxItems: 2 })
+    await screen.findByRole('heading', { name: 'سفارش‌ها' })
+
+    await user.click(screen.getByRole('button', { name: 'بیشتر' }))
+    const drawer = await screen.findByRole('dialog', { name: 'منوی اصلی' })
+    const headings = within(drawer)
+      .getAllByRole('heading', { level: 3 })
+      .map((h) => h.textContent)
+    expect(headings).toEqual(['فروش', 'کاتالوگ'])
+    expect(within(drawer).getByRole('link', { name: 'مشتری‌ها' })).toBeTruthy()
+  })
+})

@@ -38,6 +38,7 @@ import {
   useTheme,
 } from '../../app'
 import { useMenu } from '../../router'
+import { groupMenu } from '../MainLayout/groupMenu'
 
 export interface CommandPaletteProps {
   /**
@@ -50,7 +51,8 @@ export interface CommandPaletteProps {
 /**
  * The panel's command palette (shadcn `CommandDialog`), opened with `Mod+K` or its search button.
  * It needs no list of its own:
- * - «صفحه‌ها» ("Pages"): the menu (`useMenu`), with each route's `staticData.hotkey`;
+ * - «صفحه‌ها» ("Pages"), or each `staticData.menu.group` heading: the menu (`useMenu`), with each
+ *   route's `staticData.hotkey`;
  * - «فرمان‌ها» ("Commands"): every named shortcut on the current page (`useShortcuts`: the
  *   app's `useHotkey(…, { meta: { name } })`, «ذخیره», «جستجو در فهرست», …), the theme switch,
  *   then the app's own `children`.
@@ -148,6 +150,7 @@ function PaletteBody({
   const { locale } = useLocale()
   const navigate = useNavigate()
   const menu = useMenu()
+  const menuGroups = groupMenu(menu)
   const { resolvedTheme, setTheme } = useTheme()
   const isDark = resolvedTheme === 'dark'
   const skip = notCommands(t)
@@ -180,12 +183,16 @@ function PaletteBody({
       {/* Outside the list: a listbox holds only its options. */}
       <CommandEmpty>{t.noMatches}</CommandEmpty>
       <CommandList className="max-h-96 [--scroll-fade-reveal:1.5rem] [--scroll-fade-size:2.5rem] supports-[animation-timeline:scroll()]:scroll-fade-y">
-        {menu.length > 0 && (
-          <CommandGroup heading={t.commandPages}>
-            {menu.map(({ to, title, icon: Icon, hotkey }) => (
+        {menuGroups.map((section, index) => (
+          <CommandGroup
+            key={section.label ?? `pages-${index}`}
+            heading={section.label ?? t.commandPages}
+          >
+            {section.items.map(({ to, title, icon: Icon, hotkey }) => (
               <CommandItem
                 key={to}
                 value={`${title} ${to}`}
+                keywords={section.label ? [section.label] : undefined}
                 onSelect={() => run(() => void navigate({ to }))}
               >
                 {Icon ? (
@@ -202,7 +209,7 @@ function PaletteBody({
               </CommandItem>
             ))}
           </CommandGroup>
-        )}
+        ))}
         <CommandGroup heading={t.commandActions}>
           {commands.map((command) => {
             const CommandIcon =

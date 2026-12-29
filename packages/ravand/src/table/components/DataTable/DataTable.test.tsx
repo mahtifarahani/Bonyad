@@ -1,7 +1,19 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { createAppColumnHelper, selectColumn, tableSearch } from '../../index'
+import { RavandProvider } from '../../../app'
+import {
+  createAppColumnHelper,
+  selectColumn,
+  tableSearch,
+  useAppTable,
+} from '../../index'
 import {
   columns,
   fetchRows,
@@ -897,5 +909,117 @@ describe('DataTable string sortable headers', () => {
           ?.textContent,
       ).toBe('بارگذاری فهرست ناموفق بود.'),
     )
+  })
+
+  it('gates the sticky actions column divider behind data-end-overflow', async () => {
+    const withActions = col.columns([
+      col.accessor('code', {
+        header: 'کد',
+        cell: ({ cell }) => <cell.LtrCell />,
+      }),
+      col.display({
+        id: 'actions',
+        header: '',
+        cell: () => <button type="button">ویرایش</button>,
+      }),
+    ])
+    renderList<Row>({
+      search: listSearch,
+      columns: withActions,
+      fetch: () => ({ items: rows.slice(0, 1), total: 1 }),
+      layout: 'table',
+    })
+    await screen.findByText('ORD-1000')
+    const actionCell = screen
+      .getByRole('button', { name: 'ویرایش' })
+      .closest('td')!
+    // Border divider is conditional on [data-end-overflow], never unconditional.
+    expect(actionCell.className).toContain(
+      '[[data-slot=data-table][data-end-overflow]_&]:shadow-[inset_1px_0_0_var(--border)]',
+    )
+    expect(actionCell.className).not.toMatch(
+      /(?:^|\s)shadow-\[inset_1px_0_0_var\(--border\)\]/,
+    )
+  })
+
+  it('keeps server search keys available in cards when TanStack column sorting is disabled', async () => {
+    renderList<Row>({
+      search: tableSearch({ sort: ['code'] }),
+      columns: col.columns([
+        col.accessor('code', { header: 'کد', enableSorting: false }),
+      ]),
+      fetch: () => ({ items: rows.slice(0, 1), total: 1 }),
+      layout: 'cards',
+    })
+    await screen.findByText('ORD-1000')
+    fireEvent.click(screen.getByRole('combobox', { name: 'مرتب‌سازی' }))
+    expect(await screen.findAllByRole('option')).toHaveLength(2)
+  })
+
+  it('keeps the card sort dropdown for client-side sorting without tableSearch', async () => {
+    const sortable = col.columns([col.accessor('code', { header: 'کد' })])
+    function ClientSortedCards() {
+      const table = useAppTable({
+        columns: sortable,
+        data: rows.slice(0, 2),
+        manualSorting: false,
+      })
+      return (
+        <table.AppTable>
+          <table.DataTable layout="cards" />
+        </table.AppTable>
+      )
+    }
+    render(
+      <RavandProvider locale="fa-IR">
+        <ClientSortedCards />
+      </RavandProvider>,
+    )
+    await screen.findByText('ORD-1000')
+    fireEvent.click(screen.getByRole('combobox', { name: 'مرتب‌سازی' }))
+    expect(await screen.findAllByRole('option')).toHaveLength(2)
+  })
+
+  it('hides the card sort dropdown when no columns are sortable or sorting is not wired', async () => {
+    const unsortableSearch = tableSearch({ filters: {} })
+    const simpleCols = col.columns([
+      col.accessor('code', {
+        header: 'کد',
+        cell: ({ cell }) => <cell.LtrCell />,
+      }),
+      col.accessor('customer', {
+        header: 'مشتری',
+        cell: ({ cell }) => <cell.TextCell />,
+      }),
+    ])
+    // Case 1: tableSearch with no sort keys.
+    const view1 = renderList<Row>({
+      search: unsortableSearch,
+      columns: simpleCols,
+      fetch: () => ({ items: rows.slice(0, 1), total: 1 }),
+      layout: 'cards',
+    })
+    await screen.findByText('ORD-1000')
+    expect(screen.queryByRole('combobox', { name: 'مرتب‌سازی' })).toBeNull()
+    view1.unmount()
+
+    // Case 2: plain useAppTable({ columns, data }) without useTableSearch or manualSorting: false.
+    function PlainCards() {
+      const table = useAppTable({ columns: simpleCols, data: rows.slice(0, 1) })
+      expect(table.options.onSortingChange).toBeUndefined()
+      return (
+        <table.AppTable>
+          <table.DataTable layout="cards" />
+        </table.AppTable>
+      )
+    }
+    const { unmount } = render(
+      <RavandProvider locale="fa-IR">
+        <PlainCards />
+      </RavandProvider>,
+    )
+    await screen.findByText('ORD-1000')
+    expect(screen.queryByRole('combobox', { name: 'مرتب‌سازی' })).toBeNull()
+    unmount()
   })
 })

@@ -161,22 +161,29 @@ export function DataTableCards({
     .getVisibleLeafColumns()
     .some((col) => col.id === SELECT_COLUMN)
 
-  // Mirror DataTableColumnHeader: use `tableSearch.sort` when present, else sortable columns.
+  // Mirror DataTableColumnHeader: use `tableSearch.sort` when present; without `tableSearch`,
+  // only show sorting when client-side or controlled sorting is wired (`manualSorting: false` or
+  // `onSortingChange`), since TanStack accessor columns default `getCanSort()` to true.
+  const sortingWired =
+    table.options.manualSorting === false ||
+    table.options.onSortingChange !== undefined
   const sortableColumns = search
     ? // A key the server can sort by but no column shows has no label: it stays out of the menu.
       search.sort.flatMap((id) => {
         const col = table.getAllLeafColumns().find((c) => c.id === id)
         return col ? [{ id, label: columnLabel(col) }] : []
       })
-    : table
-        .getAllLeafColumns()
-        .filter(
-          (col) =>
-            col.id !== SELECT_COLUMN &&
-            col.id !== ACTIONS_COLUMN &&
-            col.getCanSort(),
-        )
-        .map((col) => ({ id: col.id, label: columnLabel(col) }))
+    : sortingWired
+      ? table
+          .getAllLeafColumns()
+          .filter(
+            (col) =>
+              col.id !== SELECT_COLUMN &&
+              col.id !== ACTIONS_COLUMN &&
+              col.getCanSort(),
+          )
+          .map((col) => ({ id: col.id, label: columnLabel(col) }))
+      : []
 
   const sortItems = sortableColumns.flatMap(({ id, label }) => [
     { value: id, label: t.sortOption(label, 'asc') },

@@ -22,7 +22,7 @@ export interface RavandMutationMeta extends Record<string, unknown> {
    */
   successMessage?: string
   /** Query keys invalidated (and awaited) when the mutation succeeds. */
-  invalidates?: QueryKey[]
+  invalidates?: readonly QueryKey[]
   /**
    * `false` turns the automatic error toast off, for an error your own UI always shows; a string
    * replaces its text.

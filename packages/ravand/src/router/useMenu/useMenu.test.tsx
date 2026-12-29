@@ -147,4 +147,51 @@ describe('useMenu', () => {
       ).toEqual(['سفارش‌ها']),
     )
   })
+
+  it('passes staticData.menu.group through and ignores blank group names', async () => {
+    function GroupedMenu() {
+      return (
+        <ul>
+          {useMenu().map((item) => (
+            <li key={item.to}>{`${item.group ?? ''}:${item.title}`}</li>
+          ))}
+        </ul>
+      )
+    }
+    const root = createRootRouteWithContext<RavandRouterContext>()()
+    const router = createRouter({
+      routeTree: root.addChildren([
+        createRoute({
+          getParentRoute: () => root,
+          path: '/',
+          component: GroupedMenu,
+        }),
+        createRoute({
+          getParentRoute: () => root,
+          path: '/dashboard',
+          staticData: { title: 'داشبورد', menu: { order: 1, group: '   ' } },
+        }),
+        createRoute({
+          getParentRoute: () => root,
+          path: '/orders',
+          staticData: { title: 'سفارش‌ها', menu: { order: 2, group: ' فروش ' } },
+        }),
+      ]),
+      history: createMemoryHistory(),
+      context: {
+        queryClient: {} as QueryClient,
+        auth: {
+          isAuthenticated: () => true,
+          can: () => true,
+          loginPath: '/login',
+        },
+      },
+    })
+    render(<RouterProvider router={router} />)
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole('listitem').map((li) => li.textContent),
+      ).toEqual([':داشبورد', 'فروش:سفارش‌ها']),
+    )
+  })
 })
