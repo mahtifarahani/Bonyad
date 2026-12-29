@@ -7,9 +7,7 @@
   </picture>
 </a>
 
-# Bonyad · بنیاد، پنل‌ساز ری‌اکت
-
-<p dir="rtl"><a href="assets/bonyad-panel-fa.gif">تماشای گیف فارسی</a> · <strong>با هوش مصنوعی پنل مدیریت بسازید.</strong> در اسکچ به فارسی بنویسید «فهرست سفارش‌ها رو با جست‌وجو و فیلتر وضعیت بساز». پیش‌نمایش را ببینید، روی هر بخش کلیک کنید و تغییر دلخواهتان را بنویسید.</p>
+# Bonyad
 
 **Open-source React admin panel builder with AI-assisted prototyping.**
 
