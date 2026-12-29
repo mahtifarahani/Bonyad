@@ -1,0 +1,15 @@
+Why: shadcn's `EmptyTitle` is `text-lg`, which is larger than `CardTitle` (15px) and dominates
+cards and empty lists. `text-sm` keeps empty-state titles subordinate to the surrounding heading
+everywhere `Empty` is used directly, not only inside `DataTable`.
+
+--- a/packages/ui/src/components/ui/empty.tsx
++++ b/packages/ui/src/components/ui/empty.tsx
+@@ -57,7 +57,7 @@
+     <div
+       data-slot="empty-title"
+       className={cn(
+-        "font-heading text-lg font-medium tracking-tight",
++        "font-heading text-sm font-medium tracking-tight",
+         className
+       )}
+       {...props}
