@@ -1,3 +1,21 @@
+## [2.2.0](https://github.com/mahtifarahani/Bonyad/compare/2.1.0...2.2.0) (2026-12-29)
+
+### Features
+
+* **ravand-mcp:** fix useConfirm docs, add column-meta search, pager scaffold, and visual check rules ([a2d7658](https://github.com/mahtifarahani/Bonyad/commit/a2d7658a5d861cfab6e7bcb7c39d9ad189590bff))
+* **ravand:** harden form submit/dirty guards, field aria-describedby, overlay hotkeys, and truncate focus ([709644d](https://github.com/mahtifarahani/Bonyad/commit/709644d27c5872e0f3d76b40a6bcc71bff7c1e4c))
+* **ui:** style semantic toasts as HeroUI-style soft cards with bare glyph badges ([c65f75c](https://github.com/mahtifarahani/Bonyad/commit/c65f75c0ed5cea19bca983984d60f1ff4f4a8c87))
+
+### Bug Fixes
+
+* **ravand:** add use-client directives, harden cells/dialogs, and block CLI/server traversal ([043606c](https://github.com/mahtifarahani/Bonyad/commit/043606c14a3e670ab7e7a11ea11288f5e2d6f43b))
+* **ravand:** portal DataTable live region, allow CommandPalette shortcuts, and update UI API snapshot ([d67f9ca](https://github.com/mahtifarahani/Bonyad/commit/d67f9ca25a37bc7f3dfda1b6d3ab4483b8655ee1))
+* **sketch:** block trailing-dot metadata hostnames and add connection SSRF tests ([a5104bd](https://github.com/mahtifarahani/Bonyad/commit/a5104bde4fb16050d4b257488bdfc472c27106e7))
+* **ui:** bring back the white toast with a 2px border in the icon's colour ([0f2a1e1](https://github.com/mahtifarahani/Bonyad/commit/0f2a1e1dbc54d9a8943f7f0f8c38a399d9d3579e))
+* **ui:** harden ChartStyle CSS, invalid dates, MoneyInput locale, SSR skeleton, and drawer listeners ([2067a74](https://github.com/mahtifarahani/Bonyad/commit/2067a7476ef32a7ea2f4c16c1a73ef67e4c8d5f4))
+* **ui:** keep semantic toasts on a subtle neutral border with coloured icons ([67f3052](https://github.com/mahtifarahani/Bonyad/commit/67f305228fae53b9a93ac6b9c8597777a6501121))
+* **ui:** polish semantic toasts and exclude donut centre labels from chart focus ([af8e297](https://github.com/mahtifarahani/Bonyad/commit/af8e2977217fee03321cb7d367c839fedd65367c))
+
 ## [2.1.0](https://github.com/mahtifarahani/Bonyad/compare/2.0.0...2.1.0) (2026-12-28)
 
 ### Features
