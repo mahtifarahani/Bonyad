@@ -39,6 +39,9 @@ export function KeyboardShortcuts() {
     enabled: outsideOverlay,
     meta: { name: t.keyboardShortcuts, group: t.shortcutsGeneral },
   })
+  // Persian and Arabic keyboards type `؟`, which the library does not read as `?`. Unnamed, so the
+  // list shows the shortcut once. The cast is only for its types, which know US punctuation.
+  useHotkey('؟' as '?', () => setOpen(true), { enabled: outsideOverlay })
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

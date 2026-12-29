@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { RavandProvider } from '../RavandProvider/RavandProvider'
@@ -29,5 +35,32 @@ describe('KeyboardShortcuts', () => {
         screen.getByRole('dialog', { name: 'Keyboard shortcuts' }),
       ).toBeTruthy(),
     )
+  })
+
+  it('opens on the ؟ of a Persian or Arabic keyboard, and lists the shortcut once', async () => {
+    render(
+      <RavandProvider locale="fa-IR">
+        <input aria-label="نام" />
+      </RavandProvider>,
+    )
+
+    // Typing a question in a field is not the shortcut.
+    const input = screen.getByRole('textbox', { name: 'نام' })
+    input.focus()
+    fireEvent.keyDown(input, { key: '؟', code: 'Slash', shiftKey: true })
+    expect(screen.queryByRole('dialog')).toBeNull()
+
+    input.blur()
+    fireEvent.keyDown(document.body, {
+      key: '؟',
+      code: 'Slash',
+      shiftKey: true,
+    })
+    const dialog = await screen.findByRole('dialog', {
+      name: 'میانبرهای صفحه‌کلید',
+    })
+    expect(
+      within(dialog).getAllByText('میانبرهای صفحه‌کلید', { selector: 'dt' }),
+    ).toHaveLength(1)
   })
 })
