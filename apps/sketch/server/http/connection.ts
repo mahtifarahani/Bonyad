@@ -13,7 +13,10 @@ function isAllowedConnectionUrl(rawUrl: string): boolean {
     return false
   }
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false
-  const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '')
+  const host = parsed.hostname
+    .toLowerCase()
+    .replace(/^\[|\]$/g, '')
+    .replace(/\.+$/, '')
   if (!host) return false
   // Block unspecified, link-local, and cloud metadata hosts while keeping localhost/127.0.0.1.
   if (
