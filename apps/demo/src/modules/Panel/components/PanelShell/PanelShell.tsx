@@ -23,6 +23,7 @@ export function PanelRoot() {
       dir={dir}
       strings={locale === 'en' ? enTomanStrings : undefined}
       errors={errors}
+      theme={{ defaultTheme: 'light' }}
     >
       <Outlet />
     </RavandProvider>
