@@ -1052,6 +1052,8 @@
     "On a phone a horizontal one shows the numbers and only the current step's title.": "En el móvil, uno horizontal muestra los números y solo el título del paso actual.",
     "A guided tour of a page: it dims the page, lights up one element after another, and explains each in a card beside it, with Next, Previous and Skip.": "Una visita guiada por una página: oscurece la página, ilumina un elemento tras otro y explica cada uno en una tarjeta a su lado, con Siguiente, Anterior y Omitir.",
     "The page can't be used while it is open. A press beside the card doesn't end it on a computer; on a phone the card is a drawer, which closes as every drawer does. Remember in your app that someone has seen it, and open it once the elements are on the page.": "La página no se puede usar mientras está abierta. En un ordenador, pulsar fuera de la tarjeta no la termina; en un móvil la tarjeta es un cajón y se cierra como todos los cajones. Guarda en tu aplicación que alguien ya la ha visto y ábrela cuando los elementos estén en la página.",
-    "One step of a `Tour`: what to say, and the element it is about.": "Un paso de un `Tour`: qué decir y de qué elemento se trata."
+    "One step of a `Tour`: what to say, and the element it is about.": "Un paso de un `Tour`: qué decir y de qué elemento se trata.",
+    "A guided tour is `Tour` (`@bonyad/ui/tour`) behind a help button. Its steps find their elements by `data-tour`, and a step whose element is not on the page is left out.": "Una visita guiada es `Tour` (`@bonyad/ui/tour`) tras un botón de ayuda. Sus pasos encuentran los elementos por `data-tour`, y se omite el paso cuyo elemento no está en la página.",
+    "`@/modules/Dashboard/components/DashboardTour`: optional help button that opens a guided `Tour` of the page": "`@/modules/Dashboard/components/DashboardTour`: botón de ayuda opcional que abre un `Tour` de la página"
   }
 }

@@ -1052,6 +1052,8 @@
     "On a phone a horizontal one shows the numbers and only the current step's title.": "على الهاتف، يعرض الوضع الأفقي الأرقام وعنوان الخطوة الحالية فقط.",
     "A guided tour of a page: it dims the page, lights up one element after another, and explains each in a card beside it, with Next, Previous and Skip.": "جولة إرشادية في صفحة: تعتّم الصفحة، وتضيء عنصرًا بعد آخر، وتشرح كلًّا منها في بطاقة بجانبه، مع أزرار التالي والسابق والتخطي.",
     "The page can't be used while it is open. A press beside the card doesn't end it on a computer; on a phone the card is a drawer, which closes as every drawer does. Remember in your app that someone has seen it, and open it once the elements are on the page.": "لا يمكن استخدام الصفحة ما دامت الجولة مفتوحة. على الحاسوب لا ينهيها الضغط خارج البطاقة؛ وعلى الهاتف تكون البطاقة درجًا يُغلق مثل كل الأدراج. احفظ في تطبيقك أن المستخدم شاهدها، وافتحها عندما تكون العناصر موجودة في الصفحة.",
-    "One step of a `Tour`: what to say, and the element it is about.": "خطوة واحدة من `Tour`: ما يُقال، والعنصر الذي تتحدث عنه."
+    "One step of a `Tour`: what to say, and the element it is about.": "خطوة واحدة من `Tour`: ما يُقال، والعنصر الذي تتحدث عنه.",
+    "A guided tour is `Tour` (`@bonyad/ui/tour`) behind a help button. Its steps find their elements by `data-tour`, and a step whose element is not on the page is left out.": "الجولة الإرشادية هي `Tour` (`@bonyad/ui/tour`) خلف زر مساعدة. تجد خطواتها عناصرها عبر `data-tour`، وتُحذف الخطوة التي لا يوجد عنصرها في الصفحة.",
+    "`@/modules/Dashboard/components/DashboardTour`: optional help button that opens a guided `Tour` of the page": "`@/modules/Dashboard/components/DashboardTour`: زر مساعدة اختياري يفتح `Tour` للصفحة"
   }
 }

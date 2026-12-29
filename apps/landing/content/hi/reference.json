@@ -1052,6 +1052,8 @@
     "On a phone a horizontal one shows the numbers and only the current step's title.": "फोन पर क्षैतिज स्टेपर केवल संख्याएँ और मौजूदा चरण का शीर्षक दिखाता है।",
     "A guided tour of a page: it dims the page, lights up one element after another, and explains each in a card beside it, with Next, Previous and Skip.": "किसी पेज का गाइडेड टूर: यह पेज को धुंधला करता है, एक के बाद एक एलिमेंट को रोशन करता है और हर एक को उसके बगल के कार्ड में समझाता है, अगला, पिछला और छोड़ें बटनों के साथ।",
     "The page can't be used while it is open. A press beside the card doesn't end it on a computer; on a phone the card is a drawer, which closes as every drawer does. Remember in your app that someone has seen it, and open it once the elements are on the page.": "जब तक यह खुला है, पेज इस्तेमाल नहीं किया जा सकता। कंप्यूटर पर कार्ड के बाहर क्लिक करने से यह बंद नहीं होता; फ़ोन पर कार्ड एक ड्रॉअर है और हर ड्रॉअर की तरह बंद होता है। किसने इसे देख लिया है, यह अपने ऐप में याद रखें, और इसे तब खोलें जब एलिमेंट पेज पर आ चुके हों।",
-    "One step of a `Tour`: what to say, and the element it is about.": "`Tour` का एक चरण: क्या कहना है और किस एलिमेंट के बारे में।"
+    "One step of a `Tour`: what to say, and the element it is about.": "`Tour` का एक चरण: क्या कहना है और किस एलिमेंट के बारे में।",
+    "A guided tour is `Tour` (`@bonyad/ui/tour`) behind a help button. Its steps find their elements by `data-tour`, and a step whose element is not on the page is left out.": "गाइडेड टूर, मदद बटन के पीछे `Tour` (`@bonyad/ui/tour`) है। इसके चरण अपने एलिमेंट `data-tour` से ढूँढते हैं, और जिस चरण का एलिमेंट पेज पर नहीं है वह छोड़ दिया जाता है।",
+    "`@/modules/Dashboard/components/DashboardTour`: optional help button that opens a guided `Tour` of the page": "`@/modules/Dashboard/components/DashboardTour`: वैकल्पिक मदद बटन जो पेज का `Tour` खोलता है"
   }
 }

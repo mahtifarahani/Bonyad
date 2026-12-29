@@ -32,6 +32,7 @@
     "modules/Dashboard/types.ts": "the shape of the dashboard's answer; write your own API's",
     "modules/Dashboard/schemas.ts": "the page's search schema: one `range` key",
     "modules/Dashboard/messages.ts": "demo copy dictionary; replace with plain strings in a single-language panel",
+    "modules/Dashboard/components/DashboardTour/index.ts": "optional help button that opens a guided `Tour` of the page",
     "modules/Dashboard/components/WaitingQueue/index.ts": "optional cards of work that waits, each a link to its filtered list",
     "modules/Dashboard/components/RecentOrdersCard/RecentOrdersCard.tsx": "optional card with the last rows of a list and a link to all of them",
     "modules/Dashboard/components/LowStockCard/LowStockCard.tsx": "optional card with the rows that need attention",
@@ -259,7 +260,6 @@
       "files": [
         "modules/Dashboard/api.ts",
         "modules/Dashboard/Page.tsx",
-        "modules/Dashboard/components/DashboardTour/DashboardTour.tsx",
         "modules/Dashboard/components/KpiGrid/KpiGrid.tsx",
         "modules/Dashboard/components/RevenueChart/RevenueChart.tsx",
         "modules/Dashboard/components/StatusBreakdownChart/StatusBreakdownChart.tsx"

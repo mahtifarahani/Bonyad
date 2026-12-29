@@ -1052,6 +1052,8 @@
     "On a phone a horizontal one shows the numbers and only the current step's title.": "在手机上，横向步骤条只显示数字和当前步骤的标题。",
     "A guided tour of a page: it dims the page, lights up one element after another, and explains each in a card beside it, with Next, Previous and Skip.": "页面的引导教程：调暗页面，依次点亮各个元素，并在旁边的卡片中逐一说明，带有“下一步”、“上一步”和“跳过”。",
     "The page can't be used while it is open. A press beside the card doesn't end it on a computer; on a phone the card is a drawer, which closes as every drawer does. Remember in your app that someone has seen it, and open it once the elements are on the page.": "教程打开时无法操作页面。在电脑上，点击卡片外部不会结束教程；在手机上，卡片是一个抽屉，关闭方式与其他抽屉相同。请在你的应用中记录用户是否已看过，并在元素出现在页面上之后再打开它。",
-    "One step of a `Tour`: what to say, and the element it is about.": "`Tour` 的一个步骤：要说明的内容，以及所针对的元素。"
+    "One step of a `Tour`: what to say, and the element it is about.": "`Tour` 的一个步骤：要说明的内容，以及所针对的元素。",
+    "A guided tour is `Tour` (`@bonyad/ui/tour`) behind a help button. Its steps find their elements by `data-tour`, and a step whose element is not on the page is left out.": "引导教程就是帮助按钮后面的 `Tour`（`@bonyad/ui/tour`）。各步骤通过 `data-tour` 找到元素，元素不在页面上的步骤会被略过。",
+    "`@/modules/Dashboard/components/DashboardTour`: optional help button that opens a guided `Tour` of the page": "`@/modules/Dashboard/components/DashboardTour`: 可选的帮助按钮，用于打开页面的 `Tour`"
   }
 }
