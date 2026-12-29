@@ -1994,6 +1994,9 @@ export type TooltipProps = React.ComponentProps<typeof Tooltip>;
 === hooks/use-mobile.d.ts
 export declare function useIsMobile(): boolean;
 
+=== index.d.ts
+export {};
+
 === lib/locale.d.ts
 export type DateValue = Date | string | number;
 export type Formatters = {
