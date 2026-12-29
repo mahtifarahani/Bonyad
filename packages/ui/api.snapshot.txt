@@ -1115,8 +1115,12 @@ declare const badgeVariants: import("tailwind-variants").TVReturnType<{
         info: string;
         destructive: string;
     };
+    shape: {
+        default: string;
+        count: string;
+    };
 }, undefined, "…", undefined, undefined, undefined>;
-declare function Badge({ className, variant, color, render, ...props }: Omit<React.ComponentProps<"span">, "color"> & {
+declare function Badge({ className, variant, color, shape, render, ...props }: Omit<React.ComponentProps<"span">, "color"> & {
     render?: RenderProp;
 } & VariantProps<typeof badgeVariants>): React.ReactElement<any, string | React.JSXElementConstructor<any>>;
 export { Badge, badgeVariants };
@@ -2001,7 +2005,7 @@ export {};
 export type DateValue = Date | string | number;
 export type Formatters = {
     formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string;
-    formatMoney: (value: number, options?: {
+    formatMoney: (value: number, options?: Omit<Intl.NumberFormatOptions, 'style'> & {
         unit?: string;
         currency?: string;
     }) => string;

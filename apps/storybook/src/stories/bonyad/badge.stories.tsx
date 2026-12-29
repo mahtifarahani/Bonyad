@@ -144,3 +144,39 @@ export const ShapesAndColours: Story = {
     </div>
   ),
 }
+
+/** Count badges: a 24×24 circle for one digit (Persian or Latin), and a pill for two or more. */
+export const CountBadges: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4 p-6">
+      <div className="flex flex-wrap items-center gap-2">
+        {['۰', '۱', '۳', '۷', '۹', '۱۲', '۹۹+'].map((value) => (
+          <Badge key={value} shape="count" variant="secondary">
+            {value}
+          </Badge>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {['0', '1', '3', '7', '9', '12', '99+'].map((value) => (
+          <Badge key={value} shape="count">
+            {value}
+          </Badge>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge shape="count" variant="secondary" color="info">
+          ۴
+        </Badge>
+        <Badge shape="count" variant="secondary" color="warning">
+          ۱۲
+        </Badge>
+        <Badge shape="count" variant="destructive">
+          ۳
+        </Badge>
+        <Badge shape="count" variant="outline">
+          ۵
+        </Badge>
+      </div>
+    </div>
+  ),
+}

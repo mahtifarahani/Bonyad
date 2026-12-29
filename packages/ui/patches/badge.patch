@@ -1,9 +1,10 @@
-Why: a 24px pill badge with soft tinted variants instead of shadcn's 20px one, and `color`, apart
-from the variant (the shape), through the tone-* utilities of theme.css. See button.patch.
+Why: a 24px pill badge with soft tinted variants instead of shadcn's 20px one, `color`, apart
+from the variant (the shape), through the tone-* utilities of theme.css, and `shape="count"` for
+numeric counters (a 24x24 circle for one digit, pill for more, with tabular numerals). See button.patch.
 
 --- a/packages/ui/src/components/ui/badge.tsx
 +++ b/packages/ui/src/components/ui/badge.tsx
-@@ -7,21 +7,61 @@
+@@ -7,23 +7,68 @@
  import { cn, tv, type VariantProps } from "tailwind-variants"
  
  const badgeVariants = tv({
@@ -32,6 +33,10 @@ from the variant (the shape), through the tone-* utilities of theme.css. See but
 +        warning: "tone-warning",
 +        info: "tone-info",
 +        destructive: "tone-destructive",
++      },
++      shape: {
++        default: "",
++        count: "min-w-6 px-1.5 py-0 leading-none tabular-nums",
 +      },
      },
 +    compoundVariants: [
@@ -68,12 +73,16 @@ from the variant (the shape), through the tone-* utilities of theme.css. See but
 +    ],
      defaultVariants: {
        variant: "default",
++      shape: "default",
      },
-@@ -31,17 +71,18 @@
+   }
+ )
+@@ -31,17 +76,19 @@
  function Badge({
    className,
    variant = "default",
 +  color,
++  shape,
    render,
    ...props
 -}: React.ComponentProps<"span"> & { render?: RenderProp } & VariantProps<
@@ -84,10 +93,10 @@ from the variant (the shape), through the tone-* utilities of theme.css. See but
      "span",
      mergeProps(
 -      { "data-slot": "badge", "data-variant": variant },
-+      { "data-slot": "badge", "data-variant": variant, "data-color": color },
++      { "data-slot": "badge", "data-variant": variant, "data-color": color, "data-shape": shape },
        {
 -        className: cn(badgeVariants({ variant }), className),
-+        className: cn(badgeVariants({ variant, color }), className),
++        className: cn(badgeVariants({ variant, color, shape }), className),
        },
        props
      ),

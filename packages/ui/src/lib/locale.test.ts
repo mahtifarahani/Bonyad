@@ -55,6 +55,41 @@ describe('createFormatters', () => {
     expect(createFormatters('fa-IR').formatMoney(1250)).toBe('۱٬۲۵۰ تومان')
   })
 
+  it('keeps money with a custom unit in decimal notation when options contain a style', () => {
+    const options = { unit: 'credits', style: 'percent' as const }
+    expect(createFormatters('en-US').formatMoney(1, options)).toContain(
+      '1 credits',
+    )
+  })
+
+  it('forwards Intl.NumberFormatOptions (such as fraction digits) in formatMoney', () => {
+    expect(
+      createFormatters('en-US').formatMoney(0.0025, {
+        currency: 'USD',
+        minimumFractionDigits: 4,
+        maximumFractionDigits: 4,
+      }),
+    ).toBe('$0.0025')
+    expect(
+      createFormatters('fa-IR').formatMoney(0.0025, {
+        currency: 'USD',
+        minimumFractionDigits: 4,
+        maximumFractionDigits: 4,
+      }),
+    ).toContain('۰٫۰۰۲۵')
+    expect(
+      createFormatters('en-US').formatMoney(1250, {
+        currency: 'USD',
+        trailingZeroDisplay: 'stripIfInteger',
+      }),
+    ).toBe('$1,250')
+    expect(
+      createFormatters('fa-IR').formatMoney(1250.5, {
+        maximumFractionDigits: 1,
+      }),
+    ).toBe('۱٬۲۵۰٫۵ تومان')
+  })
+
   it('writes the digits of the tag', () => {
     expect(createFormatters('ar-EG').formatDigits('13:30')).toBe('١٣:٣٠')
     expect(createFormatters('fa-IR-u-nu-latn').formatDate('2026-12-01')).toBe(

@@ -1,8 +1,14 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@/components/bonyad/segmented-control'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldLabel, FieldTitle } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { Switch } from '@/components/ui/switch'
 
 describe('field patch', () => {
   it('is a group on its own, and none inside a label, where it would hide the name', () => {
@@ -22,25 +28,46 @@ describe('field patch', () => {
     expect(screen.getByRole('checkbox', { name: 'خبرنامه' })).toBeTruthy()
   })
 
-  it('keeps plain FieldLabel fit-content in vertical and responsive fields while card labels stay full-width', () => {
-    render(
-      <>
-        <Field data-testid="vertical">
+  it.each(['vertical', 'responsive'] as const)(
+    'keeps compact controls out of the full-width rule in a %s field',
+    (orientation) => {
+      render(
+        <Field data-testid="field" orientation={orientation}>
           <FieldLabel htmlFor="amount">مبلغ کل</FieldLabel>
-        </Field>
-        <Field data-testid="responsive" orientation="responsive">
-          <FieldLabel htmlFor="note">یادداشت</FieldLabel>
-        </Field>
-      </>,
-    )
-    expect(screen.getByTestId('vertical').className).toContain(
-      '*:not-[:where([popover],[data-slot=field-label])]:w-full',
-    )
-    expect(screen.getByTestId('responsive').className).toContain(
-      '*:not-[:where([popover],[data-slot=field-label])]:w-full',
-    )
-    const label = screen.getByText('مبلغ کل')
-    expect(label.className).toContain('w-fit')
-    expect(label.className).toContain('has-[>[data-slot=field]]:w-full')
-  })
+          <Input id="amount" />
+          <SegmentedControl aria-label="شدت" value="high" className="w-fit">
+            <SegmentedControlItem value="low">کم</SegmentedControlItem>
+            <SegmentedControlItem value="high">زیاد</SegmentedControlItem>
+          </SegmentedControl>
+          <Switch aria-label="فعال" />
+          <Checkbox aria-label="خبرنامه" />
+        </Field>,
+      )
+      const widthRule = screen
+        .getByTestId('field')
+        .className.split(' ')
+        .find((name) => name.startsWith('*:not-[') && name.endsWith(':w-full'))
+      expect(widthRule).toBeDefined()
+      const selector = widthRule?.slice('*:not-['.length, -']:w-full'.length)
+      const fullWidth = (element: HTMLElement) => !element.matches(selector!)
+
+      expect(fullWidth(screen.getByRole('textbox', { name: 'مبلغ کل' }))).toBe(
+        true,
+      )
+      expect(fullWidth(screen.getByRole('radiogroup', { name: 'شدت' }))).toBe(
+        false,
+      )
+      expect(fullWidth(screen.getByRole('switch', { name: 'فعال' }))).toBe(
+        false,
+      )
+      expect(fullWidth(screen.getByRole('checkbox', { name: 'خبرنامه' }))).toBe(
+        false,
+      )
+
+      const label = screen.getByText('مبلغ کل')
+      expect(fullWidth(label)).toBe(false)
+      expect(label.className).toContain('w-fit')
+      expect(label.className).toContain('has-[>[data-slot=field]]:w-full')
+    },
+  )
 })

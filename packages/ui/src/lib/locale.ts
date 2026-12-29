@@ -17,10 +17,15 @@ export type Formatters = {
   /**
    * An amount with `unit` (a text after it), else in the `currency` (`1.250,00 €`), else in toman in
    * Persian, else the bare number. `currency` here is this amount's own, for a list that mixes them.
+   * Accepts `Intl.NumberFormatOptions` (e.g. `minimumFractionDigits`, `maximumFractionDigits`,
+   * `trailingZeroDisplay`) for sub-cent prices or whole-amount formatting.
    */
   formatMoney: (
     value: number,
-    options?: { unit?: string; currency?: string },
+    options?: Omit<Intl.NumberFormatOptions, 'style'> & {
+      unit?: string
+      currency?: string
+    },
   ) => string
   /** A date in the locale's calendar: `Dec 1, 2026` / `1. Dez. 2026` / `۱۰ آذر ۱۴۰۵`. */
   formatDate: (value: DateValue, options?: Intl.DateTimeFormatOptions) => string
@@ -121,12 +126,23 @@ export function createFormatters(
 
   return {
     formatNumber,
-    formatMoney: (value, options) => {
-      const own = options?.currency ?? currency
-      if (own && options?.unit === undefined)
-        return formatNumber(value, { style: 'currency', currency: own })
-      const unit = options?.unit ?? moneyUnit(locale)
-      return unit ? `${formatNumber(value)} ${unit}` : formatNumber(value)
+    formatMoney: (
+      value,
+      { unit: ownUnit, currency: ownCurrency, ...numberOptions } = {},
+    ) => {
+      const own = ownCurrency ?? currency
+      if (own && ownUnit === undefined)
+        return formatNumber(value, {
+          ...numberOptions,
+          style: 'currency',
+          currency: own,
+        })
+      const unit = ownUnit ?? moneyUnit(locale)
+      const formatted = formatNumber(value, {
+        ...numberOptions,
+        style: 'decimal',
+      })
+      return unit ? `${formatted} ${unit}` : formatted
     },
     formatDate: (
       value,

@@ -29,6 +29,10 @@ const badgeVariants = tv({
         info: "tone-info",
         destructive: "tone-destructive",
       },
+      shape: {
+        default: "",
+        count: "min-w-6 px-1.5 py-0 leading-none tabular-nums",
+      },
     },
     compoundVariants: [
       {
@@ -64,6 +68,7 @@ const badgeVariants = tv({
     ],
     defaultVariants: {
       variant: "default",
+      shape: "default",
     },
   }
 )
@@ -72,6 +77,7 @@ function Badge({
   className,
   variant = "default",
   color,
+  shape,
   render,
   ...props
 }: Omit<React.ComponentProps<"span">, "color"> & { render?: RenderProp } & VariantProps<
@@ -80,9 +86,9 @@ function Badge({
   return renderElement(
     "span",
     mergeProps(
-      { "data-slot": "badge", "data-variant": variant, "data-color": color },
+      { "data-slot": "badge", "data-variant": variant, "data-color": color, "data-shape": shape },
       {
-        className: cn(badgeVariants({ variant, color }), className),
+        className: cn(badgeVariants({ variant, color, shape }), className),
       },
       props
     ),

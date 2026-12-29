@@ -23,7 +23,7 @@ function ItemGroup({
       role={role}
       data-slot="item-group"
       className={cn(
-        "group/item-group flex w-full flex-col gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2",
+        "group/item-group flex w-full flex-col gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2 in-data-[slot=card-content]:has-[[data-slot=item][data-variant=default]]:gap-1",
         className
       )}
       {...props}
@@ -42,7 +42,10 @@ function ItemSeparator({
       decorative={React.use(ItemListContext)}
       data-slot="item-separator"
       orientation="horizontal"
-      className={cn("my-2", className)}
+      className={cn(
+        "my-2 in-data-[slot=card-content]:my-0.5",
+        className
+      )}
       {...props}
     />
   )
@@ -52,7 +55,7 @@ const itemVariants = tv({
   base: "group/item flex w-full flex-wrap items-center rounded-md border text-sm transition-colors duration-100 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [a]:transition-colors [a]:hover:bg-muted",
     variants: {
       variant: {
-        default: "border-transparent",
+        default: "border-transparent in-data-[slot=card-content]:w-auto",
         outline: "border-border",
         muted: "border-transparent bg-muted/50",
       },
@@ -62,6 +65,23 @@ const itemVariants = tv({
         xs: "gap-2 px-2.5 py-2 in-data-[slot=dropdown-menu-content]:p-0 in-data-[slot=menu-content]:p-0",
       },
     },
+    compoundVariants: [
+      {
+        variant: "default",
+        size: "default",
+        class: "in-data-[slot=card-content]:-mx-4 in-data-[slot=card-content]:py-2.5",
+      },
+      {
+        variant: "default",
+        size: "sm",
+        class: "in-data-[slot=card-content]:-mx-3 in-data-[slot=card-content]:py-2",
+      },
+      {
+        variant: "default",
+        size: "xs",
+        class: "in-data-[slot=card-content]:-mx-2.5 in-data-[slot=card-content]:py-1.5",
+      },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",

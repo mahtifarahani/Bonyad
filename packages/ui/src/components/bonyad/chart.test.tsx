@@ -225,6 +225,48 @@ describe('Chart', () => {
     expect(new Set(diffs).size).toBe(1)
   })
 
+  it('uses an explicit lineY domain for a scale instance and infers it for a factory', () => {
+    const rows = [
+      { day: '1', rate: 8 },
+      { day: '2', rate: 12 },
+      { day: '3', rate: 14 },
+    ]
+    const makeScale = () => scaleLinear().domain([0, 15])
+    const definition = (
+      scale: ReturnType<typeof makeScale> | typeof makeScale,
+    ) =>
+      defineChart({
+        marks: [lineY(rows, { x: 'day', y: 'rate' })],
+        scales: { x: { scale: () => scaleBand<string>() }, y: { scale } },
+      })
+    const { container } = renderPersian(
+      <>
+        <Chart
+          definition={definition(makeScale())}
+          ariaLabel="دامنه ثابت"
+          width={400}
+          height={220}
+        />
+        <Chart
+          definition={definition(makeScale)}
+          ariaLabel="دامنه خودکار"
+          width={400}
+          height={220}
+        />
+      </>,
+    )
+    for (const [index, svg] of Array.from(
+      container.querySelectorAll('svg'),
+    ).entries()) {
+      const ticks = Array.from(
+        svg.querySelectorAll('text'),
+        (node) => node.textContent,
+      )
+      expect(ticks.includes('۰')).toBe(index === 0)
+    }
+    expect(container.querySelectorAll('svg')).toHaveLength(2)
+  })
+
   it('renders a sensible empty state instead of a 0-1 scale when a Cartesian chart has no rows', () => {
     const emptyDef = defineChart({
       marks: [

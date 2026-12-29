@@ -1,10 +1,12 @@
 Why:
 1. A card that is a label (<FieldLabel><Field>…<Checkbox />) lost its control's name: Chromium stops
    reading a label at a role="group" inside it. A Field inside a FieldLabel isn't a group.
-2. Vertical/responsive Field's `*:not-[:where([popover])]:w-full` overrode `FieldLabel`'s `w-fit`,
-   stretching labels to the full row width so clicking empty space beside a label focused its input.
-   Exclude `[data-slot=field-label]` so plain labels stay `w-fit` while card labels still expand via
-   `has-[>[data-slot=field]]:w-full`.
+2. Vertical/responsive Field's `*:not-[:where([popover])]:w-full` overrode `FieldLabel`'s `w-fit`
+   and intrinsic-width controls (`SegmentedControl`, `Switch`, `Checkbox`, `Rating`, `ToggleGroup`),
+   stretching labels to the full row width (so clicking empty space focused the input) and stretching
+   compact controls across the full form width even when `w-fit` was passed. Exclude those slots so
+   plain labels and intrinsic controls keep their natural width while card labels still expand via
+   `has-[>[data-slot=field]]:w-full` and callers can opt into `w-full` explicitly.
 
 diff --git a/packages/ui/src/components/ui/field.tsx b/packages/ui/src/components/ui/field.tsx
 index f578c75..9030ed0 100644
@@ -22,12 +24,12 @@ index f578c75..9030ed0 100644
        orientation: {
          vertical:
 -          "flex-col *:not-[:where([popover])]:w-full [&>.sr-only]:w-auto",
-+          "flex-col *:not-[:where([popover],[data-slot=field-label])]:w-full [&>.sr-only]:w-auto",
++          "flex-col *:not-[:where([popover],[data-slot=field-label],[data-slot=segmented-control],[data-slot=switch],[data-slot=checkbox],[data-slot=rating],[data-slot=toggle-group])]:w-full [&>.sr-only]:w-auto",
          horizontal:
            "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
          responsive:
 -          "flex-col *:not-[:where([popover])]:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:not-[:where([popover])]:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
-+          "flex-col *:not-[:where([popover],[data-slot=field-label])]:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:not-[:where([popover],[data-slot=field-label])]:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
++          "flex-col *:not-[:where([popover],[data-slot=field-label],[data-slot=segmented-control],[data-slot=switch],[data-slot=checkbox],[data-slot=rating],[data-slot=toggle-group])]:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:not-[:where([popover],[data-slot=field-label],[data-slot=segmented-control],[data-slot=switch],[data-slot=checkbox],[data-slot=rating],[data-slot=toggle-group])]:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
        },
      },
      defaultVariants: {

@@ -8,10 +8,7 @@ describe('Card (patched)', () => {
     const { container } = render(
       <>
         <CardTitle>ساده</CardTitle>
-        {/* oxlint-disable-next-line jsx-a11y/heading-has-content -- CardTitle fills it */}
-        <CardTitle render={<h2 />} className="text-lg">
-          سفارش‌ها
-        </CardTitle>
+        <CardTitle render={<h2>سفارش‌ها</h2>} className="text-lg" />
       </>,
     )
     expect(container.querySelector('div[data-slot="card-title"]')).toBeTruthy()
