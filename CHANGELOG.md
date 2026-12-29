@@ -1,3 +1,10 @@
+## [2.5.0](https://github.com/mahtifarahani/Bonyad/compare/2.4.1...2.5.0) (2026-12-29)
+
+### Features
+
+* **demo:** give the dashboard a guided tour ([1d673c0](https://github.com/mahtifarahani/Bonyad/commit/1d673c010c90c7e4d5cf511c081ec1112b12ec70))
+* **ui:** add Tour, a guided tour of a page ([482bb5b](https://github.com/mahtifarahani/Bonyad/commit/482bb5b33e11870ac314e71f8c3ba6a083b2ebce))
+
 ## [2.4.1](https://github.com/mahtifarahani/Bonyad/compare/2.4.0...2.4.1) (2026-12-29)
 
 ### Bug Fixes
