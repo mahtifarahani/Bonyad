@@ -4,7 +4,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import { createRequire } from 'node:module'
-import { extname, join, resolve } from 'node:path'
+import { extname, isAbsolute, join, relative, resolve } from 'node:path'
 
 import { addPackages, packageManager } from './package-manager.js'
 
@@ -194,21 +194,29 @@ async function loadPlaywright(
 }
 
 /** Serves a built SPA `dist/` folder on `http://127.0.0.1:<ephemeral-port>`. */
-async function serveDist(
+export async function serveDist(
   distDir: string,
 ): Promise<{ url: string; close: () => Promise<void> }> {
-  const indexHtml = readFileSync(join(distDir, 'index.html'))
+  const root = resolve(distDir)
+  const indexHtml = readFileSync(join(root, 'index.html'))
   const server: Server = createServer((req, res) => {
-    const pathname = decodeURIComponent(
-      (req.url ?? '/').split('?')[0] ?? '/',
-    ).replace(/^\/+/, '')
-    const candidate = join(distDir, pathname)
-    if (
-      pathname &&
-      candidate.startsWith(distDir) &&
-      existsSync(candidate) &&
-      statSync(candidate).isFile()
-    ) {
+    let decoded: string
+    try {
+      decoded = decodeURIComponent((req.url ?? '/').split('?')[0] ?? '/')
+    } catch {
+      res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' })
+      res.end('Bad Request')
+      return
+    }
+    const pathname = decoded.replace(/^\/+/, '')
+    const candidate = resolve(root, pathname)
+    const rel = relative(root, candidate)
+    if (rel.startsWith('..') || isAbsolute(rel)) {
+      res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' })
+      res.end('Forbidden')
+      return
+    }
+    if (rel !== '' && existsSync(candidate) && statSync(candidate).isFile()) {
       const ext = extname(candidate).toLowerCase()
       res.writeHead(200, {
         'Content-Type': MIME[ext] ?? 'application/octet-stream',

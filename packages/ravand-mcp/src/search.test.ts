@@ -265,6 +265,10 @@ describe('Ravand concept search', () => {
       ['confirmation before check in', 'showConfirm'],
       ['insert saved snippet by typing /', 'ui:trigger-menu'],
       ['file size', 'field.FileDropzone'],
+      ['hideBelow', 'RavandColumnMeta'],
+      ['cardFullWidth', 'RavandColumnMeta'],
+      ['column align', 'RavandColumnMeta'],
+      ['gregorian', 'RavandProvider'],
     ]
     for (const [query, expected] of cases) {
       const [first] = searchRavand(k, query, 3)

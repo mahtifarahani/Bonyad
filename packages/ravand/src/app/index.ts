@@ -1,3 +1,5 @@
+'use client'
+
 // @bonyad/ravand/app — one-time panel setup.
 export {
   createQueryClient,

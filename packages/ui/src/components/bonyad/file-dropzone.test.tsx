@@ -95,4 +95,41 @@ describe('FileDropzone', () => {
     expect(onValueChange).toHaveBeenCalledOnce()
     expect(screen.getByText('kept.png')).toBeTruthy()
   })
+
+  it('ignores drops when disabled', () => {
+    const onValueChange = vi.fn<(files: File[]) => void>()
+    const { container } = renderPersian(
+      <FileDropzone disabled onValueChange={onValueChange} />,
+    )
+    const area = container.querySelector('[data-slot=empty]')!
+    fireEvent.drop(area, {
+      dataTransfer: { files: [file('blocked.png')] },
+    })
+    expect(onValueChange).not.toHaveBeenCalled()
+    expect(screen.queryByText('blocked.png')).toBeNull()
+  })
+
+  it('keeps the dragging state when moving over child elements and clears it when leaving the dropzone', () => {
+    const { container } = renderPersian(<FileDropzone />)
+    const area = container.querySelector('[data-slot=empty]')!
+    const title = screen.getByText('فایل را اینجا رها کنید')
+
+    fireEvent.dragOver(area)
+    expect(area.getAttribute('data-dragging')).toBe('true')
+
+    fireEvent(
+      area,
+      new MouseEvent('dragleave', { bubbles: true, relatedTarget: title }),
+    )
+    expect(area.getAttribute('data-dragging')).toBe('true')
+
+    fireEvent(
+      area,
+      new MouseEvent('dragleave', {
+        bubbles: true,
+        relatedTarget: document.body,
+      }),
+    )
+    expect(area.getAttribute('data-dragging')).toBeNull()
+  })
 })

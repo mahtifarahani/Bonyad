@@ -99,19 +99,33 @@ type ChartContainerProps = React.ComponentProps<'div'> & {
  *   <ChartLegend />
  * </ChartContainer>
  */
+const EMPTY_CHART_CONFIG: ChartConfig = {}
+
+const SAFE_CSS_IDENT = /^[A-Za-z0-9_-]+$/
+const UNSAFE_CSS_VALUE = /[<>{};]|\/\*|\*\/|[\r\n]|url\s*\(/i
+
+function isSafeCssValue(value: string | undefined): value is string {
+  return (
+    typeof value === 'string' &&
+    value.length > 0 &&
+    !UNSAFE_CSS_VALUE.test(value)
+  )
+}
+
 function ChartContainer({
   id,
   className,
   children,
-  config = {},
+  config = EMPTY_CHART_CONFIG,
   style,
   ...props
 }: ChartContainerProps) {
   const uniqueId = React.useId()
-  const chartId = `chart-${id ?? uniqueId.replace(/:/g, '')}`
+  const chartId = `chart-${id ?? uniqueId.replace(/[^A-Za-z0-9_-]/g, '')}`
+  const contextValue = React.useMemo(() => ({ config }), [config])
 
   return (
-    <ChartContext.Provider value={{ config }}>
+    <ChartContext.Provider value={contextValue}>
       <div
         data-slot="chart"
         data-chart={chartId}
@@ -131,34 +145,43 @@ function ChartContainer({
 
 /** Injects `--color-<key>` CSS variables for a chart container in light and dark themes. */
 function ChartStyle({ id, config }: { id: string; config: ChartConfig }) {
+  if (!SAFE_CSS_IDENT.test(id)) {
+    return null
+  }
+
   const colorConfig = Object.entries(config).filter(
-    ([, item]) => item.theme ?? item.color,
+    ([key, item]) => SAFE_CSS_IDENT.test(key) && (item.theme ?? item.color),
   )
 
   if (!colorConfig.length) {
     return null
   }
 
+  const blocks = Object.entries(THEMES)
+    .map(([theme, prefix]) => {
+      const declarations = colorConfig
+        .map(([key, itemConfig]) => {
+          const color =
+            itemConfig.theme?.[theme as keyof typeof itemConfig.theme] ??
+            itemConfig.color
+          return isSafeCssValue(color) ? `  --color-${key}: ${color};` : null
+        })
+        .filter(Boolean)
+        .join('\n')
+      return declarations
+        ? `\n${prefix} [data-chart=${id}] {\n${declarations}\n}\n`
+        : null
+    })
+    .filter(Boolean)
+
+  if (!blocks.length) {
+    return null
+  }
+
   return (
     <style
       dangerouslySetInnerHTML={{
-        __html: Object.entries(THEMES)
-          .map(
-            ([theme, prefix]) => `
-${prefix} [data-chart=${id}] {
-${colorConfig
-  .map(([key, itemConfig]) => {
-    const color =
-      itemConfig.theme?.[theme as keyof typeof itemConfig.theme] ??
-      itemConfig.color
-    return color ? `  --color-${key}: ${color};` : null
-  })
-  .filter(Boolean)
-  .join('\n')}
-}
-`,
-          )
-          .join('\n'),
+        __html: blocks.join('\n'),
       }}
     />
   )
@@ -199,14 +222,29 @@ type ScaleOptions = {
       }
 } | null
 
+type SceneNodeLike = {
+  kind?: string
+  key?: string
+  className?: string
+  children?: readonly SceneNodeLike[]
+}
+
+type RenderResultLike = {
+  nodes?: readonly SceneNodeLike[]
+  points?: ReadonlyArray<{ markId?: string }>
+}
+
 type InitializedMark = {
   channels?: Record<string, { scale?: string; values?: readonly unknown[] }>
+  render?: (ctx: unknown) => RenderResultLike
+}
+
+type RawMark = {
+  initialize: (ctx: { markIndex: number }) => InitializedMark
 }
 
 type RawDefinition = {
-  marks?: ReadonlyArray<{
-    initialize: (ctx: { markIndex: number }) => InitializedMark
-  }>
+  marks?: ReadonlyArray<RawMark>
   scales?: Record<string, ScaleOptions | undefined>
 }
 
@@ -273,8 +311,70 @@ function collectCategories(
   return [...seen]
 }
 
+function hasClassName(className: string | undefined, token: string): boolean {
+  return typeof className === 'string' && className.split(/\s+/).includes(token)
+}
+
+function collectRadialTextMarkIds(
+  nodes: readonly SceneNodeLike[] | undefined,
+  ids: Set<string>,
+) {
+  if (!nodes) return
+  for (const node of nodes) {
+    if (node.kind !== 'group') continue
+    if (
+      hasClassName(node.className, 'ts-chart__radial-text') &&
+      typeof node.key === 'string'
+    ) {
+      ids.add(node.key)
+      continue
+    }
+    collectRadialTextMarkIds(node.children, ids)
+  }
+}
+
+/**
+ * Keeps decorative `radialText` labels (such as a donut's centre count and unit) out of
+ * TanStack Charts' focus and tooltip point list, so hovering the centre never paints a focus
+ * ring or tooltip over the label text.
+ */
+function stripPolarTextPoints(mark: RawMark): RawMark {
+  return {
+    ...mark,
+    initialize: (ctx) => {
+      const initialized = mark.initialize(ctx)
+      const originalRender = initialized.render
+      if (typeof originalRender !== 'function') return initialized
+      return {
+        ...initialized,
+        render: (renderCtx) => {
+          const result = originalRender(renderCtx)
+          if (
+            !result?.points?.length ||
+            !result.nodes?.some(
+              (node) =>
+                node.kind === 'group' &&
+                hasClassName(node.className, 'ts-chart__polar'),
+            )
+          ) {
+            return result
+          }
+          const textMarkIds = new Set<string>()
+          collectRadialTextMarkIds(result.nodes, textMarkIds)
+          if (!textMarkIds.size) return result
+          const points = result.points.filter(
+            (point) => !point.markId || !textMarkIds.has(point.markId),
+          )
+          return { ...result, points }
+        },
+      }
+    },
+  }
+}
+
 /**
  * Enhances a chart definition with:
+ * - Non-interactive polar `radialText` labels (no focus ring or tooltip over donut centre text)
  * - Locale-formatted axis ticks (outside English)
  * - Readable axis label font sizes (13px for Arabic script, 11px elsewhere; never 10px)
  * - Even every-nth thinning for crowded categorical X axes (e.g. 12 months)
@@ -286,8 +386,15 @@ function enhanceResolvedDefinition(
   locale: string,
   width: number | undefined,
 ): RawDefinition {
+  const enhancedMarks = Array.isArray(definition.marks)
+    ? definition.marks.map(stripPolarTextPoints)
+    : definition.marks
   const { scales } = definition
-  if (!scales) return definition
+  if (!scales) {
+    return enhancedMarks === definition.marks
+      ? definition
+      : { ...definition, marks: enhancedMarks }
+  }
 
   const axisFontSize = isArabicScript(locale) ? 13 : 11
   const localizeTicks = !/^en\b/.test(locale)
@@ -302,6 +409,7 @@ function enhanceResolvedDefinition(
 
   return {
     ...definition,
+    ...(enhancedMarks !== definition.marks ? { marks: enhancedMarks } : {}),
     scales: Object.fromEntries(
       Object.entries(scales).map(([id, scale]) => {
         if (!scale || scale.axis === false) return [id, scale]
@@ -417,7 +525,13 @@ function withLocaleAxes<TDefinition extends object>(
         ),
     } as TDefinition
   }
+  const {
+    marks: _marks,
+    scales: _scales,
+    ...topLevel
+  } = definition as RawDefinition & Record<string, unknown>
   return {
+    ...topLevel,
     chart: (context: { width?: number }) =>
       enhanceResolvedDefinition(
         definition as RawDefinition,

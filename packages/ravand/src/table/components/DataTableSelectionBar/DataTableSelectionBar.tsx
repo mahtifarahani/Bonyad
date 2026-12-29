@@ -1,3 +1,5 @@
+'use client'
+
 import type { ReactNode } from 'react'
 
 import type { RowData } from '@tanstack/react-table'
@@ -7,7 +9,7 @@ import { IconX } from '@tabler/icons-react'
 import { useFormatForAria, useHotkey } from '@tanstack/react-hotkeys'
 import { cn } from 'tailwind-variants'
 
-import { ravandHotkeys, useRavandStrings } from '../../../app'
+import { outsideOverlay, ravandHotkeys, useRavandStrings } from '../../../app'
 import { useTableContext } from '../../tableContexts'
 import { phoneButtonsClass } from '../../touchTargets'
 
@@ -37,7 +39,7 @@ export function DataTableSelectionBar<TData extends RowData>({
   const clear = () => table.resetRowSelection()
   // Not from a text field: there Escape is the field's own (a search box clears itself).
   useHotkey(ravandHotkeys.clearSelection, clear, {
-    enabled: rows.length > 0,
+    enabled: () => rows.length > 0 && outsideOverlay(),
     ignoreInputs: true,
     meta: { name: t.clearSelection, group: t.shortcutsList },
   })

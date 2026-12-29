@@ -1,3 +1,5 @@
+'use client'
+
 import { useRavandStrings } from '../../../app'
 import { useCellContext } from '../../tableContexts'
 import { EMPTY_CELL, isEmptyValue } from '../TextCell/TextCell'
@@ -16,12 +18,18 @@ export function DateCell({ withTime = false }: { withTime?: boolean }) {
     string | number | Date | null | undefined
   >().getValue()
   if (isEmptyValue(value)) return <>{EMPTY_CELL}</>
-  return (
-    <span className="whitespace-nowrap">
-      {t.formatDate(
-        value as string | number | Date,
-        withTime ? { dateStyle: 'short', timeStyle: 'short' } : undefined,
-      )}
-    </span>
-  )
+  const date =
+    value instanceof Date ? value : new Date(value as string | number)
+  if (!Number.isFinite(date.getTime())) return <>{EMPTY_CELL}</>
+  let formatted = ''
+  try {
+    formatted = t.formatDate(
+      value as string | number | Date,
+      withTime ? { dateStyle: 'short', timeStyle: 'short' } : undefined,
+    )
+  } catch {
+    return <>{EMPTY_CELL}</>
+  }
+  if (!formatted) return <>{EMPTY_CELL}</>
+  return <span className="whitespace-nowrap">{formatted}</span>
 }

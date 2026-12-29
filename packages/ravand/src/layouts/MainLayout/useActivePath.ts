@@ -1,3 +1,5 @@
+'use client'
+
 import { useMatchRoute } from '@tanstack/react-router'
 
 import type { MenuItem } from '../../router'

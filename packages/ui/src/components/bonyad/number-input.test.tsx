@@ -128,6 +128,47 @@ describe('NumberInput', () => {
     await userEvent.tab()
     expect(onBlur).toHaveBeenCalledOnce()
   })
+
+  it('allows typing negative numbers and pasting Persian negative numbers when min is omitted', async () => {
+    const onValueChange = vi.fn<(value: number | null) => void>()
+    render(<NumberInput aria-label="تغییر" onValueChange={onValueChange} />)
+    const input = screen.getByRole('spinbutton', { name: 'تغییر' })
+
+    await userEvent.type(input, '-50')
+    expect(input).toHaveProperty('value', '-50')
+    expect(onValueChange).toHaveBeenLastCalledWith(-50)
+
+    await userEvent.clear(input)
+    await userEvent.click(input)
+    await userEvent.paste('-۵۰')
+    expect(input).toHaveProperty('value', '-50')
+    expect(onValueChange).toHaveBeenLastCalledWith(-50)
+  })
+
+  it('rejects negative numbers when min >= 0 or allowNegative is false', async () => {
+    const onMinZero = vi.fn<(value: number | null) => void>()
+    const onDisallow = vi.fn<(value: number | null) => void>()
+    render(
+      <>
+        <NumberInput aria-label="حداقل صفر" min={0} onValueChange={onMinZero} />
+        <NumberInput
+          aria-label="بدون منفی"
+          allowNegative={false}
+          onValueChange={onDisallow}
+        />
+      </>,
+    )
+
+    const minZeroInput = screen.getByRole('spinbutton', { name: 'حداقل صفر' })
+    await userEvent.type(minZeroInput, '-25')
+    expect(minZeroInput).toHaveProperty('value', '25')
+    expect(onMinZero).toHaveBeenLastCalledWith(25)
+
+    const disallowInput = screen.getByRole('spinbutton', { name: 'بدون منفی' })
+    await userEvent.type(disallowInput, '-25')
+    expect(disallowInput).toHaveProperty('value', '25')
+    expect(onDisallow).toHaveBeenLastCalledWith(25)
+  })
 })
 
 describe('MoneyInput', () => {
@@ -170,5 +211,53 @@ describe('MoneyInput', () => {
     const tomanAddon = toman.querySelector('[data-slot="input-group-addon"]')
     expect(tomanAddon?.textContent).toBe('تومان')
     expect(tomanAddon?.getAttribute('data-align')).toBe('inline-end')
+  })
+
+  it('supports allowNegative to enable or disable negative amounts', async () => {
+    const onAllowed = vi.fn<(value: number | null) => void>()
+    const onBlocked = vi.fn<(value: number | null) => void>()
+    render(
+      <>
+        <MoneyInput
+          aria-label="Adjustment"
+          currency="USD"
+          allowNegative
+          onValueChange={onAllowed}
+        />
+        <MoneyInput
+          aria-label="Price"
+          currency="USD"
+          allowNegative={false}
+          onValueChange={onBlocked}
+        />
+      </>,
+    )
+
+    const adjustment = screen.getByRole('spinbutton', { name: 'Adjustment' })
+    await userEvent.type(adjustment, '-50')
+    expect(adjustment).toHaveProperty('value', '-50')
+    expect(onAllowed).toHaveBeenLastCalledWith(-50)
+
+    const price = screen.getByRole('spinbutton', { name: 'Price' })
+    await userEvent.type(price, '-50')
+    expect(price).toHaveProperty('value', '50')
+    expect(onBlocked).toHaveBeenLastCalledWith(50)
+  })
+
+  it('uses an explicit locale prop for currency unit placement and digits inside a Persian LocaleProvider', () => {
+    const { container } = renderPersian(
+      <MoneyInput
+        aria-label="USD amount"
+        locale="en-US"
+        currency="USD"
+        defaultValue={1250}
+      />,
+    )
+    const addon = container.querySelector('[data-slot="input-group-addon"]')
+    expect(addon?.textContent).toBe('$')
+    expect(addon?.getAttribute('data-align')).toBe('inline-start')
+    expect(
+      screen.getByRole('spinbutton', { name: 'USD amount' }),
+    ).toHaveProperty('value', '1,250')
   })
 })

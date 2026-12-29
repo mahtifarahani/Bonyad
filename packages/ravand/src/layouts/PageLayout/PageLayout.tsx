@@ -1,3 +1,5 @@
+'use client'
+
 import { createContext, Fragment, type ReactNode, use, useEffect } from 'react'
 
 import {

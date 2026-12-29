@@ -1,9 +1,11 @@
+'use client'
+
 import { type ReactNode, useRef } from 'react'
 
 import { useIsMobile } from '@bonyad/ui/hooks/use-mobile'
 import { useHotkey } from '@tanstack/react-hotkeys'
 
-import { ravandHotkeys, useRavandStrings } from '../../../app'
+import { outsideOverlay, ravandHotkeys, useRavandStrings } from '../../../app'
 import { countActiveFilters } from '../../search/filterValues/filterValues'
 import { getTableSearch } from '../../search/useTableSearch/useTableSearch'
 import { useTableContext } from '../../tableContexts'
@@ -74,7 +76,7 @@ export function DataTableToolbar({
       searchBox()?.select()
     },
     {
-      enabled: () => !!searchBox(),
+      enabled: () => !!searchBox() && outsideOverlay(),
       meta: { name: t.focusSearch, group: t.shortcutsList },
     },
   )

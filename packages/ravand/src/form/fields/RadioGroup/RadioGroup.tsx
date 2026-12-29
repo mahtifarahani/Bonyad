@@ -1,3 +1,5 @@
+'use client'
+
 import {
   Field,
   FieldDescription,
@@ -50,6 +52,7 @@ export function RadioGroup({
 }: RadioGroupProps) {
   const field = useFieldProps<string | undefined>({
     label,
+    description,
     required,
     emptyValue: undefined,
   })
@@ -57,7 +60,11 @@ export function RadioGroup({
   return (
     <FieldSet data-invalid={invalid}>
       <FieldLegend variant="label">{field.label}</FieldLegend>
-      {description && <FieldDescription>{description}</FieldDescription>}
+      {description && (
+        <FieldDescription id={`${field.id}-description`}>
+          {description}
+        </FieldDescription>
+      )}
       <UiRadioGroup
         name={field.name}
         value={field.value ?? null}
@@ -67,6 +74,7 @@ export function RadioGroup({
         }}
         disabled={disabled}
         aria-invalid={invalid}
+        aria-describedby={field.describedBy}
         className={
           orientation === 'horizontal' ? 'flex flex-wrap gap-4' : undefined
         }
@@ -93,7 +101,9 @@ export function RadioGroup({
           </Field>
         ))}
       </UiRadioGroup>
-      {field.invalid && <FieldError>{field.errorMessage}</FieldError>}
+      {field.invalid && (
+        <FieldError id={`${field.id}-error`}>{field.errorMessage}</FieldError>
+      )}
     </FieldSet>
   )
 }

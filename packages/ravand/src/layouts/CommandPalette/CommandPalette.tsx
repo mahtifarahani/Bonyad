@@ -1,3 +1,5 @@
+'use client'
+
 import { type ReactNode, useRef, useState } from 'react'
 
 import { Button } from '@bonyad/ui/button'
@@ -159,6 +161,7 @@ function PaletteBody({
 
   return (
     <Command
+      data-ravand-command-palette=""
       filter={(item, query) => {
         const q = normalizeSearchText(query, locale)
         if (!q) return true

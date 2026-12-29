@@ -1,3 +1,5 @@
+'use client'
+
 import type { ColumnDef, Row, RowData, Table } from '@tanstack/react-table'
 
 import { Checkbox } from '@bonyad/ui/checkbox'

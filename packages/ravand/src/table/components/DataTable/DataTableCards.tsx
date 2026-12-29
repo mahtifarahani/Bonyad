@@ -1,3 +1,5 @@
+'use client'
+
 import type { ReactNode } from 'react'
 
 import { Checkbox } from '@bonyad/ui/checkbox'

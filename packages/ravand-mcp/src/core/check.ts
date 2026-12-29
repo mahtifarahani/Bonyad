@@ -26,9 +26,11 @@ import {
   longMenuTitles,
   menuEntries,
   namedBadgeColors,
+  persianMonthGrouping,
   phoneCards,
   recordTitles,
   rialTexts,
+  sidebarGrids,
   statusColors,
   wideTables,
   type VisualHit,
@@ -92,6 +94,8 @@ export type RuleId =
   | 'form-card'
   | 'form-footer'
   | 'field-row'
+  | 'persian-month-group'
+  | 'sidebar-grid'
 
 export const RULES: Record<RuleId, string> = {
   'field-row':
@@ -183,7 +187,11 @@ export const RULES: Record<RuleId, string> = {
   'duplicate-chart-color':
     'Every status in a donut or chart map needs a distinct colour token so two statuses do not look identical.',
   'wide-table':
-    'Tables with more than 6 data columns should hide low-priority columns by default via columnVisibility so 1440px screens do not clip behind sticky actions.',
+    'Tables with more than 6 data columns should hide low-priority columns by default via columnVisibility or meta.hideBelow so 1440px screens do not clip behind sticky actions.',
+  'persian-month-group':
+    'In Persian (fa-IR) panels, group monthly charts and aggregations by Jalali year-month (Intl.DateTimeFormat("en-u-ca-persian", ...)), not Gregorian .slice(0, 7) or .getMonth().',
+  'sidebar-grid':
+    'At 1024px the sidebar leaves ~768px of content width: use sm:grid-cols-2 xl:grid-cols-4 for KPI rows and xl:grid-cols-2 for dense dashboard/summary cards instead of lg:grid-cols-4 or lg:grid-cols-2.',
 }
 
 export interface Problem {
@@ -721,10 +729,10 @@ export function check(
       all.map((path) => [path, stripComments(readText(join(srcDir, path)))]),
     ))
   let locale: string | undefined
-  const persianDigits = () =>
-    /^fa\b(?!.*-nu-)/i.test(
-      (locale ??= options.locale ?? panelLocale(srcDir) ?? ''),
-    )
+  const resolvedLocale = () =>
+    (locale ??= options.locale ?? panelLocale(srcDir) ?? '')
+  const persianDigits = () => /^fa\b(?!.*-nu-)/i.test(resolvedLocale())
+  const persianCalendar = () => /^fa\b(?!.*-ca-gregory)/i.test(resolvedLocale())
   let badges: ReturnType<typeof badgeColors> | undefined
   let namedBadges: ReturnType<typeof namedBadgeColors> | undefined
   let toman: boolean | undefined
@@ -1231,6 +1239,27 @@ export function check(
       visual('chart-numbers', donutNumbers(stripped), 'dashboard-page')
       visual('bar-zero', barsFromZero(stripped))
       visual('phone-cards', phoneCards(file, stripped), 'dashboard-page')
+      if (file.endsWith('.tsx'))
+        for (const { index, message, fix } of sidebarGrids(file, stripped))
+          suggest(
+            'sidebar-grid',
+            lineOf(stripped, index),
+            message,
+            fix,
+            'dashboard-page',
+          )
+      if (persianCalendar())
+        for (const { index, message, fix } of persianMonthGrouping(
+          file,
+          stripped,
+        ))
+          suggest(
+            'persian-month-group',
+            lineOf(stripped, index),
+            message,
+            fix,
+            'dashboard-page',
+          )
       if (stripped.includes('<field.'))
         visual('field-row', fieldRows(stripped), 'form')
       visual('form-footer', formFooters(stripped), 'form')

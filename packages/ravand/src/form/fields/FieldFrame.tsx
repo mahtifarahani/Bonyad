@@ -1,3 +1,5 @@
+'use client'
+
 import type { ReactNode } from 'react'
 
 import {
@@ -75,8 +77,14 @@ export function FieldFrame({ field, description, children }: FieldFrameProps) {
         </FieldLabel>
       )}
       {children}
-      {description && <FieldDescription>{description}</FieldDescription>}
-      {field.invalid && <FieldError>{field.errorMessage}</FieldError>}
+      {description && (
+        <FieldDescription id={`${field.id}-description`}>
+          {description}
+        </FieldDescription>
+      )}
+      {field.invalid && (
+        <FieldError id={`${field.id}-error`}>{field.errorMessage}</FieldError>
+      )}
     </Field>
   )
 }

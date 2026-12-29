@@ -55,7 +55,7 @@ Anything that lists APIs comes from the manifest instead.
 - `ui_find_component` normalizes Persian (ي/ك, ZWNJ) and uses per-component synonyms in English and
   Persian (`tooling/knowledge/ui.mjs`). Add a synonym when an eval shows a miss, with a test in
   `packages/ui-mcp/src/search.test.ts`.
-- A need with no component (tree, kanban, QR code) is answered as such, with its nearest building
+- A need with no component (gantt, kanban, QR code) is answered as such, with its nearest building
   blocks. They are listed in `packages/ui-mcp/src/concepts.ts`; when a component is added, remove its
   entry there.
 - `ravand_get_page_ideas` serves `docs/page-ideas.md` one `##` section at a time (the first section is

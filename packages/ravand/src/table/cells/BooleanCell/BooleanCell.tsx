@@ -1,3 +1,5 @@
+'use client'
+
 import { IconCheck, IconX } from '@tabler/icons-react'
 
 import { useRavandStrings } from '../../../app'

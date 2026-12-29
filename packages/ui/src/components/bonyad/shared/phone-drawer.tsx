@@ -20,6 +20,7 @@ const PHONE = '(max-width: 767px)'
  * (`phone-drawer.css`), so the field doesn't move down with every letter.
  */
 function holdSearchHeight({ target }: Event) {
+  if (!window.matchMedia?.(PHONE).matches) return
   if (!(target instanceof Element)) return
   const drawer = target.closest<HTMLElement>(
     '[data-presentation="sheet"]:not([data-slot$="-viewport"])',
@@ -27,14 +28,25 @@ function holdSearchHeight({ target }: Event) {
   drawer?.style.setProperty('--drawer-held-height', `${drawer.offsetHeight}px`)
 }
 
+let phoneDrawerSubscribers = 0
+
 const subscribe = (onChange: () => void) => {
   allowBackdropAnimation()
-  // One listener for every drawer: adding the same one again does nothing. It runs before the list
-  // is filtered.
-  document.addEventListener('input', holdSearchHeight, true)
+  // One listener for every drawer: attached on first subscriber and removed when the last leaves.
+  // It runs before the list is filtered.
+  if (phoneDrawerSubscribers === 0) {
+    document.addEventListener('input', holdSearchHeight, true)
+  }
+  phoneDrawerSubscribers += 1
   const query = window.matchMedia(PHONE)
   query.addEventListener('change', onChange)
-  return () => query.removeEventListener('change', onChange)
+  return () => {
+    query.removeEventListener('change', onChange)
+    phoneDrawerSubscribers -= 1
+    if (phoneDrawerSubscribers === 0) {
+      document.removeEventListener('input', holdSearchHeight, true)
+    }
+  }
 }
 
 /**
@@ -164,7 +176,13 @@ function useDragToClose(ref: RefObject<HTMLSpanElement | null>) {
       return true
     }
 
+    const detachMouseListeners = () => {
+      window.removeEventListener('mousemove', onMouseMove)
+      window.removeEventListener('mouseup', onMouseUp)
+    }
+
     const end = (cancelled: boolean) => {
+      detachMouseListeners()
       if (!start) return
       const speed = pulled / Math.max(1, performance.now() - start.time)
       const close =
@@ -191,14 +209,19 @@ function useDragToClose(ref: RefObject<HTMLSpanElement | null>) {
     const onTouchEnd = () => end(false)
     const onTouchCancel = () => end(true)
 
+    const onMouseMove = (event: MouseEvent) => {
+      if (move(event.clientX, event.clientY)) event.preventDefault()
+    }
+    const onMouseUp = () => end(false)
+
     // A mouse in a narrow window pulls by the grip only, so text can still be selected.
     const onMouseDown = (event: MouseEvent) => {
       const top = popup.getBoundingClientRect().top
       if (event.button !== 0 || event.clientY - top > GRIP_HEIGHT) return
       begin(event.clientX, event.clientY, event.target)
-    }
-    const onMouseMove = (event: MouseEvent) => {
-      if (move(event.clientX, event.clientY)) event.preventDefault()
+      if (!start) return
+      window.addEventListener('mousemove', onMouseMove)
+      window.addEventListener('mouseup', onMouseUp)
     }
 
     // A confirm ignores a press outside it, but a drawer that stays open under a tap feels stuck.
@@ -234,8 +257,6 @@ function useDragToClose(ref: RefObject<HTMLSpanElement | null>) {
     popup.addEventListener('touchend', onTouchEnd)
     popup.addEventListener('touchcancel', onTouchCancel)
     popup.addEventListener('mousedown', onMouseDown)
-    window.addEventListener('mousemove', onMouseMove)
-    window.addEventListener('mouseup', onTouchEnd)
     return () => {
       overlay?.removeEventListener('pointerup', onOverlayPress)
       popup.removeEventListener('touchstart', onTouchStart)
@@ -243,8 +264,7 @@ function useDragToClose(ref: RefObject<HTMLSpanElement | null>) {
       popup.removeEventListener('touchend', onTouchEnd)
       popup.removeEventListener('touchcancel', onTouchCancel)
       popup.removeEventListener('mousedown', onMouseDown)
-      window.removeEventListener('mousemove', onMouseMove)
-      window.removeEventListener('mouseup', onTouchEnd)
+      detachMouseListeners()
     }
   }, [ref])
 }

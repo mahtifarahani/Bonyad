@@ -1,3 +1,5 @@
+'use client'
+
 import { useRavandStrings } from '../../../app'
 import { useCellContext } from '../../tableContexts'
 import { EMPTY_CELL, isEmptyValue } from '../TextCell/TextCell'
@@ -15,11 +17,12 @@ export function NumberCell({
 }) {
   const t = useRavandStrings()
   const value = useCellContext<number | null | undefined>().getValue()
+  if (isEmptyValue(value))
+    return <span className="tabular-nums">{EMPTY_CELL}</span>
+  const num = Number(value)
   return (
     <span className="tabular-nums">
-      {isEmptyValue(value)
-        ? EMPTY_CELL
-        : t.formatNumber(Number(value), options)}
+      {Number.isFinite(num) ? t.formatNumber(num, options) : EMPTY_CELL}
     </span>
   )
 }

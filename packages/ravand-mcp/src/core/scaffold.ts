@@ -419,9 +419,15 @@ export const ${c.item}Columns = col.columns([
 function listPage(c: Context) {
   // A form page is the main way to add one, so a dialog beside it is a plain button.
   const quickAdd = has(c, 'dialog') && has(c, 'form')
+  const rememberList = has(c, 'tabs')
+  const layoutImports = [
+    hasForm(c) ? 'CreateButton' : '',
+    'PageLayout',
+    rememberList ? 'useRememberList' : '',
+  ].filter(Boolean)
   const imports = [
     has(c, 'dialog') ? `import { showModal } from '@bonyad/ravand/dialog'` : '',
-    `import { ${hasForm(c) ? 'CreateButton, ' : ''}PageLayout } from '@bonyad/ravand/layouts'`,
+    `import { ${layoutImports.join(', ')} } from '@bonyad/ravand/layouts'`,
     quickAdd ? `import { useCan } from '@bonyad/ravand/router'` : '',
     `import { useAppTable, useTableSearch } from '@bonyad/ravand/table'`,
     quickAdd ? `import { Button } from '@bonyad/ui/button'` : '',
@@ -474,7 +480,7 @@ ${local.join('\n')}
 const route = getRouteApi('${routeId(c, '/')}')
 
 export function ${c.Feature}Page() {${quickAdd ? '\n  const can = useCan()' : ''}
-  const search = route.useSearch()
+  const search = route.useSearch()${rememberList ? `\n  useRememberList('${c.path}', search)` : ''}
   const ${c.feature} = useQuery({
     ...${c.feature}Query(search),
     placeholderData: keepPreviousData,
@@ -602,7 +608,8 @@ export const Create${c.Item}Dialog = createModal(() => {
 }
 
 function detailPage(c: Context) {
-  return `import { TabLayout } from '@bonyad/ravand/layouts'
+  if (!has(c, 'list')) {
+    return `import { TabLayout } from '@bonyad/ravand/layouts'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 
@@ -615,6 +622,39 @@ export function ${c.Page}DetailPage() {
   const { id } = route.useParams()
   const { data: ${c.item} } = useSuspenseQuery(${c.item}Query(id))
   return <TabLayout title={${c.item}.name} />
+}
+`
+  }
+  return `import { RecordPager, TabLayout, useRecordPager } from '@bonyad/ravand/layouts'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { getRouteApi } from '@tanstack/react-router'
+
+import { ${c.item}Query, ${c.feature}Query } from '../../api'
+
+const route = getRouteApi('${routeId(c, '/$id')}')
+
+/** The item page: its name as the title, previous/next pager from the list, and a tab per child route with \`staticData.tab\`. */
+export function ${c.Page}DetailPage() {
+  const { id } = route.useParams()
+  const navigate = route.useNavigate()
+  const { data: ${c.item} } = useSuspenseQuery(${c.item}Query(id))
+  const pager = useRecordPager({
+    list: '${c.path}',
+    query: ${c.feature}Query,
+    isCurrent: (item) => item.id === id,
+    onOpen: (item) =>
+      void navigate({
+        to: '/${c.path}/$id',
+        params: { id: item.id },
+        replace: true,
+      }),
+  })
+  return (
+    <TabLayout
+      title={${c.item}.name}
+      pager={<RecordPager {...pager} record="${jsxText(c.itemTitle)}" />}
+    />
+  )
 }
 `
 }
@@ -719,7 +759,8 @@ import { IconList } from '@tabler/icons-react'
 import { ${c.Feature}Page } from '@/modules/${c.Feature}/Page'
 import { ${c.feature}Search } from '@/modules/${c.Feature}/schemas'`,
     suffix: '/',
-    options: `  staticData: { title: ${quote(c.title)}, icon: IconList, menu: { order: 10 } },
+    options: `  // Add hotkey: ['G', 'X'] to jump to this list from anywhere.
+  staticData: { title: ${quote(c.title)}, icon: IconList, menu: { order: 10 } },
   validateSearch: ${c.feature}Search,
   search: { middlewares: tableSearchMiddlewares(${c.feature}Search) },
   component: ${c.Feature}Page,
@@ -758,7 +799,7 @@ function summaryRoute(c: Context) {
   return {
     imports: `import { ${c.Item}Summary } from '@/modules/${c.Feature}/modules/Detail/components/${c.Item}Summary'`,
     suffix: '/$id/',
-    options: `  staticData: { title: '${label(c, 'خلاصه', 'Summary')}', tab: { order: 1 } },
+    options: `  staticData: { title: '${label(c, 'خلاصه', 'Summary')}', tab: { order: 1 }, hotkey: ['G', '1'] },
   component: ${c.Item}Summary,
 `,
   }
@@ -768,7 +809,7 @@ function editRoute(c: Context) {
   return {
     imports: `import { ${c.Page}EditPage } from '@/modules/${c.Feature}/modules/Edit/Page'`,
     suffix: '/$id/edit',
-    options: `  staticData: { title: '${label(c, 'ویرایش', 'Edit')}', tab: { order: 2 }, permission: '${c.path}.write' },
+    options: `  staticData: { title: '${label(c, 'ویرایش', 'Edit')}', tab: { order: 2 }, hotkey: ['G', '2'], permission: '${c.path}.write' },
   component: ${c.Page}EditPage,
 `,
   }
@@ -905,7 +946,19 @@ function inferLocale(
   return { copy: /\p{Script=Arabic}/u.test(given) ? 'fa' : 'en' }
 }
 
+const LAYOUT_PATTERN = /^\(?[A-Za-z0-9_-]+\)?$/
+
+function validateLayout(layout: string): string {
+  if (!LAYOUT_PATTERN.test(layout))
+    throw new Error(
+      `Invalid layout "${layout}": expected a route group name such as "(app)" or "protected".`,
+    )
+  return layout
+}
+
 export function scaffold(options: ScaffoldOptions): ScaffoldResult {
+  const layout =
+    options.layout !== undefined ? validateLayout(options.layout) : undefined
   const kinds = new Set(options.kinds)
   if (!kinds.size)
     throw new Error(`Pick at least one of: ${SCAFFOLD_KINDS.join(', ')}`)
@@ -931,7 +984,7 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
     title: options.title ?? sentence(wordsOf(names.Feature)),
     itemTitle: options.itemTitle ?? wordsOf(names.Item),
     Page: singular(names.Feature),
-    layout: options.layout ?? '(app)',
+    layout: layout ?? '(app)',
     client: options.client ?? '@/modules/API/client',
     endpoint: `${apiPrefix(options.apiPrefix ?? '/api')}/${names.path}`,
     kinds,

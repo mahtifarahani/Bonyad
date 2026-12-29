@@ -1,3 +1,5 @@
+'use client'
+
 import { type ReactNode, useEffect, useState } from 'react'
 
 import { useFieldContext } from '../formContext'
@@ -13,6 +15,8 @@ import {
  */
 export function useTypedField(options: {
   label?: ReactNode
+  description?: ReactNode
+  describedBy?: string
   required?: boolean
 }): FieldProps<string> & {
   onProblemChange: (problem: string | null) => void

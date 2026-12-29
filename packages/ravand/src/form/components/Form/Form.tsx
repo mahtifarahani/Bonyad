@@ -1,4 +1,6 @@
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
+'use client'
+
+import { type ReactNode, use, useEffect, useId, useRef, useState } from 'react'
 
 import { Alert, AlertDescription } from '@bonyad/ui/alert'
 import { type AnyFormApi, useStore } from '@tanstack/react-form'
@@ -10,6 +12,7 @@ import {
   useErrors,
   useRavandStrings,
 } from '../../../app'
+import { FormDirtyContext } from '../../../dialog/FormDialog/formDirtyContext'
 import { getFieldLabel } from '../../fields/fieldLabels'
 import { formContext, useFormContext } from '../../formContext'
 import { focusFirstInvalid } from './focusFirstInvalid'
@@ -97,9 +100,11 @@ export function Form({ form, children, className }: FormProps) {
   const t = useRavandStrings()
   const id = useId()
   const ref = useRef<HTMLFormElement>(null)
+  const reportFormDirty = use(FormDirtyContext)
   // requestSubmit, like the submit button: the same `onSubmit` path.
   useHotkey(ravandHotkeys.submitForm, () => ref.current?.requestSubmit(), {
     target: ref,
+    enabled: () => !form.state.isSubmitting,
     meta: { name: t.submitForm, group: t.shortcutsForm },
   })
   // Server field errors whose field is not mounted on screen.
@@ -132,6 +137,7 @@ export function Form({ form, children, className }: FormProps) {
   }
 
   const submit = async () => {
+    if (form.state.isSubmitting) return
     setHiddenServerErrors({})
     try {
       await form.handleSubmit()
@@ -181,11 +187,29 @@ export function Form({ form, children, className }: FormProps) {
           }}
         >
           <FormError hiddenServerErrors={hiddenServerErrors} />
+          {reportFormDirty && (
+            <FormDirtyBridge form={form} report={reportFormDirty} />
+          )}
           {children}
         </form>
       </FormElementIdContext>
     </formContext.Provider>
   )
+}
+
+function FormDirtyBridge({
+  form,
+  report,
+}: {
+  form: AnyFormApi
+  report: (dirty: boolean | null) => void
+}) {
+  const isDirty = useStore(form.store, (s) => s.isDirty)
+  useEffect(() => {
+    report(isDirty)
+  }, [report, isDirty])
+  useEffect(() => () => report(null), [report])
+  return null
 }
 
 function FormError({
@@ -195,30 +219,31 @@ function FormError({
 }) {
   const form = useFormContext()
   const t = useRavandStrings()
-  const { onServer, fieldMeta, submissionAttempts } = useStore(
-    form.store,
-    (s) => ({
-      onServer: s.errorMap.onServer,
-      fieldMeta: s.fieldMeta as Record<
-        string,
-        { errors?: unknown[] } | undefined
-      >,
-      submissionAttempts: s.submissionAttempts,
-    }),
-  )
+  const onServer = useStore(form.store, (s) => s.errorMap.onServer)
+  const submissionAttempts = useStore(form.store, (s) => s.submissionAttempts)
+  const hasHiddenServer = Object.keys(hiddenServerErrors).length > 0
+  const hiddenSerialized = useStore(form.store, (s) => {
+    if (s.submissionAttempts === 0 && !hasHiddenServer) return ''
+    const hidden = getHiddenFieldErrors(
+      form,
+      s.fieldMeta as Record<string, { errors?: unknown[] } | undefined>,
+      hiddenServerErrors,
+    )
+    if (hidden.length === 0) return ''
+    const list: string[] = []
+    let hasUnknown = false
+    for (const item of hidden) {
+      if (item.label) list.push(`${item.label}: ${item.message}`)
+      else hasUnknown = true
+    }
+    if (hasUnknown) list.push(t.hiddenFieldError)
+    return JSON.stringify(list)
+  })
 
   const messages: string[] = []
   if (typeof onServer === 'string' && onServer) messages.push(onServer)
-
-  const hasHiddenServer = Object.keys(hiddenServerErrors).length > 0
-  if (submissionAttempts > 0 || hasHiddenServer) {
-    const hidden = getHiddenFieldErrors(form, fieldMeta, hiddenServerErrors)
-    let hasUnknown = false
-    for (const item of hidden) {
-      if (item.label) messages.push(`${item.label}: ${item.message}`)
-      else hasUnknown = true
-    }
-    if (hasUnknown) messages.push(t.hiddenFieldError)
+  if ((submissionAttempts > 0 || hasHiddenServer) && hiddenSerialized) {
+    messages.push(...(JSON.parse(hiddenSerialized) as string[]))
   }
 
   if (messages.length === 0) return null

@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps } from 'react'
 
 import { Textarea as UiTextarea } from '@bonyad/ui/textarea'
@@ -20,7 +22,13 @@ export function Textarea({
   required,
   ...props
 }: TextareaProps) {
-  const field = useFieldProps<string>({ label, required, emptyValue: '' })
+  const field = useFieldProps<string>({
+    label,
+    description,
+    describedBy: props['aria-describedby'],
+    required,
+    emptyValue: '',
+  })
   return (
     <FieldFrame field={field} description={description}>
       <UiTextarea
@@ -31,6 +39,7 @@ export function Textarea({
         onChange={(e) => field.onChange(e.target.value)}
         onBlur={field.onBlur}
         aria-invalid={field.invalid || undefined}
+        aria-describedby={field.describedBy}
       />
     </FieldFrame>
   )

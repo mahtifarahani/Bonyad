@@ -28,7 +28,7 @@ Two paths:
 For an admin panel:
 
 ```bash
-pnpm add @bonyad/ui @bonyad/ravand @tabler/icons-react \
+pnpm add @bonyad/ui @bonyad/ravand @tabler/icons-react tailwind-variants \
   @tanstack/react-router @tanstack/react-query @tanstack/react-table @tanstack/react-form \
   @tanstack/react-hotkeys sonner zod
 pnpm add -D @bonyad/ravand-mcp @tanstack/router-plugin tailwindcss @tailwindcss/vite

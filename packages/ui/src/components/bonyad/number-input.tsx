@@ -17,6 +17,8 @@ type NumberInputOptions = {
   grouping?: boolean
   /** Allow a fractional part (`2.5`). */
   decimal?: boolean
+  /** Allow negative numbers (`-`). Default: `true` unless `min` is `0` or greater. */
+  allowNegative?: boolean
   /** Smallest value: the field clamps to it on blur (see `clamp`) and ArrowDown stops there. */
   min?: number
   /** Largest value: the field clamps to it on blur (see `clamp`) and ArrowUp stops there. */

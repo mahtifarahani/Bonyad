@@ -1,3 +1,5 @@
+'use client'
+
 import {
   columnVisibilityFeature,
   createTableHookContexts,
@@ -19,7 +21,7 @@ import {
  * @example
  * col.accessor('status', {
  *   header: 'وضعیت',
- *   cell: ({ cell }) => <cell.StatusCell labels={LABELS} variants={VARIANTS} />,
+ *   cell: ({ cell }) => <cell.StatusCell labels={LABELS} colors={COLORS} />,
  *   meta: { card: 'badge' },
  * })
  */
@@ -37,7 +39,13 @@ export type DataTableCardRole =
  * col.accessor('total', {
  *   header: ({ header }) => <header.DataTableColumnHeader title={<Rial />} />, // not plain text: needs `label`
  *   cell: ({ cell }) => <cell.MoneyCell />,
- *   meta: { label: 'مبلغ', card: 'field' },
+ *   meta: {
+ *     label: 'مبلغ',
+ *     card: 'field',
+ *     align: 'end',
+ *     hideBelow: 'md',
+ *     cardFullWidth: true,
+ *   },
  * })
  */
 export interface RavandColumnMeta {

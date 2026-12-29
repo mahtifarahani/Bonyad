@@ -5,7 +5,14 @@
 //   ravand check [paths...] [--json]
 import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { basename, dirname, join, resolve } from 'node:path'
+import {
+  basename,
+  dirname,
+  isAbsolute,
+  join,
+  relative,
+  resolve,
+} from 'node:path'
 
 import { notAnApp } from './core/app-folder.js'
 import { check, formatCheck } from './core/check.js'
@@ -188,6 +195,14 @@ function add(args: string[]): number {
   console.log(
     named['dry-run'] ? `Would write to ${appDir}` : `Writing to ${appDir}`,
   )
+  const appRoot = resolve(appDir)
+  const safeTarget = (relPath: string) => {
+    const target = resolve(srcDir, relPath)
+    const rel = relative(appRoot, target)
+    if (!rel || rel.startsWith('..') || isAbsolute(rel))
+      throw new Error(`Refusing to write outside app directory: "${relPath}"`)
+    return target
+  }
   const kept: string[] = []
   for (const file of result.files) {
     const shown = displayPath(file.path)
@@ -200,7 +215,7 @@ function add(args: string[]): number {
       console.log(`kept your ${shown}`)
       continue
     }
-    const target = join(srcDir, file.path)
+    const target = safeTarget(file.path)
     mkdirSync(dirname(target), { recursive: true })
     writeFileSync(target, file.code)
     console.log(`wrote ${shown}`)
@@ -213,7 +228,7 @@ function add(args: string[]): number {
         console.log(`${prefixed('- ', from)}\n${prefixed('+ ', to)}`)
       continue
     }
-    writeFileSync(join(srcDir, edit.path), edit.code)
+    writeFileSync(safeTarget(edit.path), edit.code)
     console.log(`changed ${shown}: ${edit.summary}`)
   }
   if (isPanel && !named['dry-run']) writeMockWorker(dirname(srcDir))

@@ -1,3 +1,5 @@
+'use client'
+
 import {
   Field,
   FieldDescription,
@@ -38,7 +40,7 @@ export function Slider({
   format,
 }: SliderProps) {
   const t = useRavandStrings()
-  const field = useFieldProps<number>({ label, required })
+  const field = useFieldProps<number>({ label, description, required })
   const value = field.value ?? min
   const labelId = `${field.id}-label`
   return (
@@ -69,9 +71,16 @@ export function Slider({
         onValueCommit={() => field.onBlur()}
         aria-labelledby={labelId}
         aria-invalid={field.invalid || undefined}
+        aria-describedby={field.describedBy}
       />
-      {description && <FieldDescription>{description}</FieldDescription>}
-      {field.invalid && <FieldError>{field.errorMessage}</FieldError>}
+      {description && (
+        <FieldDescription id={`${field.id}-description`}>
+          {description}
+        </FieldDescription>
+      )}
+      {field.invalid && (
+        <FieldError id={`${field.id}-error`}>{field.errorMessage}</FieldError>
+      )}
     </Field>
   )
 }

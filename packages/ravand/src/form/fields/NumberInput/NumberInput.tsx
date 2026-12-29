@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps } from 'react'
 
 import { NumberInput as UiNumberInput } from '@bonyad/ui/number-input'
@@ -40,6 +42,8 @@ export function NumberInput({
 }: NumberInputProps) {
   const field = useFieldProps<number | undefined>({
     label,
+    description,
+    describedBy: props['aria-describedby'],
     required,
     emptyValue: undefined,
   })
@@ -54,6 +58,7 @@ export function NumberInput({
         onValueChange={(value) => field.onChange(value ?? undefined)}
         onBlur={field.onBlur}
         aria-invalid={field.invalid || undefined}
+        aria-describedby={field.describedBy}
       />
     </FieldFrame>
   )

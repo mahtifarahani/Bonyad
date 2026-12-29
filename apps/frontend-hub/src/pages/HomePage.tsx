@@ -30,7 +30,7 @@ const packages = [
     summary:
       'shadcn/ui on UI SDK, with tailwind-variants, a HeroUI-inspired theme, YekanBakh, and locale-aware inputs (date pickers, number and money inputs). Works in any language, RTL or LTR, with language and direction set separately.',
     install:
-      'pnpm add @bonyad/ui @tabler/icons-react\n# src/index.css\n@import "@bonyad/ui/styles.css";',
+      'pnpm add @bonyad/ui @tabler/icons-react tailwind-variants\npnpm add -D tailwindcss @tailwindcss/vite\n# src/index.css\n@import "@bonyad/ui/styles.css";',
     docs: 'ui',
   },
   {
@@ -38,7 +38,7 @@ const packages = [
     summary:
       'Admin panels on TanStack Router, Query, Table and Form: fields named after the ui inputs, lists whose filters, sort and paging live in the URL, layouts, tabs and dialogs.',
     install:
-      'pnpm add @bonyad/ravand\n# src/index.css\n@import "@bonyad/ravand/styles.css";',
+      'pnpm add @bonyad/ui @bonyad/ravand @tabler/icons-react tailwind-variants \\\n  @tanstack/react-router @tanstack/react-query @tanstack/react-table @tanstack/react-form \\\n  @tanstack/react-hotkeys sonner zod\npnpm add -D @bonyad/ravand-mcp @tanstack/router-plugin tailwindcss @tailwindcss/vite\n# src/index.css\n@import "@bonyad/ui/styles.css";\n@import "@bonyad/ravand/styles.css";',
     docs: 'ravand',
   },
   {

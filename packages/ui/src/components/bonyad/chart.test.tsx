@@ -1,17 +1,24 @@
-import { barY, defineChart, lineY } from '@tanstack/charts'
-import { scaleBand } from '@tanstack/charts/scales/band'
-import { scaleLinear } from '@tanstack/charts/scales/linear'
-import { scaleUtc } from '@tanstack/charts/scales/time'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { renderPersian } from '@/test/persian'
 
 import {
+  barY,
   Chart,
   ChartContainer,
   ChartLegend,
   ChartTooltipContent,
+  defineChart,
+  lineY,
+  pie,
+  polar,
+  radialArc,
+  radialText,
+  scaleBand,
+  scaleLinear,
+  scaleUtc,
+  tooltip,
   type ChartConfig,
 } from './chart'
 
@@ -238,5 +245,183 @@ describe('Chart', () => {
       container.querySelector('[data-slot="chart-empty"]')?.textContent,
     ).toBe('موردی پیدا نشد')
     expect(container.querySelector('svg')).toBeNull()
+  })
+
+  it('excludes polar radialText centre labels from interactive focus points while keeping slice tooltips working', () => {
+    const rows = [
+      { status: 'pending', label: 'در انتظار', count: 4 },
+      { status: 'paid', label: 'پرداخت‌شده', count: 6 },
+      { status: 'shipped', label: 'ارسال‌شده', count: 6 },
+    ]
+    const slices = pie(rows, { value: 'count', gapAngle: 0.015 })
+    const donutDef = defineChart({
+      marks: [
+        polar({
+          inset: 8,
+          radiusRatio: 0.88,
+          marks: [
+            radialArc(slices, {
+              innerRadius: ({ radius }) => radius * 0.62,
+              color: 'status',
+              key: 'status',
+              stroke: 'none',
+            }),
+            radialText([{ label: '۱۶' }], {
+              angle: 0,
+              radius: 0,
+              dy: -8,
+              text: 'label',
+              fontSize: 20,
+              fontWeight: 700,
+              anchor: 'middle',
+              baseline: 'middle',
+            }),
+            radialText([{ label: 'سفارش' }], {
+              angle: 0,
+              radius: 0,
+              dy: 12,
+              text: 'label',
+              fontSize: 11,
+              fontWeight: 500,
+              anchor: 'middle',
+              baseline: 'middle',
+            }),
+          ],
+          scales: {
+            angle: { scale: () => scaleLinear().domain([0, 1]) },
+            radius: { scale: () => scaleLinear().domain([0, 1]) },
+          },
+        }),
+      ],
+      scales: { x: null, y: null },
+      color: {
+        domain: rows.map((row) => row.status),
+        range: ['var(--chart-3)', 'var(--chart-2)', 'var(--chart-1)'],
+      },
+      tooltip,
+    })
+
+    let renderedPoints: Array<{ markId: string; key: string }> = []
+    let focusFirstSlice: (() => void) | undefined
+    let clearFocus: (() => void) | undefined
+
+    const { container } = renderPersian(
+      <Chart
+        definition={donutDef}
+        ariaLabel="توزیع وضعیت سفارش‌ها"
+        width={320}
+        height={210}
+        onRender={({ scene, interaction }) => {
+          renderedPoints = scene.points.map((point) => ({
+            markId: point.markId,
+            key: point.key,
+          }))
+          focusFirstSlice = () => {
+            const first = scene.points[0]
+            if (first) interaction.setControlledFocus(first)
+          }
+          clearFocus = () => interaction.setControlledFocus(null)
+        }}
+        renderTooltipBody={({ points }) => {
+          const point = points[0]
+          if (!point || !('status' in point.datum)) return null
+          return (
+            <ChartTooltipContent
+              title={point.datum.label}
+              rows={[{ label: 'تعداد', value: String(point.datum.count) }]}
+            />
+          )
+        }}
+      />,
+    )
+
+    // Both stacked centre labels render, but neither becomes a focusable point.
+    const labels = [
+      ...container.querySelectorAll('.ts-chart__radial-text text'),
+    ]
+    expect(labels.map((el) => el.textContent)).toEqual(['۱۶', 'سفارش'])
+    expect(renderedPoints).toHaveLength(3)
+    expect(
+      renderedPoints.every((point) => !point.markId.includes('radial-text')),
+    ).toBe(true)
+
+    // Focusing a slice shows the tooltip (regression check: static definitions keep `tooltip`).
+    act(() => {
+      focusFirstSlice?.()
+    })
+    const tooltipEl = container.querySelector('.ts-chart-tooltip')
+    expect(tooltipEl).toBeTruthy()
+    expect(tooltipEl?.hasAttribute('hidden')).toBe(false)
+    expect(tooltipEl?.textContent).toContain('در انتظار')
+
+    // Clearing focus hides the tooltip again.
+    act(() => {
+      clearFocus?.()
+    })
+    expect(tooltipEl?.hasAttribute('hidden')).toBe(true)
+  })
+
+  it('rejects malicious id, config keys, and color values from injecting into <style>', () => {
+    const { container: badId } = render(
+      <ChartContainer
+        id={'x]{}</style><script>alert(1)</script>'}
+        config={sampleConfig}
+      >
+        <div />
+      </ChartContainer>,
+    )
+    expect(badId.querySelector('style')).toBeNull()
+
+    const { container: badEntries } = render(
+      <ChartContainer
+        id="safe-chart"
+        config={{
+          safe: { label: 'Safe', color: 'var(--chart-1)' },
+          'bad;}</style><script>alert(1)</script>': {
+            label: 'Bad Key',
+            color: 'red',
+          },
+          xssColor: {
+            label: 'XSS',
+            color: '</style><script>alert(1)</script>',
+          },
+          urlColor: {
+            label: 'URL',
+            color: 'red; background: url(javascript:alert(1))',
+          },
+          commentColor: {
+            label: 'Comment',
+            color: 'red /* inject */',
+          },
+          multilineColor: {
+            label: 'Multiline',
+            color: 'red\n} body { display: none }',
+          },
+          themeInject: {
+            label: 'Theme',
+            theme: {
+              light: 'URL(https://evil.example/x)',
+              dark: 'var(--chart-2)',
+            },
+          },
+        }}
+      >
+        <div />
+      </ChartContainer>,
+    )
+
+    const css = badEntries.querySelector('style')?.textContent ?? ''
+    expect(css).toContain('--color-safe: var(--chart-1);')
+    expect(css).toContain('--color-themeInject: var(--chart-2);')
+    expect(css).not.toContain('script')
+    expect(css).not.toContain('url(')
+    expect(css).not.toContain('URL(')
+    expect(css).not.toContain('javascript:')
+    expect(css).not.toContain('/*')
+    expect(css).not.toContain('display: none')
+    expect(css).not.toContain('xssColor')
+    expect(css).not.toContain('urlColor')
+    expect(css).not.toContain('commentColor')
+    expect(css).not.toContain('multilineColor')
   })
 })

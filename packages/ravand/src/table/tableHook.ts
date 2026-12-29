@@ -1,3 +1,5 @@
+'use client'
+
 import { createTableHook } from '@tanstack/react-table'
 
 import { BooleanCell } from './cells/BooleanCell/BooleanCell'

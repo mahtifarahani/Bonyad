@@ -1,3 +1,5 @@
+'use client'
+
 import { Button } from '@bonyad/ui/button'
 import { Truncate } from '@bonyad/ui/truncate'
 import { IconX } from '@tabler/icons-react'

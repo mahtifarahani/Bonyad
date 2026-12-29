@@ -1,3 +1,5 @@
+'use client'
+
 import {
   Rating as UiRating,
   type RatingProps as UiRatingProps,
@@ -25,6 +27,8 @@ export function Rating({
 }: RatingProps) {
   const field = useFieldProps<number | null>({
     label,
+    description,
+    describedBy: props['aria-describedby'],
     required,
     emptyValue: null,
   })
@@ -43,6 +47,7 @@ export function Rating({
         }}
         onBlur={field.onBlur}
         aria-invalid={field.invalid || undefined}
+        aria-describedby={field.describedBy}
       />
     </FieldFrame>
   )

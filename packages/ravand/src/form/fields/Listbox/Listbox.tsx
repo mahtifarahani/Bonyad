@@ -1,3 +1,5 @@
+'use client'
+
 import type { FocusEvent } from 'react'
 
 import { ListboxItem, Listbox as UiListbox } from '@bonyad/ui/listbox'
@@ -36,6 +38,7 @@ export function Listbox({
 }: ListboxProps) {
   const field = useFieldProps<string | string[] | undefined>({
     label,
+    description,
     required,
     emptyValue: multiple ? [] : undefined,
   })
@@ -44,6 +47,7 @@ export function Listbox({
     name: field.name,
     disabled,
     'aria-invalid': field.invalid || undefined,
+    'aria-describedby': field.describedBy,
     // The options take the focus: only leaving the whole list is a blur.
     onBlur: (event: FocusEvent<HTMLElement>) => {
       if (!event.currentTarget.contains(event.relatedTarget)) field.onBlur()

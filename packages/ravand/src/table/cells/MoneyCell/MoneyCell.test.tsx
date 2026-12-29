@@ -43,6 +43,25 @@ describe('MoneyCell', () => {
     expect(cellText()).toBe('—')
   })
 
+  it('shows «—» for non-finite values (NaN, Infinity, non-numeric)', () => {
+    renderTable({
+      columns,
+      data: [
+        { id: '1', value: Number.NaN },
+        { id: '2', value: Number.POSITIVE_INFINITY },
+        { id: '3', value: Number.NEGATIVE_INFINITY },
+        { id: '4', value: 'abc' as unknown as number },
+      ],
+      locale: 'en-US',
+    })
+    expect(screen.getAllByRole('cell').map((c) => c.textContent)).toEqual([
+      '—',
+      '—',
+      '—',
+      '—',
+    ])
+  })
+
   it('writes the given unit', () => {
     renderTable({
       columns: col.columns([

@@ -1,3 +1,5 @@
+'use client'
+
 import { type ComponentProps, type ReactNode, useState } from 'react'
 
 import { Alert, AlertDescription } from '@bonyad/ui/alert'

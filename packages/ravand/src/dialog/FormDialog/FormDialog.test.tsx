@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { RavandProvider } from '../../app'
 import { Form, FormActions, useAppForm } from '../../form'
 import { createModal, showModal, useModal } from '../modal/modal'
+import * as showConfirmModule from '../showConfirm/showConfirm'
 import { FormDialog } from './FormDialog'
 
 const save = vi.fn<(value: { title: string }) => void>()
@@ -148,6 +149,75 @@ describe('FormDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(screen.queryByRole('alertdialog')).toBeNull()
+  })
+
+  it('triggers dirty-close confirmation on non-native form updates without DOM input/change events', async () => {
+    function NonNativeForm() {
+      const form = useAppForm({
+        defaultValues: { deliveryDate: '' },
+        onSubmit: async () => {},
+      })
+      return (
+        <Form form={form}>
+          <button
+            type="button"
+            onClick={() => form.setFieldValue('deliveryDate', '2026-12-01')}
+          >
+            Pick date
+          </button>
+        </Form>
+      )
+    }
+
+    const NonNativeDialog = createModal(() => (
+      <FormDialog title="Schedule delivery">
+        <NonNativeForm />
+      </FormDialog>
+    ))
+
+    render(<RavandProvider locale="en-US">{null}</RavandProvider>)
+    act(() => {
+      void showModal(NonNativeDialog)
+    })
+    await screen.findByRole('dialog', { name: 'Schedule delivery' })
+
+    // Programmatic / non-native control update fires no input/change DOM event.
+    fireEvent.click(screen.getByRole('button', { name: 'Pick date' }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(
+      await screen.findByRole('alertdialog', {
+        name: 'You have unsaved changes',
+      }),
+    ).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Leave' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
+  it('recovers if showConfirm rejects instead of locking the dialog open', async () => {
+    const spy = vi
+      .spyOn(showConfirmModule, 'showConfirm')
+      .mockRejectedValueOnce(new Error('confirm failed'))
+      .mockResolvedValueOnce(true)
+
+    try {
+      render(<RavandProvider locale="en-US">{null}</RavandProvider>)
+      open()
+      await screen.findByRole('dialog', { name: 'سفارش جدید' })
+      fireEvent.change(title(), { target: { value: 'Draft' } })
+
+      // First cancel hits the rejected confirm; dialog stays open, lock resets.
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+      await waitFor(() => expect(spy).toHaveBeenCalledTimes(1))
+      expect(screen.getByRole('dialog', { name: 'سفارش جدید' })).toBeTruthy()
+
+      // Second cancel can still prompt and close the dialog.
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+      await waitFor(() => expect(spy).toHaveBeenCalledTimes(2))
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    } finally {
+      spy.mockRestore()
+    }
   })
 
   describe('on mobile', () => {

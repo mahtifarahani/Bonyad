@@ -315,3 +315,21 @@ describe('sidebar-cookie-restore patch', () => {
     expect(state()).toBe('expanded')
   })
 })
+
+describe('sidebar-skeleton-id patch', () => {
+  it('derives a deterministic width in 50..89% without Math.random()', () => {
+    const randomSpy = vi.spyOn(Math, 'random')
+    const { container } = render(<SidebarMenuSkeleton />)
+    const text = container.querySelector<HTMLElement>(
+      '[data-sidebar="menu-skeleton-text"]',
+    )
+    const width = text?.style.getPropertyValue('--skeleton-width') ?? ''
+    const value = Number.parseInt(width, 10)
+
+    expect(randomSpy).not.toHaveBeenCalled()
+    expect(width).toMatch(/^\d+%$/)
+    expect(value).toBeGreaterThanOrEqual(50)
+    expect(value).toBeLessThanOrEqual(89)
+    randomSpy.mockRestore()
+  })
+})

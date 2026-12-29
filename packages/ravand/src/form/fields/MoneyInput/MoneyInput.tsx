@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps } from 'react'
 
 import { MoneyInput as UiMoneyInput } from '@bonyad/ui/money-input'
@@ -39,6 +41,8 @@ export function MoneyInput({
 }: MoneyInputProps) {
   const field = useFieldProps<number | undefined>({
     label,
+    description,
+    describedBy: props['aria-describedby'],
     required,
     emptyValue: undefined,
   })
@@ -53,6 +57,7 @@ export function MoneyInput({
         onValueChange={(value) => field.onChange(value ?? undefined)}
         onBlur={field.onBlur}
         aria-invalid={field.invalid || undefined}
+        aria-describedby={field.describedBy}
       />
     </FieldFrame>
   )

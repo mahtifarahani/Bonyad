@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps } from 'react'
 
 import { Input as UiInput } from '@bonyad/ui/input'
@@ -14,7 +16,13 @@ export type InputProps = Bound<ComponentProps<typeof UiInput>> & FieldOptions
  * <form.AppField name="code">{(field) => <field.Input label="کد سفارش" dir="ltr" />}</form.AppField>
  */
 export function Input({ label, description, required, ...props }: InputProps) {
-  const field = useFieldProps<string>({ label, required, emptyValue: '' })
+  const field = useFieldProps<string>({
+    label,
+    description,
+    describedBy: props['aria-describedby'],
+    required,
+    emptyValue: '',
+  })
   return (
     <FieldFrame field={field} description={description}>
       <UiInput
@@ -25,6 +33,7 @@ export function Input({ label, description, required, ...props }: InputProps) {
         onChange={(e) => field.onChange(e.target.value)}
         onBlur={field.onBlur}
         aria-invalid={field.invalid || undefined}
+        aria-describedby={field.describedBy}
       />
     </FieldFrame>
   )

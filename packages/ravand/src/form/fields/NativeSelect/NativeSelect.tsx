@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps } from 'react'
 
 import {
@@ -40,6 +42,8 @@ export function NativeSelect({
   const t = useRavandStrings()
   const field = useFieldProps<string | undefined>({
     label,
+    description,
+    describedBy: props['aria-describedby'],
     required,
     emptyValue: undefined,
   })
@@ -54,6 +58,7 @@ export function NativeSelect({
         onChange={(event) => field.onChange(event.target.value || undefined)}
         onBlur={field.onBlur}
         aria-invalid={field.invalid || undefined}
+        aria-describedby={field.describedBy}
       >
         <NativeSelectOption value="">
           {placeholder ?? t.selectPlaceholder}

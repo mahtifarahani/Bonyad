@@ -1,3 +1,5 @@
+'use client'
+
 import {
   SegmentedControlItem,
   SegmentedControl as UiSegmentedControl,
@@ -36,6 +38,8 @@ export function SegmentedControl({
 }: SegmentedControlProps) {
   const field = useFieldProps<string | undefined>({
     label,
+    description,
+    describedBy: props['aria-describedby'],
     required,
     emptyValue: undefined,
   })
@@ -54,6 +58,7 @@ export function SegmentedControl({
         }}
         onBlur={field.onBlur}
         aria-invalid={field.invalid || undefined}
+        aria-describedby={field.describedBy}
       >
         {toOptionList(options).map((option) => (
           <SegmentedControlItem

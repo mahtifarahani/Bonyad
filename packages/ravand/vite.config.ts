@@ -15,9 +15,12 @@ export default defineConfig({
       formats: ['es'],
     },
     sourcemap: true,
-    rollupOptions: {
+    minify: false,
+    emptyOutDir: true,
+    rolldownOptions: {
       // Bundle only our own source; every package import is a peer.
-      external: (id) => !id.startsWith('.') && !id.startsWith('/'),
+      external: (id) =>
+        !id.startsWith('.') && !id.startsWith('/') && !id.startsWith('\0'),
       output: {
         preserveModules: true,
         preserveModulesRoot: 'src',

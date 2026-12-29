@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps } from 'react'
 
 import { Checkbox as UiCheckbox } from '@bonyad/ui/checkbox'
@@ -31,7 +33,12 @@ export function Checkbox({
   required = false,
   ...props
 }: CheckboxProps) {
-  const field = useFieldProps<boolean>({ label, required })
+  const field = useFieldProps<boolean>({
+    label,
+    description,
+    describedBy: props['aria-describedby'],
+    required,
+  })
   return (
     <Field orientation="horizontal" data-invalid={field.invalid || undefined}>
       <UiCheckbox
@@ -44,13 +51,20 @@ export function Checkbox({
           field.onBlur()
         }}
         aria-invalid={field.invalid || undefined}
+        aria-describedby={field.describedBy}
       />
       <FieldContent>
         <FieldLabel htmlFor={field.id} className="font-normal">
           {field.label}
         </FieldLabel>
-        {description && <FieldDescription>{description}</FieldDescription>}
-        {field.invalid && <FieldError>{field.errorMessage}</FieldError>}
+        {description && (
+          <FieldDescription id={`${field.id}-description`}>
+            {description}
+          </FieldDescription>
+        )}
+        {field.invalid && (
+          <FieldError id={`${field.id}-error`}>{field.errorMessage}</FieldError>
+        )}
       </FieldContent>
     </Field>
   )

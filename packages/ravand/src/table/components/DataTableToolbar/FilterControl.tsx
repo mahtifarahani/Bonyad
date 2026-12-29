@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useEffectEvent, useState } from 'react'
 
 import { Badge } from '@bonyad/ui/badge'

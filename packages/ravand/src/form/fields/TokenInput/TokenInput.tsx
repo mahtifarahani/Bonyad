@@ -1,10 +1,15 @@
+'use client'
+
 import type { ComponentProps } from 'react'
 
 import { TokenInput as UiTokenInput } from '@bonyad/ui/token-input'
 import { useStore } from '@tanstack/react-form'
 
 import { useFieldContext } from '../../formContext'
-import { useFieldProps } from '../../hooks/useFieldProps/useFieldProps'
+import {
+  joinDescribedBy,
+  useFieldProps,
+} from '../../hooks/useFieldProps/useFieldProps'
 import { type Bound, FieldFrame, type FieldOptions } from '../FieldFrame'
 
 export type TokenInputProps = Bound<ComponentProps<typeof UiTokenInput>> &
@@ -34,10 +39,27 @@ export function TokenInput({
   required,
   ...props
 }: TokenInputProps) {
-  const own = useFieldProps<string[]>({ label, required, emptyValue: [] })
+  const own = useFieldProps<string[]>({
+    label,
+    description,
+    describedBy: props['aria-describedby'],
+    required,
+    emptyValue: [],
+  })
   const itemError = useItemError()
   const errorMessage = own.errorMessage ?? itemError
-  const field = { ...own, errorMessage, invalid: errorMessage !== undefined }
+  const invalid = errorMessage !== undefined
+  const field = {
+    ...own,
+    errorMessage,
+    invalid,
+    describedBy: joinDescribedBy(
+      own.id,
+      Boolean(description),
+      invalid,
+      props['aria-describedby'],
+    ),
+  }
   return (
     <FieldFrame field={field} description={description}>
       <UiTokenInput
@@ -48,6 +70,7 @@ export function TokenInput({
         onValueChange={field.onChange}
         onBlur={field.onBlur}
         aria-invalid={field.invalid || undefined}
+        aria-describedby={field.describedBy}
       />
     </FieldFrame>
   )

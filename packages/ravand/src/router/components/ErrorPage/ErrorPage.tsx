@@ -1,3 +1,5 @@
+'use client'
+
 import type { ErrorComponentProps } from '@tanstack/react-router'
 
 import { Button } from '@bonyad/ui/button'

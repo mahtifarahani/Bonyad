@@ -538,4 +538,62 @@ describe('Form keyboard shortcut', () => {
         .getAttribute('aria-keyshortcuts'),
     ).toBe('Control+S Control+Enter')
   })
+
+  it('ignores a second Mod+S or requestSubmit while a submission is still pending', async () => {
+    let finish: () => void = () => {}
+    const save = vi.fn<() => Promise<void>>(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve
+        }),
+    )
+    function PendingForm() {
+      const form = useAppForm({
+        defaultValues: { title: 'سفارش' },
+        onSubmit: () => save(),
+      })
+      return (
+        <Form form={form}>
+          <form.AppField name="title">
+            {(field) => <field.Input label="عنوان" />}
+          </form.AppField>
+          <form.SubmitButton />
+        </Form>
+      )
+    }
+
+    render(
+      <RavandProvider
+        locale="fa-IR"
+        hotkeys={{ defaultOptions: { platform: 'windows' } }}
+      >
+        <PendingForm />
+      </RavandProvider>,
+    )
+
+    const input = screen.getByRole('textbox', { name: 'عنوان' })
+    const formEl = input.closest('form')!
+    input.focus()
+
+    fireEvent.keyDown(input, { key: 's', code: 'KeyS', ctrlKey: true })
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1))
+
+    // Second Mod+S and direct requestSubmit while still pending must not re-invoke onSubmit.
+    fireEvent.keyDown(input, { key: 's', code: 'KeyS', ctrlKey: true })
+    fireEvent.keyDown(input, { key: 'Enter', code: 'Enter', ctrlKey: true })
+    formEl.requestSubmit()
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(save).toHaveBeenCalledTimes(1)
+
+    // Once resolved, submitting again works.
+    finish()
+    await waitFor(() =>
+      expect(
+        (screen.getByRole('button', { name: 'ذخیره' }) as HTMLButtonElement)
+          .disabled,
+      ).toBe(false),
+    )
+    fireEvent.keyDown(input, { key: 's', code: 'KeyS', ctrlKey: true })
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(2))
+  })
 })

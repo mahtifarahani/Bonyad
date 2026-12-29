@@ -174,9 +174,13 @@ function BottomNavigation({
 }: BottomNavigationProps) {
   const uiStrings = useUiStrings()
   const resolvedLabel = ariaLabel ?? uiStrings['Bottom navigation']
+  const contextValue = React.useMemo(
+    () => ({ variant, labelVisibility }),
+    [variant, labelVisibility],
+  )
 
   return (
-    <BottomNavigationContext value={{ variant, labelVisibility }}>
+    <BottomNavigationContext value={contextValue}>
       <nav
         data-slot="bottom-navigation"
         data-variant={variant}
@@ -270,7 +274,13 @@ function BottomNavigationList({
       subtree: true,
       childList: true,
       attributes: true,
-      attributeFilter: ['data-active', 'aria-current', 'class', 'hidden'],
+      attributeFilter: [
+        'data-active',
+        'aria-current',
+        'class',
+        'hidden',
+        'data-variant',
+      ],
     })
 
     let resizeObserver: ResizeObserver | undefined
@@ -289,7 +299,7 @@ function BottomNavigationList({
       resizeObserver?.disconnect()
       window.removeEventListener('resize', update)
     }
-  }, [variant])
+  }, [])
 
   return (
     <div

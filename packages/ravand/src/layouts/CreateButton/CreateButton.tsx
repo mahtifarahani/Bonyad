@@ -1,3 +1,5 @@
+'use client'
+
 import { type ComponentProps, useId, useRef } from 'react'
 
 import { Button } from '@bonyad/ui/button'

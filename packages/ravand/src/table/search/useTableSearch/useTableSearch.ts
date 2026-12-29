@@ -1,3 +1,5 @@
+'use client'
+
 import { useMatch, useRouter } from '@tanstack/react-router'
 import type {
   PaginationState,

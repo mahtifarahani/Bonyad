@@ -587,6 +587,29 @@ describe('scaffold', () => {
       kinds: ['list', 'tabs'],
     })
     expect(fileCode(withTabs, '/columns.tsx')).toContain('to="/customers/$id"')
+    expect(fileCode(withTabs, 'modules/Customers/Page.tsx')).toContain(
+      "useRememberList('customers', search)",
+    )
+    const detail = fileCode(withTabs, '/modules/Detail/Page.tsx')
+    expect(detail).toContain('useRecordPager({')
+    expect(detail).toContain('<RecordPager {...pager} record=')
+    expect(fileCode(withTabs, '/$id/index.tsx')).toContain("hotkey: ['G', '1']")
+    expect(fileCode(withTabs, 'customers/index.tsx')).toContain('hotkey:')
+
+    const tabsWithEdit = scaffold({
+      feature: 'Customers',
+      kinds: ['tabs', 'form'],
+    })
+    expect(fileCode(tabsWithEdit, '/modules/Detail/Page.tsx')).not.toContain(
+      'useRecordPager',
+    )
+    expect(fileCode(tabsWithEdit, '/$id/edit.tsx')).toContain(
+      "hotkey: ['G', '2']",
+    )
+
+    expect(fileCode(dialogOnly, 'modules/Customers/Page.tsx')).not.toContain(
+      'useRememberList',
+    )
   })
 
   it('rejects unknown kinds', () => {
@@ -597,4 +620,16 @@ describe('scaffold', () => {
       /at least one/,
     )
   })
+
+  it.each(['../evil', 'a/b', '(app)/../x', "app'inject", ''])(
+    'rejects invalid layout %j',
+    (layout) => {
+      expect(() =>
+        scaffold({ feature: 'Customers', kinds: ['list'], layout }),
+      ).toThrow(/Invalid layout/)
+      expect(() => scaffold({ kinds: ['panel'], layout })).toThrow(
+        /Invalid layout/,
+      )
+    },
+  )
 })

@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps } from 'react'
 
 import { FileDropzone as UiFileDropzone } from '@bonyad/ui/file-dropzone'
@@ -38,7 +40,13 @@ export function FileDropzone({
   dropTitle,
   ...props
 }: FileDropzoneProps) {
-  const field = useFieldProps<File[]>({ label, required, emptyValue: [] })
+  const field = useFieldProps<File[]>({
+    label,
+    description,
+    describedBy: props['aria-describedby'],
+    required,
+    emptyValue: [],
+  })
   return (
     <FieldFrame field={field} description={description}>
       <UiFileDropzone
@@ -52,6 +60,7 @@ export function FileDropzone({
           field.onBlur()
         }}
         aria-invalid={field.invalid || undefined}
+        aria-describedby={field.describedBy}
       />
     </FieldFrame>
   )

@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps } from 'react'
 
 import {
@@ -45,7 +47,12 @@ export function Autocomplete({
   showTrigger,
   ...props
 }: AutocompleteProps) {
-  const field = useFieldProps<string>({ label, required, emptyValue: '' })
+  const field = useFieldProps<string>({
+    label,
+    description,
+    required,
+    emptyValue: '',
+  })
   return (
     <FieldFrame field={field} description={description}>
       <UiAutocomplete
@@ -63,6 +70,7 @@ export function Autocomplete({
           showTrigger={showTrigger}
           onBlur={field.onBlur}
           aria-invalid={field.invalid || undefined}
+          aria-describedby={field.describedBy}
         />
         <AutocompleteContent>
           {/* Local suggestions just close: the text is fine without one. */}

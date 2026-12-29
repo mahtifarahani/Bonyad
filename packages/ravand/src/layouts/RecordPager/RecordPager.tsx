@@ -1,3 +1,5 @@
+'use client'
+
 import { Button } from '@bonyad/ui/button'
 import { useDirection } from '@bonyad/ui/direction'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@bonyad/ui/tooltip'

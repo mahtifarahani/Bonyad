@@ -1,3 +1,5 @@
+'use client'
+
 import { Button } from '@bonyad/ui/button'
 import {
   Empty,

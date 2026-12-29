@@ -1,3 +1,5 @@
+'use client'
+
 import { useId, useState } from 'react'
 
 import {
@@ -21,7 +23,7 @@ import {
 } from '@tanstack/react-hotkeys'
 
 import { HotkeyKbd } from '../HotkeyKbd/HotkeyKbd'
-import { ravandHotkeys } from '../hotkeys'
+import { outsideOverlay, ravandHotkeys } from '../hotkeys'
 import { useRavandStrings } from '../useRavandStrings/useRavandStrings'
 import { type Shortcut, useShortcuts } from '../useShortcuts/useShortcuts'
 
@@ -34,6 +36,7 @@ export function KeyboardShortcuts() {
   const t = useRavandStrings()
   const [open, setOpen] = useState(false)
   useHotkey(ravandHotkeys.showShortcuts, () => setOpen(true), {
+    enabled: outsideOverlay,
     meta: { name: t.keyboardShortcuts, group: t.shortcutsGeneral },
   })
 

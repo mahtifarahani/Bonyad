@@ -33,7 +33,7 @@ export const RAVAND_RULES = [
   'Keep route files thin (`createFileRoute` options only). Put pages in `src/modules/<Feature>/Page.tsx` (`<Feature>Page`), child pages in `modules/<Sub>/Page.tsx` exporting `<Feature><Sub>Page`, HTTP calls only in `api.ts`, and components in `components/<Name>/<Name>.tsx` + `index.ts`.',
   'Across modules use `@/…`; inside one feature module (including `modules/<Sub>/`) use relative paths (`./…`, `../…`), never `@/modules/<Same>/…`.',
   'Lists: `tableSearch` → `validateSearch` + `tableSearchMiddlewares` → `useTableSearch(route, schema)` spread into `useAppTable`. Set `meta: { card: "title" | "subtitle" | "badge" }` for phone cards. The "new" button is `CreateButton`.',
-  'Forms: `useAppForm` + `form.AppField` + `field.<Input>`. Short forms (≤ ~5 fields) go in `FormDialog` over the list; wrap `<form.SubmitButton />` in `<FormActions>` (`sticky` only for forms taller than the screen). Match required fields to the API.',
+  'Forms: `useAppForm` + `form.AppField` + `field.<Input>`. Short forms (≤ ~6–8 fields) go in `FormDialog` over the list; wrap `<form.SubmitButton />` in `<FormActions>` (`sticky` only for forms taller than the screen). Match required fields to the API.',
   "Dialogs: `createModal` + `showModal`, `showConfirm`, `ConfirmButton`, `FormDialog`. Mutations use `meta: { successMessage, invalidates }`; errors show through the app's `ErrorsAdapter`, not try/catch. Permissions live in `staticData.permission` with `guard()` once on the protected layout, and `useCan()` in components.",
   'Before finishing: `vite build`, `tsc --noEmit`, `ravand check` (exceptions: `// ravand-escape: <reason>`).',
 ]

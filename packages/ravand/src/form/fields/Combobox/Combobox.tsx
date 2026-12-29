@@ -1,3 +1,5 @@
+'use client'
+
 import {
   ComboboxChip,
   ComboboxChips,
@@ -61,6 +63,7 @@ export function Combobox({
   const labelOf = (value: string) => byValue.get(value)?.label ?? value
   const field = useFieldProps<string | string[] | undefined>({
     label,
+    description,
     required,
     emptyValue: multiple ? [] : undefined,
   })
@@ -125,6 +128,7 @@ export function Combobox({
                   : (placeholder ?? t.selectPlaceholder)
               }
               aria-invalid={invalid}
+              aria-describedby={field.describedBy}
             />
           </ComboboxChips>
           {list}
@@ -148,6 +152,7 @@ export function Combobox({
           id={field.id}
           placeholder={placeholder ?? t.selectPlaceholder}
           aria-invalid={invalid}
+          aria-describedby={field.describedBy}
         />
         {list}
       </UiCombobox>
