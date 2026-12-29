@@ -98,6 +98,11 @@ const zh: LandingCopy = {
   },
   brand: 'Bonyad',
   uiStrings: zhUiStrings,
+  starPrompt: {
+    title: '喜欢 Bonyad 吗？',
+    action: '在 GitHub 上给星',
+    later: '稍后再说',
+  },
   nav: {
     mainLabel: '主导航',
     showcase: '在线演示',

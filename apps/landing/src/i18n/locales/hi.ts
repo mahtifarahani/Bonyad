@@ -98,6 +98,11 @@ const hi: LandingCopy = {
   },
   brand: 'Bonyad',
   uiStrings: hiUiStrings,
+  starPrompt: {
+    title: 'बुनियाद पसंद आया?',
+    action: 'GitHub पर स्टार दें',
+    later: 'बाद में',
+  },
   nav: {
     mainLabel: 'मुख्य नेविगेशन',
     showcase: 'लाइव डेमो',

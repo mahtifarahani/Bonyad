@@ -13,6 +13,11 @@ const en: LandingCopy = {
       'Compare AI-generated admin panels built with Bonyad, react-admin, Refine and shadcn/ui. Explore mobile layouts, design votes and browser tests.',
   },
   brand: 'Bonyad',
+  starPrompt: {
+    title: 'Enjoying Bonyad?',
+    action: 'Star on GitHub',
+    later: 'Maybe later',
+  },
   nav: {
     mainLabel: 'Main navigation',
     showcase: 'Live demo',

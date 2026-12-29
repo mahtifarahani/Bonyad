@@ -100,6 +100,11 @@ const de: LandingCopy = {
   },
   brand: 'Bonyad',
   uiStrings: deUiStrings,
+  starPrompt: {
+    title: 'Gefällt dir Bonyad?',
+    action: 'Stern auf GitHub geben',
+    later: 'Später',
+  },
   nav: {
     mainLabel: 'Hauptnavigation',
     showcase: 'Live-Demo',

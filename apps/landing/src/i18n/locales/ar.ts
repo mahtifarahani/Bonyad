@@ -99,6 +99,11 @@ const ar: LandingCopy = {
   },
   brand: 'Bonyad',
   uiStrings: arUiStrings,
+  starPrompt: {
+    title: 'هل أعجبك بنياد؟',
+    action: 'أضف نجمة على GitHub',
+    later: 'لاحقًا',
+  },
   nav: {
     mainLabel: 'التنقل الرئيسي',
     showcase: 'عرض حي',

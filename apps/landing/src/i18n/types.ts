@@ -72,6 +72,7 @@ export interface LandingCopy {
     benchmarkDescription: string
   }
   brand: string
+  starPrompt: { title: string; action: string; later: string }
   /** UI component strings for languages not built into @bonyad/ui (en and fa are built in). */
   uiStrings?: UiStrings
   nav: {
