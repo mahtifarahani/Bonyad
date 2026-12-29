@@ -201,6 +201,13 @@ export const additions: ComponentEntry[] = [
     story: 'bonyad-toolbar--over-a-table',
   },
   {
+    name: 'tour',
+    kind: 'addition',
+    description:
+      'Guided tour that dims the page, lights up one element after another, and explains each in a card with Next, Previous, and Skip.',
+    story: 'bonyad-tour--first-visit',
+  },
+  {
     name: 'tree',
     kind: 'addition',
     description:

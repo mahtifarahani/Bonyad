@@ -452,6 +452,7 @@ const NAMES = {
     'button toggle group|toolbar toggles|multi toggle|گروه تاگل|several toggles|toggle buttons|text align buttons|choose several with buttons|multi choice buttons|choose weekdays|weekday|روزهای هفته',
   toggle:
     'toggle button|pressed state|pressed button|on off button|bold italic|تاگل|press button stays|favorite button|favourite button|heart button|star button|bookmark button|like button|pin button|mute button|علاقه‌مندی|نشان کردن',
+  tour: 'guided tour|product tour|onboarding tour|page tour|user guide|walkthrough|coach mark|coachmark|spotlight|highlight element|feature introduction|تور راهنما|راهنمای صفحه|راهنمای کاربر|آموزش قدم به قدم|معرفی امکانات',
   tree: 'tree view|treeview|hierarchy|nested list|category tree|permission tree|checkbox tree|org chart|درخت|درختی|سلسله‌مراتب|دسته‌بندی تودرتو|parent child list|folder|folder tree|subcategory|زیردسته|زیر دسته|departments|orgchart|file tree|nested category',
   listbox:
     'list box|always open list|open select|list of selectable options|multi select list|option list|فهرست باز|visible options list|all options visible|choose from open list|لیست همیشه باز',

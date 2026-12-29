@@ -55,6 +55,8 @@ export type UiStrings = {
   Empty: string
   'Enter a whole date': string
   'Enter a whole time': string
+  /** The last button of a `Tour`. */
+  Finish: string
   Flip: string
   'Go to next month': string
   'Go to previous month': string
@@ -83,6 +85,8 @@ export type UiStrings = {
   Saturation: string
   'Search options': string
   Selected: string
+  /** Ends a `Tour` before its last step. */
+  Skip: string
   /** What a screen reader calls a `CarouselItem`. */
   slide: string
   'Show options': string
@@ -90,6 +94,8 @@ export type UiStrings = {
   /** A bar of `Waterfall`. The times replace `{start}` and `{duration}`. */
   'Starts at {start}, lasts {duration}': string
   Today: string
+  /** The step a `Tour` is at. */
+  '{value} of {max}': string
   '{value} of {max} stars': string
   'This date is not available': string
   'This time is not available': string
@@ -146,6 +152,7 @@ export const faUiStrings: UiStrings = {
   Empty: 'خالی',
   'Enter a whole date': 'تاریخ را کامل وارد کنید',
   'Enter a whole time': 'ساعت را کامل وارد کنید',
+  Finish: 'پایان',
   Flip: 'قرینه کردن',
   'Go to next month': 'رفتن به ماه بعد',
   'Go to previous month': 'رفتن به ماه قبل',
@@ -173,11 +180,13 @@ export const faUiStrings: UiStrings = {
   Saturation: 'اشباع',
   'Search options': 'جستجو در گزینه‌ها',
   Selected: 'انتخاب‌شده',
+  Skip: 'رد کردن',
   slide: 'اسلاید',
   'Show options': 'نمایش گزینه‌ها',
   'Show password': 'نمایش رمز عبور',
   'Starts at {start}, lasts {duration}': 'شروع در {start}، مدت {duration}',
   Today: 'امروز',
+  '{value} of {max}': '{value} از {max}',
   '{value} of {max} stars': '{value} از {max} ستاره',
   'This date is not available': 'این تاریخ قابل انتخاب نیست',
   'This time is not available': 'این ساعت قابل انتخاب نیست',

@@ -129,6 +129,7 @@ import {
 } from '@bonyad/ui/sheet'
 import { TokenInput } from '@bonyad/ui/token-input'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@bonyad/ui/tooltip'
+import { Tour } from '@bonyad/ui/tour'
 import {
   TriggerMenu,
   TriggerMenuContent,
@@ -230,6 +231,37 @@ function CommandPalette() {
           </CommandList>
         </Command>
       </CommandDialog>
+    </>
+  )
+}
+
+/** Without a target: beside one at the bottom of a phone the drawer goes up (`tour.interactions`). */
+function LongTour() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button
+        type="button"
+        data-testid="tour"
+        onClick={() => setOpen(true)}
+        variant="outline"
+      >
+        Tour
+      </Button>
+      <Tour
+        open={open}
+        onOpenChange={setOpen}
+        steps={[
+          {
+            title: 'Tour',
+            description: [...names, 'The end'].map((name) => (
+              <span key={name} className="block py-1">
+                {name}
+              </span>
+            )),
+          },
+        ]}
+      />
     </>
   )
 }
@@ -435,6 +467,7 @@ function Overlays() {
         </Popover>
       </ColorPicker>
       <CommandPalette />
+      <LongTour />
       <HoverCard>
         <HoverCardTrigger render={button('hover-card')} />
         <HoverCardContent>The end</HoverCardContent>

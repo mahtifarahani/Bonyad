@@ -64,6 +64,8 @@ phone, with the same markup, roles, keyboard and focus. So never swap a componen
   text and the keyboard is open, so a drawer would cover the sentence it belongs to and take the
   focus from it; UI SDK has no sheet for it either. The list opens above or under the line, in the
   part of the page the keyboard leaves free, with rows a thumb can hit.
+- `Tour` dims the page itself, around the element it explains. Its drawer stands above that element when
+  it is at the bottom of the screen, as a bottom navigation is.
 - Tooltips, hover cards and toasts stay as they are. A phone has no hover, so what a hover card says
   must also be reachable another way.
 

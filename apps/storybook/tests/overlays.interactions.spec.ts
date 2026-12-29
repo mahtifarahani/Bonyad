@@ -83,6 +83,13 @@ const OVERLAYS: Overlay[] = [
   },
   { name: 'color-picker', popup: 'popover-content', last: 'input >> nth=-1' },
   { name: 'command', popup: 'dialog-content', byCode: true },
+  {
+    name: 'tour',
+    popup: 'popover-content',
+    last: END,
+    asks: true,
+    byCode: true,
+  },
 ]
 
 type Device = {

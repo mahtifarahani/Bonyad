@@ -74,6 +74,7 @@ In a Ravand form, use `field.<Name>` from `@bonyad/ravand/form` instead.
 | color / cropper            | `ColorPicker` (`color-picker`), `ImageCropper` + `cropImage`          | hex `string` / `ImageCrop`                     |
 | overflow tooltip           | `Truncate` (`@bonyad/ui/truncate`)                                    | text                                           |
 | mobile nav / toolbar       | `BottomNavigation` (`bottom-navigation`), `Toolbar` (`toolbar`)       | Composable (`render`)                          |
+| guided page tour           | `Tour` (`@bonyad/ui/tour`)                                            | `steps`, `open` / `onOpenChange`               |
 | tree / open list / trace   | `Tree`, `Listbox`, `Waterfall`                                        | `string` / `string[]` / span                   |
 
 Additions take `value`/`onValueChange` (except `PasswordInput`: `onChange`), forward `id`/`aria-invalid`/`disabled` to the focusable control, and follow `LocaleProvider` automatically. Pass `allowNegative` on `NumberInput`/`MoneyInput` for signed values, and use `sonner`'s semantic `toast.success`/`info`/`warning`/`error` (`@bonyad/ui/sonner`) for status toasts. Format with `useLocale()` or `@bonyad/ui/lib/locale` (`@bonyad/ui/lib/persian` for `numberToWords`, `parseJalaliDate`). Compare search text with `normalizeSearchText` (`@bonyad/ui/lib/locale`). In Persian text, format every digit: `${formatNumber(65)} متری`, `formatDigits('13:30')`.

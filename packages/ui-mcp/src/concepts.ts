@@ -254,11 +254,6 @@ export const CONCEPTS: Concept[] = [
     targets: ['popover', 'toggle-group'],
   },
   {
-    missing: 'guided tour',
-    aliases: 'tour|guided tour|product tour|onboarding tour|coach mark',
-    targets: ['popover', 'dialog'],
-  },
-  {
     missing: 'address form',
     aliases: 'address form|address field|postal code|zip code|کد پستی',
     targets: ['field', 'input', 'combobox'],

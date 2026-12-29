@@ -68,6 +68,9 @@ const deUiStrings: UiStrings = {
   'Starts at {start}, lasts {duration}':
     'Beginnt bei {start}, dauert {duration}',
   Today: 'Heute',
+  Finish: 'Fertig',
+  Skip: 'Überspringen',
+  '{value} of {max}': '{value} von {max}',
   '{value} of {max} stars': '{value} von {max} Sternen',
   'Already in the list': 'Bereits in der Liste',
   Invalid: 'Ungültig',

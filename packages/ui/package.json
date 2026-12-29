@@ -446,6 +446,11 @@
       "types": "./dist/components/bonyad/toolbar.d.ts",
       "import": "./dist/components/bonyad/toolbar.js"
     },
+    "./tour": {
+      "bonyad-source": "./src/components/bonyad/tour.tsx",
+      "types": "./dist/components/bonyad/tour.d.ts",
+      "import": "./dist/components/bonyad/tour.js"
+    },
     "./tree": {
       "bonyad-source": "./src/components/bonyad/tree.tsx",
       "types": "./dist/components/bonyad/tree.d.ts",
@@ -813,6 +818,10 @@
       "./toolbar": {
         "types": "./dist/components/bonyad/toolbar.d.ts",
         "import": "./dist/components/bonyad/toolbar.js"
+      },
+      "./tour": {
+        "types": "./dist/components/bonyad/tour.d.ts",
+        "import": "./dist/components/bonyad/tour.js"
       },
       "./tree": {
         "types": "./dist/components/bonyad/tree.d.ts",

@@ -169,6 +169,30 @@
     }
   }
 
+  /*
+   * A `Tour` dims the page itself, around the element it explains, which must stay sharp. When that
+   * element is at the bottom of the screen, the drawer stands above it.
+   */
+  [data-tour-card][data-presentation='sheet']:not(#_) {
+    --sheet-backdrop: transparent;
+    transform: translateY(calc(-1 * var(--tour-lift, 0px)));
+    transition: transform var(--duration-sheet) var(--ease-drawer);
+
+    /* On its way out it goes all the way down. */
+    &[data-closed] {
+      transform: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  [data-slot='popover-viewport']:has(> [data-tour-card])::backdrop {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
   /* A submenu takes the place of its menu's rows, inside the same drawer. */
   [data-slot='menu-content'][data-presentation='sheet'][data-nested]:not(#_) {
     max-height: none;

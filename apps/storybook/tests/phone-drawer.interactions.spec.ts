@@ -31,6 +31,7 @@ const OVERLAYS = [
     'bonyad-color-picker--in-popover',
     '[aria-haspopup="dialog"]',
   ],
+  ['Tour', 'bonyad-tour--page-tour', 'button:has-text("راهنمای صفحه")'],
   [
     'ImageCropper',
     'bonyad-image-cropper--in-dialog',
