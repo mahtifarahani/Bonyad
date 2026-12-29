@@ -94,9 +94,8 @@ export interface MainLayoutProps {
  * beside its title (use `<Badge shape="count" variant="secondary">` for counts).
  *
  * The page scrolls inside the shell (`data-slot="main-content"`), not in the window. Give
- * `createRouter` `scrollRestoration: true` and
- * `scrollToTopSelectors: ['[data-slot="main-content"]']`, so a new page opens at its top and Back
- * returns to where the user was.
+ * `createRouter` `scrollRestoration: true` and `scrollToTopSelectors` (`@bonyad/ravand/router`), so
+ * a new page opens at its top and Back returns to where the user was.
  *
  * @example
  * export const Route = createFileRoute('/(app)')({

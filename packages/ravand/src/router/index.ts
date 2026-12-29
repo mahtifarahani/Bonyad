@@ -12,6 +12,7 @@ export {
   type GuardMatch,
   type GuardOptions,
 } from './guard/guard'
+export { scrollToTopSelectors } from './scrollToTopSelectors'
 export type {
   Permission,
   RavandAuth,

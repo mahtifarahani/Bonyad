@@ -186,7 +186,12 @@ start().catch((error: unknown) => {
 function routerTs(routing: Routing) {
   const code = routing === 'code'
   return `import { createQueryClient } from '@bonyad/ravand/app'
-import { ErrorPage, NotFoundPage, PendingPage } from '@bonyad/ravand/router'
+import {
+  ErrorPage,
+  NotFoundPage,
+  PendingPage,
+  scrollToTopSelectors,
+} from '@bonyad/ravand/router'
 import { createRouter } from '@tanstack/react-router'
 
 import { auth } from '@/modules/Panel/auth'
@@ -220,7 +225,7 @@ export const router = createRouter({
   defaultNotFoundComponent: NotFoundPage,
   // MainLayout scrolls the page inside the shell: open a new page at its top, restore on Back.
   scrollRestoration: true,
-  scrollToTopSelectors: ['[data-slot="main-content"]'],${
+  scrollToTopSelectors,${
     code
       ? `
   // The link to a tab page's first tab ends in a slash.

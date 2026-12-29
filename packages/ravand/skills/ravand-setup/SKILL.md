@@ -52,7 +52,7 @@ export const router = createRouter({
   defaultErrorComponent: ErrorPage,
   defaultNotFoundComponent: NotFoundPage,
   scrollRestoration: true,
-  scrollToTopSelectors: ['[data-slot="main-content"]'],
+  scrollToTopSelectors, // from '@bonyad/ravand/router'
 })
 ```
 

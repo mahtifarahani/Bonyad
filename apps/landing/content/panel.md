@@ -145,7 +145,12 @@ Create the query client and router in `src/router.ts`, passing `{ queryClient, a
 ```ts
 // src/router.ts
 import { createQueryClient } from '@bonyad/ravand/app'
-import { ErrorPage, NotFoundPage, PendingPage } from '@bonyad/ravand/router'
+import {
+  ErrorPage,
+  NotFoundPage,
+  PendingPage,
+  scrollToTopSelectors,
+} from '@bonyad/ravand/router'
 import { createRouter } from '@tanstack/react-router'
 
 import { auth } from '@/modules/Panel/auth'
@@ -163,7 +168,7 @@ export const router = createRouter({
   defaultNotFoundComponent: NotFoundPage,
   // MainLayout scrolls the page inside the shell: open a new page at its top, restore on Back.
   scrollRestoration: true,
-  scrollToTopSelectors: ['[data-slot="main-content"]'],
+  scrollToTopSelectors,
 })
 
 declare module '@tanstack/react-router' {

@@ -4007,11 +4007,15 @@ export { ErrorPage } from './components/ErrorPage/ErrorPage';
 export { NotFoundPage } from './components/NotFoundPage/NotFoundPage';
 export { PendingPage } from './components/PendingPage/PendingPage';
 export { AccessDeniedError, guard, type GuardArgs, type GuardBeforeLoadArgs, type GuardMatch, type GuardOptions, } from './guard/guard';
+export { scrollToTopSelectors } from './scrollToTopSelectors';
 export type { Permission, RavandAuth, RavandRouterContext, Register, RouteIcon, } from './types';
 export { type Breadcrumb, useBreadcrumbs, } from './useBreadcrumbs/useBreadcrumbs';
 export { useCan } from './useCan/useCan';
 export { type MenuItem, useMenu } from './useMenu/useMenu';
 export { useRouteHotkeys } from './useRouteHotkeys/useRouteHotkeys';
+
+=== router/scrollToTopSelectors.d.ts
+export declare const scrollToTopSelectors: string[];
 
 === router/types.d.ts
 import type { Hotkey } from '@tanstack/react-hotkeys';

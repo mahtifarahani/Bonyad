@@ -23,6 +23,7 @@ import {
   guard,
   NotFoundPage,
   PendingPage,
+  scrollToTopSelectors,
 } from '@bonyad/ravand/router'
 import { Empty, EmptyHeader, EmptyTitle } from '@bonyad/ui/empty'
 import { localeDirection } from '@bonyad/ui/lib/locale'
@@ -320,7 +321,7 @@ export function MiniPanel({
       defaultErrorComponent: PageError,
       defaultNotFoundComponent: RestoredNotFound,
       scrollRestoration: true,
-      scrollToTopSelectors: ['[data-slot="main-content"]'],
+      scrollToTopSelectors,
     })
   })
   // A hot update of files/routes.tsx brings new route objects under the same rootRoute, so the

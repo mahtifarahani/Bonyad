@@ -230,3 +230,51 @@ test('the breadcrumb brings a list back with its filters', async ({ page }) => {
   await expect(page).toHaveURL(/\/orders\?/)
   expect(search(page)).toEqual({ status: '["paid"]' })
 })
+
+test.describe('with a finger', () => {
+  test.use({ hasTouch: true })
+  // Playwright's WebKit drops the scroll that opens a drawer under touch, and its Firefox has no
+  // phone mode, so only Chromium shows the way down.
+  test.skip(({ browserName }) => browserName !== 'chromium', 'Chromium only')
+
+  test('on a phone the menu drawer slides down without a jump when a link is followed', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/dashboard')
+    await page.getByRole('button', { name: 'بیشتر' }).click()
+    const drawer = page.getByRole('dialog')
+    const link = drawer.getByRole('link', { name: 'مشتریان', exact: true })
+    await expect(link).toBeVisible()
+    // Wait until it has finished opening.
+    let last = 0
+    await expect
+      .poll(async () => {
+        const before = last
+        last = Math.round((await drawer.boundingBox())!.y)
+        return last === before
+      })
+      .toBe(true)
+
+    // The drawer's top edge on every frame until it is gone.
+    const tops = page.evaluate(
+      () =>
+        new Promise<number[]>((resolve) => {
+          const seen: number[] = []
+          const popup = document.querySelector('[data-slot="drawer-content"]')!
+          const frame = () => {
+            const { top, height } = popup.getBoundingClientRect()
+            if (!popup.isConnected || height === 0) return resolve(seen)
+            seen.push(top)
+            requestAnimationFrame(frame)
+          }
+          frame()
+        }),
+    )
+    await link.tap()
+    await expect(page).toHaveURL(/\/customers$/)
+    const path = await tops
+    const jumps = path.filter((top, i) => i > 0 && top < path[i - 1]! - 2)
+    expect(jumps, path.map(Math.round).join(' ')).toEqual([])
+  })
+})

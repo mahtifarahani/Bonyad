@@ -180,7 +180,12 @@ pnpm add -D @bonyad/ravand-mcp @tanstack/router-plugin tailwindcss @tailwindcss/
 ```tsx
 // main.tsx
 import { createQueryClient } from '@bonyad/ravand/app'
-import { ErrorPage, NotFoundPage, PendingPage } from '@bonyad/ravand/router'
+import {
+  ErrorPage,
+  NotFoundPage,
+  PendingPage,
+  scrollToTopSelectors,
+} from '@bonyad/ravand/router'
 import { createRouter } from '@tanstack/react-router'
 import { z } from 'zod'
 
@@ -195,7 +200,7 @@ export const router = createRouter({
   defaultNotFoundComponent: NotFoundPage,
   // MainLayout scrolls the page inside the shell: open a new page at its top, restore on Back.
   scrollRestoration: true,
-  scrollToTopSelectors: ['[data-slot="main-content"]'],
+  scrollToTopSelectors,
 })
 ```
 
