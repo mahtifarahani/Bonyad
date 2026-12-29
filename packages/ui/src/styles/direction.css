@@ -1,0 +1,10 @@
+/*
+ * `rtl:` and `ltr:` follow the nearest `dir`, so a left-to-right part of a right-to-left page (or
+ * the other way round) is laid out in its own direction. Tailwind's own variants match any
+ * ancestor: there, `rtl:` still applied and moved dialogs, switches and arrows the wrong way.
+ *
+ * Attributes, not `:dir()`: Vite's minifier turns `:dir(rtl)` into a list of languages (`:lang(ar)`,
+ * `:lang(fa)`, …), and the direction must not depend on `lang`. Up to three nested directions.
+ */
+@custom-variant rtl (&:where([dir="rtl"], [dir="rtl"] *):where(:not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *), [dir="rtl"] [dir="ltr"] [dir="rtl"], [dir="rtl"] [dir="ltr"] [dir="rtl"] *));
+@custom-variant ltr (&:where(:not([dir="rtl"], [dir="rtl"] *), [dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *):where(:not([dir="rtl"] [dir="ltr"] [dir="rtl"], [dir="rtl"] [dir="ltr"] [dir="rtl"] *)));

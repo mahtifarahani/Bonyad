@@ -366,7 +366,8 @@ outputs.set(
   `/* Generated: shadcn/tailwind.css from shadcn@${lock.shadcn} (MIT, https://github.com/shadcn-ui/ui). */\n${readFileSync(
     join(tmp, 'node_modules', 'shadcn', 'dist', 'tailwind.css'),
     'utf8',
-  )}`,
+    // The nearest direction, not any ancestor's: see direction.css.
+  ).replaceAll('&:where([dir="rtl"], [dir="rtl"] *) {', '@variant rtl {')}`,
 )
 // The examples are shown right to left, where "forward" is left: an arrow beside a
 // text (`data-icon`) mirrors, as the components' own arrows do.
@@ -381,6 +382,13 @@ const mirrorArrows = (source) =>
       /<(IconArrow(?:Right|Left)) (data-icon="inline-(?:start|end)") \/>/g,
       '<$1 $2 className="rtl:rotate-180" />',
     )
+// So does the arrow of an icon button (next, previous, back, send). After the patches, which name
+// those buttons and expect shadcn's own lines.
+const mirrorIconButtons = (source) =>
+  source.replace(
+    /(<Button\b[^>]*>\s*<IconArrow(?:Right|Left))\s*\/>(?=\s*<\/Button>)/g,
+    '$1 className="rtl:rotate-180" />',
+  )
 // The borrowed Base UI examples use a few props that differ on UI SDK: drop `nativeButton`,
 // pass string values to `Select`, `value` to `ComboboxChip`, and
 // `onValueChange` to `InputOTP`.
@@ -427,7 +435,10 @@ applyPatches(examples, join(pkgDir, 'patches', 'examples'))
 for (const [path, english] of examples) {
   outputs.set(
     join(examplesDir, basename(path)),
-    toPersian(english, { ...componentStrings, ...exampleStrings }),
+    toPersian(mirrorIconButtons(english), {
+      ...componentStrings,
+      ...exampleStrings,
+    }),
   )
   if (path.endsWith('-example.tsx')) outputs.set(path, english)
 }

@@ -9,6 +9,7 @@ import {
 // Lets people type Persian, Arabic, Devanagari, Bengali and Thai digits in every locale.
 import 'raqam/locales'
 
+import { useDirection } from '@/components/bonyad/direction'
 import { useLocale } from '@/components/bonyad/locale'
 import type { NumberInputOptions } from '@/components/bonyad/number-input'
 
@@ -47,6 +48,7 @@ export function useNumberFieldParts({
     decrementLabel?: string
   }) {
   const { locale: uiLocale } = useLocale()
+  const direction = useDirection()
   const locale = localeProp ?? uiLocale
   const options = {
     value,
@@ -87,6 +89,14 @@ export function useNumberFieldParts({
 
   const merged: Record<string, unknown> = {
     ...inputProps,
+    // raqam aligns by the language. The side is the page's; the number itself reads left to right in
+    // every language, or a minus sign would come after it.
+    style: {
+      ...inputProps.style,
+      direction: 'ltr',
+      unicodeBidi: 'plaintext',
+      textAlign: direction === 'rtl' ? 'right' : undefined,
+    } satisfies React.CSSProperties,
     inputMode: decimal ? 'decimal' : 'numeric',
   }
   for (const [key, prop] of Object.entries(props)) {

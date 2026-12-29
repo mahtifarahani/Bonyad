@@ -252,7 +252,7 @@
     #000 calc(100% - var(--scroll-fade-e, 0px)),
     transparent 100%
   );
-  &:where([dir="rtl"], [dir="rtl"] *) {
+  @variant rtl {
     --scroll-fade-inline: linear-gradient(
       to left,
       transparent 0,
@@ -422,7 +422,7 @@
     #000 var(--scroll-fade-s, 0px),
     #000 100%
   );
-  &:where([dir="rtl"], [dir="rtl"] *) {
+  @variant rtl {
     --scroll-fade-mask: linear-gradient(
       to left,
       transparent 0,
@@ -460,7 +460,7 @@
     #000 calc(100% - var(--scroll-fade-e, 0px)),
     transparent 100%
   );
-  &:where([dir="rtl"], [dir="rtl"] *) {
+  @variant rtl {
     --scroll-fade-mask: linear-gradient(
       to left,
       #000 0,
@@ -581,7 +581,7 @@
     );
   }
 
-  &:where([dir="rtl"], [dir="rtl"] *) {
+  @variant rtl {
     animation-direction: reverse;
   }
 

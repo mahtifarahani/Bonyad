@@ -12,10 +12,12 @@ export function allowBackdropAnimation() {
   const { animate } = Element.prototype
   if (!animate) return
   try {
-    document
+    const probe = document
       .createElement('div')
       .animate({ opacity: [0, 1] }, { pseudoElement: '::backdrop' })
-      .cancel()
+    // Cancelling rejects `finished`; nobody else handles that rejection.
+    probe.finished?.catch(() => {})
+    probe.cancel()
   } catch {
     Element.prototype.animate = function (keyframes, options) {
       if (typeof options !== 'object' || options.pseudoElement !== '::backdrop')

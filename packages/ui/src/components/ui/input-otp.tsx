@@ -5,6 +5,7 @@ import * as OTPInputPrimitive from "@ui-sdk/react/otp-input"
 import { cn } from "tailwind-variants"
 import { IconMinus } from "@tabler/icons-react"
 
+import { useDirection } from "@/components/bonyad/direction"
 import { useLocale } from "@/components/bonyad/locale"
 import { toLatinDigits } from "@/lib/locale"
 
@@ -21,6 +22,7 @@ function InputOTP({
 }: React.ComponentProps<typeof OTPInputPrimitive.OTPInput> & {
   containerClassName?: string
 }) {
+  const direction = useDirection()
   return (
     <OTPInputPrimitive.OTPInput
       // A code reads left to right in every language.
@@ -30,7 +32,8 @@ function InputOTP({
         defaultValue === undefined ? undefined : toLatinDigits(defaultValue)
       }
       className={cn(
-        "flex w-fit items-center rtl:justify-end gap-2 has-disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "flex w-fit items-center gap-2 has-disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        direction === "rtl" && "justify-end",
         containerClassName,
         className
       )}

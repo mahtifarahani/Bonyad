@@ -1,5 +1,5 @@
 /*
- * YekanBakh variable font: weights 100–900.
+ * YekanBakh variable font: weights 100–950 (version 4.000).
  *
  * The file's own box (ascent 100%, descent 55%) centres 0.225em above the baseline, but Persian
  * text is centred near 0.3em (alef and digits are 0.65em tall), so it sat about 1px too high in
@@ -8,7 +8,7 @@
 @font-face {
   font-family: 'YekanBakh';
   src: url('../fonts/YekanBakh-VF.woff2') format('woff2');
-  font-weight: 100 900;
+  font-weight: 100 950;
   font-display: swap;
   ascent-override: 107.5%;
   descent-override: 47.5%;
@@ -19,7 +19,7 @@
 @font-face {
   font-family: 'YekanBakh Arabic';
   src: url('../fonts/YekanBakh-VF.woff2') format('woff2');
-  font-weight: 100 900;
+  font-weight: 100 950;
   font-display: swap;
   unicode-range:
     U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC;

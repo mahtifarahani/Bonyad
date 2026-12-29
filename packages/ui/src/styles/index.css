@@ -3,6 +3,7 @@
  * It includes Tailwind, so the app must not import 'tailwindcss' again.
  */
 @import './globals.css';
+@import './direction.css';
 @import './fonts.css';
 @import './theme.css';
 @import './surfaces.css';

@@ -2,12 +2,13 @@ Why: shadcn's fields are 36px, transparent and tight, with a 50% ring on focus. 
 with px-3.5, sit on --field-surface (white in light, a 3.5% white lift in dark) with a hover border
 (--input-hover), and focus to a primary border with a soft 20% halo. The same in textarea.patch,
 native-select.patch, input-group.patch and input-otp.patch.
-`value` and `defaultValue` also take a number, as in React. A placeholder that doesn't fit ends in an
+`value` and `defaultValue` take what React's own `input` takes, a number included, so a field can pass on
+`ComponentProps<"input">`. `className` is text only: UI SDK's function form was typed, but `cn` drops it. A placeholder that doesn't fit ends in an
 ellipsis.
 
 --- a/packages/ui/src/components/ui/input.tsx
 +++ b/packages/ui/src/components/ui/input.tsx
-@@ -5,13 +5,24 @@
+@@ -5,13 +5,25 @@
  function Input({
    className,
    type,
@@ -17,10 +18,11 @@ ellipsis.
 -}: React.ComponentProps<typeof InputPrimitive>) {
 +}: Omit<
 +  React.ComponentProps<typeof InputPrimitive>,
-+  "value" | "defaultValue"
++  "className" | "value" | "defaultValue"
 +> & {
-+  value?: string | number
-+  defaultValue?: string | number
++  className?: string
++  value?: React.ComponentProps<"input">["value"]
++  defaultValue?: React.ComponentProps<"input">["defaultValue"]
 +}) {
    return (
      <InputPrimitive

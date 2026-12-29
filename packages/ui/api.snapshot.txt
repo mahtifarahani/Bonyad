@@ -915,7 +915,7 @@ type TokenInputProps = Omit<React.ComponentProps<typeof ComboboxChipsInput>, 'va
     disabled?: boolean;
     readOnly?: boolean;
 };
-declare function TokenInput({ value, defaultValue, onValueChange, max, isInvalid, suggestions, name, form, required, disabled, readOnly, className, placeholder, onKeyDown, onPaste, onBlur, ...props }: TokenInputProps): React.JSX.Element;
+declare function TokenInput({ value, defaultValue, onValueChange, max, isInvalid, suggestions, name, form, required, disabled, readOnly, className, dir, placeholder, onKeyDown, onPaste, onBlur, ...props }: TokenInputProps): React.JSX.Element;
 export { TokenInput };
 export type { TokenInputProps };
 
@@ -1544,9 +1544,10 @@ export type InputOTPProps = React.ComponentProps<typeof InputOTP>;
 === components/ui/input.d.ts
 import * as React from "react";
 import { Input as InputPrimitive } from "@ui-sdk/react/input";
-declare function Input({ className, type, value, defaultValue, ...props }: Omit<React.ComponentProps<typeof InputPrimitive>, "value" | "defaultValue"> & {
-    value?: string | number;
-    defaultValue?: string | number;
+declare function Input({ className, type, value, defaultValue, ...props }: Omit<React.ComponentProps<typeof InputPrimitive>, "className" | "value" | "defaultValue"> & {
+    className?: string;
+    value?: React.ComponentProps<"input">["value"];
+    defaultValue?: React.ComponentProps<"input">["defaultValue"];
 }): React.JSX.Element;
 export { Input };
 export type InputProps = React.ComponentProps<typeof Input>;
@@ -1937,7 +1938,11 @@ export type TabsProps = React.ComponentProps<typeof Tabs>;
 === components/ui/textarea.d.ts
 import * as React from "react";
 import { Textarea as TextareaPrimitive } from "@ui-sdk/react/textarea";
-declare function Textarea({ className, ...props }: React.ComponentProps<typeof TextareaPrimitive>): React.JSX.Element;
+declare function Textarea({ className, value, defaultValue, ...props }: Omit<React.ComponentProps<typeof TextareaPrimitive>, "className" | "value" | "defaultValue"> & {
+    className?: string;
+    value?: React.ComponentProps<"textarea">["value"];
+    defaultValue?: React.ComponentProps<"textarea">["defaultValue"];
+}): React.JSX.Element;
 export { Textarea };
 export type TextareaProps = React.ComponentProps<typeof Textarea>;
 

@@ -182,11 +182,11 @@
 
   /* Its row stays above it, and a tap there goes back. */
   [data-presentation='sheet']
-    > [data-slot='menu-trigger'][data-open]
+    [data-slot='menu-trigger'][data-open]
     > svg:last-child {
     rotate: 180deg;
 
-    &:dir(rtl) {
+    @variant rtl {
       rotate: 0deg;
     }
   }

@@ -1,0 +1,15 @@
+Why: the edge-to-edge content cancels the card's gap below it, which expects a footer drawn as a bar.
+Bonyad's footer is a bar only with `border-t`; without it the buttons touched the content.
+The bar is white here, as the content above it is grey already.
+
+--- a/apps/landing/src/docs/examples/card-example.tsx
++++ b/apps/landing/src/docs/examples/card-example.tsx
+@@ -101,7 +101,7 @@
+             </p>
+           </div>
+         </CardContent>
+-        <CardFooter className="justify-end gap-2">
++        <CardFooter className="justify-end gap-2 border-t [.border-t]:bg-card">
+           <Button variant="outline">Decline</Button>
+           <Button>Accept</Button>
+         </CardFooter>

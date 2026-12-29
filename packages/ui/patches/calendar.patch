@@ -13,32 +13,29 @@ Why:
    (`group-data-[focused=true]/day:z-20 focus-visible:z-20`).
 6. Use a roomier 36px cell size (`--spacing(9)`) and `md:gap-6` between side-by-side months so
    single-month and 2-month range pickers breathe without overflowing 320px phone drawers.
+7. Days touched each other, so two selected days merged into one shape and the focus ring covered the
+   next day. A day's button is now 4px smaller than its cell; a range stays one band, drawn by the
+   cells behind the buttons, and today's ring moves to the button.
+8. `rtl:` also matches a left-to-right calendar inside a right-to-left page, which reversed its
+   previous/next arrows; read the calendar's own `dir` instead.
+
 
 --- a/packages/ui/src/components/ui/calendar.tsx
 +++ b/packages/ui/src/components/ui/calendar.tsx
-@@ -35,28 +35,28 @@
+@@ -35,9 +35,9 @@
      <DayPicker
        showOutsideDays={showOutsideDays}
        className={cn(
 -        "group/calendar bg-background p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(8)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
+-        String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
+-        String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
 +        "group/calendar bg-background p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(9)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
-         String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
-         String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
++        String.raw`[&[dir=rtl]_.rdp-button\_next>svg]:rotate-180`,
++        String.raw`[&[dir=rtl]_.rdp-button\_previous>svg]:rotate-180`,
          className
        )}
        captionLayout={captionLayout}
-       locale={locale}
-       // "December 29, 2026" holds the number people see and say; "29th" doesn't.
-       labels={
-         (locale?.code ?? "en").startsWith("en")
-           ? { labelDayButton: dayLabel(locale?.code ?? "en-US"), ...labels }
-           : labels
-       }
-       formatters={{
-         formatMonthDropdown: (date) =>
-           date.toLocaleString(locale?.code, { month: "short" }),
-         ...formatters,
-       }}
+@@ -56,7 +56,7 @@
        classNames={{
          root: cn("w-fit", defaultClassNames.root),
          months: cn(
@@ -47,7 +44,7 @@ Why:
            defaultClassNames.months
          ),
          month: cn("flex w-full flex-col gap-4", defaultClassNames.month),
-@@ -89,19 +89,20 @@
+@@ -100,19 +100,20 @@
          month_grid: cn("w-full border-collapse", defaultClassNames.month_grid),
          weekdays: cn("flex", defaultClassNames.weekdays),
          weekday: cn(
@@ -55,7 +52,8 @@ Why:
 +          "flex-1 rounded-(--cell-radius) text-xs font-normal text-muted-foreground select-none",
            defaultClassNames.weekday
          ),
-         week: cn("mt-2 flex w-full", defaultClassNames.week),
+-        week: cn("mt-2 flex w-full", defaultClassNames.week),
++        week: cn("mt-1 flex w-full", defaultClassNames.week),
          week_number_header: cn(
            "w-(--cell-size) select-none",
            defaultClassNames.week_number_header
@@ -70,16 +68,31 @@ Why:
            "group/day relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center select-none [&:last-child[data-selected=true]_button]:rounded-e-(--cell-radius)",
            props.showWeekNumber
              ? "[&:nth-child(2)[data-selected=true]_button]:rounded-s-(--cell-radius)"
-@@ -115,15 +116,15 @@
+@@ -120,16 +121,19 @@
+           defaultClassNames.day
+         ),
+         range_start: cn(
+-          "relative isolate z-0 rounded-s-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:end-0 after:w-4 after:bg-muted",
++          "relative isolate z-0 after:absolute after:inset-y-0.5 after:end-0 after:w-1/2 after:bg-muted last:after:hidden has-data-[range-end=true]:after:hidden",
+           defaultClassNames.range_start
+         ),
+-        range_middle: cn("rounded-none", defaultClassNames.range_middle),
++        range_middle: cn(
++          "relative isolate z-0 after:absolute after:inset-x-0 after:inset-y-0.5 after:bg-muted first:after:rounded-s-(--cell-radius) last:after:rounded-e-(--cell-radius)",
++          defaultClassNames.range_middle
++        ),
+         range_end: cn(
+-          "relative isolate z-0 rounded-e-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:start-0 after:w-4 after:bg-muted",
++          "relative isolate z-0 after:absolute after:inset-y-0.5 after:start-0 after:w-1/2 after:bg-muted first:after:hidden has-data-[range-start=true]:after:hidden",
            defaultClassNames.range_end
          ),
          today: cn(
 -          "rounded-(--cell-radius) bg-muted text-foreground data-[selected=true]:rounded-none",
-+          "rounded-(--cell-radius) font-semibold text-foreground ring-1 ring-inset ring-primary/70 data-[selected=true]:rounded-none data-[selected=true]:ring-0",
++          "font-semibold text-foreground not-data-[selected=true]:[&_button]:inset-ring-1 not-data-[selected=true]:[&_button]:inset-ring-primary/70",
            defaultClassNames.today
          ),
          outside: cn(
-           "text-muted-foreground aria-selected:text-muted-foreground",
+@@ -137,7 +141,7 @@
            defaultClassNames.outside
          ),
          disabled: cn(
@@ -88,12 +101,28 @@ Why:
            defaultClassNames.disabled
          ),
          hidden: cn("invisible", defaultClassNames.hidden),
-@@ -214,11 +215,13 @@
+@@ -157,13 +161,13 @@
+         Chevron: ({ className, orientation, ...props }) => {
+           if (orientation === "left") {
+             return (
+-              <IconChevronLeft className={cn("rtl:rotate-180 size-4", className)} {...props} />
++              <IconChevronLeft className={cn("size-4", className)} {...props} />
+             )
+           }
+ 
+           if (orientation === "right") {
+             return (
+-              <IconChevronRight className={cn("rtl:rotate-180 size-4", className)} {...props} />
++              <IconChevronRight className={cn("size-4", className)} {...props} />
+             )
+           }
+ 
+@@ -232,11 +236,13 @@
        data-range-end={modifiers.range_end}
        data-range-middle={modifiers.range_middle}
        className={cn(
 -        "relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 border-0 leading-none font-normal group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-[3px] group-data-[focused=true]/day:ring-ring/50 data-[range-end=true]:rounded-(--cell-radius) data-[range-end=true]:rounded-e-(--cell-radius) data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-muted data-[range-middle=true]:text-foreground data-[range-start=true]:rounded-(--cell-radius) data-[range-start=true]:rounded-s-(--cell-radius) data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground dark:hover:text-foreground [&>span]:text-xs [&>span]:opacity-70",
-+        "relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 border-0 leading-none font-normal disabled:opacity-100 focus-visible:z-20 group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-20 group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-[3px] group-data-[focused=true]/day:ring-ring/50 data-[range-end=true]:rounded-(--cell-radius) data-[range-end=true]:rounded-e-(--cell-radius) data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-muted data-[range-middle=true]:text-foreground data-[range-start=true]:rounded-(--cell-radius) data-[range-start=true]:rounded-s-(--cell-radius) data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground dark:hover:text-foreground [&>span]:text-xs [&>span]:opacity-70",
++        "relative isolate z-10 flex aspect-square m-0.5 size-auto w-[calc(100%-(--spacing(1)))] min-w-[calc(var(--cell-size)-(--spacing(1)))] flex-col gap-1 border-0 leading-none font-normal disabled:opacity-100 focus-visible:z-20 group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-20 group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-[3px] group-data-[focused=true]/day:ring-ring/50 data-[range-end=true]:rounded-(--cell-radius) data-[range-end=true]:rounded-e-(--cell-radius) data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:text-foreground data-[range-start=true]:rounded-(--cell-radius) data-[range-start=true]:rounded-s-(--cell-radius) data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground dark:hover:text-foreground [&>span]:text-xs [&>span]:opacity-70",
          defaultClassNames.day,
          className
        )}

@@ -75,7 +75,7 @@ describe('InputOTP (patched)', () => {
     expect(root?.contains(screen.getByRole('textbox', { name: 'کد' }))).toBe(
       true,
     )
-    expect(root?.className).toContain('rtl:justify-end')
+    expect(root?.className).toContain('justify-end')
   })
 
   it('accepts Persian and Arabic digits with REGEXP_ONLY_DIGITS and submits Latin digits', async () => {

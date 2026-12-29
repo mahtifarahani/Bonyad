@@ -10,10 +10,11 @@ function Input({
   ...props
 }: Omit<
   React.ComponentProps<typeof InputPrimitive>,
-  "value" | "defaultValue"
+  "className" | "value" | "defaultValue"
 > & {
-  value?: string | number
-  defaultValue?: string | number
+  className?: string
+  value?: React.ComponentProps<"input">["value"]
+  defaultValue?: React.ComponentProps<"input">["defaultValue"]
 }) {
   return (
     <InputPrimitive

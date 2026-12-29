@@ -1,0 +1,19 @@
+Why: the example has no `Toaster`, which an app puts once in its root, so its buttons showed nothing
+in Storybook. Not in patches/examples: the docs' live previews have a `Toaster` of their own, and a
+second one would show every toast twice.
+
+--- a/apps/storybook/src/examples/sonner-example.tsx
++++ b/apps/storybook/src/examples/sonner-example.tsx
+@@ -5,10 +5,12 @@
+   ExampleWrapper,
+ } from "./example"
+ import { Button } from "@bonyad/ui/button"
++import { Toaster } from "@bonyad/ui/sonner"
+ 
+ export default function SonnerExample() {
+   return (
+     <ExampleWrapper>
++      <Toaster />
+       <SonnerBasic />
+       <SonnerWithDescription />
+     </ExampleWrapper>

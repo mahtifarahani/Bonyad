@@ -8,6 +8,7 @@ import {
 } from '@ui-sdk/react/primitive'
 import { cn, tv, type VariantProps } from 'tailwind-variants'
 
+import { useDirection } from '@/components/bonyad/direction'
 import { useUiStrings } from '@/lib/ui-strings'
 
 const bottomNavigationVariants = tv({
@@ -51,13 +52,13 @@ const bottomNavigationSurfaceVariants = tv({
 })
 
 const bottomNavigationItemVariants = tv({
-  base: 'group/bottom-nav-item relative z-1 flex min-h-12 min-w-12 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-muted-foreground outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50',
+  base: 'group/bottom-nav-item relative z-1 flex min-h-12 min-w-12 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-0 py-1.5 text-muted-foreground outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50',
   variants: {
     variant: {
       default:
         'hover:text-foreground data-active:text-(--primary-hover) aria-[current=page]:text-(--primary-hover)',
       action:
-        'flex-none size-12 rounded-2xl bg-primary px-0 py-0 text-primary-foreground shadow-(--shadow-primary) hover:bg-(--primary-hover)',
+        'mx-1.5 flex-none size-12 max-[374px]:mx-1 rounded-2xl bg-primary px-0 py-0 text-primary-foreground shadow-(--shadow-primary) hover:bg-(--primary-hover)',
     },
   },
   defaultVariants: {
@@ -228,6 +229,8 @@ function BottomNavigationList({
   const listRef = React.useRef<HTMLDivElement>(null)
   const indicatorRef = React.useRef<HTMLSpanElement>(null)
   const readyRef = React.useRef(false)
+  // The items change places without changing size, which no observer below reports.
+  const direction = useDirection()
 
   React.useLayoutEffect(() => {
     const list = listRef.current
@@ -299,7 +302,7 @@ function BottomNavigationList({
       resizeObserver?.disconnect()
       window.removeEventListener('resize', update)
     }
-  }, [])
+  }, [direction])
 
   return (
     <div

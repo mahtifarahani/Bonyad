@@ -114,6 +114,7 @@ function TokenInput({
   disabled,
   readOnly,
   className,
+  dir,
   placeholder,
   onKeyDown,
   onPaste,
@@ -189,6 +190,7 @@ function TokenInput({
     >
       <ComboboxChips
         ref={setAnchor}
+        dir={dir}
         data-disabled={disabled ? '' : undefined}
         className={cn('data-disabled:opacity-50', className)}
       >
@@ -235,6 +237,7 @@ function TokenInput({
                   enterKeyHint="enter"
                   placeholder={tokens.length ? undefined : placeholder}
                   render={suggests ? undefined : renderPlainField}
+                  dir={dir}
                   {...props}
                   onKeyDown={(event) => {
                     onKeyDown?.(event)

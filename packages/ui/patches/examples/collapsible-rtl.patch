@@ -1,0 +1,23 @@
+Why: the closed folder's chevron pointed away from its name in RTL, it never turned when the folder
+opened (the trigger has `aria-expanded`, not `data-state`), and ".gitignore" was shown as "gitignore.".
+
+--- a/apps/landing/src/docs/examples/collapsible-example.tsx
++++ b/apps/landing/src/docs/examples/collapsible-example.tsx
+@@ -99,7 +99,7 @@
+               />
+             }
+           >
+-            <IconChevronRight className="transition-transform group-data-[state=open]:rotate-90" />
++            <IconChevronRight className="transition-transform group-aria-expanded:rotate-90 rtl:not-group-aria-expanded:rotate-180" />
+             <IconFolder
+             />
+             {fileItem.name}
+@@ -121,7 +121,7 @@
+       >
+         <IconFile
+         />
+-        <span>{fileItem.name}</span>
++        <bdi>{fileItem.name}</bdi>
+       </Button>
+     )
+   }
