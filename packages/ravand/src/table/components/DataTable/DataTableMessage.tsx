@@ -46,7 +46,7 @@ export function DataTableMessage({
           <EmptyMedia variant="icon">
             <IconAlertTriangle />
           </EmptyMedia>
-          <EmptyTitle>{t.listLoadFailed}</EmptyTitle>
+          <EmptyTitle className="text-sm">{t.listLoadFailed}</EmptyTitle>
           <EmptyDescription>{errors.toMessage(error)}</EmptyDescription>
         </EmptyHeader>
         {onRetry && (
@@ -67,7 +67,7 @@ export function DataTableMessage({
           <EmptyMedia variant="icon">
             <IconFilterOff />
           </EmptyMedia>
-          <EmptyTitle>{t.noResultsTitle}</EmptyTitle>
+          <EmptyTitle className="text-sm">{t.noResultsTitle}</EmptyTitle>
           <EmptyDescription>{t.noResultsDescription}</EmptyDescription>
         </EmptyHeader>
         {onClearFilters && (
@@ -87,7 +87,7 @@ export function DataTableMessage({
         <EmptyMedia variant="icon">
           <IconInbox />
         </EmptyMedia>
-        <EmptyTitle>{emptyTitle ?? t.emptyList}</EmptyTitle>
+        <EmptyTitle className="text-sm">{emptyTitle ?? t.emptyList}</EmptyTitle>
       </EmptyHeader>
     </Empty>
   )

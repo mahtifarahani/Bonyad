@@ -293,7 +293,7 @@ export function OrdersPage() {
 </table.DataTableToolbar>
 ```
 
-- `table.DataTable`: handles every query state automatically—skeleton rows while `isPending`, an error empty state with a retry button using `ErrorsAdapter.toMessage`, a filtered empty state with a clear-filters button, an unfiltered empty state (`emptyTitle` overrides the default message), and a dimmed refreshing overlay with a spinner when `isFetching && !isPending`.
+- `table.DataTable`: renders its own card. Place it directly inside `table.AppTable` without an extra `Card` or `bg-card` wrapper. It handles every query state automatically—skeleton rows while `isPending`, an error empty state with a retry button using `ErrorsAdapter.toMessage`, a filtered empty state with a clear-filters button, an unfiltered empty state (`emptyTitle` overrides the default message), and a dimmed refreshing overlay with a spinner when `isFetching && !isPending`.
 - `table.DataTableSelectionBar`: appears only when rows are selected via `selectColumn()`, displays the selection count and a clear button, and passes `(rows, clear)` to your bulk action buttons.
 
 See the [offset list recipe](/docs/recipes/offset-list) and [bulk and row actions recipe](/docs/recipes/bulk-and-row-actions).

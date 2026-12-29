@@ -59,6 +59,26 @@ function isInside(text: string, name: string, start: number, at: number) {
   return true
 }
 
+/** A DataTable already has a card in table mode and individual cards on phones. */
+export function wrappedTables(text: string): number[] {
+  if (!text.includes('DataTable')) return []
+  const wrappers = [...text.matchAll(/<([A-Za-z][\w.]*)(?=[\s>])/g)].filter(
+    (m) =>
+      m[1] === 'Card' ||
+      /\bclassName\s*=\s*(?:["'][^"']*|\{[^}]*)(?<=[\s"'\x60])bg-card(?=[\s"'\x60])/.test(
+        text.slice(m.index, tagEnd(text, m.index)),
+      ),
+  )
+  return [...text.matchAll(/<(?:\w+\.)?DataTable(?=[\s/>])/g)]
+    .filter((table) =>
+      wrappers.some(
+        (m) =>
+          m.index < table.index && isInside(text, m[1]!, m.index, table.index),
+      ),
+    )
+    .map((table) => table.index)
+}
+
 /** Is the part inside a wrapper, or inside a component that gets the table or form and may be one? */
 function isWrapped(text: string, wrapper: RegExp, owner: string, at: number) {
   const before = text.slice(0, at)

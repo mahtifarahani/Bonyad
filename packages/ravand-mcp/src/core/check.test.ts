@@ -1255,3 +1255,28 @@ export function MemberForm() {
     ])
   })
 })
+
+it('suggests softer status backgrounds and removing duplicate table cards', () => {
+  const result = check(
+    app({
+      'modules/Orders/Page.tsx': `export function OrdersPage() {
+      return <><div className={cn("bg-card p-4")}>
+        <div className="hover:bg-warning/60" />
+        <table.DataTable />
+      </div>
+      <Card><DataTable /></Card>
+      <table.DataTable /><Card><table.DataTableToolbar /></Card>
+      <div className="bg-warning/10 tone-info bg-tone-soft/16">bg-info/60</div></>
+    }`,
+    }),
+  )
+  expect(result.problems).toEqual([])
+  expect(result.suggestions.map((p) => [p.rule, p.line]).sort()).toEqual([
+    ['status-tint', 3],
+    ['table-card', 4],
+    ['table-card', 6],
+  ])
+  expect(
+    result.suggestions.find((p) => p.rule === 'status-tint')?.fix,
+  ).toContain('tone-warning bg-tone-soft')
+})

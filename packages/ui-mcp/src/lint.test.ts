@@ -444,3 +444,25 @@ describe('closestSubpath', () => {
     expect(closestSubpath('zzzzzzzzzz', valid)).toBeUndefined()
   })
 })
+
+it('warns about dense status tints and redundant table cards', () => {
+  const issues = lint(`<div className={cn("bg-card p-4")}>
+    <div className="hover:bg-warning/60" />
+    <table.DataTable />
+  </div>`)
+  expect(issues).toMatchObject([
+    {
+      level: 'warn',
+      check: 'status-tint',
+      line: 2,
+      fix: expect.stringContaining('tone-warning bg-tone-soft'),
+    },
+    { level: 'warn', check: 'table-card', line: 3 },
+  ])
+  expect(checks('<Card><DataTable /></Card>')).toEqual(['warn:table-card:1'])
+  expect(
+    checks(`<><div className="bg-card"><div /></div>
+    <table.DataTable /><Card><table.DataTableToolbar /></Card>
+    <div className="bg-warning/10 tone-info bg-tone-soft/16">bg-info/60</div></>`),
+  ).toEqual([])
+})

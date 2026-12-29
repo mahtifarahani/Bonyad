@@ -130,6 +130,8 @@ const isServer = () => false
  * In table mode the keyboard moves through rows: `J` / `K` focus the next / previous row, `X`
  * selects it, `Enter` opens it (its first link); `?` lists them.
  *
+ * DataTable renders its own card. Place it directly inside AppTable without an extra Card or bg-card wrapper.
+ *
  * A row has no colour of its own. Mark one that needs attention (an overdue invoice) in its cells: a
  * `StatusCell` or `Badge` with `color` says why in words, also on a phone's card.
  *

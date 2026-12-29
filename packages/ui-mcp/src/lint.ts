@@ -1040,7 +1040,44 @@ export function lintUiSource(
       )
 
   // Only real class names: `ml-2` in copy, a label or a URL is not a class.
-  for (const m of classText(code).matchAll(PHYSICAL_CLASS)) {
+  const classes = classText(code)
+  for (const m of classes.matchAll(
+    /(?<![\w-])bg-(warning|success|info|destructive)\/[3-9]\d(?=[!\s]|$)/g,
+  ))
+    add(
+      'warn',
+      'status-tint',
+      m.index,
+      `'${m[0]}' can obscure status text.`,
+      `Use tone-${m[1]} bg-tone-soft/16 text-tone-text for a subtle status background.`,
+    )
+
+  if (code.includes('DataTable') && /\.[jt]sx$/.test(file)) {
+    const tables = new Set<number>()
+    for (const tag of code.matchAll(/<([A-Za-z][\w.]*)(?=[\s>])/g)) {
+      const end = openingTagEnd(code, tag.index)
+      if (code[end - 2] === '/') continue
+      if (
+        tag[1] !== 'Card' &&
+        !/(?:^|\s)bg-card(?=\s|$)/.test(classes.slice(tag.index, end))
+      )
+        continue
+      const close = closingTagStart(code, tag[1]!, end)
+      for (const table of code
+        .slice(end, close)
+        .matchAll(/<(?:\w+\.)?DataTable(?=[\s/>])/g))
+        tables.add(end + table.index)
+    }
+    for (const index of tables)
+      add(
+        'warn',
+        'table-card',
+        index,
+        'DataTable renders its own card.',
+        'Remove the surrounding Card or bg-card wrapper. Keep AppTable.',
+      )
+  }
+  for (const m of classes.matchAll(PHYSICAL_CLASS)) {
     const hint = logicalHint(m[0])
     add(
       style,

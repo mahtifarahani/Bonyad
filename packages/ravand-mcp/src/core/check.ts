@@ -35,7 +35,7 @@ import {
   wideTables,
   type VisualHit,
 } from './visual-checks.js'
-import { partsOutside } from './wrappers.js'
+import { partsOutside, wrappedTables } from './wrappers.js'
 
 export const RAVAND_MODULES = [
   'app',
@@ -90,6 +90,8 @@ export type RuleId =
   | 'short-title'
   | 'dialog-cancel'
   | 'duplicate-chart-color'
+  | 'status-tint'
+  | 'table-card'
   | 'wide-table'
   | 'form-card'
   | 'form-footer'
@@ -186,6 +188,9 @@ export const RULES: Record<RuleId, string> = {
     'FormDialog already renders its own Cancel button: forms inside FormDialog must not pass onCancel or render a second Cancel button.',
   'duplicate-chart-color':
     'Every status in a donut or chart map needs a distinct colour token so two statuses do not look identical.',
+  'table-card':
+    'DataTable renders its own card. Omit the surrounding Card or bg-card wrapper.',
+  'status-tint': 'Use tone-soft for subtle status backgrounds.',
   'wide-table':
     'Tables with more than 6 data columns should hide low-priority columns by default via columnVisibility or meta.hideBelow so 1440px screens do not clip behind sticky actions.',
   'persian-month-group':
@@ -1204,6 +1209,27 @@ export function check(
         report(rule, lineOf(stripped, index), message, fix, recipe)
     }
     if (!isCopiedUi) {
+      for (const index of wrappedTables(stripped))
+        suggest(
+          'table-card',
+          lineOf(stripped, index),
+          'DataTable renders its own card.',
+          'Remove the surrounding Card or bg-card wrapper. Keep AppTable.',
+          'offset-list',
+        )
+      for (const attr of stripped.matchAll(
+        /\bclassName\s*=\s*(?:"[^"]*"|'[^']*'|\{[^}]*\})/g,
+      ))
+        for (const m of attr[0].matchAll(
+          /(?<=[\s:"'\x60])bg-(warning|success|info|destructive)\/[3-9]\d(?=[!\s"'\x60])/g,
+        ))
+          suggest(
+            'status-tint',
+            lineOf(stripped, attr.index + m.index),
+            `'${m[0]}' can obscure status text.`,
+            `Use tone-${m[1]} bg-tone-soft/16 text-tone-text for a subtle status background.`,
+            'offset-list',
+          )
       if (stripped.includes('var(--'))
         visual(
           'status-color',

@@ -95,7 +95,11 @@ describe('DataTable', () => {
       fetch: fetchRows,
       url: '/list?q=nothing',
     })
-    expect(await screen.findByText('نتیجه‌ای پیدا نشد')).toBeTruthy()
+    expect(
+      (await screen.findByText('نتیجه‌ای پیدا نشد')).classList.contains(
+        'text-sm',
+      ),
+    ).toBe(true)
     fireEvent.click(
       screen.getAllByRole('button', { name: 'پاک کردن فیلترها' })[0],
     )
@@ -121,7 +125,11 @@ describe('DataTable', () => {
       columns,
       fetch: () => ({ items: [], total: 0 }),
     })
-    expect(await screen.findByText('موردی وجود ندارد')).toBeTruthy()
+    expect(
+      (await screen.findByText('موردی وجود ندارد')).classList.contains(
+        'text-sm',
+      ),
+    ).toBe(true)
   })
 
   describe('card mode (mobile & explicit layout)', () => {
