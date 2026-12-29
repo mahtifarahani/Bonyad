@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { Button, buttonVariants } from '@bonyad/ui/button'
 import { Toaster } from '@bonyad/ui/sonner'
 import { IconStar } from '@tabler/icons-react'
@@ -9,12 +9,16 @@ import { useI18n } from '../i18n/context'
 
 const id = 'bonyad-github-star'
 const week = 7 * 24 * 60 * 60 * 1000
+const subscribe = () => () => {}
+const getClient = () => true
+const getServer = () => false
 
 export function GitHubStarToast() {
   const {
     copy: { starPrompt },
     dark,
   } = useI18n()
+  const mounted = useSyncExternalStore(subscribe, getClient, getServer)
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -63,6 +67,8 @@ export function GitHubStarToast() {
       toast.dismiss(id)
     }
   }, [starPrompt])
+
+  if (!mounted) return null
 
   return <Toaster theme={dark ? 'dark' : 'light'} position="bottom-center" />
 }

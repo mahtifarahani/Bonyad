@@ -85,7 +85,7 @@ for (const page of pages) {
   html = replaceOnce(
     html,
     /<div id="root"><\/div>/,
-    `<div id="root">${page.html}</div>`,
+    `<div id="root" data-prerendered="${page.path}">${page.html}</div>`,
   )
   const dir = 'dist' + page.path
   mkdirSync(dir, { recursive: true })
