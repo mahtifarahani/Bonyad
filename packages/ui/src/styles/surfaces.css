@@ -129,13 +129,9 @@
   font-family: var(--ui-font-sans) !important;
 }
 
-/* Native Bonyad elevation, spacing, description, and close button polish for Sonner.
-   Default and loading toasts stay neutral (--popover / --border); semantic toasts
-   use a HeroUI-style soft card (light status tint, crisp 1px soft-tinted border,
-   and a bare coloured icon). */
+/* Native Bonyad elevation, description, close button and semantic surfaces for Sonner.
+   A semantic toast keeps the plain --popover surface: its 2px border has the icon's colour. */
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
   box-shadow: var(--shadow-overlay);
 }
 
@@ -150,111 +146,40 @@
 }
 
 [data-sonner-toaster]
-  [data-sonner-toast][data-styled='true']
-  [data-close-button] {
-  background: var(--normal-bg);
-  border-color: var(--normal-border);
-  color: var(--normal-text);
-}
-
-[data-sonner-toaster]
   [data-sonner-toast][data-styled='true']:hover
   [data-close-button]:hover {
   background: color-mix(in oklab, var(--normal-bg) 92%, var(--normal-text) 8%);
   border-color: var(--normal-border);
 }
 
+/* Room for the 20px icon of a semantic toast (Sonner's box is 16px). */
+[data-sonner-toaster]
+  [data-sonner-toast][data-styled='true']
+  [data-icon]:has(> svg.size-5) {
+  width: 20px;
+  height: 20px;
+}
+
 [data-sonner-toaster]
   [data-sonner-toast][data-styled='true'][data-type='success'] {
-  --toast-tone: var(--success-soft);
-  --toast-text: var(--success);
+  --normal-border: var(--success);
+  border-width: 2px;
 }
 
 [data-sonner-toaster]
   [data-sonner-toast][data-styled='true'][data-type='info'] {
-  --toast-tone: var(--info-soft);
-  --toast-text: var(--info);
+  --normal-border: var(--info);
+  border-width: 2px;
 }
 
 [data-sonner-toaster]
   [data-sonner-toast][data-styled='true'][data-type='warning'] {
-  --toast-tone: var(--warning-soft);
-  --toast-text: var(--warning);
+  --normal-border: var(--warning);
+  border-width: 2px;
 }
 
 [data-sonner-toaster]
   [data-sonner-toast][data-styled='true'][data-type='error'] {
-  --toast-tone: var(--destructive-soft);
-  --toast-text: var(--destructive);
-}
-
-[data-sonner-toaster]
-  [data-sonner-toast][data-styled='true']:is(
-    [data-type='success'],
-    [data-type='info'],
-    [data-type='warning'],
-    [data-type='error']
-  ) {
-  --normal-bg: color-mix(in oklab, var(--popover) 90%, var(--toast-tone) 10%);
-  --normal-border: color-mix(
-    in oklab,
-    var(--popover) 65%,
-    var(--toast-tone) 35%
-  );
-  --normal-text: color-mix(
-    in oklab,
-    var(--toast-text) 72%,
-    var(--popover-foreground) 28%
-  );
-}
-
-.dark
-  [data-sonner-toaster]
-  [data-sonner-toast][data-styled='true']:is(
-    [data-type='success'],
-    [data-type='info'],
-    [data-type='warning'],
-    [data-type='error']
-  ) {
-  --normal-bg: color-mix(in oklab, var(--popover) 88%, var(--toast-tone) 12%);
-  --normal-border: color-mix(
-    in oklab,
-    var(--popover) 70%,
-    var(--toast-tone) 30%
-  );
-  --normal-text: color-mix(
-    in oklab,
-    var(--toast-text) 82%,
-    var(--popover-foreground) 18%
-  );
-}
-
-[data-sonner-toaster]
-  [data-sonner-toast][data-styled='true']:is(
-    [data-type='success'],
-    [data-type='info'],
-    [data-type='warning'],
-    [data-type='error']
-  )
-  [data-description] {
-  color: color-mix(in oklab, var(--normal-text) 80%, transparent);
-}
-
-[data-sonner-toaster]
-  [data-sonner-toast][data-styled='true']:is(
-    [data-type='success'],
-    [data-type='info'],
-    [data-type='warning'],
-    [data-type='error']
-  )
-  [data-icon] {
-  --toast-svg-margin-start: 0px;
-  --toast-svg-margin-end: 0px;
-  width: 1.25rem;
-  height: 1.25rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin: 0;
+  --normal-border: var(--destructive);
+  border-width: 2px;
 }
