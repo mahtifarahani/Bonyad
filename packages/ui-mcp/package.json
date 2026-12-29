@@ -38,6 +38,7 @@
     "README.md"
   ],
   "type": "module",
+  "types": "./dist/index.d.ts",
   "exports": {
     "./doctor": {
       "types": "./dist/doctor.d.ts",

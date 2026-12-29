@@ -45,6 +45,7 @@
   "sideEffects": [
     "**/*.css"
   ],
+  "types": "./dist/index.d.ts",
   "exports": {
     "./styles.css": {
       "bonyad-source": "./src/styles/index.css",

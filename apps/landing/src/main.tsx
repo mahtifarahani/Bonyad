@@ -1,5 +1,5 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import {
   createRootRoute,
   createRoute,
@@ -91,11 +91,20 @@ void Promise.all([
 ]).then(() => {
   // Hidden by the script in index.html while the page was in another language.
   document.documentElement.style.visibility = ''
-  createRoot(document.getElementById('root')!).render(
+  const rootEl = document.getElementById('root')!
+  const app = (
     <StrictMode>
       <I18nProvider initialCode={initialCode}>
         <RouterProvider router={router} />
       </I18nProvider>
-    </StrictMode>,
+    </StrictMode>
   )
+  const currentPath = location.pathname.replace(/\/+$/, '') || '/'
+  if (rootEl.hasChildNodes() && rootEl.dataset.prerendered === currentPath) {
+    // Match the SSR match tree (no extra root Suspense wrapper in Matches).
+    router.ssr = { manifest: undefined }
+    hydrateRoot(rootEl, app)
+  } else {
+    createRoot(rootEl).render(app)
+  }
 })

@@ -3806,6 +3806,9 @@ export { useFieldError } from './hooks/useFieldError/useFieldError';
 export { type FieldProps, useFieldProps, type UseFieldPropsOptions, } from './hooks/useFieldProps/useFieldProps';
 export { useLeaveGuard } from './hooks/useLeaveGuard/useLeaveGuard';
 
+=== index.d.ts
+export {};
+
 === layouts/CommandPalette/CommandPalette.d.ts
 import { type ReactNode } from 'react';
 export interface CommandPaletteProps {

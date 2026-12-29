@@ -319,6 +319,11 @@ main :is(pre, .overflow-x-auto, [data-slot='table-container']) {
 .waves[data-motion='paused'] :is(.wave, use) {
   animation-play-state: paused;
 }
+@media (prefers-reduced-motion: reduce) {
+  .waves[data-motion='auto'] :is(.wave, use) {
+    animation: none;
+  }
+}
 @keyframes ripple {
   from {
     transform: skewY(7deg);

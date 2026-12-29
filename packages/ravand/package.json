@@ -43,6 +43,7 @@
   "sideEffects": [
     "**/*.css"
   ],
+  "types": "./dist/index.d.ts",
   "exports": {
     "./app": {
       "ravand-source": "./src/app/index.ts",

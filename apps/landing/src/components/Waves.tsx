@@ -23,22 +23,22 @@ const REDUCED = '(prefers-reduced-motion: reduce)'
 
 export function Waves() {
   const { copy } = useI18n()
-  // No window while the page is prerendered; the browser renders it afresh.
-  const [motion, setMotion] = useState<'still' | 'running' | 'paused'>(() =>
-    typeof window !== 'undefined' && window.matchMedia(REDUCED).matches
-      ? 'still'
-      : 'running',
+  // Start in 'auto' so hydration matches the prerendered HTML; CSS still honors
+  // prefers-reduced-motion before JS runs, and the effect syncs the toggle state.
+  const [motion, setMotion] = useState<'auto' | 'still' | 'running' | 'paused'>(
+    'auto',
   )
   useEffect(() => {
     const preference = window.matchMedia(REDUCED)
     function onChange() {
       setMotion(preference.matches ? 'still' : 'running')
     }
+    onChange()
     preference.addEventListener('change', onChange)
     return () => preference.removeEventListener('change', onChange)
   }, [])
 
-  const paused = motion !== 'running'
+  const paused = motion === 'still' || motion === 'paused'
   const label = paused ? copy.common.resumeWaves : copy.common.pauseWaves
 
   return (

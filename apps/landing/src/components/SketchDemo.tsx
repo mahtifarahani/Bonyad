@@ -166,16 +166,9 @@ export function SketchDemo({ compact = false }: { compact?: boolean }) {
   const { formatNumber, formatDigits } = useLocale()
   const { demo } = copy.sketchPage
   const rootRef = useRef<HTMLElement>(null)
-  const [reducedMotion, setReducedMotion] = useState(() =>
-    compact
-      ? true
-      : typeof window !== 'undefined' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  )
+  const [reducedMotion, setReducedMotion] = useState(compact)
   const [inView, setInView] = useState(true)
-  const [tabVisible, setTabVisible] = useState(() =>
-    typeof document === 'undefined' ? true : !document.hidden,
-  )
+  const [tabVisible, setTabVisible] = useState(true)
   const [elapsedMs, setElapsedMs] = useState(0)
 
   const elapsedRef = useRef(0)
@@ -185,6 +178,7 @@ export function SketchDemo({ compact = false }: { compact?: boolean }) {
     if (compact) return
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
     const onMediaChange = () => setReducedMotion(media.matches)
+    onMediaChange()
     media.addEventListener('change', onMediaChange)
     return () => media.removeEventListener('change', onMediaChange)
   }, [compact])
@@ -207,6 +201,7 @@ export function SketchDemo({ compact = false }: { compact?: boolean }) {
   useEffect(() => {
     if (compact) return
     const onVisibility = () => setTabVisible(!document.hidden)
+    onVisibility()
     document.addEventListener('visibilitychange', onVisibility)
     return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [compact])
