@@ -1,3 +1,9 @@
+## [2.4.1](https://github.com/mahtifarahani/Bonyad/compare/2.4.0...2.4.1) (2026-12-29)
+
+### Bug Fixes
+
+* **ravand:** keep a phone drawer from jumping up when a menu link closes it ([0a4d1a1](https://github.com/mahtifarahani/Bonyad/commit/0a4d1a10751bd18c60b64c502eacdbdeaf7f94ef))
+
 ## [2.4.0](https://github.com/mahtifarahani/Bonyad/compare/2.3.0...2.4.0) (2026-12-29)
 
 ### Features

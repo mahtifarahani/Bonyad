@@ -1,6 +1,6 @@
 {
   "name": "@bonyad/ui",
-  "version": "2.4.1-alpha.1",
+  "version": "2.4.1",
   "description": "shadcn/ui on UI SDK for React apps in any language, RTL or LTR. Start here. For an admin panel add @bonyad/ravand; if you code with an AI assistant, add @bonyad/ui-mcp too.",
   "keywords": [
     "bonyad",
