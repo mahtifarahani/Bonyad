@@ -1,3 +1,17 @@
+## [2.3.0](https://github.com/mahtifarahani/Bonyad/compare/2.2.0...2.3.0) (2026-12-29)
+
+### Features
+
+* **landing:** invite visitors to star Bonyad with a localized reminder ([0ae41df](https://github.com/mahtifarahani/Bonyad/commit/0ae41df897b9543c93fb163e0915cf99dc92843e))
+* **ravand:** add menu badges, guard ready, PageLayout fill and load more ([b841160](https://github.com/mahtifarahani/Bonyad/commit/b84116096d4571125456c9999064b702c706caf6))
+* **ui:** follow the nearest dir, update YekanBakh and refine the calendar and sidebar ([21e37c2](https://github.com/mahtifarahani/Bonyad/commit/21e37c2a1885acebd52ce144920ff54c6d81b763))
+
+### Bug Fixes
+
+* **mcp:** stop false ravand check errors and report content hidden by render ([51aab0a](https://github.com/mahtifarahani/Bonyad/commit/51aab0ada5c857d29f52bbf995199a107e22c03f))
+* **ravand:** reduce table message titles and flag nested cards and strong status tints ([042da8d](https://github.com/mahtifarahani/Bonyad/commit/042da8d0185ad7cfcc9b0fb5910334f2590c36c7))
+* **ui:** keep the browser's autofill colour inside the input group ([7cc5d36](https://github.com/mahtifarahani/Bonyad/commit/7cc5d36398e121c64f93ffa0b4037bd3a24cb853))
+
 ## [2.2.0](https://github.com/mahtifarahani/Bonyad/compare/2.1.0...2.2.0) (2026-12-29)
 
 ### Features
