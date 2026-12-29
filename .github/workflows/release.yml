@@ -40,6 +40,18 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
 
+      # Restore previous task results. Turbo checks each task's input hash before reuse.
+      # Include cross-workspace sources read directly by the docs and demo tooling.
+      - name: Cache Turbo tasks
+        uses: actions/cache@v6
+        env:
+          TURBO_CACHE_PREFIX: turbo-${{ runner.os }}-node24-${{ hashFiles('pnpm-lock.yaml', 'turbo.json', 'docs/*.md', 'packages/*/README.md', 'apps/demo/src/**', 'apps/demo/recipes.json', 'scripts/**', 'packages/ui/src/lib/ui-strings.tsx') }}-
+        with:
+          path: .turbo/cache
+          key: ${{ env.TURBO_CACHE_PREFIX }}${{ github.sha }}
+          restore-keys: |
+            ${{ env.TURBO_CACHE_PREFIX }}
+
       - name: Lint and format check
         run: pnpm lint
 
@@ -63,6 +75,17 @@ jobs:
           pnpm --filter @bonyad/ravand-mcp test:scaffold
           pnpm --filter @bonyad/evals sanity
           pnpm --filter @bonyad/evals baseline
+
+      # Preserve executable bits and hidden files for the fresh npm installs.
+      - name: Archive verified packages
+        run: tar -cf packages.tar packages/*/dist packages/*-mcp/data
+
+      - name: Keep packages for smoke tests
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-packages
+          path: packages.tar
+          retention-days: 1
 
       # The demo's tests import its API client, which needs the built @bonyad/ui. With a path outside
       # apps, the artifact's root is the repository's.
@@ -115,6 +138,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
@@ -162,12 +186,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
 
-      - name: Build packages
-        run: pnpm --filter './packages/*' build
+      - name: Get verified packages
+        uses: actions/download-artifact@v4
+        with:
+          name: verified-packages
+
+      - name: Restore package outputs
+        run: tar -xf packages.tar
 
       - name: Install, build and open the app
         run: pnpm --filter @bonyad/smoke smoke ${{ matrix.app }}
