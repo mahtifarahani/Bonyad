@@ -1,12 +1,19 @@
 <div align="center">
 
-<img src="assets/bonyad-logo.svg" width="80" height="80" alt="Bonyad" />
+<a href="https://bonyad-landing.vercel.app/sketch">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/bonyad-panel.png">
+    <img src="assets/bonyad-panel.gif" width="800" alt="Bonyad Sketch turns a prompt into an orders panel with search and status filters. A follow-up request renames and restyles the New order button.">
+  </picture>
+</a>
 
-# Bonyad · بنیاد
+# Bonyad · بنیاد، پنل‌ساز ری‌اکت
 
-**The open-source UI and admin panel foundation for React apps in any language, RTL or LTR — built on shadcn/ui, UI SDK, and TanStack.**
+<p dir="rtl"><a href="assets/bonyad-panel-fa.gif">تماشای گیف فارسی</a> · <strong>با هوش مصنوعی پنل مدیریت بسازید.</strong> در اسکچ به فارسی بنویسید «فهرست سفارش‌ها رو با جست‌وجو و فیلتر وضعیت بساز». پیش‌نمایش را ببینید، روی هر بخش کلیک کنید و تغییر دلخواهتان را بنویسید.</p>
 
-Zero lock-in · Language apart from direction · URL-driven lists &amp; reusable forms · AI-native MCP &amp; CLI
+**Open-source React admin panel builder with AI-assisted prototyping.**
+
+Describe a screen in [Sketch](https://bonyad-landing.vercel.app/sketch), then click to refine it. In your editor, Bonyad’s MCP servers give AI assistants the same components, working examples, and code checks your team uses.
 
 [Website](https://bonyad-landing.vercel.app) · [Documentation](https://bonyad-landing.vercel.app/docs) · [npm packages](#packages) · [UI guide](packages/ui/README.md) · [Ravand guide](packages/ravand/README.md) · [Explore the demo](apps/demo)
 

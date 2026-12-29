@@ -2,9 +2,9 @@ import type { LandingCopy } from '../types'
 
 const en: LandingCopy = {
   meta: {
-    title: 'Bonyad · React admin panels for any language, RTL or LTR',
+    title: 'Bonyad · Open-source React admin panel builder',
     description:
-      'Build React admin panels in any language, RTL or LTR, with language and direction set separately. Shared design system, TanStack routing, permissions, tables, forms, and AI checks.',
+      'Prototype an admin panel with AI in Sketch, then build with React forms, tables, and permissions. Choose the language and layout direction independently.',
     sketchTitle: 'Sketch · Prototype admin panels by chat',
     sketchDescription:
       'Sketch is a chat-driven prototyping tool built on Bonyad. Describe a page in plain language; an agent builds a real Ravand panel with mock data beside the chat.',
