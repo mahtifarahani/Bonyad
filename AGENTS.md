@@ -116,4 +116,9 @@ a public API.
   with `'use client'`, so `@bonyad/ui` works from server components.
 - **Commits:** Conventional Commits (commitlint). They drive semantic-release, and all published
   packages share one version.
+- **Before a push, test what CI has, not what this machine has.** CI's browser jobs don't build: they
+  get only the `sites` artifact of `.github/workflows/checks.yml`. A test that imports a package or
+  reads a built file passes locally from a leftover `dist` and fails there. After adding such a
+  test, run it in a clean clone with only the artifact's paths copied in, and add what is missing to
+  the artifact. After a visual change, run `pnpm test:visual:baselines` and commit the images.
 - **Dependencies:** use the latest stable versions.
