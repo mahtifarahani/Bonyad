@@ -1,3 +1,19 @@
+## [2.4.0](https://github.com/mahtifarahani/Bonyad/compare/2.3.0...2.4.0) (2026-12-29)
+
+### Features
+
+* **demo:** add workspace switcher, grouped settings menu and in-memory session recipes ([9ea4618](https://github.com/mahtifarahani/Bonyad/commit/9ea4618faf78de839e1e949c7934c9eb9e104f2c))
+* **mcp:** scaffold project files and cover the new recipes in search and checks ([33e4c13](https://github.com/mahtifarahani/Bonyad/commit/33e4c13ee19dc396cd125841c3327a497190f252))
+* **ravand:** add menu groups and a vertical TabLayout with filterTabs ([666f633](https://github.com/mahtifarahani/Bonyad/commit/666f633f6ba00a6c9cff5fb77e936cbbaaa88645))
+* **ui:** add count badges and money format options, align items in cards ([b5fffd9](https://github.com/mahtifarahani/Bonyad/commit/b5fffd9ebaa79877c67118df5b36107cf687db11))
+
+### Bug Fixes
+
+* **landing:** hydrate prerendered pages to prevent hero animation restart ([e36b367](https://github.com/mahtifarahani/Bonyad/commit/e36b367a67ace0d38f92f2e9d3746c2ffa83d871))
+* **packages:** declare top-level types entry for subpath packages ([5c2807c](https://github.com/mahtifarahani/Bonyad/commit/5c2807c08da3e4e483c70eef743d08ebb4ac0675))
+* **ravand:** open the shortcut list with the Persian question mark ([c69a326](https://github.com/mahtifarahani/Bonyad/commit/c69a326b7aa29cdd55d656d9ab9fbdfd2cb84704))
+* **ui:** use text-sm for EmptyTitle by default ([8935391](https://github.com/mahtifarahani/Bonyad/commit/8935391e103b2431dcf2e534c7e8c9e7a6c87507))
+
 ## [2.3.0](https://github.com/mahtifarahani/Bonyad/compare/2.2.0...2.3.0) (2026-12-29)
 
 ### Features
