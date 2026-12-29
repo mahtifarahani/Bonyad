@@ -72,8 +72,8 @@ jobs:
           path: packages.tar
           retention-days: 1
 
-      # The demo's tests import its API client, which needs the built @bonyad/ui. With a path outside
-      # apps, the artifact's root is the repository's.
+      # The demo's tests import its API client and session, which need the built @bonyad/ui and
+      # @bonyad/ravand. With a path outside apps, the artifact's root is the repository's.
       - name: Keep the built sites for the browser tests
         uses: actions/upload-artifact@v4
         with:
@@ -83,6 +83,7 @@ jobs:
             apps/demo/dist
             apps/frontend-hub/dist
             packages/ui/dist
+            packages/ravand/dist
           retention-days: 1
 
   browser:
