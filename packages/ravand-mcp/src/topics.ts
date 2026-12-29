@@ -103,11 +103,10 @@ export const TOPICS: Topic[] = [
     note: '`guard()` sends a signed-out user to `auth.loginPath?redirect=…`; the page is yours: a route outside the protected layout, with `useAppForm` and `field.PasswordInput`.',
   },
   {
-    missing: 'nested or grouped menu entries',
-    aliases:
-      'submenu|sub menu|nested menu|menu group|group menu|menu section|multi level menu|زیرمنو|زیر منو',
+    missing: 'nested submenu entries',
+    aliases: 'submenu|sub menu|nested menu|multi level menu|زیرمنو|زیر منو',
     targets: ['useMenu', 'MainLayout', 'TabLayout', 'ui:sidebar'],
-    note: '`MainLayout` lists the routes with `staticData.menu` in one level. Put child pages in tabs (`TabLayout`), or build your own shell from `useMenu` and `@bonyad/ui/sidebar`.',
+    note: '`MainLayout` supports flat sections with `staticData.menu.group`, not nested submenus. Put child pages in tabs (`TabLayout`), or build your own shell from `useMenu` and `@bonyad/ui/sidebar`.',
   },
   {
     missing: 'counter on a menu entry',
@@ -125,9 +124,15 @@ export const TOPICS: Topic[] = [
   {
     missing: 'user menu',
     aliases:
-      'user menu|account menu|profile menu|avatar menu|header menu|header toolbar|top bar|tenant switch|branch switch|workspace switch',
+      'user menu|account menu|profile menu|avatar menu|header menu|header toolbar|top bar',
     targets: ['MainLayout', 'ui:dropdown-menu', 'ui:avatar'],
     note: 'A scaffolded panel has one: `modules/Panel/components/UserMenu`. In your own, pass it in `MainLayout`’s `toolbar` (header) or `brand` (top of the sidebar).',
+  },
+  {
+    aliases:
+      'workspace switcher|project switcher|branch switcher|tenant switcher|workspace switch|project switch|branch switch|tenant switch|change workspace|change project|change branch|change tenant|choose workspace|choose project|choose branch|choose tenant|retainSearchParams|retain search params|global workspace|global project|url every page|param every page|keep workspace url|keep project url',
+    targets: ['workspace-switcher', 'MainLayout', 'setup', 'ui:select'],
+    note: 'Declare the param in `validateSearch` on `routes/(app)/__layout.tsx` with `search: { middlewares: [retainSearchParams(["workspace"])] }`, then read it with `useWorkspace()` in your queries. See the `workspace-switcher` recipe.',
   },
   {
     missing: 'live updates',
@@ -582,9 +587,9 @@ export const TOPICS: Topic[] = [
   },
   {
     aliases:
-      'authentication|auth|session|logout|token|current user|login user|who is logged in|redirect to login|signed in|احراز هویت',
-    targets: ['setup', 'guard', 'useCan', 'clearRememberedLists'],
-    note: '`modules/Panel/auth.ts` holds the session as `RavandAuth`: `isAuthenticated`, `can`, `loginPath`. A session restored by a request after a reload: `guard({ ready })`.',
+      'authentication|auth|session|logout|token|current user|login user|who is logged in|redirect to login|signed in|refresh token|in memory token|احراز هویت',
+    targets: ['real-api', 'guard', 'setup', 'useCan', 'clearRememberedLists'],
+    note: 'Keep access tokens in memory in `modules/Auth/session.ts` (`real-api` recipe) with `wireSession()` for single-flight 401 refresh and `guard({ ready: restoreSession })` on `routes/(app)/__layout.tsx`.',
   },
   {
     aliases:
@@ -600,9 +605,15 @@ export const TOPICS: Topic[] = [
   },
   {
     aliases:
-      'menu|menu item|sidebar item|add sidebar|add to menu|sidebar menu|menu order|menu icon|navigation|main menu|menu link|nav',
-    targets: ['staticData', 'useMenu', 'MainLayout', 'useBreadcrumbs'],
-    note: 'A route with `staticData.menu` is in the menu; `menu.order` sorts it.',
+      'menu|menu item|sidebar item|add sidebar|add to menu|sidebar menu|menu order|menu icon|navigation|main menu|menu link|nav|menu group|group menu|menu section|menu heading|sidebar group|sidebar section|گروه منو|دسته بندی منو',
+    targets: [
+      'staticData',
+      'useMenu',
+      'MainLayout',
+      'CommandPalette',
+      'useBreadcrumbs',
+    ],
+    note: 'A route with `staticData.menu` is in the menu; `menu.order` sorts it and `menu.group` puts it under a section heading in the sidebar, mobile drawer and `CommandPalette`.',
   },
   {
     aliases: 'breadcrumb|page path|record name in breadcrumb|dynamic title',
@@ -731,8 +742,14 @@ export const TOPICS: Topic[] = [
     targets: ['page:board-schedule-and-map'],
   },
   {
+    aliases:
+      'second menu|settings menu|settings sidebar|settings nav|settings navigation|vertical tab|vertical tabs|vertical menu|vertical nav|sub menu settings|section menu|inner menu|settings with menu|منوی دوم|منوی تنظیمات|سایدبار تنظیمات|منوی عمودی|تب عمودی',
+    targets: ['settings-with-menu', 'TabLayout', 'page:settings', 'tabs'],
+    note: 'Use `<TabLayout orientation="vertical">` with `staticData: { title, permission, tab: { order, group } }` on child routes: start-aligned grouped links on desktop and a bottom-drawer `Select` on phones. See the `settings-with-menu` recipe.',
+  },
+  {
     aliases: 'settings|settings page|settings form|profile settings',
-    targets: ['page:settings', 'tabs', 'form'],
+    targets: ['page:settings', 'settings-with-menu', 'TabLayout', 'form'],
   },
   {
     aliases:

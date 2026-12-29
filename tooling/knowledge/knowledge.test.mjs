@@ -363,6 +363,19 @@ test('value and type exports are apart, and Import: lines are valid', () => {
   ])
   assert.deepEqual(uiComponent('date-picker').typeExports, ['DatePickerProps'])
   assert.ok(uiComponent('number-input').valueExports.includes('useNumberInput'))
+  for (const name of ['defineChart', 'barY', 'scaleBand', 'tooltip'])
+    assert.ok(
+      uiComponent('chart').valueExports.includes(name),
+      `chart valueExports misses ${name}`,
+    )
+  assert.match(
+    uiDocs.docs['chart.md'],
+    /scale:\s*scaleLinear\(\)\.domain\(\[0,\s*max\]\)/,
+  )
+  assert.match(
+    uiDocs.docs['alert.md'],
+    /<Alert color="warning"><IconAlertTriangle \/>/,
+  )
   for (const c of ui.components) {
     const doc = uiDocs.docs[`${c.name}.md`]
     const importLine = /^- Import: `import \{ ([^}]*) \}/m.exec(doc)?.[1] ?? ''
@@ -396,12 +409,14 @@ test('value and type exports are apart, and Import: lines are valid', () => {
   )
   assert.deepEqual(
     exportEntries(
-      'type A = string\nexport { b, type C }\nexport type { A }\nexport interface D {}\n',
+      "type A = string\nexport { b, type C }\nexport type { A }\nexport interface D {}\nexport { e, type F } from 'pkg'\n",
     ),
     [
       { name: 'b', isType: false },
       { name: 'C', isType: true },
       { name: 'A', isType: true },
+      { name: 'e', isType: false },
+      { name: 'F', isType: true },
       { name: 'D', isType: true },
     ],
   )

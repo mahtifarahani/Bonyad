@@ -275,7 +275,28 @@ describe('duplicate-chart-color', () => {
       const c = (s) => ORDER_STATUS_COLORS[s]
       radialArc(slices, {})`
     expect(count(duplicateChartColors(badChart, named))).toBe(1)
+    const aliased = `import { PROPERTY_STATUS_COLORS as COLORS } from './constants'
+      defineChart({ color: { range: Object.values(COLORS) } })`
+    expect(count(duplicateChartColors(aliased, named))).toBe(1)
     expect(count(duplicateChartColors(goodChart, named))).toBe(0)
+  })
+
+  it('ignores `as const` before an export and unrelated badge maps in other modules', () => {
+    const withAsConst = namedBadgeColors(
+      new Map([
+        [
+          'modules/System/constants.ts',
+          `export const STEPS = ['a', 'b'] as const
+export const AI_STATUS_COLORS = { FAILED: 'destructive', TIMED_OUT: 'destructive' }`,
+        ],
+      ]),
+    )
+    expect([...withAsConst.keys()]).toEqual(['AI_STATUS_COLORS'])
+    const unrelatedChart = `export function UsagePage() {
+      const def = defineChart({ marks: [] })
+      return <Chart definition={def} />
+    }`
+    expect(count(duplicateChartColors(unrelatedChart, withAsConst))).toBe(0)
   })
 })
 
@@ -406,6 +427,31 @@ describe('persian-month-group', () => {
         ),
       ),
     ).toBe(0)
+    expect(
+      count(
+        persianMonthGrouping(
+          'modules/Reports/modules/Usage/Page.tsx',
+          `const top = [...topicTotals.entries()].toSorted((a, b) => b[1] - a[1]).slice(0, 7)`,
+        ),
+      ),
+    ).toBe(0)
+    expect(
+      count(
+        persianMonthGrouping(
+          'modules/Reports/modules/Usage/Page.tsx',
+          `const month = date.toISOString().slice(0).slice(0, 7)`,
+        ),
+      ),
+    ).toBe(1)
+    // Date string expressions chained with parens are still flagged.
+    expect(
+      count(
+        persianMonthGrouping(
+          'modules/Reports/modules/Usage/Page.tsx',
+          `const month = new Date(row.createdAt).toISOString().slice(0, 7)`,
+        ),
+      ),
+    ).toBe(1)
   })
 })
 

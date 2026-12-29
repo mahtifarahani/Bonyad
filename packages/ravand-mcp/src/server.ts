@@ -54,7 +54,17 @@ function codeFence(path: string, code: string) {
     ? 'tsx'
     : path.endsWith('.css')
       ? 'css'
-      : 'ts'
+      : path.endsWith('.json')
+        ? 'json'
+        : path.endsWith('.yaml') || path.endsWith('.yml')
+          ? 'yaml'
+          : path.endsWith('.html')
+            ? 'html'
+            : path.endsWith('.md')
+              ? 'md'
+              : path.endsWith('.gitignore')
+                ? ''
+                : 'ts'
   return `${fence}${lang}\n${code.trimEnd()}\n${fence}`
 }
 

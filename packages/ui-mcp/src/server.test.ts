@@ -416,6 +416,18 @@ describe('@bonyad/ui-mcp', () => {
     ])
       expect(text).toContain(part)
     expect(text).toMatch(/import \{[^}]*\blineY\b[^}]*\} from '@/)
+    expect(text).toMatch(
+      /^- Import: `import \{[^`]*\bdefineChart\b[^`]*\bscaleBand\b[^`]*\btooltip\b[^`]*\} from '@bonyad\/ui\/chart'`$/m,
+    )
+
+    // Batched compact responses keep the @bonyad/ui/<name> import in examples so they run as-is.
+    const batch = await call('ui_get_component', {
+      names: ['chart', 'card'],
+    })
+    expect(batch.text).toMatch(
+      /import \{[^}]*\bbarY\b[^}]*\bdefineChart\b[^}]*\bscaleBand\b[^}]*\btooltip\b[^}]*\} from '@bonyad\/ui\/chart'/,
+    )
+    expect(batch.text).toContain("from '@bonyad/ui/card'")
   })
 
   it('states the digits rule in the instructions and the persian page', async () => {

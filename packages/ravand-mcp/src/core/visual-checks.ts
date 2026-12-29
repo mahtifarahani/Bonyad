@@ -19,7 +19,11 @@ const STATUS_COLOR = /^(?:success|warning|info|destructive)$/
 /** `const X = { key: 'color' }` and `const X = { key: { color: 'color' } }`, when every value is a colour. */
 function colorMaps(text: string, isColor: RegExp) {
   const maps: { name: string; index: number; colors: ColorMap }[] = []
-  for (const match of text.matchAll(/\bconst\s+(\w+)[^=;]*=\s*(?=\{)/g)) {
+  // Skip `as const` followed by another declaration (`as const\nexport const X = {`), which
+  // previously matched `const export` and flagged every chart file that had an `export`.
+  for (const match of text.matchAll(
+    /(?<!\bas\s)\bconst\s+(\w+)(?:\s*:\s*[^=;]+)?\s*=\s*(?=\{)/g,
+  )) {
     const open = match.index + match[0].length
     const body = text.slice(open + 1, closing(text, open))
     const entries = [
@@ -100,8 +104,27 @@ export function duplicateChartColors(
       /^import\b[\s\S]*?from\s+['"][^'"]+['"]/gm,
       (m) => m.replace(/[^\n]/g, ' '),
     )
+    const imported = new Map<string, string[]>()
+    for (const stmt of text.matchAll(
+      /^import\b\s*(?:type\s+)?\{([^}]*)\}\s*from\s+['"][^'"]+['"]/gm,
+    )) {
+      for (const part of stmt[1]!.split(',')) {
+        const [exported, local = exported] = part.trim().split(/\s+as\s+/)
+        if (!exported || !local || !namedBadges.has(exported)) continue
+        const bindings = imported.get(exported) ?? []
+        bindings.push(local)
+        imported.set(exported, bindings)
+      }
+    }
+    const localMaps = new Set(
+      colorMaps(text, BADGE_COLOR).map(({ name }) => name),
+    )
     for (const [name, colors] of namedBadges) {
-      const ref = new RegExp(`\\b${name}\\b`).exec(nonImport)
+      const bindings = [...(imported.get(name) ?? [])]
+      if (localMaps.has(name)) bindings.push(name)
+      const ref = bindings
+        .map((binding) => new RegExp(`\\b${binding}\\b`).exec(nonImport))
+        .find(Boolean)
       if (!ref) continue
       const dup = firstDuplicateColor(colors, (v) => v)
       if (!dup) continue
@@ -472,6 +495,28 @@ export function sidebarGrids(file: string, text: string): VisualHit[] {
   return hits
 }
 
+/** Walks back from a closing `)` to find the callee identifier right before its matching `(`. */
+function calleeBeforeParen(
+  text: string,
+  closeIndex: number,
+): string | undefined {
+  let depth = 0
+  for (let i = closeIndex; i >= 0; i--) {
+    const ch = text[i]
+    if (ch === ')') depth++
+    else if (ch === '(') {
+      depth--
+      if (depth === 0) {
+        return /(\b\w+)\s*$/.exec(text.slice(0, i))?.[1]
+      }
+    }
+  }
+  return undefined
+}
+
+const ARRAY_METHODS =
+  /^(?:toSorted|sort|filter|map|flatMap|flat|reverse|toReversed|concat|entries|keys|values|from|of)$/
+
 /**
  * Grouping dates by Gregorian month (`.slice(0, 7)` or `.getMonth()`) in a Persian (`fa-IR`)
  * panel's charts, dashboards, or mocks splits Jalali months across two buckets.
@@ -493,13 +538,17 @@ export function persianMonthGrouping(file: string, text: string): VisualHit[] {
     /(\b\w+|\))\s*\.slice\(\s*0\s*,\s*7\s*\)/g,
   )) {
     const receiver = match[1]!
-    if (
+    if (receiver === ')') {
+      const callee = calleeBeforeParen(text, match.index)
+      if (callee && ARRAY_METHODS.test(callee)) continue
+    } else if (
       /^(?:data|list|arr|array|series|people|staff|children)$/i.test(
         receiver,
       ) ||
       (/s$/i.test(receiver) && !/(?:ts|millis|expires)$/i.test(receiver))
-    )
+    ) {
       continue
+    }
     hits.push({ index: match.index, message, fix })
   }
   for (const match of text.matchAll(/\.get(?:UTC)?Month\(\s*\)/g)) {

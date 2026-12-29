@@ -66,6 +66,7 @@ const CHART_FUNCTIONS = [
   '- Series take `--chart-1..5` in order; others: `color: { domain, range }` in `defineChart`. A line is 2.25 px, an area 20% opaque.',
   '- Bars and areas on one `x` stack; `layout: group({ padding: 0.16 })` puts bars side by side. The gap between bars is the scale’s: `scaleBand().padding(0.25)`.',
   '- An axis is `scales: { y: { scale: scaleLinear, nice, grid, axis } }`: `grid: true` draws lines, `axis: { line: false, ticks: { size: 0, format } }` is the quiet look, `axis: false` hides it. A donut has `scales: { x: null, y: null }`.',
+  '- To fix a domain (such as starting a `lineY` axis at `0`), pass a scale instance (`scale: scaleLinear().domain([0, max])`), not a factory arrow `() => ...` (a factory re-infers the domain from the data).',
   "- No tooltip until `tooltip` is in `defineChart` (`focus: 'group-x'` for every series of an `x`). The legend is `ChartLegend`.",
 ].join('\n')
 
@@ -175,12 +176,36 @@ function ViewSwitcher() {
       '`Card` has the vertical padding and the gap between its parts, and the parts have only the side padding. So no `p-*` / `py-*` on `CardContent`: it doubles the space. For a tighter card use `size="sm"`.',
       'In a form, put `<form>` around `Card`. Inside it, the form hides the parts from the gap: then give it `className="flex flex-col gap-(--card-spacing)"`.',
       'A title with an icon: put the icon inside `CardTitle`, and mute only the icon: `<CardTitle className="flex items-center gap-2"><IconPackage className="size-4 text-muted-foreground" />سفارش‌ها</CardTitle>`. `CardTitle` takes the colour around it (so it works on `bg-primary`): inside a `text-muted-foreground` wrapper the title turns grey.',
-      "`CardTitle` is a `<div>`. Where it names a page or a section, make it a heading: `<CardTitle render={<h2 />}>`. Right under the page's title it is an `<h2>`; an `<h3>` only inside a section that has its own `<h2>`.",
+      "`CardTitle` is a `<div>`. Where it names a page or a section, make it a heading: `<CardTitle render={<h2>Title</h2>} />` (putting the text inside `<h2>` keeps Biome/ESLint heading-content rules green). Right under the page's title it is an `<h2>`; an `<h3>` only inside a section that has its own `<h2>`.",
+    ],
+  },
+  item: {
+    notes: [
+      'Inside `CardContent`, default (borderless) `Item`s automatically outdent their padding so icons and text align flush with `CardTitle` and rows stay compact; `variant="outline"` and `variant="muted"` keep their box edges aligned with `CardTitle`.',
+    ],
+  },
+  alert: {
+    example: `import { IconAlertTriangle } from '@tabler/icons-react'
+import { Alert, AlertDescription, AlertTitle } from '@bonyad/ui/alert'
+
+export function UnsavedChangesAlert() {
+  return (
+    <Alert color="warning">
+      <IconAlertTriangle aria-hidden />
+      <AlertTitle>هشدار</AlertTitle>
+      <AlertDescription>تغییرات بدون ذخیره از دست می‌روند.</AlertDescription>
+    </Alert>
+  )
+}`,
+    notes: [
+      'Use `color` for semantic status (`<Alert color="warning">`, `info`, `success`, `destructive`) rather than hand-written `tone-*` / `bg-tone-soft/*` classes — `Alert` applies the border, tinted surface and text tokens itself.',
+      'Put a Tabler icon (e.g. `<IconAlertTriangle />`) as a direct child of `<Alert>` so the 2-column grid places the icon at the inline start and aligns `AlertTitle` and `AlertDescription` in column 2; without an icon, text starts flush at the leading edge. Example: `<Alert color="warning"><IconAlertTriangle /><AlertTitle>هشدار</AlertTitle><AlertDescription>تغییرات بدون ذخیره از دست می‌روند.</AlertDescription></Alert>`.',
     ],
   },
   badge: {
     notes: [
       'A status: `<Badge variant="secondary" color="success">` (soft). `success` paid, active; `warning` waiting; `info` in transit; `destructive` failed; `secondary` no meaning.',
+      'A count (menu, tab or notification counter): `<Badge shape="count" variant="secondary">۳</Badge>` — a 24×24 circle for one digit (Latin or Persian) and a pill for two or more, with `tabular-nums`.',
       '`secondary` with a colour, and `destructive`, are transparent tints. On a picture or a colour use `default` or `secondary`, or put a solid background behind it: `<span className="inline-flex rounded-full bg-card"><Badge variant="destructive">…</Badge></span>`.',
     ],
   },

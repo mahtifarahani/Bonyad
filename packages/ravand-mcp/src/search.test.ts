@@ -132,6 +132,24 @@ describe('Ravand concept search', () => {
     ['warn when closing a half filled form', 'useLeaveGuard'],
     ['فرم نصفه پر شده و کاربر میره بیرون', 'useLeaveGuard'],
     ['server rejects a field, show why on it', 'ErrorsAdapter'],
+    [
+      'global project / workspace switcher kept in the url on every page',
+      'workspace-switcher',
+    ],
+    ['retainSearchParams', 'workspace-switcher'],
+    ['انتخاب پروژه در همه صفحات', 'workspace-switcher'],
+    ['تغییر فضای کاری', 'workspace-switcher'],
+    ['تغییر شعبه', 'workspace-switcher'],
+    ['entekhab proje', 'workspace-switcher'],
+    ['taghir fazaye kari', 'workspace-switcher'],
+    ['taghir shobe', 'workspace-switcher'],
+    ['second menu inside a settings page', 'settings-with-menu'],
+    ['settings sidebar navigation', 'settings-with-menu'],
+    ['vertical tabs with groups', 'settings-with-menu'],
+    ['منوی دوم داخل صفحه تنظیمات', 'settings-with-menu'],
+    ['سایدبار تنظیمات', 'settings-with-menu'],
+    ['menu dovom tanzimat', 'settings-with-menu'],
+    ['tab amoodi', 'settings-with-menu'],
   ])('loose wording: %s → %s', (query, expected) => {
     expect(searchRavand(k, query)[0]).toMatchObject({ id: expected })
     expect(searchRavand(k, query)[0]?.weak).toBeUndefined()

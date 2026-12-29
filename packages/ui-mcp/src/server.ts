@@ -131,11 +131,6 @@ function batchPage(page: string, name: string, omitExample = false): string {
     .replace(/^- Type import: .*\n/m, '')
     .replace(/^- More examples: .*\n/m, '')
     .replace("; see @bonyad/ravand's `fields.md`", '')
-    // The `Import:` line has them.
-    .replace(
-      new RegExp(`^import \\{[^}]*\\} from '@bonyad/ui/${name}'\\n`, 'gm'),
-      '',
-    )
   const [head, first, ...rest] = doc.split(/^## Example$/m)
   if (first === undefined) return doc
   if (omitExample) {

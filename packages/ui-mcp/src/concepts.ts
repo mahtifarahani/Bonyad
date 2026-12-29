@@ -368,6 +368,12 @@ export const CONCEPTS: Concept[] = [
   },
   {
     aliases:
+      'second menu|settings menu|settings sidebar|settings navigation|vertical navigation|vertical menu|section menu|sub navigation|منوی دوم|منوی تنظیمات|سایدبار تنظیمات|منوی بخش',
+    targets: ['tabs', 'select', 'sidebar'],
+    note: 'In a Ravand panel, use `<TabLayout orientation="vertical">` (see the `settings-with-menu` recipe in `@bonyad/ravand-mcp`): start-aligned grouped route links on desktop and a bottom-drawer `Select` on phones. Never build a side menu out of centred `Button`s.',
+  },
+  {
+    aliases:
       'edit form|create form|contact form|settings form|settings page|صفحه تنظیمات',
     targets: ['field', 'input', 'card'],
   },

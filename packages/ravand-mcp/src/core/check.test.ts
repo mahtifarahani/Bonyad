@@ -150,11 +150,18 @@ describe('ravand check', () => {
       'modules/Orders/api.ts': `import { request } from '@/modules/API/client'\nexport const q = () => request()\n`,
       'modules/Orders/modules/Detail/api.ts': `import { request } from '@/modules/API/client'\nexport const q = () => request()\n`,
       'modules/Orders/Page.tsx': `import { request } from '@/modules/API/client'\nexport function OrdersPage() { void fetch('/x'); return request() }\n`,
+      'modules/Auth/session.ts': `import { request, setSessionRefresher } from '@/modules/API/client'\nsetSessionRefresher(async () => Boolean(await request('/auth/refresh')))\n`,
+      'modules/Panel/auth.ts': `import { request } from '@/modules/API/client'\nexport const loadSession = () => request('/auth/me')\n`,
+      'modules/Auth/Page.tsx': `import { request } from '@/modules/API/client'\nexport function AuthPage() { return request() }\n`,
+      'modules/Panel/constants.ts': `export const load = () => fetch('/api/data')
+`,
       'modules/Panel/errors.ts': `import { ApiError } from '@/modules/API/client'\nimport type { request } from '@/modules/API/client'\nexport const e = ApiError\n`,
     })
     expect(rules(dir)).toEqual([
+      'http-client modules/Auth/Page.tsx:1',
       'http-client modules/Orders/Page.tsx:1',
       'http-client modules/Orders/Page.tsx:2',
+      'http-client modules/Panel/constants.ts:1',
     ])
   })
 

@@ -1030,6 +1030,46 @@ function tsconfig() {
 `
 }
 
+function packageJson(title: string) {
+  const slug = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  return `${JSON.stringify(
+    {
+      name: slug || 'admin-panel',
+      private: true,
+      type: 'module',
+      scripts: {
+        dev: 'vite',
+        build: 'vite build && tsc --noEmit',
+        preview: 'vite preview',
+        'check-types': 'tsc --noEmit',
+      },
+    },
+    null,
+    2,
+  )}\n`
+}
+
+function gitignore() {
+  return `node_modules
+dist
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.tanstack
+.DS_Store
+`
+}
+
+function pnpmWorkspace() {
+  return `allowBuilds:
+  esbuild: true
+`
+}
+
 /** A component's file and its barrel. */
 const component = (
   name: string,
@@ -1127,6 +1167,25 @@ export function scaffoldPanel(
         ]
 
   const files: ScaffoldFile[] = [
+    {
+      path: '../package.json',
+      code: packageJson(title),
+      keepExisting: true,
+    },
+    {
+      path: '../.gitignore',
+      code: gitignore(),
+      keepExisting: true,
+    },
+    ...((options.packageManager ?? 'pnpm') === 'pnpm'
+      ? [
+          {
+            path: '../pnpm-workspace.yaml',
+            code: pnpmWorkspace(),
+            keepExisting: true,
+          },
+        ]
+      : []),
     {
       path: '../AGENTS.md',
       code: agentsBlock({

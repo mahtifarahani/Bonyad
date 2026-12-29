@@ -289,6 +289,65 @@ describe('ravand add', () => {
     expect(html).toContain('<title>کلینیک مهر</title>')
   })
 
+  it('writes package.json, .gitignore and pnpm-workspace.yaml in an empty folder and never overwrites existing ones', async () => {
+    const empty = mkdtempSync(join(tmpdir(), 'ravand-cli-empty-'))
+    dirs.push(empty)
+    const created = await ravand(
+      ['add', 'panel', 'Ops Panel', '--locale', 'en'],
+      empty,
+    )
+    expect(created.code).toBe(0)
+    expect(created.stdout).toContain('wrote package.json')
+    expect(created.stdout).toContain('wrote .gitignore')
+    expect(created.stdout).toContain('wrote pnpm-workspace.yaml')
+    const pkg = JSON.parse(
+      readFileSync(join(empty, 'package.json'), 'utf8'),
+    ) as {
+      name: string
+      type: string
+      scripts: Record<string, string>
+    }
+    expect(pkg.name).toBe('ops-panel')
+    expect(pkg.type).toBe('module')
+    expect(pkg.scripts.dev).toBe('vite')
+    expect(readFileSync(join(empty, '.gitignore'), 'utf8')).toContain(
+      'node_modules',
+    )
+    expect(readFileSync(join(empty, 'pnpm-workspace.yaml'), 'utf8')).toContain(
+      'esbuild: true',
+    )
+
+    // Existing project files are never overwritten, even with --force.
+    const existing = app({
+      'package.json': '{"name":"mine"}\n',
+      '.gitignore': 'custom-ignore\n',
+      'pnpm-workspace.yaml': 'onlyBuiltDependencies:\n  - esbuild\n',
+      'index.html': '<!-- mine -->',
+    })
+    const kept = await ravand(
+      ['add', 'panel', '--locale', 'fa', '--force'],
+      existing,
+    )
+    expect(kept.code).toBe(0)
+    expect(kept.stdout).toContain('kept your package.json')
+    expect(kept.stdout).toContain('kept your .gitignore')
+    expect(kept.stdout).toContain('kept your pnpm-workspace.yaml')
+    expect(kept.stdout).toContain('kept your index.html')
+    expect(kept.stdout).toContain('wrote tsconfig.json')
+    expect(readFileSync(join(existing, 'package.json'), 'utf8')).toBe(
+      '{"name":"mine"}\n',
+    )
+    expect(readFileSync(join(existing, '.gitignore'), 'utf8')).toBe(
+      'custom-ignore\n',
+    )
+    expect(readFileSync(join(existing, 'pnpm-workspace.yaml'), 'utf8')).toBe(
+      'onlyBuiltDependencies:\n  - esbuild\n',
+    )
+    expect(readFileSync(join(existing, 'index.html'), 'utf8')).toBe(
+      '<!-- mine -->',
+    )
+  })
+
   it('keeps an index.html and tsconfig.json that are already there', async () => {
     const dir = app({})
     writeFileSync(join(dir, 'index.html'), '<!-- mine -->')
@@ -327,6 +386,8 @@ describe('ravand add', () => {
     expect(added.code).toBe(0)
     expect(added.stdout.split('\n')[0]).toBe(`Writing to ${admin}`)
     expect(readFileSync(join(admin, 'index.html'), 'utf8')).toContain('Shop')
+    // Inside a pnpm workspace, no nested pnpm-workspace.yaml is written.
+    expect(readdirSync(admin)).not.toContain('pnpm-workspace.yaml')
     expect((await ravand(['add', 'list', 'Orders'], admin)).code).toBe(0)
     // The app's folder without src/ is the same app.
     await ravand(['add', 'panel', '--dir', 'apps/shop'], root)

@@ -233,6 +233,9 @@ describe('ui_find_component search', () => {
     ['kesho kenari', 'sheet'],
     ['دکمه قرمز حذف', 'button'],
     ['green confirm button', 'button'],
+    ['second menu inside a settings page', 'tabs'],
+    ['منوی دوم تنظیمات', 'tabs'],
+    ['menu dovom tanzimat', 'tabs'],
   ])('loose wording: %s → %s', (need, expected) => {
     expect(findMissing(k, need)).toBeUndefined()
     expect(topTargets(need)[0]).toBe(expected)

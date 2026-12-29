@@ -121,7 +121,7 @@ export const RULES: Record<RuleId, string> = {
   'component-file':
     'Every component lives in components/<Name>/<Name>.tsx with an index.ts barrel export (outside copied components/ui).',
   'http-client':
-    'Only modules/<Feature>/api.ts (or a sub-module api.ts) calls the HTTP client (or fetch).',
+    'Only modules/<Feature>/api.ts, modules/API/ and session/auth modules in modules/Auth/ or modules/Panel/ call the HTTP client (or fetch).',
   icons: 'Icons come from @tabler/icons-react.',
   'class-utils':
     'cn and tv come from tailwind-variants (no cva, clsx, tailwind-merge or @/lib/utils) outside copied components/ui.',
@@ -819,7 +819,10 @@ export function check(
     const isRoute = file.startsWith('routes/')
     const isFeatureApi =
       /^modules\/[^/]+(?:\/modules\/[^/]+)*\/api\.tsx?$/.test(file)
-    const isApi = isFeatureApi || file.startsWith('modules/API/')
+    const isSessionModule =
+      /^modules\/(?:Auth|Panel)\/(?:auth|session)\.ts$/.test(file)
+    const isApi =
+      isFeatureApi || isSessionModule || file.startsWith('modules/API/')
     const isCopiedUi = file.startsWith('components/ui/')
 
     const fileImports = imports(stripped)

@@ -167,6 +167,8 @@ export function exportEntries(text) {
       add(exported, Boolean(match[1]) || typeSpecifier || declaredAsType(local))
     }
   }
+  for (const { names } of reExports(text))
+    for (const { exported, isType } of names) add(exported, isType)
   for (const match of text.matchAll(
     /^export\s+(?:declare\s+)?(?:(async\s+)?(function|const|let|class)|(interface|type))\s+([\w$]+)/gm,
   ))

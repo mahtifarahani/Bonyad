@@ -421,6 +421,9 @@ describe('scaffold', () => {
       )
       expect(result.files.map((f) => f.path)).toEqual(
         expect.arrayContaining([
+          '../package.json',
+          '../.gitignore',
+          '../pnpm-workspace.yaml',
           '../index.html',
           '../tsconfig.json',
           '../vite.config.ts',
@@ -482,11 +485,36 @@ describe('scaffold', () => {
     expect(fileCode(result, 'index.html')).toContain(
       "<title>Ben &amp; Jo's</title>",
     )
+    const pkg = JSON.parse(fileCode(result, 'package.json')) as {
+      name: string
+      private: boolean
+      type: string
+      scripts: Record<string, string>
+    }
+    expect(pkg.name).toBe('ben-jo-s')
+    expect(pkg.private).toBe(true)
+    expect(pkg.type).toBe('module')
+    expect(pkg.scripts).toMatchObject({
+      dev: 'vite',
+      build: 'vite build && tsc --noEmit',
+      preview: 'vite preview',
+      'check-types': 'tsc --noEmit',
+    })
+    expect(fileCode(result, '.gitignore')).toContain('.tanstack')
+    expect(fileCode(result, 'pnpm-workspace.yaml')).toContain('esbuild: true')
     expect(fileCode(result, 'PanelBrand.tsx')).toContain("{'Ben & Jo\\'s'}")
     expect(fileCode(result, '__layout.tsx')).toContain('bottomNavigation')
-    // A Persian name makes a Persian panel.
+    // A Persian name makes a Persian panel and falls back to an ASCII npm package name.
     const fa = scaffold({ kinds: ['panel'], title: 'کلینیک مهر' })
     expect(fileCode(fa, '__root.tsx')).toContain('locale="fa-IR"')
+    expect(
+      (JSON.parse(fileCode(fa, 'package.json')) as { name: string }).name,
+    ).toBe('admin-panel')
+    // Non-pnpm package managers do not get pnpm-workspace.yaml.
+    const npm = scaffold({ kinds: ['panel'], packageManager: 'npm' })
+    expect(
+      npm.files.some((file) => file.path === '../pnpm-workspace.yaml'),
+    ).toBe(false)
   })
 
   it('writes every built-in text for a language the packages lack', () => {

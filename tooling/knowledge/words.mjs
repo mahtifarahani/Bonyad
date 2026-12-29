@@ -152,6 +152,12 @@ slideover, slide over, slide out panel, flyout, fly out, پنل کشویی, کش
 slide, sliding, slide in, slide out, کشو, kesho
 sidebar, side bar, side navigation, side nav, side menu, سایدبار, ساید بار, منوی کناری, نوار کناری, منوی بغل, menu kenari
 panel, pane, پنل
+second, دوم, dovom
+vertical, عمودی, amoodi
+workspace, فضای کاری, ورک اسپیس, ورک‌اسپیس, fazaye kari
+project, پروژه, proje, poroje
+branch, شعبه, shobe, shobeh
+tenant, organization, organisation, org, سازمان, sazman
 dialog, modal, popup, pop up, window, popup window, پنجره بازشو, دیالوگ, مودال, پاپ آپ, پاپاپ, پنجره, panjere
 tooltip, tool tip, تولتیپ, تول تیپ
 help, hint, explain, explanation, راهنما, راهنمایی, کمک, توضیح, توضیحات, rahnama

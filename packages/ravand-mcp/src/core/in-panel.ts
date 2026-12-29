@@ -2,7 +2,7 @@
 // isn't asked again, and a step whose file still has the shape the scaffold wrote is done as an edit.
 // Reads only. The CLI writes the result, the MCP tool shows it.
 import { existsSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 
 import { mergeAgentsMd } from './agents-md.js'
 import { panelLocale, stripComments } from './check.js'
@@ -209,6 +209,22 @@ const exportsName = (text: string, name: string) =>
     `\\bexport\\s+(?:async\\s+)?(?:const|function)\\s+${name}\\b`,
   ).test(text)
 
+/** True when an ancestor folder above `appDir` is a workspace root. */
+function inWorkspace(appDir: string): boolean {
+  let dir = dirname(resolve(appDir))
+  for (;;) {
+    const ws = join(dir, 'pnpm-workspace.yaml')
+    if (existsSync(ws) && /^packages\s*:/m.test(readText(ws))) return true
+    const pkg = join(dir, 'package.json')
+    if (existsSync(pkg) && /"workspaces"\s*:\s*[[{]/.test(readText(pkg)))
+      return true
+    if (existsSync(join(dir, '.git')) || dirname(dir) === dir) return false
+    dir = dirname(dir)
+  }
+}
+
+const TEMPLATE_FILES = new Set(['../index.html', '../tsconfig.json'])
+
 /**
  * `scaffold()` for an app on disk: the language, the routing and the layout come from its panel
  * unless `options` say them, and the steps it can do safely come back as `edits` instead of notes.
@@ -221,15 +237,18 @@ export function scaffoldInApp(
   srcDir: string,
 ): PanelScaffoldResult {
   if (options.kinds.includes('panel')) {
+    const appDir = join(srcDir, '..')
     const result = scaffold({
       ...options,
-      packageManager:
-        options.packageManager ?? packageManager(join(srcDir, '..')),
+      packageManager: options.packageManager ?? packageManager(appDir),
     })
+    let files = inWorkspace(appDir)
+      ? result.files.filter((f) => f.path !== '../pnpm-workspace.yaml')
+      : result.files
     const existingAgents = read(join(srcDir, '../AGENTS.md'))
     if (existingAgents !== undefined) {
-      const agentsFile = result.files.find((f) => f.path === '../AGENTS.md')
-      const files = result.files.filter((f) => f.path !== '../AGENTS.md')
+      const agentsFile = files.find((f) => f.path === '../AGENTS.md')
+      files = files.filter((f) => f.path !== '../AGENTS.md')
       const merged = agentsFile
         ? mergeAgentsMd(existingAgents, agentsFile.code)
         : undefined
@@ -248,7 +267,7 @@ export function scaffoldInApp(
           : [],
       }
     }
-    return { ...result, edits: [] }
+    return { ...result, files, edits: [] }
   }
 
   const routing = options.routing ?? panelRouting(srcDir) ?? 'file'
@@ -328,7 +347,8 @@ export function panelNotesLeft(
   return notes.flatMap((note) => {
     if (note === steps.mockWorker)
       return existsSync(join(app, 'public/mockServiceWorker.js')) ? [] : [note]
-    if (note === steps.projectFiles) return kept.length ? [note] : []
+    if (note === steps.projectFiles)
+      return kept.some((path) => TEMPLATE_FILES.has(path)) ? [note] : []
     if (note === steps.packages)
       return missing.dependencies.length || missing.devDependencies.length
         ? [packagesNote(missing, packageManager(app))]
