@@ -315,6 +315,7 @@ function themeDoc({ theme }) {
     ),
     '',
     'Every colour can change, one by one: `primary`, `secondary`, `success`, `warning`, `info`, `destructive`. Badge, Button and the classes follow. With a status colour change its `-soft` too (the same hue, brighter) in light mode; in dark mode it follows by itself. Keep 4.5:1 between a colour and its `-foreground`, and between a status colour and the page.',
+    'Keep `secondary` soft (low chroma, like `oklch(0.94 0.03 150)`): it is the surface of every neutral badge and quiet button, so a vivid colour such as yellow makes them all look like warnings. A strong second brand colour belongs in your own token, not here.',
     '',
     ...tokenTable(theme, MAIN_TOKENS),
     '',

@@ -441,6 +441,8 @@ Override tokens right after importing `@bonyad/ui/styles.css`. Font stacks follo
 }
 ```
 
+> Keep `secondary` soft (low chroma, like `oklch(0.94 0.03 150)`): it is the surface of every neutral badge and quiet button, so a vivid colour such as yellow makes them all look like warnings. A strong second brand colour belongs in your own token, not here.
+
 > Override `--ui-font-fa` or `--ui-font-en` on `:root` instead of `--font-sans` or `--ui-font-sans`. For a third script (such as Japanese), set `--ui-font-sans` inside `:lang(ja)`. YekanBakh is only downloaded when a font stack actually references it.
 
 ---

@@ -44,6 +44,8 @@ Override variables after the import, keeping oklch and WCAG AA contrast:
 }
 ```
 
+Keep `secondary` soft (low chroma, like `oklch(0.94 0.03 150)`): it is the surface of every neutral badge and quiet button, so a vivid colour such as yellow makes them all look like warnings. A strong second brand colour belongs in your own token, not here.
+
 Override status tokens (`--success`, `--warning`, `--info`, `--destructive`) the same way, plus their brighter `-soft` shade in light mode (used for badge/alert tints).
 
 ## Fonts and text size
