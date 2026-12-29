@@ -30,27 +30,35 @@
 
 هر فیلد ساختار `Field` در shadcn را دارد (`FieldLabel`، کنترل، `FieldDescription`، ‏`FieldError`)، ‏`label`، ‏`description` و `required` می‌گیرد و بقیهٔ پراپ‌ها را به کامپوننت `@bonyad/ui` خودش می‌دهد:
 
-| فیلد                    | کامپوننت `@bonyad/ui`          | مقدار ذخیره‌شده                               | پراپ‌های مهم                                         |
-| ----------------------- | ------------------------------ | -------------------------------------------- | --------------------------------------------------- |
-| `field.Input`           | `@bonyad/ui/input`             | `string`                                     | همهٔ پراپ‌های `Input`                                 |
-| `field.Textarea`        | `@bonyad/ui/textarea`          | `string`                                     | همهٔ پراپ‌های `Textarea`                              |
-| `field.PasswordInput`   | `@bonyad/ui/password-input`    | `string`                                     | همهٔ پراپ‌های `PasswordInput`                         |
-| `field.NumberInput`     | `@bonyad/ui/number-input`      | `number \| undefined`                        | `grouping`، ‏`decimal`، ‏`min`، ‏`max`، ‏`step`         |
-| `field.MoneyInput`      | `@bonyad/ui/money-input`       | `number \| undefined`                        | `currency`، ‏`unit`، ‏`min`، ‏`max`، ‏`step`            |
-| `field.Select`          | `@bonyad/ui/select`            | `string \| undefined`                        | `options`، ‏`placeholder`، ‏`disabled`                |
-| `field.NativeSelect`    | `@bonyad/ui/native-select`     | `string \| undefined`                        | `options`، ‏`placeholder`                            |
-| `field.Combobox`        | `@bonyad/ui/combobox`          | `string \| string[] \| undefined`            | `options`، ‏`multiple`، ‏`placeholder`، ‏`disabled`    |
-| `field.AsyncCombobox`   | `@bonyad/ui/combobox`          | `string \| undefined`                        | `query`، ‏`getLabel`، ‏`getValue`، ‏`initialLabel`     |
-| `field.Checkbox`        | `@bonyad/ui/checkbox`          | `boolean`                                    | برای پذیرش شرایط، `required` بدهید                  |
-| `field.RadioGroup`      | `@bonyad/ui/radio-group`       | `string \| undefined`                        | `options`، ‏`disabled`، ‏`orientation`                |
-| `field.Switch`          | `@bonyad/ui/switch`            | `boolean`                                    | همهٔ پراپ‌های `Switch`                                |
-| `field.Slider`          | `@bonyad/ui/slider`            | `number`                                     | `min`، ‏`max`، ‏`step`، ‏`disabled`، ‏`format`          |
-| `field.DatePicker`      | `@bonyad/ui/date-picker`       | `string` (‏ISO به شکل `"yyyy-MM-dd"` یا `''`) | تقویم زبان (در `fa-IR` جلالی، در بقیه میلادی)         |
-| `field.DateRangePicker` | `@bonyad/ui/date-range-picker` | `{ from, to? } \| undefined`                 | بازه با تقویم زبان (در `fa-IR` جلالی، در بقیه میلادی) |
-| `field.InputOTP`        | `@bonyad/ui/input-otp`         | `string` (رقم لاتین)                          | `length`، ‏`disabled`                                |
-| `field.FileDropzone`    | `@bonyad/ui/file-dropzone`     | `File[]`                                     | `dropTitle`، ‏`accept`، ‏`multiple`                   |
+| فیلد                     | کامپوننت `@bonyad/ui`          | مقدار ذخیره‌شده                               | پراپ‌های مهم                                         |
+| ------------------------ | ------------------------------ | -------------------------------------------- | --------------------------------------------------- |
+| `field.Input`            | `@bonyad/ui/input`             | `string`                                     | همهٔ پراپ‌های `Input`                                 |
+| `field.Textarea`         | `@bonyad/ui/textarea`          | `string`                                     | همهٔ پراپ‌های `Textarea`                              |
+| `field.PasswordInput`    | `@bonyad/ui/password-input`    | `string`                                     | همهٔ پراپ‌های `PasswordInput`                         |
+| `field.NumberInput`      | `@bonyad/ui/number-input`      | `number \| undefined`                        | `grouping`، ‏`decimal`، ‏`min`، ‏`max`، ‏`step`         |
+| `field.MoneyInput`       | `@bonyad/ui/money-input`       | `number \| undefined`                        | `currency`، ‏`unit`، ‏`min`، ‏`max`، ‏`step`            |
+| `field.Select`           | `@bonyad/ui/select`            | `string \| undefined`                        | `options`، ‏`placeholder`، ‏`disabled`                |
+| `field.NativeSelect`     | `@bonyad/ui/native-select`     | `string \| undefined`                        | `options`، ‏`placeholder`                            |
+| `field.Combobox`         | `@bonyad/ui/combobox`          | `string \| string[] \| undefined`            | `options`، ‏`multiple`، ‏`placeholder`، ‏`disabled`    |
+| `field.AsyncCombobox`    | `@bonyad/ui/combobox`          | `string \| undefined`                        | `query`، ‏`getLabel`، ‏`getValue`، ‏`initialLabel`     |
+| `field.Autocomplete`     | `@bonyad/ui/autocomplete`      | `string` (هر متنی، نه فقط پیشنهادها)         | `items`، ‏`filter`، ‏`status`                         |
+| `field.TokenInput`       | `@bonyad/ui/token-input`       | `string[]`                                   | `isInvalid`، همهٔ پراپ‌های `TokenInput`               |
+| `field.Listbox`          | `@bonyad/ui/listbox`           | `string \| string[] \| undefined`            | `options`، ‏`multiple`، ‏`disabled`                   |
+| `field.Checkbox`         | `@bonyad/ui/checkbox`          | `boolean`                                    | برای پذیرش شرایط، `required` بدهید                  |
+| `field.RadioGroup`       | `@bonyad/ui/radio-group`       | `string \| undefined`                        | `options`، ‏`disabled`، ‏`orientation`                |
+| `field.Rating`           | `@bonyad/ui/rating`            | `number \| null`                             | همهٔ پراپ‌های `Rating`                                |
+| `field.SegmentedControl` | `@bonyad/ui/segmented-control` | `string \| undefined`                        | `options`، همهٔ پراپ‌های `SegmentedControl`           |
+| `field.Switch`           | `@bonyad/ui/switch`            | `boolean`                                    | همهٔ پراپ‌های `Switch`                                |
+| `field.Slider`           | `@bonyad/ui/slider`            | `number`                                     | `min`، ‏`max`، ‏`step`، ‏`disabled`، ‏`format`          |
+| `field.DatePicker`       | `@bonyad/ui/date-picker`       | `string` (‏ISO به شکل `"yyyy-MM-dd"` یا `''`) | تقویم زبان (در `fa-IR` جلالی، در بقیه میلادی)         |
+| `field.DateRangePicker`  | `@bonyad/ui/date-range-picker` | `{ from, to? } \| undefined`                 | بازه با تقویم زبان (در `fa-IR` جلالی، در بقیه میلادی) |
+| `field.DateInput`        | `@bonyad/ui/date-input`        | `string` (‏ISO به شکل `"yyyy-MM-dd"` یا `''`) | تایپ بخش‌به‌بخش؛ `min`، ‏`max`                         |
+| `field.TimeInput`        | `@bonyad/ui/time-input`        | `string` (‏`"HH:mm"` یا `''`)                 | ۱۲ یا ۲۴ ساعته به زبان پنل؛ `min`، ‏`max`            |
+| `field.ColorPicker`      | `@bonyad/ui/color-picker`      | `string` (هگز `"#0ea5e9"`)                   | همهٔ پراپ‌های `ColorPicker`                           |
+| `field.InputOTP`         | `@bonyad/ui/input-otp`         | `string` (رقم لاتین)                          | `length`، ‏`autoFocus`، ‏`onComplete`، ‏`disabled`     |
+| `field.FileDropzone`     | `@bonyad/ui/file-dropzone`     | `File[]`                                     | `dropTitle`، ‏`accept`، ‏`multiple`                   |
 
-در `Select`، ‏`NativeSelect`، ‏`Combobox` و `RadioGroup`، ‏`options` یک `Record<string, string>` از مقدار به برچسب است.
+در `Select`، ‏`NativeSelect`، ‏`Combobox`، ‏`Listbox`، ‏`RadioGroup` و `SegmentedControl`، ‏`options` هم یک `Record<string, string>` از مقدار به برچسب را می‌پذیرد و هم آرایه‌ای از `{ value, label, disabled? }`. برای شناسه‌های عددی (چون جاوااسکریپت کلیدهای عددی شیء را مرتب می‌کند) یا غیرفعال کردن یک گزینهٔ خاص از حالت آرایه‌ای استفاده کنید.
 
 ### گزینه‌هایی که از سرور جستجو می‌شوند (`AsyncCombobox`)
 

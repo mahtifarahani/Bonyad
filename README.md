@@ -47,7 +47,7 @@ Measured directly against Bonyad's reference panel (`apps/demo`) and CLI scaffol
 | Offset-paginated list + filters + sort + bulk actions + board   | **161 lines** (`Orders/Page.tsx`)                                                            | Hundreds of lines of ad-hoc table state, filter toolbars, and selection bars         |
 | Create / Edit / Detail tabbed pages                             | **19–40 lines** each                                                                         | Repeated page chrome, breadcrumb trails, and permission-checked tab bars             |
 | Reuse an existing form in a responsive modal (`FormDialog`)     | **15 lines** (`CreateOrderDialog.tsx`)                                                       | Duplicate modal/drawer state, footer docking, and mobile sheets                      |
-| Shared runtime you never maintain                               | **5,205 lines** in `@bonyad/ravand` + **80 components** (54 shadcn/ui + 26 Bonyad additions) | Rebuilding tables, forms, RTL/LTR, locale calendars, and number/money inputs per app |
+| Shared runtime you never maintain                               | **5,205 lines** in `@bonyad/ravand` + **82 components** (53 shadcn/ui + 29 Bonyad additions) | Rebuilding tables, forms, RTL/LTR, locale calendars, and number/money inputs per app |
 
 ### AI-native reliability — proven on free & Flash-tier models
 
@@ -68,9 +68,9 @@ Across **6 recorded [Sketch](apps/sketch/README.md) panel builds** running exclu
 
 | Capability                    | What you get out of the box                                                                                                                             |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Any-language RTL &amp; LTR UI | 54 shadcn/ui components on UI SDK, RTL/LTR theme, script-aware fonts, locale date &amp; range pickers (Gregorian &amp; Jalali), and number/money inputs |
+| Any-language RTL &amp; LTR UI | 53 shadcn/ui components on UI SDK, RTL/LTR theme, script-aware fonts, locale date &amp; range pickers (Gregorian &amp; Jalali), and number/money inputs |
 | URL-driven data panels        | Shareable filters, sorting, and offset/cursor pagination in the URL, with bulk selection, skeletons, empty states, and retry                            |
-| Reusable forms &amp; modals   | 20 TanStack Form fields wired to `@bonyad/ui`, Zod validation, backend error mapping, and one form shared across page and dialog                        |
+| Reusable forms &amp; modals   | 25 TanStack Form fields wired to `@bonyad/ui`, Zod validation, backend error mapping, and one form shared across page and dialog                        |
 | Navigation &amp; access       | Sidebars, breadcrumbs, document titles, and permission-guarded routes/tabs generated directly from route `staticData`                                   |
 | Chat-driven prototypes        | Describe a screen in Persian, review a live Ravand preview, and capture the agreed design in [Sketch](apps/sketch/README.md)                            |
 | Agent &amp; CI tooling        | English/Persian component search, `ui_doctor` setup checks, real demo recipes via MCP, feature scaffolding, and `ravand check` in CI                    |
@@ -104,7 +104,7 @@ Two paths:
 2. **An admin panel:** `@bonyad/ui` + `@bonyad/ravand` + `@bonyad/ui-mcp` + `@bonyad/ravand-mcp`
 
    ```bash
-   pnpm add @bonyad/ui @bonyad/ravand @tabler/icons-react \
+   pnpm add @bonyad/ui @bonyad/ravand @tabler/icons-react tailwind-variants \
      @tanstack/react-router @tanstack/react-query @tanstack/react-table @tanstack/react-form \
      @tanstack/react-hotkeys sonner zod
    pnpm add -D @bonyad/ravand-mcp @tanstack/router-plugin tailwindcss @tailwindcss/vite

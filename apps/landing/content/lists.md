@@ -190,15 +190,15 @@ Column details:
 
 Built-in cell components (all render `—` for `null`, `undefined` or `''`):
 
-| Cell               | Renders                                                                      | Extra props                                                                    |
-| ------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `cell.TextCell`    | Plain string                                                                 | —                                                                              |
-| `cell.LtrCell`     | Left-to-right text inside RTL (codes, emails, phones)                        | `digits`                                                                       |
-| `cell.NumberCell`  | Locale digits with grouping (`tabular-nums`)                                 | `options?: Intl.NumberFormatOptions`                                           |
-| `cell.MoneyCell`   | Formatted money for `locale` and `currency` (`$1,250.00`, `۱٬۲۵۰٬۰۰۰ تومان`) | `unit?: string`, `currency?: string`                                           |
-| `cell.DateCell`    | Locale date (`Dec 1, 2026`, `۱۰ آذر ۱۴۰۵`)                                   | `withTime?: boolean`                                                           |
-| `cell.StatusCell`  | `@bonyad/ui/badge` with mapped label and variant                             | `labels`, `variants?` (`default` \| `secondary` \| `destructive` \| `outline`) |
-| `cell.BooleanCell` | Check/X icon with screen-reader text                                         | `yes?`, `no?`                                                                  |
+| Cell               | Renders                                                                      | Extra props                                                                                                                                                  |
+| ------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `cell.TextCell`    | Plain string                                                                 | —                                                                                                                                                            |
+| `cell.LtrCell`     | Left-to-right text inside RTL (codes, emails, phones)                        | `digits`                                                                                                                                                     |
+| `cell.NumberCell`  | Locale digits with grouping (`tabular-nums`)                                 | `options?: Intl.NumberFormatOptions`                                                                                                                         |
+| `cell.MoneyCell`   | Formatted money for `locale` and `currency` (`$1,250.00`, `۱٬۲۵۰٬۰۰۰ تومان`) | `unit?: string`, `currency?: string`                                                                                                                         |
+| `cell.DateCell`    | Locale date (`Dec 1, 2026`, `۱۰ آذر ۱۴۰۵`)                                   | `withTime?: boolean`                                                                                                                                         |
+| `cell.StatusCell`  | `@bonyad/ui/badge` with mapped label, color and variant                      | `labels`, `colors?` (`success` \| `warning` \| `info` \| `destructive` \| `secondary`), `variants?` (`default` \| `secondary` \| `destructive` \| `outline`) |
+| `cell.BooleanCell` | Check/X icon with screen-reader text                                         | `yes?`, `no?`                                                                                                                                                |
 
 ## Render the list page
 
@@ -207,11 +207,10 @@ Spread `useTableSearch(route, schema)` into `useAppTable`. Pass `placeholderData
 ```tsx
 // src/modules/Orders/Page.tsx
 import { showModal } from '@bonyad/ravand/dialog'
-import { PageLayout } from '@bonyad/ravand/layouts'
+import { CreateButton, PageLayout } from '@bonyad/ravand/layouts'
 import { useCan } from '@bonyad/ravand/router'
 import { useAppTable, useTableSearch } from '@bonyad/ravand/table'
-import { Button, buttonVariants } from '@bonyad/ui/button'
-import { IconPlus } from '@tabler/icons-react'
+import { Button } from '@bonyad/ui/button'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { getRouteApi, Link } from '@tanstack/react-router'
 
@@ -242,20 +241,22 @@ export function OrdersPage() {
     <PageLayout
       description="سفارش‌های ثبت‌شده در پنل."
       actions={
-        can('orders.write') && (
-          <>
+        <>
+          {can('orders.write') && (
             <Button
               variant="outline"
               onClick={() => void showModal(CreateOrderDialog)}
             >
               ثبت سریع
             </Button>
-            <Link to="/orders/new" className={buttonVariants()}>
-              <IconPlus data-icon="inline-start" />
-              سفارش جدید
-            </Link>
-          </>
-        )
+          )}
+          <CreateButton
+            render={<Link to="/orders/new" />}
+            permission="orders.write"
+          >
+            سفارش جدید
+          </CreateButton>
+        </>
       }
     >
       <table.AppTable>

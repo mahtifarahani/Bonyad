@@ -18,7 +18,7 @@ Import each feature from its dedicated module subpath—there is no root export:
 If you have not configured `@bonyad/ui` yet, start with [Build your first screen](/docs/start). Then add `@bonyad/ravand` (with `@bonyad/ui` and the TanStack peer dependencies) plus `@bonyad/ravand-mcp` for the `ravand` CLI (`ravand add`, `ravand check`):
 
 ```bash
-pnpm add @bonyad/ui @bonyad/ravand @tabler/icons-react \
+pnpm add @bonyad/ui @bonyad/ravand tailwind-variants @tabler/icons-react \
   @tanstack/react-router @tanstack/react-query @tanstack/react-table @tanstack/react-form \
   @tanstack/react-hotkeys sonner zod
 pnpm add -D @bonyad/ravand-mcp @tanstack/router-plugin tailwindcss @tailwindcss/vite
@@ -263,15 +263,17 @@ See the [setup recipe](/docs/recipes/setup) and [denied route recipe](/docs/reci
 
 ## Route metadata and layouts
 
-`@bonyad/ravand/router` augments TanStack Router's `StaticDataRouteOption` with five fields:
+`@bonyad/ravand/router` augments TanStack Router's `StaticDataRouteOption` with seven fields:
 
-| Field                                             | Used by                                                                                             |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `title?: string`                                  | Sidebar label, tab label, breadcrumbs (`useBreadcrumbs`), `PageLayout` heading and `document.title` |
-| `icon?: RouteIcon`                                | Tabler icon rendered in `MainLayout` via `useMenu()`                                                |
-| `permission?: Permission`                         | Enforced by `guard()`; routes without permission are hidden from `useMenu()` and `TabLayout`        |
-| `menu?: { order?: number }`                       | Adds a non-parameterized route to the sidebar, ordered ascending                                    |
-| `tab?: { order?: number; badge?: ComponentType }` | Adds a child route as a link tab in its parent's `TabLayout`                                        |
+| Field                                                              | Used by                                                                                                                                                                |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title?: string`                                                   | Sidebar label, tab label, breadcrumbs (`useBreadcrumbs`), `PageLayout` heading and `document.title`                                                                    |
+| `description?: string`                                             | Subtitle shown under the title in `PageLayout` and `TabLayout` when no `description` prop is passed                                                                    |
+| `icon?: RouteIcon`                                                 | Tabler icon rendered in `MainLayout` via `useMenu()`                                                                                                                   |
+| `permission?: Permission \| readonly Permission[]`                 | Enforced by `guard()`; routes without permission are hidden from `useMenu()` and `TabLayout`                                                                           |
+| `menu?: { order?: number; bottom?: boolean; shortTitle?: string }` | Adds a non-parameterized route to the sidebar, ordered ascending; `bottom` pins or excludes it in mobile `bottomNavigation`, and `shortTitle` sets a shorter bar label |
+| `tab?: { order?: number; badge?: ComponentType }`                  | Adds a child route as a link tab in its parent's `TabLayout`                                                                                                           |
+| `hotkey?: Hotkey`                                                  | Keyboard shortcut (e.g. `['G', 'O']`) registered by `MainLayout` (`useRouteHotkeys`) to open the route; listed in `?` and `CommandPalette`                             |
 
 ### Section layout (`__layout.tsx`)
 

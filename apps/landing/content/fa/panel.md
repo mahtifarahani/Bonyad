@@ -94,15 +94,17 @@ Query client و روتر را در `src/router.ts` بسازید، `{ queryClient
 
 ## متادیتای روت و لایه‌ها
 
-`@bonyad/ravand/router` پنج فیلد به `StaticDataRouteOption` در TanStack Router اضافه می‌کند:
+`@bonyad/ravand/router` هفت فیلد به `StaticDataRouteOption` در TanStack Router اضافه می‌کند:
 
-| فیلد                                              | کجا استفاده می‌شود                                                                                |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `title?: string`                                  | برچسب منو و تب، مسیر راهنما (`useBreadcrumbs`)، عنوان `PageLayout` و `document.title`            |
-| `icon?: RouteIcon`                                | آیکون Tabler که `MainLayout` با `useMenu()` نشان می‌دهد                                           |
-| `permission?: Permission`                         | `guard()` اعمالش می‌کند؛ روتی که کاربر دسترسی‌اش را ندارد در `useMenu()` و `TabLayout` دیده نمی‌شود |
-| `menu?: { order?: number }`                       | روت بدون پارامتر را به منو اضافه می‌کند، به ترتیب صعودی                                           |
-| `tab?: { order?: number; badge?: ComponentType }` | روت فرزند را به‌صورت تب لینک‌دار در `TabLayout` والد می‌آورد                                        |
+| فیلد                                                               | کجا استفاده می‌شود                                                                                                                                                     |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title?: string`                                                   | برچسب منو و تب، مسیر راهنما (`useBreadcrumbs`)، عنوان `PageLayout` و `document.title`                                                                                 |
+| `description?: string`                                             | توضیح زیر عنوان در `PageLayout` و `TabLayout` وقتی پراپ `description` داده نشود                                                                                       |
+| `icon?: RouteIcon`                                                 | آیکون Tabler که `MainLayout` با `useMenu()` نشان می‌دهد                                                                                                                |
+| `permission?: Permission \| readonly Permission[]`                 | `guard()` اعمالش می‌کند؛ روتی که کاربر دسترسی‌اش را ندارد در `useMenu()` و `TabLayout` دیده نمی‌شود                                                                      |
+| `menu?: { order?: number; bottom?: boolean; shortTitle?: string }` | روت بدون پارامتر را به ترتیب صعودی به منو اضافه می‌کند؛ `bottom` آن را در نوار پایین موبایل (`bottomNavigation`) می‌آورد یا حذف می‌کند و `shortTitle` برچسب کوتاه‌ترش است |
+| `tab?: { order?: number; badge?: ComponentType }`                  | روت فرزند را به‌صورت تب لینک‌دار در `TabLayout` والد می‌آورد                                                                                                             |
+| `hotkey?: Hotkey`                                                  | میان‌بر صفحه‌کلید (مثلاً `['G', 'O']`) که `MainLayout` (`useRouteHotkeys`) برای باز کردن روت ثبت می‌کند؛ در `?` و `CommandPalette` هم می‌آید                                |
 
 ### لایهٔ بخش (`__layout.tsx`)
 

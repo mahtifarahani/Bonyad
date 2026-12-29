@@ -28,7 +28,7 @@ Two paths:
 For an admin panel:
 
 ```bash
-pnpm add @bonyad/ui @bonyad/ravand @tabler/icons-react \
+pnpm add @bonyad/ui @bonyad/ravand @tabler/icons-react tailwind-variants \
   @tanstack/react-router @tanstack/react-query @tanstack/react-table @tanstack/react-form \
   @tanstack/react-hotkeys sonner zod
 pnpm add -D @bonyad/ravand-mcp @tanstack/router-plugin tailwindcss @tailwindcss/vite
@@ -157,7 +157,7 @@ Import only the layer you need — dependencies point one way (`form → dialog 
 `@bonyad/ravand` requires **React 19.2+**, `@bonyad/ui` and the TanStack peer dependencies. It is for client-rendered apps on TanStack Router (Vite). Supported browsers and what a version number promises: [Versioning](https://github.com/mahtifarahani/Bonyad/blob/main/docs/versioning.md).
 
 ```bash
-pnpm add @bonyad/ui @bonyad/ravand @tabler/icons-react \
+pnpm add @bonyad/ui @bonyad/ravand @tabler/icons-react tailwind-variants \
   @tanstack/react-router @tanstack/react-query @tanstack/react-table @tanstack/react-form \
   @tanstack/react-hotkeys sonner zod
 pnpm add -D @bonyad/ravand-mcp @tanstack/router-plugin tailwindcss @tailwindcss/vite

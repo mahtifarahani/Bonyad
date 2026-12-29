@@ -5,6 +5,7 @@ import architecture from '../../../../docs/architecture.md?raw'
 import componentGuidelines from '../../../../docs/component-guidelines.md?raw'
 import pageIdeas from '../../../../docs/page-ideas.md?raw'
 import ravandGuidelines from '../../../../docs/ravand-guidelines.md?raw'
+import realBackend from '../../../../docs/real-backend.md?raw'
 import storybookGuidelines from '../../../../docs/storybook-guidelines.md?raw'
 import stylingGuidelines from '../../../../docs/styling-guidelines.md?raw'
 import testing from '../../../../docs/testing.md?raw'
@@ -115,6 +116,15 @@ export const wikiArticles: WikiArticle[] = [
     group: 'Guidelines',
     path: 'docs/ravand-guidelines.md',
     content: ravandGuidelines,
+  },
+  {
+    slug: 'real-backend',
+    title: 'Connecting a real backend',
+    description:
+      'OpenAPI with Hey API, custom fetch clients, auth tokens, and error adapters.',
+    group: 'Guidelines',
+    path: 'docs/real-backend.md',
+    content: realBackend,
   },
   {
     slug: 'page-ideas',

@@ -11,6 +11,7 @@ packages/
   ravand-mcp/  @bonyad/ravand-mcp MCP server + `ravand` CLI: recipes, API, scaffold, structure check
 apps/
   frontend-hub/                 this documentation site (English, LTR)
+  landing/                      the public site and docs, in several languages
   storybook/                    every ui component, with a11y, keyboard and visual tests
   demo/                         a full Ravand panel on an MSW mock API; recipes + end-to-end tests
   sketch/                       chat-driven prototyping: an agent writes Ravand demos, a live preview
