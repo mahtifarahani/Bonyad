@@ -187,6 +187,7 @@ export interface RavandStrings {
     lastPage: string;
     previous: string;
     next: string;
+    loadMore: string;
     leaveTitle: string;
     leaveDescription: string;
     leaveConfirm: string;
@@ -3863,9 +3864,10 @@ export interface PageLayoutProps {
     actions?: ReactNode;
     pager?: ReactNode;
     width?: 'full' | 'wide' | 'narrow';
+    fill?: boolean;
     children: ReactNode;
 }
-export declare function PageLayout({ title, description, actions, pager, width, children, }: PageLayoutProps): import("react").JSX.Element;
+export declare function PageLayout({ title, description, actions, pager, width, fill, children, }: PageLayoutProps): import("react").JSX.Element;
 
 === layouts/RecordPager/RecordPager.d.ts
 import { type UseQueryOptions } from '@tanstack/react-query';
@@ -3909,6 +3911,7 @@ export declare function useRecordPager<TSearch extends Record<string, unknown>, 
 === layouts/RecordPager/listMemory.d.ts
 export declare function saveRememberedList(name: string, search: Record<string, unknown>): void;
 export declare function useRememberList(name: string, search: Record<string, unknown>): void;
+export declare function readRememberedListAt(pathname: string): Record<string, unknown> | undefined;
 export declare function readRememberedList<TSearch extends Record<string, unknown> = Record<string, unknown>>(name: string): TSearch | undefined;
 export declare function clearRememberedLists(): void;
 
@@ -3968,8 +3971,12 @@ export interface GuardMatch {
 }
 export interface GuardOptions {
     basepath?: string;
+    ready?: () => Promise<unknown>;
 }
-export declare function guard({ basepath }?: GuardOptions): (args: GuardBeforeLoadArgs) => void;
+export declare function guard(options: GuardOptions & {
+    ready: () => Promise<unknown>;
+}): (args: GuardBeforeLoadArgs) => Promise<void>;
+export declare function guard(options?: GuardOptions): (args: GuardBeforeLoadArgs) => void;
 
 === router/hasPermission.d.ts
 import type { Permission, RavandAuth } from './types';
@@ -4019,6 +4026,7 @@ declare module '@tanstack/react-router' {
             order?: number;
             bottom?: boolean;
             shortTitle?: string;
+            badge?: ComponentType;
         };
         tab?: {
             order?: number;
@@ -4040,6 +4048,7 @@ import type { Permission } from '../types';
 export declare function useCan(): (permission: Permission | readonly Permission[]) => boolean;
 
 === router/useMenu/useMenu.d.ts
+import type { ComponentType } from 'react';
 import type { Hotkey } from '@tanstack/react-hotkeys';
 import type { RouteIcon } from '../types';
 export interface MenuItem {
@@ -4049,6 +4058,7 @@ export interface MenuItem {
     icon?: RouteIcon;
     hotkey?: Hotkey;
     bottom?: boolean;
+    badge?: ComponentType;
 }
 export declare function useMenu(): MenuItem[];
 
@@ -4193,13 +4203,19 @@ export declare function useRowHotkeys(container: RefObject<HTMLElement | null>, 
 
 === table/components/DataTablePagination/DataTablePagination.d.ts
 export interface DataTableCursors {
-    next?: string | null;
-    prev?: string | null;
+    next?: string | (() => void) | null;
+    prev?: string | (() => void) | null;
+}
+export interface DataTableLoadMore {
+    hasNextPage: boolean;
+    isFetchingNextPage: boolean;
+    fetchNextPage: () => unknown;
 }
 export interface DataTablePaginationProps {
     cursors?: DataTableCursors;
+    loadMore?: DataTableLoadMore;
 }
-export declare function DataTablePagination({ cursors }: DataTablePaginationProps): import("react").JSX.Element;
+export declare function DataTablePagination({ cursors, loadMore, }: DataTablePaginationProps): import("react").JSX.Element;
 
 === table/components/DataTableSelectionBar/DataTableSelectionBar.d.ts
 import type { ReactNode } from 'react';
@@ -4288,7 +4304,7 @@ export { TextCell, type TextCellProps } from './cells/TextCell/TextCell';
 export { actionsColumn, type ActionsColumnOptions, RowAction, type RowActionProps, RowActions, type RowActionsProps, } from './columns/actionsColumn/actionsColumn';
 export { selectColumn } from './columns/selectColumn/selectColumn';
 export { DataTable, type DataTableLayout, type DataTableProps, type DataTableQuery, } from './components/DataTable/DataTable';
-export { type DataTableCursors, DataTablePagination, type DataTablePaginationProps, } from './components/DataTablePagination/DataTablePagination';
+export { type DataTableCursors, type DataTableLoadMore, DataTablePagination, type DataTablePaginationProps, } from './components/DataTablePagination/DataTablePagination';
 export { DataTableSelectionBar, type DataTableSelectionBarProps, } from './components/DataTableSelectionBar/DataTableSelectionBar';
 export { DataTableToolbar, type DataTableToolbarProps, type FilterBinding, } from './components/DataTableToolbar/DataTableToolbar';
 export { DataTableViewOptions } from './components/DataTableViewOptions/DataTableViewOptions';

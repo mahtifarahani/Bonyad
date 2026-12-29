@@ -77,6 +77,13 @@ export interface GuardOptions {
    * `?redirect=` path too.
    */
   basepath?: string
+  /**
+   * Waited for before `auth.isAuthenticated()` is asked, for a session that comes back after a
+   * request: a token kept in memory, a refresh cookie. Without it a signed-in user who reloads the
+   * page counts as signed out. Return the same promise every time, because `guard()` calls it before
+   * each navigation. When it rejects, the route shows its error component.
+   */
+  ready?: () => Promise<unknown>
 }
 
 const ABSOLUTE_URL = /^[a-z][a-z\d+.-]*:/i
@@ -118,9 +125,23 @@ function returnPath(location: GuardArgs['location'], basepath?: string) {
  * // A router mounted under a basepath that your setup leaves in `location`
  * createRouter({ routeTree, basepath: '/admin', context })
  * export const Route = createFileRoute('/(app)')({ beforeLoad: guard({ basepath: '/admin' }) })
+ *
+ * @example
+ * // A session that is restored by a request after the page loads
+ * // modules/Panel/auth.ts
+ * let restored: Promise<void> | undefined
+ * export const sessionRestored = () => (restored ??= refreshSession())
+ * // routes/(app)/__layout.tsx
+ * export const Route = createFileRoute('/(app)')({ beforeLoad: guard({ ready: sessionRestored }) })
  */
-export function guard({ basepath }: GuardOptions = {}) {
-  return (args: GuardBeforeLoadArgs): void => {
+export function guard(
+  options: GuardOptions & { ready: () => Promise<unknown> },
+): (args: GuardBeforeLoadArgs) => Promise<void>
+export function guard(
+  options?: GuardOptions,
+): (args: GuardBeforeLoadArgs) => void
+export function guard({ basepath, ready }: GuardOptions = {}) {
+  const check = (args: GuardBeforeLoadArgs): void => {
     const { context, location, matches } = args as GuardArgs
     const { auth } = context
     if (!auth.isAuthenticated()) {
@@ -141,5 +162,10 @@ export function guard({ basepath }: GuardOptions = {}) {
       ({ staticData }) => !hasPermission(auth.can, staticData?.permission),
     )
     if (denied) throw new AccessDeniedError()
+  }
+  if (!ready) return check
+  return async (args: GuardBeforeLoadArgs) => {
+    await ready()
+    check(args)
   }
 }

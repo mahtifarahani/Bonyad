@@ -4,10 +4,11 @@ import {
   createRootRouteWithContext,
   createRoute,
   createRouter,
+  Link,
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router'
-import { render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
 
@@ -15,6 +16,10 @@ import { RavandProvider } from '../../app'
 import type { RavandAuth } from '../../router'
 import { renderApp } from '../../test/renderApp'
 import { renderPage } from '../../test/renderPage'
+import {
+  clearRememberedLists,
+  useRememberList,
+} from '../RecordPager/listMemory'
 import { TabLayout } from '../TabLayout/TabLayout'
 import { PageLayout } from './PageLayout'
 
@@ -114,6 +119,51 @@ describe('PageLayout', () => {
       await screen.findByRole('heading', { name: 'حساب' })
     ).closest('section')
     expect(narrow?.className).toMatch(/mx-auto max-w-4xl/)
+  })
+
+  it('fills the height of the screen only when asked', async () => {
+    renderPage({
+      component: () => (
+        <PageLayout title="گفتگو" fill>
+          <p>پیام</p>
+        </PageLayout>
+      ),
+    })
+    const page = (
+      await screen.findByRole('heading', { name: 'گفتگو' })
+    ).closest('section')
+    expect(page?.className).toMatch(/\bh-full\b/)
+    expect(screen.getByText('پیام').parentElement?.dataset.slot).toBe(
+      'page-body',
+    )
+  })
+
+  it('links back to a remembered list with its filters', async () => {
+    sessionStorage.clear()
+    function List() {
+      useRememberList('orders', { status: 'paid', page: 2, open: undefined })
+      return (
+        <PageLayout>
+          <Link to={'/orders/7' as string}>open</Link>
+          <Outlet />
+        </PageLayout>
+      )
+    }
+    const levels: Level[] = [
+      ['orders', 'Orders'],
+      ['$id', 'Order', () => <PageLayout>record</PageLayout>],
+    ]
+    // Opened directly: there is nothing to bring back.
+    expect((await renderTrail('/orders/7', levels)).back).toBe('/orders')
+    cleanup()
+    await renderTrail('/orders', [['orders', 'Orders', List]])
+    cleanup()
+    expect((await renderTrail('/orders/7', levels)).back).toBe(
+      '/orders?status=paid&page=2',
+    )
+    clearRememberedLists()
+    cleanup()
+    expect((await renderTrail('/orders/7', levels)).back).toBe('/orders')
   })
 
   it('collapses a 3-level TabLayout breadcrumb to the parent list on phones', async () => {

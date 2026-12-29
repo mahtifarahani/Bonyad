@@ -181,7 +181,7 @@ export function OrdersPage() {
 }
 ```
 
-Cursor list: `<table.DataTablePagination cursors={{ next, prev }} />`. In-memory table: `useAppTable({ columns, data })` + `<table.DataTable />`.
+Cursor list: `<table.DataTablePagination cursors={{ next, prev }} />` (each the API's cursor, or a function when the page keeps its own). Growing list: `loadMore={query}` with the `useInfiniteQuery` result. In-memory table: `useAppTable({ columns, data })` + `<table.DataTable />`.
 
 `CreateButton` (`@bonyad/ravand/layouts`) is the "new" button of every list, also of cards, a tree or a calendar: `C` presses it. For a short form in a dialog give it `onClick={() => void showModal(CreateOrderDialog)}`.
 

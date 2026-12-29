@@ -70,12 +70,14 @@ src/
   for a page-long form and `narrow` for settings, search and short forms. All tabs of a `TabLayout`
   share one width, the one its widest tab needs, and a notice only some tabs have goes below the
   tabs, so nothing moves when the tab changes.
+- **Page height:** a page grows with its content. A chat, a map or a board takes `PageLayout`'s `fill`
+  instead of a height of its own, and the part that scrolls gets `min-h-0 flex-1 overflow-y-auto`.
 - **Long forms:** in a card the buttons stay in view on a wide screen by themselves. `<FormActions sticky>` does the same on a phone, where the bar takes the place of the bottom navigation.
 - **Records:**
   - a list calls `useRememberList('name', search)`, and its detail page passes
     `pager={<RecordPager {...useRecordPager({ … })} record="…" />}` to `PageLayout` / `TabLayout`
     for next (`ArrowRight`) and previous (`ArrowLeft`) navigation in that list's order, filters and
-    pages;
+    pages. The breadcrumb's link to the list keeps them too;
   - a mentioned record that already has a page links to it; a page is never created only for a link;
   - the breadcrumb is the list, then the record's own name: a titled section `__layout.tsx`, and
     `head` on the record's route (`ravand check`: `record-title`);

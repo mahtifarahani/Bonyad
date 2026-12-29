@@ -1,9 +1,13 @@
+import { useState } from 'react'
+
 import { fireEvent, screen, waitFor } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { columns, fetchRows, listSearch, rows } from '../../../test/listFixture'
 import { renderList } from '../../../test/renderList'
+import { renderPage } from '../../../test/renderPage'
 import { tableSearch } from '../../search/tableSearch/tableSearch'
+import { useAppTable } from '../../tableHook'
 
 describe('DataTablePagination', () => {
   it('shows the page of the total and disables the ends', async () => {
@@ -46,5 +50,54 @@ describe('DataTablePagination', () => {
     expect(await screen.findByText('ORD-1010')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'قبلی' }))
     await waitFor(() => expect(search()).toEqual({}))
+  })
+
+  it('calls the page’s own functions instead of writing the URL', async () => {
+    const next = vi.fn<() => void>()
+    const { search } = renderList({
+      search: tableSearch({ pagination: 'cursor', pageSize: 10 }),
+      columns,
+      fetch: () => ({ items: rows.slice(0, 10), cursors: { next } }),
+    })
+    await screen.findByText('ORD-1000')
+    fireEvent.click(screen.getByRole('button', { name: 'بعدی' }))
+    expect(next).toHaveBeenCalledOnce()
+    expect(search()).toEqual({})
+    expect(
+      screen.getByRole('button', { name: 'قبلی' }).hasAttribute('disabled'),
+    ).toBe(true)
+  })
+
+  it('loads more rows with one button, and keeps it focusable at the end', async () => {
+    const fetchNextPage = vi.fn<() => void>()
+    function Host() {
+      const table = useAppTable({ columns, data: rows.slice(0, 10) })
+      const [hasNextPage, setHasNextPage] = useState(true)
+      return (
+        <table.AppTable>
+          <table.DataTablePagination
+            loadMore={{
+              hasNextPage,
+              isFetchingNextPage: false,
+              fetchNextPage: () => {
+                fetchNextPage()
+                setHasNextPage(false)
+              },
+            }}
+          />
+        </table.AppTable>
+      )
+    }
+    renderPage({ component: Host })
+    const button = await screen.findByRole('button', {
+      name: 'نمایش موارد بیشتر',
+    })
+    expect(screen.queryByRole('combobox')).toBeNull()
+    button.focus()
+    fireEvent.click(button)
+    fireEvent.click(button)
+    expect(fetchNextPage).toHaveBeenCalledOnce()
+    expect(button.getAttribute('aria-disabled')).toBe('true')
+    expect(document.activeElement).toBe(button)
   })
 })

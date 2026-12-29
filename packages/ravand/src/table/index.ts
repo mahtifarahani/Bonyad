@@ -26,6 +26,7 @@ export {
 } from './components/DataTable/DataTable'
 export {
   type DataTableCursors,
+  type DataTableLoadMore,
   DataTablePagination,
   type DataTablePaginationProps,
 } from './components/DataTablePagination/DataTablePagination'

@@ -25,7 +25,10 @@ export type Permission = Register extends { permission: infer P extends string }
  * these functions.
  */
 export interface RavandAuth {
-  /** Called before every navigation inside the guarded layout. */
+  /**
+   * Called before every navigation inside the guarded layout. It answers at once, so a session that
+   * comes back after a request (a token kept in memory, a refresh cookie) goes in `guard({ ready })`.
+   */
   isAuthenticated: () => boolean
   /** Permission check used by `guard()`, `useCan()`, the menu and tabs. */
   can: (permission: Permission) => boolean
@@ -75,8 +78,15 @@ declare module '@tanstack/react-router' {
      * Show this route in the sidebar (and optionally pin or exclude it in `MainLayout`'s mobile
      * `bottomNavigation` with `bottom: true | false`). Nesting follows the route tree.
      * `shortTitle` replaces a long `title` in that bar, where there is room for about ten letters.
+     * `badge` is a component beside the title, such as a count of open items: it reads its own
+     * number (`useQuery`) and returns a `Badge`, or `null` when there is nothing to show.
      */
-    menu?: { order?: number; bottom?: boolean; shortTitle?: string }
+    menu?: {
+      order?: number
+      bottom?: boolean
+      shortTitle?: string
+      badge?: ComponentType
+    }
     /** Show this route as a tab of its parent's `TabLayout`. */
     tab?: { order?: number; badge?: ComponentType }
     /**

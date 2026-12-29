@@ -1,5 +1,7 @@
 'use client'
 
+import type { ComponentType } from 'react'
+
 import type { Hotkey } from '@tanstack/react-hotkeys'
 import {
   type AnyRoute,
@@ -20,6 +22,8 @@ export interface MenuItem {
   hotkey?: Hotkey
   /** From `staticData.menu.bottom`: include or exclude in `MainLayout`'s mobile bottom navigation. */
   bottom?: boolean
+  /** From `staticData.menu.badge`: a component shown beside the title, such as a count. */
+  badge?: ComponentType
 }
 
 function isBranchPermitted(
@@ -72,5 +76,6 @@ export function useMenu(): MenuItem[] {
       icon: route.options.staticData?.icon,
       hotkey: route.options.staticData?.hotkey,
       bottom: route.options.staticData?.menu?.bottom,
+      badge: route.options.staticData?.menu?.badge,
     }))
 }

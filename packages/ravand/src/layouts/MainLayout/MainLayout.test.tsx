@@ -154,6 +154,47 @@ describe('MainLayout shortcuts', () => {
     ).not.toBeNull()
   })
 
+  it("shows a route's menu.badge in the sidebar and the bottom bar", async () => {
+    const root = createRootRouteWithContext<RavandRouterContext>()({
+      component: () => (
+        <RavandProvider locale="fa-IR">
+          <MainLayout bottomNavigation />
+        </RavandProvider>
+      ),
+    })
+    const router = createRouter({
+      routeTree: root.addChildren([
+        createRoute({
+          getParentRoute: () => root,
+          path: 'flows',
+          staticData: {
+            title: 'فلوها',
+            icon: () => <svg />,
+            menu: { badge: () => <b>۳</b> },
+          },
+          component: () => <PageLayout>فلوها</PageLayout>,
+        }),
+      ]),
+      history: createMemoryHistory({ initialEntries: ['/flows'] }),
+      context: {
+        queryClient: new QueryClient(),
+        auth: {
+          isAuthenticated: () => true,
+          can: () => true,
+          loginPath: '/login',
+        },
+      },
+    })
+    render(<RouterProvider router={router} />)
+
+    // In the link, so its name says the count too.
+    expect(
+      await screen.findAllByRole('link', { name: /فلوها.*۳/ }),
+    ).not.toEqual([])
+    for (const slot of ['sidebar-menu-button', 'bottom-navigation-icon'])
+      expect(document.querySelector(`[data-slot="${slot}"] b`)).not.toBeNull()
+  })
+
   it('marks only the deepest matching menu item, not its parent path', async () => {
     const root = createRootRouteWithContext<RavandRouterContext>()({
       component: () => (

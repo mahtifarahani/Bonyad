@@ -38,7 +38,7 @@ export const Route = createFileRoute('/(app)/orders/')({
 })
 ```
 
-- `staticData`: `title` (heading, breadcrumb, menu, tab), `description` (subtitle), `menu: { order, bottom?, shortTitle? }` + `icon` (sidebar & mobile bottom bar), `permission` (enforced by `guard()`, hides menu/tabs), `tab: { order }` (child tab of `TabLayout`), `hotkey: ['G', 'O']`.
+- `staticData`: `title` (heading, breadcrumb, menu, tab), `description` (subtitle), `menu: { order, bottom?, shortTitle?, badge? }` + `icon` (sidebar & mobile bottom bar), `permission` (enforced by `guard()`, hides menu/tabs), `badge` (a component beside the menu title, such as a count from `useQuery`), `tab: { order }` (child tab of `TabLayout`), `hotkey: ['G', 'O']`.
 - `__layout.tsx`: folder layout route (breadcrumb title, section permission). `loader`: `context.queryClient.ensureQueryData(…)`.
 - A record's route (`$id`) also has, after its `loader`, `head: ({ loaderData }) => ({ meta: loaderData ? [{ title: loaderData.name }] : undefined })`: the breadcrumb is then the list and the record's name.
 - No hooks, JSX components, fetching, or extra exports in route files.
@@ -70,6 +70,7 @@ src/modules/Customers/
 | Data-heavy: list, dashboard, report, record          | default (`full`)           |
 | Page-long form                                       | `width="wide"`             |
 | Sparse standalone page: settings, search, short form | `width="narrow"`           |
+| Chat, map, board: as tall as the screen              | `PageLayout fill`          |
 
 - Never put custom `max-w-*` on page content (leaves it stuck to one side). Short create/edit forms (≤ ~6–8 fields) belong in `FormDialog` rather than a full page.
 - Keep one width across all tabs of a `TabLayout`, and place shared notices in `children` above `<Outlet />`.

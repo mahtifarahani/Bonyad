@@ -141,6 +141,8 @@ export interface RavandStrings {
   lastPage: string
   previous: string
   next: string
+  /** The button under a list that grows (`DataTablePagination`'s `loadMore`). */
+  loadMore: string
 
   // Forms
   leaveTitle: string
@@ -274,6 +276,7 @@ const persian = (formatters: Formatters): RavandStrings => ({
   lastPage: 'صفحهٔ آخر',
   previous: 'قبلی',
   next: 'بعدی',
+  loadMore: 'نمایش موارد بیشتر',
 
   leaveTitle: 'تغییرات ذخیره نشده‌اند',
   leaveDescription: 'اگر از این صفحه خارج شوید، تغییرات از بین می‌روند.',
@@ -392,6 +395,7 @@ const english = (formatters: Formatters): RavandStrings => ({
   lastPage: 'Go to last page',
   previous: 'Previous',
   next: 'Next',
+  loadMore: 'Load more',
 
   leaveTitle: 'You have unsaved changes',
   leaveDescription: 'If you leave this page, your changes will be lost.',

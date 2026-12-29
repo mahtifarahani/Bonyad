@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@bonyad/ui/select'
+import { Spinner } from '@bonyad/ui/spinner'
 import {
   IconChevronLeft,
   IconChevronRight,
@@ -22,27 +23,56 @@ import { useRavandStrings } from '../../../app'
 import { getTableSearch } from '../../search/useTableSearch/useTableSearch'
 import { useTableContext } from '../../tableContexts'
 
-/** A cursor list's neighbours, from the API. `prev: ''` means "the previous page is the first". */
+/**
+ * A cursor list's neighbours: the API's cursor, which goes to the URL's `cursor` (`prev: ''` means "the
+ * previous page is the first"), or a function that opens the page your own way, e.g. when the API
+ * has no previous cursor and the page keeps the ones it passed. The button of one left out is disabled.
+ */
 export interface DataTableCursors {
-  next?: string | null
-  prev?: string | null
+  next?: string | (() => void) | null
+  prev?: string | (() => void) | null
+}
+
+/** What the "load more" button needs: a TanStack Query `useInfiniteQuery` result has it all. */
+export interface DataTableLoadMore {
+  hasNextPage: boolean
+  isFetchingNextPage: boolean
+  fetchNextPage: () => unknown
 }
 
 export interface DataTablePaginationProps {
   /** Cursor lists: the API's next / previous cursors. Offset lists leave it out. */
   cursors?: DataTableCursors
+  /**
+   * A list that grows: pass the `useInfiniteQuery` result, and one "load more" button replaces the
+   * pages and the page size. The table's `data` is every page so far (`data.pages.flatMap(…)`).
+   */
+  loadMore?: DataTableLoadMore
 }
 
 /**
  * The pager under a list (shadcn data-table recipe): rows per page, «صفحهٔ ۲ از ۷» with
- * first / previous / next / last for offset lists, and previous / next for cursor lists. The
- * buttons point the right way in RTL (next is on the left).
+ * first / previous / next / last for offset lists, previous / next for cursor lists, and one "load
+ * more" button for lists that grow. The buttons point the right way in RTL (next is on the left).
  *
  * @example
  * <table.DataTablePagination />
  * <table.DataTablePagination cursors={{ next: logs.data?.nextCursor, prev: logs.data?.prevCursor }} />
+ *
+ * @example
+ * // The API has no previous cursor: the page keeps a stack of its own.
+ * <table.DataTablePagination
+ *   cursors={{ next: nextCursor ? () => push(nextCursor) : null, prev: stack.length ? pop : null }}
+ * />
+ *
+ * @example
+ * // const logs = useInfiniteQuery(logsQuery(search))
+ * <table.DataTablePagination loadMore={logs} />
  */
-export function DataTablePagination({ cursors }: DataTablePaginationProps) {
+export function DataTablePagination({
+  cursors,
+  loadMore,
+}: DataTablePaginationProps) {
   const table = useTableContext()
   const t = useRavandStrings()
   const labelId = useId()
@@ -54,6 +84,37 @@ export function DataTablePagination({ cursors }: DataTablePaginationProps) {
 
   const setPageSize = (size: number) =>
     search ? search.setPageSize(size) : table.setPageSize(size)
+
+  const open = (cursor: string | (() => void) | null | undefined) =>
+    typeof cursor === 'function'
+      ? cursor()
+      : search?.setCursor(cursor ?? undefined)
+
+  if (loadMore)
+    return (
+      <div
+        data-slot="data-table-pagination"
+        className="flex flex-col items-center gap-2 px-1 text-sm"
+      >
+        {selected > 0 && (
+          <div className="text-muted-foreground max-md:hidden">
+            {t.rowsSelected(selected)}
+          </div>
+        )}
+        {/* Disabled at the end, not removed, so the keyboard focus isn't lost with it. */}
+        <Button
+          variant="outline"
+          size="sm"
+          className="max-md:h-10"
+          disabled={!loadMore.hasNextPage || loadMore.isFetchingNextPage}
+          focusableWhenDisabled
+          onClick={() => void loadMore.fetchNextPage()}
+        >
+          {loadMore.isFetchingNextPage && <Spinner data-icon="inline-start" />}
+          {t.loadMore}
+        </Button>
+      </div>
+    )
 
   return (
     <div
@@ -101,7 +162,7 @@ export function DataTablePagination({ cursors }: DataTablePaginationProps) {
               size="sm"
               className="max-md:h-10"
               disabled={cursors?.prev === null || cursors?.prev === undefined}
-              onClick={() => search?.setCursor(cursors?.prev ?? undefined)}
+              onClick={() => open(cursors?.prev)}
             >
               <IconChevronLeft
                 data-icon="inline-start"
@@ -114,7 +175,7 @@ export function DataTablePagination({ cursors }: DataTablePaginationProps) {
               size="sm"
               className="max-md:h-10"
               disabled={!cursors?.next}
-              onClick={() => search?.setCursor(cursors?.next ?? undefined)}
+              onClick={() => open(cursors?.next)}
             >
               {t.next}
               <IconChevronRight

@@ -27,7 +27,7 @@ sources:
 Full files: `node_modules/@bonyad/ravand/dist/docs/recipes/setup.md` (or `ravand_get_recipe({ slug: "setup" })`). Scaffold a fresh panel, in the app's own folder, with `npx -y -p @bonyad/ravand-mcp ravand add panel "My shop" --locale fa-IR`.
 
 ```bash
-pnpm add @bonyad/ui @bonyad/ravand @tabler/icons-react \
+pnpm add @bonyad/ui @bonyad/ravand @tabler/icons-react tailwind-variants \
   @tanstack/react-router @tanstack/react-query @tanstack/react-table @tanstack/react-form \
   @tanstack/react-hotkeys sonner zod
 pnpm add -D @bonyad/ravand-mcp @tanstack/router-plugin tailwindcss @tailwindcss/vite
@@ -109,4 +109,5 @@ export const errors = {
 
 - `RavandProvider` mounts `DirectionProvider`, `LocaleProvider`, `Toaster`, and `ThemeProvider` (`theme={false}` to bring your own; `ThemeToggle` switches light/dark).
 - Default locale is `en-US` (`dir="ltr"`). For Persian pass `locale="fa-IR"` (toman by default). For non-Persian panels displaying money (`MoneyCell`, `MoneyInput`, `formatMoney`), set `currency` (e.g. `currency="USD"`) on `<RavandProvider>` — without it, amounts format as bare numbers. Other languages pass `strings` and `uiStrings`. Keep `<html lang>` and `<html dir>` in sync.
+- `isAuthenticated` answers at once. When the session comes back after a request (a token in memory, a refresh cookie), use `guard({ ready: sessionRestored })`: it waits for that promise first. Otherwise a reload signs the user out.
 - Register new permissions in `Permission`; don't guard inside pages (`guard()` reads `staticData.permission`).

@@ -164,6 +164,54 @@ describe('guard', () => {
     )
   })
 
+  it('waits for `ready` before it asks who is signed in', async () => {
+    let session = false
+    let restore = () => {}
+    const restored = new Promise<void>((resolve) => {
+      restore = () => {
+        session = true
+        resolve()
+      }
+    })
+    const args = {
+      context: {
+        queryClient: {} as QueryClient,
+        auth: {
+          isAuthenticated: () => session,
+          can: () => true,
+          loginPath: '/login',
+        },
+      },
+      location: {
+        href: '/orders',
+        pathname: '/orders',
+        searchStr: '',
+        hash: '',
+      },
+      matches: [],
+    }
+    // Without it, a reload signs the user out.
+    let refused: unknown
+    try {
+      guard()(args)
+    } catch (error) {
+      refused = error
+    }
+    expect(isRedirect(refused)).toBe(true)
+    const check = guard({ ready: () => restored })(args)
+    restore()
+    await expect(check).resolves.toBeUndefined()
+
+    session = false
+    const signedOut = await guard({ ready: async () => {} })(args).catch(
+      (error: unknown) => error,
+    )
+    expect(isRedirect(signedOut)).toBe(true)
+    await expect(
+      guard({ ready: () => Promise.reject(new Error('offline')) })(args),
+    ).rejects.toThrow('offline')
+  })
+
   it('strips a basepath given to guard() when the location still has it', () => {
     const error = thrownBy(() =>
       check(

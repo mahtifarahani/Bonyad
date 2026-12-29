@@ -1,6 +1,13 @@
 'use client'
 
-import { createContext, Fragment, type ReactNode, use, useEffect } from 'react'
+import {
+  type ComponentProps,
+  createContext,
+  Fragment,
+  type ReactNode,
+  use,
+  useEffect,
+} from 'react'
 
 import {
   Breadcrumb,
@@ -15,6 +22,7 @@ import { Link, useMatch, useMatches } from '@tanstack/react-router'
 import { cn } from 'tailwind-variants'
 
 import { useBreadcrumbs } from '../../router'
+import { readRememberedListAt } from '../RecordPager/listMemory'
 
 const WIDTHS = {
   full: undefined,
@@ -26,6 +34,16 @@ const trimPath = (path: string) => path.replace(/\/+$/, '')
 
 /** Whether this is inside another `PageLayout`, such as an edit page under a record's `TabLayout`. */
 const InsidePageLayout = createContext(false)
+
+/** A link to a page of the trail; a list comes back with the filters, sorting and page it last had. */
+function CrumbLink({
+  pathname,
+  ...props
+}: { pathname: string } & Omit<ComponentProps<'a'>, 'href'>) {
+  // The list is only known at runtime: untyped `search`.
+  const search = readRememberedListAt(pathname) as never
+  return <Link {...props} to={pathname} search={search} />
+}
 
 export interface PageLayoutProps {
   /** Defaults to the current route's `staticData.title`. Pass it for entity names. */
@@ -46,6 +64,12 @@ export interface PageLayoutProps {
    * `max-w-*` of your own, so no page sits at one edge and the title keeps the content's edge.
    */
   width?: 'full' | 'wide' | 'narrow'
+  /**
+   * The page takes the height of the screen instead of growing with its content, for a chat, a map or
+   * a board. The content is a column: the part that scrolls gets `min-h-0 flex-1 overflow-y-auto`.
+   * It needs a parent with a height, which `MainLayout` gives. @default false
+   */
+  fill?: boolean
   children: ReactNode
 }
 
@@ -56,7 +80,8 @@ export interface PageLayoutProps {
  * loaded record's name in the breadcrumb, set
  * `head: ({ loaderData }) => ({ meta: loaderData ? [{ title: loaderData.name }] : undefined })`
  * on the route. Lists, forms and anything else go inside. Inside another one (a page under a
- * `TabLayout`) it is a section of that page: an `h2`, without a second breadcrumb.
+ * `TabLayout`) it is a section of that page: an `h2`, without a second breadcrumb. A breadcrumb link
+ * to a list that calls `useRememberList` opens it with the filters, sorting and page it last had.
  *
  * @example
  * <PageLayout actions={<CreateOrderButton />}>
@@ -68,6 +93,13 @@ export interface PageLayoutProps {
  * <PageLayout width="narrow">
  *   <AccountForm />
  * </PageLayout>
+ *
+ * @example
+ * // A chat: the messages scroll, the composer stays at the bottom of the screen.
+ * <PageLayout fill>
+ *   <div className="min-h-0 flex-1 overflow-y-auto">…</div>
+ *   <Composer />
+ * </PageLayout>
  */
 export function PageLayout({
   title,
@@ -75,6 +107,7 @@ export function PageLayout({
   actions,
   pager,
   width = 'full',
+  fill = false,
   children,
 }: PageLayoutProps) {
   const crumbs = useBreadcrumbs()
@@ -121,9 +154,15 @@ export function PageLayout({
     <section
       data-slot="page-layout"
       data-width={width}
-      className={cn('flex w-full min-w-0 flex-col gap-6', WIDTHS[width])}
+      data-fill={fill || undefined}
+      className={cn(
+        'flex w-full min-w-0 flex-col gap-6',
+        // On a very low screen the page scrolls after all, rather than squeezing its content away.
+        fill && 'h-full min-h-80 flex-1',
+        WIDTHS[width],
+      )}
     >
-      <header data-slot="page-header" className="flex flex-col gap-2">
+      <header data-slot="page-header" className="flex shrink-0 flex-col gap-2">
         {(hasTrail || pager) && (
           <div
             data-slot="page-top-bar"
@@ -155,7 +194,7 @@ export function PageLayout({
                           <BreadcrumbLink
                             data-slot="page-back-link"
                             className="inline-flex min-w-0 items-center gap-1 max-md:min-h-10"
-                            render={<Link to={crumb.pathname} />}
+                            render={<CrumbLink pathname={crumb.pathname} />}
                           >
                             <IconChevronLeft
                               className="size-4 shrink-0 md:hidden rtl:rotate-180"
@@ -170,7 +209,7 @@ export function PageLayout({
                         ) : (
                           <BreadcrumbLink
                             className="truncate"
-                            render={<Link to={crumb.pathname} />}
+                            render={<CrumbLink pathname={crumb.pathname} />}
                           >
                             {crumb.title}
                           </BreadcrumbLink>
@@ -189,7 +228,8 @@ export function PageLayout({
           </div>
         )}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-          <div className="min-w-0 flex-1 space-y-1">
+          {/* The title keeps some room beside many actions, which wrap onto more lines instead. */}
+          <div className="min-w-0 flex-1 space-y-1 sm:min-w-48">
             <Heading
               className={cn(
                 'font-bold tracking-tight break-words',
@@ -205,13 +245,27 @@ export function PageLayout({
             )}
           </div>
           {actions && (
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <div
+              data-slot="page-actions"
+              className="flex min-w-0 flex-wrap items-center gap-2 sm:justify-end"
+            >
               {actions}
             </div>
           )}
         </div>
       </header>
-      <InsidePageLayout value>{children}</InsidePageLayout>
+      <InsidePageLayout value>
+        {fill ? (
+          <div
+            data-slot="page-body"
+            className="flex min-h-0 flex-1 flex-col gap-6"
+          >
+            {children}
+          </div>
+        ) : (
+          children
+        )}
+      </InsidePageLayout>
     </section>
   )
 }

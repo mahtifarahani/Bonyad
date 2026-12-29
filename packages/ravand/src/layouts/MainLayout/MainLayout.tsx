@@ -87,7 +87,7 @@ export interface MainLayoutProps {
  * `bottomNavigation` to enable an animated mobile bottom navigation bar (`< md`) with Apple
  * safe-area support. Use it as the component of the protected layout route. It registers the
  * panel's shortcuts: `Mod+B` toggles the sidebar (closed at first below 1024px), and each route's `staticData.hotkey` opens it
- * (`useRouteHotkeys`).
+ * (`useRouteHotkeys`). A route's `staticData.menu.badge` shows a count beside its title.
  *
  * The page scrolls inside the shell (`data-slot="main-content"`), not in the window. Give
  * `createRouter` `scrollRestoration: true` and
@@ -256,20 +256,29 @@ function MainLayoutMobileNav({
       )}
     >
       <BottomNavigationList>
-        {visibleItems.map(({ to, title, shortTitle, icon: Icon }) => (
-          <BottomNavigationItem
-            key={to}
-            isActive={to === activePath}
-            render={<MenuLink to={to} active={to === activePath} />}
-          >
-            {Icon && (
-              <BottomNavigationIcon>
-                <Icon />
-              </BottomNavigationIcon>
-            )}
-            <BottomNavigationLabel>{shortTitle ?? title}</BottomNavigationLabel>
-          </BottomNavigationItem>
-        ))}
+        {visibleItems.map(
+          ({ to, title, shortTitle, icon: Icon, badge: Badge }) => (
+            <BottomNavigationItem
+              key={to}
+              isActive={to === activePath}
+              render={<MenuLink to={to} active={to === activePath} />}
+            >
+              {Icon && (
+                <BottomNavigationIcon>
+                  <Icon />
+                  {Badge && (
+                    <span className="absolute -top-2 start-3 z-1 flex *:h-4 *:min-w-4 *:px-1 *:text-[10px]">
+                      <Badge />
+                    </span>
+                  )}
+                </BottomNavigationIcon>
+              )}
+              <BottomNavigationLabel>
+                {shortTitle ?? title}
+              </BottomNavigationLabel>
+            </BottomNavigationItem>
+          ),
+        )}
         {needsMoreButton && (
           <MenuDrawer menu={menu}>
             <BottomNavigationIcon>
@@ -313,7 +322,7 @@ function MenuDrawer({
           aria-label={t.mainMenu}
           className="grid min-h-0 grid-cols-3 gap-2 overflow-y-auto px-4 pt-0.5 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]"
         >
-          {menu.map(({ to, title, icon: Icon }) => (
+          {menu.map(({ to, title, icon: Icon, badge: Badge }) => (
             <MenuLink
               key={to}
               to={to}
@@ -323,6 +332,7 @@ function MenuDrawer({
             >
               {Icon && <Icon className="size-6" />}
               <span className="line-clamp-2 max-w-full">{title}</span>
+              {Badge && <Badge />}
             </MenuLink>
           ))}
         </nav>
@@ -387,7 +397,7 @@ function MainSidebar({
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu className="gap-1.5">
-              {menu.map(({ to, title, icon: Icon }) => (
+              {menu.map(({ to, title, icon: Icon, badge: Badge }) => (
                 <SidebarMenuItem key={to}>
                   <SidebarMenuButton
                     className="h-10 gap-2.5 rounded-lg px-3 text-sm [&_svg]:size-[18px]"
@@ -401,7 +411,8 @@ function MainSidebar({
                     }
                   >
                     {Icon && <Icon />}
-                    <span>{title}</span>
+                    <span className="min-w-0 flex-1 truncate">{title}</span>
+                    {Badge && <Badge />}
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
