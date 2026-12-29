@@ -80,6 +80,30 @@ export const dashboardMessages = {
       progressLabel: (name: string) => `وضعیت موجودی ${name}`,
       empty: 'همهٔ محصولات موجودی کافی دارند.',
     },
+    tour: {
+      start: 'راهنمای داشبورد',
+      welcome: {
+        title: 'به داشبورد خوش آمدید',
+        description: 'در چند قدم کوتاه بخش‌های اصلی این صفحه را ببینید.',
+      },
+      waiting: {
+        title: 'اول این کارها',
+        description:
+          'سفارش‌ها و کالاهایی که منتظر شما هستند. هر کدام فهرست خودش را باز می‌کند.',
+      },
+      range: {
+        title: 'بازهٔ زمانی',
+        description: 'نمودارها و شاخص‌های صفحه با این بازه عوض می‌شوند.',
+      },
+      quickOrder: {
+        title: 'ثبت سریع سفارش',
+        description: 'سفارش تلفنی را بدون ترک داشبورد ثبت کنید.',
+      },
+      lowStock: {
+        title: 'موجودی رو به اتمام',
+        description: 'کالاهایی که باید زودتر شارژ شوند اینجا هستند.',
+      },
+    },
     error: {
       title: 'بارگذاری داشبورد ناموفق بود.',
       retry: 'تلاش دوباره',
@@ -163,6 +187,30 @@ export const dashboardMessages = {
       thresholdPrefix: 'Threshold:',
       progressLabel: (name: string) => `Stock level for ${name}`,
       empty: 'All products are sufficiently stocked.',
+    },
+    tour: {
+      start: 'Dashboard tour',
+      welcome: {
+        title: 'Welcome to the dashboard',
+        description: 'See the main parts of this page in a few short steps.',
+      },
+      waiting: {
+        title: 'Start with these',
+        description:
+          'Orders and products waiting for you. Each opens its own list.',
+      },
+      range: {
+        title: 'Date range',
+        description: 'The charts and metrics on the page follow this range.',
+      },
+      quickOrder: {
+        title: 'Quick order',
+        description: 'Record a phone order without leaving the dashboard.',
+      },
+      lowStock: {
+        title: 'Running out',
+        description: 'Products to restock soon are here.',
+      },
     },
     error: {
       title: 'Failed to load dashboard data.',

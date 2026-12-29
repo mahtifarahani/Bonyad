@@ -7,13 +7,15 @@ export const search = (page: Page) =>
   Object.fromEntries(new URL(page.url()).searchParams)
 
 export async function expectNoAxeViolations(page: Page) {
-  // A sheet that is still fading in has pale text; loops (skeletons) and scroll-driven fades never end.
+  // A sheet that is still fading in has pale text; loops (skeletons), scroll-driven fades and the
+  // paused one UI SDK keeps on an open drawer never end.
   await page.evaluate(() =>
     Promise.allSettled(
       document
         .getAnimations()
         .filter(
           (a) =>
+            a.playState !== 'paused' &&
             a.timeline instanceof DocumentTimeline &&
             Number.isFinite(a.effect?.getComputedTiming().endTime),
         )

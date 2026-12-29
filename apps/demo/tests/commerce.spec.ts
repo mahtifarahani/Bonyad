@@ -152,6 +152,37 @@ test.describe('work-first dashboard and URL range', () => {
   })
 })
 
+for (const [device, viewport] of [
+  ['a computer', { width: 1280, height: 800 }],
+  ['a phone', { width: 390, height: 844 }],
+] as const) {
+  test(`the dashboard's tour shows each part of the page on ${device}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    await page.goto('/dashboard')
+    const start = page.getByRole('button', { name: 'راهنمای داشبورد' })
+    await start.click()
+    const card = (name: string) => page.getByRole('dialog', { name })
+    await expect(card('به داشبورد خوش آمدید')).toContainText('۱ از ۵')
+    await expectNoAxeViolations(page)
+
+    for (const [title, part] of [
+      ['اول این کارها', 'waiting'],
+      ['بازهٔ زمانی', 'range'],
+      ['ثبت سریع سفارش', 'quick-order'],
+      ['موجودی رو به اتمام', 'low-stock'],
+    ] as const) {
+      await page.getByRole('button', { name: 'بعدی', exact: true }).click()
+      await expect(card(title)).toBeVisible()
+      await expect(page.locator(`[data-tour="${part}"]`)).toBeInViewport()
+    }
+    await page.getByRole('button', { name: 'پایان', exact: true }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(start).toBeVisible()
+  })
+}
+
 test.describe('reports interactive metrics, breakdown, and rankings', () => {
   test('switches chart metric, period preset, and ranked bars in the URL', async ({
     page,

@@ -253,11 +253,13 @@
         "Two series on one chart: one axis each, both from zero with the same number of ticks (`axisTicks`), two clearly distinct hues (`var(--chart-1)` + `var(--chart-3)`), and the legend says which axis. The title names only what is drawn (never repeat a top KPI card's exact headline+delta inside the chart header directly below it), and a period that is not over says so. Points on every line or on none; an empty period shows a message, not empty axes.",
         "Whole amounts have no cents in a tooltip: formatNumber(value, { style: 'currency', currency: 'USD', trailingZeroDisplay: 'stripIfInteger' }) (toman has none).",
         "A link in a card's header (`View all`, `مشاهده همه`) is `buttonVariants({ variant: 'link', size: 'sm', className: '-my-0.5 h-6 shrink-0 px-0!' })`, kept inline on the header row (never dropping below the subtitle at 1024px). Short codes/IDs (`PR-2026-24`, `SUP-4077`) in dashboard cards get `whitespace-nowrap`.",
-        "One gap (`gap-4`) between rows and columns. At 1024px the sidebar leaves ~768px of content width: use `grid gap-4 sm:grid-cols-2 xl:grid-cols-4` for KPI rows (one per row on a phone so long amounts are never cut, never `lg:grid-cols-4`) and `xl:grid-cols-2` (or `xl:grid-cols-3`, never `lg:grid-cols-2`) for dense side-by-side dashboard cards."
+        "One gap (`gap-4`) between rows and columns. At 1024px the sidebar leaves ~768px of content width: use `grid gap-4 sm:grid-cols-2 xl:grid-cols-4` for KPI rows (one per row on a phone so long amounts are never cut, never `lg:grid-cols-4`) and `xl:grid-cols-2` (or `xl:grid-cols-3`, never `lg:grid-cols-2`) for dense side-by-side dashboard cards.",
+        "A guided tour is `Tour` (`@bonyad/ui/tour`) behind a help button. Its steps find their elements by `data-tour`, and a step whose element is not on the page is left out."
       ],
       "files": [
         "modules/Dashboard/api.ts",
         "modules/Dashboard/Page.tsx",
+        "modules/Dashboard/components/DashboardTour/DashboardTour.tsx",
         "modules/Dashboard/components/KpiGrid/KpiGrid.tsx",
         "modules/Dashboard/components/RevenueChart/RevenueChart.tsx",
         "modules/Dashboard/components/StatusBreakdownChart/StatusBreakdownChart.tsx"

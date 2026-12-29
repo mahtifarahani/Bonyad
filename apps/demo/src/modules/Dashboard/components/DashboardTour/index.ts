@@ -1,0 +1,1 @@
+export { DashboardTour } from './DashboardTour'

@@ -14,6 +14,7 @@ import { CreateOrderDialog } from '@/modules/Orders/components/CreateOrderDialog
 import { useDemoLocale } from '@/modules/Panel/i18n'
 
 import { dashboardQuery } from './api'
+import { DashboardTour } from './components/DashboardTour'
 import { KpiGrid } from './components/KpiGrid/KpiGrid'
 import { LowStockCard } from './components/LowStockCard/LowStockCard'
 import { RecentOrdersCard } from './components/RecentOrdersCard/RecentOrdersCard'
@@ -104,7 +105,9 @@ export function DashboardPage() {
       description={copy.description}
       actions={
         <>
+          <DashboardTour disabled={!dashboard.data} />
           <SegmentedControl
+            data-tour="range"
             aria-label={copy.rangeLabel}
             value={range}
             onValueChange={(next) => next && setRange(next)}
@@ -116,6 +119,7 @@ export function DashboardPage() {
             ))}
           </SegmentedControl>
           <CreateButton
+            data-tour="quick-order"
             onClick={() => void showModal(CreateOrderDialog)}
             permission="orders.write"
           >
@@ -143,7 +147,9 @@ export function DashboardPage() {
         </Card>
       ) : (
         <div className="flex flex-col gap-4">
-          <WaitingQueue waiting={dashboard.data.waiting} />
+          <div data-tour="waiting">
+            <WaitingQueue waiting={dashboard.data.waiting} />
+          </div>
 
           <div className="grid gap-4 xl:grid-cols-3">
             <div className="flex min-w-0 flex-col gap-4 xl:col-span-2">
@@ -156,7 +162,9 @@ export function DashboardPage() {
             <div className="flex min-w-0 flex-col gap-4">
               <KpiGrid kpis={dashboard.data.kpis} />
               <StatusBreakdownChart data={dashboard.data.statusBreakdown} />
-              <LowStockCard products={dashboard.data.lowStockProducts} />
+              <div data-tour="low-stock">
+                <LowStockCard products={dashboard.data.lowStockProducts} />
+              </div>
             </div>
           </div>
         </div>
