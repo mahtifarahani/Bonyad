@@ -94,7 +94,7 @@ export function RoleSwitcher({
 }) {
   const router = useRouter()
   const { locale, toggleLocale } = useDemoLocale()
-  const { theme = 'system', setTheme } = useTheme()
+  const { theme = 'light', setTheme } = useTheme()
   const themeOrigin = useRef<ThemeTransitionOrigin>(null)
   const strings = useRavandStrings()
   const { role, user, setRole } = useDemoRole()

@@ -21,6 +21,20 @@ test('the demo guide opens a page and links to its code', async ({ page }) => {
   await expect(guide).toBeHidden()
 })
 
+test('the panel is light until a theme is chosen, also on a dark system', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/dashboard')
+  await expect(page.getByRole('button', { name: /نیما کاظمی/ })).toBeVisible()
+  await expect(page.locator('html')).not.toHaveClass(/dark/)
+
+  // "System", once chosen, follows the system.
+  await page.evaluate(() => localStorage.setItem('theme', 'system'))
+  await page.reload()
+  await expect(page.locator('html')).toHaveClass(/dark/)
+})
+
 test('on a phone the account menu switches the language and the theme', async ({
   page,
 }) => {

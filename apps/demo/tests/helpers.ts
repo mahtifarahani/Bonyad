@@ -6,7 +6,8 @@ export const bodyRows = (page: Page) =>
 export const search = (page: Page) =>
   Object.fromEntries(new URL(page.url()).searchParams)
 
-export async function expectNoAxeViolations(page: Page) {
+/** Checks the whole page, or only what is inside `within` (a selector). */
+export async function expectNoAxeViolations(page: Page, within = 'html') {
   // A sheet that is still fading in has pale text; loops (skeletons), scroll-driven fades and the
   // paused one UI SDK keeps on an open drawer never end.
   await page.evaluate(() =>
@@ -26,7 +27,9 @@ export async function expectNoAxeViolations(page: Page) {
     page: page as unknown as ConstructorParameters<
       typeof AxeBuilder
     >[0]['page'],
-  }).analyze()
+  })
+    .include(within)
+    .analyze()
   expect(
     violations.map(
       (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`,

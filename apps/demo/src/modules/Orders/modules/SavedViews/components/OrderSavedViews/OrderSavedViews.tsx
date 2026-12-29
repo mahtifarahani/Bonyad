@@ -138,11 +138,12 @@ export function OrderSavedViews({ search, onApply }: OrderSavedViewsProps) {
     })
   }
 
-  // The default view opens with the list, unless the address already asks for something. Once:
-  // "All orders" must be able to leave it.
+  // The default view opens with the list, unless the address already asks for something. Wait for
+  // any in-flight refetch (e.g. an invalidated cache after setting a default) so stale data doesn't
+  // latch `opened`. Once: "All orders" must be able to leave it.
   const opened = useRef(false)
   const defaultView = views.find((view) => view.isDefault)
-  const loaded = viewsQuery.isSuccess
+  const loaded = viewsQuery.isSuccess && !viewsQuery.isFetching
   useEffect(() => {
     if (!loaded || opened.current) return
     opened.current = true

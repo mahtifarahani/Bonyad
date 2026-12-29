@@ -17,16 +17,7 @@
       property="og:description"
       content="Orders, returns, customers, discounts, reports, roles and keyboard shortcuts, in Persian and English."
     />
-    <meta
-      name="theme-color"
-      content="#f8f9fb"
-      media="(prefers-color-scheme: light)"
-    />
-    <meta
-      name="theme-color"
-      content="#09090b"
-      media="(prefers-color-scheme: dark)"
-    />
+    <meta name="theme-color" content="#f8f9fb" />
     <title>Bonyad demo</title>
     <style>
       /* Shown until the app's own styles and the mock API are ready. */
@@ -52,7 +43,7 @@
       }
     </style>
     <script>
-      // The saved language and theme, before the first paint.
+      // The saved language and theme (light until one is chosen), before the first paint.
       try {
         const root = document.documentElement
         if (localStorage.getItem('bonyad-demo-locale') === 'fa') {
@@ -62,10 +53,12 @@
         const theme = localStorage.getItem('theme')
         const dark =
           theme === 'dark' ||
-          (theme !== 'light' &&
+          (theme === 'system' &&
             matchMedia('(prefers-color-scheme: dark)').matches)
         root.classList.toggle('dark', dark)
         root.style.colorScheme = dark ? 'dark' : 'light'
+        if (dark)
+          document.querySelector('meta[name="theme-color"]').content = '#09090b'
       } catch {}
     </script>
   </head>
