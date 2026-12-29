@@ -8,7 +8,12 @@ export const Route = createFileRoute('/(app)/settings/notifications')({
     get title() {
       return routeTitle('settingsNotifications')
     },
-    tab: { order: 2 },
+    tab: {
+      order: 2,
+      get group() {
+        return routeTitle('settingsGroupStore')
+      },
+    },
     hotkey: ['G', '2'],
   },
   component: SettingsNotificationsPage,

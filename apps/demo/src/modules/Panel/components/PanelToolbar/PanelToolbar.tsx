@@ -10,6 +10,7 @@ import { pick, useDemoLocale } from '../../i18n'
 import { CommandPalette } from '../CommandPalette/CommandPalette'
 import { DemoGuide } from '../DemoGuide'
 import { RoleSwitcher } from '../RoleSwitcher/RoleSwitcher'
+import { WorkspaceSwitcher } from '../WorkspaceSwitcher'
 import type { ToolbarSheet } from './types'
 
 /** Header toolbar rendered by `MainLayout`: command palette, demo guide, notifications, language, theme and account. */
@@ -30,6 +31,7 @@ export function PanelToolbar() {
       <CommandPalette />
       <div className="flex items-center gap-1">
         {/* On a phone the account menu has all of these. */}
+        <WorkspaceSwitcher />
         <DemoGuide {...sheetProps('guide')} />
         <NotificationsButton {...sheetProps('notifications')} />
         <Button
@@ -42,7 +44,7 @@ export function PanelToolbar() {
           aria-label={langLabel}
         >
           <IconLanguage className="size-4 shrink-0" aria-hidden />
-          <span className="text-xs font-medium">
+          <span className="text-xs font-medium max-xl:hidden">
             {locale === 'fa' ? 'English' : 'فارسی'}
           </span>
         </Button>

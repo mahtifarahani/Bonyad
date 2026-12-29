@@ -107,6 +107,8 @@ const ROUTE_TITLES = {
   logs: { fa: 'لاگ‌ها', en: 'Logs' },
   reports: { fa: 'گزارش‌ها', en: 'Reports' },
   settings: { fa: 'تنظیمات', en: 'Settings' },
+  settingsGroupStore: { fa: 'فروشگاه', en: 'Store' },
+  settingsGroupAccess: { fa: 'دسترسی و امنیت', en: 'Access & security' },
   settingsGeneral: { fa: 'عمومی', en: 'General' },
   settingsNotifications: { fa: 'اعلان‌ها', en: 'Notifications' },
   settingsSecurity: { fa: 'امنیت', en: 'Security' },

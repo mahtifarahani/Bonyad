@@ -128,10 +128,11 @@ test('on a phone a long form’s buttons take the place of the bottom navigation
 })
 
 test('the header fits on every width', async ({ page }) => {
-  await page.goto('/dashboard')
   const account = page.getByRole('button', { name: /نیما کاظمی/ })
   for (const width of [360, 640, 768, 1024, 1100, 1280]) {
     await page.setViewportSize({ width, height: 844 })
+    // A new load, so the sidebar's opening animation can't hide an overflow from the check.
+    await page.goto('/dashboard')
     await expect(account).toBeInViewport({ ratio: 0.99 })
   }
 })

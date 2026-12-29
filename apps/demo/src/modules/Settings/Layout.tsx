@@ -10,8 +10,8 @@ import { useDemoLocale } from '@/modules/Panel/i18n'
 import { settingsMessages } from './messages'
 
 /**
- * Settings layout: TabLayout over the five tab routes. One width for every tab and the notice below
- * the tabs, so the header and the tabs stay in place when the tab changes.
+ * Settings layout: vertical TabLayout (second menu) over the five settings routes. One width for
+ * every section and the notice inside the content column, so the header and menu stay in place.
  */
 export function SettingsLayout() {
   const { locale } = useDemoLocale()
@@ -25,7 +25,7 @@ export function SettingsLayout() {
   const readOnly = isTeamOrRoles ? !can('team.write') : !can('settings.write')
 
   return (
-    <TabLayout description={t.description} width="wide">
+    <TabLayout orientation="vertical" description={t.description} width="wide">
       {readOnly && (
         <Alert>
           <IconInfoCircle />

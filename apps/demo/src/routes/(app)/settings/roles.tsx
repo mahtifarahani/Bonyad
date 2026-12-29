@@ -9,7 +9,12 @@ export const Route = createFileRoute('/(app)/settings/roles')({
       return routeTitle('settingsRoles')
     },
     permission: 'team.read',
-    tab: { order: 5 },
+    tab: {
+      order: 5,
+      get group() {
+        return routeTitle('settingsGroupAccess')
+      },
+    },
     hotkey: ['G', '5'],
   },
   component: SettingsRolesPage,

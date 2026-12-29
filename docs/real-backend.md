@@ -80,24 +80,34 @@ For a cursor list (`pagination: 'cursor'` in `tableSearch`), map `search.cursor`
 
 `modules/Panel/errors.ts` is the only place Ravand reads error details from (`ErrorsAdapter`). Field errors land on their matching `<form.AppField>`, hidden-field errors appear in the form alert, and non-field errors toast once through `createQueryClient`.
 
-## 3. Token refresh (single-flight 401 retry)
+## 3. In-memory access token, `guard({ ready })`, login route and single-flight refresh
 
-When an access token expires while several queries are in flight, `client.ts` deduplicates the refresh call so only one `POST /api/auth/refresh` runs:
+Keep access tokens only in memory (never `localStorage`) inside `modules/Auth/session.ts`, paired with an HttpOnly refresh cookie:
+
+1. **Wire the client once at startup (`main.tsx`)**: call `wireSession()` (which registers `setAccessTokenProvider(getAccessToken)` for the `Authorization: Bearer` header and `setSessionRefresher(refreshAccessToken)` so concurrent 401 responses share one `POST /api/auth/refresh` and retry once).
+2. **Wait for session restore on the protected layout (`routes/(app)/__layout.tsx`)**: pass `beforeLoad: guard({ ready: restoreSession })`. `restoreSession` caches a single refresh promise across navigations so a hard reload restores the access token before `guard()` checks `sessionAuth.isAuthenticated()`, instead of kicking a signed-in user to `/login`.
+3. **Keep the login route outside `/(app)` (`routes/login/index.tsx`)**: validate `?redirect=` via `loginSearch`, replace the demo role sign-in in the page's form with `await loginWithPassword(value)`. Follow the same validated internal redirect used by the demo (`resolveSafeRedirect(search.redirect)`), then invalidate the router so it rechecks session and permissions.
 
 ```ts
 // main.tsx (once at startup)
-import { setSessionRefresher } from '@/modules/API/client'
+import { wireSession } from '@/modules/Auth/session'
 
-setSessionRefresher(async () => {
-  const res = await fetch('/api/auth/refresh', {
-    method: 'POST',
-    credentials: 'include',
-  })
-  return res.ok
+wireSession() // pass your API origin here for a separate backend
+// Pass sessionAuth as createRouter({ context: { queryClient, auth: sessionAuth } }).
+
+// routes/(app)/__layout.tsx
+import { guard } from '@bonyad/ravand/router'
+import { createFileRoute } from '@tanstack/react-router'
+
+import { restoreSession } from '@/modules/Auth/session'
+
+export const Route = createFileRoute('/(app)')({
+  beforeLoad: guard({ ready: restoreSession }),
+  component: PanelLayout,
 })
 ```
 
-Every queued 401 request retries once if refresh returns `true`, or rejects as a normal 401 so your router redirects to `/login`.
+See `apps/demo/src/modules/Auth/session.ts` and `apps/demo/src/routes/login/index.tsx` in the `real-api` recipe for the full implementation. Every queued 401 request retries once if refresh returns `true`, or rejects as a normal 401 so your router redirects to `/login`.
 
 ## 4. Supabase
 

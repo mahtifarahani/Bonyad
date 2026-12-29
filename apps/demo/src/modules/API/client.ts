@@ -28,12 +28,24 @@ export const toSearchParams = (query: Query) =>
   )
 
 /**
- * Optional single-flight token refresh for real backends.
- * Register your refresh call once at startup (`setSessionRefresher`); concurrent 401 responses
- * share one refresh request and retry once when it succeeds.
+ * Optional single-flight token refresh and in-memory bearer token provider for real backends.
+ * Wire both once at startup (`setAccessTokenProvider`, `setSessionRefresher`); concurrent 401
+ * responses share one refresh request and retry once when it succeeds.
  */
+let tokenProvider: (() => string | null) | null = null
+let tokenOrigin: string | undefined
 let refresher: (() => Promise<boolean>) | null = null
 let inflightRefresh: Promise<boolean> | null = null
+
+export function setAccessTokenProvider(
+  fn: (() => string | null) | null,
+  baseUrl = '',
+) {
+  tokenProvider = fn
+  tokenOrigin = fn
+    ? URL.parse(baseUrl, globalThis.location?.href)?.origin
+    : undefined
+}
 
 export function setSessionRefresher(fn: (() => Promise<boolean>) | null) {
   refresher = fn
@@ -65,17 +77,28 @@ export async function request<T>(
 ): Promise<T> {
   const locale = getLocale()
   const failed = locale === 'en' ? 'Request failed.' : 'درخواست ناموفق بود.'
+  const requestOrigin = URL.parse(path, globalThis.location?.href)?.origin
+  const sessionRequest =
+    !tokenProvider ||
+    (tokenOrigin !== undefined && requestOrigin === tokenOrigin)
+  const headersWithDefaults = new Headers(headers)
+  if (!headersWithDefaults.has('accept-language')) {
+    headersWithDefaults.set('accept-language', locale)
+  }
+  if (json !== undefined && !headersWithDefaults.has('content-type')) {
+    headersWithDefaults.set('content-type', 'application/json')
+  }
+  const token = sessionRequest ? tokenProvider?.() : undefined
+  if (token && !headersWithDefaults.has('authorization')) {
+    headersWithDefaults.set('authorization', `Bearer ${token}`)
+  }
   const res = await fetch(path, {
     ...init,
-    headers: {
-      'accept-language': locale,
-      ...(json !== undefined && { 'content-type': 'application/json' }),
-      ...headers,
-    },
+    headers: headersWithDefaults,
     ...(json !== undefined && { body: JSON.stringify(json) }),
   })
 
-  if (res.status === 401 && !_retried && refresher) {
+  if (res.status === 401 && !_retried && refresher && sessionRequest) {
     const refreshed = await refreshOnce()
     if (refreshed) {
       return request<T>(path, { json, as, headers, ...init, _retried: true })

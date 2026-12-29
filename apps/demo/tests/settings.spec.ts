@@ -2,24 +2,27 @@ import { expect, test } from '@playwright/test'
 
 import { expectNoAxeViolations } from './helpers'
 
-test('settings tab routes: general, notifications, security, team and roles pass axe', async ({
+test('settings vertical menu routes: general, notifications, security, team and roles pass axe', async ({
   page,
 }) => {
   await page.goto('/settings')
   await expect(page.getByRole('heading', { name: 'تنظیمات' })).toBeVisible()
+  const nav = page.getByRole('navigation', { name: 'بخش‌های صفحه' })
+  await expect(nav.getByText('فروشگاه')).toBeVisible()
+  await expect(nav.getByText('دسترسی و امنیت')).toBeVisible()
   await expect(page.getByLabel('نام فارسی فروشگاه')).toHaveValue(
     'فروشگاه بنیاد',
   )
   await expectNoAxeViolations(page)
 
-  // Notifications tab route
-  await page.getByRole('tab', { name: 'اعلان‌ها' }).click()
+  // Notifications route
+  await nav.getByRole('link', { name: 'اعلان‌ها' }).click()
   await expect(page).toHaveURL(/\/settings\/notifications$/)
   await expect(page.getByRole('switch', { name: /سفارش جدید/ })).toBeVisible()
   await expectNoAxeViolations(page)
 
-  // Security tab route: masked demo API key + active sessions
-  await page.getByRole('tab', { name: 'امنیت' }).click()
+  // Security route: masked demo API key + active sessions
+  await nav.getByRole('link', { name: 'امنیت' }).click()
   await expect(page).toHaveURL(/\/settings\/security$/)
   await expect(page.getByText('demo_key_••••••••••••0001')).toBeVisible()
   await page.getByRole('button', { name: 'نمایش کلید' }).click()
@@ -27,15 +30,15 @@ test('settings tab routes: general, notifications, security, team and roles pass
   await expect(page.getByText('نشست‌های فعال')).toBeVisible()
   await expectNoAxeViolations(page)
 
-  // Team tab route (manager sees read-only notice)
-  await page.getByRole('tab', { name: 'تیم' }).click()
+  // Team route (manager sees read-only notice)
+  await nav.getByRole('link', { name: 'تیم' }).click()
   await expect(page).toHaveURL(/\/settings\/team$/)
   await expect(page.getByText('دسترسی فقط خواندنی')).toBeVisible()
   await expect(page.getByText('مهدی فراهانی')).toBeVisible()
   await expectNoAxeViolations(page)
 
-  // Roles tab route (permission matrix)
-  await page.getByRole('tab', { name: 'نقش‌ها' }).click()
+  // Roles route (permission matrix)
+  await nav.getByRole('link', { name: 'نقش‌ها' }).click()
   await expect(page).toHaveURL(/\/settings\/roles$/)
   await expect(page.getByText('ماتریس دسترسی‌ها')).toBeVisible()
   await expect(page.getByText('مشاهدهٔ سفارش‌ها')).toBeVisible()
@@ -59,7 +62,10 @@ test('settings team & roles editable for admin role', async ({ page }) => {
   await expectNoAxeViolations(page)
 
   // Roles matrix is editable for non-locked roles
-  await page.getByRole('tab', { name: 'نقش‌ها' }).click()
+  await page
+    .getByRole('navigation', { name: 'بخش‌های صفحه' })
+    .getByRole('link', { name: 'نقش‌ها' })
+    .click()
   await expect(page).toHaveURL(/\/settings\/roles$/)
   const checkbox = page.getByRole('checkbox', {
     name: /مشاهدهٔ گزارش‌های مدیریتی.*مدیر فروشگاه/,
@@ -117,7 +123,8 @@ test('on a phone the roles page shows one role at a time, with no inner scroll',
   await page.getByRole('menuitemradio', { name: /مهدی فراهانی/ }).click()
   await page.getByRole('button', { name: /مهدی فراهانی/ }).click()
   await page.getByRole('menuitem', { name: 'تنظیمات' }).click()
-  await page.getByRole('tab', { name: 'نقش‌ها' }).click()
+  await page.getByRole('combobox', { name: 'بخش‌های صفحه' }).click()
+  await page.getByRole('option', { name: 'نقش‌ها' }).click()
 
   const reports = page.getByRole('switch', {
     name: /مشاهدهٔ گزارش‌های مدیریتی.*مدیر فروشگاه/,
@@ -134,20 +141,20 @@ test('on a phone the roles page shows one role at a time, with no inner scroll',
   await expect(page.getByRole('switch')).toHaveCount(0)
 })
 
-test('the header and the tabs stay in place when the tab changes', async ({
+test('the header and the second menu stay in place when the section changes', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1720, height: 900 })
   await page.goto('/settings')
-  const tabs = page.getByRole('tablist')
+  const nav = page.getByRole('navigation', { name: 'بخش‌های صفحه' })
   await expect(page.getByLabel('نام فارسی فروشگاه')).toBeVisible()
-  const before = await tabs.boundingBox()
+  const before = await nav.boundingBox()
 
   for (const name of ['اعلان‌ها', 'امنیت', 'تیم', 'نقش‌ها']) {
-    const tab = page.getByRole('tab', { name })
-    await tab.click()
-    await expect(tab).toHaveAttribute('aria-selected', 'true')
-    expect(await tabs.boundingBox()).toEqual(before)
+    const link = nav.getByRole('link', { name })
+    await link.click()
+    await expect(link).toHaveAttribute('aria-current', 'page')
+    expect(await nav.boundingBox()).toEqual(before)
   }
 })
 
@@ -168,8 +175,9 @@ test('the brand colour changes the email preview and is saved', async ({
 
   await page.getByRole('button', { name: 'ذخیره' }).click()
   await expect(page.getByText('تنظیمات ذخیره شد.')).toBeVisible()
-  await page.getByRole('tab', { name: 'اعلان‌ها' }).click()
-  await page.getByRole('tab', { name: 'عمومی' }).click()
+  const nav = page.getByRole('navigation', { name: 'بخش‌های صفحه' })
+  await nav.getByRole('link', { name: 'اعلان‌ها' }).click()
+  await nav.getByRole('link', { name: 'عمومی' }).click()
   await expect(code).toHaveValue('#fde047')
 })
 

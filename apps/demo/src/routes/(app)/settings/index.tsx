@@ -8,7 +8,12 @@ export const Route = createFileRoute('/(app)/settings/')({
     get title() {
       return routeTitle('settingsGeneral')
     },
-    tab: { order: 1 },
+    tab: {
+      order: 1,
+      get group() {
+        return routeTitle('settingsGroupStore')
+      },
+    },
     hotkey: ['G', '1'],
   },
   component: SettingsGeneralPage,

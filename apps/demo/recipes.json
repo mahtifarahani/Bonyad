@@ -39,7 +39,15 @@
     "modules/Customers/constants.ts": "status and tier labels with their badge colours",
     "modules/Customers/messages.ts": "demo copy dictionary; replace with plain strings in a single-language panel",
     "modules/Customers/components/CustomerDialog/index.ts": "a FormDialog that edits the record (see recipe form)",
-    "modules/Customers/modules/Detail/components/CustomerSummary/index.ts": "barrel export of CustomerSummary.tsx"
+    "modules/Customers/modules/Detail/components/CustomerSummary/index.ts": "barrel export of CustomerSummary.tsx",
+    "modules/Settings/messages.ts": "demo copy dictionary; replace with plain strings in a single-language panel",
+    "modules/Settings/modules/General/Page.tsx": "your own settings section page (rendered inside TabLayout)",
+    "modules/Settings/modules/Notifications/Page.tsx": "your own settings section page (rendered inside TabLayout)",
+    "modules/Settings/modules/Security/Page.tsx": "your own settings section page (rendered inside TabLayout)",
+    "modules/Settings/modules/Team/Page.tsx": "your own settings section page (rendered inside TabLayout)",
+    "modules/Settings/modules/Roles/Page.tsx": "your own settings section page (rendered inside TabLayout)",
+    "modules/Auth/Page.tsx": "your own login form page: call loginWithPassword(values), then navigate({ to: search.redirect || '/dashboard' })",
+    "modules/Auth/schemas.ts": "loginSearch (z.object({ redirect: z.string().optional().catch(undefined) })) and your login form schema"
   },
   "recipes": [
     {
@@ -48,7 +56,7 @@
       "summary": "The stylesheets, query client, router with context and default pages, protected shell, auth, errors and HTTP client.",
       "demoPath": "/orders",
       "points": [
-        "Starting from an empty app? Call `ravand_scaffold` with `kinds: [\"panel\"]` (or run `ravand add panel --locale <bcp47>`, e.g. `fa-IR`, `en-US` or `de-DE`) to generate a minimal standalone starter (including index.html, tsconfig.json, vite.config.ts, styles, auth, errors, client and MSW).",
+        "Starting from an empty app? Call `ravand_scaffold` with `kinds: [\"panel\"]` (or run `ravand add panel --locale <bcp47>`, e.g. `fa-IR`, `en-US` or `de-DE`) to generate a minimal standalone starter (including package.json, .gitignore, pnpm-workspace.yaml, index.html, tsconfig.json, vite.config.ts, styles, auth, errors, client and MSW; existing project files are kept).",
         "RavandProvider sits inside the router (in PanelShell.tsx), so modals opened with showModal can use router hooks.",
         "guard() once, on the protected layout; MainLayoutError keeps «access denied» inside the shell.",
         "errors.ts is the only file that knows the backend error format; client.ts throws ApiError with status and field errors."
@@ -63,6 +71,24 @@
         "modules/Panel/auth.ts",
         "modules/Panel/errors.ts",
         "modules/API/client.ts"
+      ]
+    },
+    {
+      "slug": "workspace-switcher",
+      "title": "Global project or workspace switcher in the URL",
+      "summary": "Keep the active project, workspace, branch or tenant in the URL across every page with `retainSearchParams` on the protected layout route.",
+      "demoPath": "/orders",
+      "points": [
+        "Declare the optional `workspace` (or `project`) param once in `validateSearch` on `routes/(app)/__layout.tsx` and add `search: { middlewares: [retainSearchParams(['workspace'])] }`.",
+        "Mount `WorkspaceSwitcher` in `MainLayout`'s toolbar so all protected pages share it.",
+        "Every `<Link>` and `navigate()` inside the layout keeps `?workspace=…` automatically, including list pages with their own `tableSearchMiddlewares`.",
+        "To clear back to all workspaces, pass `workspace: undefined` in `navigate({ to: '.', search: (prev) => ({ ...prev, workspace: undefined }) })`; also reset `page: undefined` when present so lists start on page 1.",
+        "Read the active value anywhere with `getRouteApi('/(app)').useSearch({ select: (s) => s.workspace })` (wrapped as `useWorkspace()`) and include it in TanStack Query keys and `api.ts` request params."
+      ],
+      "files": [
+        "modules/Panel/schemas.ts",
+        "routes/(app)/__layout.tsx",
+        "modules/Panel/components/WorkspaceSwitcher/WorkspaceSwitcher.tsx"
       ]
     },
     {
@@ -196,6 +222,27 @@
       ]
     },
     {
+      "slug": "settings-with-menu",
+      "title": "Settings page with a second menu",
+      "summary": "A grouped vertical side menu for settings or multi-section pages (`TabLayout orientation=\"vertical\"`): start-aligned route links with groups on desktop, a bottom-drawer Select on phones.",
+      "demoPath": "/settings",
+      "points": [
+        "Use `<TabLayout orientation=\"vertical\">` when a section has five or more sub-pages (horizontal tabs fit fewer).",
+        "Declare each child page as a route with `staticData: { title, permission, tab: { order, group } }`: routes with the same `tab.group` appear under one heading, and denied routes (and empty groups) hide automatically.",
+        "Desktop renders start-aligned `<Link>` items with `aria-current=\"page\"` and truncation (never centred `Button`s that overflow); below 768px it collapses into a full-width `Select` bottom drawer.",
+        "Keep one `width` on `<TabLayout>` for every child page, and place shared notices (like a read-only alert) inside `<TabLayout>` above `<Outlet />`."
+      ],
+      "files": [
+        "routes/(app)/settings/__layout.tsx",
+        "modules/Settings/Layout.tsx",
+        "routes/(app)/settings/index.tsx",
+        "routes/(app)/settings/notifications.tsx",
+        "routes/(app)/settings/security.tsx",
+        "routes/(app)/settings/team.tsx",
+        "routes/(app)/settings/roles.tsx"
+      ]
+    },
+    {
       "slug": "dashboard-page",
       "title": "Dashboard with numbers and charts",
       "summary": "Numbers with their change, a two-axis chart from zero, and a donut with its counts, all from one query.",
@@ -297,19 +344,23 @@
     },
     {
       "slug": "real-api",
-      "title": "Connecting a real backend (OpenAPI, RFC 9457, refresh, Supabase)",
-      "summary": "Ordinary TanStack Query code in api.ts with no data-provider layer: RFC 9457 and 422 error parsing, single-flight 401 token refresh, offset and cursor param mapping, and Hey API / Supabase wiring.",
+      "title": "Connecting a real backend (OpenAPI, RFC 9457, in-memory token, refresh, Supabase)",
+      "summary": "Ordinary TanStack Query code in api.ts with no data-provider layer: RFC 9457 and 422 error parsing, in-memory access token with guard({ ready }), login route, single-flight 401 refresh, offset and cursor param mapping, and Hey API / Supabase wiring.",
       "demoPath": "/orders",
       "points": [
         "No data-provider abstraction: each feature owns `modules/<Feature>/api.ts` exporting plain TanStack `queryOptions` and `mutationOptions`.",
         "With OpenAPI, generate a typed client with `@hey-api/openapi-ts` (pin the version while 0.x) and call it inside `api.ts`, mapping `tableSearch` to offset (`page`, `size`, `sort`, `q` via `normalizeSearchText`) or cursor (`cursor`, `size`) params.",
         "`problemDetails.ts` + `client.ts` parse both RFC 9457 Problem Details (`application/problem+json`: `title`, `detail`, `errors`, `invalid-params`) and standard 422 `{ message, errors }` bodies into `ApiError`.",
-        "`setSessionRefresher` deduplicates concurrent 401 responses into one refresh request and retries each failed call once.",
+        "`modules/Auth/session.ts` keeps the access token only in memory (never `localStorage`), wires `setAccessTokenProvider` and `setSessionRefresher` once at startup (single-flight 401 retry), and exports `restoreSession` for `beforeLoad: guard({ ready: restoreSession })` on `routes/(app)/__layout.tsx` so reloads wait once for the HttpOnly refresh cookie before redirecting.",
+        "`routes/login/index.tsx` stays outside `/(app)`, validates `?redirect=` via `loginSearch`. Replace the demo role sign-in with `await loginWithPassword(value)` and reuse the form's `resolveSafeRedirect` navigation. Pass `sessionAuth` as the router context's auth.",
         "For Supabase, call `supabase.from(...).select(..., { count: 'exact' }).range(from, to)` directly inside `api.ts`, enforce access with RLS, and never expose `service_role` in the browser. See `docs/real-backend.md`."
       ],
       "files": [
         "modules/API/problemDetails.ts",
         "modules/API/client.ts",
+        "modules/Auth/session.ts",
+        "routes/login/index.tsx",
+        "modules/Auth/utils/safeRedirect.ts",
         "modules/Panel/errors.ts",
         "modules/Orders/api.ts",
         "modules/Logs/api.ts"

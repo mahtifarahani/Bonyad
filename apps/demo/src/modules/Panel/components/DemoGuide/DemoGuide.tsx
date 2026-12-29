@@ -36,13 +36,13 @@ export function DemoGuide({ open, onOpenChange }: ToolbarSheetProps) {
             type="button"
             variant="ghost"
             size="sm"
-            className="size-9 gap-1.5 px-0 max-md:hidden lg:w-auto lg:px-2.5"
+            className="size-9 gap-1.5 px-0 max-md:hidden xl:w-auto xl:px-2.5"
             title={label}
           />
         }
       >
         <IconCompass className="size-4 shrink-0" aria-hidden />
-        <span className="sr-only text-xs font-medium lg:not-sr-only">
+        <span className="sr-only text-xs font-medium xl:not-sr-only">
           {label}
         </span>
       </SheetTrigger>

@@ -8,7 +8,12 @@ export const Route = createFileRoute('/(app)/settings/security')({
     get title() {
       return routeTitle('settingsSecurity')
     },
-    tab: { order: 3 },
+    tab: {
+      order: 3,
+      get group() {
+        return routeTitle('settingsGroupAccess')
+      },
+    },
     hotkey: ['G', '3'],
   },
   component: SettingsSecurityPage,
