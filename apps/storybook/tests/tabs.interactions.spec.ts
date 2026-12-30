@@ -86,6 +86,78 @@ for (const direction of ['rtl', 'ltr'] as const) {
       .toBe(true)
   })
 
+  for (const selected of ['غذای اصلی', 'سالاد']) {
+    test(`Tabs (${direction}): counts that arrive late keep ${selected} in view`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 844 })
+      await openStory(page, 'bonyad-tabs--late-counts', 'light', direction)
+
+      const list = page.locator('[data-slot="tabs-list"]')
+      const tab = page.getByRole('tab', { name: selected })
+      // The first one is selected from the start, the other by the person.
+      await tab.click()
+      await page.getByRole('button', { name: 'رسیدن شمارنده‌ها' }).click()
+      await expect(tab).toContainText('۱٬۲۵۰')
+
+      const listBox = await rect(list)
+      await expect
+        .poll(async () => {
+          const box = await rect(tab)
+          return box.left >= listBox.left - 1 && box.right <= listBox.right + 1
+        })
+        .toBe(true)
+    })
+  }
+
+  test(`Tabs (${direction}): counts that arrive late don't undo the person's own scroll`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await openStory(page, 'bonyad-tabs--late-counts', 'light', direction)
+
+    const list = page.locator('[data-slot="tabs-list"]')
+    await list.evaluate(async (el) => {
+      const scrolled = new Promise((resolve) =>
+        el.addEventListener('scroll', resolve, { once: true }),
+      )
+      el.scrollLeft = 0
+      await scrolled
+    })
+    await page.getByRole('button', { name: 'رسیدن شمارنده‌ها' }).click()
+    await expect(page.getByRole('tab').first()).toContainText('۱٬۲۵۰')
+    // Two frames: the observer has run.
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    )
+    expect(await list.evaluate((el) => el.scrollLeft)).toBe(0)
+  })
+
+  for (const width of [390, 1024]) {
+    test(`Tabs (${direction}): a wide row scrolls inside a dialog at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 844 })
+      await openStory(page, 'bonyad-tabs--in-dialog', 'light', direction)
+      await page.getByRole('button', { name: 'منوی کافه' }).click()
+
+      const dialog = page.getByRole('dialog')
+      await expect(dialog).toBeVisible()
+      const list = dialog.locator('[data-slot="tabs-list"]')
+      const widths = await dialog.evaluate((el) => [
+        el.scrollWidth,
+        el.clientWidth,
+      ])
+      expect(widths[0]).toBeLessThanOrEqual(widths[1])
+      expect(await list.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(
+        true,
+      )
+    })
+  }
+
   test(`Tabs (${direction}): line variant underline is not cut off when scrolling at 390px`, async ({
     page,
   }) => {
