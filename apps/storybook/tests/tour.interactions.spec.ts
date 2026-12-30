@@ -25,6 +25,12 @@ async function places(page: Page, target: string) {
         light: box('[data-slot="tour-spotlight"]'),
         card: box('[data-tour-card]'),
         window: [innerWidth, innerHeight] as const,
+        // A drawer waits below the window with its animation paused before it slides in. On a busy
+        // machine that takes longer than the pause between two readings.
+        moving: document
+          .querySelector('[data-tour-card]')!
+          .getAnimations()
+          .some(({ timeline }) => timeline === document.timeline),
       }
     }, target)
   let last = await read()
@@ -33,7 +39,7 @@ async function places(page: Page, target: string) {
       const before = JSON.stringify(last)
       await page.waitForTimeout(100)
       last = await read()
-      return JSON.stringify(last) === before
+      return !last.moving && JSON.stringify(last) === before
     })
     .toBe(true)
   return last
