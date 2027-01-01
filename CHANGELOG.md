@@ -1,3 +1,11 @@
+## [2.5.1](https://github.com/mahtifarahani/Bonyad/compare/2.5.0...2.5.1) (2027-01-01)
+
+### Bug Fixes
+
+* **demo:** wait for saved views refetch before latching default view ([ad8546d](https://github.com/mahtifarahani/Bonyad/commit/ad8546d0138ddf99bc874bc0d6b6cec79eec5350))
+* **ui:** keep the selected tab in view when other tabs grow ([92a3569](https://github.com/mahtifarahani/Bonyad/commit/92a3569424c95c01acc93b7ca1981ed68ea272e5))
+* **ui:** keep wide content inside a dialog ([bfffae7](https://github.com/mahtifarahani/Bonyad/commit/bfffae78ac3747782523dae5c6b19db07e5ef92d))
+
 ## [2.5.0](https://github.com/mahtifarahani/Bonyad/compare/2.4.1...2.5.0) (2026-12-29)
 
 ### Features
