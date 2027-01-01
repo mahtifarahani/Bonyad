@@ -11,6 +11,8 @@ Why:
    fade. Without scroll timelines that utility fades both edges for good, so there it is off.
 3. UI SDK keeps the panel that leaves on the page for a moment, for an exit animation. There is
    none, and the two panels would share the space, so it hides at once.
+4. UI SDK scrolls only when the selection changes. Counts that arrive late in the other tabs made them
+   wider and pushed the selected one out of view, so `showSelectedTab` watches every tab.
 
 --- a/packages/ui/src/components/ui/tabs.tsx
 +++ b/packages/ui/src/components/ui/tabs.tsx
@@ -27,25 +29,59 @@ Why:
          line: "gap-1 bg-transparent",
        },
      },
-@@ -35,18 +35,41 @@
+@@ -35,18 +35,78 @@
    }
  )
  
-+// UI SDK scrolls to a tab when it gets selected, not to the one selected at first. The observer runs
-+// before the first paint, and again when a web font changes the width of the tabs.
++// UI SDK scrolls to a tab when it gets selected, not to the one selected at first. That one is centred
++// before the first paint. Later, tabs that change width (a web font, a count that arrives) or come and
++// go don't push the selected tab out of view, unless the person has scrolled away from it.
 +function showSelectedTab(indicator: HTMLElement | null) {
 +  const list = indicator?.parentElement
-+  const tab = list?.querySelector('[role="tab"][aria-selected="true"]')
-+  if (!list || !tab || typeof ResizeObserver === "undefined") return
-+  const observer = new ResizeObserver(() => {
-+    if (tab.ariaSelected !== "true") return observer.disconnect()
-+    if (list.scrollWidth <= list.clientWidth) return
++  if (!list || typeof ResizeObserver === "undefined") return
++  const selected = () => list.querySelector('[role="tab"][aria-selected="true"]')
++  const offset = (tab: Element) => {
 +    const { left, width } = tab.getBoundingClientRect()
 +    const box = list.getBoundingClientRect()
-+    list.scrollLeft += left + width / 2 - (box.left + box.width / 2)
-+  })
-+  observer.observe(tab)
-+  return () => observer.disconnect()
++    const centre = left + width / 2 - (box.left + box.width / 2)
++    return { centre, inView: Math.abs(centre) + width / 2 <= box.width / 2 + 1 }
++  }
++  // The first tab stays centred until the row scrolls for another reason.
++  let centred = selected()
++  let centredAt = list.scrollLeft
++  let scrolledAwayFrom: Element | null = null
++
++  const show = () => {
++    const tab = selected()
++    if (!tab || tab === scrolledAwayFrom) return
++    if (list.scrollWidth <= list.clientWidth) return
++    const { centre, inView } = offset(tab)
++    if (inView && tab !== centred) return
++    list.scrollLeft += centre
++    centredAt = list.scrollLeft
++  }
++  const onScroll = () => {
++    if (list.scrollLeft === centredAt) return
++    const tab = selected()
++    centred = null
++    scrolledAwayFrom = tab && !offset(tab).inView ? tab : null
++  }
++
++  const sizes = new ResizeObserver(show)
++  const watch = () => {
++    sizes.disconnect()
++    sizes.observe(list)
++    for (const tab of list.querySelectorAll('[role="tab"]')) sizes.observe(tab)
++  }
++  const tabs = new MutationObserver(watch)
++  watch()
++  tabs.observe(list, { childList: true })
++  list.addEventListener("scroll", onScroll)
++  return () => {
++    sizes.disconnect()
++    tabs.disconnect()
++    list.removeEventListener("scroll", onScroll)
++  }
 +}
 +
  function TabsList({
@@ -58,6 +94,9 @@ Why:
 +  children?: React.ReactNode
 +} &
    VariantProps<typeof tabsListVariants>) {
++  const indicator = React.useRef<HTMLSpanElement>(null)
++  // An effect, not a ref callback: UI SDK calls that again on a render, and the scroll is forgotten.
++  React.useLayoutEffect(() => showSelectedTab(indicator.current), [])
    return (
      <TabsPrimitive.TabsList
        data-variant={variant}
@@ -66,12 +105,12 @@ Why:
 -    />
 +    >
 +      {children}
-+      <TabsPrimitive.TabsIndicator ref={showSelectedTab} />
++      <TabsPrimitive.TabsIndicator ref={indicator} />
 +    </TabsPrimitive.TabsList>
    )
  }
  
-@@ -57,10 +80,10 @@
+@@ -57,10 +117,10 @@
    return (
      <TabsPrimitive.TabsTab
        className={cn(
@@ -85,7 +124,7 @@ Why:
          className
        )}
        {...props}
-@@ -74,7 +97,7 @@
+@@ -74,7 +134,7 @@
  }: React.ComponentProps<typeof TabsPrimitive.TabsPanel>) {
    return (
      <TabsPrimitive.TabsPanel

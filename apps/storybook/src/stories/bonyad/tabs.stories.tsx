@@ -1,5 +1,16 @@
+import { Badge } from '@bonyad/ui/badge'
+import { Button } from '@bonyad/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@bonyad/ui/dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@bonyad/ui/tabs'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
 
 const MENU_CATEGORIES = [
   { id: 'all', label: 'همه', description: 'نمایش تمام ۱۶ مورد منوی کافه بام.' },
@@ -90,6 +101,59 @@ export const ScrollLine: Story = {
 
 export const ScrollInitialEnd: Story = {
   render: () => <MenuTabs variant="default" defaultValue="dessert" />,
+}
+
+function LateCountTabs() {
+  const [loaded, setLoaded] = useState(false)
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <Tabs defaultValue="mains" className="max-w-full">
+        <TabsList variant="line" aria-label="دسته‌های منو">
+          {MENU_CATEGORIES.map((category) => (
+            <TabsTrigger key={category.id} value={category.id}>
+              {category.label}
+              {loaded && (
+                <Badge shape="count" variant="secondary">
+                  ۱٬۲۵۰
+                </Badge>
+              )}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {MENU_CATEGORIES.map((category) => (
+          <TabsContent key={category.id} value={category.id}>
+            {category.description}
+          </TabsContent>
+        ))}
+      </Tabs>
+      <Button variant="outline" onClick={() => setLoaded(true)}>
+        رسیدن شمارنده‌ها
+      </Button>
+    </div>
+  )
+}
+
+/** Counts that arrive after the page make every tab wider; the selected tab stays in view. */
+export const LateCounts: Story = {
+  render: () => <LateCountTabs />,
+}
+
+/** A row wider than the dialog scrolls inside it and does not stretch the dialog's content. */
+export const InDialog: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger render={<Button variant="outline" />}>
+        منوی کافه
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>منوی کافه</DialogTitle>
+          <DialogDescription>یک دسته را انتخاب کنید.</DialogDescription>
+        </DialogHeader>
+        <MenuTabs variant="line" defaultValue="all" />
+      </DialogContent>
+    </Dialog>
+  ),
 }
 
 export const Wrapped: Story = {
